@@ -761,7 +761,7 @@ still shows as a card.
   margin beside it), wrapping onto a second row when the column is narrower. With `onMakeTask`, a
   selection reaching unlinked
   checklist lines offers **Make task** / **Make N tasks**, and `bubbleActions({ text, close })`
-  adds the host's own actions ("Ask agent…") before Comment. `toolbar="dock"` puts the selection's
+  adds the host's own actions ("Ask agent…") after Comment. `toolbar="dock"` puts the selection's
   formatting in a 44px bar along the bottom of the window on a coarse pointer, above the on-screen
   keyboard.
 
@@ -870,6 +870,12 @@ loses its title too). A comment highlight made here carries `anchor.y`, Yjs posi
 first and last characters: it keeps its words whoever edits around or inside it, is orphaned once
 they are all deleted, and `onAnnotationsLayout` hands it back with `y` intact. Block ids are the
 server's: the editor gives one only to a block made here, never to a document it opens.
+
+What people type at the same time stays whole. A command that changes a line in several places (Replace
+all, a paste over it, kept suggestions) writes each place by itself, as one undo step, so a colleague's
+word between two of them stays where it is. A block that two people's deletions leave incomplete gets an
+empty line where one is missing. Something a newer version of the editor wrote stays in the document: this one
+says "This page has something this version can't show", and takes no typing until it is reloaded.
 
 <ComponentPreview
   name="textEditCollaboration"
@@ -1278,9 +1284,9 @@ deletes). When the words stand in the text more than once, `place` says which: a
 line it is a line. With the `blockId` of its block, the words are looked for in that block alone.
 `why` is said beside Keep and Undo, and `source` is a link to where it comes from.
 
-- One suggestion shows its Keep and Undo at once. Of several, the one you press does, with Keep all
-  and Undo all at the bottom of the window.
-- `sure: "guess"` wears dots. `sure: "unknown"` is a question: Keep all leaves it open.
+- One suggestion shows its Keep and Undo at once. Of several, the one you press does, with Keep
+  and Undo for all of them at the bottom of the window.
+- `sure: "guess"` wears dots. `sure: "unknown"` is a question: Keep for all leaves it open.
 - When the words it is about are edited or deleted, a suggestion goes (`onSuggestionsGone`) and can
   no longer be kept. <kbd>⌘Z</kbd> brings the words back, and the suggestion with them.
 - Words that run over the edge of a table cell, a list line, a callout or a toggle can't be changed in
@@ -1298,9 +1304,9 @@ written or undone.
 />
 
 When a server writes the change instead, give `onSuggestionsKeep`. It is asked instead of writing: the
-editor writes nothing on Keep and Keep all, and `onSuggestionsAnswer` is not called for `keep`, only for
-`undo`. The suggestion stays as being kept, with nothing to press, until you take it out of the list, or
-give it back with a short reason in `refused`.
+editor writes nothing on Keep, and `onSuggestionsAnswer` is not called for `keep`, only for `undo`. The suggestion stays as being kept, with nothing to press, until you take it out of the list, or
+give it back with a short reason in `refused`. With the caret in the text a new `value` waits, so an editor
+of its own `value` writes what you took out of the list itself, once.
 
 <ComponentPreview
   name="textEditSuggestionsKeep"

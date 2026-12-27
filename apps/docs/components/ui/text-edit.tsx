@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.207.0 sha256-9qpMWByzlNIj7IMOu2RpYCGdCPA9N6eD7bsrkK2XvdM=
+// @vegastack text-edit@0.207.0 sha256-q8gKaEIj694ZoAL/R+b6if7BmGmoxd4GP+4kA2FfWpU=
 
 "use client";
 
@@ -758,7 +758,7 @@ export interface TextEditSuggestion {
   source?: TextEditSuggestionSource;
   /**
    * How certain it is. `guess` wears a dotted line. `unknown` is a question: it wears the dots too,
-   * and Keep all leaves it for the person to answer.
+   * and Keep for all leaves it for the person to answer.
    * @default "yes"
    */
   sure?: "yes" | "guess" | "unknown";
@@ -1889,7 +1889,7 @@ export interface TextEditProps {
     options: { signal: AbortSignal },
   ) => Promise<TextEditSlashWish | null> | TextEditSlashWish | null;
   /**
-   * The host's own selection actions ("Ask agent…"), after the formatting and before Comment, in the
+   * The host's own selection actions ("Ask agent…"), after the formatting and Comment, in the
    * bubble (and the dock). Called with the selection's text each time the bubble draws; return
    * `Button`s (`variant="ghost" size="sm"`). With `onMakeTask`, a selection reaching unlinked
    * checklist lines also shows **Make task** / **Make N tasks** there.
@@ -2393,7 +2393,7 @@ export interface TextEditProps {
   annotations?: readonly TextEditAnnotation[];
   /**
    * Changes proposed to the text, drawn over it: old words struck, new ones on a purple ground, each
-   * with Keep and Undo, and Keep all and Undo all while there is more than one. Nothing is written
+   * with Keep and Undo, and one Keep and Undo for all while there is more than one. Nothing is written
    * into the document until one is kept, a shared document's included. The list is the host's: take
    * an answered one out of it (`onSuggestionsAnswer`). Setting it mounts the editor at once.
    * @default undefined
@@ -2420,7 +2420,7 @@ export interface TextEditProps {
   onSuggestionsAnswer?: (ids: string[], answer: "keep" | "undo") => void;
   /**
    * Suggestions are to be kept, and the host writes them (a server that records who said yes). It is
-   * asked instead of writing: with it the editor writes nothing on Keep and Keep all, and
+   * asked instead of writing: with it the editor writes nothing on Keep, and
    * `onSuggestionsAnswer` is not called for `keep`, only for `undo`. Each one stays in the text as being
    * kept, with nothing to press, until it is taken out of `suggestions` or comes back with why it was
    * `refused`.

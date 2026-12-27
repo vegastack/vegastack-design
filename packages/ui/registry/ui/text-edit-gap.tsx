@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.207.0 sha256-9qpMWByzlNIj7IMOu2RpYCGdCPA9N6eD7bsrkK2XvdM=
+// @vegastack text-edit@0.207.0 sha256-q8gKaEIj694ZoAL/R+b6if7BmGmoxd4GP+4kA2FfWpU=
 
 // @vegastack text-edit
 
@@ -190,15 +190,15 @@ export function setGapIn(
 /** A gap in the editor: its words, and for a screen reader that they are still to fill in. */
 function gapView(): { dom: HTMLElement; contentDOM: HTMLElement } {
   const dom = document.createElement("span");
-  dom.className = cn(GAP_CLASS, "cursor-pointer");
+  // The words are no text in the page: the browser's own changes beside them are read back as typed.
+  dom.className = cn(
+    GAP_CLASS,
+    "cursor-pointer after:sr-only after:content-[',_to_fill_in']",
+  );
   dom.dataset.type = "gap";
   dom.dataset.slot = "text-edit-gap";
   const contentDOM = document.createElement("span");
-  const note = document.createElement("span");
-  note.className = "sr-only select-none";
-  note.contentEditable = "false";
-  note.textContent = ", to fill in";
-  dom.append(contentDOM, note);
+  dom.append(contentDOM);
   return { dom, contentDOM };
 }
 
@@ -321,13 +321,14 @@ export function textEditGaps(runtime: {
             if (!editor.isEditable || !(selection instanceof TextSelection))
               return null;
             if (!selection.empty) return null;
-            const gap = gapBeside(doc, selection.from, "before");
-            if (!gap) return null;
-            // The caret never stands in one, and what is typed after one is none of it.
-            if (gap.to > selection.from) return select(tr, gap);
-            return storedMarks
+            const { $from, from } = selection;
+            const gap = gapBeside(doc, from, "before");
+            // The caret never stands in one, and what is typed beside one is none of it. At a line's
+            // start the caret takes its looks from what follows.
+            if (gap && gap.to > from) return select(tr, gap);
+            return storedMarks || !gapMark($from.marks())
               ? null
-              : tr.setStoredMarks(plain(selection.$from.marks()));
+              : tr.setStoredMarks(plain($from.marks()));
           },
           props: {
             nodeViews: {

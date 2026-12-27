@@ -63241,6 +63241,24 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "changesOf",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "suggestionsKeepingIn",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -63376,12 +63394,12 @@
         "@tiptap/pm@^3",
         "@tiptap/react@^3",
         "@tiptap/suggestion@^3",
-        "@tiptap/y-tiptap@^3.0.9",
         "lucide-react@^1.47.0",
         "y-protocols@^1.0.7",
         "yjs@^13.6.33",
         "@vegastack/design@^0.56.0",
-        "@vegastack/design-tokens@^0.56.0"
+        "@vegastack/design-tokens@^0.56.0",
+        "@tiptap/y-tiptap@^3.3.3"
       ],
       "invariants": [
         "Markdown and HTML round-trip unchanged; pastes, input rules and uploads store the right content and never lose text",

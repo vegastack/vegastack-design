@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.207.0 sha256-9qpMWByzlNIj7IMOu2RpYCGdCPA9N6eD7bsrkK2XvdM=
+// @vegastack text-edit@0.207.0 sha256-q8gKaEIj694ZoAL/R+b6if7BmGmoxd4GP+4kA2FfWpU=
 
 // @vegastack text-edit
 
@@ -6,7 +6,12 @@
 
 import { Extension, type Editor, type JSONContent } from "@tiptap/react";
 import { closeHistory } from "@tiptap/pm/history";
-import { Fragment, type Node as PMNode, type NodeType } from "@tiptap/pm/model";
+import {
+  Fragment,
+  type Node as PMNode,
+  type NodeType,
+  type ResolvedPos,
+} from "@tiptap/pm/model";
 import {
   Plugin,
   PluginKey,
@@ -250,6 +255,103 @@ function between(doc: PMNode, from: number, to: number): Fragment | null {
     : null;
 }
 
+/** A break in a line stands for a space. */
+const isBreak = (node: PMNode) => node.type.name === "hardBreak";
+
+/** How much is in there: its letters, and what stands for itself (a picture, a mention). */
+function lettersIn(content: Fragment): number {
+  let count = 0;
+  content.descendants((node) => {
+    if (node.isText) count += node.text!.replace(/\s+/g, "").length;
+    else if (node.isLeaf && !isBreak(node)) count += 1;
+  });
+  return count;
+}
+
+/** Whole blocks again, after the first of them were cut open `open` deep. */
+function mended(content: Fragment, open: ResolvedPos, depth = 1): PMNode[] {
+  const [first, ...others] = content.content;
+  if (!first || depth > open.depth) return [...content.content];
+  let inside = mended(first.content, open, depth + 1);
+  let { attrs } = first;
+  const index = open.index(depth);
+  if (first.type.name === "tableRow")
+    // Each cell stays in its column.
+    inside = [
+      ...open
+        .node(depth)
+        .content.content.slice(0, index)
+        .flatMap((cell) => cell.type.createAndFill(cell.attrs) ?? []),
+      ...inside,
+    ];
+  if (typeof attrs.start === "number")
+    attrs = { ...attrs, start: attrs.start + index };
+  // What can't stand at its beginning (a list under a line that is written) goes before it.
+  let out = 0;
+  while (
+    out < inside.length &&
+    !first.type.validContent(Fragment.fromArray(inside.slice(out)))
+  )
+    out += 1;
+  const block = (node: PMNode): PMNode[] =>
+    /\bblock\b/.test(node.type.spec.group ?? "")
+      ? [node]
+      : node.content.content.flatMap(block);
+  return [
+    ...inside.slice(0, out).flatMap(block),
+    ...(out < inside.length
+      ? [first.type.create(attrs, inside.slice(out), first.marks)]
+      : []),
+    ...others,
+  ];
+}
+
+/** What comes after its first `count` letters (`lettersIn`), in whole blocks. */
+function afterLetters(whole: PMNode, count: number): Fragment {
+  let left = count;
+  let from: number | null = null;
+  whole.descendants((node, pos, parent) => {
+    if (from !== null) return false;
+    if (node.isText) {
+      const text = node.text!;
+      for (let at = 0; at < text.length; at++) {
+        if (/\s/.test(text[at]!)) continue;
+        if (left-- > 0) continue;
+        // A line of code keeps the space it begins with.
+        const line = parent?.type.spec.code
+          ? text.lastIndexOf("\n", at) + 1
+          : at;
+        from = pos + (/\S/.test(text.slice(line, at)) ? at : line);
+        break;
+      }
+    } else if (node.isLeaf && !isBreak(node) && left-- <= 0) from = pos;
+    return true;
+  });
+  if (from === null) return Fragment.empty;
+  return Fragment.fromArray(
+    mended(whole.content.cut(from), whole.resolve(from)),
+  );
+}
+
+/** Whether the two stand in blocks of the same kinds, with the same words before them in their line. */
+function sameLine(
+  doc: PMNode,
+  at: number,
+  written: PMNode,
+  pos: number,
+): boolean {
+  const $at = doc.resolve(at);
+  const $pos = written.resolve(pos);
+  const kinds = $at.depth - $pos.depth;
+  if (kinds < 0) return false;
+  for (let depth = $pos.depth; depth > 0; depth--)
+    if ($pos.node(depth).type !== $at.node(depth + kinds).type) return false;
+  if (!$pos.parent.isTextblock) return true;
+  const line = ($to: typeof $at) =>
+    $to.parent.textBetween(0, $to.parentOffset, "\n", "\uFFFC");
+  return line($at) === line($pos);
+}
+
 /** Where blocks are written: over the empty line there, or under the block at `pos`. */
 function blockPlace(
   doc: PMNode,
@@ -339,15 +441,22 @@ export function startWriting(
   const spaced = inline && /\S$/.test(before?.text ?? "");
   let source = text ?? "";
   let ended = text !== undefined;
-  /** What has been written, and the first of its blocks that is still ours to go on with. */
+  /** What has been written and is ours to go on with, and how many letters came before that. */
   let old = editor.state.doc.slice(place.from, place.to).content;
-  let skip = 0;
+  let begun = 0;
   let shown = 0;
   let parsed: { source: string; content: Fragment } | null = null;
   let end = runtime.hold(editor, place.to);
+  /** Where that is now. */
+  let here: number | null = place.to;
+  const hold = (pos: number) => {
+    end.release();
+    end = runtime.hold(editor, pos);
+    here = pos;
+  };
   let group = {};
   let fresh = true;
-  /** Someone, this person too, changed the document since the last word. */
+  /** Someone, this person too, changed the document since `old` was begun. */
   let touched = false;
   let writing = false;
   let over = false;
@@ -383,8 +492,13 @@ export function startWriting(
             : [];
       if (nodes.length > 0 && spaced) nodes.unshift(schema.text(" "));
     }
-    parsed = { source: ready, content: Fragment.fromArray(nodes.slice(skip)) };
-    return parsed.content;
+    const whole = Fragment.fromArray(nodes);
+    const content =
+      begun === 0
+        ? whole
+        : afterLetters(schema.topNodeType.create(null, whole), begun);
+    parsed = { source: ready, content };
+    return content;
   };
 
   const wrap = (content: Fragment) =>
@@ -411,17 +525,19 @@ export function startWriting(
     const at = to - (old.size - a);
     const read = (doc: PMNode, x: number, y: number) =>
       doc.textBetween(x, y, "\n", "\uFFFC");
-    /** Someone is in the line being written: it is theirs now, and comes again under it. */
+    /** Someone is in the line being written: it is theirs now, and what is still to come goes under it. */
     const leave = () => {
       if (inline || !touched) return false;
       touched = false;
-      skip += Math.max(0, old.childCount - 1);
+      begun += lettersIn(old);
       old = Fragment.empty;
       shown = 0;
       parsed = null;
       return true;
     };
     if (at < 0 || read(state.doc, at, to) !== read(before, a, old.size))
+      return leave();
+    if (touched && !inline && !sameLine(state.doc, at, before, a))
       return leave();
     // The blocks that change, as they are and as they shall be.
     let same = 0;
@@ -442,6 +558,16 @@ export function startWriting(
       tr.replace(at, at + (ends.a - a), after.slice(a, ends.b));
       const now = between(tr.doc, from, grown);
       fits = now !== null && sameWords(now, will);
+      // Someone wrote in a line of it that is finished: theirs stays, and the rest goes on in its place.
+      if (!fits && touched && !inline) {
+        const end = to + next.size - old.size;
+        fits =
+          tr.doc.resolve(end).depth === state.doc.resolve(to).depth &&
+          sameWords(
+            tr.doc.slice(at, end).content,
+            after.slice(a, next.size).content,
+          );
+      }
     } catch {
       // Not to be cut there.
     }
@@ -485,9 +611,7 @@ export function startWriting(
       }
     }
     old = next;
-    touched = false;
-    end.release();
-    end = runtime.hold(editor, editor.state.doc.content.size - behind);
+    hold(editor.state.doc.content.size - behind);
     return true;
   };
 
@@ -537,7 +661,8 @@ export function startWriting(
     } else if (ended) {
       // The words are all here; the last of them may still end differently (a space, a mark).
       if (!write(content)) return stop();
-      return finish("done");
+      // Not while some of it is still to go under someone's line.
+      if (parsed) return finish("done");
     }
     if (shown < total || ended) timer = setTimeout(tick, still ? 0 : TICK_MS);
   };
@@ -547,13 +672,30 @@ export function startWriting(
     timer = setTimeout(tick, 0);
   };
 
-  function watch({ transaction: tr }: { transaction: Transaction }) {
+  function watch({
+    transaction: tr,
+    appendedTransactions,
+  }: {
+    transaction: Transaction;
+    appendedTransactions?: readonly Transaction[];
+  }) {
     if (writing) return;
     if (tr.docChanged) {
       touched = true;
       if (runtime.undoing(tr)) return stop();
       // Typed in between: that is a step of its own, and so is what comes after it.
-      if (!runtime.shared(tr)) fresh = true;
+      if (!runtime.shared(tr)) {
+        fresh = true;
+        caret = false;
+        // A shared document knows the block it stands under, not what that is split into here.
+        if (here !== null)
+          hold(
+            [tr, ...(appendedTransactions ?? [])].reduce(
+              (pos, each) => each.mapping.map(pos, -1),
+              here,
+            ),
+          );
+      } else here = end.get();
     }
     if (tr.selectionSet && !runtime.shared(tr)) caret = false;
   }

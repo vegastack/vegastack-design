@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.207.0 sha256-9qpMWByzlNIj7IMOu2RpYCGdCPA9N6eD7bsrkK2XvdM=
+// @vegastack text-edit@0.207.0 sha256-q8gKaEIj694ZoAL/R+b6if7BmGmoxd4GP+4kA2FfWpU=
 
 "use client";
 
@@ -366,19 +366,21 @@ function contentOf(
   return Fragment.fromArray(inline.content.map((node) => node.mark(marks)));
 }
 
-/** Beyond this many pairs of words two texts are compared only from their ends. */
+/** Beyond this many pairs of words two texts are compared step by step, not as a whole. */
 const MOST_PAIRS = 250_000;
+/** How many words ahead such a step looks for the next one both have. */
+const MOST_AHEAD = 60;
 
-/** The stretches of `old` and `next` between the words both have, in order. */
-function changesOf(old: string, next: string) {
+/** The stretches of `old` and `next` between the words both have, in order; `at` is the place in `next`. */
+export function changesOf(old: string, next: string) {
   const a = [...old.matchAll(/\S+/g)];
   const b = [...next.matchAll(/\S+/g)];
-  const changes: { from: number; to: number; words: string }[] = [];
+  const changes: { from: number; to: number; at: number; words: string }[] = [];
   let from = 0;
   let at = 0;
   const change = (to: number, end: number) => {
     const words = next.slice(at, end);
-    if (old.slice(from, to) !== words) changes.push({ from, to, words });
+    if (old.slice(from, to) !== words) changes.push({ from, to, at, words });
   };
   const same = (i: number, j: number) => a[i]![0] === b[j]![0];
   const both = (i: number, j: number) => {
@@ -406,6 +408,21 @@ function changesOf(old: string, next: string) {
       if (same(i, j)) both(i++, j++);
       else if (most[cell(i + 1, j)]! >= most[cell(i, j + 1)]!) i += 1;
       else j += 1;
+    }
+  } else {
+    for (let i = first, j = first; i < m && j < n;) {
+      if (same(i, j)) both(i++, j++);
+      else {
+        let ahead = 1;
+        let skip = -1;
+        for (; ahead <= MOST_AHEAD && skip < 0; ahead++)
+          for (let a = 0; a <= ahead && skip < 0; a++)
+            if (i + a < m && j + ahead - a < n && same(i + a, j + ahead - a))
+              skip = a;
+        if (skip < 0) break;
+        i += skip;
+        j += ahead - 1 - skip;
+      }
     }
   }
   for (let left = a.length - m; left > 0; left--)
@@ -518,7 +535,7 @@ const OLD_HIDDEN_CLASS = "not-print:not-in-data-copying:hidden";
 /** While someone else writes it: no colour of its own, and nothing to press. */
 const KEEPING_CLASS = "opacity-60";
 const NEW_CLASS =
-  "rounded-mark bg-tag-purple-subtle box-decoration-clone text-foreground";
+  "rounded-mark bg-tag-purple/14 box-decoration-clone text-foreground";
 const NEW_ACTIVE_CLASS = "bg-tag-purple/22";
 const UNSURE_CLASS =
   "underline decoration-tag-purple decoration-dotted decoration-2 underline-offset-4";
@@ -1186,6 +1203,12 @@ export function suggestionsIn(state: EditorState): {
   };
 }
 
+/** The suggestions someone was asked to write and hasn't answered yet. */
+export const suggestionsKeepingIn = (state: EditorState): string[] =>
+  (KEY.getState(state)?.items ?? [])
+    .filter((each) => each.keeping)
+    .map((each) => each.item.id);
+
 /** Whether someone was asked to write a suggestion and hasn't answered yet. */
 export const suggestionKeepingIn = (state: EditorState, id: string) =>
   KEY.getState(state)?.items.some(
@@ -1295,14 +1318,18 @@ function leftAlone(before: PMNode, after: PMNode, { from, to }: Words) {
 }
 
 /** Those that can be kept now, from the end of the document to its start; without `ids`, no question. */
-function chosenIn(state: EditorState, ids: readonly string[] | undefined) {
+function chosenIn(
+  state: EditorState,
+  ids: readonly string[] | undefined,
+  keeping = false,
+) {
   const chosen = (KEY.getState(state)?.items ?? [])
     .map((each, index) => ({ each, index }))
     .filter(
       ({ each }) =>
         each.spot &&
         !each.answered &&
-        !each.keeping &&
+        each.keeping === keeping &&
         isReady(each.item) &&
         (ids ? ids.includes(each.item.id) : each.item.sure !== "unknown"),
     )
@@ -1324,15 +1351,17 @@ function chosenIn(state: EditorState, ids: readonly string[] | undefined) {
 /**
  * Writes suggestions into the document as one undo step and returns the ids it wrote. Without `ids`
  * it takes every one but the questions (`sure: "unknown"`). One that can't be written without touching
- * other words is left out, and is out of date from then on.
+ * other words is left out, and is out of date from then on. `keeping` takes those someone else was
+ * asked to write.
  */
 export function keepSuggestionsIn(
   editor: Editor,
   ids: readonly string[] | undefined,
   ownStep: (view: EditorView, tr: Transaction) => void,
+  keeping = false,
 ): string[] {
   if (!editor.isEditable) return [];
-  const chosen = chosenIn(editor.state, ids);
+  const chosen = chosenIn(editor.state, ids, keeping);
   const { tr } = editor.state;
   const kept: string[] = [];
   const unfit: string[] = [];
@@ -1639,12 +1668,12 @@ export interface TextEditSuggestionBarProps {
   editor: Editor;
   /** Px the bar keeps from the window's bottom. */
   bottom: number;
-  /** Keep all or Undo all was pressed. */
+  /** Keep or Undo, for all of them, was pressed. */
   onAnswer: (answer: "keep" | "undo") => void;
 }
 
 /**
- * Keep all and Undo all, while more than one suggestion is open: it stays at the bottom of the
+ * Keep and Undo for all, while more than one suggestion is open: it stays at the bottom of the
  * window as long as the text is in view, and stands under the text's end.
  *
  * @example
@@ -1693,13 +1722,18 @@ export function TextEditSuggestionBar({
         </span>
         <Button
           variant="secondary"
+          aria-label="Undo all"
           disabled={!open}
           onClick={() => onAnswer("undo")}
         >
-          Undo all
+          Undo
         </Button>
-        <Button disabled={!ready} onClick={() => onAnswer("keep")}>
-          Keep all
+        <Button
+          aria-label="Keep all"
+          disabled={!ready}
+          onClick={() => onAnswer("keep")}
+        >
+          Keep
         </Button>
       </div>
     </div>

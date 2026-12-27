@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.207.0 sha256-9qpMWByzlNIj7IMOu2RpYCGdCPA9N6eD7bsrkK2XvdM=
+// @vegastack text-edit@0.207.0 sha256-q8gKaEIj694ZoAL/R+b6if7BmGmoxd4GP+4kA2FfWpU=
 
 "use client";
 
@@ -56,6 +56,7 @@ import { CollaborationCaret } from "@tiptap/extension-collaboration-caret";
 import {
   absolutePositionToRelativePosition,
   relativePositionToAbsolutePosition,
+  updateYFragment,
   ySyncPluginKey,
   yCursorPlugin,
   yUndoPluginKey,
@@ -66,6 +67,7 @@ import {
   Fragment,
   Slice,
   type Node as PMNode,
+  type Schema,
 } from "@tiptap/pm/model";
 import {
   NodeSelection,
@@ -190,9 +192,11 @@ import {
   blockById,
   keepSuggestionsIn,
   setActiveSuggestionIn,
+  changesOf,
   setSuggestionsIn,
   suggestionRangeIn,
   suggestionsIn,
+  suggestionsKeepingIn,
   textEditSuggestions,
   undoSuggestionsIn,
 } from "@/components/ui/text-edit-suggestions";
@@ -383,6 +387,7 @@ import type {
   TextEditProps,
   TextEditSlashAction,
   TextEditSlashActionContext,
+  TextEditSuggestion,
   TextEditSlashWish,
   TextEditSlashCommand,
   TextEditStats,
@@ -2356,6 +2361,10 @@ function slashExtension(runtime: SlashRuntime) {
           editor,
           pluginKey: SLASH_KEY,
           char: "/",
+          // What is typed for a wish stands on a ground, so that it doesn't read as the text's.
+          decorationClass: runtime.wish.wanted()
+            ? "suggestion -mx-1 rounded-mark bg-state-hover box-decoration-clone px-1"
+            : "suggestion",
           // "/heading 2": spaces and digits stay in the query (B1); a collaborator's typing never
           // opens this viewer's menu.
           allowSpaces: true,
@@ -5496,6 +5505,14 @@ const stepFields = (step: MentionFieldStep) =>
     compact(field.label).includes(compact(step.query)),
   );
 
+/** A row's second words, grey on the highlighted row too: the menu gives that row one ink. */
+const greyWords = (words: string | undefined) =>
+  words && (
+    <span data-icon-tone="" className="text-muted-foreground">
+      {words}
+    </span>
+  );
+
 /** The second step's rows: the name as it stands, then each field with what it holds now. */
 function mentionFieldOptions(
   step: MentionFieldStep,
@@ -5526,7 +5543,7 @@ function mentionFieldOptions(
               {field.icon}
             </span>
           ),
-          description: field.now ?? undefined,
+          description: greyWords(field.now ?? undefined),
           separated: at === 0,
         }))
       : ["w-14", "w-20", "w-16"].map((width, at) => ({
@@ -7324,13 +7341,288 @@ function trustedCarets(peer: TextEditCollaboration["peer"]) {
   });
 }
 
+/* --- one line changed in several places ---------------------------------------------------------
+The binding writes a line that changed as one stretch, from its first difference to its last. What a
+colleague typed, deleted or made bold in between would be pulled apart, come back or be lost. So the
+places of such a line are written one by one, just before the binding writes the rest.
+--- */
+
+/** This person's change since the shared document was last written: the text before, and how places moved. */
+const OWN_CHANGE = new PluginKey<{ before: PMNode; mapping: Mapping }>(
+  "textEditOwnChange",
+);
+
+interface Line {
+  node: PMNode;
+  /** Where its words start. */
+  at: number;
+}
+
+/** The lines `doc` has between two places. */
+function linesIn(doc: PMNode, from: number, to: number): Line[] {
+  const lines: Line[] = [];
+  doc.nodesBetween(from, to, (node, pos) => {
+    if (node.isTextblock) lines.push({ node, at: pos + 1 });
+    return !node.isTextblock;
+  });
+  return lines;
+}
+
+/** The lines that changed and are still there, each with what it is now. */
+function changedLines(
+  before: PMNode,
+  now: PMNode,
+  mapping: Mapping,
+): [Line, Line][] {
+  const from = before.content.findDiffStart(now.content);
+  const end = before.content.findDiffEnd(now.content);
+  if (from === null || !end) return [];
+  const old = linesIn(before, from, Math.max(from, end.a));
+  const next = linesIn(now, from, Math.max(from, end.b));
+  const nextAt = new Map(next.map(({ at }, index) => [at, index]));
+  const pairs: [Line, Line][] = [];
+  let [a, b] = [0, 0];
+  // As many lines put in the place of others, a paste over them: one for one.
+  const put = (toA: number, toB: number) => {
+    if (toA - a === toB - b)
+      for (; a < toA; a++, b++) pairs.push([old[a]!, next[b]!]);
+  };
+  old.forEach((line, index) => {
+    const at = nextAt.get(mapping.map(line.at, -1));
+    if (at === undefined || at < b) return;
+    const { node, at: start } = next[at]!;
+    if (
+      mapping.map(line.at + line.node.content.size, 1) !==
+      start + node.content.size
+    )
+      return;
+    put(index, at);
+    pairs.push([line, next[at]!]);
+    [a, b] = [index + 1, at + 1];
+  });
+  put(old.length, next.length);
+  return pairs.filter(
+    ([one, other]) =>
+      one.node.type === other.node.type && one.node !== other.node,
+  );
+}
+
+const lineText = (node: PMNode) =>
+  node.textBetween(0, node.content.size, undefined, () => "\ufffc");
+
+/** Writes the lines this person changed in several places, one place after the other. */
+function writeByPlace(state: EditorState) {
+  const own = OWN_CHANGE.getState(state);
+  const sync = ySyncPluginKey.getState(state);
+  const binding = sync?.binding;
+  if (!own || !binding || binding.invalidContentError) return;
+  if (sync.snapshot || sync.prevSnapshot) return;
+  const { before, mapping } = own;
+  // Typing and deleting change one place.
+  const [only, ...more] = mapping.maps;
+  if (only && more.length === 0) {
+    let words = false;
+    only.forEach((from, to, start, end) => {
+      if (from < to && start < end) words = true;
+    });
+    if (!words) return;
+  }
+  const lines = changedLines(before, state.doc, mapping).flatMap(
+    ([{ node, at }, { node: next }]) => {
+      const changes = changesOf(lineText(node), lineText(next));
+      if (changes.length < 2) return [];
+      const $at = before.resolve(at);
+      let element: Y.XmlFragment | Y.XmlElement | Y.XmlText | Y.XmlHook =
+        binding.type;
+      for (let depth = 0; depth < $at.depth; depth++) {
+        if (!(element instanceof Y.XmlFragment)) return [];
+        element = element.get($at.index(depth));
+      }
+      return element instanceof Y.XmlElement &&
+        element.nodeName === node.type.name
+        ? [{ element, node, next, changes }]
+        : [];
+    },
+  );
+  if (lines.length === 0) return;
+  binding.mux(() =>
+    binding.doc.transact((shared: Y.Transaction) => {
+      shared.meta.set("addToHistory", sync.addToHistory);
+      for (const { element, node, next, changes } of lines) {
+        let line = node;
+        // From the end back, so that the places before stay where they are.
+        for (const { from, to, at, words } of changes.reverse()) {
+          line = line.replace(from, to, next.slice(at, at + words.length));
+          updateYFragment(binding.doc, element, line, binding);
+        }
+      }
+      updateYFragment(binding.doc, binding.type, state.doc, binding);
+    }, ySyncPluginKey),
+  );
+}
+
+const PlaceByPlace = Extension.create({
+  name: "textEditPlaceByPlace",
+  // Before the binding (1000): its own view writes what is left.
+  priority: 1050,
+  addProseMirrorPlugins() {
+    return [
+      new Plugin({
+        key: OWN_CHANGE,
+        state: {
+          init: (_config, state) => ({
+            before: state.doc,
+            mapping: new Mapping(),
+          }),
+          apply(tr, own) {
+            if (isChangeOrigin(tr))
+              return { before: tr.doc, mapping: new Mapping() };
+            const goesOn = tr.getMeta("appendedTransaction") !== undefined;
+            return {
+              before: goesOn ? own.before : tr.before,
+              mapping: new Mapping([
+                ...(goesOn ? own.mapping.maps : []),
+                ...tr.mapping.maps,
+              ]),
+            };
+          },
+        },
+        view: () => ({
+          update(view, last) {
+            if (view.state.doc !== last.doc) writeByPlace(view.state);
+          },
+        }),
+      }),
+    ];
+  },
+});
+
+/* --- a block the shared document left incomplete ------------------------------------------------
+Two people who each delete one of the last two pieces of a block leave it with none. The editor can't
+show such a block. The binding keeps it, and what is missing is put back in here.
+--- */
+
+/** A new, empty block for the shared document. */
+function sharedBlock(node: PMNode): Y.XmlElement {
+  const element = new Y.XmlElement(node.type.name);
+  const children = node.content.content.map(sharedBlock);
+  // A row of no cells is no line anybody can write in.
+  if (node.type.name === "tableRow" && children.length === 0) {
+    const cell = new Y.XmlElement("tableCell");
+    cell.insert(0, [new Y.XmlElement("paragraph")]);
+    children.push(cell);
+  }
+  element.insert(0, children);
+  return element;
+}
+
+const isEmptyShared = (element: Y.XmlElement) =>
+  element
+    .toArray()
+    .every((child) => child instanceof Y.XmlText && child.length === 0);
+
+/**
+ * Puts in what the blocks of `fragment` lack. What this editor doesn't know stays as it is. A second
+ * title that has words becomes a line with `lines`: for one editor alone, or it would stand there twice.
+ */
+function completeShared(
+  fragment: Y.XmlFragment,
+  schema: Schema,
+  lines: boolean,
+) {
+  const complete = (element: Y.XmlFragment) => {
+    const type =
+      element instanceof Y.XmlElement
+        ? schema.nodes[element.nodeName]
+        : schema.topNodeType;
+    if (!type || type.inlineContent || type.isLeaf) return;
+    let match = type.contentMatch;
+    let at = 0;
+    const fill = (missing: Fragment | null | undefined) => {
+      const next = missing && match.matchFragment(missing);
+      if (!missing?.childCount || !next) return;
+      element.insert(at, missing.content.map(sharedBlock));
+      at += missing.childCount;
+      match = next;
+    };
+    for (const child of element.toArray()) {
+      const kind =
+        child instanceof Y.XmlElement
+          ? schema.nodes[child.nodeName]
+          : undefined;
+      if (!(child instanceof Y.XmlElement) || !kind) return;
+      complete(child);
+      if (!match.matchType(kind))
+        fill(match.fillBefore(Fragment.from(kind.create())));
+      let next = match.matchType(kind);
+      if (!next) {
+        // Both people's editors put in a title: the second one goes.
+        if (isEmptyShared(child)) {
+          element.delete(at, 1);
+          continue;
+        }
+        const line = schema.nodes.paragraph!;
+        const asLine = kind.isTextblock ? match.matchType(line) : null;
+        if (!lines || !asLine) return;
+        const words = child.toArray().map((each) => each.clone());
+        element.delete(at, 1);
+        const paragraph = new Y.XmlElement(line.name);
+        paragraph.insert(0, words as Y.XmlText[]);
+        element.insert(at, [paragraph]);
+        next = asLine;
+      }
+      match = next;
+      at += 1;
+    }
+    if (!match.validEnd) fill(match.fillBefore(Fragment.empty, true));
+  };
+  // No undo step of anybody's.
+  fragment.doc?.transact(() => complete(fragment), "textEditComplete");
+}
+
 /** The extensions a shared document adds: the Yjs binding and the collaborators' carets. */
 function collaborationExtensions(collaboration: TextEditCollaboration) {
   const user: TextEditCollaborationUser = collaboration.user;
+  const field = collaboration.field ?? "default";
+  let editor: Editor | null = null;
   return [
+    Extension.create({
+      name: "textEditShared",
+      onBeforeCreate() {
+        editor = this.editor;
+      },
+    }),
+    PlaceByPlace,
     Collaboration.configure({
       document: collaboration.document,
-      field: collaboration.field ?? "default",
+      field,
+      ySyncOptions: {
+        // With it the binding deletes nothing: it keeps what it can't show, and takes no changes then.
+        onInvalidContent: () => {
+          const { awareness } = collaboration.provider;
+          const first = Math.min(...awareness.getStates().keys());
+          const complete = (lines: boolean) => {
+            if (!editor?.options.editable || editor.isDestroyed) return true;
+            const { binding } = ySyncPluginKey.getState(editor.state)!;
+            if (binding.invalidContentError)
+              completeShared(binding.type, editor.schema, lines);
+            return !binding.invalidContentError;
+          };
+          const last = () => {
+            if (!complete(true))
+              toast.add({
+                id: "text-edit-newer",
+                title: "This page has something this version can't show",
+                description: "Reload to go on writing.",
+                // It stays: until then nothing can be typed.
+                timeout: 0,
+              });
+          };
+          if (awareness.clientID <= first) last();
+          // Someone else's editor does it, unless it is gone or an older one.
+          else if (!complete(false)) setTimeout(last, 1000);
+        },
+      },
     }),
     trustedCarets(collaboration.peer).configure({
       provider: collaboration.provider,
@@ -9024,9 +9316,15 @@ function SelectionMenu({
       taskLines: makeTask?.()
         ? selectedTaskLines(ed.state, chipResolver).length
         : 0,
-      // The host's actions read the selection's text: a new selection redraws them.
-      selection: bubbleActions
-        ? `${ed.state.selection.from}:${ed.state.selection.to}`
+      // For the host's actions. From here, not read as they are drawn: a compiled component would
+      // hand them the words of the selection before.
+      text: bubbleActions
+        ? ed.state.doc.textBetween(
+            ed.state.selection.from,
+            ed.state.selection.to,
+            "\n",
+            " ",
+          )
         : "",
       bold: ed.isActive("bold"),
       italic: ed.isActive("italic"),
@@ -9107,17 +9405,13 @@ function SelectionMenu({
   const surface = docked
     ? "flex h-full min-w-max items-center px-1"
     : cn(MENU_SURFACE, "flex-wrap");
-  const selectionText = () => {
-    const { from, to } = editor.state.selection;
-    return editor.state.doc.textBetween(from, to, "\n", " ");
-  };
   const hostActions = bubbleActions ? (
     <span
       data-slot="text-edit-bubble-actions"
       className="flex items-center gap-0.5"
     >
       {bubbleActions({
-        text: selectionText(),
+        text: state.text,
         close: () => {
           const { to } = editor.state.selection;
           editor.chain().focus().setTextSelection(to).run();
@@ -9244,18 +9538,18 @@ function SelectionMenu({
         />
       </MenuTip>
       {/* Formatting first (what the selection is, then its marks, its link, clearing them), then
-          what the selection can become (tasks, the host's actions), the conversation last. */}
-      {tasksButton || hostActions ? (
+          what the selection can become (tasks), then who hears of it: Comment, the host's own. */}
+      {tasksButton ? (
         <>
           <Toolbar.Separator className="mx-0.5 h-4 w-px bg-border" />
           {tasksButton}
-          {hostActions}
         </>
       ) : null}
-      {commentButton ? (
+      {commentButton || hostActions ? (
         <>
           <Toolbar.Separator className="mx-0.5 h-4 w-px bg-border" />
           {commentButton}
+          {hostActions}
         </>
       ) : null}
     </Toolbar.Root>
@@ -14322,7 +14616,8 @@ export function TextEditEditor({
           if (step?.option !== option || endFieldStepRef.current === null)
             return;
           if (fields.length === 0) endFieldStepRef.current(null);
-          else setFieldStep({ ...step, fields });
+          // Whoever waited for them wants one: the first is ready to be taken.
+          else setFieldStep({ ...step, fields, index: 1 });
         },
         () => {
           if (fieldStepRef.current?.option === option)
@@ -16426,10 +16721,15 @@ export function TextEditEditor({
     },
     [markdown],
   );
+  /** Suggestions the host was asked to write that stand in a `value` it gave since. */
+  const writtenRef = React.useRef(new Set<string>());
   const applyValue = React.useCallback(
     (ed: Editor, next: string) => {
       committedRef.current = next;
-      if (serialize(ed) !== next) setContent(ed, next);
+      if (serialize(ed) === next) return;
+      for (const id of suggestionsKeepingIn(ed.state))
+        writtenRef.current.add(id);
+      setContent(ed, next);
     },
     [serialize, setContent],
   );
@@ -16769,12 +17069,51 @@ export function TextEditEditor({
   );
   openSuggestionRef.current = changeSuggestion;
   const hasSuggestions = suggestions !== undefined;
+  /**
+   * Suggestions the host wrote, in an editor of its own text: with the caret in it the new `value` has
+   * to wait, and the next letter would hand the old words over. So they are written here too.
+   */
+  const writeKept = React.useCallback(
+    (ed: Editor, listed: readonly TextEditSuggestion[]) => {
+      const gone = suggestionsKeepingIn(ed.state).filter(
+        (id) => !listed.some((item) => item.id === id),
+      );
+      const ids = gone.filter((id) => !writtenRef.current.delete(id));
+      if (seenValueRef.current === undefined || ids.length === 0) return;
+      let written: Transaction | null = null;
+      keepSuggestionsIn(
+        ed,
+        ids,
+        (view, tr) => {
+          written = tr;
+          dispatchOwnStep(view, tr.setMeta("preventUpdate", true));
+        },
+        true,
+      );
+      if (!written) return;
+      const next = serialize(ed);
+      if (next !== seenValueRef.current) {
+        ed.emit("update", {
+          editor: ed,
+          transaction: written,
+          appendedTransactions: [],
+        });
+        return;
+      }
+      // The host has exactly this text already.
+      pendingValueRef.current = undefined;
+      if (baselineRef.current !== null) baselineRef.current = next;
+      committedRef.current = next;
+    },
+    [serialize],
+  );
   React.useEffect(() => {
     if (!editor || editor.isDestroyed) return;
+    writeKept(editor, suggestions ?? []);
     // Taken away as a whole, what is still drawn goes too.
     if (suggestions || suggestionsIn(editor.state).live.length > 0)
       setSuggestionsIn(editor, suggestions ?? []);
-  }, [editor, suggestions, editable]);
+  }, [editor, suggestions, editable, writeKept]);
   const shownSuggestion = useEditorState({
     editor,
     selector: ({ editor: ed }) => {
@@ -16808,6 +17147,7 @@ export function TextEditEditor({
       // The host writes it: nothing here is, and nothing is answered yet.
       if (answer === "keep" && ask) {
         const asked = askSuggestionsIn(ed, ids);
+        for (const id of asked) writtenRef.current.delete(id);
         if (asked.length > 0) ask(asked);
         return asked;
       }
@@ -17521,7 +17861,11 @@ export function TextEditEditor({
                   <span
                     aria-hidden
                     data-slot="text-edit-slash-icon"
-                    className="flex size-7 items-center justify-center rounded-tile border border-border bg-background"
+                    className={cn(
+                      "flex size-7 items-center justify-center",
+                      menuLg &&
+                        "rounded-tile border border-border bg-background",
+                    )}
                   >
                     {spec.glyph ?? <Icon />}
                   </span>
@@ -17530,7 +17874,9 @@ export function TextEditEditor({
                 ),
               shortcut: spec.hint,
               description:
-                spec.description ?? (menuLg ? spec.blurb : undefined),
+                spec.id === "wish"
+                  ? greyWords(spec.description)
+                  : (spec.description ?? (menuLg ? spec.blurb : undefined)),
               disabled: spec.disabled,
             };
           })}
@@ -17641,7 +17987,12 @@ export function TextEditEditor({
           query={fieldStep.query}
           onQueryChange={(query) => {
             const step = fieldStepRef.current;
-            if (step) setFieldStep({ ...step, query, index: query ? 1 : 0 });
+            if (step)
+              setFieldStep({
+                ...step,
+                query,
+                index: step.fields || query ? 1 : 0,
+              });
           }}
           onClose={() => endFieldStepRef.current?.(null)}
           searchPlaceholder="What to show"

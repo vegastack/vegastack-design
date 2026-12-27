@@ -2219,6 +2219,42 @@ test("Comment: the selection bubble offers it and hands over the anchor; never i
   await vi.waitFor(() => expect(comment()).toBeUndefined());
 });
 
+// Red only where React's compiler compiled the editor, as an app does: it kept the text of a render before.
+test("the selection bubble: every button hands over the words selected now, not the ones before", async () => {
+  const onCreateAnnotation = vi.fn();
+  const asked = vi.fn();
+  const screen = await markdownEditor({
+    defaultValue: "The lamps above the door",
+    onCreateAnnotation,
+    bubbleActions: ({ text }: { text: string }) => (
+      <button type="button" onClick={() => asked(text)}>
+        Ask
+      </button>
+    ),
+  });
+  const line = screen
+    .getByRole("textbox", { name: "Notes" })
+    .element()
+    .querySelector("p")!;
+  await userEvent.click(line);
+  for (const words of ["lamps", "above the door"]) {
+    selectText(line, words);
+    await vi.waitFor(() => {
+      const buttons = [
+        ...document.querySelectorAll<HTMLElement>(
+          '[data-slot="text-edit-bubble-menu"] button',
+        ),
+      ];
+      buttons.find((button) => button.textContent === "Ask")!.click();
+      expect(asked).toHaveBeenLastCalledWith(words);
+      buttons.find((button) => button.textContent === "Comment")!.click();
+      expect(onCreateAnnotation).toHaveBeenLastCalledWith(
+        expect.objectContaining({ quote: words }),
+      );
+    });
+  }
+});
+
 test("⌘K inside the editor opens the link panel and never reaches a document-level listener", async () => {
   const screen = await markdownEditor({ defaultValue: "Text" });
   const documentKeydown = vi.fn();
@@ -9992,7 +10028,8 @@ test("mentions.fields: the name goes in and a field takes its place in one undo 
   expect(written()).toBe("[@Office move](mention://deal/d1)");
   expect(picked).not.toHaveBeenCalled();
   await new Promise((resolve) => setTimeout(resolve, 600));
-  await userEvent.keyboard("{ArrowDown}{Enter}");
+  // The first field is ready to be taken.
+  await userEvent.keyboard("{Enter}");
   await vi.waitFor(() => expect(written()).toBe(value));
   expect(fields()).toBeNull();
   expect(picked).not.toHaveBeenCalled();
@@ -10045,3 +10082,256 @@ test("a value leaves as what this reader reads: no @, and a restricted one never
   expect(dom.innerHTML).not.toMatch(/12%|deal\.d1\.margin/);
   expect(visibleText(root)).toBe("Offer €18,900 at Restricted");
 });
+
+/* --- nobody's words are lost, doubled or pulled apart ------------------------------------------*/
+
+/** Two people's editors of one shared document. */
+async function twoPeople(
+  markdown: string,
+  a: Partial<React.ComponentProps<typeof TextEdit>> = {},
+) {
+  const { screen, shared } = await twoEditors(markdown, { a });
+  const [asha, ben] = ["A", "B"].map((name) =>
+    suggestionEditor(screen.getByRole("textbox", { name }).element()),
+  ) as [Editor, Editor];
+  await vi.waitFor(() => {
+    expect(asha.state.doc.textContent).toBe(sharedText(shared.a));
+    expect(ben.state.doc.textContent).toBe(sharedText(shared.b));
+  });
+  return { screen, shared, asha, ben };
+}
+
+/** Where `words` stand in an editor's text. */
+function placeOf(editor: Editor, words: string): number {
+  let at = -1;
+  editor.state.doc.descendants((node, pos) => {
+    const found = node.isText ? node.text!.indexOf(words) : -1;
+    if (at < 0 && found >= 0) at = pos + found;
+  });
+  expect(at).toBeGreaterThanOrEqual(0);
+  return at;
+}
+const linesOfText = (editor: Editor) =>
+  editor.state.doc.textBetween(0, editor.state.doc.content.size, "\n");
+const boldWords = (editor: Editor) => {
+  const words: string[] = [];
+  editor.state.doc.descendants((node) => {
+    if (node.marks.some(({ type }) => type.name === "bold"))
+      words.push(node.text!);
+  });
+  return words;
+};
+
+/** What changes "blue" to "green" in two places of a line at once. */
+const BLUE_LINE = "The blue wall and the blue door";
+const TO_GREEN: Record<string, (editor: Editor) => void> = {
+  "Replace all": (editor) => {
+    editor.commands.setSearchTerm("blue");
+    editor.commands.goToNextResult();
+    editor.commands.setReplaceTerm("green");
+    editor.commands.replaceAll();
+  },
+  "a paste over the line": (editor) => {
+    editor.commands.setTextSelection({ from: 1, to: BLUE_LINE.length + 1 });
+    pasteData(editor.view.dom, {
+      "text/plain": BLUE_LINE.replaceAll("blue", "green"),
+    });
+  },
+  "kept suggestions": (editor) => {
+    setSuggestionsIn(editor, [
+      { id: "1", from: "blue wall", to: "green wall" },
+      { id: "2", from: "blue door", to: "green door" },
+    ]);
+    keepSuggestionsIn(editor, undefined, (view, tr) => view.dispatch(tr));
+  },
+};
+for (const [name, toGreen] of Object.entries(TO_GREEN))
+  test(`collaboration: ${name} leaves what a colleague did between its places, offline or while typing, and is one undo step`, async () => {
+    const { shared, asha, ben } = await twoPeople(BLUE_LINE, {
+      findReplace: true,
+    });
+    const settled = (text: string) => {
+      expect(linesOfText(asha)).toBe(text);
+      expect(linesOfText(ben)).toBe(text);
+    };
+    shared.network.hold(true);
+    // Typed, half a word so far; taken out; made bold.
+    ben.view.dispatch(ben.state.tr.insertText("zeb", placeOf(ben, "wall") + 5));
+    const and = placeOf(ben, "and ");
+    ben.view.dispatch(ben.state.tr.delete(and, and + 4));
+    const the = placeOf(ben, "the ");
+    ben.commands.setTextSelection({ from: the, to: the + 3 });
+    ben.commands.setBold();
+    ben.commands.setTextSelection(placeOf(ben, "zeb") + 3);
+    toGreen(asha);
+    shared.network.hold(false);
+    shared.network.flush();
+    settled("The green wall zebthe green door");
+    // The rest of the word stands behind its start.
+    ben.view.dispatch(ben.state.tr.insertText("ra "));
+    settled("The green wall zebra the green door");
+    expect(boldWords(asha)).toEqual(["the"]);
+    asha.commands.undo();
+    settled("The blue wall zebra the blue door");
+    expect(boldWords(ben)).toEqual(["the"]);
+  });
+
+test("collaboration: a block two people left incomplete is completed, with everything in it", async () => {
+  const { shared, asha, ben } = await twoPeople(
+    "- One\n\n  Two\n\n  ```\n  code\n  ```\n- Room",
+  );
+  const cut = (editor: Editor, words: string) => {
+    const $at = editor.state.doc.resolve(placeOf(editor, words));
+    editor.view.dispatch(editor.state.tr.delete($at.before(), $at.after()));
+  };
+  shared.network.hold(true);
+  cut(asha, "One");
+  cut(ben, "Two");
+  ben.view.dispatch(ben.state.tr.insertText("!", placeOf(ben, "code") + 4));
+  shared.network.hold(false);
+  shared.network.flush();
+  await vi.waitFor(() => expect(linesOfText(asha)).toMatch(/code!\nRoom$/));
+  expect(ben.getJSON()).toEqual(asha.getJSON());
+  expect(asha.isEditable && ben.isEditable).toBe(true);
+  asha.view.dispatch(asha.state.tr.insertText("s", placeOf(asha, "Room") + 4));
+  expect(linesOfText(ben)).toMatch(/code!\nRooms$/);
+});
+
+test("collaboration: what a newer version wrote stays in the document, and this one stops writing until it is reloaded", async () => {
+  const { shared, asha } = await twoPeople("First line\n\nSecond line");
+  const fragment = shared.b.getXmlFragment("default");
+  asha.view.dispatch(asha.state.tr.insertText("typed ", placeOf(asha, "line")));
+  shared.b.transact(() => {
+    const kind = new Y.XmlElement("someNewerBlock");
+    const text = new Y.XmlText();
+    text.insert(0, "of a newer kind");
+    kind.insert(0, [text]);
+    fragment.insert(1, [kind]);
+    const second = fragment.get(2) as Y.XmlElement;
+    (second.get(0) as Y.XmlText).format(0, 6, { someNewerMark: {} });
+  }, "newer");
+  const kept = () => shared.a.getXmlFragment("default").toString();
+  expect(kept()).toContain("First typed line");
+  expect(kept()).toContain("of a newer kind");
+  expect(kept()).toMatch(/Second.* line/);
+  expect(asha.isEditable).toBe(false);
+  expect(linesOfText(asha)).toContain("First typed line");
+  // A colleague of the newer version takes it out again: writing goes on.
+  shared.b.transact(() => {
+    fragment.delete(1, 1);
+    ((fragment.get(1) as Y.XmlElement).get(0) as Y.XmlText).format(0, 6, {
+      someNewerMark: null,
+    });
+  }, "newer");
+  await vi.waitFor(() => expect(asha.isEditable).toBe(true));
+  expect(linesOfText(asha)).toBe("First typed line\nSecond line");
+});
+
+test("a gap at the start of a line keeps its words, and all that is typed before it; its note never gets into the text", async () => {
+  const onValueChange = vi.fn();
+  const screen = await render(
+    <TextEdit
+      format="markdown"
+      aria-label="Doc"
+      onValueChange={onValueChange}
+      suggestions={[]}
+      defaultValue={
+        "[Who](gap://who) sends the notes.\n\n- [ ] [Who](gap://who) calls"
+      }
+    />,
+  );
+  const editor = suggestionEditor(
+    await vi.waitFor(() => {
+      const root = screen.container.querySelector(".ProseMirror");
+      expect(root).not.toBeNull();
+      return root!;
+    }),
+  );
+  for (const at of [placeOf(editor, " calls") - 3, 1]) {
+    await vi.waitFor(() => {
+      editor.view.focus();
+      expect(document.activeElement).toBe(editor.view.dom);
+    });
+    editor.commands.setTextSelection(at);
+    await userEvent.keyboard("Ask ");
+  }
+  await vi.waitFor(() =>
+    expect((lastValue(onValueChange) as string).trim()).toBe(
+      "Ask [Who](gap://who) sends the notes.\n\n- [ ] Ask [Who](gap://who) calls",
+    ),
+  );
+  // The browser, or an extension of it, touches the gap's element while the caret is in its line.
+  for (const gap of editor.view.dom.querySelectorAll<HTMLElement>(
+    "[data-type=gap]",
+  )) {
+    gap.style.caretColor = "transparent";
+    for (const part of gap.querySelectorAll<HTMLElement>("*"))
+      part.style.caretColor = "transparent";
+  }
+  await new Promise((resolve) => setTimeout(resolve, 60));
+  expect(linesOfText(editor)).toBe("Ask Who sends the notes.\nAsk Who calls");
+});
+
+for (const order of ["together", "the list first", "the text first"])
+  test(`onSuggestionsKeep: what the host wrote shows and stays when the person types on (${order})`, async () => {
+    const seen: string[] = [];
+    const handleRef = React.createRef<TextEditHandle>();
+    const kept = "Wednesday: the hall and the stairs\n\nSecond";
+    function Host() {
+      const [value, setValue] = React.useState("Tuesday: the hall\n\nSecond");
+      const [list, setList] = React.useState([
+        { id: "day", from: "Tuesday", to: "Wednesday" },
+        {
+          id: "add",
+          place: { after: { quote: "the hall" } },
+          to: " and the stairs",
+        },
+      ]);
+      return (
+        <TextEdit
+          format="markdown"
+          aria-label="Doc"
+          value={value}
+          onValueChange={(next) => {
+            seen.push(next);
+            setValue(next);
+          }}
+          suggestions={list as never}
+          onSuggestionsKeep={() => {
+            const text = () => setValue(kept);
+            const taken = () => setList([]);
+            const [first, second] =
+              order === "the list first" ? [taken, text] : [text, taken];
+            setTimeout(() => {
+              first();
+              if (order === "together") second();
+              else setTimeout(second, 50);
+            });
+          }}
+          handleRef={handleRef}
+        />
+      );
+    }
+    const screen = await render(<Host />);
+    const editor = suggestionEditor(
+      await vi.waitFor(() => {
+        const root = screen.container.querySelector(".ProseMirror");
+        expect(root?.querySelectorAll("ins")).toHaveLength(2);
+        return root!;
+      }),
+    );
+    editor.commands.focus("end");
+    await vi.waitFor(() => expect(editor.isFocused).toBe(true));
+    expect(handleRef.current!.keepSuggestions()).toHaveLength(2);
+    await vi.waitFor(() =>
+      expect(linesOfText(editor)).toBe(
+        "Wednesday: the hall and the stairs\nSecond",
+      ),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await userEvent.keyboard("!");
+    await vi.waitFor(() => expect(seen.at(-1)).toBe(`${kept}!`));
+    expect(linesOfText(editor)).toBe(
+      "Wednesday: the hall and the stairs\nSecond!",
+    );
+  });

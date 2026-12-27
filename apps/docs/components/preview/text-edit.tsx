@@ -691,6 +691,7 @@ const VALUE_CHIPS: InlineChipResolver = {
             <Button
               variant="ghost"
               size="sm"
+              className="text-muted-foreground"
               onClick={() => replace(field.now)}
             >
               Make it plain text
