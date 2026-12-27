@@ -1,4 +1,4 @@
-// @vegastack command@0.211.0 sha256-GnAqe0+GzWnn1n51ffCiSZQ//5chQ7kMFEk1wrfFyAQ=
+// @vegastack command@0.211.0 sha256-qUexdUMqj6GG/bxtbtdwU4Bt4GyIKIYNHDgR9HDfv3w=
 
 "use client";
 
@@ -355,7 +355,7 @@ function CommandInput({
             // 20px inside the 32px InputGroup, under the 24px target floor the geometry lane
             // probes with a real `elementFromPoint`. `min-h-6` is the same correction Batch 3
             // applied to `ComboboxChipsInput` and the calendar's month/year dropdown.
-            "min-h-6 w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
+            "min-h-6 w-full text-sm outline-hidden in-data-[slot=popover-positioner]:h-full disabled:cursor-not-allowed disabled:opacity-50",
             className,
           )}
           {...props}
