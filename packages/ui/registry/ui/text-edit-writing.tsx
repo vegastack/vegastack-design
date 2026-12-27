@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.214.0 sha256-cMFq4FJj+PQC6ySIUMza+dejIE0ZAiEzYal+mdMk1mA=
+// @vegastack text-edit@0.214.0 sha256-8jr7twUbBkjdt/tF0rNcF80I5UTN0RV3RWA0lz+R8/I=
 
 // @vegastack text-edit
 

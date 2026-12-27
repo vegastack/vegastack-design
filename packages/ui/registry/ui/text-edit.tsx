@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.214.0 sha256-cMFq4FJj+PQC6ySIUMza+dejIE0ZAiEzYal+mdMk1mA=
+// @vegastack text-edit@0.214.0 sha256-8jr7twUbBkjdt/tF0rNcF80I5UTN0RV3RWA0lz+R8/I=
 
 "use client";
 
@@ -1444,21 +1444,34 @@ function EditorMissed({
   asked: boolean;
 }) {
   const [words, setWords] = React.useState("");
+  const read = React.useEffectEvent(() => {
+    setWords(
+      typed.current
+        .map((input) => {
+          if ("key" in input) return input.key === "Enter" ? "\n" : "";
+          const files = "files" in input ? input.files : [];
+          return [input.text, ...files.map((file) => file.name)].join(" ");
+        })
+        .join(""),
+    );
+  });
+  // The host may have put another text in place, which drops them.
+  React.useEffect(() => read());
   React.useEffect(() => {
-    const read = () =>
-      setWords(
-        typed.current
-          .map((input) =>
-            "text" in input ? input.text : input.key === "Enter" ? "\n" : "",
-          )
-          .join(""),
-      );
-    read();
-    // Heard here once the read view has kept it.
     const root = rootRef.current;
-    root?.addEventListener("beforeinput", read);
-    return () => root?.removeEventListener("beforeinput", read);
-  }, [rootRef, typed]);
+    // Once the read view has kept it.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const kept = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => read());
+    };
+    const events = ["beforeinput", "paste", "drop"];
+    for (const type of events) root?.addEventListener(type, kept);
+    return () => {
+      clearTimeout(timer);
+      for (const type of events) root?.removeEventListener(type, kept);
+    };
+  }, [rootRef]);
   const retry = React.useEffectEvent(again);
   React.useEffect(() => {
     const online = () => retry();

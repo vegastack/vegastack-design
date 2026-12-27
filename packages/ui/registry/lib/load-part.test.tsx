@@ -44,14 +44,27 @@ test("a part that couldn't load leaves the page and what was typed, and loads on
     .toBeVisible();
   await userEvent.keyboard(" hang low");
   await expect.element(parts.getByText(/hang low/)).toBeVisible();
+  const pasted = new DataTransfer();
+  pasted.setData("text/plain", " by the door");
+  document.activeElement!.dispatchEvent(
+    new ClipboardEvent("paste", {
+      clipboardData: pasted,
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+  await expect.element(parts.getByText(/hang low\s+by the door/)).toBeVisible();
   await expect.element(parts.getByText("The lamps")).toBeVisible();
   await expect.element(parts.getByLabelText("Name")).toHaveValue("Half a name");
   await parts.unmount();
 
   // A browser's own `import()` never fetches a failed file twice, a bundler's does: a loader here.
   let away = true;
+  let attempts = 0;
   const Part = loadPart(
     async () => {
+      attempts += 1;
+      await new Promise((resolve) => setTimeout(resolve, 20));
       if (away) throw new Error("Failed to load chunk");
       return ({ name }: { name: string }) => <p>Here is {name}</p>;
     },
@@ -60,6 +73,10 @@ test("a part that couldn't load leaves the page and what was typed, and loads on
   const screen = await render(<Part name="Ada" />);
   const again = screen.getByRole("button", { name: "Try again" });
   await again.click();
+  await expect.poll(() => attempts).toBe(2);
+  // One press, one attempt: a miss never asks again by itself.
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  expect(attempts).toBe(2);
   await expect.element(again).toBeVisible();
   away = false;
   await again.click();

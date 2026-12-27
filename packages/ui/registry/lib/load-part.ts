@@ -1,4 +1,4 @@
-// @vegastack load-part@0.213.0 sha256-QucWz9JN6z5KnWwXhEi3LVuY2b6AIkN6KwcbFBz5gm8=
+// @vegastack load-part@0.213.0 sha256-XJn9tfzAb5p6RkXs9Qsf6QKpNXHFF0CLSm5LpE2QWFM=
 
 "use client";
 
@@ -56,7 +56,11 @@ export function loadPart<P extends object>(
   return function LoadPart(props) {
     const [Part, setPart] = React.useState(() => next);
     const [busy, startAgain] = React.useTransition();
-    const again = () => startAgain(() => setPart(() => next));
+    const again = () => {
+      // Taken now: React runs an update again when a load ends, and `next` is another one by then.
+      const attempted = next;
+      startAgain(() => setPart(() => attempted));
+    };
     return React.createElement(
       Missed.Provider,
       { value: failed({ again, busy }, props) },
