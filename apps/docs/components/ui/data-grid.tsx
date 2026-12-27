@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.206.1 sha256-0GuDn5wtRvfU50XB1qa4sctxNPo735prpFU4+Q23uoQ=
+// @vegastack data-grid@0.206.1 sha256-Rq2hVzORD5gH/W/mROxOAwpIVtpISg6s/AWF/GPBtLc=
 
 "use client";
 
@@ -1622,6 +1622,10 @@ const RowOpenButton = React.memo(function RowOpenButton({
   );
 });
 
+/** What a click opens in a resting cell: a value's display, or a built-in editor's own trigger. */
+const RESTING_VALUE =
+  '[data-slot="editable-cell-display"], [data-slot="select-trigger"], [data-slot="date-picker-trigger"]';
+
 function GridCellImpl<T>({
   placed,
   rowEdge,
@@ -1682,6 +1686,8 @@ function GridCellImpl<T>({
       editor?.type === "number" ||
       editor?.type === "custom");
   const tapped = React.useRef(false);
+  // The last press extended the range: its click opens nothing.
+  const extended = React.useRef(false);
   // The cell itself opens a hinted value too: its display is only as wide as its text, and an empty
   // one is next to nothing to aim at. What isn't the cell's keeps its own press: a control in it
   // (Open, a link chip), the fill handle, and whatever bubbled here through a portal.
@@ -1851,26 +1857,41 @@ function GridCellImpl<T>({
         cellsMode || hinted
           ? (event) => {
               tapped.current = event.pointerType === "touch";
+              extended.current = false;
               if (cellsMode && event.button === 0)
                 api.pointerDown(rowId, key, event.shiftKey);
             }
           : undefined
       }
-      // Shift+press extends the range, so the keys are the grid's whatever the press was on: the
-      // cell takes the focus a resting value would keep (Delete then empties the range).
-      onMouseDown={
+      // Shift+press extends the range, so the keys are the grid's whatever resting value the press was
+      // on: the cell takes the focus the value would keep (Delete then empties the range), and the
+      // value's editor stays closed. Not in a field someone types in: Shift selects its text.
+      onMouseDownCapture={
         cellsMode && !editing
           ? (event) => {
+              const target = event.target as Element;
               if (
                 event.button !== 0 ||
                 !event.shiftKey ||
-                !(event.target as Element).closest(
-                  '[data-slot="editable-cell-display"]',
-                )
+                !target.closest(RESTING_VALUE) ||
+                target.closest("input, textarea, [contenteditable=true]")
               )
                 return;
               event.preventDefault();
+              event.stopPropagation();
+              extended.current = true;
               event.currentTarget.focus({ preventScroll: true });
+            }
+          : undefined
+      }
+      onClickCapture={
+        cellsMode
+          ? (event) => {
+              // `detail` 0: a key's click, not the press's own.
+              if (!extended.current || event.detail === 0) return;
+              extended.current = false;
+              event.preventDefault();
+              event.stopPropagation();
             }
           : undefined
       }

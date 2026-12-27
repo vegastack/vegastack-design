@@ -1796,6 +1796,14 @@ test("cells mode: after Shift+click on a value, Delete empties the range", async
           readOnlyHint: false,
           editable: { type: "text" },
         },
+        {
+          key: "amount",
+          header: "Amount",
+          editable: {
+            type: "select",
+            options: [{ value: "1", label: "One" }],
+          },
+        },
       ],
     }),
   );
@@ -1809,6 +1817,23 @@ test("cells mode: after Shift+click on a value, Delete empties the range", async
   expect(document.activeElement).toBe(cellAt("d2", "stage"));
   await userEvent.keyboard("{Delete}");
   await expect.poll(() => onCellsCommit.mock.calls.length).toBe(1);
+  // A choice's own list stays closed too, and a plain click still opens the value.
+  await userEvent.click(
+    cellAt("d2", "amount").querySelector<HTMLElement>(
+      '[data-slot="select-trigger"]',
+    )!,
+    { modifiers: ["Shift"] },
+  );
+  expect(document.activeElement).toBe(cellAt("d2", "amount"));
+  expect(document.querySelector('[role="listbox"]')).toBeNull();
+  await userEvent.click(
+    cellAt("d1", "stage").querySelector<HTMLElement>(
+      '[data-slot="editable-cell-display"]',
+    )!,
+  );
+  await expect
+    .poll(() => cellAt("d1", "stage").querySelector("input"))
+    .not.toBeNull();
 });
 
 test("cells mode: Shift+Space a row, Ctrl+Space a column, ⌘/Ctrl+A all, Escape back to one cell", async () => {
