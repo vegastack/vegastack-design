@@ -1,4 +1,4 @@
-// @vegastack toast@0.208.1 sha256-wcwkPRfuMSJw0W/P/c9xFxJStBEx1dF4UgFIz3/EW2A=
+// @vegastack toast@0.208.1 sha256-Am2S73IdtnEYMK9kFAIfo+09TwZQnPxNI2K7Wi31JHw=
 
 "use client";
 
@@ -851,7 +851,7 @@ function ToastBody({
         <span className="w-1 shrink-0" aria-hidden="true" />
       ) : (
         <span className={box}>
-          <ToastClose className="my-0 me-0 after:-start-1.5" />
+          <ToastClose className="my-0 me-0 after:-start-1.5 pointer-coarse:after:-start-1.5" />
         </span>
       )}
     </ToastContent>

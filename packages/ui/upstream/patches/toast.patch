@@ -149,7 +149,7 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/toast.tsx b/toast.tsx
-index 325d01b..0b7d003 100644
+index 325d01b..9735e0c 100644
 --- a/toast.tsx
 +++ b/toast.tsx
 @@ -1,60 +1,459 @@
@@ -1086,7 +1086,7 @@ index 325d01b..0b7d003 100644
 +        <span className="w-1 shrink-0" aria-hidden="true" />
 +      ) : (
 +        <span className={box}>
-+          <ToastClose className="my-0 me-0 after:-start-1.5" />
++          <ToastClose className="my-0 me-0 after:-start-1.5 pointer-coarse:after:-start-1.5" />
 +        </span>
 +      )}
 +    </ToastContent>
