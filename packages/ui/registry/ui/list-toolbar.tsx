@@ -635,16 +635,19 @@ function ListToolbarSheetHeader({
       className={cn("pb-2", head?.onBack && "[--start:3.25rem]")}
     >
       {head?.onBack ? (
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={head.backLabel ?? "Back"}
-          data-slot="list-toolbar-sheet-back"
-          onClick={head.onBack}
-          className="absolute start-1.5 top-1 size-11 rounded-full"
-        >
-          <ChevronLeft aria-hidden />
-        </Button>
+        // In the ×'s column, across from the action, on the title's first line.
+        <div className="col-start-1! row-span-2 row-start-1 -my-3 flex h-13 items-center self-start ps-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={head.backLabel ?? "Back"}
+            data-slot="list-toolbar-sheet-back"
+            onClick={head.onBack}
+            className="size-11 rounded-full"
+          >
+            <ChevronLeft aria-hidden />
+          </Button>
+        </div>
       ) : null}
       <DrawerTitle>{head?.title ?? title}</DrawerTitle>
       {head?.end != null ? (
