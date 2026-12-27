@@ -20632,7 +20632,7 @@
         "mechanisms": ["css-state-transition"],
         "reducedMotion": {
           "status": "observed",
-          "rationale": "Skeleton shimmer is animate-pulse (the sanctioned loader exception), static under reduced motion; row/cell state changes are immediate colour swaps per doctrine."
+          "rationale": "Skeleton shimmer is animate-pulse (the sanctioned loader exception), static under reduced motion; row/cell state changes are immediate colour swaps per doctrine; rows that leave, move or come (WAAPI on the motion tokens) change at once."
         }
       },
       "engines": [
@@ -20682,7 +20682,8 @@
         "Roving cells and headers; focus kept by row id across refetches; IME never moves or commits",
         "Load-more fires once per page; a failed load keeps rows; readOnly never edits",
         "A group's totals stand under their columns, its long name is cut before them, and it adds rows only where the grid is edited",
-        "Phone rows: a long press selects without opening, a tap toggles while selecting and opens otherwise"
+        "Phone rows: a long press selects without opening, a tap toggles while selecting and opens otherwise",
+        "A row that leaves is out of the list, the keyboard and the accessibility tree at once; no row is drawn over another"
       ],
       "testFiles": ["packages/ui/registry/ui/data-grid.test.tsx"],
       "coverage": {

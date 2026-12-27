@@ -3266,3 +3266,83 @@ test("a column hidden from its own menu gives the focus to the header that takes
   await new Promise((r) => setTimeout(r, 100));
   expect(document.activeElement).toBe(document.body);
 });
+
+test("rows that leave are out of the list at once and fade before the others move", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = `${geometryCss}
+    :root { --duration-state-exit: 160ms; --duration-layout: 280ms; --duration-quick: 180ms; }`;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const deals = Array.from({ length: 12 }, (_, i) => ({
+    id: `d${i}`,
+    name: `Deal ${i}`,
+    stage: i % 3 ? "Open" : "Won",
+    amount: i,
+  }));
+  const grid = (data: Deal[]) =>
+    cellsGrid({
+      data,
+      columns: [
+        { key: "name", header: "Name", width: 160 },
+        { key: "stage", header: "Stage", width: 120 },
+      ],
+      rowHeight: "short",
+      maxHeight: "600px",
+      virtualize: true,
+    });
+  const screen = await render(grid(deals));
+  const leaving = () =>
+    document.querySelector<HTMLElement>("[data-slot=data-grid-leaving]");
+  /** The first rows drawn over each other in this frame, if any. */
+  const overlap = () => {
+    const drawn = [
+      ...document.querySelectorAll<HTMLElement>(
+        "[data-slot=data-grid-row], [data-slot=data-grid-leaving-row]",
+      ),
+    ]
+      .filter(
+        (row) =>
+          Number(getComputedStyle(row).opacity) > 0.01 &&
+          Number(getComputedStyle(row.closest("table")!).opacity) > 0.01,
+      )
+      .map((row) => ({
+        text: row.textContent,
+        at: row.getBoundingClientRect(),
+      }))
+      .sort((a, b) => a.at.top - b.at.top);
+    const i = drawn.findIndex(
+      ({ at }, n) => n > 0 && drawn[n - 1]!.at.bottom - at.top > 1,
+    );
+    return i < 0 ? null : `${drawn[i - 1]!.text} / ${drawn[i]!.text}`;
+  };
+  const watch = async () => {
+    const over = new Set<string>();
+    const end = performance.now() + 800;
+    while (performance.now() < end) {
+      const found = overlap();
+      if (found) over.add(found);
+      await new Promise((next) => requestAnimationFrame(next));
+    }
+    return [...over];
+  };
+
+  cellAt("d1", "name").focus();
+  await screen.rerender(grid(deals.filter((d) => d.stage === "Won")));
+  const ghost = leaving()!;
+  expect(ghost.textContent).toContain("Deal 1");
+  expect(ghost.inert).toBe(true);
+  expect(ghost.ariaHidden).toBe("true");
+  expect(ghost.querySelector("[data-row-id], [data-grid-row]")).toBeNull();
+  expect(screen.getByRole("row", { name: /Deal 1\b/ }).query()).toBeNull();
+  expect(await watch()).toEqual([]);
+  expect(leaving()).toBeNull();
+  expect(document.activeElement).not.toBe(document.body);
+
+  // All of them back, and away again before they have settled.
+  await screen.rerender(grid(deals));
+  expect(await watch()).toEqual([]);
+  await screen.rerender(grid(deals.filter((d) => d.stage === "Won")));
+  await screen.rerender(grid(deals));
+  expect(leaving()).toBeNull();
+  expect(document.querySelectorAll('[data-row-id="d1"]')).toHaveLength(1);
+});

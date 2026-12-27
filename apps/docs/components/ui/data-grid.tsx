@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.207.0 sha256-QbJu++g+JDSBY3z7S9zMm+TEB7NcTbaZquqFrr8zb2U=
+// @vegastack data-grid@0.207.0 sha256-DUYUzjUzZDB5q8l2gNDWPqQsMmwQK0GrzWIfablqfHw=
 
 "use client";
 
@@ -2998,7 +2998,7 @@ interface GridBodyProps<T> {
   getRowLabel: ((row: T) => string) | undefined;
 }
 
-/** The most rows a row glides past to its new place. */
+/** Rows past the screen's edges that still glide in and out over it. */
 const GLIDE_ROWS = 8;
 
 /**
@@ -3013,6 +3013,50 @@ function rowsChanged<T>(
   if (was.length !== now.length) return true;
   const ids = new Set(was.map((item) => item.id));
   return now.some((item) => !ids.has(item.id));
+}
+
+/**
+ * Rows that just left the list, drawn where they stood while they fade: their own elements in a
+ * copy of the table's frame, over the grid. The list has let go of them already, so the copy is no
+ * part of it: hidden from assistive technology, out of reach of focus, and named by no attribute a
+ * row or a cell is found with.
+ */
+function fadeAway(
+  viewport: HTMLElement,
+  table: HTMLTableElement,
+  rows: readonly { row: HTMLElement; top: number }[],
+  rowPx: number,
+  timing: KeyframeAnimationOptions,
+): () => void {
+  const sheet = table.cloneNode(false) as HTMLTableElement;
+  for (const name of sheet.getAttributeNames())
+    if (!["class", "style", "data-layout", "data-page"].includes(name))
+      sheet.removeAttribute(name);
+  sheet.dataset.slot = "data-grid-leaving";
+  sheet.ariaHidden = "true";
+  sheet.inert = true;
+  sheet.style.position = "absolute";
+  sheet.style.insetInlineStart = "0";
+  sheet.style.top = `${rows[0]!.top}px`;
+  const columns = table.querySelector(":scope > colgroup");
+  if (columns) sheet.append(columns.cloneNode(true));
+  const body = sheet.createTBody();
+  let bottom = rows[0]!.top;
+  for (const { row, top } of rows) {
+    if (top > bottom) body.insertRow().style.height = `${top - bottom}px`;
+    for (const el of [row, ...row.querySelectorAll<HTMLElement>("*")])
+      for (const name of ["id", "data-row-id", "data-grid-row"])
+        el.removeAttribute(name);
+    row.dataset.slot = "data-grid-leaving-row";
+    body.append(row);
+    bottom = top + rowPx;
+  }
+  viewport.append(sheet);
+  sheet.animate([{ opacity: 1 }, { opacity: 0 }], {
+    ...timing,
+    fill: "forwards",
+  }).onfinish = () => sheet.remove();
+  return () => sheet.remove();
 }
 
 /**
@@ -3070,66 +3114,152 @@ function GridBody<T>({
   const virtualItems = virtualize ? rowVirtualizer.getVirtualItems() : null;
   const body = React.useRef<HTMLTableSectionElement>(null);
   const reducedMotion = usePrefersReducedMotion();
-  /** The rows on screen at the last commit, by id, with their place in the list. */
+  /** The rows drawn at the last commit, by id: their place in the list and their element. */
   const drawn = React.useRef<{
     items: readonly GridItem<T>[];
-    places: ReadonlyMap<string, number>;
+    rows: ReadonlyMap<string, { index: number; row: HTMLElement }>;
   } | null>(null);
+  /** Ends what still moves: every row is where it belongs, and none that left is still drawn. */
+  const settle = React.useRef(() => {});
+  React.useLayoutEffect(() => () => settle.current(), []);
   const entries = virtualItems
     ? virtualItems.map((virtual) => ({
         item: items[virtual.index]!,
         index: virtual.index,
       }))
     : items.map((item, index) => ({ item, index }));
-  // Rows that leave fold away: the ones that stay glide to their new place, and the ones that come
-  // fade in. Places are read from the list, never measured, so a scroll tick costs no layout.
+  // Rows that leave fade where they stood; then the ones that stay glide to their new place, the
+  // summary row with them; then the ones that come fade in. One after another, so no row is ever
+  // drawn over another. Places are read from the list, never measured per row, so a scroll tick
+  // costs no layout and a long list moves as fast as a short one.
   React.useLayoutEffect(() => {
     const was = drawn.current;
-    drawn.current = {
-      items,
-      places: new Map(entries.map(({ item, index }) => [item.id, index])),
-    };
     const node = body.current;
-    if (!was || !node || was.items === items) return;
-    // An open editor sits on its cell: nothing moves under it.
-    if (reducedMotion || editing || !rowsChanged(was.items, items)) return;
-    if (typeof node.animate !== "function") return;
-    const glide = motionToken(
-      node,
-      "--duration-state",
-      "--motion-ease-standard",
-    );
-    const fade = motionToken(node, "--duration-quick", "--motion-ease-enter");
-    const rows = node.querySelectorAll<HTMLElement>(
+    if (!node) return;
+    const elements = node.querySelectorAll<HTMLElement>(
       ":scope > tr:not([data-slot=data-grid-virtual-pad])",
     );
-    // Without virtualization every row is here: only the ones on screen move.
+    const now = new Map(
+      entries.map(({ item, index }, at) => [
+        item.id,
+        { index, row: elements[at]! },
+      ]),
+    );
+    drawn.current = { items, rows: now };
+    // An open editor sits on its cell: nothing moves under it.
+    if (editing) settle.current();
+    if (!was || was.items === items || !rowsChanged(was.items, items)) return;
+    settle.current();
+    if (reducedMotion || editing || typeof node.animate !== "function") return;
+    const table = node.closest("table");
+    if (!viewport || !table) return;
+
     const px = rowPx ?? 40;
+    // A list that got shorter may have pulled the scroll back with it.
+    const scrollTop = viewport.scrollTop;
+    const pulled = virtualItems
+      ? (rowVirtualizer.scrollOffset ?? scrollTop) - scrollTop
+      : 0;
+    // Without virtualization every row is here: only the ones on screen move.
     const top = virtualItems ? 0 : node.getBoundingClientRect().top;
     const from = virtualItems ? 0 : Math.floor(-top / px) - GLIDE_ROWS;
     const to = virtualItems
       ? Infinity
       : Math.ceil((window.innerHeight - top) / px) + GLIDE_ROWS;
-    entries.forEach(({ item, index }, at) => {
-      const row = rows[at];
-      const before = was.places.get(item.id);
-      if (!row || before === index || index < from || index > to) return;
-      // One that comes from far would cross the others on its way: it fades in as well.
-      if (
-        before === undefined ||
-        rowPx == null ||
-        Math.abs(before - index) > GLIDE_ROWS
-      )
-        row.animate([{ opacity: 0 }, { opacity: 1 }], fade);
-      else
-        row.animate(
+    const near = (index: number) => index >= from && index <= to;
+
+    const running: Animation[] = [];
+    let wait = 0;
+    let remove = () => {};
+    settle.current = () => {
+      for (const animation of running) animation.cancel();
+      remove();
+    };
+
+    // Still in the list but past the window's edge is moved, not gone.
+    const gone = new Map([...was.rows].filter(([id]) => !now.has(id)));
+    if (gone.size > 0) for (const { id } of items) gone.delete(id);
+    const left =
+      rowPx == null
+        ? []
+        : [...gone.values()]
+            .filter(({ index }) => near(index))
+            .map(({ index, row }) => ({
+              row,
+              top: headerPx + index * rowPx - pulled,
+            }))
+            .filter(
+              ({ top }) =>
+                top + rowPx > scrollTop + headerPx &&
+                top + rowPx <= scrollTop + viewport.clientHeight,
+            );
+    if (left.length > 0) {
+      const fade = motionToken(
+        node,
+        "--duration-state-exit",
+        "--motion-ease-exit",
+      );
+      wait = Number(fade.duration);
+      remove = fadeAway(viewport, table, left, rowPx!, fade);
+    }
+
+    const glide = {
+      ...motionToken(node, "--duration-layout", "--motion-ease-standard"),
+      delay: wait,
+      fill: "backwards" as const,
+    };
+    const move = (el: HTMLElement, by: number) =>
+      running.push(
+        el.animate(
           [
-            { transform: `translateY(${(before - index) * rowPx}px)` },
+            { transform: `translateY(${by}px)` },
             { transform: "translateY(0)" },
           ],
           glide,
-        );
-    });
+        ),
+      );
+    // Measured before anything moves: from where it was, or from the viewport's edge it sticks to.
+    const foot = table.tFoot;
+    if (foot && rowPx != null) {
+      const at = foot.getBoundingClientRect();
+      const before = Math.min(
+        node.getBoundingClientRect().bottom +
+          (was.items.length - items.length) * rowPx -
+          pulled,
+        viewport.getBoundingClientRect().bottom - at.height,
+      );
+      if (Math.abs(before - at.top) >= 1) move(foot, before - at.top);
+    }
+
+    const come: HTMLElement[] = [];
+    let moves = false;
+    // One that changed its order would cross the others on its way: it fades in as well.
+    let last = -1;
+    for (const [id, { index, row }] of now) {
+      if (!near(index)) continue;
+      const before = was.rows.get(id)?.index;
+      if (
+        rowPx == null ||
+        before === undefined ||
+        before < last ||
+        !near(before)
+      ) {
+        if (before !== index) come.push(row);
+        continue;
+      }
+      last = before;
+      const by = (before - index) * rowPx - pulled;
+      if (by === 0) continue;
+      moves = true;
+      move(row, by);
+    }
+    const fade = {
+      ...motionToken(node, "--duration-quick", "--motion-ease-enter"),
+      delay: wait + (moves ? Number(glide.duration) : 0),
+      fill: "backwards" as const,
+    };
+    for (const row of come)
+      running.push(row.animate([{ opacity: 0 }, { opacity: 1 }], fade));
   });
   // Content-sized rows are measured; fixed rows never are (their size is exact).
   const measure =
