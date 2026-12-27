@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "76fb0720230bd77de37154858da3b2045aeb2345a3bdcda77162fa4cec3afb07",
+  "contractSha256": "05c1dae7117abdf8bf1ae8cda4407952e43b943652b8cc85a368a8e635226d08",
   "expectedCounts": {
-    "totalRegistryItems": 955,
+    "totalRegistryItems": 956,
     "components": 342,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
-    "libs": 43,
+    "libs": 44,
     "chartBlocks": 68
   },
   "records": [
@@ -10335,6 +10335,17 @@
       "family": "lib",
       "sourceFiles": [
         "packages/ui/registry/lib/add-row.ts"
+      ],
+      "docsSlug": "/docs/guides/components",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "panel-row",
+      "inventoryClass": "lib",
+      "wave": "Libs",
+      "family": "lib",
+      "sourceFiles": [
+        "packages/ui/registry/lib/panel-row.ts"
       ],
       "docsSlug": "/docs/guides/components",
       "contractStatus": "reconciled"
