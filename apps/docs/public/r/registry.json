@@ -4209,13 +4209,18 @@
           "path": "packages/ui/registry/ui/editable-cell.tsx",
           "type": "registry:ui",
           "target": "@ui/editable-cell.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/editable-cell-saves.tsx",
+          "type": "registry:ui",
+          "target": "@ui/editable-cell-saves.tsx"
         }
       ],
       "meta": {
         "whenToUse": "Any optimistic inline edit of a single value — grid cells (focusMode=managed), record-page property lists, settings rows — where the write is async and can fail.",
         "whenNotToUse": "Debounced save-as-you-type on a standing form field (AutoSaveInput), or whole forms (Field).",
         "version": "0.208.1",
-        "integrity": "sha256-z3KwfowRhxunlwQQTZ4IJ2GS4P9AyD8C8G1IbIqgyTw="
+        "integrity": "sha256-FEJ4/HfJ+tj4l28WbWESo3LxHefdrFy/3YmIolREBbk="
       }
     },
     {
@@ -19783,7 +19788,7 @@
         "whenToUse": "The top of every record page and every record peek: task, meeting, row, page, company, project.",
         "whenNotToUse": "A list page header with tabs and a primary action (PageHeader), or a section title inside a record (SectionHeading).",
         "version": "0.212.0",
-        "integrity": "sha256-FiVMnItMkmv7NhHE3IeKdbqWkKcD9ZfiOxaII3t8Mgs="
+        "integrity": "sha256-Jel1bF3rwSlVblN4i41rosiyj5JntNm9v2edbRKrxS4="
       }
     },
     {

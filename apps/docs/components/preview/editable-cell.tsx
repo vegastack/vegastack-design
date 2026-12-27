@@ -13,12 +13,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { EditableCell, InlineEditTrigger } from "@/components/ui/editable-cell";
 import {
-  EditableCell,
   type EditableCellSaves,
   EditableCellSavesProvider,
-  InlineEditTrigger,
-} from "@/components/ui/editable-cell";
+} from "@/components/ui/editable-cell-saves";
 import { PriorityIcon } from "@/components/ui/priority-icon";
 import {
   PropertyLabel,
@@ -98,12 +97,13 @@ export function editableCellConflict(): ReactNode {
 }
 
 const NO_ANSWER_SAVES: EditableCellSaves = {
-  failure: () => "away",
+  failure: () => ({ kind: "away" }),
   // An app asks again with growing pauses, and at once when the connection is back.
   whenBack: (attempt) => {
     const timer = setInterval(() => void attempt(), 4000);
     return () => clearInterval(timer);
   },
+  hold: () => () => {},
   left: () => {},
 };
 

@@ -158,10 +158,17 @@ again. `saveErrorToast={false}` leaves the toast to the host, as a grid does.
 ### No answer from the server
 
 Only the app knows what an error means and when its server is back. Tell every cell once, around the
-app, with `EditableCellSavesProvider`: `failure` reads the error, `whenBack` runs the save again by
-itself after no answer ("Not saved yet"), and `left` tells the person when the words of a field that
-is gone were refused. An error read as `refused` shows its reason without Try again. Call
-`dropUnsavedValues()` when somebody else signs in.
+app, with `EditableCellSavesProvider` from `@/components/ui/editable-cell-saves` (a small file of its
+own, so the app's first load doesn't carry the cell):
+
+- `failure` reads the error, and may put it in words. One read as `refused` shows its reason without
+  Try again.
+- `whenBack` runs the save again by itself after no answer ("Not saved yet").
+- `hold` asks before the page goes while a value is kept.
+- `left` tells the person when the words of a field that is gone were refused.
+
+Call `dropUnsavedValues()` when somebody else signs in. Two cells with one `saveKey` (a record's page
+and its peek) show and send the same value.
 
 <ComponentPreview
   name="editableCellNoAnswer"

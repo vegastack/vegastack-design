@@ -1,4 +1,4 @@
-// @vegastack editable-cell@0.208.1 sha256-z3KwfowRhxunlwQQTZ4IJ2GS4P9AyD8C8G1IbIqgyTw=
+// @vegastack editable-cell@0.208.1 sha256-FEJ4/HfJ+tj4l28WbWESo3LxHefdrFy/3YmIolREBbk=
 
 "use client";
 
@@ -6,6 +6,13 @@ import * as React from "react";
 import { cn, mergeRefs } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import {
+  type FieldKey,
+  keepUnsaved,
+  SavesContext,
+  unsavedOf,
+  watchUnsaved,
+} from "@/components/ui/editable-cell-saves";
 import { toast } from "@/components/ui/toast";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 import {
@@ -1089,169 +1096,6 @@ function textOf(
 }
 
 /**
- * What a failed save's error means. `away`: no answer, so the same words may be sent again by
- * themselves. `again`: a fault worth another try by hand. `refused`: the same words would be
- * refused again, so only the reason shows.
- */
-export type EditableCellFailure = "away" | "again" | "refused";
-
-/** What only the app knows about failed saves (`EditableCellSavesProvider`). */
-export interface EditableCellSaves {
-  /** Reads the error `onSave` rejected with. */
-  failure: (error: unknown) => EditableCellFailure;
-  /**
-   * Runs `attempt` once the server may be back, until it answers `"done"` (saved, or refused).
-   * Returns the stop.
-   */
-  whenBack: (attempt: () => Promise<"done" | "away">) => () => void;
-  /** The words of a field that is gone couldn't be saved: the app tells the person, with the words. */
-  left: (words: string, label: string, error: unknown) => void;
-}
-
-const SavesContext = React.createContext<EditableCellSaves | null>(null);
-
-/**
- * Tells every `EditableCell` below what a failed save means and when to try again. Once, around the
- * app. Without it a cell with a `saveKey` keeps a failed value too, and waits for Try again.
- *
- * @example
- * <EditableCellSavesProvider value={saves}>{children}</EditableCellSavesProvider>
- */
-export function EditableCellSavesProvider({
-  value,
-  children,
-}: {
-  value: EditableCellSaves;
-  children: React.ReactNode;
-}) {
-  return <SavesContext value={value}>{children}</SavesContext>;
-}
-
-/** What an unsaved value says when its server never answered. */
-const NOT_SAVED = "Not saved yet";
-
-/** A value on its way to the server, or not saved yet. It may outlive its cell. */
-interface UnsavedValue {
-  next: string;
-  /** Null while its first save is still on its way. */
-  failed: UnsavedReason | null;
-  /** How it is sent: its cell's own `onSave`, the newest while the cell is there. */
-  send: (next: string) => void | Promise<void>;
-  /** Sends it again; the attempt under way when there is one. */
-  attempt: () => Promise<"done" | "away">;
-  /** Nothing is sent or shown any more; an answer still on its way is ignored. */
-  end: () => void;
-  /** Its cell is gone for good: words nothing sends again by itself are handed to the app. */
-  leave: () => void;
-  /** The cell that shows it; null while none does. */
-  shown:
-    ((news: "saved" | "failed" | "reverted", error?: unknown) => void) | null;
-}
-
-interface UnsavedReason {
-  message: string;
-  kind: EditableCellFailure;
-}
-
-/** The unsaved values by `saveKey`, for a cell that comes back. */
-const unsaved = new Map<string, UnsavedValue>();
-
-/**
- * Drops every value kept under a `saveKey`: for whoever signs in next, nothing is shown and nothing
- * is sent.
- */
-export function dropUnsavedValues(): void {
-  for (const entry of [...unsaved.values()]) entry.end();
-}
-
-/** `next`, sent once as `sent`, until it is saved, refused for good, replaced or dropped. */
-function unsavedValue(
-  next: string,
-  sent: Promise<void>,
-  {
-    send,
-    words,
-    name,
-    saveKey,
-    saves,
-    shown,
-  }: {
-    send: UnsavedValue["send"];
-    /** `next` as the person read it. */
-    words: string;
-    name: string;
-    saveKey: string | undefined;
-    saves: EditableCellSaves | null;
-    shown: UnsavedValue["shown"];
-  },
-): UnsavedValue {
-  let over = false;
-  let underway: Promise<"done" | "away"> | null = null;
-  let stopAsking: (() => void) | null = null;
-  let lastError: unknown;
-
-  const settle = async (answer: Promise<void>): Promise<"done" | "away"> => {
-    try {
-      await answer;
-    } catch (error) {
-      return over ? "done" : fail(error);
-    }
-    if (over) return "done";
-    entry.end();
-    entry.shown?.("saved");
-    return "done";
-  };
-  const fail = (error: unknown): "done" | "away" => {
-    if (saveKey === undefined) {
-      entry.end();
-      entry.shown?.("reverted", error);
-      return "done";
-    }
-    lastError = error;
-    const kind = saves?.failure(error) ?? "again";
-    const message =
-      kind === "away"
-        ? NOT_SAVED
-        : error instanceof Error && error.message
-          ? error.message
-          : `Couldn't save ${name}`;
-    entry.failed = { message, kind };
-    if (kind === "away") stopAsking ??= saves!.whenBack(() => entry.attempt());
-    else {
-      stopAsking?.();
-      stopAsking = null;
-    }
-    if (entry.shown) entry.shown("failed");
-    else entry.leave();
-    return kind === "away" ? "away" : "done";
-  };
-  const track = (answer: Promise<void>) =>
-    (underway = settle(answer).finally(() => (underway = null)));
-
-  const entry: UnsavedValue = {
-    next,
-    failed: null,
-    shown,
-    send,
-    attempt: () => underway ?? track((async () => entry.send(next))()),
-    end: () => {
-      over = true;
-      stopAsking?.();
-      if (saveKey !== undefined && unsaved.get(saveKey) === entry)
-        unsaved.delete(saveKey);
-    },
-    leave: () => {
-      if (over || !entry.failed || entry.failed.kind === "away") return;
-      entry.end();
-      saves?.left(words, name, lastError);
-    },
-  };
-  if (saveKey !== undefined) unsaved.set(saveKey, entry);
-  void track(sent);
-  return entry;
-}
-
-/**
  * `EditableCell` — an inline-editable value with an async save lifecycle.
  * Runs `InlineTextEditor` as the text leaf — edit looks like view: no border, ring or background,
  * the same box and line box in both modes — and layers on what every optimistic inline edit needs
@@ -1274,7 +1118,12 @@ function unsavedValue(
  * <EditableCell variant="cell" label="Amount" value={row.amount}
  *   onSave={(amount) => api.update(row.id, { amount })} />
  */
-export function EditableCell({
+export function EditableCell(props: EditableCellProps) {
+  // Another record's field is another cell: an open editor never takes its draft there.
+  return <Cell key={props.saveKey} {...props} />;
+}
+
+function Cell({
   value,
   onSave,
   onCommit,
@@ -1326,20 +1175,10 @@ export function EditableCell({
   // The value shown instead of `value` while it is on its way or not saved yet: let go once it is
   // saved (the host has updated `value`), replaced, or dropped with Escape. One left by a cell that
   // had this `saveKey` before is taken up again.
-  const keptNow = () => (saveKey && unsaved.get(saveKey)) || null;
-  const [held, setHeld] = React.useState<UnsavedValue | null>(keptNow);
-  const [failed, setFailed] = React.useState<UnsavedReason | null>(
-    held?.failed ?? null,
-  );
-  // Another record's cell now: what the last one held isn't this one's.
-  const [heldKey, setHeldKey] = React.useState(saveKey);
-  if (heldKey !== saveKey) {
-    const kept = keptNow();
-    setHeldKey(saveKey);
-    setHeld(kept);
-    setFailed(kept?.failed ?? null);
-    setInternalStatus("idle");
-  }
+  const [ownKey] = React.useState(() => Symbol("editable-cell"));
+  const fieldKey: FieldKey = saveKey ?? ownKey;
+  const [held, setHeld] = React.useState(() => unsavedOf(fieldKey));
+  const [failed, setFailed] = React.useState(held?.failed ?? null);
   // Inside a grid the status is spoken through the grid's one region (`AnnouncerScope`).
   const { announce: setAnnouncement, Announcer } = useAnnouncer({
     scoped: true,
@@ -1372,66 +1211,59 @@ export function EditableCell({
   }, [statusProp, setAnnouncement]);
 
   const handleCommitRef = React.useRef<(next: string) => void>(() => {});
-  /** What the cell does with news of `entry`. */
-  const show = React.useCallback(
-    (entry: () => UnsavedValue): NonNullable<UnsavedValue["shown"]> => {
-      let said: string | undefined;
-      return (news, error) => {
-        if (news === "failed") {
-          const reason = entry().failed!;
-          setFailed(reason);
-          setInternalStatus("error");
-          // Once, not at every try.
-          if (said !== reason.message)
-            setAnnouncement(`${name}: ${reason.message}`);
-          said = reason.message;
-          return;
-        }
-        setHeld(null);
-        setFailed(null);
-        setInternalStatus(news === "saved" ? "saved" : "error");
-        setAnnouncement(
-          news === "saved" ? "Saved" : `Couldn't save ${name} — value restored`,
-        );
-        if (news === "saved" || !saveErrorToast) return;
-        const id = toast.add({
-          type: "error",
-          title: `Couldn't save ${name}`,
-          description: error instanceof Error ? error.message : undefined,
-          actionProps: {
-            children: "Try again",
-            onClick: () => {
-              toast.close(id);
-              handleCommitRef.current(entry().next);
-            },
-          },
-        });
-      };
-    },
-    [name, saveErrorToast, setAnnouncement],
-  );
+  // What was said of the failure: once, not at every try by itself.
+  const said = React.useRef<string>(undefined);
   React.useEffect(() => {
-    if (!held) return;
-    held.shown ??= show(() => held);
-    return () => {
-      held.shown = null;
-      // Not a cell that is only drawn again (its effect runs right after).
-      setTimeout(() => {
-        if (!held.shown) held.leave();
-      });
-    };
-  }, [held, show]);
+    // It may have changed while the cell wasn't watching.
+    const now = unsavedOf(fieldKey);
+    setHeld(now);
+    setFailed(now?.failed ?? null);
+    setInternalStatus((was) =>
+      now ? (now.failed ? "error" : "saving") : was === "saved" ? was : "idle",
+    );
+    return watchUnsaved(fieldKey, (news, entry) => {
+      if (news === "failed") {
+        const { message } = entry.failed!;
+        setFailed(entry.failed);
+        setInternalStatus("error");
+        if (said.current !== message) setAnnouncement(`${name}: ${message}`);
+        said.current = message;
+        return;
+      }
+      said.current = undefined;
+      setHeld(news === "sent" ? entry : null);
+      setFailed(null);
+      setInternalStatus(
+        news === "sent" ? "saving" : news === "saved" ? "saved" : "idle",
+      );
+      if (news === "saved") setAnnouncement("Saved");
+    });
+  }, [fieldKey, name, setAnnouncement]);
   // Try again saves over the record as it is now, not as it was when the value was typed.
   React.useEffect(() => {
     if (held && save) held.send = save;
   }, [held, save]);
 
-  const letGo = () => {
-    held?.end();
-    setHeld(null);
-    setFailed(null);
-    setInternalStatus("idle");
+  /** A rejected value without a `saveKey`: back to `value`, said even once the cell is gone. */
+  const reverted = (next: string, error: unknown) => {
+    setInternalStatus("error");
+    setAnnouncement(`Couldn't save ${name} — value restored`);
+    if (!saveErrorToast) return;
+    const id = toast.add({
+      type: "error",
+      title: `Couldn't save ${name}`,
+      description: error instanceof Error ? error.message : undefined,
+      actionProps: {
+        children: "Try again",
+        onClick: () => {
+          toast.close(id);
+          handleCommitRef.current(next);
+        },
+      },
+    });
   };
+  const revertedRef = React.useRef(reverted);
+  revertedRef.current = reverted;
 
   const handleCommit = React.useCallback(
     (next: string) => {
@@ -1449,24 +1281,20 @@ export function EditableCell({
       }
       if (!save) return;
       const sent = save(next);
-      // Only the last value typed counts: an earlier one still on its way says nothing any more.
-      held?.end();
-      setFailed(null);
       if (sent == null || typeof sent.then !== "function") {
-        setHeld(null);
-        setInternalStatus("idle");
+        unsavedOf(fieldKey)?.drop();
         return;
       }
-      setInternalStatus("saving");
-      const entry: UnsavedValue = unsavedValue(next, sent, {
+      keepUnsaved(fieldKey, next, sent, {
         send: save,
         words: textOf(next, editor, dateFormat),
         name,
-        saveKey,
         saves,
-        shown: show(() => entry),
+        reverted:
+          saveKey === undefined
+            ? (error) => revertedRef.current(next, error)
+            : undefined,
       });
-      setHeld(entry);
     },
     [
       save,
@@ -1476,9 +1304,8 @@ export function EditableCell({
       label,
       name,
       saveKey,
+      fieldKey,
       saves,
-      held,
-      show,
       editor,
       dateFormat,
       setEditingState,
@@ -1724,7 +1551,7 @@ export function EditableCell({
           ? (event) => {
               if (event.key !== "Escape" || event.nativeEvent.isComposing)
                 return;
-              letGo();
+              held?.drop();
               // An open editor closes by itself; at rest the key is the value's, not the panel's.
               if (isEditing) return;
               event.preventDefault();
@@ -1773,6 +1600,7 @@ export function EditableCell({
               className="-my-1 min-h-6 text-xs"
               aria-label={`Try again, ${name}`}
               onClick={() => {
+                said.current = undefined;
                 setInternalStatus("saving");
                 void held?.attempt();
               }}

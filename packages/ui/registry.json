@@ -3729,6 +3729,11 @@
           "path": "packages/ui/registry/ui/editable-cell.tsx",
           "type": "registry:ui",
           "target": "@ui/editable-cell.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/editable-cell-saves.tsx",
+          "type": "registry:ui",
+          "target": "@ui/editable-cell-saves.tsx"
         }
       ],
       "meta": {

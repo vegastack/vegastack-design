@@ -26770,7 +26770,10 @@
       "since": "0.4.0",
       "family": "form",
       "wave": "Forms/editing",
-      "sourceFiles": ["packages/ui/registry/ui/editable-cell.tsx"],
+      "sourceFiles": [
+        "packages/ui/registry/ui/editable-cell.tsx",
+        "packages/ui/registry/ui/editable-cell-saves.tsx"
+      ],
       "publicSymbols": [
         {
           "name": "EditableCell",
@@ -26890,6 +26893,60 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "FieldKey",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/editable-cell.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "keepUnsaved",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/editable-cell.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SavesContext",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/editable-cell.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "unsavedOf",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/editable-cell.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "UnsavedValue",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/editable-cell.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "watchUnsaved",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/editable-cell.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -26975,7 +27032,7 @@
       ],
       "invariants": [
         "Enter commits, Escape cancels, an unchanged value never saves",
-        "An async save shows optimistic then saved; a rejection reverts and announces; a newer commit supersedes a slow one",
+        "An async save shows optimistic then saved; a rejection keeps the typed value under its saveKey (once sent again, never on another record), without one it reverts, and is announced; a newer commit supersedes a slow one",
         "maxLength stops typing, flags cut pastes and never commits an over-limit value",
         "Managed focus, read-only hint opening rules and seeded edits with onNavigate moves"
       ],
@@ -26999,51 +27056,6 @@
             {
               "name": "data-slot",
               "values": ["inline-edit-trigger"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "EditableCell": {
-          "attributes": [
-            {
-              "name": "data-align",
-              "values": ["end"]
-            },
-            {
-              "name": "data-empty",
-              "values": [""]
-            },
-            {
-              "name": "data-flush",
-              "values": [""]
-            },
-            {
-              "name": "data-focus-mode",
-              "values": []
-            },
-            {
-              "name": "data-slot",
-              "values": [
-                "editable-cell",
-                "editable-cell-status",
-                "editable-cell-unsaved"
-              ]
-            },
-            {
-              "name": "data-status",
-              "values": []
-            },
-            {
-              "name": "data-unsaved",
-              "values": [""]
-            },
-            {
-              "name": "data-variant",
-              "values": []
-            },
-            {
-              "name": "data-wrap",
-              "values": [""]
             }
           ],
           "cssVariables": []

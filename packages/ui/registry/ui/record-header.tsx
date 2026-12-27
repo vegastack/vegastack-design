@@ -1,4 +1,4 @@
-// @vegastack record-header@0.212.0 sha256-FiVMnItMkmv7NhHE3IeKdbqWkKcD9ZfiOxaII3t8Mgs=
+// @vegastack record-header@0.212.0 sha256-Jel1bF3rwSlVblN4i41rosiyj5JntNm9v2edbRKrxS4=
 
 "use client";
 
@@ -191,6 +191,12 @@ export function RecordHeader({
   const Heading = level === 1 ? "h1" : "h2";
   const reading = variant === "reading";
   const [renaming, setRenaming] = React.useState(defaultRenaming);
+  // Another record's title doesn't open because this one's was being edited.
+  const [renamingKey, setRenamingKey] = React.useState(titleSaveKey);
+  if (renamingKey !== titleSaveKey) {
+    setRenamingKey(titleSaveKey);
+    setRenaming(false);
+  }
   // The title's first line: 32px for the 26/600 title (and a peek's 20px), 40px for the serif one.
   const line = reading ? "h-10.5" : level === 1 ? "h-8" : "h-7";
   const minLine = reading ? "min-h-10.5" : level === 1 ? "min-h-8" : "min-h-7";
