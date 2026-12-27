@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.212.0 sha256-OaOIbHVIf4K+qVE3fTcEGciJvwdq1l/WTLOL5V7hTho=
+// @vegastack list-toolbar@0.212.0 sha256-nbbuokL97+mVnShV1OeaNetumu+i1hAwmA5+oPWsMGs=
 
 "use client";
 
@@ -535,7 +535,10 @@ export function ListToolbarButton({
           {marked ? (
             // The dot hangs on the icon, not the button: the same distance from the icon at every
             // button size (32, 28, a phone's 36).
-            <span data-slot="list-toolbar-mark" className="relative inline-flex">
+            <span
+              data-slot="list-toolbar-mark"
+              className="relative inline-flex"
+            >
               {React.isValidElement<{ className?: string }>(icon)
                 ? // Set: the icon in full ink, as on hover. On the icon itself: the ghost button
                   // greys any svg without a colour of its own, and that rule is the more specific.

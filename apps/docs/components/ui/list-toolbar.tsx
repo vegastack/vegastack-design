@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.212.0 sha256-OaOIbHVIf4K+qVE3fTcEGciJvwdq1l/WTLOL5V7hTho=
+// @vegastack list-toolbar@0.212.0 sha256-nbbuokL97+mVnShV1OeaNetumu+i1hAwmA5+oPWsMGs=
 
 "use client";
 
@@ -532,22 +532,30 @@ export function ListToolbarButton({
           )}
           {...props}
         >
-          {marked && React.isValidElement<{ className?: string }>(icon)
-            ? // Set: the icon in full ink, as on hover. On the icon itself: the ghost button greys
-              // any svg without a colour of its own, and that rule is the more specific.
-              React.cloneElement(icon, {
-                className: cn(icon.props.className, "text-foreground"),
-              })
-            : icon}
           {marked ? (
-            // At the corner, clear of the icon's strokes: no ring, so nothing bites the icon or
-            // the hover and open fills.
+            // The dot hangs on the icon, not the button: the same distance from the icon at every
+            // button size (32, 28, a phone's 36).
             <span
-              aria-hidden
-              data-slot="list-toolbar-dot"
-              className="absolute end-0.5 top-0.5 size-1.5 rounded-full bg-ink"
-            />
-          ) : null}
+              data-slot="list-toolbar-mark"
+              className="relative inline-flex"
+            >
+              {React.isValidElement<{ className?: string }>(icon)
+                ? // Set: the icon in full ink, as on hover. On the icon itself: the ghost button
+                  // greys any svg without a colour of its own, and that rule is the more specific.
+                  React.cloneElement(icon, {
+                    className: cn(icon.props.className, "text-foreground"),
+                  })
+                : icon}
+              {/* Clear of the icon's strokes: no ring, so nothing bites the icon or the fills. */}
+              <span
+                aria-hidden
+                data-slot="list-toolbar-dot"
+                className="absolute -end-1.5 -top-1.5 size-1.5 rounded-full bg-ink"
+              />
+            </span>
+          ) : (
+            icon
+          )}
         </Button>
       }
     />

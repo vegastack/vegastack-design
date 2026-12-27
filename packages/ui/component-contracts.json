@@ -37447,7 +37447,7 @@
             },
             {
               "name": "data-slot",
-              "values": ["list-toolbar-dot"]
+              "values": ["list-toolbar-dot", "list-toolbar-mark"]
             }
           ],
           "cssVariables": []
