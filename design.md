@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 102370
-      sha256: "497fe68c1760076e6dc5fa26a1ec27f6cac8cfe480e88b3e85d46d6155140e2e"
+      bytes: 102816
+      sha256: "253a9dcdfc74a5b053dbae37c86a05d4aa63aaf7e42d42ddb8ed4a0a9b7c3736"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 44885
-      sha256: "be5bb1ab35948b7443bc535d32b1e1da83f2ada04318daafc194144a9926159d"
+      bytes: 45022
+      sha256: "c6f43bbf60184276c9e227873d8ac24350b1597dc245713279ad4735b9ce66a6"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -961,6 +961,10 @@ themes:
       type: "dimension"
       value: "4px"
       description: "DS-2.6: the page content rises this far as it enters."
+    paper-mark:
+      type: "color"
+      value: "oklch(0.922 0.087 94.2)"
+      description: "COL-37: the marked line on a picture of a paper (a scan, a photo, a PDF page): a highlighter's yellow. Paper stays light in both themes, so it is the same value in both; painted with `mix-blend-multiply`, the words under it keep their black. Words on the page's own ground take `mark`."
     pattern-aurora-grain:
       type: "string"
       value: "0.18"
@@ -2399,6 +2403,9 @@ themes:
       type: "dimension"
       value: "4px"
       description: "DS-2.6: the page content rises this far as it enters."
+    paper-mark:
+      type: "color"
+      value: "oklch(0.922 0.087 94.2)"
     pattern-aurora-grain:
       type: "string"
       value: "0.18"
@@ -3738,6 +3745,7 @@ components painted before, and `verify-theme-parity` holds it. Each use names it
 | `unread`                                         | `bg-unread`                                    | unread dots and bars (Black: blue); the Help dot stays `info`                              |
 | `nav-selected`, `-foreground`, `-icon`           | `bg-nav-selected text-nav-selected-foreground` | the selected row of navigation; tabs, chips, menus, table rows stay `state-selected`       |
 | `check`, `mark`, `ink`, `ink-foreground` (never) | `text-check`, `bg-mark`, `bg-ink`              | nothing: done checks, highlights, neutral solids                                           |
+| `paper-mark` (never)                             | `bg-paper-mark mix-blend-multiply`             | nothing: the marked line on a picture of a paper, one yellow in both themes                |
 
 Status, charts, tags, mentions, focus and destructive never take it; print is neutral. A hover or
 press is a real shade, never an opacity, so a coloured label keeps AA (`design-lint` `accent-role`).

@@ -1,4 +1,4 @@
-// @vegastack signed-out-frame@0.207.0 sha256-lWe+Gf9DJzYkz1KCYNDh8caD6ToocnL8I5f8yc4YVL0=
+// @vegastack signed-out-frame@0.208.1 sha256-EORTS7Q16tTpa2SaT/pHQibStQFysPpWduVuAp8Kavg=
 
 "use client";
 

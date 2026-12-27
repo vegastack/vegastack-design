@@ -1,4 +1,4 @@
-// @vegastack recent-strip@0.207.0 sha256-UxsXuCCJaznIECzN9vT67DxDbjveiUGXrv2aY2S8WTs=
+// @vegastack recent-strip@0.208.1 sha256-ErLo4ouUSTVpKw9IAUvXMe5PCMfdNJ45Ncbh+EqPo2A=
 
 "use client";
 

@@ -1,5 +1,25 @@
 # @vegastack/ui
 
+## 0.208.1
+
+### Patch Changes
+
+- [#1325](https://github.com/vegastack/vegastack-design/pull/1325) [`bba70ab`](https://github.com/vegastack/vegastack-design/commit/bba70ab89592b6b5aa127d686a690006044e8e74) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - **`data-grid`**: when a filter, a search or a folded group changes the rows, those that leave fade where they stood before the others move up, with the summary row, and rows that come back wait until there is room, so no row is drawn over another. Where most of the rows on screen are others, the new ones are there in one step. Only the rows on screen move.
+
+- [#1325](https://github.com/vegastack/vegastack-design/pull/1325) [`bba70ab`](https://github.com/vegastack/vegastack-design/commit/bba70ab89592b6b5aa127d686a690006044e8e74) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Fixed
+
+  - **`dropdown-menu`, `context-menu`**: a closing menu no longer shows again for a frame or two before it goes.
+
+- [#1325](https://github.com/vegastack/vegastack-design/pull/1325) [`bba70ab`](https://github.com/vegastack/vegastack-design/commit/bba70ab89592b6b5aa127d686a690006044e8e74) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 📦 npm
+
+  - **`paper-mark`**: the yellow of a marked line on a picture of a paper (a scan, a photo, a PDF page). Paper stays light in both themes, so the colour does too. Paint it with `mix-blend-multiply`; words on the page's own ground keep `mark`.
+
+- Updated dependencies [[`bba70ab`](https://github.com/vegastack/vegastack-design/commit/bba70ab89592b6b5aa127d686a690006044e8e74)]:
+  - @vegastack/design-tokens@0.57.0
+  - @vegastack/design@0.57.0
+
 ## 0.208.0
 
 ### Minor Changes

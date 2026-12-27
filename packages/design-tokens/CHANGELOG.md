@@ -1,5 +1,13 @@
 # @vegastack/design-tokens
 
+## 0.57.0
+
+### Minor Changes
+
+- [#1325](https://github.com/vegastack/vegastack-design/pull/1325) [`bba70ab`](https://github.com/vegastack/vegastack-design/commit/bba70ab89592b6b5aa127d686a690006044e8e74) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 📦 npm
+
+  - **`paper-mark`**: the yellow of a marked line on a picture of a paper (a scan, a photo, a PDF page). Paper stays light in both themes, so the colour does too. Paint it with `mix-blend-multiply`; words on the page's own ground keep `mark`.
+
 ## 0.56.0
 
 ### Minor Changes

@@ -163,6 +163,13 @@
       "alpha": 0.15
     }
   },
+  "paper-mark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.922, 0.087, 94.2]
+    }
+  },
   "ink": {
     "$type": "color",
     "$value": "{color.neutral.200}"

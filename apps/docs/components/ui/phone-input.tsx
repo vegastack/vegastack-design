@@ -1,4 +1,4 @@
-// @vegastack phone-input@0.207.0 sha256-U4zaedHCUVkBwga+bvbYFbWNKInYm1ysdiDbRurZNjY=
+// @vegastack phone-input@0.208.1 sha256-mpo1mtNZrq/CO+PtwPc7chtcQpVHUgS1FXa6A6L9vkM=
 
 "use client";
 

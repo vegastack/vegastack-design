@@ -3266,3 +3266,199 @@ test("a column hidden from its own menu gives the focus to the header that takes
   await new Promise((r) => setTimeout(r, 100));
   expect(document.activeElement).toBe(document.body);
 });
+
+test("rows that leave are out of the list at once and fade before the others move", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = `${geometryCss}
+    :root { --duration-state-exit: 160ms; --duration-layout: 280ms; --duration-quick: 180ms; }`;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const deals = Array.from({ length: 12 }, (_, i) => ({
+    id: `d${i}`,
+    name: `Deal ${i}`,
+    stage: i % 3 ? "Open" : "Won",
+    amount: i,
+  }));
+  const grid = (
+    data: Deal[],
+    more?: Partial<React.ComponentProps<typeof DataGrid<Deal>>>,
+  ) =>
+    cellsGrid({
+      data,
+      columns: [
+        { key: "name", header: "Name", width: 160 },
+        { key: "stage", header: "Stage", width: 120 },
+      ],
+      rowHeight: "short",
+      maxHeight: "600px",
+      virtualize: true,
+      ...more,
+    });
+  const screen = await render(grid(deals));
+  const leaving = () =>
+    document.querySelector<HTMLElement>("[data-slot=data-grid-leaving]");
+  /** The first rows drawn over each other in this frame, if any. */
+  const overlap = () => {
+    const drawn = [
+      ...document.querySelectorAll<HTMLElement>(
+        "[data-slot=data-grid-row], [data-slot=data-grid-leaving-row]",
+      ),
+    ]
+      .filter(
+        (row) =>
+          Number(getComputedStyle(row).opacity) > 0.01 &&
+          Number(getComputedStyle(row.closest("table")!).opacity) > 0.01,
+      )
+      .map((row) => ({
+        text: row.textContent,
+        at: row.getBoundingClientRect(),
+      }))
+      .sort((a, b) => a.at.top - b.at.top);
+    const i = drawn.findIndex(
+      ({ at }, n) => n > 0 && drawn[n - 1]!.at.bottom - at.top > 1,
+    );
+    return i < 0 ? null : `${drawn[i - 1]!.text} / ${drawn[i]!.text}`;
+  };
+  const watch = async () => {
+    const over = new Set<string>();
+    const end = performance.now() + 800;
+    while (performance.now() < end) {
+      const found = overlap();
+      if (found) over.add(found);
+      await new Promise((next) => requestAnimationFrame(next));
+    }
+    return [...over];
+  };
+
+  cellAt("d1", "name").focus();
+  await screen.rerender(grid(deals.filter((d) => d.stage === "Won")));
+  const ghost = leaving()!;
+  expect(ghost.textContent).toContain("Deal 1");
+  expect(ghost.inert).toBe(true);
+  expect(ghost.ariaHidden).toBe("true");
+  expect(ghost.querySelector("[data-row-id], [data-grid-row]")).toBeNull();
+  expect(screen.getByRole("row", { name: /Deal 1\b/ }).query()).toBeNull();
+  expect(await watch()).toEqual([]);
+  expect(leaving()).toBeNull();
+  expect(document.activeElement).not.toBe(document.body);
+
+  // All of them back, and away again before they have settled.
+  await screen.rerender(grid(deals));
+  expect(await watch()).toEqual([]);
+  await screen.rerender(grid(deals.filter((d) => d.stage === "Won")));
+  await screen.rerender(grid(deals));
+  expect(leaving()).toBeNull();
+  expect(document.querySelectorAll('[data-row-id="d1"]')).toHaveLength(1);
+  await watch();
+
+  const deal = (id: string) => ({ id, name: id, stage: "Open", amount: 1 });
+  const list = (ids: string) => [...ids].map(deal);
+  const show = (data: Deal[]) => screen.rerender(grid(data));
+  const opacity = (id: string) =>
+    Number(getComputedStyle(cellAt(id, "name").closest("tr")!).opacity);
+
+  // A grid that gets shorter: its lowest rows fade too.
+  await show(deals);
+  await watch();
+  await show(deals.slice(0, 4));
+  const lowest = leaving()!.querySelector("tbody tr:last-child")!;
+  expect(lowest.textContent).toContain("Deal 11");
+  expect(lowest.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+    document.querySelector("[data-slot=grid-viewport]")!.getBoundingClientRect()
+      .bottom,
+  );
+  await watch();
+
+  // A press where a row is still to appear is nobody's. A key, a drag onto it or focus in it ends
+  // the movement first.
+  await show(list("AB"));
+  await watch();
+  cellAt("B", "name").focus();
+  const at = cellAt("A", "stage").getBoundingClientRect();
+  await show(list("CB"));
+  const under = document.elementFromPoint(at.left + 20, at.top + 10)!;
+  expect(cellAt("C", "stage").contains(under)).toBe(true);
+  const press = { bubbles: true, cancelable: true };
+  // Refused, so it moves no focus either.
+  expect(under.dispatchEvent(new MouseEvent("mousedown", press))).toBe(false);
+  expect(opacity("C")).toBe(0);
+  const ends = {
+    key: () =>
+      cellAt("B", "name").dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Shift", bubbles: true }),
+      ),
+    drag: () =>
+      cellAt("C", "name").dispatchEvent(
+        new PointerEvent("pointerover", { buttons: 1, bubbles: true }),
+      ),
+    focus: () => cellAt("C", "name").focus(),
+  };
+  for (const [what, act] of Object.entries(ends)) {
+    await show(list("AB"));
+    // In a row that stays, or the grid would hand the focus on to the one that comes.
+    cellAt("B", "name").focus();
+    await show(list("CB"));
+    expect(opacity("C"), what).toBe(0);
+    act();
+    expect(opacity("C"), what).toBe(1);
+    expect(leaving(), what).toBeNull();
+  }
+
+  // One row crosses another that keeps its place.
+  await show(list("ABCD"));
+  await watch();
+  await show(list("DBX"));
+  expect(await watch()).toEqual([]);
+
+  // Sorted, or scrolled by the person, before the rows have settled.
+  await show(list("ABCD"));
+  await watch();
+  await show(list("ACD"));
+  await show(list("CAD"));
+  expect(await watch()).toEqual([]);
+  const many = Array.from({ length: 200 }, (_, i) => deal(`m${i}`));
+  await show(many);
+  await watch();
+  await show(many.filter((_, i) => i % 3));
+  document.querySelector("[data-slot=grid-viewport]")!.scrollTop = 1000;
+  expect(await watch()).toEqual([]);
+  // Few of the rows on screen stay: the new ones are there in one step.
+  /** What moves rows: a leaving sheet or a script's own animation, not one from the stylesheet. */
+  const moving = () => [
+    leaving(),
+    document
+      .querySelector("[data-slot=grid-viewport]")!
+      .getAnimations({ subtree: true })
+      .filter((a) => a.constructor === Animation).length,
+  ];
+  const still = [null, 0];
+  document.querySelector("[data-slot=grid-viewport]")!.scrollTop = 0;
+  await show(many);
+  await watch();
+  await show(many.filter((_, i) => i % 8 === 1));
+  expect(moving()).toEqual(still);
+  expect(
+    cellAt("m9", "stage").dispatchEvent(new MouseEvent("mousedown", press)),
+  ).toBe(true);
+  await show(many);
+  expect(moving()).toEqual(still);
+
+  // Grouped, with a group's own "more" row (no place can be read from the list): the same.
+  document.querySelector("[data-slot=grid-viewport]")!.scrollTop = 0;
+  await show(many);
+  await watch();
+  const open = many.slice(100, 103);
+  const sections = [
+    {
+      id: "open",
+      label: "Open",
+      count: 9,
+      rowIds: open.map((d) => d.id),
+      loadMore: { hasMore: true, onLoadMore: () => {} },
+    },
+  ];
+  await screen.rerender(grid(many, { sections }));
+  expect([...moving(), opacity("m100")]).toEqual([...still, 1]);
+  await show(many);
+  expect([...moving(), opacity("m0")]).toEqual([...still, 1]);
+});
