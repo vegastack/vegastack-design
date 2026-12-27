@@ -1,4 +1,4 @@
-// @vegastack members-stack@0.208.1 sha256-/+XDlaCMSey40phuUpCjkzNyne1zYINH0+HhO/M/apY=
+// @vegastack members-stack@0.208.1 sha256-95pqaGt4nkEWKhItDio2U/AEN04Q1n5s8nlrLA5DJEo=
 
 "use client";
 
@@ -590,7 +590,7 @@ export function MembersStack({
           <p className="text-sm text-muted-foreground">{groupText}</p>
         ) : null}
         {all > ordered.length && ordered.length > 0 ? (
-          <p className="pt-2 text-xs text-muted-foreground">
+          <p className="ps-8 pt-2 text-xs text-muted-foreground">
             and {all - ordered.length} more
           </p>
         ) : null}

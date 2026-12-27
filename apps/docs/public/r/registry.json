@@ -2866,7 +2866,7 @@
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
         "version": "0.208.1",
-        "integrity": "sha256-q3bOpGX2PTVwVPoXNeRHF39yGtQCrlRyk12Yqi1uZdw="
+        "integrity": "sha256-4v12wNOp1+fiD+yQcXYUWwtOEdAHWHpUWiHu37m2xQw="
       }
     },
     {
@@ -2933,7 +2933,7 @@
         "whenToUse": "How a list's rows look and which lifecycle states it includes, from a ListToolbar.",
         "whenNotToUse": "Actions on the view (ListToolbarMenu), or filters on rows (FilterRow).",
         "version": "0.208.1",
-        "integrity": "sha256-6b9pvdxrIIT9oO5twkYZpK/MjUcW6YlS7sCj8xR0PAE="
+        "integrity": "sha256-+GodxOcsxN+5zML3due1ZtwLRAmoGQrv3BVRrkK7t+A="
       }
     },
     {
@@ -4339,7 +4339,7 @@
         "whenToUse": "A popover whose lines are buttons, borderless selects or switches: pad the panel p-1.25 and give each line panelRowClasses, so it reads as a menu.",
         "whenNotToUse": "A list of actions or choices — DropdownMenu, Select and Combobox bring their own rows; a popover of text or a form — PopoverContent's own padding.",
         "version": "0.209.0",
-        "integrity": "sha256-b8k3HOP8Cny+YFCigrnojmw3D/kWDmOrNmh/C6Lx2pE="
+        "integrity": "sha256-pyToWOu6K+ValQBipDwRE59NBt/cOswLMVVqW03QJno="
       }
     },
     {
@@ -4536,7 +4536,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.208.1",
-        "integrity": "sha256-2o/V+xBNbOR64M0H29es5ToMuMPWJUqUWNTrs8ZGXIA="
+        "integrity": "sha256-ykVLpnw2akAvf09DaJVSbqm4jfUVt+plmAwqfBdKhq8="
       }
     },
     {
@@ -19189,7 +19189,7 @@
         "whenToUse": "Show who has access to or is in a place: the page bar's members slot, a space or record header, the Share button, a list row's Members cell (with count).",
         "whenNotToUse": "A picker of people (PeoplePicker) or a full member list (DataList).",
         "version": "0.208.1",
-        "integrity": "sha256-/+XDlaCMSey40phuUpCjkzNyne1zYINH0+HhO/M/apY="
+        "integrity": "sha256-95pqaGt4nkEWKhItDio2U/AEN04Q1n5s8nlrLA5DJEo="
       }
     },
     {
@@ -19824,7 +19824,7 @@
         "whenToUse": "Showing or changing any record's status — tasks, projects, deals, leads, companies — in a property panel, a list cell, a board card or a dense row.",
         "whenNotToUse": "A request's lifecycle (RequestLine), a chat step's state (StatusGlyph), editing the statuses themselves (StatusGroupEditor).",
         "version": "0.208.1",
-        "integrity": "sha256-+Y5nVWHvXMzL4rlfLMV+SKiNtvaIybeK3VKqRAhQ1VA="
+        "integrity": "sha256-AY6YBaTRoyLiZwP/NxhzwV7ywgSCVvtZtA3t5UcgnW4="
       }
     },
     {

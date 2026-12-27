@@ -1,4 +1,4 @@
-// @vegastack display-menu@0.208.1 sha256-6b9pvdxrIIT9oO5twkYZpK/MjUcW6YlS7sCj8xR0PAE=
+// @vegastack display-menu@0.208.1 sha256-+GodxOcsxN+5zML3due1ZtwLRAmoGQrv3BVRrkK7t+A=
 
 "use client";
 
@@ -29,9 +29,9 @@ import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   panelLabelClasses,
-  panelRowBesideGripClasses,
   panelRowClasses,
   panelRowListClasses,
+  panelRowUnderGripClasses,
 } from "@/lib/panel-row";
 
 /* ---
@@ -594,7 +594,7 @@ function ColumnsList({ columns }: { columns: DisplayMenuColumns }) {
     column.locked ? (
       <DisplayRow
         label={column.label}
-        className={grips ? panelRowBesideGripClasses : undefined}
+        className={grips ? panelRowUnderGripClasses : undefined}
       />
     ) : (
       <Button
@@ -609,8 +609,7 @@ function ColumnsList({ columns }: { columns: DisplayMenuColumns }) {
         className={cn(
           panelRowClasses,
           "w-full justify-between gap-3",
-          // The row's fill runs under the grip too: one band, the same at both ends.
-          grips && "-ms-6 w-[calc(100%+--spacing(6))] ps-7.5",
+          grips && panelRowUnderGripClasses,
         )}
         onClick={() => columns.onToggle(column.id, !column.visible)}
       >

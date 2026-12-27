@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.208.1 sha256-2o/V+xBNbOR64M0H29es5ToMuMPWJUqUWNTrs8ZGXIA=
+// @vegastack filter-builder@0.208.1 sha256-ykVLpnw2akAvf09DaJVSbqm4jfUVt+plmAwqfBdKhq8=
 
 "use client";
 
@@ -23,9 +23,10 @@ import { parseCalendarDay, toCalendarDay } from "@/lib/date-time";
 import {
   panelAddRowClasses,
   panelLabelClasses,
-  panelRowBesideGripClasses,
   panelRowClasses,
   panelRowListClasses,
+  panelRowUnderGripClasses,
+  panelRowWordsClasses,
 } from "@/lib/panel-row";
 import {
   Select,
@@ -1008,7 +1009,7 @@ export function FilterBuilder<V = unknown>({
             <Button
               variant="ghost"
               size="icon-sm"
-              className="ms-auto text-muted-foreground"
+              className="-me-1.5 ms-auto text-muted-foreground"
               aria-label="Remove group"
               disabled={disabled}
               onClick={() => {
@@ -1220,7 +1221,7 @@ export function FilterBuilder<V = unknown>({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                className="ms-auto text-muted-foreground"
+                className="-me-1.5 ms-auto text-muted-foreground"
                 aria-label={labels.remove(field.label)}
                 disabled={disabled}
                 onClick={() => removeChild(index)}
@@ -1886,9 +1887,9 @@ function fieldNames(
 /** "Add sort", "Add level": the last row, its + under the grips and its words under the fields'. */
 const ADD_ROW = cn(panelRowClasses, panelAddRowClasses);
 
-/** Two rows or more have grips. */
-const besideGrip = (rows: number) =>
-  rows > 1 ? panelRowBesideGripClasses : undefined;
+/** Two rows or more have grips; the words stand on one line with and without them. */
+const rowWords = (rows: number) =>
+  rows > 1 ? panelRowUnderGripClasses : panelRowWordsClasses;
 
 /** A field picker row control both builders share: a `Select` over the fields still free. */
 function FieldSelect({
@@ -2045,7 +2046,7 @@ export function SortBuilder({
         </div>
       ) : null}
       {/* One surface: rows carry no fill or hover wash; the grip (and its column) shows only once
-          two keys can move, so one key starts on the heading's line. */}
+          two keys can move, and the words stay where they are. */}
       <SortableList
         aria-label={ariaLabel}
         items={items}
@@ -2071,7 +2072,7 @@ export function SortBuilder({
               value={item.key}
               disabled={disabled}
               label={`Sort field ${items.indexOf(item) + 1}`}
-              className={cn("flex-1", besideGrip(items.length))}
+              className={cn("flex-1", rowWords(items.length))}
               onChange={(key) =>
                 onChange(
                   value.map((e) => (e.key === item.key ? { ...e, key } : e)),
@@ -2140,6 +2141,7 @@ export function SortBuilder({
           className={cn(
             panelRowClasses,
             "flex items-center text-muted-foreground",
+            panelRowWordsClasses,
           )}
         >
           {labels.limit(max)}
@@ -2268,7 +2270,7 @@ export function GroupByPicker({
       data-slot="group-by-picker"
       className={cn("flex min-w-0 flex-col", className)}
     >
-      {/* The same row grid as SortBuilder: no fill, the grip only once two levels can move. */}
+      {/* The same row grid as SortBuilder: the grip only once two levels can move. */}
       <SortableList
         aria-label={ariaLabel}
         items={items}
@@ -2293,7 +2295,7 @@ export function GroupByPicker({
             value={item.key}
             disabled={disabled}
             label={`Group level ${item.index + 1}`}
-            className={cn("w-full", besideGrip(items.length))}
+            className={cn("w-full", rowWords(items.length))}
             onChange={(key) =>
               onChange(value.map((k, i) => (i === item.index ? key : k)))
             }

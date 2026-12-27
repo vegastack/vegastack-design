@@ -1,4 +1,4 @@
-// @vegastack panel-row@0.209.0 sha256-b8k3HOP8Cny+YFCigrnojmw3D/kWDmOrNmh/C6Lx2pE=
+// @vegastack panel-row@0.209.0 sha256-pyToWOu6K+ValQBipDwRE59NBt/cOswLMVVqW03QJno=
 
 /**
  * panel-row — the ONE row of a panel that is made of rows: a menu's 28px line, for a popover whose
@@ -26,8 +26,12 @@ export const panelRowListClasses =
 export const panelAddRowClasses =
   "w-full justify-start gap-1.5 text-muted-foreground";
 
-/** A row's text beside a 24px grip: 36px in, on the add row's words. */
-export const panelRowBesideGripClasses = "ps-1.5";
+/** A row's words 36px in, on the title's and the add row's, while it has no grip. */
+export const panelRowWordsClasses = "ps-7.5";
+
+/** The same beside a 24px grip: the row's fill runs under the grip, one band as wide as any row's. */
+export const panelRowUnderGripClasses =
+  "-ms-6 w-[calc(100%+--spacing(6))] ps-7.5";
 
 /** The quiet heading over rows. */
 export const panelLabelClasses =

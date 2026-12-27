@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.208.1 sha256-q3bOpGX2PTVwVPoXNeRHF39yGtQCrlRyk12Yqi1uZdw=
+// @vegastack add-filter-menu@0.208.1 sha256-4v12wNOp1+fiD+yQcXYUWwtOEdAHWHpUWiHu37m2xQw=
 
 "use client";
 
@@ -417,7 +417,7 @@ export function AddFilterMenu({
           // A long condition builder scrolls inside the popover, never past the viewport.
           <div
             data-slot="add-filter-menu-advanced-body"
-            className="relative max-h-[min(28rem,60dvh)] min-h-0 overflow-y-auto overscroll-contain"
+            className="relative max-h-[min(28rem,60dvh)] min-h-0 overflow-y-auto overscroll-contain px-2 pb-1"
           >
             {drilledContent}
           </div>
