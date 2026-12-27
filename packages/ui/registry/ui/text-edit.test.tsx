@@ -3509,6 +3509,13 @@ test("dictation before a word keeps a space to it, and ✕ or one undo takes tha
   await reads("Buy milk and bread. Not rolls today");
   handleRef.current!.discardDictation();
   await reads("Buy milk today");
+  // Typed between two sentences: it stays, and keeps the space to the word after it.
+  handleRef.current!.commitInterim("and bread");
+  await userEvent.keyboard(".");
+  handleRef.current!.commitInterim("Not rolls");
+  await reads("Buy milk and bread. Not rolls today");
+  handleRef.current!.discardDictation();
+  await reads("Buy milk . today");
 });
 
 for (const [typed, caretBack, said, then, left] of [

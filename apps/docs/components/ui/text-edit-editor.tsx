@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-KQjbfuzd7OA+FXWHzdmaDeT21+xyjqF1VhE3J0Ng3rc=
+// @vegastack text-edit@0.205.10 sha256-X2UBN3oB7q2nlJR2GPlBkJFhxyPTxLt9T/Z41EMFCCY=
 
 "use client";
 
@@ -3691,14 +3691,20 @@ function gapBefore(doc: PMNode, pos: number, text: string): string {
   return before && !/\s$/.test(before) && !/^\s/.test(text) ? " " : "";
 }
 
-/** The space dictated words need when a word, of any script, follows `pos` at once. */
-function gapAfter(doc: PMNode, pos: number, text: string): string {
+/** Whether a word, of any script, starts at `pos`. Two units are read: some letters are a pair. */
+function wordAt(doc: PMNode, pos: number): boolean {
   const $pos = doc.resolve(pos);
-  // Two units: a letter outside the first plane is a pair.
-  const after = $pos.parent.inlineContent
-    ? doc.textBetween(pos, Math.min(pos + 2, $pos.end()), undefined, "\uFFFC")
-    : "";
-  return /^[\p{L}\p{N}]/u.test(after) && !/\s$/.test(text) ? " " : "";
+  return (
+    $pos.parent.inlineContent &&
+    /^[\p{L}\p{N}]/u.test(
+      doc.textBetween(pos, Math.min(pos + 2, $pos.end()), undefined, "\uFFFC"),
+    )
+  );
+}
+
+/** The space dictated words need when a word follows `pos` at once. */
+function gapAfter(doc: PMNode, pos: number, text: string): string {
+  return wordAt(doc, pos) && !/\s$/.test(text) ? " " : "";
 }
 
 /** What dictation has written since it began (`TextEditHandle.beginDictation`), to take back whole. */
@@ -3708,7 +3714,7 @@ type Said = readonly {
   /** Something was put in among the said words here, so a word at this edge may be one typed into. */
   cutStart?: boolean;
   cutEnd?: boolean;
-  /** The space after the said words (`gapAfter`). The caret stands before it, so typing there goes between. */
+  /** The space after the said words (`gapAfter`), `cutStart` when something was typed right before it. */
   gap?: boolean;
 }[];
 type SaidMeta = { begin: true } | { add: Said };
@@ -3727,13 +3733,14 @@ function joined(said: Said, gaps = false): Said {
       if (part.to < last.to) continue;
       last.to = part.to;
       last.cutEnd = part.cutEnd;
+      if (part.gap && part.cutStart) last.cutStart = true;
     } else runs.push({ ...part });
   }
   return runs;
 }
 
-/** Where the said words are after a change; what the change put in among them was not said. */
-function saidAfter(said: Said, tr: Transaction): Said {
+/** Where the said words are after a change; what the change put in among them was not said, unless `saying`. */
+function saidAfter(said: Said, tr: Transaction, saying: boolean): Said {
   let next = said;
   for (const map of tr.mapping.maps)
     next = next.flatMap((range) => {
@@ -3742,6 +3749,8 @@ function saidAfter(said: Said, tr: Transaction): Said {
       let start = from;
       let cutStart = range.cutStart;
       map.forEach((oldStart, oldEnd, newStart, newEnd) => {
+        if (gap && !saying && newStart < newEnd && oldEnd === from)
+          cutStart = true;
         if (newStart === newEnd || oldStart >= to || oldEnd <= from) return;
         parts.push({ from: start, to: oldStart, cutStart, cutEnd: true, gap });
         start = oldEnd;
@@ -3770,8 +3779,7 @@ function saidAfter(said: Said, tr: Transaction): Said {
  */
 function saidToDelete(doc: PMNode, said: Said): Said {
   return joined(said, true)
-    .map(({ from, to, cutStart: cut, cutEnd, gap }) => {
-      const cutStart = cut || gap;
+    .map(({ from, to, cutStart, cutEnd }) => {
       const $from = doc.resolve(from);
       const { parent } = $from;
       if (!parent.inlineContent || to > $from.end()) return { from, to };
@@ -3785,11 +3793,7 @@ function saidToDelete(doc: PMNode, said: Said): Said {
       let [a, b] = [from, to];
       if (cutStart && letter(a - 1)) while (a < b && letter(a)) a += 1;
       if (cutEnd && letter(b)) while (a < b && letter(b - 1)) b -= 1;
-      if (
-        (cutStart || cutEnd) &&
-        letter(a - 1) &&
-        /[\p{L}\p{N}]/u.test(at(b))
-      ) {
+      if ((cutStart || cutEnd) && letter(a - 1) && wordAt(doc, b)) {
         if (a < b && space(b - 1)) b -= 1;
         else if (a < b && space(a)) a += 1;
       }
@@ -3816,7 +3820,7 @@ const Interim = Extension.create({
           apply(tr, value) {
             const meta = tr.getMeta(SAID_KEY) as SaidMeta | undefined;
             if (meta && "begin" in meta) return [];
-            const kept = tr.docChanged ? saidAfter(value, tr) : value;
+            const kept = tr.docChanged ? saidAfter(value, tr, !!meta) : value;
             return meta ? joined([...kept, ...meta.add]) : kept;
           },
         },
