@@ -1,4 +1,4 @@
-// @vegastack confirm-dialog@0.208.1 sha256-uOk/QMF497ErI7LyiAJLM7wf48AUMw6BFFeyw7ajcwI=
+// @vegastack confirm-dialog@0.215.0 sha256-qSyu/jiiIHmEH08ZCjvsOyiHh8QFPpZL/w12FsDtE0I=
 
 "use client";
 

@@ -1,4 +1,4 @@
-// @vegastack cover@0.208.1 sha256-ZsJLbnSZN265F2o+zlxiZkWzCNTUaJWDflIjtuHFrzM=
+// @vegastack cover@0.215.0 sha256-ldY9UBG7HrX8M/MVVyqXQK1rmKAgrQeYQ3TWu1p2SzU=
 
 /* The few shapes every cover is drawn with. Each drawing is a function that writes one SVG, 680 by
    200, whose middle 390 still reads when a phone cuts the sides. Chance comes from a seed, so a

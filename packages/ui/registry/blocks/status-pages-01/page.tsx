@@ -1,4 +1,4 @@
-// @vegastack status-pages-01@0.208.1 sha256-evkNZc0PwYgeMg4oTO1FQxLzCXGwS7gnUZqtDwvMD40=
+// @vegastack status-pages-01@0.215.0 sha256-INg40e/MruzMYEdWCILfwdCoaY3bpWKAikPYsJkjFt0=
 
 import { NotFoundPage } from "./components/not-found-page";
 
