@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.210.0 sha256-gUKaJ34qvNdHj2ZEEiLI/tBotSqerudQwFfe+GdfsTQ=
+// @vegastack filter-row@0.211.0 sha256-d6jHc8btrIGSYX0D1Y7w4IeqvaUMlfA3/ThFmmqs0lU=
 
 "use client";
 
@@ -1615,11 +1615,7 @@ export function DateRangeFilter({
         <PopoverContent
           align="start"
           data-slot="date-range-filter-content"
-          // A short screen (a phone on its side) has no room for every row: the panel scrolls.
-          className={cn(
-            "relative max-h-(--available-height) w-auto gap-0 overflow-y-auto p-1.25",
-            !custom && "min-w-40",
-          )}
+          className={cn("w-auto gap-0 p-1.25", !custom && "min-w-40")}
         >
           {custom ? (
             <div data-slot="date-range-filter-custom" className="flex flex-col">

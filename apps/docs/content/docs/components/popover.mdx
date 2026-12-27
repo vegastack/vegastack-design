@@ -119,7 +119,9 @@ the generated JSX.
 
 `size` sets the width: `default` (288px), `md` (320), `lg` (384, never wider than the window less
 2rem) or `fit` (the content's own, up to 320). `PopoverBody` holds content that may run long — it
-scrolls inside the popover from 70% of the window's height. `PopoverDescription` keeps line breaks
+scrolls inside the popover from 70% of the window's height. No popover is taller than the part of the
+screen in sight: above a phone's keyboard a list in it scrolls and its search field stays.
+`PopoverDescription` keeps line breaks
 in its text and inks a `strong` in the foreground. For a popover opened from elsewhere (a menu
 item), put a `PopoverAnchor` — an invisible 0×0 trigger — where it should point. To point at an
 element elsewhere on the page, or at a point in the window (a caret, a chip just typed), pass

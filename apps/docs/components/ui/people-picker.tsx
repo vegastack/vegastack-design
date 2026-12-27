@@ -1,4 +1,4 @@
-// @vegastack people-picker@0.208.1 sha256-5yF/02R3w2imypD+YKdHhD0116/2VgGs2rY1Yjg6D1k=
+// @vegastack people-picker@0.211.0 sha256-VSAaZaLECAeFA8WVtJpWmO2uEBEOY17+1fiEn57o4s0=
 
 "use client";
 
@@ -204,7 +204,7 @@ const defaultGroupLabel = (n: number) =>
 const inactive = (o: PeoplePickerOption) =>
   o.active === false || o.status === "inactive";
 
-const SKELETON_ROWS = 4;
+const SKELETON_ROWS = 6;
 
 /**
  * The rows in their headed groups: ungrouped rows first, under `heading`, then each `group` in
@@ -450,10 +450,13 @@ function PeoplePickerSkeleton({ rows = SKELETON_ROWS }: { rows?: number }) {
     <div
       aria-hidden
       data-slot="people-picker-skeleton"
-      className="flex flex-col"
+      className="flex flex-col in-data-[slot=popover-positioner]:px-1.25 only:in-data-[slot=popover-positioner]:pt-1.25"
     >
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex items-center gap-2 px-2 py-1.5">
+        <div
+          key={i}
+          className="flex h-12 shrink-0 items-center gap-2 px-2 pointer-coarse:px-3"
+        >
           <Skeleton className="size-6 shrink-0 rounded-full" />
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
             <Skeleton className={cn("h-3", i % 2 ? "w-24" : "w-32")} />

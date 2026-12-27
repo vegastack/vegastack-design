@@ -1,4 +1,4 @@
-// @vegastack display-menu@0.210.0 sha256-fxeua4fszovZr0J1g8J1Lj4bIfEhRQG7VLTz5znx6YI=
+// @vegastack display-menu@0.211.0 sha256-6o33aPwGkCob6SMHaAgz6Pv8u1fuDdGEsPktpC2662M=
 
 "use client";
 
@@ -543,6 +543,8 @@ export function DisplayMenu({
     <ListToolbarPopover
       title={labels.display}
       size="md"
+      // As wide as its words: one switch or one row is no 320px panel.
+      className="not-has-[[data-slot=sort-builder]]:in-data-[slot=popover-positioner]:w-max not-has-[[data-slot=sort-builder]]:in-data-[slot=popover-positioner]:max-w-80 in-data-[slot=popover-positioner]:min-w-60"
       data-slot="display-menu-content"
       open={open}
       onOpenChange={(next) => {

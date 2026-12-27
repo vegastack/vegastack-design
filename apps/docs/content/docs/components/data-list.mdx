@@ -59,7 +59,7 @@ it has in common with [`DataGrid`](/docs/components/data-grid).
 ```tsx
 <DataList<T>
   columns={[
-    { key, header, render?, sortable?, align?, mono?, numeric?, nowrap?, minWidth?, mobile?, className?, headerClassName?, interactive? },
+    { key, header, render?, sortable?, align?, mono?, numeric?, nowrap?, minWidth?, width?, mobile?, className?, headerClassName?, interactive? },
   ]}
   data={rows}
   getRowId={(row, index) => string}
@@ -443,6 +443,17 @@ the title on a narrow list. When `data` is empty and not loading,
 
 <ComponentPreview
   name="dataListLoading"
+  file="components/preview/data-list.tsx"
+/>
+
+A list that stands still while its rows arrive says two things about them. A column's `width` (in
+pixels) holds its edges, loading and loaded, and ends a longer value in "…"; give it to every column
+but the first, which takes the rest and is the last to be cut. `loadingRow` says what the first cell
+looks like: a `round` or `square` `mark` of `size` pixels, and one or two `lines`. A `trailingColumn`'s
+bar is as short as a date; `loadingWidth` sets any other column's.
+
+<ComponentPreview
+  name="dataListSteady"
   file="components/preview/data-list.tsx"
 />
 

@@ -1,4 +1,4 @@
-// @vegastack permission-menu@0.208.1 sha256-zmgPsb9RMlQAa2miFDkQy5ky6Y0WtA548i3c30O0w28=
+// @vegastack permission-menu@0.211.0 sha256-kGtPo32VDy21LLnP680RASPxECri75zX3j79nN3Z8/w=
 
 import * as React from "react";
 import { ChevronDownIcon, LockIcon } from "lucide-react";
@@ -242,7 +242,10 @@ export function PermissionMenu<Value extends string = string>({
           className="text-muted-foreground"
         />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align={align} className={cn(described && "w-72")}>
+      <DropdownMenuContent
+        align={align}
+        className={cn(described && "max-w-72")}
+      >
         <DropdownMenuRadioGroup
           value={valueLabel === undefined ? value : null}
           onValueChange={(next) => onValueChange?.(next as Value)}

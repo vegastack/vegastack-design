@@ -1,5 +1,11 @@
 # @vegastack/design-tokens
 
+## 0.57.1
+
+### Patch Changes
+
+- [#1330](https://github.com/vegastack/vegastack-design/pull/1330) [`87b9515`](https://github.com/vegastack/vegastack-design/commit/87b951520095a3a274dcbe9810abfb63db7c9f89) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 With reduced motion a page no longer keeps a processor core busy: the scrollbar's colour is mixed in oklab, the space the browser moves it in, so each element moves once instead of starting the ones inside it again and again. The colour itself is the same.
+
 ## 0.57.0
 
 ### Minor Changes

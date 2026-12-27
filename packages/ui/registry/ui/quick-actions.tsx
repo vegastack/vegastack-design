@@ -1,4 +1,4 @@
-// @vegastack quick-actions@0.210.0 sha256-sT90dsbEuYzxyP91C9c9Ae2W39H7Ea9UOfP1pGSBob4=
+// @vegastack quick-actions@0.211.0 sha256-AT68vX6VfaUir4Tn2CMBdm0kAUSuwPFMuL/X0Y/uWO8=
 
 "use client";
 
@@ -474,7 +474,9 @@ export function QuickActionsEditor({
           {onHome.length > 0 ? (
             <DrawerSection data-slot="quick-actions-editor-on-home">
               <DrawerSectionLabel>{labels.onHome}</DrawerSectionLabel>
+              {/* A row's own inset hangs out, so its grip and switch stand on the drawer's lines. */}
               <SortableList
+                className="-mx-1.25"
                 aria-label={labels.onHome}
                 handle="always"
                 items={onHome.map((action) => ({
@@ -495,6 +497,7 @@ export function QuickActionsEditor({
               <DrawerSectionLabel>{labels.more}</DrawerSectionLabel>
               {/* Two lists, one column: both keep the handle's place, locked rows included. */}
               <SortableList
+                className="-mx-1.25"
                 aria-label={labels.more}
                 handle="always"
                 items={more.map((action) => ({

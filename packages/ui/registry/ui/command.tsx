@@ -1,9 +1,10 @@
-// @vegastack command@0.210.0 sha256-0CbJR6aQevYU8GQd5eKNFOHonWrSyACv8Bkso+fO3pI=
+// @vegastack command@0.211.0 sha256-U5AoJr7IxaUBE2lRJlQKJA7jfwSiLY6CTGyjuUNBTUY=
 
 "use client";
 
 import * as React from "react";
 import { Command as CommandPrimitive, useCommandState } from "cmdk";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn, mergeRefs } from "@vegastack/design";
 
 import {
@@ -39,10 +40,16 @@ const defaultResultsLabel = (count: number) =>
  * force-mounted item — so they are never filtered, ranked or counted, and `filtered.count` is the
  * result count as it stands. The registry only tells `CommandEmpty` that the list holds actions.
  */
-type CommandActionsRegistry = { count: number; add: () => () => void };
+type CommandActionsRegistry = {
+  count: number;
+  add: () => () => void;
+  /** What a `CommandLoading` among results can't say itself, since a list may hold no status. */
+  say: (loading: string | null) => void;
+};
 const CommandRegistryContext = React.createContext<CommandActionsRegistry>({
   count: 0,
   add: () => () => {},
+  say: () => {},
 });
 /** A highlight value no row carries (OVL-20). */
 const NO_HIGHLIGHT = "\u0000command-none";
@@ -114,17 +121,19 @@ function useResultCount() {
 
 function CommandResultAnnouncer({
   resultsLabel,
+  loading,
 }: {
   resultsLabel: (count: number) => string;
+  loading: string | null;
 }) {
   const { announce, Announcer } = useAnnouncer();
   const search = useCommandState((state) => state.search);
   const count = useResultCount();
 
   React.useEffect(() => {
-    if (!search) return;
-    announce(resultsLabel(count));
-  }, [announce, count, search, resultsLabel]);
+    if (loading) announce(loading);
+    else if (search) announce(resultsLabel(count));
+  }, [announce, count, search, resultsLabel, loading]);
 
   return <Announcer />;
 }
@@ -208,8 +217,9 @@ function Command({
     setActions((n) => n + 1);
     return () => setActions((n) => n - 1);
   }, []);
+  const [loading, setLoading] = React.useState<string | null>(null);
   const registry = React.useMemo<CommandActionsRegistry>(
-    () => ({ count: actions, add }),
+    () => ({ count: actions, add, say: setLoading }),
     [actions, add],
   );
   return (
@@ -252,7 +262,7 @@ function Command({
         {actions > 0 ? (
           <ActionHighlightGuard rootRef={rootRef} highlight={highlight} />
         ) : null}
-        <CommandResultAnnouncer resultsLabel={resultsLabel} />
+        <CommandResultAnnouncer resultsLabel={resultsLabel} loading={loading} />
       </CommandPrimitive>
     </CommandRegistryContext.Provider>
   );
@@ -324,11 +334,16 @@ function CommandInput({
   shape?: "rect" | "pill";
 }) {
   return (
-    <div data-slot="command-input-wrapper" className="p-1.25 pb-0">
+    <div
+      data-slot="command-input-wrapper"
+      className="p-1.25 pb-0 in-data-[slot=popover-positioner]:pt-1.75 in-data-[slot=popover-positioner]:pb-1.5"
+    >
       <InputGroup
         shape={shape}
         className={cn(
           "h-8! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:ps-2!",
+          // OVL-11: in a popover the field has no box of its own, as Select's search: a box in a box.
+          "in-data-[slot=popover-positioner]:border-0 in-data-[slot=popover-positioner]:bg-transparent dark:in-data-[slot=popover-positioner]:bg-transparent",
           shape === "rect" && "rounded-item!",
         )}
       >
@@ -339,7 +354,7 @@ function CommandInput({
             // 20px inside the 32px InputGroup, under the 24px target floor the geometry lane
             // probes with a real `elementFromPoint`. `min-h-6` is the same correction Batch 3
             // applied to `ComboboxChipsInput` and the calendar's month/year dropdown.
-            "min-h-6 w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
+            "min-h-6 w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50 in-data-[slot=popover-positioner]:text-small",
             className,
           )}
           {...props}
@@ -475,6 +490,27 @@ function CommandEmpty({
   );
 }
 
+/** The rows a popover's list shows while it is fetched: six of two lines fill `CommandList`. */
+function CommandLoadingRows() {
+  return (
+    <div
+      aria-hidden
+      data-slot="command-loading-rows"
+      className="hidden max-h-69.5 flex-col overflow-hidden in-data-[slot=popover-positioner]:flex"
+    >
+      {Array.from({ length: 6 }, (_, i) => (
+        <div
+          key={i}
+          className="flex h-12 shrink-0 flex-col justify-center gap-1.5 px-2 pointer-coarse:px-3"
+        >
+          <Skeleton className={cn("h-3", i % 2 ? "w-2/5" : "w-3/5")} />
+          <Skeleton className={cn("h-2.5", i % 2 ? "w-3/5" : "w-2/5")} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /**
  * API-18 — cmdk's loading slot. cmdk renders it as a `progressbar` whose visible text is
  * `aria-hidden`; with no `progress` value that bar has nothing to report, so a screen reader hears
@@ -482,7 +518,10 @@ function CommandEmpty({
  * announcement (A11Y-3); with `progress` (0–100) it stays cmdk's labelled `progressbar`, so the
  * value still reaches assistive technology. Render it OUTSIDE `CommandList` (above it) or while
  * the list has no results: a status inside a listbox with options is an
- * `aria-required-children` violation.
+ * `aria-required-children` violation, so there it is plain text and `Command` announces it.
+ *
+ * In a popover, without `children`, it draws rows as high as a full list, and nothing over rows that
+ * are still listed.
  */
 function CommandLoading({
   className,
@@ -493,6 +532,10 @@ function CommandLoading({
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Loading>) {
   const determinate = progress !== undefined;
+  // Your own words or controls are always shown; without them a popover draws rows.
+  const drawn = !determinate && children == null;
+  const count = useResultCount();
+  const { say } = React.useContext(CommandRegistryContext);
   const nodeRef = React.useRef<HTMLDivElement | null>(null);
   const setRef = React.useMemo(
     () => mergeRefs<HTMLDivElement>(nodeRef, ref),
@@ -504,7 +547,15 @@ function CommandLoading({
   React.useLayoutEffect(() => {
     const node = nodeRef.current;
     if (!node || determinate) return;
-    node.setAttribute("role", "status");
+    // A status may not sit in a listbox with options (footer actions are options too): there
+    // `Command`'s own announcer says the words.
+    if (node.closest("[cmdk-list]")?.querySelector("[cmdk-item]")) {
+      node.removeAttribute("role");
+      say(node.textContent);
+    } else {
+      node.setAttribute("role", "status");
+      say(null);
+    }
     for (const name of [
       "aria-valuenow",
       "aria-valuemin",
@@ -515,6 +566,8 @@ function CommandLoading({
     }
     node.firstElementChild?.removeAttribute("aria-hidden");
   });
+
+  React.useEffect(() => () => say(null), [say, determinate]);
 
   return (
     <CommandPrimitive.Loading
@@ -527,14 +580,28 @@ function CommandLoading({
       progress={progress}
       className={cn(
         "flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground",
+        // Popover: rows in place of the words, as high as a full list, so the panel opens at its
+        // size. A search over rows that are still there moves none of them.
+        drawn &&
+          (count > 0
+            ? "in-data-[slot=popover-positioner]:hidden"
+            : "in-data-[slot=popover-positioner]:block in-data-[slot=popover-positioner]:p-1.25"),
         className,
       )}
       {...props}
     >
       {children ?? (
         <>
-          <CommandSearchingIcon />
-          {label}
+          <span
+            className={cn(
+              "flex items-center gap-2",
+              drawn && "in-data-[slot=popover-positioner]:sr-only",
+            )}
+          >
+            <CommandSearchingIcon />
+            {label}
+          </span>
+          {drawn && count === 0 ? <CommandLoadingRows /> : null}
         </>
       )}
     </CommandPrimitive.Loading>

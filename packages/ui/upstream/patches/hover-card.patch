@@ -1,6 +1,9 @@
 # component: hover-card
 # decisions: BRD-1, DOC-1, DOC-2, OVL-13, BRD-12, MOT-16, OVL-29
 # hunks:
+#   OVL-13: one card is open at a time (`OneCardOpen` closes the others, never a card this one stands in).
+#   OVL-13: `anchor` passes through to the Positioner, so a card can stand beside a whole panel
+#     instead of its trigger; upstream always anchors to the trigger.
 #   OVL-29 (operator 16-12-2026 (Round 3, via coordinator), "8px (Recommended)"): the Positioner keeps `FLOATING.collisionPadding` (8px,
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
@@ -20,28 +23,74 @@
 #   BRD-1: `HoverCardContent` draws a real 1px `border border-popover-border` instead of upstream's
 #     `ring-1 ring-foreground/10` box-shadow outline (MK reversed BRD-1 to ours, 23-09-2026). A
 #     border survives forced colours and matches `foundations/elevation`; nothing else moves.
-#   OVL-13: `anchor` passes through to the Positioner, so a card can stand beside a whole panel
-#     instead of its trigger; upstream always anchors to the trigger.
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/hover-card.tsx b/hover-card.tsx
-index 1856809..71a81ba 100644
+index 1856809..c3779a6 100644
 --- a/hover-card.tsx
 +++ b/hover-card.tsx
-@@ -1,16 +1,17 @@
+@@ -1,16 +1,64 @@
 -"use client"
 +"use client";
  
 -import { PreviewCard as PreviewCardPrimitive } from "@base-ui/react/preview-card"
 -import { cn } from "cn"
++import * as React from "react";
 +import { PreviewCard as PreviewCardPrimitive } from "@base-ui/react/preview-card";
 +import { cn, FLOATING } from "@vegastack/design";
 +import { useInternalThemeScope } from "@vegastack/design/theme-scope";
  
- function HoverCard({ ...props }: PreviewCardPrimitive.Root.Props) {
+-function HoverCard({ ...props }: PreviewCardPrimitive.Root.Props) {
 -  return <PreviewCardPrimitive.Root data-slot="hover-card" {...props} />
-+  return <PreviewCardPrimitive.Root data-slot="hover-card" {...props} />;
++type Card = {
++  parent: Card | null;
++  actions: { current: PreviewCardPrimitive.Root.Actions | null };
++};
++const CardContext = React.createContext<Card | null>(null);
++/** The cards on show: one, and the cards opened inside it. */
++const shown = new Set<Card>();
++
++/** In the page while its card is: what is open now closes any other card, however it was opened. */
++function OneCardOpen({ open }: { open: boolean }) {
++  const card = React.useContext(CardContext);
++  React.useEffect(() => {
++    if (!open || !card) return;
++    const around = new Set<Card>();
++    for (let c: Card | null = card; c; c = c.parent) around.add(c);
++    for (const other of [...shown])
++      if (!around.has(other)) other.actions.current?.close();
++    shown.add(card);
++    return () => void shown.delete(card);
++  }, [open, card]);
++  return null;
++}
++
++/** One card is open at a time: a card opened by the pointer closes the one the keyboard opened. */
++function HoverCard({
++  actionsRef,
++  children,
++  ...props
++}: PreviewCardPrimitive.Root.Props) {
++  const parent = React.useContext(CardContext);
++  const own = React.useRef<PreviewCardPrimitive.Root.Actions | null>(null);
++  const actions = actionsRef ?? own;
++  const card = React.useMemo<Card>(
++    () => ({ parent, actions }),
++    [parent, actions],
++  );
++
++  return (
++    <CardContext.Provider value={card}>
++      <PreviewCardPrimitive.Root
++        data-slot="hover-card"
++        actionsRef={actions}
++        {...props}
++      >
++        {children}
++      </PreviewCardPrimitive.Root>
++    </CardContext.Provider>
++  );
  }
  
  function HoverCardTrigger({ ...props }: PreviewCardPrimitive.Trigger.Props) {
@@ -52,7 +101,7 @@ index 1856809..71a81ba 100644
  }
  
  function HoverCardContent({
-@@ -19,32 +20,37 @@ function HoverCardContent({
+@@ -19,32 +67,43 @@ function HoverCardContent({
    sideOffset = 4,
    align = "center",
    alignOffset = 4,
@@ -69,6 +118,12 @@ index 1856809..71a81ba 100644
    return (
      <PreviewCardPrimitive.Portal data-slot="hover-card-portal">
        <PreviewCardPrimitive.Positioner
++        render={(box, { open }) => (
++          <div {...box}>
++            <OneCardOpen open={open} />
++            {box.children}
++          </div>
++        )}
          align={align}
          alignOffset={alignOffset}
 +        anchor={anchor}

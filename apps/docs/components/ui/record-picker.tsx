@@ -1,4 +1,4 @@
-// @vegastack record-picker@0.210.0 sha256-b9DVsXiXMmSpLH6Dj/9iMRsVW+pRWZdfoTZE0IKkl3o=
+// @vegastack record-picker@0.211.0 sha256-NegIA/B5zRZxJVN95y2qziO3uhTGnSNyVdcRrk8PScs=
 
 "use client";
 
@@ -37,7 +37,7 @@ import {
  * is its context. Select search and RecordPicker draw the same row.
  */
 const PICKER_SEARCH =
-  "mb-1 flex h-9 shrink-0 items-center gap-2 rounded-item px-2.5 text-small text-muted-foreground [&>svg]:size-4 [&>svg]:shrink-0";
+  "mb-1 flex h-9 shrink-0 items-center gap-1.5 rounded-item px-3.25 text-small text-muted-foreground [&>svg]:size-4 [&>svg]:shrink-0";
 const PICKER_SEARCH_INPUT =
   "min-h-6 min-w-0 flex-1 bg-transparent text-small text-foreground outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50";
 

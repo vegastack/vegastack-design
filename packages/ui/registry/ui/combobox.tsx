@@ -1,4 +1,4 @@
-// @vegastack combobox@0.210.0 sha256-SdyW6R6IhbiHLLi52EQjj+8VxYq9YR7qf5fy4wB8QD8=
+// @vegastack combobox@0.211.0 sha256-xINewIR5ZXS8v0VZgtHmNuy6THgwAio7WKN1+czv9wU=
 
 "use client";
 
@@ -265,7 +265,7 @@ function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
     <ComboboxPrimitive.List
       data-slot="combobox-list"
       className={cn(
-        "relative no-scrollbar scroll-fade-y max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-1.25 data-empty:p-0",
+        "relative no-scrollbar scroll-fade-y max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-6 overflow-y-auto overscroll-contain p-1.25 data-empty:p-0",
         className,
       )}
       {...props}

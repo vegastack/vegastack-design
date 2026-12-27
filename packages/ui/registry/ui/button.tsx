@@ -1,4 +1,4 @@
-// @vegastack button@0.208.1 sha256-f486FFJvnbWqg27PN4JXQhgZazwoP4CiSdErsyvCCYg=
+// @vegastack button@0.211.0 sha256-v3hT+ORKo5UMMuPSIoLlheop+15PkI/wfq0tksc9N9w=
 
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -16,7 +16,7 @@ const buttonRecipe = cva(
         outline:
           "state-layer border-border bg-background hover:text-foreground aria-expanded:layer-selected aria-expanded:text-foreground [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground hover:**:[svg:not([data-icon-tone])]:text-foreground aria-expanded:**:[svg:not([data-icon-tone])]:text-foreground dark:border-input dark:bg-input/30",
         secondary:
-          "state-layer bg-secondary text-secondary-foreground aria-expanded:layer-selected aria-expanded:text-secondary-foreground",
+          "state-layer bg-secondary text-secondary-foreground dark:[--state-hover:var(--state-selected)] aria-expanded:layer-selected aria-expanded:text-secondary-foreground",
         ghost:
           "state-layer hover:text-foreground aria-expanded:bg-state-selected aria-expanded:text-foreground [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground hover:**:[svg:not([data-icon-tone])]:text-foreground aria-expanded:**:[svg:not([data-icon-tone])]:text-foreground",
         destructive:

@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.210.0 sha256-r2VxALVoESikWwCTPZzzdjGcnoWglKtzOPDataMoPJk=
+// @vegastack list-toolbar@0.211.0 sha256-Pf26kLUsenIbcomSdsYYxRilwNOHCy+dpFRabQ21VeY=
 
 "use client";
 
@@ -123,6 +123,12 @@ export interface ListToolbarSearch {
    * @default "field"
    */
   variant?: "field" | "icon";
+  /**
+   * The open field takes the row's free room, for a list whose search is its main tool. Without it
+   * the field stops at 320px. Beside inline tabs and as an `icon` it changes nothing.
+   * @default false
+   */
+  fill?: boolean;
   /**
    * Debounce for `onValueCommitted`, in ms.
    * @default 300
@@ -590,6 +596,8 @@ export function ListToolbarPopover({
             data-slot="list-toolbar-sheet-body"
             className={cn(
               "gap-0 px-2.5 pb-4 [&_[data-slot$=-divider]]:-mx-2.5",
+              // The sheet's title says "Sort": the menu's own heading is only read out.
+              "[&_[data-slot=sort-menu-header]>span]:sr-only",
               className,
             )}
           >
@@ -1599,13 +1607,19 @@ export function ListToolbar({
           : {})}
         className={cn(
           compact ? "h-7" : "h-8",
-          // 320px when there is room, down to 144px; open from an icon, it takes the row's free
+          // 320px (or the row, `fill`) when there is room, down to 144px; open from an icon, it takes the row's free
           // room and the tools stay in view.
           inline
             ? INLINE_FIELD_CLASS
             : iconSearch && level >= 3
               ? "w-auto flex-1"
-              : cn("w-80 min-w-36 shrink", searchWithTools && "ms-auto"),
+              : cn(
+                  "min-w-36",
+                  search.fill && !searchWithTools
+                    ? "w-auto flex-1"
+                    : "w-80 shrink",
+                  searchWithTools && "ms-auto",
+                ),
           // Folded, its narrowest is a tool's width, as the collapse arithmetic counts it: a row
           // with less than that puts the primary on the next line instead of squeezing the query.
           !inline &&

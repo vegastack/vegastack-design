@@ -1,4 +1,4 @@
-// @vegastack select@0.210.0 sha256-tyGbyzdMqNgTt00Wlca5lDXunjOxlI2P1Q1pfG9BwtY=
+// @vegastack select@0.211.0 sha256-xCBfvluPqzp2yW83eW5BltzJ+O6LYUaf0P097sdiqhw=
 
 "use client";
 
@@ -397,6 +397,7 @@ function SelectContent({
   loadingLabel = "Loading…",
   errorLabel = "Couldn't load the options.",
   retryLabel = "Try again",
+  emptyLabel = "Nothing to choose",
   ...props
 }: SelectPrimitive.Popup.Props &
   Pick<
@@ -424,6 +425,8 @@ function SelectContent({
     errorLabel?: React.ReactNode;
     /** @default "Try again" */
     retryLabel?: string;
+    /** The line a list with no options shows, so it never opens as an empty strip. @default "Nothing to choose" */
+    emptyLabel?: React.ReactNode;
   }) {
   const themeScope = useInternalThemeScope();
   const positioner = React.useRef<HTMLDivElement>(null);
@@ -505,7 +508,16 @@ function SelectContent({
                 </>
               )}
             </div>
-          ) : null}
+          ) : (
+            // Shown by what is drawn, not by counting children: only while no option is there.
+            <div
+              data-slot="select-empty"
+              role="status"
+              className="hidden px-3.25 pb-2.5 text-sm text-muted-foreground in-[[data-slot=select-content]:not(:has([role=option]))]:block"
+            >
+              {emptyLabel}
+            </div>
+          )}
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>
     </SelectPrimitive.Portal>

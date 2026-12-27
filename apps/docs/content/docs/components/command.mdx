@@ -151,6 +151,10 @@ listbox that holds options is not a valid listbox child.
   file="components/preview/command.tsx"
 />
 
+In a popover the search field has no box of its own, and `CommandLoading` without children draws rows:
+the list opens as high as a full one, so nothing grows when the results arrive. While rows from the
+last search are still listed it shows nothing, and no row moves. Children of your own are always shown.
+
 ### Two-line results
 
 Compose `ItemContent`, `ItemTitle` and `ItemDescription` from `item` inside a `CommandItem`. The
