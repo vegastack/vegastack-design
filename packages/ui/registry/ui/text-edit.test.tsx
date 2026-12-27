@@ -8930,6 +8930,46 @@ test("suggestions: Keep changes only the letters that differ, takes the right sp
   );
 });
 
+test("suggestions: words between two changes keep what a colleague made of them, and a toggle's title takes one line only", async () => {
+  const handleRef = React.createRef<TextEditHandle>();
+  const { screen } = await twoEditors(
+    "We bring four lamps on Tuesday.\n\n<details open><summary>Plan for the hall</summary>\n\nInside\n\n</details>",
+    {
+      a: {
+        handleRef,
+        suggestions: [
+          {
+            id: "two",
+            from: "bring four lamps on Tuesday",
+            to: "take four lamps on Thursday",
+          },
+          { id: "title", from: "Plan", to: "First\n\nSecond" },
+        ],
+      },
+    },
+  );
+  const a = screen.getByRole("textbox", { name: "A" }).element();
+  const b = suggestionEditor(
+    screen.getByRole("textbox", { name: "B" }).element(),
+  );
+  await vi.waitFor(() =>
+    expect(a.querySelectorAll("[data-suggestion=two]").length).toBeGreaterThan(
+      0,
+    ),
+  );
+  expect(a.querySelector("[data-suggestion=title]")).toBeNull();
+  const at = b.state.doc.textContent.indexOf("four") + 1;
+  b.chain()
+    .setTextSelection({ from: at, to: at + 4 })
+    .toggleBold()
+    .run();
+  await vi.waitFor(() => expect(a.querySelector("strong")).not.toBeNull());
+  expect(handleRef.current!.keepSuggestions()).toEqual(["two"]);
+  const kept = suggestionEditor(a).getMarkdown();
+  expect(kept).toContain("We take **four** lamps on Thursday.");
+  expect(kept).toContain("<summary>Plan for the hall</summary>");
+});
+
 test("suggestions: with a block's id they stand in that block or nowhere", async () => {
   const onSuggestionsGone = vi.fn();
   const doc = markdownToDoc("- Tuesday: one\n- Tuesday: one\n- Friday");
@@ -9079,6 +9119,13 @@ test("a gap round-trips, and what is only written like one stays text", async ()
     ["x\ny", "[x\n> y](gap://k)"],
     ["a & b", "[a &amp; **b**](gap://z)"],
   ]);
+  // The same look in another link's title is not it, and `<>` around the address changes nothing.
+  const titled =
+    '[external](https://a.test "[x](gap://a)") [x](gap://a) [y](<gap://b>)';
+  expect(gapsIn(titled).map(({ from, to }) => [from, to])).toEqual([
+    [43, 55],
+    [56, 70],
+  ]);
   expect(normalizeMarkdown("Wow\\![x](gap://k)")).toBe("Wow\\![x](gap://k)");
   const screen = await render(<MarkdownView>{stored}</MarkdownView>);
   expect(
@@ -9130,6 +9177,54 @@ test("a gap keeps its look when it is filled, takes no line break, goes whole, a
   expect(handleRef.current!.setGap({ key: "a b" })).toBe(false);
   expect(handleRef.current!.setGap({ key: "greeting" })).toBe(true);
   expect(markdown()).toMatch(/^\[Hello\]\(gap:\/\/greeting\) /);
+});
+
+test("a gap stays when nothing takes its place: a refused file, letters given up, an answer after the text was closed", async () => {
+  let late: ((markdown: string) => void) | undefined;
+  const props = {
+    format: "markdown",
+    "aria-label": "Doc",
+    defaultValue: "Hello **[company](gap://c)**",
+    gapOffer: () => ({
+      actions: [
+        {
+          label: "Ask",
+          onSelect: (fill: (markdown: string) => void) => (late = fill),
+        },
+      ],
+    }),
+  } as const;
+  const screen = await render(<TextEdit {...props} />);
+  await screen.getByRole("textbox").click();
+  const root = await vi.waitFor(() => {
+    const pm = screen.container.querySelector(".ProseMirror");
+    expect(pm?.querySelector("[data-type=gap]")).not.toBeNull();
+    return pm!;
+  });
+  const editor = suggestionEditor(root);
+  const before = editor.getMarkdown();
+  await userEvent.click(root.querySelector("[data-type=gap]")!);
+  const file = new DataTransfer();
+  file.items.add(new File(["x"], "plan.pdf", { type: "application/pdf" }));
+  root.dispatchEvent(
+    new ClipboardEvent("paste", {
+      clipboardData: file,
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+  expect(editor.getMarkdown()).toBe(before);
+  const compose = (type: string, data: string) =>
+    root.dispatchEvent(new CompositionEvent(type, { data, bubbles: true }));
+  compose("compositionstart", "");
+  expect(editor.getMarkdown()).not.toBe(before);
+  compose("compositionend", "");
+  await vi.waitFor(() => expect(editor.getMarkdown()).toBe(before));
+  await userEvent.click(screen.getByRole("button", { name: "Ask" }));
+  await screen.rerender(<TextEdit {...props} readOnly />);
+  await vi.waitFor(() => expect(editor.isEditable).toBe(false));
+  late!("Acme");
+  expect(editor.getMarkdown()).toBe(before);
 });
 
 test("a gap is selected whole by a press or an arrow, typing replaces it as plain text, and Tab goes to the next", async () => {
@@ -9355,6 +9450,16 @@ test("arriving text settles whatever happens: only kinds the editor has, made re
   );
   // In a line, a break is a space.
   editor.commands.setTextSelection(7);
+  const nothing = handleRef.current!.write({ at: "end", text: "" })!;
+  expect(await nothing.done).toBe("done");
+  const started = performance.now();
+  const spaces = handleRef.current!.write({
+    at: "end",
+    text: `\`\`\`\nx${" ".repeat(60_000)}\n\`\`\``,
+  })!;
+  expect(await spaces.done).toBe("done");
+  expect(performance.now() - started).toBeLessThan(3000);
+  editor.commands.undo();
   const line = handleRef.current!.write({ at: "inline", text: "1. a\n2. b" })!;
   expect(await line.done).toBe("done");
   expect(editor.getText()).toContain("Start. 1. a 2. b");
@@ -9539,6 +9644,71 @@ test("a dragged block goes into a toggle and out again, a list line out of its l
   expect(await drag("Alone", "Last", 0.9)).toMatch(
     /\n\nLast\n\nAlone\n\n- Two$/,
   );
+});
+
+test("a drag takes only the blocks that were selected, and none a colleague is writing in", async () => {
+  const { screen, shared } = await twoEditors(
+    "One\n\nTwo\n\nThree\n\nFour\n\nLast",
+  );
+  const root = screen.getByRole("textbox", { name: "A" }).element();
+  const editor = suggestionEditor(root);
+  const line = (words: string) =>
+    [...root.querySelectorAll("p")].find(
+      (each) => visibleText(each).replace(/\u2060/g, "") === words,
+    )!;
+  const drag = async (words: string, meanwhile?: () => void) => {
+    await userEvent.hover(line(words));
+    const grip = await vi.waitFor(() => {
+      const found = document.querySelector<HTMLElement>(
+        '[data-slot="text-edit-block-handle"]',
+      );
+      expect(found).not.toBeNull();
+      return found!;
+    });
+    const from = grip.getBoundingClientRect();
+    const send = (type: string, target: EventTarget, x: number, y: number) =>
+      target.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          button: 0,
+          clientX: x,
+          clientY: y,
+        }),
+      );
+    send("pointerdown", grip, from.left + 4, from.top + 4);
+    send("pointermove", window, from.left + 14, from.top + 14);
+    meanwhile?.();
+    const box = line("Last").getBoundingClientRect();
+    const at = [box.left + 40, box.top + box.height * 0.9] as const;
+    send("pointermove", window, ...at);
+    send("pointerup", window, ...at);
+  };
+  const blocks = () =>
+    editor.state.doc.content.content.map((each) => each.textContent);
+  await screen.getByRole("textbox", { name: "A" }).click();
+  editor.commands.setTextSelection({ from: 2, to: 8 });
+  await drag("One", () => {
+    const b = shared.b.getXmlFragment("default");
+    const added = new Y.XmlElement("paragraph");
+    added.insert(0, [new Y.XmlText("Between")]);
+    b.insert(1, [added]);
+  });
+  expect(blocks()).toEqual(["One", "Between", "Two", "Three", "Four", "Last"]);
+  // A colleague's caret is in it.
+  await screen.getByRole("textbox", { name: "B" }).click();
+  const b = suggestionEditor(
+    screen.getByRole("textbox", { name: "B" }).element(),
+  );
+  b.commands.setTextSelection(b.state.doc.content.size - 8);
+  await vi.waitFor(() =>
+    expect(
+      line("Four")?.querySelector('[data-slot="text-edit-caret"]'),
+    ).toBeTruthy(),
+  );
+  await drag("Four");
+  expect(blocks()).toEqual(["One", "Between", "Two", "Three", "Four", "Last"]);
+  await drag("Three");
+  expect(blocks()).toEqual(["One", "Between", "Two", "Four", "Last", "Three"]);
 });
 
 test("mentions.fields: the name goes in and a field takes its place in one undo step; writing on keeps the name", async () => {

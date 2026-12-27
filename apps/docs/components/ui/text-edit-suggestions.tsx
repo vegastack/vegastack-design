@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.207.0 sha256-sZ8ZpCigbGpT7hFXqo99j7FRKYoTZHGYS5lVc3ie+MI=
+// @vegastack text-edit@0.207.0 sha256-ilWUIw5vbTgz6LQvJF3+Eds6ao1OSJ8HzlWogncWlLY=
 
 "use client";
 
@@ -270,6 +270,8 @@ function spotOf(doc: PMNode, tracked: Tracked): Spot | null {
   const inLine =
     $from.sameParent(doc.resolve(range.to)) &&
     (!long || $from.parent.type.spec.code === true);
+  // A toggle's title is one line: what follows the first would go under it, and its own rest along.
+  if (!inLine && $from.parent.type.name === "toggleSummary") return null;
   return { ...range, block: !inLine, line: null };
 }
 
@@ -363,6 +365,46 @@ function contentOf(
   return Fragment.fromArray(inline.content.map((node) => node.mark(marks)));
 }
 
+/** Beyond this many pairs of words two texts are compared only from their ends. */
+const MOST_PAIRS = 250_000;
+
+/** The stretches of `old` and `next` between the words both have, in order. */
+function changesOf(old: string, next: string) {
+  const a = [...old.matchAll(/\S+/g)];
+  const b = [...next.matchAll(/\S+/g)];
+  const changes: { from: number; to: number; words: string }[] = [];
+  let from = 0;
+  let at = 0;
+  const change = (to: number, end: number) => {
+    const words = next.slice(at, end);
+    if (old.slice(from, to) !== words) changes.push({ from, to, words });
+  };
+  if (a.length * b.length <= MOST_PAIRS) {
+    // The longest run of words they share, from the end back.
+    const width = b.length + 1;
+    const most = new Uint16Array((a.length + 1) * width);
+    for (let i = a.length - 1; i >= 0; i--)
+      for (let j = b.length - 1; j >= 0; j--)
+        most[i * width + j] =
+          a[i]![0] === b[j]![0]
+            ? most[(i + 1) * width + j + 1]! + 1
+            : Math.max(most[(i + 1) * width + j]!, most[i * width + j + 1]!);
+    for (let i = 0, j = 0; i < a.length && j < b.length;) {
+      const [mine, theirs] = [a[i]!, b[j]!];
+      if (mine[0] === theirs[0]) {
+        change(mine.index, theirs.index);
+        from = mine.index + mine[0].length;
+        at = theirs.index + theirs[0].length;
+        i += 1;
+        j += 1;
+      } else if (most[(i + 1) * width + j]! >= most[i * width + j + 1]!) i += 1;
+      else j += 1;
+    }
+  }
+  change(old.length, next.length);
+  return changes;
+}
+
 /**
  * New words for old ones in a line, changing only the letters that differ: what someone made bold or
  * linked in the rest of them stays. False when one of the two is more than plain words.
@@ -381,8 +423,25 @@ function writeLetters(
   const [first, ...others] = next.content;
   if (!simple || !first) return false;
   if (others.some((node) => !first.sameMarkup(node))) return false;
-  const old = doc.textBetween(from, to);
-  const words = next.textBetween(0, next.size);
+  const text = doc.textBetween(from, to);
+  // From the end back, so that the places before stay where they are.
+  for (const change of changesOf(
+    text,
+    next.textBetween(0, next.size),
+  ).reverse())
+    writeChange(tr, doc, from, text.slice(change.from, change.to), change);
+  return true;
+}
+
+/** One stretch of it: `old` stands at `from + change.from`. */
+function writeChange(
+  tr: Transform,
+  doc: PMNode,
+  from: number,
+  old: string,
+  change: { from: number; to: number; words: string },
+) {
+  const { words } = change;
   const most = Math.min(old.length, words.length);
   let start = 0;
   while (start < most && old[start] === words[start]) start += 1;
@@ -395,14 +454,18 @@ function writeLetters(
   // Never between the two halves of one sign.
   if (/[\uD800-\uDBFF]/.test(old[start - 1] ?? "")) start -= 1;
   if (/[\uDC00-\uDFFF]/.test(old[old.length - end] ?? "")) end -= 1;
-  const spot = { from: from + start, to: to - end, block: false, line: null };
+  const spot = {
+    from: from + change.from + start,
+    to: from + change.to - end,
+    block: false,
+    line: null,
+  };
   const fresh = words.slice(start, words.length - end);
   if (!fresh) tr.delete(spot.from, spot.to);
   else {
-    const marks = marksAt(doc, spot, start > 0 ? "after" : "before");
+    const marks = marksAt(doc, spot, spot.from > from ? "after" : "before");
     tr.replaceWith(spot.from, spot.to, doc.type.schema.text(fresh, marks));
   }
-  return true;
 }
 
 /** Whether the new words bring a look of their own (`**bold**`, a link). */

@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.207.0 sha256-sZ8ZpCigbGpT7hFXqo99j7FRKYoTZHGYS5lVc3ie+MI=
+// @vegastack text-edit@0.207.0 sha256-ilWUIw5vbTgz6LQvJF3+Eds6ao1OSJ8HzlWogncWlLY=
 
 // @vegastack text-edit
 
@@ -182,7 +182,7 @@ export function oneLine(text: string): string {
     .join(" ");
 }
 
-const WORD = /\s*\S+/g;
+const WORD = /\S+/g;
 
 function countWords(node: PMNode | Fragment): number {
   if (node instanceof Fragment)
@@ -205,8 +205,12 @@ function firstWords(content: Fragment, count: number): Fragment {
       continue;
     }
     if (node.isText) {
-      const taken = (node.text!.match(WORD) ?? []).slice(0, left).join("");
-      out.push(node.cut(0, taken.length));
+      let end = 0;
+      for (const word of node.text!.matchAll(WORD)) {
+        end = word.index + word[0].length;
+        if ((left -= 1) === 0) break;
+      }
+      out.push(node.cut(0, end));
     } else {
       const inside = firstWords(node.content, left);
       out.push(node.type.validContent(inside) ? node.copy(inside) : node);
@@ -554,7 +558,7 @@ export function startWriting(
   active.set(editor, stop);
   editor.on("transaction", watch);
   editor.on("destroy", stop);
-  if (source) wake();
+  if (source || ended) wake();
   return {
     add: (chunk) => {
       if (over || ended || !chunk) return;

@@ -3699,7 +3699,7 @@
         "version": "0.142.0",
         "whenToUse": "Converting between Markdown and a TextEdit document on a server — import, export, search text, a collaboration server’s read copy.",
         "whenNotToUse": "Rendering Markdown to read — use MarkdownView.",
-        "integrity": "sha256-8NXyeX9vKamtayv5lwAE6fyvXkvJcSRJa/Qj/07EMd8="
+        "integrity": "sha256-s3fC8HQVaDXrHroclbbfXGnbzRtnU5JoIbe6SoBOYlQ="
       }
     },
     {
@@ -21633,7 +21633,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.207.0",
-        "integrity": "sha256-sZ8ZpCigbGpT7hFXqo99j7FRKYoTZHGYS5lVc3ie+MI="
+        "integrity": "sha256-ilWUIw5vbTgz6LQvJF3+Eds6ao1OSJ8HzlWogncWlLY="
       }
     },
     {

@@ -1,4 +1,4 @@
-// @vegastack text-edit-markdown@0.142.0 sha256-8NXyeX9vKamtayv5lwAE6fyvXkvJcSRJa/Qj/07EMd8=
+// @vegastack text-edit-markdown@0.142.0 sha256-s3fC8HQVaDXrHroclbbfXGnbzRtnU5JoIbe6SoBOYlQ=
 
 import {
   Mark,
@@ -1203,8 +1203,16 @@ export function docToText(doc: PMNode): string {
   return anchorText(doc);
 }
 
-/** What can hold the look of a gap without being one. */
-const OPAQUE = new Set(["code", "codespan", "escape", "html"]);
+/** What can hold the look of a gap without being one: a link to somewhere else in its title, too. */
+const OPAQUE = new Set([
+  "code",
+  "codespan",
+  "escape",
+  "html",
+  "link",
+  "image",
+  "def",
+]);
 
 /**
  * Every gap a Markdown text still has, in order, with where its Markdown is: those the editor and
@@ -1217,7 +1225,7 @@ const OPAQUE = new Set(["code", "codespan", "escape", "html"]);
 export function gapsIn(
   markdown: string,
 ): (Gap & { from: number; to: number })[] {
-  if (!markdown.includes("](gap://")) return [];
+  if (!markdown.includes("gap:")) return [];
   const found: (Gap & { from: number; to: number })[] = [];
   // Each token's Markdown stands after the one before it.
   let at = 0;

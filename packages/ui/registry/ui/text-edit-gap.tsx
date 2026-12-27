@@ -23,6 +23,7 @@ import {
   DOMSerializer,
   type Mark,
   type Node as PMNode,
+  type Slice,
 } from "@tiptap/pm/model";
 import { Toolbar } from "@base-ui/react/toolbar";
 import { cn } from "@vegastack/design";
@@ -56,6 +57,9 @@ const FILLED = new PluginKey<{ from: number; to: number } | null>(
 
 const gapMark = (marks: readonly Mark[] | undefined) =>
   marks?.find(({ type, attrs }) => type.name === "link" && readGap(attrs.href));
+
+/** How long after its end the letters of a composition are surely in the document. */
+const COMPOSED_MS = 80;
 
 /** Marks for words that are no gap's. */
 const plain = (marks: readonly Mark[]): readonly Mark[] => {
@@ -245,6 +249,8 @@ export function textEditGaps(runtime: {
         if (gap) view.dispatch(writeOver(view.state, gap, words));
         return gap !== null;
       };
+      /** The gap whose place letters made of several keys are taking. */
+      let composed: Slice | null = null;
       return [
         new Plugin({
           key: FILLED,
@@ -323,14 +329,38 @@ export function textEditGaps(runtime: {
               event.key.length === 1 &&
               fill(view, event.key),
             handleDOMEvents: {
-              // A link pasted over it would be put on its words.
+              // A link pasted over it would be put on its words. A file may be refused: it stays then.
               paste: (view, event) => {
-                if (event.clipboardData?.types.length) fill(view, "");
+                if (event.clipboardData?.getData("text/plain").trim())
+                  fill(view, "");
                 return false;
               },
-              // Letters made of several keys start in an empty place.
+              // Letters made of several keys start in an empty place; given up, the gap is back.
               compositionstart: (view) => {
+                const gap = view.editable ? gapSelected(view.state) : null;
+                composed = gap && view.state.doc.slice(gap.from, gap.to);
                 fill(view, "");
+                return false;
+              },
+              compositionend: (view) => {
+                const gone = composed;
+                composed = null;
+                if (!gone) return false;
+                setTimeout(() => {
+                  if (view.isDestroyed || !view.editable) return;
+                  const empty = FILLED.getState(view.state);
+                  if (!empty || empty.from !== empty.to) return;
+                  const tr = view.state.tr.insert(empty.from, gone.content);
+                  view.dispatch(
+                    tr.setSelection(
+                      TextSelection.create(
+                        tr.doc,
+                        empty.from,
+                        empty.from + gone.size,
+                      ),
+                    ),
+                  );
+                }, COMPOSED_MS);
                 return false;
               },
               beforeinput: (view, event) => {
@@ -392,8 +422,11 @@ export function TextEditGapCapsule({
   });
   if (!gap) return null;
   const fill = (markdown: string) => {
+    // It may come late: only while the same gap is still selected in a text that can be changed.
+    if (editor.isDestroyed || !editor.isEditable) return;
     const now = gapSelected(editor.state);
     if (now?.from !== gap.from || now.words !== gap.words) return;
+    if (now.key !== gap.key) return;
     const { schema, tr, doc } = editor.state;
     const marks = plain(doc.nodeAt(gap.from)!.marks);
     const words = oneLine(markdown.trim());

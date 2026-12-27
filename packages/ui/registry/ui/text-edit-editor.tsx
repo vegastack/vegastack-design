@@ -58,6 +58,7 @@ import {
   relativePositionToAbsolutePosition,
   ySyncPluginKey,
   yCursorPlugin,
+  yCursorPluginKey,
   yUndoPluginKey,
 } from "@tiptap/y-tiptap";
 import * as Y from "yjs";
@@ -9469,18 +9470,28 @@ function startBlockDrag(
   const run = selectedBlocks(editor.state);
   const group = run && pos >= run.pos && pos < run.end ? run : null;
   if (group) pos = group.pos;
-  const held = holdPosition(editor, pos, true);
-  const lastHeld = group ? holdPosition(editor, group.last, true) : null;
+  // Every one of them: what comes to stand between two of them meanwhile is not dragged along.
+  const held: HeldPosition[] = [];
+  let next = pos;
+  for (let left = group?.count ?? 1; left > 0; left--) {
+    held.push(holdPosition(editor, next, true));
+    next += editor.state.doc.nodeAt(next)?.nodeSize ?? 0;
+  }
   const lines = ITEM_TYPES.has(editor.state.doc.nodeAt(pos)?.type.name ?? "");
   let places: TextEditDrop[] = [];
-  /** The blocks being dragged as they are now; null once one of them is gone. */
+  /** The blocks being dragged as they are now; null once one is gone, or they stand apart. */
   const runNow = () => {
-    const from = held.get();
-    const last = lastHeld ? lastHeld.get() : from;
-    if (from === null || last === null) return null;
-    const { siblings, index } = siblingsOf(editor.view, from);
-    const lastIndex = siblings.findIndex((item) => item.pos === last);
-    return { pos: from, count: Math.max(1, lastIndex - index + 1) };
+    const { doc } = editor.state;
+    const from = held[0]!.get();
+    let end = from;
+    for (const each of held) {
+      const at = each.get();
+      if (at === null || at !== end) return null;
+      end = at + (doc.nodeAt(at)?.nodeSize ?? 0);
+    }
+    return from === null || end === null
+      ? null
+      : { pos: from, end, count: held.length };
   };
   const measure = () => {
     const run = runNow();
@@ -9559,11 +9570,22 @@ function startBlockDrag(
       if (!frame) frame = requestAnimationFrame(scrollTick);
     },
     onDrop: () => {
-      if (!target) return;
       const run = runNow();
       if (!run) {
         toast.add({
           title: "That block changed while you moved it. Try again.",
+        });
+        return;
+      }
+      if (!target) return;
+      // A block that moves is a new one in a shared document: what someone types in the old one at
+      // that moment would go with it.
+      if (
+        !target.own &&
+        yCursorPluginKey.getState(editor.state)?.find(run.pos, run.end).length
+      ) {
+        toast.add({
+          title: "Someone is writing in that block. Try again in a moment.",
         });
         return;
       }
@@ -9573,8 +9595,7 @@ function startBlockDrag(
     onEnd: () => {
       cancelAnimationFrame(frame);
       editor.off("transaction", onChange);
-      held.release();
-      lastHeld?.release();
+      for (const each of held) each.release();
       handlers.setLine(null);
       handlers.onEnd();
     },
