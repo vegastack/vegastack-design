@@ -391,6 +391,9 @@ test("Clear shows from two items, sorts counted; with a saved view, only while i
 });
 
 test("Save view reports what was chosen: for everyone, personal, copy link, reset", async () => {
+  // A wide window: the menu is a dropdown (a phone's is a sheet with the same rows).
+  await page.viewport(1280, 800);
+  onTestFinished(() => page.viewport(414, 896));
   const seen: string[] = [];
   const screen = await render(
     <FilterRow
@@ -419,6 +422,9 @@ test("Save view reports what was chosen: for everyone, personal, copy link, rese
 });
 
 test("without the right to change the view for everyone, Save view offers only a personal view", async () => {
+  // A wide window: the menu is a dropdown (a phone's is a sheet with the same rows).
+  await page.viewport(1280, 800);
+  onTestFinished(() => page.viewport(414, 896));
   const screen = await render(
     <FilterRow
       chips={[{ id: "s", label: "Status", value: "Open", onRemove() {} }]}

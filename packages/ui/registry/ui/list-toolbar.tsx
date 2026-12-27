@@ -1653,7 +1653,7 @@ export function ListToolbar({
     inline &&
     search != null &&
     startNarrow &&
-    (searchOpen || searchValue !== "") &&
+    (searchOpen || searchValue !== "" || searchHasFocus) &&
     (searchHasFocus || searchValue === "");
   const suggestionShown =
     suggestion != null &&

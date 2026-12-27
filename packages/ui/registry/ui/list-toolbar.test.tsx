@@ -583,7 +583,8 @@ test("an icon search opens into a field wide enough to read on a phone, and the 
   function Page() {
     const [query, setQuery] = React.useState("");
     return (
-      <div data-testid="page" style={{ width: 322 }}>
+      // A row where the closed search already gives Layout to View options: opening it moves nothing.
+      <div data-testid="page" style={{ width: 300 }}>
         <ListToolbar
           search={{
             value: query,
@@ -629,7 +630,7 @@ test("an icon search opens into a field wide enough to read on a phone, and the 
   // The same tools beside it, none cut or moved out of the row.
   expect(names().slice(1)).toEqual(tools);
   const row = host.querySelector('[data-slot="list-toolbar-row"]')!;
-  await expect.poll(() => row.scrollWidth).toBeLessThanOrEqual(322);
+  await expect.poll(() => row.scrollWidth).toBeLessThanOrEqual(300);
   await userEvent.keyboard("orchid");
   expect(box().width).toBeGreaterThanOrEqual(144);
   await userEvent.keyboard("{Escape}{Escape}");

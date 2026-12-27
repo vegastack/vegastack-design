@@ -102,10 +102,10 @@ test("Group reports the field picked, and None", async () => {
   await screen.getByRole("button", { name: /Group/ }).click();
   await screen.getByRole("radio", { name: "Status" }).click();
   // Back on the menu, the row says what the rows are grouped by.
-  await expect
-    .element(screen.getByRole("button", { name: /Group/ }))
-    .toHaveTextContent(/Status/);
-  await screen.getByRole("button", { name: /Group/ }).click();
+  const groupRow = () =>
+    document.querySelector<HTMLElement>('[data-slot="display-menu-group"]');
+  await expect.poll(() => groupRow()?.textContent).toBe("GroupStatus");
+  groupRow()!.click();
   await expect
     .element(screen.getByRole("radio", { name: "Status" }))
     .toHaveAttribute("aria-checked", "true");
