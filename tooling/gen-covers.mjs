@@ -2,7 +2,7 @@
 // gen-covers: the 54 page covers of `cover-art` (packages/ui/registry/ui/cover-art*), into what the
 // phone draws. The web draws each one from code; the phone gets the same drawing written out once.
 //
-//   writePhoneCovers(dist)        from the tokens build: dist/covers/<name>.svg (or .webp), the one
+//   writePhoneCovers(dist)        from the tokens build: dist/covers/<name>.svg (or .jpg), the one
 //                                 grain tile dist/covers/grain.png, and dist/covers.g.dart
 //   node tooling/gen-covers.mjs --phone <dist>
 //
@@ -11,7 +11,10 @@
 //   one tile of the same noise (fractalNoise 1.1, 2 octaves, the same colour matrix), in overlay, at
 //   the drawing's own `grain` opacity, which the catalogue carries;
 // - the blur of the glows (aurora, peach, sky, ember): those four are written as pictures, 1360 by
-//   400, which is sharp enough for something that is soft all over.
+//   400 (JPEG), which is sharp enough for something that is soft all over.
+//
+// Only what the repository already has: tsup bundles the catalogue, Playwright's Chromium draws the
+// glows and the grain tile, as a browser draws them on the web.
 //
 // Both outputs list exactly the names of the catalogue; a missing or extra drawing fails.
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -24,22 +27,55 @@ const UI = join(ROOT, "packages/ui/registry/ui");
 
 /** The catalogue and its writer, bundled from the registry's TypeScript with its `@/` paths. */
 async function catalogue() {
-  const { build } = await import("esbuild");
-  const out = join(tmpdir(), `vs-cover-art-${process.pid}.mjs`);
+  const { build } = await import("tsup");
+  const outDir = join(tmpdir(), `vs-cover-art-${process.pid}`);
   await build({
-    entryPoints: [join(UI, "cover-art.ts")],
-    bundle: true,
-    format: "esm",
+    entry: { "cover-art": join(UI, "cover-art.ts") },
+    format: ["esm"],
     platform: "node",
-    outfile: out,
-    logLevel: "silent",
-    alias: { "@/components/ui": UI },
+    outDir,
+    outExtension: () => ({ js: ".mjs" }),
+    bundle: true,
+    // One file: the catalogue's lazy parts are inlined, not left as chunks beside it.
+    splitting: false,
+    dts: false,
+    sourcemap: false,
+    silent: true,
+    config: false,
+    esbuildOptions(options) {
+      options.alias = { "@/components/ui": UI };
+    },
   });
   try {
-    return await import(pathToFileURL(out).href);
+    return await import(pathToFileURL(join(outDir, "cover-art.mjs")).href);
   } finally {
-    rmSync(out, { force: true });
+    rmSync(outDir, { recursive: true, force: true });
   }
+}
+
+/** Draws an SVG in Chromium at `scale`, as a browser does on the web: PNG (with alpha) or JPEG. */
+async function drawer() {
+  const { chromium } = await import("playwright");
+  const browser = await chromium.launch();
+  return {
+    async draw(svg, width, height, scale, type, quality) {
+      const page = await browser.newPage({
+        viewport: { width, height },
+        deviceScaleFactor: scale,
+      });
+      await page.setContent(
+        `<!doctype html><style>html,body{margin:0;background:transparent}svg{display:block}</style>${svg}`,
+      );
+      const shot = await page.screenshot({
+        type,
+        ...(type === "jpeg" ? { quality } : { omitBackground: true }),
+        clip: { x: 0, y: 0, width, height },
+      });
+      await page.close();
+      return shot;
+    },
+    close: () => browser.close(),
+  };
 }
 
 /** The grain filter and the sheet it lies on, as `kit.write` adds them for a drawing. */
@@ -139,7 +175,7 @@ const camel = (s) => s.replace(/-(\w)/g, (_, c) => c.toUpperCase());
 
 export async function writePhoneCovers(dist) {
   const { COVER_DRAWINGS, COVER_GROUPS, coverArtSvg } = await catalogue();
-  const { default: sharp } = await import("sharp");
+  const chrome = await drawer();
   const dir = join(dist, "covers");
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
@@ -150,10 +186,10 @@ export async function writePhoneCovers(dist) {
     const svg = phoneReadable(name, full.replace(grainOf(name), ""));
     const raster = /filter="url\(#/.test(svg);
     if (raster) {
-      await sharp(Buffer.from(svg), { density: 144 })
-        .resize(1360, 400)
-        .webp({ quality: 86 })
-        .toFile(join(dir, `${name}.webp`));
+      writeFileSync(
+        join(dir, `${name}.jpg`),
+        await chrome.draw(svg, 680, 200, 2, "jpeg", 86),
+      );
     } else {
       writeFileSync(join(dir, `${name}.svg`), `${svg}\n`);
     }
@@ -162,13 +198,15 @@ export async function writePhoneCovers(dist) {
     );
     rows.push({ ...drawing, raster, grain });
   }
-  await sharp(Buffer.from(GRAIN_TILE))
-    .png({ compressionLevel: 9 })
-    .toFile(join(dir, "grain.png"));
+  writeFileSync(
+    join(dir, "grain.png"),
+    await chrome.draw(GRAIN_TILE, 200, 200, 1, "png"),
+  );
+  await chrome.close();
 
   const dart = `// GENERATED by tooling/gen-covers.mjs. Do not hand-edit.
 // The page covers: 54 drawings of our own in nine groups (the web's \`cover-art\`), each written out
-// once as assets/covers/<name>.svg, or .webp for the four whose blur flutter_svg can't run. They keep
+// once as assets/covers/<name>.svg, or .jpg for the four whose blur flutter_svg can't run. They keep
 // their colours in light and dark, like a photograph. The paper grain over some of them is painted
 // by the app from assets/covers/grain.png, in overlay at [CoverDrawing.grain].
 
@@ -212,10 +250,10 @@ ${rows
   /// The paper grain's opacity over it; 0 for none.
   final double grain;
 
-  /// Written as a picture (\`.webp\`), not as an SVG.
+  /// Written as a picture (\`.jpg\`), not as an SVG.
   final bool raster;
 
-  String get asset => 'assets/covers/$id.\${raster ? 'webp' : 'svg'}';
+  String get asset => 'assets/covers/$id.\${raster ? 'jpg' : 'svg'}';
 
   /// The drawing of a stored name, or null when it is none of ours: such a name draws no cover.
   static CoverDrawing? byName(String? name) {
