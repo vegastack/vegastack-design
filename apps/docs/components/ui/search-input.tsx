@@ -1,4 +1,4 @@
-// @vegastack search-input@0.208.1 sha256-YxRyRmH5e+2X5pVKvF7okuMb44QPqiYj85z8smwRbxE=
+// @vegastack search-input@0.208.1 sha256-Mh9Vl6i38FotRmiysUGGVBCwwwAeZxpgnyy0+baWtDQ=
 
 "use client";
 
@@ -356,6 +356,8 @@ function SearchInput({
             data-slot={canClear ? "search-input-clear" : "search-input-close"}
             size="icon-xs"
             aria-label={canClear ? clearLabel : closeLabel}
+            // Tab or Escape leaves an empty field: its × is for a pointer.
+            tabIndex={canClear ? undefined : -1}
             onClick={canClear ? clear : close}
           >
             <X aria-hidden="true" />
