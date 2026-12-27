@@ -1,4 +1,4 @@
-// @vegastack hover-card@0.208.1 sha256-ksPG9mfEPKM9gOxMajHtD9/1m7Dz8yVtQydC0sDunJQ=
+// @vegastack hover-card@0.208.1 sha256-ofeOz48b6bCbdTrT+fHjFDkQ4f3N89YKG1fppP+xE9E=
 
 "use client";
 
@@ -11,49 +11,49 @@ type Card = {
   parent: Card | null;
   actions: { current: PreviewCardPrimitive.Root.Actions | null };
 };
-const ParentCardContext = React.createContext<Card | null>(null);
+const CardContext = React.createContext<Card | null>(null);
 /** The cards on show: one, and the cards opened inside it. */
 const shown = new Set<Card>();
+
+/** In the page while its card is: what is open now closes any other card, however it was opened. */
+function OneCardOpen({ open }: { open: boolean }) {
+  const card = React.useContext(CardContext);
+  React.useEffect(() => {
+    if (!open || !card) return;
+    const around = new Set<Card>();
+    for (let c: Card | null = card; c; c = c.parent) around.add(c);
+    for (const other of [...shown])
+      if (!around.has(other)) other.actions.current?.close();
+    shown.add(card);
+    return () => void shown.delete(card);
+  }, [open, card]);
+  return null;
+}
 
 /** One card is open at a time: a card opened by the pointer closes the one the keyboard opened. */
 function HoverCard({
   actionsRef,
-  onOpenChange,
   children,
   ...props
 }: PreviewCardPrimitive.Root.Props) {
-  const parent = React.useContext(ParentCardContext);
+  const parent = React.useContext(CardContext);
   const own = React.useRef<PreviewCardPrimitive.Root.Actions | null>(null);
   const actions = actionsRef ?? own;
   const card = React.useMemo<Card>(
     () => ({ parent, actions }),
     [parent, actions],
   );
-  React.useEffect(() => () => void shown.delete(card), [card]);
 
   return (
-    <ParentCardContext.Provider value={card}>
+    <CardContext.Provider value={card}>
       <PreviewCardPrimitive.Root
         data-slot="hover-card"
         actionsRef={actions}
-        onOpenChange={(open, details) => {
-          onOpenChange?.(open, details);
-          if (details.isCanceled) return;
-          if (!open) {
-            shown.delete(card);
-            return;
-          }
-          const around = new Set<Card>();
-          for (let c: Card | null = card; c; c = c.parent) around.add(c);
-          for (const other of [...shown])
-            if (!around.has(other)) other.actions.current?.close();
-          shown.add(card);
-        }}
         {...props}
       >
         {children}
       </PreviewCardPrimitive.Root>
-    </ParentCardContext.Provider>
+    </CardContext.Provider>
   );
 }
 
@@ -80,6 +80,12 @@ function HoverCardContent({
   return (
     <PreviewCardPrimitive.Portal data-slot="hover-card-portal">
       <PreviewCardPrimitive.Positioner
+        render={(box, { open }) => (
+          <div {...box}>
+            <OneCardOpen open={open} />
+            {box.children}
+          </div>
+        )}
         align={align}
         alignOffset={alignOffset}
         side={side}

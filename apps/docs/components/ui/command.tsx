@@ -1,4 +1,4 @@
-// @vegastack command@0.210.0 sha256-iSjc4Ilb1A4NYNXdRDSp6rO4V4CGgsVi1ueZ4NCiC5c=
+// @vegastack command@0.210.0 sha256-IA5Qp/z4h2zHhoEvk1xHsfTyLQNhiqNYPNPZFo3RFOk=
 
 "use client";
 
@@ -509,7 +509,10 @@ function CommandLoadingRows() {
  * announcement (A11Y-3); with `progress` (0–100) it stays cmdk's labelled `progressbar`, so the
  * value still reaches assistive technology. Render it OUTSIDE `CommandList` (above it) or while
  * the list has no results: a status inside a listbox with options is an
- * `aria-required-children` violation.
+ * `aria-required-children` violation, so there it is plain text.
+ *
+ * In a popover, without `children`, it draws rows as high as a full list, and nothing over rows that
+ * are still listed.
  */
 function CommandLoading({
   className,
@@ -520,6 +523,8 @@ function CommandLoading({
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Loading>) {
   const determinate = progress !== undefined;
+  // Your own words or controls are always shown; without them a popover draws rows.
+  const drawn = !determinate && children == null;
   const count = useResultCount();
   const nodeRef = React.useRef<HTMLDivElement | null>(null);
   const setRef = React.useMemo(
@@ -532,7 +537,10 @@ function CommandLoading({
   React.useLayoutEffect(() => {
     const node = nodeRef.current;
     if (!node || determinate) return;
-    node.setAttribute("role", "status");
+    // A status may not sit in a listbox with options (footer actions are options too).
+    if (node.closest("[cmdk-list]")?.querySelector("[cmdk-item]"))
+      node.removeAttribute("role");
+    else node.setAttribute("role", "status");
     for (const name of [
       "aria-valuenow",
       "aria-valuemin",
@@ -557,29 +565,28 @@ function CommandLoading({
         "flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground",
         // Popover: rows in place of the words, as high as a full list, so the panel opens at its
         // size. A search over rows that are still there moves none of them.
-        !determinate &&
+        drawn &&
           (count > 0
-            ? "in-data-[slot=popover-positioner]:sr-only"
+            ? "in-data-[slot=popover-positioner]:hidden"
             : "in-data-[slot=popover-positioner]:block in-data-[slot=popover-positioner]:p-1.25"),
         className,
       )}
       {...props}
     >
-      <span
-        data-slot="command-loading-label"
-        className={cn(
-          "contents",
-          !determinate && "in-data-[slot=popover-positioner]:sr-only",
-        )}
-      >
-        {children ?? (
-          <>
+      {children ?? (
+        <>
+          <span
+            className={cn(
+              "flex items-center gap-2",
+              drawn && "in-data-[slot=popover-positioner]:sr-only",
+            )}
+          >
             <CommandSearchingIcon />
             {label}
-          </>
-        )}
-      </span>
-      {determinate || count > 0 ? null : <CommandLoadingRows />}
+          </span>
+          {drawn && count === 0 ? <CommandLoadingRows /> : null}
+        </>
+      )}
     </CommandPrimitive.Loading>
   );
 }

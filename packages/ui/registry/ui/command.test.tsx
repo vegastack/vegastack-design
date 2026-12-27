@@ -629,6 +629,10 @@ test("in a popover a list being fetched is as high as a full one, and a new sear
   // Offsets, not rectangles: the popover zooms in while it opens.
   const box = () => screen.getByTestId("list").element() as HTMLElement;
   await expect.element(screen.getByText("Searching…")).toBeInTheDocument();
+  // Said, not drawn: the rows stand in its place.
+  expect(
+    screen.getByText("Searching…").element().getBoundingClientRect().width,
+  ).toBeLessThanOrEqual(1);
   const loading = box().offsetHeight;
   expect(loading).toBeGreaterThan(200);
   await screen.rerender(list("rows"));
@@ -639,5 +643,34 @@ test("in a popover a list being fetched is as high as a full one, and a new sear
   const top = row().offsetTop;
   await screen.rerender(list("again"));
   await expect.element(screen.getByText("Searching…")).toBeInTheDocument();
+  // A status may not sit in a listbox with options.
+  expect(box().querySelector('[role="status"]')).toBeNull();
   expect(row().offsetTop).toBe(top);
+});
+
+test("words of your own in CommandLoading stay in sight in a popover", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const screen = await render(
+    <Popover defaultOpen>
+      <PopoverTrigger>Company</PopoverTrigger>
+      <PopoverContent className="p-0">
+        <Command shouldFilter={false}>
+          <CommandList>
+            <CommandLoading>
+              <span>Searching archived companies…</span>
+            </CommandLoading>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>,
+  );
+  const words = screen.getByText("Searching archived companies…");
+  await expect.element(words).toBeVisible();
+  expect((words.element() as HTMLElement).offsetWidth).toBeGreaterThan(100);
+  expect(
+    document.querySelector('[data-slot="command-loading-rows"]'),
+  ).toBeNull();
 });

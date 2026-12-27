@@ -2581,9 +2581,11 @@ test("a column with a width keeps its edges as the rows arrive, and a long value
       '[data-slot="data-list-head"]',
     );
     const row = screen.container.querySelector(`[data-slot="${slot}"]`)!;
+    // From the list's own first column: where the list stands on the page isn't measured.
+    const start = head[0]!.getBoundingClientRect().left;
     return {
       edges: [...head, ...row.children].map(
-        (cell) => cell.getBoundingClientRect().left,
+        (cell) => cell.getBoundingClientRect().left - start,
       ),
       height: row.getBoundingClientRect().height,
     };

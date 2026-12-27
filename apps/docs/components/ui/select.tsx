@@ -1,4 +1,4 @@
-// @vegastack select@0.210.0 sha256-J/cpJokY7Iuoj8IXxLQ5wEEhuRsxIrBalrY5a9hjjj8=
+// @vegastack select@0.210.0 sha256-dJGkJkVVJKe6UKm4nfpnl8n0eJ+Mj4ftKLVE2Q32ldw=
 
 "use client";
 
@@ -508,15 +508,15 @@ function SelectContent({
                 </>
               )}
             </div>
-          ) : React.Children.toArray(children).length === 0 ? (
+          ) : (
+            // Shown by what is drawn, not by counting children: only while no option is there.
             <div
               data-slot="select-empty"
-              role="status"
-              className="px-3.25 pb-2.5 text-sm text-muted-foreground"
+              className="hidden px-3.25 pb-2.5 text-sm text-muted-foreground in-[[data-slot=select-content]:not(:has([role=option]))]:block"
             >
               {emptyLabel}
             </div>
-          ) : null}
+          )}
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>
     </SelectPrimitive.Portal>

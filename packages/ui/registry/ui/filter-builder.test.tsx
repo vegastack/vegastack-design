@@ -969,40 +969,49 @@ test("SortBuilder: changing a row's field keeps the row (its picker keeps focus)
   ).toBe(true);
 });
 
-test("a long field name ends in the panel, clear of the operator and the ×", async () => {
-  const sheet = document.createElement("style");
-  sheet.textContent = geometryCss;
-  document.head.append(sheet);
-  onTestFinished(() => sheet.remove());
-  const label =
-    "What was the main reason the client gave for choosing another supplier";
-  const screen = await render(
-    <div style={{ width: 372 }} data-testid="panel">
-      <Controlled
-        vocabulary={[{ ...VOCABULARY[0]!, key: "why", label }]}
-        initial={{
-          type: "group",
-          op: "and",
-          children: [
-            { type: "condition", field: "why", operator: "is", value: "x" },
-          ],
-        }}
-      />
-    </div>,
-  );
-  const at = (el: Element) => el.getBoundingClientRect();
-  const row = screen.container.querySelector(
-    '[data-slot="filter-builder-condition"]',
-  )!;
-  const [field, operator] = Array.from(
-    row.querySelectorAll('[role="combobox"]'),
-    at,
-  );
-  const remove = at(row.querySelector('button[aria-label^="Remove"]')!);
-  expect(field!.right).toBeLessThanOrEqual(operator!.left);
-  expect(operator!.right).toBeLessThanOrEqual(remove.left);
-  // The × hangs 6px out, into the panel's padding, so its glyph ends where the fields begin.
-  expect(remove.right).toBeLessThanOrEqual(
-    at(screen.getByTestId("panel").element()).right + 6,
-  );
-});
+test.each([372, 458])(
+  "in %d px a long field name ends in the panel, clear of the operator and the ×",
+  async (width) => {
+    const sheet = document.createElement("style");
+    sheet.textContent = geometryCss;
+    document.head.append(sheet);
+    onTestFinished(() => sheet.remove());
+    const label =
+      "What was the main reason the client gave for choosing another supplier";
+    const screen = await render(
+      <div style={{ width }} data-testid="panel">
+        <Controlled
+          vocabulary={[{ ...VOCABULARY[0]!, key: "why", label }]}
+          initial={{
+            type: "group",
+            op: "and",
+            children: [
+              { type: "condition", field: "why", operator: "is", value: "x" },
+            ],
+          }}
+        />
+      </div>,
+    );
+    const at = (el: Element) => el.getBoundingClientRect();
+    const row = screen.container.querySelector(
+      '[data-slot="filter-builder-condition"]',
+    )!;
+    const [field, operator] = Array.from(
+      row.querySelectorAll('[role="combobox"]'),
+      at,
+    );
+    const remove = at(row.querySelector('button[aria-label^="Remove"]')!);
+    expect(field!.right).toBeLessThanOrEqual(operator!.left);
+    expect(operator!.right).toBeLessThanOrEqual(remove.left);
+    // On the line of the field or the value, never alone on its own.
+    const middle = (box: DOMRect) => (box.top + box.bottom) / 2;
+    const value = at(row.querySelector('input[aria-label$="value"]')!);
+    expect(
+      [field!, value].some((box) => Math.abs(middle(box) - middle(remove)) < 3),
+    ).toBe(true);
+    // The × hangs 6px out, into the panel's padding, so its glyph ends where the fields begin.
+    expect(remove.right).toBeLessThanOrEqual(
+      at(screen.getByTestId("panel").element()).right + 6,
+    );
+  },
+);

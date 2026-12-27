@@ -1,7 +1,8 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
-import { expect, test } from "vitest";
+import { expect, onTestFinished, test } from "vitest";
+import geometryCss from "../../test/geometry.css?inline";
 import {
   Select,
   SelectContent,
@@ -146,14 +147,33 @@ test("a value written in pieces reads as one text, beside its icon", async () =>
   expect([...texts].map((text) => text.textContent)).toEqual(["3 selected"]);
 });
 
-test("a list with no options says so in place of an empty strip", async () => {
-  const screen = await render(
+test("a list with no options says so in place of an empty strip, whatever its children are", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const Options = ({ of }: { of: string[] }) =>
+    of.map((name) => (
+      <SelectItem key={name} value={name}>
+        {name}
+      </SelectItem>
+    ));
+  const list = (of: string[]) => (
     <Select defaultOpen>
       <SelectTrigger aria-label="Group by">
         <SelectValue placeholder="Choose a field" />
       </SelectTrigger>
-      <SelectContent>{[]}</SelectContent>
-    </Select>,
+      <SelectContent>
+        <Options of={of} />
+      </SelectContent>
+    </Select>
   );
-  await expect.element(screen.getByText("Nothing to choose")).toBeVisible();
+  const screen = await render(list([]));
+  const none = screen.getByText("Nothing to choose");
+  await expect.element(none).toBeVisible();
+  await screen.rerender(list(["Stage"]));
+  await expect
+    .element(screen.getByRole("option", { name: "Stage" }))
+    .toBeVisible();
+  await expect.element(none).not.toBeVisible();
 });

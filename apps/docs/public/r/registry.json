@@ -2161,7 +2161,7 @@
         "whenToUse": "A keyboard-first command palette — global ⌘K, action launchers, a filtered list of things to do or go to — including a large palette over server results, with a loading status, two-line results and a footer of key hints.",
         "whenNotToUse": "Picking a form value, and never a multi-select — Command's check mark is visual only (Select, with search for a long list, or Combobox) — or a small static action menu (DropdownMenu).",
         "version": "0.210.0",
-        "integrity": "sha256-iSjc4Ilb1A4NYNXdRDSp6rO4V4CGgsVi1ueZ4NCiC5c="
+        "integrity": "sha256-IA5Qp/z4h2zHhoEvk1xHsfTyLQNhiqNYPNPZFo3RFOk="
       }
     },
     {
@@ -2867,7 +2867,7 @@
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
         "version": "0.210.0",
-        "integrity": "sha256-otlpN3GGxrQmu590E1eOmZ1/yT5vri0de404s1BGIAM="
+        "integrity": "sha256-jMsXoiz03JXwiiMKfr2uSLb6860n8YQ1e8KEnJRaE2w="
       }
     },
     {
@@ -4103,7 +4103,7 @@
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
         "version": "0.210.0",
-        "integrity": "sha256-J+BbzMiL/2dhqfGmQtDp4JR2TYrhv75z2hHWPdOuZpM="
+        "integrity": "sha256-2sJC2jaZucblWF8DjEadrFVsgPoMXc2Xa5QgXTISrjI="
       }
     },
     {
@@ -4538,7 +4538,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.210.0",
-        "integrity": "sha256-bSg8gdf/9FoQzHCdPp9N16mCYmftS6R6wz19RyG7Aic="
+        "integrity": "sha256-drkyFlra9teyc1kVmb3kSM2UGbHRceIxuBd78xvP/QY="
       }
     },
     {
@@ -4590,7 +4590,7 @@
         "whenToUse": "A non-essential preview of what a link points at — a profile, a repository, a document card.",
         "whenNotToUse": "Essential content or anything a touch user must reach — hover is not available there.",
         "version": "0.208.1",
-        "integrity": "sha256-ksPG9mfEPKM9gOxMajHtD9/1m7Dz8yVtQydC0sDunJQ="
+        "integrity": "sha256-ofeOz48b6bCbdTrT+fHjFDkQ4f3N89YKG1fppP+xE9E="
       }
     },
     {
@@ -19066,7 +19066,7 @@
         "whenToUse": "Rich, interactive content anchored to a control — a small form, a picker, a details card.",
         "whenNotToUse": "A short label (Tooltip), a list of actions (DropdownMenu), or anything that must block the page (Dialog).",
         "version": "0.210.0",
-        "integrity": "sha256-VQcwvkZjzDlsS2SMcZ5wMDFsp/2iBPmOIUQIzZPHGS8="
+        "integrity": "sha256-heEJbru29L7/so1P37WN4DCAJQMHVp9mSV1bA6vBtQE="
       }
     },
     {
@@ -20194,7 +20194,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), or free-text/async search (Combobox).",
         "version": "0.210.0",
-        "integrity": "sha256-J/cpJokY7Iuoj8IXxLQ5wEEhuRsxIrBalrY5a9hjjj8="
+        "integrity": "sha256-dJGkJkVVJKe6UKm4nfpnl8n0eJ+Mj4ftKLVE2Q32ldw="
       }
     },
     {

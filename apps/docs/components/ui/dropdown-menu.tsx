@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu@0.210.0 sha256-J+BbzMiL/2dhqfGmQtDp4JR2TYrhv75z2hHWPdOuZpM=
+// @vegastack dropdown-menu@0.210.0 sha256-2sJC2jaZucblWF8DjEadrFVsgPoMXc2Xa5QgXTISrjI=
 
 "use client";
 
@@ -99,7 +99,7 @@ function DropdownMenuContent({
   container,
   children,
   onKeyDown,
-  loading,
+  loading = false,
   loadingLabel = "Loading…",
   ...props
 }: MenuPrimitive.Popup.Props &
@@ -109,8 +109,9 @@ function DropdownMenuContent({
   > &
   Pick<MenuPrimitive.Portal.Props, "container"> & {
     /**
-     * The rows are still being fetched: a `loadingLabel` line stands under what is there.
-     * @default whether the menu has no children, so it never opens as an empty strip
+     * The rows are still being fetched: a `loadingLabel` line stands under what is there, so the
+     * menu never opens as an empty strip.
+     * @default false
      */
     loading?: boolean;
     /** @default "Loading…" */
@@ -118,7 +119,6 @@ function DropdownMenuContent({
   }) {
   const themeScope = useInternalThemeScope();
   const density = React.useContext(DropdownMenuDensityContext);
-  const waiting = loading ?? React.Children.toArray(children).length === 0;
   const compact = density === "compact";
 
   return (
@@ -139,7 +139,7 @@ function DropdownMenuContent({
             compact && "min-w-56",
             className,
           )}
-          aria-busy={waiting || undefined}
+          aria-busy={loading || undefined}
           onKeyDown={(event) => {
             onKeyDown?.(event);
             if (compact && !event.defaultPrevented) pickByShortcutKey(event);
@@ -151,7 +151,7 @@ function DropdownMenuContent({
             className="relative min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain scroll-fade-y scroll-py-6"
           >
             {children}
-            {waiting ? (
+            {loading ? (
               <div
                 data-slot="dropdown-menu-loading"
                 className="flex items-center gap-1.5 px-2 py-1 text-sm text-muted-foreground pointer-coarse:min-h-11 pointer-coarse:px-3"

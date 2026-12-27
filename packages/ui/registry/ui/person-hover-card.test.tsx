@@ -50,3 +50,34 @@ test("one card is open at a time: the pointer's closes the keyboard's", async ()
   await expect.element(screen.getByText("About Invoice")).toBeVisible();
   await expect.element(screen.getByText("About Deal")).not.toBeInTheDocument();
 });
+
+test("a card that is mounted open or opened by its host closes the other too, and leaves when closed", async () => {
+  const cards = (host: boolean | null) => (
+    <p>
+      <HoverCard>
+        <HoverCardTrigger href="#deal" delay={0}>
+          Deal
+        </HoverCardTrigger>
+        <HoverCardContent>About Deal</HoverCardContent>
+      </HoverCard>
+      {host === null ? null : (
+        <HoverCard open={host}>
+          <HoverCardTrigger href="#invoice">Invoice</HoverCardTrigger>
+          <HoverCardContent>About Invoice</HoverCardContent>
+        </HoverCard>
+      )}
+    </p>
+  );
+  const screen = await render(cards(null));
+  await userEvent.tab();
+  await expect.element(screen.getByText("About Deal")).toBeVisible();
+  await screen.rerender(cards(true));
+  await expect.element(screen.getByText("About Invoice")).toBeVisible();
+  await expect.element(screen.getByText("About Deal")).not.toBeInTheDocument();
+  await screen.rerender(cards(false));
+  await expect
+    .element(screen.getByText("About Invoice"))
+    .not.toBeInTheDocument();
+  await userEvent.hover(screen.getByText("Deal", { exact: true }));
+  await expect.element(screen.getByText("About Deal")).toBeVisible();
+});

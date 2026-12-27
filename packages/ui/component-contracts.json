@@ -18160,7 +18160,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["command-loading", "command-loading-label"]
+              "values": ["command-loading"]
             }
           ],
           "cssVariables": []

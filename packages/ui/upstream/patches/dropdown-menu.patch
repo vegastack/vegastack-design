@@ -1,7 +1,7 @@
 # component: dropdown-menu
 # decisions: A11Y-13, API-19, BRD-1, DOC-1, DOC-2, FRM-4, INT-1, LAY-18, OVL-13, OVL-14, OVL-19, COL-24, BRD-12, MOT-16, OVL-24, OVL-29, OVL-30, COL-25, A11Y-24, API-38
 # hunks:
-#   API-38: `loading` and `loadingLabel`: a menu whose rows are still on their way says so; without children it does by itself.
+#   API-38: `loading` and `loadingLabel`: a menu whose rows are still on their way says so.
 #   BRD-12: `inset` is `ps-7.5` (8 + 16 + 6), so a row without an icon starts under the words of one with it.
 #   A11Y-24 (rewritten 23-12-2026; the design file's `PMenu`; coordinator, 23-12-2026, not the operator's own words): on a coarse
 #     pointer every row (item, sub-trigger, checkbox, radio) wears `touch-row`: at least 44px tall,
@@ -86,7 +86,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/dropdown-menu.tsx b/dropdown-menu.tsx
-index 13d14a6..987e532 100644
+index 13d14a6..be450b9 100644
 --- a/dropdown-menu.tsx
 +++ b/dropdown-menu.tsx
 @@ -1,20 +1,91 @@
@@ -198,7 +198,7 @@ index 13d14a6..987e532 100644
 +  container,
 +  children,
 +  onKeyDown,
-+  loading,
++  loading = false,
 +  loadingLabel = "Loading…",
    ...props
  }: MenuPrimitive.Popup.Props &
@@ -209,8 +209,9 @@ index 13d14a6..987e532 100644
 +  > &
 +  Pick<MenuPrimitive.Portal.Props, "container"> & {
 +    /**
-+     * The rows are still being fetched: a `loadingLabel` line stands under what is there.
-+     * @default whether the menu has no children, so it never opens as an empty strip
++     * The rows are still being fetched: a `loadingLabel` line stands under what is there, so the
++     * menu never opens as an empty strip.
++     * @default false
 +     */
 +    loading?: boolean;
 +    /** @default "Loading…" */
@@ -218,7 +219,6 @@ index 13d14a6..987e532 100644
 +  }) {
 +  const themeScope = useInternalThemeScope();
 +  const density = React.useContext(DropdownMenuDensityContext);
-+  const waiting = loading ?? React.Children.toArray(children).length === 0;
 +  const compact = density === "compact";
 +
    return (
@@ -242,7 +242,7 @@ index 13d14a6..987e532 100644
 +            compact && "min-w-56",
 +            className,
 +          )}
-+          aria-busy={waiting || undefined}
++          aria-busy={loading || undefined}
 +          onKeyDown={(event) => {
 +            onKeyDown?.(event);
 +            if (compact && !event.defaultPrevented) pickByShortcutKey(event);
@@ -255,7 +255,7 @@ index 13d14a6..987e532 100644
 +            className="relative min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain scroll-fade-y scroll-py-6"
 +          >
 +            {children}
-+            {waiting ? (
++            {loading ? (
 +              <div
 +                data-slot="dropdown-menu-loading"
 +                className="flex items-center gap-1.5 px-2 py-1 text-sm text-muted-foreground pointer-coarse:min-h-11 pointer-coarse:px-3"

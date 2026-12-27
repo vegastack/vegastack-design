@@ -89,7 +89,7 @@
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
 diff --git a/select.tsx b/select.tsx
-index e8a22e1..fc342c0 100644
+index e8a22e1..f59d33a 100644
 --- a/select.tsx
 +++ b/select.tsx
 @@ -1,47 +1,342 @@
@@ -615,15 +615,15 @@ index e8a22e1..fc342c0 100644
 +                </>
 +              )}
 +            </div>
-+          ) : React.Children.toArray(children).length === 0 ? (
++          ) : (
++            // Shown by what is drawn, not by counting children: only while no option is there.
 +            <div
 +              data-slot="select-empty"
-+              role="status"
-+              className="px-3.25 pb-2.5 text-sm text-muted-foreground"
++              className="hidden px-3.25 pb-2.5 text-sm text-muted-foreground in-[[data-slot=select-content]:not(:has([role=option]))]:block"
 +            >
 +              {emptyLabel}
 +            </div>
-+          ) : null}
++          )}
          </SelectPrimitive.Popup>
        </SelectPrimitive.Positioner>
      </SelectPrimitive.Portal>
