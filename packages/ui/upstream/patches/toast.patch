@@ -25,11 +25,15 @@
 #     The default body's row (amended, table header review TBH-13, 2026-12-28) is 48px high, 60 with two lines
 #     (`min-h-12 py-2.5`), 16px in at the start and 8px at the end (`ps-4 pe-2`), its parts 12px apart (`gap-x-3`), not
 #     upstream's 16px all round. The glyph, the one action and the close each sit in a box at most 40px high (two lines),
-#     so they are centred on one or two lines and stay at the top of longer text. `ToastContent` itself keeps 12/16 for compositions.
+#     so they are centred on one or two lines. Text over two lines (measured, `data-tall`) pads 12 and puts all three
+#     on the centre of the first line (20px boxes). `ToastContent` itself keeps 12/16 for compositions.
 #   API-29 (amended, L28; amended again, table header review TBH-13, 2026-12-28): ONE action (`actionProps` or a
 #     one-item `data.actions`) is a small `secondary` button in the toast's row, before the close, so a short message
 #     stays one line high; TWO actions go in a `toast-actions` row under the text, on the text column, `secondary`
-#     then `ghost`, both `sm`. `ToastAction`'s own default stays `ghost` for compositions. They stay in the neutral ink
+#     then `ghost` in the muted ink, both `sm`, faces filling their 28px box (`bg-clip-border`, flush with the text);
+#     `ToastAction`'s own default is the same `secondary` `sm`. On touch an action's area reaches 6px to the end and the
+#     close's 6px back, meeting halfway across the 12px gap. The close glyph is 15px, stroke 1.75; title and line use
+#     `tabular-nums`; the surface casts `shadow-toast` (light and dark) in place of `shadow-lg`. They stay in the neutral ink
 #     and hover (R10): only the glyph carries the type's colour. `data.progress` ({ value, max }) draws a 16px ring in
 #     the glyph's place (track `border`, done part the body ink, hidden from assistive technology: the title says
 #     the count), and a progress toast with an action has no close: Stop is how it ends. `ProgressToast({ label,

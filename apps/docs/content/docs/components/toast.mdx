@@ -48,7 +48,7 @@ Set `type` to render a status icon. The built-in renderer recognises `success`, 
 `error`, `agent` and `loading`. A toast has the [Alert](/docs/components/alert)'s anatomy on the
 raised surface: the glyph, the title and one line, and the close in one row, 48px high with one
 line and 60px with two, 16px in at the start and 8px at the end. The glyph, the action and the close
-are centred on one or two lines of text and stay at the top of longer text. One action stands in the
+are centred on one or two lines of text; longer text pads 12px and keeps all three on its first line. One action stands in the
 row, before the close; two actions go in a row under the text (API-29). A toast is at most 24rem
 wide, and at phone width it fills the window inside a 16px edge; write the copy to fit two lines. Its actions are neutral, ink and neutral hover, for every type; only the glyph carries the type's colour (R10). A toast with no type shows the neutral `Info` glyph, so every toast carries its icon. An `agent` toast draws a small presence dot;
 pass the agent's face as `data.icon` to draw it instead (COL-32). Each type is a distinct glyph as well as a distinct ink, so the type is never
@@ -77,7 +77,7 @@ toast.add({
 **Two actions.** For a second action — "View" and "Move" after a create — pass `data.actions`, a
 one- or two-item array of `{ label, onClick }` — the `toast` manager's `data` is typed as
 `ToastData`, so a third item is a type error. One item stands in the row like `actionProps`; two go
-in a row under the text, the first `secondary` and the second `ghost`. The type's icon stays, and each closes the toast once taken (`data.keepOpen` opts out). Never more
+in a row under the text, the first `secondary` and the second a muted `ghost`, the quieter choice. The type's icon stays, and each closes the toast once taken (`data.keepOpen` opts out). Never more
 than two: a third choice belongs in the page, not in a notification. It replaces `actionProps`
 when both are given.
 
@@ -305,7 +305,9 @@ focus-visible:ring-[3px] focus-visible:ring-ring/50` halo goes; dropping `outlin
   end, its parts 12px apart; the glyph, the action and the close are centred on the first two lines
   of text.
 - **API-29** — one action is a small `secondary` button in the row, before the close; two go in a row
-  under the text, `secondary` then `ghost`, all in the neutral ink (R10). `data.progress` draws a
+  under the text, `secondary` then a muted `ghost`, all in the neutral ink (R10); `ToastAction` composed by
+  hand takes the same small `secondary` look. On touch the action's area and the close's meet halfway
+  across the gap between them, so a tap beside Undo never closes the toast. `data.progress` draws a
   ring in the glyph's place, and a progress toast with Stop has no close (`ProgressToast`).
 - **COL-32** — an `agent` type draws a small presence dot; `data.icon` draws in place of
   the type's glyph.
