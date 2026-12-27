@@ -10426,8 +10426,17 @@ for (const order of ["together", "the list first", "the text first"])
         return root!;
       }),
     );
-    editor.commands.focus("end");
-    await vi.waitFor(() => expect(editor.isFocused).toBe(true));
+    // The caret goes to the text's end by a click: `focus()` waits for the browser's next frame.
+    const last = editor.view.dom.lastElementChild!;
+    await userEvent.click(last, {
+      position: { x: last.clientWidth - 2, y: last.clientHeight / 2 },
+    });
+    await vi.waitFor(() => {
+      expect(editor.isFocused).toBe(true);
+      expect(editor.state.selection.from).toBe(
+        editor.state.doc.content.size - 1,
+      );
+    });
     expect(handleRef.current!.keepSuggestions()).toHaveLength(2);
     await vi.waitFor(() =>
       expect(linesOfText(editor)).toBe(
