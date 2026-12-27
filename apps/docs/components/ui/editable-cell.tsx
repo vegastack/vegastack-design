@@ -1,4 +1,4 @@
-// @vegastack editable-cell@0.208.1 sha256-FEJ4/HfJ+tj4l28WbWESo3LxHefdrFy/3YmIolREBbk=
+// @vegastack editable-cell@0.208.1 sha256-PkU1Ckg2A+0NTJbKkf3naBaMujFGg7v8M1ckx4XZQ3g=
 
 "use client";
 
@@ -1245,25 +1245,26 @@ function Cell({
   }, [held, save]);
 
   /** A rejected value without a `saveKey`: back to `value`, said even once the cell is gone. */
-  const reverted = (next: string, error: unknown) => {
-    setInternalStatus("error");
-    setAnnouncement(`Couldn't save ${name} — value restored`);
-    if (!saveErrorToast) return;
-    const id = toast.add({
-      type: "error",
-      title: `Couldn't save ${name}`,
-      description: error instanceof Error ? error.message : undefined,
-      actionProps: {
-        children: "Try again",
-        onClick: () => {
-          toast.close(id);
-          handleCommitRef.current(next);
+  const reverted = React.useCallback(
+    (next: string, error: unknown) => {
+      setInternalStatus("error");
+      setAnnouncement(`Couldn't save ${name} — value restored`);
+      if (!saveErrorToast) return;
+      const id = toast.add({
+        type: "error",
+        title: `Couldn't save ${name}`,
+        description: error instanceof Error ? error.message : undefined,
+        actionProps: {
+          children: "Try again",
+          onClick: () => {
+            toast.close(id);
+            handleCommitRef.current(next);
+          },
         },
-      },
-    });
-  };
-  const revertedRef = React.useRef(reverted);
-  revertedRef.current = reverted;
+      });
+    },
+    [name, saveErrorToast, setAnnouncement],
+  );
 
   const handleCommit = React.useCallback(
     (next: string) => {
@@ -1271,7 +1272,8 @@ function Cell({
       // Compare against what the user SEES (the optimistic value while a save is in flight), not
       // the persisted prop — saving back to the persisted value during a slow save is a real edit
       // that must supersede the in-flight one. Confirming the visible value is a no-op.
-      if (next === displayValue) return;
+      // Asked of the store: Try again in a toast also runs once the cell is gone.
+      if (next === (unsavedOf(fieldKey)?.next ?? value)) return;
       if (required && next.trim() === "") {
         const message =
           requiredMessage ?? `${label ?? "This field"} can't be empty`;
@@ -1291,14 +1293,13 @@ function Cell({
         name,
         saves,
         reverted:
-          saveKey === undefined
-            ? (error) => revertedRef.current(next, error)
-            : undefined,
+          saveKey === undefined ? (error) => reverted(next, error) : undefined,
       });
     },
     [
       save,
-      displayValue,
+      value,
+      reverted,
       required,
       requiredMessage,
       label,

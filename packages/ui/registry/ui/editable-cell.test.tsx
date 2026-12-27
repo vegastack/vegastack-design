@@ -16,6 +16,7 @@ import {
   type EditableCellSaves,
   EditableCellSavesProvider,
 } from "./editable-cell-saves";
+import { toast } from "./toast";
 
 function deferred() {
   let resolve!: () => void;
@@ -154,6 +155,26 @@ test("without a `saveKey` a rejected commit goes back to `value` and announces i
   expect(
     document.querySelector('[data-slot="announcer"]')!.textContent,
   ).toContain("Couldn't save Account name — value restored");
+});
+
+test("without a `saveKey` Try again in the message works once the cell is gone", async () => {
+  const add = vi.spyOn(toast, "add");
+  let reject: (error: Error) => void;
+  const onSave = vi.fn(
+    (_: string) => new Promise<void>((_, no) => (reject = no)),
+  );
+  const screen = await render(
+    <EditableCell value="Acme" label="Account name" onSave={onSave} />,
+  );
+  await screen.getByRole("button", { name: "Edit Account name" }).click();
+  await replaceDraft("Globex");
+  await expect.poll(() => display().textContent).toBe("Globex");
+  await screen.unmount();
+  reject!(new Error("Busy"));
+  await expect.poll(() => add.mock.calls.length).toBe(1);
+  (add.mock.calls[0]![0].actionProps!.onClick as () => void)();
+  expect(onSave.mock.calls).toEqual([["Globex"], ["Globex"]]);
+  add.mockRestore();
 });
 
 /** An app whose server is away until `back()`. */
