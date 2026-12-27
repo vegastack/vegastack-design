@@ -130,10 +130,10 @@
 #     (no ring or glow; invalid keeps only its destructive border), and read-only as the `readonly`
 #     fill on a transparent border.
 diff --git a/combobox.tsx b/combobox.tsx
-index 39e776a..2ada7af 100644
+index 39e776a..91e2e41 100644
 --- a/combobox.tsx
 +++ b/combobox.tsx
-@@ -1,22 +1,29 @@
+@@ -1,52 +1,99 @@
 -"use client"
 +"use client";
  
@@ -146,6 +146,7 @@ index 39e776a..2ada7af 100644
 +import { useInternalThemeScope } from "@vegastack/design/theme-scope";
  
 -import { Button } from "@/components/ui/button"
++import { useQuietFocus } from "@/lib/quiet-focus";
 +import { Button } from "@/components/ui/button";
 +import { Spinner } from "@/components/ui/spinner";
  import {
@@ -172,7 +173,18 @@ index 39e776a..2ada7af 100644
  }
  
  function ComboboxTrigger({
-@@ -33,20 +40,57 @@ function ComboboxTrigger({
+   className,
+   children,
++  onFocus,
+   ...props
+ }: ComboboxPrimitive.Trigger.Props) {
+   return (
+     <ComboboxPrimitive.Trigger
+       data-slot="combobox-trigger"
+       className={cn("[&_svg:not([class*='size-'])]:size-4", className)}
++      onFocus={useQuietFocus(onFocus)}
+       {...props}
+     >
        {children}
        <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
      </ComboboxPrimitive.Trigger>
@@ -233,7 +245,7 @@ index 39e776a..2ada7af 100644
  }
  
  function ComboboxInput({
-@@ -55,16 +99,21 @@ function ComboboxInput({
+@@ -55,16 +102,21 @@ function ComboboxInput({
    disabled = false,
    showTrigger = true,
    showClear = false,
@@ -257,7 +269,7 @@ index 39e776a..2ada7af 100644
        />
        <InputGroupAddon align="inline-end">
          {showTrigger && (
-@@ -72,16 +121,39 @@ function ComboboxInput({
+@@ -72,16 +124,39 @@ function ComboboxInput({
              size="icon-xs"
              variant="ghost"
              render={<ComboboxTrigger />}
@@ -298,7 +310,7 @@ index 39e776a..2ada7af 100644
  }
  
  function ComboboxContent({
-@@ -91,12 +163,42 @@ function ComboboxContent({
+@@ -91,12 +166,42 @@ function ComboboxContent({
    align = "start",
    alignOffset = 0,
    anchor,
@@ -342,7 +354,7 @@ index 39e776a..2ada7af 100644
    return (
      <ComboboxPrimitive.Portal>
        <ComboboxPrimitive.Positioner
-@@ -105,17 +207,55 @@ function ComboboxContent({
+@@ -105,17 +210,55 @@ function ComboboxContent({
          align={align}
          alignOffset={alignOffset}
          anchor={anchor}
@@ -355,7 +367,7 @@ index 39e776a..2ada7af 100644
            data-chips={!!anchor}
 -          className={cn("group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-[chips=true]:min-w-(--anchor-width) data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
 +          className={cn(
-+            "group/combobox-content relative max-h-(--available-height) w-(--anchor-width) [--combobox-room:min(100vw,var(--available-width,100vw))] max-w-(--combobox-room) min-w-[min(var(--combobox-room),max(calc(var(--anchor-width)+--spacing(7)),--spacing(56)))] origin-(--transform-origin) overflow-hidden rounded-card bg-popover text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[chips=true]:min-w-[min(var(--combobox-room),max(var(--anchor-width),--spacing(56)))] data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
++            "group/combobox-content relative max-h-(--available-height) w-(--anchor-width) [--combobox-room:min(100vw,var(--available-width,100vw))] max-w-(--combobox-room) min-w-[min(var(--combobox-room),max(var(--anchor-width),--spacing(56)))] origin-(--transform-origin) overflow-hidden rounded-card bg-popover text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
 +            className,
 +          )}
            {...props}
@@ -402,7 +414,7 @@ index 39e776a..2ada7af 100644
  }
  
  function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
-@@ -123,12 +263,12 @@ function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
+@@ -123,12 +266,12 @@ function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
      <ComboboxPrimitive.List
        data-slot="combobox-list"
        className={cn(
@@ -418,7 +430,7 @@ index 39e776a..2ada7af 100644
  }
  
  function ComboboxItem({
-@@ -136,25 +276,29 @@ function ComboboxItem({
+@@ -136,25 +279,29 @@ function ComboboxItem({
    children,
    ...props
  }: ComboboxPrimitive.Item.Props) {
@@ -465,7 +477,7 @@ index 39e776a..2ada7af 100644
  }
  
  function ComboboxGroup({ className, ...props }: ComboboxPrimitive.Group.Props) {
-@@ -164,7 +308,7 @@ function ComboboxGroup({ className, ...props }: ComboboxPrimitive.Group.Props) {
+@@ -164,7 +311,7 @@ function ComboboxGroup({ className, ...props }: ComboboxPrimitive.Group.Props) {
        className={cn(className)}
        {...props}
      />
@@ -474,7 +486,7 @@ index 39e776a..2ada7af 100644
  }
  
  function ComboboxLabel({
-@@ -174,16 +318,19 @@ function ComboboxLabel({
+@@ -174,16 +321,19 @@ function ComboboxLabel({
    return (
      <ComboboxPrimitive.GroupLabel
        data-slot="combobox-label"
@@ -497,7 +509,7 @@ index 39e776a..2ada7af 100644
  }
  
  function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
-@@ -191,12 +338,32 @@ function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
+@@ -191,12 +341,32 @@ function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
      <ComboboxPrimitive.Empty
        data-slot="combobox-empty"
        className={cn(
@@ -533,7 +545,7 @@ index 39e776a..2ada7af 100644
  }
  
  function ComboboxSeparator({
-@@ -206,27 +373,47 @@ function ComboboxSeparator({
+@@ -206,27 +376,47 @@ function ComboboxSeparator({
    return (
      <ComboboxPrimitive.Separator
        data-slot="combobox-separator"
@@ -588,7 +600,7 @@ index 39e776a..2ada7af 100644
  }
  
  function ComboboxChip({
-@@ -235,21 +422,28 @@ function ComboboxChip({
+@@ -235,21 +425,28 @@ function ComboboxChip({
    showRemove = true,
    ...props
  }: ComboboxPrimitive.Chip.Props & {
@@ -621,7 +633,7 @@ index 39e776a..2ada7af 100644
            className="-ms-1 opacity-50 hover:opacity-100"
            data-slot="combobox-chip-remove"
          >
-@@ -257,24 +451,29 @@ function ComboboxChip({
+@@ -257,24 +454,29 @@ function ComboboxChip({
          </ComboboxPrimitive.ChipRemove>
        )}
      </ComboboxPrimitive.Chip>
@@ -655,7 +667,7 @@ index 39e776a..2ada7af 100644
  }
  
  export {
-@@ -287,6 +486,7 @@ export {
+@@ -287,6 +489,7 @@ export {
    ComboboxLabel,
    ComboboxCollection,
    ComboboxEmpty,
@@ -663,7 +675,7 @@ index 39e776a..2ada7af 100644
    ComboboxSeparator,
    ComboboxChips,
    ComboboxChip,
-@@ -294,4 +494,4 @@ export {
+@@ -294,4 +497,4 @@ export {
    ComboboxTrigger,
    ComboboxValue,
    useComboboxAnchor,

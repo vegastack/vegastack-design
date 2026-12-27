@@ -1,4 +1,4 @@
-// @vegastack popover@0.211.0 sha256-0vBh3ntFDih1KEzNMHyCpkLKjJrtwJRnnadccnwY8AM=
+// @vegastack popover@0.211.0 sha256-Vl55bMIpNfBkvVZ6UQnIIM0/motqnAcYr43OMnrbyqU=
 
 "use client";
 
@@ -7,12 +7,20 @@ import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { cn, FLOATING } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 
+import { useQuietFocus } from "@/lib/quiet-focus";
+
 function Popover({ ...props }: PopoverPrimitive.Root.Props) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />;
 }
 
-function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
-  return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />;
+function PopoverTrigger({ onFocus, ...props }: PopoverPrimitive.Trigger.Props) {
+  return (
+    <PopoverPrimitive.Trigger
+      data-slot="popover-trigger"
+      onFocus={useQuietFocus(onFocus)}
+      {...props}
+    />
+  );
 }
 
 /** A popover's width: 288px by default, 320 (`md`), 384 within the window (`lg`), or its content's own up to 320 (`fit`). */

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "quiet-focus",
+  "title": "Quiet Focus",
+  "description": "Keeps the keyboard's focus tint off a control that got its focus back after a pointer closed its popup or the browser's file window; the next key shows it again.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/registry/lib/quiet-focus.ts",
+      "content": "// @vegastack quiet-focus@0.210.0 sha256-ch1uur7Qw6ioar2HGfpIedLflHFMECOqN2e+NFXQWjk=\n\n\"use client\";\n\nimport * as React from \"react\";\n\n/**\n * quiet-focus — keeps the keyboard's tint (FOC-15) off a control that got its focus back after a\n * pointer did the work. A browser calls focus \"visible\" when it comes from a text field, as it does\n * from a list with a search in it, or from its own file window: the control then stayed blue after a\n * click. The next key shows the tint again, so the keyboard never loses its cue.\n *\n * @example\n * <PopoverPrimitive.Trigger onFocus={useQuietFocus(onFocus)} />\n */\n\nlet pointerWasLast = false;\nlet watching = false;\n\n/** One pair of listeners for the page: which of the two a person used last. */\nfunction watch() {\n  if (watching) return;\n  watching = true;\n  window.addEventListener(\"pointerdown\", () => (pointerWasLast = true), true);\n  window.addEventListener(\"keydown\", () => (pointerWasLast = false), true);\n}\n\n/** No tint on `element` until the next key, or until it loses the focus it has. */\nexport function quietFocus(element: HTMLElement) {\n  element.style.setProperty(\"--state-focus\", \"transparent\");\n  const end = (event: Event) => {\n    // The window lost the focus (a file window opened): the element gets it back with it.\n    if (event.type === \"blur\" && document.activeElement === element) return;\n    element.style.removeProperty(\"--state-focus\");\n    element.removeEventListener(\"blur\", end);\n    window.removeEventListener(\"keydown\", end, true);\n  };\n  element.addEventListener(\"blur\", end);\n  window.addEventListener(\"keydown\", end, true);\n}\n\n/** A trigger's `onFocus`: quiet when a pointer was used last, whoever moves the focus. */\nexport function useQuietFocus<E extends React.FocusEvent<HTMLElement>>(\n  onFocus?: (event: E) => void,\n) {\n  React.useEffect(watch, []);\n  return (event: E) => {\n    onFocus?.(event);\n    if (pointerWasLast) quietFocus(event.currentTarget);\n  };\n}\n",
+      "type": "registry:lib",
+      "target": "@lib/quiet-focus.ts"
+    }
+  ],
+  "meta": {
+    "whenToUse": "A popup or an uploader of ours that hands the focus back to its trigger.",
+    "whenNotToUse": "Hiding the focus of a control the keyboard is on — never.",
+    "version": "0.210.0",
+    "integrity": "sha256-ch1uur7Qw6ioar2HGfpIedLflHFMECOqN2e+NFXQWjk="
+  },
+  "categories": [
+    "overlay"
+  ],
+  "type": "registry:lib"
+}

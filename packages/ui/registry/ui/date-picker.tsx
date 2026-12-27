@@ -1,4 +1,4 @@
-// @vegastack date-picker@0.208.1 sha256-cRViVRkvniriPQmZSZepVtnwUlEcBxd/rst4tVLzOuk=
+// @vegastack date-picker@0.208.1 sha256-vC3ZQ7gd32XZyRcFTeqImxhfxQOxzE9kYxntR9eau0w=
 
 "use client";
 
@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { Field as FieldPrimitive } from "@base-ui/react/field";
 import { cn, mergeRefs } from "@vegastack/design";
+import { fieldTriggerClasses } from "@/lib/field-trigger";
 import { Button } from "@/components/ui/button";
 import type { Calendar } from "@/components/ui/calendar";
 import {
@@ -693,10 +694,7 @@ export function DatePicker({
                   // A field at rest looks like every other field (FOC-17): `border` in both
                   // themes and no light fill; the outline Button's `bg-background` and dark
                   // `border-input` would set it apart.
-                  !ghost &&
-                    !chip &&
-                    !flat &&
-                    "bg-transparent dark:border-border",
+                  !ghost && !chip && !flat && fieldTriggerClasses,
                   // The `sm` tier keeps 14px text, like `Select size="sm"`.
                   size === "sm" && "text-sm",
                   ghost && GHOST_TRIGGER,
@@ -1180,7 +1178,7 @@ export function DateTimePicker({
                 className={cn(
                   "w-full justify-start gap-2 font-normal data-[empty]:text-muted-foreground",
                   // At rest like every other field (FOC-17), as the date-only trigger above.
-                  !ghost && !flat && "bg-transparent dark:border-border",
+                  !ghost && !flat && fieldTriggerClasses,
                   size === "sm" && "text-sm",
                   ghost && GHOST_TRIGGER,
                   flat && FLAT_TRIGGER,

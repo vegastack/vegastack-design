@@ -1,4 +1,4 @@
-// @vegastack record-picker@0.211.0 sha256-NegIA/B5zRZxJVN95y2qziO3uhTGnSNyVdcRrk8PScs=
+// @vegastack record-picker@0.211.0 sha256-PbI4gsM072KwR2PJ7fCE29gDxhLoFE2x+M5IrfB+vI8=
 
 "use client";
 
@@ -6,6 +6,7 @@ import * as React from "react";
 import { Command as CommandPrimitive } from "cmdk";
 import { Check, ChevronRight, SearchIcon } from "lucide-react";
 import { cn } from "@vegastack/design";
+import { panelSearchClasses, panelSearchFieldClasses } from "@/lib/panel-row";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -30,16 +31,6 @@ import {
   useAsyncSearch,
   type AsyncSearchPage,
 } from "@/components/ui/use-async-search";
-
-/**
- * A picker's search, as the design draws it (PopSearch): a borderless 36px row — the search glyph
- * and small type, no box and no focus ring; the caret shows where typing goes and the list below
- * is its context. Select search and RecordPicker draw the same row.
- */
-const PICKER_SEARCH =
-  "mb-1 flex h-9 shrink-0 items-center gap-1.5 rounded-item px-3.25 text-small text-muted-foreground [&>svg]:size-4 [&>svg]:shrink-0";
-const PICKER_SEARCH_INPUT =
-  "min-h-6 min-w-0 flex-1 bg-transparent text-small text-foreground outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50";
 
 /* ------------------------------------------------------------------------------------------------
  * RecordPicker — pick one or several records of the kinds the app passes in: a search over the
@@ -475,11 +466,11 @@ export function RecordPicker({
       data-slot="record-picker"
       className={cn("flex flex-col", className)}
     >
-      <div data-slot="record-picker-search" className={PICKER_SEARCH}>
+      <div data-slot="record-picker-search" className={panelSearchClasses}>
         <SearchIcon aria-hidden />
         <CommandPrimitive.Input
           data-slot="command-input"
-          className={PICKER_SEARCH_INPUT}
+          className={panelSearchFieldClasses}
           value={results.query}
           onValueChange={results.onSearchChange}
           placeholder={placeholder}

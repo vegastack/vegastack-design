@@ -1,0 +1,64 @@
+---
+title: Illustration Picker
+description: Choose one of our drawings for a page somebody makes. The drawing itself is the trigger; none is a choice.
+audience: public
+registry: illustration-picker
+status: stable
+since: 0.23.127
+a11y: non-modal popover; roving grid of named toggle buttons
+preview: illustrationPicker
+---
+
+## Install
+
+<InstallSteps name="illustration-picker" />
+
+## Usage
+
+```tsx
+import { IllustrationPicker } from "@/components/ui/illustration-picker";
+
+<IllustrationPicker value={art} onValueChange={setArt} />;
+```
+
+For a page a person writes, such as what a form says once it is sent. The drawing stands where
+readers will see it, and pressing it opens the others, three across. The panel offers the drawings
+that suit such a page (`PICKABLE_ILLUSTRATIONS`); the ones that say something went wrong are the
+product's own and are offered only through `names`. A page loads the drawing it shows; the rest load
+when the panel opens.
+
+<ComponentPreview
+  name="illustrationPicker"
+  file="components/preview/illustration-picker.tsx"
+/>
+
+## Examples
+
+### No illustration
+
+<ComponentPreview
+  name="illustrationPickerNone"
+  file="components/preview/illustration-picker.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/illustration-picker.tsx"
+  name="IllustrationPickerProps"
+/>
+
+## Accessibility
+
+<StatesTested name="illustration-picker" />
+
+The trigger says what it does and which drawing is chosen. The tiles are one Tab stop: arrow keys
+move between them, Home and End go to the first and last, Enter or Space picks one and closes the
+panel, and Escape closes it with nothing changed.
+
+## Do / Don't
+
+<DoDont
+  do="Put it where the drawing stands on the page being written, at the size readers see."
+  dont="Use it for our own empty and error states: they take their drawing through Empty."
+/>

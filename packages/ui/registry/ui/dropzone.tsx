@@ -1,9 +1,10 @@
-// @vegastack dropzone@0.208.1 sha256-trAUqYtYjcC4B0VKoNdycpKHno/NQepCSU3k8rV7mPc=
+// @vegastack dropzone@0.208.1 sha256-exA7mG132JtcuSf2iFNnxIclO3iraYyjn93LFvf9lDA=
 
 "use client";
 
 import * as React from "react";
 import { cn, mergeRefs } from "@vegastack/design";
+import { quietFocus } from "@/lib/quiet-focus";
 import { ImageUpIcon } from "lucide-react";
 import {
   useFileDrop,
@@ -218,6 +219,11 @@ export function Dropzone({
       <div
         {...surfaceProps}
         ref={mergedRef}
+        onClick={(event) => {
+          surfaceProps.onClick?.(event);
+          // Back from the file window a browser would show the keyboard's tint after a mouse click.
+          if (event.detail > 0) quietFocus(event.currentTarget);
+        }}
         role="button"
         aria-label={ariaLabel}
         aria-disabled={options.disabled ? true : undefined}

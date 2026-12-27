@@ -489,3 +489,28 @@ export function searchableSelectWrap(): ReactNode {
     </Wrapper>
   );
 }
+
+/** Every pick shown in full (`wrap`): a form's question, where the answer is the point. */
+export function searchableSelectMultipleWrap(): ReactNode {
+  const [value, setValue] = React.useState<Repo[]>(REPOS.slice(0, 3));
+  return (
+    <Wrapper>
+      <div className="w-full max-w-xs">
+        <SearchableSelect<Repo, true>
+          multiple
+          wrap
+          clearable
+          items={REPOS}
+          value={value}
+          onValueChange={setValue}
+          itemToKey={(r) => r.id}
+          itemToStringLabel={(r) => r.name}
+          isItemEqualToValue={(a, b) => a.id === b.id}
+          searchLabel="Search repositories"
+          placeholder="Select repositories"
+          aria-label="Repositories"
+        />
+      </div>
+    </Wrapper>
+  );
+}

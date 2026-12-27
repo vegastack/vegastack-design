@@ -1,4 +1,4 @@
-// @vegastack panel-search@0.211.0 sha256-2bmk9y+gqaDMKVzbTcnUG5GYxgdK0LUmv3wKfjQPYjA=
+// @vegastack panel-search@0.211.0 sha256-wtBYF7H0ISBB0DJWyRHesAtCpCyrT/P0qCVSc5B3x+U=
 
 "use client";
 
@@ -6,6 +6,7 @@ import * as React from "react";
 import { Search } from "lucide-react";
 import { Input as BaseInput } from "@base-ui/react/input";
 import { cn } from "@vegastack/design";
+import { panelSearchClasses, panelSearchFieldClasses } from "@/lib/panel-row";
 
 /* ------------------------------------------------------------------------------------------------
  * PanelSearch — the panel's own search row (decision OVL-11), and the ONE copy of it.
@@ -65,14 +66,13 @@ export function PanelSearch({
       data-slot="panel-search"
       data-field-group=""
       className={cn(
-        "sticky top-0 z-10 flex h-8 items-center gap-1.5 border-b border-border bg-popover px-3.25",
+        "sticky top-0 z-10 bg-popover",
+        panelSearchClasses,
         className,
       )}
       {...props}
     >
-      {icon ?? (
-        <Search aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-      )}
+      {icon ?? <Search aria-hidden />}
       {children}
     </div>
   );
@@ -97,10 +97,7 @@ export function PanelSearchField({
     <BaseInput
       data-slot="panel-search-field"
       type="search"
-      className={cn(
-        "h-full w-full min-w-0 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
-        className,
-      )}
+      className={cn(panelSearchFieldClasses, className)}
       {...props}
     />
   );

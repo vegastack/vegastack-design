@@ -1,4 +1,4 @@
-// @vegastack input-group@0.208.1 sha256-bONQZAGJzqoLg3g7MWQdX5gGsuBA8BRJZRA5bbwxyBY=
+// @vegastack input-group@0.208.1 sha256-wWNlDHGpbpCUswEVcALrfkPe61MpE7yD4n3eOTKXB3U=
 
 "use client";
 
@@ -49,7 +49,7 @@ const inputGroupAddonVariants = cva(
     variants: {
       align: {
         "inline-start":
-          "order-first ps-2 has-[>button]:ms-[-0.3rem] has-[>kbd]:ms-[-0.15rem] group-has-[>textarea]/input-group:self-start group-has-[>textarea]/input-group:pt-2.5",
+          "order-first ps-2.5 has-[>button]:ms-[-0.3rem] has-[>kbd]:ms-[-0.15rem] group-has-[>textarea]/input-group:self-start group-has-[>textarea]/input-group:pt-2.5",
         "inline-end":
           "order-last pe-2 has-[>button]:me-[-0.3rem] has-[>kbd]:me-[-0.15rem] group-has-[>textarea]/input-group:self-start group-has-[>textarea]/input-group:pt-2.5",
         "block-start":
