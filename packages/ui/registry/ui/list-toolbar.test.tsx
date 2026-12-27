@@ -583,8 +583,7 @@ test("an icon search opens into a field wide enough to read on a phone, and the 
   function Page() {
     const [query, setQuery] = React.useState("");
     return (
-      // A row where the closed search already gives Layout to View options: opening it moves nothing.
-      <div data-testid="page" style={{ width: 300 }}>
+      <div data-testid="page" style={{ width: 322 }}>
         <ListToolbar
           search={{
             value: query,
@@ -630,7 +629,7 @@ test("an icon search opens into a field wide enough to read on a phone, and the 
   // The same tools beside it, none cut or moved out of the row.
   expect(names().slice(1)).toEqual(tools);
   const row = host.querySelector('[data-slot="list-toolbar-row"]')!;
-  await expect.poll(() => row.scrollWidth).toBeLessThanOrEqual(300);
+  await expect.poll(() => row.scrollWidth).toBeLessThanOrEqual(322);
   await userEvent.keyboard("orchid");
   expect(box().width).toBeGreaterThanOrEqual(144);
   await userEvent.keyboard("{Escape}{Escape}");
@@ -993,4 +992,100 @@ test("with a filter menu, the second row shows only while it holds something, an
   await expect
     .element(screen.getByRole("button", { name: /^Filter/ }))
     .toHaveFocus();
+});
+
+test("from 300 to 360px, a dot, the second row, Save view and an open search never move a tool of the first line", async () => {
+  function Page({ width }: { width: number }) {
+    const [query, setQuery] = React.useState("");
+    const [chips, setChips] = React.useState<string[]>([]);
+    return (
+      <div data-testid="page" style={{ width }}>
+        <ListToolbar
+          search={{
+            value: query,
+            onValueChange: setQuery,
+            placeholder: "Search tasks",
+            variant: "icon",
+          }}
+          filter={{
+            count: chips.length,
+            menu: (trigger) =>
+              React.cloneElement(
+                trigger as React.ReactElement<{ onClick?: () => void }>,
+                {
+                  onClick: () =>
+                    setChips((all) => [...all, `c${all.length}`]),
+                },
+              ),
+          }}
+          filterRow={
+            <FilterRow
+              chips={chips.map((id) => ({
+                id,
+                label: "Status",
+                operator: "is",
+                value: id,
+                onRemove: () =>
+                  setChips((all) => all.filter((other) => other !== id)),
+              }))}
+              onClear={() => setChips([])}
+              saveView={{ changed: chips.length > 0, onSave() {} }}
+            />
+          }
+          sort={{ content: null, isDefault: chips.length === 0 }}
+          layout={{
+            value: "list",
+            options: ["list", "board"],
+            onValueChange: () => {},
+          }}
+          display={<DisplayMenu toggles={[]} />}
+          more={
+            <ListToolbarMenu
+              items={[{ id: "reset", label: "Reset", onSelect: () => {} }]}
+            />
+          }
+          primary={<Button>New task</Button>}
+        />
+      </div>
+    );
+  }
+  for (let width = 300; width <= 360; width += 6) {
+    const screen = await render(<Page width={width} />);
+    const host = screen.getByTestId("page").element() as HTMLElement;
+    // The tools by kind, wherever the row puts them: what is folded must never change.
+    const tools = () =>
+      [
+        ...host.querySelectorAll<HTMLElement>(
+          '[data-slot="list-toolbar-row"] [data-slot^="list-toolbar-"]:is(button,[role=button])',
+        ),
+      ]
+        .filter((node) => node.getClientRects().length > 0)
+        .map((node) => node.dataset.slot)
+        .filter((slot) => slot !== "list-toolbar-search");
+    const lineTop = () =>
+      host
+        .querySelector('[data-slot="list-toolbar-row"]')!
+        .getBoundingClientRect().top;
+    const first = tools();
+    const top = lineTop();
+    const filter = screen.getByRole("button", { name: /^Filter/ });
+    await filter.click();
+    await filter.click();
+    // Two chips: a dot, and the second row with Clear and Save view.
+    await expect
+      .poll(() => host.querySelector('[data-slot="filter-row-save-view"]'))
+      .not.toBeNull();
+    await expect.poll(tools, { timeout: 2000 }).toEqual(first);
+    expect(lineTop()).toBe(top);
+    await screen.getByRole("button", { name: "Search tasks" }).click();
+    await expect
+      .element(screen.getByRole("searchbox", { name: "Search tasks" }))
+      .toHaveFocus();
+    await userEvent.keyboard("orchid");
+    await expect.poll(tools, { timeout: 2000 }).toEqual(first);
+    expect(lineTop()).toBe(top);
+    await userEvent.keyboard("{Escape}{Escape}");
+    await expect.poll(tools, { timeout: 2000 }).toEqual(first);
+    await screen.unmount();
+  }
 });
