@@ -3536,7 +3536,13 @@ test("dictation before a word keeps a space to it, and ✕ or one undo takes tha
   const reads = (text: string) =>
     vi.waitFor(() => expect(box.element().textContent).toBe(text));
   await box.click();
+  // ProseMirror puts its caret back once, 20 ms after the focus: a key in that moment is lost.
+  await new Promise((resolve) => setTimeout(resolve, 60));
   await userEvent.keyboard(`${END}{ArrowLeft>5/}`);
+  // The browser tells the editor of its caret a moment later.
+  await vi.waitFor(() =>
+    expect(suggestionEditor(box.element()).state.selection.from).toBe(10),
+  );
   handleRef.current!.beginDictation();
   handleRef.current!.setInterim("and bread");
   await reads("Buy milk and bread today");
