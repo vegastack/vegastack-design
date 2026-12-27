@@ -1,4 +1,4 @@
-// @vegastack mic-button@0.205.10 sha256-2xKkPG3nZOLe8FJZbxSs/6lSdx0TSqNigayRjwWcZl4=
+// @vegastack mic-button@0.205.10 sha256-Gtq0b1Zy+Hrk2o6lk8AnmIgdxoSLkfux/6wPMlnlk4k=
 
 // @vegastack mic-button
 
@@ -82,7 +82,7 @@ const SIZE = {
 
 // Keyboard focus on a fill (FOC-13): a deep shade of the fill's own hue, so red stays red and purple purple.
 const AI_SOLID =
-  "bg-tag-purple-text text-background hover:bg-tag-purple-text/90 hover:text-background focus-visible:bg-[color-mix(in_oklab,var(--tag-purple-text)_50%,black)] dark:focus-visible:text-foreground active:not-data-disabled:bg-tag-purple-text/90";
+  "bg-tag-purple-text text-background hover:bg-tag-purple-text/90 hover:text-background focus-visible:bg-[color-mix(in_oklab,var(--tag-purple-text)_60%,black)] dark:focus-visible:not-active:text-foreground active:not-data-disabled:bg-tag-purple-text/90";
 const AI_SOFT =
   "bg-tag-purple-subtle text-tag-purple-text hover:bg-tag-purple/20 hover:text-tag-purple-text active:not-data-disabled:bg-tag-purple/20";
 
@@ -179,7 +179,7 @@ export function MicButton({
                 "shadow-[0_0_0_calc(var(--mic-level)*0.25rem)_color-mix(in_oklab,var(--mic-ring)_28%,transparent),0_0_0_calc(var(--mic-level)*0.5rem)_color-mix(in_oklab,var(--mic-ring)_12%,transparent)] transition-[box-shadow,background-color,color] duration-quick ease-standard",
                 live &&
                   !ai &&
-                  "bg-destructive text-destructive-foreground hover:bg-destructive/90 hover:text-destructive-foreground focus-visible:bg-[color-mix(in_oklab,var(--destructive)_50%,black)] dark:focus-visible:text-foreground active:not-data-disabled:bg-destructive/90",
+                  "bg-destructive text-destructive-foreground hover:bg-destructive/90 hover:text-destructive-foreground focus-visible:bg-[color-mix(in_oklab,var(--destructive)_60%,black)] dark:focus-visible:not-active:text-foreground active:not-data-disabled:bg-destructive/90",
                 ai && state !== "refused" && (solid ? AI_SOLID : AI_SOFT),
                 state === "refused" && "text-muted-foreground",
                 className,

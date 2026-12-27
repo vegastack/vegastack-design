@@ -138,9 +138,9 @@ export function micButtonSizes(): ReactNode {
       <MicButton size="sm" />
       <MicButton />
       <MicButton size="lg" />
-      <MicButton tone="ai" look="solid" size="sm" />
-      <MicButton tone="ai" look="solid" />
-      <MicButton tone="ai" look="solid" size="lg" />
+      <MicButton look="solid" size="sm" />
+      <MicButton look="solid" />
+      <MicButton look="solid" size="lg" />
     </Wrapper>
   );
 }

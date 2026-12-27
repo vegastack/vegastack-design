@@ -34,10 +34,10 @@ It draws and never captures audio: the host records and moves `state` and `level
 
 ### In a box, the mic becomes Send
 
-A box with room for one round button shows the mic while it is empty and Send as soon as there is text,
-typed or spoken. The swap belongs to the box, not to `MicButton`: the box knows its text, so it renders
-its own Send in the mic's place, at the same size. While the mic listens or works it stays, whatever the
-text. When it was the mic that had the focus, give the focus to Send.
+A box with room for one round button shows the mic while it is empty and Send once there is text, typed
+or spoken, and the mic rests. The swap belongs to the box, not to `MicButton`: the box knows its text, so
+it renders its own Send in the mic's place, at the same size. While the mic listens or works it stays,
+whatever the text. When it was the mic that had the focus, give the focus to Send.
 
 <ComponentPreview
   name="micButtonBox"
