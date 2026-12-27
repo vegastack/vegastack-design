@@ -2028,6 +2028,9 @@ export function ListToolbar({
           // search field and the tools.
           compact ? "*:h-7" : "*:h-8",
           cssFold(4)?.hide,
+          // Under an inline search that covers the views, out of sight and reach too.
+          inline && covering && "invisible",
+          inline && coversRow && "max-sm:invisible",
         )}
       >
         {state}
