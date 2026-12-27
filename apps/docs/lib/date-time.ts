@@ -1,4 +1,4 @@
-// @vegastack date-time@0.201.0 sha256-fyTQhLMIrA3opOFisSMsDbyd6rjfysmCbo2I+aQehJ0=
+// @vegastack date-time@0.201.0 sha256-zeXotSDfj76SDLLruUioL1Z/egklnHrArHm2ALAspgI=
 
 export type DateInput = Date | string | number;
 
@@ -409,7 +409,7 @@ export interface FormatCalendarDateOptions {
   locale?: string;
   /**
    * `short` "Oct 8, 2026" · `long` "October 8, 2026" · `numeric` "10/8/2026" (each in `locale`'s
-   * order). The year always shows: a stored day has no "now" to drop it against.
+   * order). The year shows unless `year` says otherwise.
    * @default "short"
    */
   format?: "short" | "long" | "numeric";
@@ -419,6 +419,14 @@ export interface FormatCalendarDateOptions {
    * @default undefined
    */
   dateFormat?: DateFormat;
+  /**
+   * `other` leaves the current year out ("Oct 8"), as every other formatter here does: for a value
+   * that is read, not one that is typed or copied. A `numeric` or `ymd` day always carries it.
+   * @default "always"
+   */
+  year?: "always" | "other";
+  /** With `year: "other"`: the reader's zone, which says what year it is. @default the runtime's */
+  timeZone?: string;
 }
 
 const CALENDAR_FORMATS: Record<
@@ -440,22 +448,34 @@ const CALENDAR_FORMATS: Record<
  */
 export function formatCalendarDate(
   isoDay: string,
-  { locale, format = "short", dateFormat }: FormatCalendarDateOptions = {},
+  {
+    locale,
+    format = "short",
+    dateFormat,
+    year = "always",
+    timeZone,
+  }: FormatCalendarDateOptions = {},
 ): string {
   const parts = calendarDayParts(isoDay);
   if (!parts) return "";
+  const withYear =
+    year === "always" ||
+    format === "numeric" ||
+    parts[0] !== calendarDay(new Date(), timeZone)[0];
   if (dateFormat) {
     const style = dateFormat.dateStyle;
     if (format !== "numeric")
-      return styledDay(parts, style, { month: format, year: true });
+      return styledDay(parts, style, { month: format, year: withYear });
     const [y, m, d] = parts;
     if (style === "ymd") return styledDay(parts, style, { year: true });
     return style === "dmy" ? `${d}/${m + 1}/${y}` : `${m + 1}/${d}/${y}`;
   }
   return clean(
-    dtf(locale, { ...CALENDAR_FORMATS[format], timeZone: "UTC" }).format(
-      utcMidnight(parts[0], parts[1], parts[2]),
-    ),
+    dtf(locale, {
+      ...CALENDAR_FORMATS[format],
+      ...(!withYear && { year: undefined }),
+      timeZone: "UTC",
+    }).format(utcMidnight(parts[0], parts[1], parts[2])),
   );
 }
 

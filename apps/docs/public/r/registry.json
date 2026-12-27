@@ -543,7 +543,7 @@
         "whenToUse": "A record page (a task, a meeting, a page, a company): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
         "version": "0.208.1",
-        "integrity": "sha256-+8dVGXEqU4a5qJnZHe87aUWpuBvDdC4vs8KY4KBABQ4="
+        "integrity": "sha256-LWfi0MRmDNqYKS8haQLVFpLBe9E4+kpeb6DDIonmXRs="
       }
     },
     {
@@ -2789,7 +2789,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.208.1",
-        "integrity": "sha256-BVHBTA8YbV0RvXRtssOw5fS6qdDJDiVrcjA2ptJcPk8="
+        "integrity": "sha256-mjO/3GB1RRpTcVb0n4lslojy7+4pESzbt4w2reQxjA0="
       }
     },
     {
@@ -3209,7 +3209,7 @@
         "whenToUse": "Any date, time, duration, due label or day grouping shown as text — on the server, in route handlers, emails or client code.",
         "whenNotToUse": "API/JSON output — keep ISO strings there.",
         "version": "0.201.0",
-        "integrity": "sha256-fyTQhLMIrA3opOFisSMsDbyd6rjfysmCbo2I+aQehJ0="
+        "integrity": "sha256-zeXotSDfj76SDLLruUioL1Z/egklnHrArHm2ALAspgI="
       }
     },
     {
@@ -4281,7 +4281,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.208.1",
-        "integrity": "sha256-rBVzpxUvSg5ZRouy9k8++FiyLJY6BUNLSMWUwVixp6E="
+        "integrity": "sha256-PlWkFzEpnjG+EJ/xRAlIlg3kp2TV5FJQz+DyK5lMJ7s="
       }
     },
     {
@@ -17967,7 +17967,7 @@
         "whenToUse": "Single-line text entry — email, password, search, URL/slug with a domain prefix, numbers, etc.",
         "whenNotToUse": "Multi-line text (use a textarea) or choosing from fixed options (use a select/radio).",
         "version": "0.208.1",
-        "integrity": "sha256-KxO7Pj8BzNSJLDCo24n+9poYIuAOI2y3NuW2ctXIuVI="
+        "integrity": "sha256-h3T+/FOqI6tN3qeYSKRzgFl6e98uMFxZXah63OHuw5s="
       }
     },
     {
@@ -20155,7 +20155,7 @@
         "whenToUse": "A reusable search field with a consistent token-colored clear action, and a settled (debounced, Enter-flushed) value for sending the query.",
         "whenNotToUse": "A general text field without search semantics, or a command palette with result navigation.",
         "version": "0.208.1",
-        "integrity": "sha256-/EU34K3GcVvGoAk2hL5yJT2ri/a9eTRPa0/wRFC6whQ="
+        "integrity": "sha256-YxRyRmH5e+2X5pVKvF7okuMb44QPqiYj85z8smwRbxE="
       }
     },
     {
@@ -21692,7 +21692,7 @@
         "whenToUse": "Multi-line free text — descriptions, comments, messages, notes.",
         "whenNotToUse": "Single-line entry (input), rich text (editor), or fixed options (select).",
         "version": "0.208.1",
-        "integrity": "sha256-ig5OoHu++wUJCOO1m9+t8V1TFNLYQsC0+Xh0S7HIp5M="
+        "integrity": "sha256-proK5N0h8euu5+WcbMBPv+ODUL7/rO9UmBDp0e30DW8="
       }
     },
     {
@@ -23223,7 +23223,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and ModelEffortMenu in ComposerActionsStart, the mic and Send in ComposerActionsEnd.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer, the same box without a model), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.208.1",
-        "integrity": "sha256-LJiECCjCWigra4nLdaQXeB74RTK1A7XChgu+nqprbOY="
+        "integrity": "sha256-BzunIAYvSH4k2nRUu+9JF6lwdo7NxTrQndqkVdIEBCI="
       }
     },
     {
@@ -23251,7 +23251,7 @@
         "whenToUse": "Ask on a page people read or work in (a document, a record, a list, a table), where a box in view all the time takes room from it.",
         "whenNotToUse": "A chat, whose box is always there (Composer in a ComposerDock).",
         "version": "0.208.1",
-        "integrity": "sha256-yPiTylKDX5WjIa13n9dZ43/VADrZIsGs4ZwzhwSxodE="
+        "integrity": "sha256-vIAdWvXfptwbgnvbOvrvMPAneOXkzrzxqCgMNUlmCjI="
       }
     },
     {
@@ -23804,7 +23804,7 @@
         "whenToUse": "Deciding something only when content is ACTUALLY clipped — offering a reveal affordance for truncated text, or making a scroll viewport focusable only while it can scroll. Called with { fold: true }, it folds a row into one control when it does not fit (the switcher's fold).",
         "whenNotToUse": "Layout CSS can express on its own (line-clamp, overflow) with no JavaScript branch hanging off the measurement.",
         "version": "0.205.14",
-        "integrity": "sha256-pEFFiE//1FGC9CxBhs0//l4ZwS1rMi/VHBIbgrLXb/Q="
+        "integrity": "sha256-8A2O2eDl5pt7l0pbnUedJEV6Ymau86WuSRgeFB+f6+o="
       }
     },
     {
@@ -28191,7 +28191,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.208.1",
-        "integrity": "sha256-t6nzobdCTRP8s3xbd2INl9aWnXF79W3qEMb6UdlMTvI="
+        "integrity": "sha256-FHNE/xyXVg7xTK/hG9IItfmgJDOPDAJKK8KVSTXEey0="
       }
     },
     {

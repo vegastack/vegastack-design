@@ -1,4 +1,4 @@
-// @vegastack textarea@0.208.1 sha256-ig5OoHu++wUJCOO1m9+t8V1TFNLYQsC0+Xh0S7HIp5M=
+// @vegastack textarea@0.208.1 sha256-proK5N0h8euu5+WcbMBPv+ODUL7/rO9UmBDp0e30DW8=
 
 "use client";
 
@@ -20,7 +20,7 @@ const textareaVariants = cva(
         // the page that may wrap (a task's title). No box and no fill in any state; the caret is
         // the focus cue. An invalid title turns its placeholder destructive.
         ghost:
-          "min-h-0 resize-none rounded-item border-0 bg-transparent px-0 py-0 aria-invalid:placeholder:text-destructive/70",
+          "min-h-0 resize-none rounded-none border-0 bg-transparent px-0 py-0 caret-foreground aria-invalid:placeholder:text-destructive/70",
       },
       size: {
         default: "text-sm",

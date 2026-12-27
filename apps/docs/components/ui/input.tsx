@@ -1,4 +1,4 @@
-// @vegastack input@0.208.1 sha256-KxO7Pj8BzNSJLDCo24n+9poYIuAOI2y3NuW2ctXIuVI=
+// @vegastack input@0.208.1 sha256-h3T+/FOqI6tN3qeYSKRzgFl6e98uMFxZXah63OHuw5s=
 
 "use client";
 
@@ -29,7 +29,7 @@ const inputVariants = cva(
         // it editable and the caret is the focus cue. An invalid title turns its placeholder
         // destructive.
         ghost:
-          "rounded-item border-0 bg-transparent px-0 aria-invalid:placeholder:text-destructive-text",
+          "rounded-none border-0 bg-transparent px-0 caret-foreground aria-invalid:placeholder:text-destructive-text",
       },
       size: {
         sm: "h-7 px-2 py-0.5 text-sm",
