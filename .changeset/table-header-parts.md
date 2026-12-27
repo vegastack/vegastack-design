@@ -1,0 +1,9 @@
+---
+"@vegastack/ui": minor
+---
+
+🔧 A table's header, foot and tools stand on the lines of its rows, and none of them moves while something loads.
+
+- **`DataGrid`, fixed layout:** a value, its column's name, a group's total and the summary row's result all start or end 10px from the column's edge. An editable value stood 18px in, so a column shows two or three letters more.
+- **`DataGrid` on a phone:** the summary line stands at the end of the cards or rows, where the table has its foot, and keeps its height while a result is counted.
+- **`GridSummaryCell`:** a total ends where its column's numbers end. The chevron lies over the cell on hover and takes no room at rest. While a result is counted, a skeleton lies over the last one, so nothing moves.

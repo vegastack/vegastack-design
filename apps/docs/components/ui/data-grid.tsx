@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.208.1 sha256-7Bt7po8yxxccNhqCXTcn9n8FBoeF65aVtw5GxJqsA1E=
+// @vegastack data-grid@0.208.1 sha256-nPvu9Vpkpb8peF8URsrA2EW7+4Tw+3MYLid8MjI3X38=
 
 "use client";
 
@@ -1374,6 +1374,12 @@ const ROW_FILL_SLICE_CLASS =
 const CELL_BASE_CLASS =
   "p-2 align-middle whitespace-nowrap data-in-range:bg-[color-mix(in_oklab,var(--info)_12%,var(--data-grid-bg))] data-fill-target:bg-[color-mix(in_oklab,var(--info)_6%,var(--data-grid-bg))] group-focus-within/grid:data-current-cell:inset-ring-2 group-focus-within/grid:data-current-cell:inset-ring-info focus-visible:bg-none";
 /**
+ * The fixed layout's one inset: a value, its column's name, a group's total and the summary row's
+ * result all start or end 10px from the column's edge. It is the padding of an editable value's own
+ * box (`EditableCell`'s `px-2.5`), so an editable cell adds none.
+ */
+const FIXED_INSET_CLASS = "px-2.5";
+/**
  * The header's and the summary row's rules, drawn inside their own cells (an inset shadow).
  * A row border would not
  * do: in the collapsed table model a border belongs to the table, not the sticky cell, so it stayed
@@ -2384,12 +2390,10 @@ function GridHeadCellImpl<T>({
       className={cn(
         "group/head-menu h-7 max-w-full min-w-0 gap-1.5 px-1.25 text-sm font-medium select-none group-data-page/grid:text-small",
         // Fixed, the button is the header: it fills the cell inside its 2px, so the wash covers the
-        // whole name, and its own padding puts the label on the values' line (an editable value
-        // stands 10px further in). `flex-1`, not `w-full`: a full-width label beside anything else
+        // whole name, and its own padding puts the label on the values' line (`FIXED_INSET_CLASS`:
+        // 2 + a 1px border + 7). `flex-1`, not `w-full`: a full-width label beside anything else
         // would push past the cell into the next column (where a frozen header paints over it).
-        fixed && "h-full flex-1 rounded-item",
-        fixed && column.editable && align === "start" && "ps-3.75",
-        fixed && column.editable && align === "end" && "pe-3.75",
+        fixed && "h-full flex-1 rounded-item px-1.75",
         align === "end"
           ? "justify-end"
           : align === "center"
@@ -2504,7 +2508,9 @@ function GridHeadCellImpl<T>({
           ? cn(
               alignClass(align),
               "relative",
-              sortable && "group/sort-head px-0.5",
+              FIXED_INSET_CLASS,
+              // The sort button brings 6px of its own; a header menu fills the cell inside its 2px.
+              sortable && "group/sort-head px-1",
               column.headerMenu && "group/sort-head p-0.5",
               p.offset != null && "sticky z-30 bg-(--data-grid-bg)",
               p.edge && FROZEN_EDGE_CLASS,
@@ -2526,9 +2532,9 @@ function GridHeadCellImpl<T>({
           align === "center" && "justify-center",
           // An editable column's values sit inside the editor's 10px inset: its name takes the
           // same inset, so it lines up with them and an end-aligned name keeps clear of the
-          // next column's. A header that is one button has it inside the button.
-          fixed && column.headerMenu
-            ? "h-full"
+          // next column's. The fixed layout's cells have it already (`FIXED_INSET_CLASS`).
+          fixed
+            ? column.headerMenu && "h-full"
             : cn(
                 column.editable && align === "end" && "pe-2.5",
                 column.editable && align === "start" && "ps-2.5",
@@ -2677,8 +2683,10 @@ function GroupRowImpl<T>({
         "truncate px-2 py-1 align-middle text-small text-muted-foreground tabular-nums",
         placed.offset != null && "sticky z-10 bg-muted",
         alignClass(placed.column.align),
-        placed.column.editable &&
-          (placed.column.align === "end" ? "pe-4.5" : "ps-4.5"),
+        w.fixed
+          ? FIXED_INSET_CLASS
+          : placed.column.editable &&
+              (placed.column.align === "end" ? "pe-4.5" : "ps-4.5"),
       )}
     >
       {totals?.[placed.key]}
@@ -2926,6 +2934,7 @@ function FixedSkeletonRows<T>({
       <Skeleton
         className={cn(
           "h-4 w-3/4",
+          placed.column.editable && "mx-2.5",
           placed.column.align === "end"
             ? "ms-auto"
             : placed.column.align === "center" && "mx-auto",
@@ -3518,8 +3527,9 @@ function GridBody<T>({
 }
 
 /**
- * The summary row as one read-only line above the cards (`phoneLayout="cards"`): the count, then
- * "Column · Function result" for each summarised column — the footer's own values, read only.
+ * The summary row as one read-only line at the end of the cards or rows (`phoneLayout`), where the
+ * table has its foot: the count, then "Column · Function result" for each summarised column. It
+ * keeps its height and its words' places while a result is counted.
  */
 function GridCardsSummary<T>({
   summaryRow,
@@ -3542,7 +3552,7 @@ function GridCardsSummary<T>({
   return (
     <div
       data-slot="data-grid-cards-summary"
-      className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground"
+      className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 border-t pt-3 text-xs text-muted-foreground"
     >
       {summaryRow.label != null ? (
         <span data-slot="data-grid-cards-summary-label">
@@ -3558,13 +3568,15 @@ function GridCardsSummary<T>({
           <span className="truncate">{columnLabel(column)}</span>
           <span aria-hidden="true">·</span>
           <span>{option.label}</span>
-          {loading.has(column.key) ? (
-            <Skeleton className="h-3 w-8" />
-          ) : (
-            <span className="font-medium text-foreground tabular-nums">
+          <span className="relative font-medium text-foreground tabular-nums">
+            {/* The last result keeps its room under the bar, so nothing moves while it is counted. */}
+            <span className={cn(loading.has(column.key) && "invisible")}>
               {summaryRow.results?.[column.key] ?? "—"}
             </span>
-          )}
+            {loading.has(column.key) ? (
+              <Skeleton className="absolute inset-0 my-auto h-3" />
+            ) : null}
+          </span>
         </span>
       ))}
     </div>
@@ -4467,6 +4479,7 @@ export function DataGrid<T>({
         cellClass: fixed
           ? cn(
               CELL_BASE_CLASS,
+              column.editable ? "px-0" : FIXED_INSET_CLASS,
               "overflow-hidden text-ellipsis",
               alignClass(column.align),
               // An editable cell's display is a padded 32px box: the cell drops its own vertical
@@ -6730,9 +6743,6 @@ export function DataGrid<T>({
 
         {cardMode ? (
           <>
-            {summaryRow && !loading ? (
-              <GridCardsSummary summaryRow={summaryRow} columns={cardColumns} />
-            ) : null}
             <GridCards
               flat={phoneLayout === "rows"}
               rowCode={rowCode}
@@ -6757,6 +6767,9 @@ export function DataGrid<T>({
               untitledLabel={untitledLabel}
             />
             {loadMore ? <LoadMore {...loadMore} /> : null}
+            {summaryRow && !loading ? (
+              <GridCardsSummary summaryRow={summaryRow} columns={cardColumns} />
+            ) : null}
           </>
         ) : (
           <div
