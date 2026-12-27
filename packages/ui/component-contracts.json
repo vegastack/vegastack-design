@@ -2177,6 +2177,60 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "FilterValueInput",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/add-filter-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FilterValueInputProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/add-filter-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FilterValueList",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/add-filter-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FilterValueListLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/add-filter-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FilterValueListProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/add-filter-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FilterValueOption",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/add-filter-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -2224,9 +2278,13 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/field",
-        "@vegastack/input-group",
         "@vegastack/list-toolbar",
-        "@vegastack/spinner"
+        "@vegastack/spinner",
+        "@vegastack/filter-builder",
+        "@vegastack/select",
+        "@vegastack/input",
+        "@vegastack/skeleton",
+        "@vegastack/panel-search"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -2263,6 +2321,7 @@
                 "add-filter-menu-advanced",
                 "add-filter-menu-advanced-body",
                 "add-filter-menu-advanced-page",
+                "add-filter-menu-advanced-switch",
                 "add-filter-menu-ai",
                 "add-filter-menu-body",
                 "add-filter-menu-content",
@@ -2273,12 +2332,43 @@
                 "add-filter-menu-input",
                 "add-filter-menu-list",
                 "add-filter-menu-message",
+                "add-filter-menu-operator",
+                "add-filter-menu-summary",
                 "add-filter-menu-trigger"
               ]
             },
             {
               "name": "data-state",
               "values": ["error"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "FilterValueList": {
+          "attributes": [
+            {
+              "name": "data-highlighted",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "filter-value-error",
+                "filter-value-list",
+                "filter-value-loading",
+                "filter-value-option",
+                "filter-value-options",
+                "filter-value-search"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "FilterValueInput": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["filter-value-input"]
             }
           ],
           "cssVariables": []
@@ -18112,6 +18202,10 @@
         "Command": {
           "attributes": [
             {
+              "name": "data-any-checked",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": ["command"]
             }
@@ -26203,6 +26297,10 @@
               "values": ["compact"]
             },
             {
+              "name": "data-field-focus",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": [
                 "dropdown-menu-content",
@@ -30399,6 +30497,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "FilterBuilderHeadContext",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/filter-builder.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -30466,7 +30573,10 @@
         "@vegastack/select",
         "@vegastack/sortable-list",
         "@vegastack/use-async-search",
-        "@vegastack/panel-row"
+        "@vegastack/panel-row",
+        "@vegastack/dropdown-menu",
+        "@vegastack/toggle-group",
+        "@vegastack/panel-search"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -30511,6 +30621,10 @@
               "values": [""]
             },
             {
+              "name": "data-narrow",
+              "values": [""]
+            },
+            {
               "name": "data-op",
               "values": []
             },
@@ -30522,12 +30636,24 @@
               "name": "data-slot",
               "values": [
                 "filter-builder",
-                "filter-builder-add-group",
+                "filter-builder-actions",
+                "filter-builder-add",
                 "filter-builder-cap-reason",
                 "filter-builder-condition",
                 "filter-builder-condition-error",
+                "filter-builder-edit",
+                "filter-builder-edit-back",
+                "filter-builder-edit-remove",
+                "filter-builder-empty",
+                "filter-builder-foot",
                 "filter-builder-group",
-                "filter-builder-sentence"
+                "filter-builder-head",
+                "filter-builder-match",
+                "filter-builder-row-menu",
+                "filter-builder-rows",
+                "filter-builder-sentence",
+                "filter-builder-summary",
+                "filter-builder-value"
               ]
             }
           ],
@@ -30549,6 +30675,10 @@
               "values": [""]
             },
             {
+              "name": "data-picking",
+              "values": [""]
+            },
+            {
               "name": "data-read-only",
               "values": [""]
             },
@@ -30557,14 +30687,14 @@
               "values": [
                 "sort-builder",
                 "sort-builder-add",
+                "sort-builder-back",
                 "sort-builder-clear",
+                "sort-builder-direction",
+                "sort-builder-field",
+                "sort-builder-foot",
                 "sort-builder-header",
                 "sort-builder-limit"
               ]
-            },
-            {
-              "name": "data-worded",
-              "values": [""]
             }
           ],
           "cssVariables": []
@@ -54111,7 +54241,6 @@
         "@vegastack/item",
         "@vegastack/load-more",
         "@vegastack/person-avatar",
-        "@vegastack/skeleton",
         "@vegastack/spinner",
         "@vegastack/select",
         "@vegastack/field-trigger",
@@ -54340,6 +54469,33 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "LIST_SEARCH_FROM",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/select.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "LIST_VISIBLE_ROWS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/select.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OptionSkeletons",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/select.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -54413,7 +54569,8 @@
         "@vegastack/searchable-select",
         "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
-        "@vegastack/field-trigger"
+        "@vegastack/field-trigger",
+        "@vegastack/skeleton"
       ],
       "npmDependencies": [
         "class-variance-authority@^0.7.1",
@@ -54486,6 +54643,15 @@
             {
               "name": "data-wrap",
               "values": [""]
+            }
+          ],
+          "cssVariables": []
+        },
+        "OptionSkeletons": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["option-skeleton"]
             }
           ],
           "cssVariables": []

@@ -10,7 +10,7 @@
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
 #     `PopoverContent`'s `collisionPadding` prop defaults to it.
-#   MOT-16 (Regent operator 2026-12-15, polish L6): the popup enters on `quick` with `enter` and
+#   MOT-16 (Regent operator 2026-12-15, polish L6): the popup enters on `instant` (100ms, TBH-7) with `enter` and
 #     leaves on `quick-exit` with `exit` (upstream's `duration-100`), scales from .98 not .95 and
 #     slides 4px (`-1`, not `-2`) from its trigger, about `--transform-origin`.
 #   BRD-1 (amended for Regent F32, 2026-11-20): the edge is `border-popover-border` and the popup wears
@@ -34,11 +34,13 @@
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
+#   API-36 (TBH-5): `collisionBoundary="page"` keeps a panel inside the page's own region (`ShellMain`,
+#     `[data-shell-region=main]`), never over the side navigation; the window where there is no shell.
 diff --git a/popover.tsx b/popover.tsx
-index 3e7ac5f..f91712a 100644
+index 3e7ac5f..02bc4cc 100644
 --- a/popover.tsx
 +++ b/popover.tsx
-@@ -1,49 +1,149 @@
+@@ -1,15 +1,44 @@
 -"use client"
 +"use client";
  
@@ -55,10 +57,8 @@ index 3e7ac5f..f91712a 100644
  function Popover({ ...props }: PopoverPrimitive.Root.Props) {
 -  return <PopoverPrimitive.Root data-slot="popover" {...props} />
 +  return <PopoverPrimitive.Root data-slot="popover" {...props} />;
- }
- 
--function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
--  return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
++}
++
 +function PopoverTrigger({ onFocus, ...props }: PopoverPrimitive.Trigger.Props) {
 +  return (
 +    <PopoverPrimitive.Trigger
@@ -69,6 +69,8 @@ index 3e7ac5f..f91712a 100644
 +  );
  }
  
+-function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
+-  return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
 +/** A popover's width: 288px by default, 320 (`md`), 384 within the window (`lg`), or its content's own up to 320 (`fit`). */
 +const POPOVER_SIZES = {
 +  default: "w-72",
@@ -77,9 +79,20 @@ index 3e7ac5f..f91712a 100644
 +  fit: "w-auto max-w-80",
 +} as const;
 +
++/**
++ * The page's own region (`ShellMain`, `[data-shell-region=main]`): a panel opened from a page's
++ * toolbar stays inside it and never covers the side navigation (TBH-5). The whole window where
++ * there is no shell.
++ */
++function pageBoundary(): Element | "clipping-ancestors" {
++  if (typeof document === "undefined") return "clipping-ancestors";
++  return (
++    document.querySelector("[data-shell-region=main]") ?? "clipping-ancestors"
++  );
+ }
+ 
  function PopoverContent({
-   className,
-   align = "center",
+@@ -18,32 +47,123 @@ function PopoverContent({
    alignOffset = 0,
    side = "bottom",
    sideOffset = 4,
@@ -100,9 +113,15 @@ index 3e7ac5f..f91712a 100644
 +    | "sideOffset"
 +    | "anchor"
 +    | "collisionAvoidance"
-+    | "collisionBoundary"
 +    | "collisionPadding"
 +  > & {
++    /**
++     * Where the panel may go. `page` keeps it inside the page's own region (`ShellMain`), never
++     * over the side navigation — for panels opened from a page's toolbar.
++     * @default "clipping-ancestors"
++     */
++    collisionBoundary?:
++      PopoverPrimitive.Positioner.Props["collisionBoundary"] | "page";
 +    /**
 +     * The popover's width: `default` 288px, `md` 320px, `lg` 384px (never wider than the window
 +     * less 2rem), `fit` its content's own width up to 320px.
@@ -125,7 +144,9 @@ index 3e7ac5f..f91712a 100644
 -        className="isolate z-50"
 +        anchor={anchor}
 +        collisionAvoidance={collisionAvoidance}
-+        collisionBoundary={collisionBoundary}
++        collisionBoundary={
++          collisionBoundary === "page" ? pageBoundary() : collisionBoundary
++        }
 +        collisionPadding={collisionPadding}
 +        className={cn("isolate z-50", themeScope)}
        >
@@ -139,7 +160,7 @@ index 3e7ac5f..f91712a 100644
 +            // list in it scrolls and its search field stays, and a panel without a list of its own
 +            // scrolls whole. With more room on the trigger's other side it opens there.
 +            "relative empty:invisible max-h-(--available-height) overflow-x-hidden overflow-y-auto",
-+            "z-50 flex origin-(--transform-origin) flex-col gap-2.5 overscroll-contain rounded-card bg-popover p-2.5 text-sm wrap-break-word text-popover-foreground shadow-md border border-popover-border surface-popup outline-hidden data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
++            "z-50 flex origin-(--transform-origin) flex-col gap-2.5 overscroll-contain rounded-card bg-popover p-2.5 text-sm wrap-break-word text-popover-foreground shadow-md border border-popover-border surface-popup outline-hidden data-open:duration-instant data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
 +            className,
            )}
            {...props}
@@ -201,7 +222,7 @@ index 3e7ac5f..f91712a 100644
  }
  
  function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -53,7 +153,7 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -53,7 +173,7 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
        className={cn("flex flex-col gap-0.5 text-sm", className)}
        {...props}
      />
@@ -210,7 +231,7 @@ index 3e7ac5f..f91712a 100644
  }
  
  function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
-@@ -63,7 +163,7 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
+@@ -63,7 +183,7 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
        className={cn("font-medium", className)}
        {...props}
      />
@@ -219,7 +240,7 @@ index 3e7ac5f..f91712a 100644
  }
  
  function PopoverDescription({
-@@ -73,17 +173,23 @@ function PopoverDescription({
+@@ -73,17 +193,23 @@ function PopoverDescription({
    return (
      <PopoverPrimitive.Description
        data-slot="popover-description"

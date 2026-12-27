@@ -26,7 +26,7 @@ test("without AI: one input narrows the fields; Enter picks; no ✦ anywhere", a
   );
   await screen.getByRole("button", { name: "Filter" }).click();
   const input = screen.getByRole("combobox", { name: "Filter" });
-  await expect.element(input).toHaveAttribute("placeholder", "Filter by…");
+  await expect.element(input).toHaveAttribute("placeholder", "Search fields");
   await userEvent.type(input, "own");
   await expect
     .element(screen.getByRole("option", { name: "Assignee" }))

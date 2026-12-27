@@ -13,7 +13,7 @@
 #     standard `border` in place of `input` — its fill, content and chevron identify it, and WCAG
 #     1.4.11 asks for a 3:1 boundary only where the boundary is the sole cue; hover steps up to
 #     `input-hover`, focus to `input-focus`, invalid keeps the destructive border.
-#   MOT-16 (Regent operator 2026-12-15, polish L6): the popup enters on `quick` with `enter` and
+#   MOT-16 (Regent operator 2026-12-15, polish L6): the popup enters on `instant` (100ms, TBH-7) with `enter` and
 #     leaves on `quick-exit` with `exit` (upstream's `duration-100`), scales from .98 not .95 and
 #     slides 4px (`-1`, not `-2`) from its trigger, about `--transform-origin`.
 #   BRD-1 (amended for Regent F32, 2026-11-20): the edge is `border-popover-border` and the popup wears
@@ -88,11 +88,18 @@
 #   OVL-29 (operator 16-12-2026 (Round 3, via coordinator), "8px (Recommended)"): the Positioner keeps `FLOATING.collisionPadding` (8px,
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
+#   OVL-32 (TBH-7, the dropdown standard): the list shows exactly ten whole rows (`max-h-72.5`: 10 × 28px
+#     plus its padding; 10 × 44px on touch, `max-h-112.5`) and scrolls past them, never a cut row; a
+#     loading list with no rows yet draws ten `OptionSkeletons` rows, so the panel opens at its final height.
+#   BRD-12 (TBH-7): the check's room is a custom property (`--item-end`) the popup sets while a row is
+#     checked or the list takes several; the empty line shows from a `noOptions` state the list reads, so
+#     no style rule asks a parent what it holds (`:has()` before another selector is retired).
+#   FRM-4 (TBH-7): on touch the default-size trigger's words are 16px, as Input's; `sm` stays 14px.
 diff --git a/select.tsx b/select.tsx
-index e8a22e1..7e9d560 100644
+index e8a22e1..350375c 100644
 --- a/select.tsx
 +++ b/select.tsx
-@@ -1,47 +1,379 @@
+@@ -1,47 +1,380 @@
 -"use client"
 +"use client";
  
@@ -108,6 +115,7 @@ index e8a22e1..7e9d560 100644
 +import { fieldTriggerClasses } from "@/lib/field-trigger";
 +import { Button } from "@/components/ui/button";
 +import { Spinner } from "@/components/ui/spinner";
++import { Skeleton } from "@/components/ui/skeleton";
 +import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react";
  
 -const Select = SelectPrimitive.Root
@@ -368,7 +376,7 @@ index e8a22e1..7e9d560 100644
 +// `ghost` is the inline tier — content width, no border at rest and the border on hover; focus
 +// and an open popup never change it (FOC-14). A variant, so a consumer width or border class still wins.
 +const selectTriggerVariants = cva(
-+  "flex items-center justify-between gap-1.5 rounded-control border border-border bg-transparent py-2 pe-2 ps-2.5 text-sm whitespace-nowrap transition-colors select-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive data-placeholder:text-muted-foreground data-[size=default]:h-8 data-[size=sm]:h-7 *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 state-layer dark:bg-input/30 dark:aria-invalid:border-destructive/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
++  "flex items-center justify-between gap-1.5 rounded-control border border-border bg-transparent py-2 pe-2 ps-2.5 text-sm whitespace-nowrap transition-colors select-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive data-placeholder:text-muted-foreground data-[size=default]:h-8 data-[size=sm]:h-7 pointer-coarse:data-[size=default]:text-base *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 state-layer dark:bg-input/30 dark:aria-invalid:border-destructive/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 +  {
 +    variants: {
 +      variant: {
@@ -485,7 +493,7 @@ index e8a22e1..7e9d560 100644
        )}
        {...props}
      >
-@@ -52,7 +384,37 @@ function SelectTrigger({
+@@ -52,7 +385,103 @@ function SelectTrigger({
          }
        />
      </SelectPrimitive.Trigger>
@@ -521,10 +529,76 @@ index e8a22e1..7e9d560 100644
 +    if (open) measureLeastRoom(positioner.current);
 +  }, [open, positioner]);
 +  return null;
++}
++
++/**
++ * The dropdown standard (TBH-7): a list shows exactly ten whole rows, then scrolls; never a cut row.
++ * Loading draws the same ten rows, so the panel never resizes when the options arrive.
++ */
++export const LIST_VISIBLE_ROWS = 10;
++
++/** The dropdown standard (TBH-7): a list gets its search row from this many options on (more than 8). */
++export const LIST_SEARCH_FROM = 9;
++
++/**
++ * Skeleton rows the height of real options — one line, or two with a secondary label — shown while
++ * a list loads. Ten by default, the list's own height (TBH-7), so nothing moves when the rows come.
++ *
++ * @example
++ * <OptionSkeletons />
++ */
++export function OptionSkeletons({
++  count = LIST_VISIBLE_ROWS,
++  twoLine = false,
++  className,
++}: {
++  /** How many rows. @default 10 */
++  count?: number;
++  /** Two lines per row (name over email). @default false */
++  twoLine?: boolean;
++  /** Extra classes for each row. @default undefined */
++  className?: string;
++}) {
++  return (
++    <>
++      {Array.from({ length: count }, (_, i) => (
++        <div
++          key={i}
++          aria-hidden
++          data-slot="option-skeleton"
++          className={cn(
++            "flex flex-col justify-center gap-1.5 px-2 pointer-coarse:px-3",
++            twoLine ? "h-11 pointer-coarse:h-12.5" : "h-7 pointer-coarse:h-11",
++            className,
++          )}
++        >
++          <Skeleton className={cn("h-3", i % 2 === 0 ? "w-3/5" : "w-2/5")} />
++          {twoLine ? (
++            <Skeleton className={cn("h-3", i % 2 === 0 ? "w-2/5" : "w-1/2")} />
++          ) : null}
++        </div>
++      ))}
++    </>
++  );
++}
++
++/** Whether a list holds no option, read from what it draws (a group, a wrapper and all). */
++function useNoOptions(list: React.RefObject<HTMLElement | null>) {
++  const [none, setNone] = React.useState(false);
++  React.useLayoutEffect(() => {
++    const node = list.current;
++    if (!node) return;
++    const read = () => setNone(!node.querySelector("[role=option]"));
++    read();
++    const observer = new MutationObserver(read);
++    observer.observe(node, { childList: true, subtree: true });
++    return () => observer.disconnect();
++  }, [list]);
++  return none;
  }
  
  function SelectContent({
-@@ -63,35 +425,138 @@ function SelectContent({
+@@ -63,35 +492,152 @@ function SelectContent({
    align = "center",
    alignOffset = 0,
    alignItemWithTrigger = true,
@@ -569,6 +643,8 @@ index e8a22e1..7e9d560 100644
 +  }) {
 +  const themeScope = useInternalThemeScope();
 +  const positioner = React.useRef<HTMLDivElement>(null);
++  const list = React.useRef<HTMLDivElement>(null);
++  const noOptions = useNoOptions(list);
 +  // Mounted open, by a first click: measured as it enters the page.
 +  const setPositioner = React.useMemo(
 +    () => mergeRefs(positioner, measureLeastRoom),
@@ -604,7 +680,7 @@ index e8a22e1..7e9d560 100644
 -          className={cn("relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
 +          data-wrap={wrap ? "" : undefined}
 +          className={cn(
-+            "group/select-content relative isolate z-50 max-h-(--available-height) w-max min-w-[min(var(--available-width),max(--spacing(32),var(--anchor-width)))] max-w-[min(var(--available-width),max(--spacing(96),var(--anchor-width)))] not-pointer-coarse:data-wrap:w-(--anchor-width) origin-(--transform-origin) flex flex-col overflow-hidden rounded-card bg-popover text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[align-trigger=true]:min-w-[min(var(--available-width),calc(var(--anchor-width)+--spacing(1.5)))] data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
++            "group/select-content relative has-[[data-selected],[aria-multiselectable=true]]:[--item-end:--spacing(8)] isolate z-50 max-h-(--available-height) w-max min-w-[min(var(--available-width),max(--spacing(32),var(--anchor-width)))] max-w-[min(var(--available-width),max(--spacing(96),var(--anchor-width)))] not-pointer-coarse:data-wrap:w-(--anchor-width) origin-(--transform-origin) flex flex-col overflow-hidden rounded-card bg-popover text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-instant data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[align-trigger=true]:min-w-[min(var(--available-width),calc(var(--anchor-width)+--spacing(1.5)))] data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
 +            // A11Y-24: a finger's rows are wider than the trigger they open from, so the popup grows with
 +            // them, never past the screen.
 +            "pointer-coarse:w-max pointer-coarse:max-w-(--available-width)",
@@ -616,8 +692,9 @@ index e8a22e1..7e9d560 100644
 -          <SelectPrimitive.List>{children}</SelectPrimitive.List>
 -          <SelectScrollDownButton />
 +          <SelectPrimitive.List
++            ref={list}
 +            data-slot="select-list"
-+            className="relative min-h-0 scroll-my-1.25 overflow-x-hidden overflow-y-auto scroll-fade-y scroll-py-6 p-1.25 pointer-coarse:min-w-[calc(min(var(--available-width),var(--anchor-width))-2px)]"
++            className="relative max-h-[min(--spacing(72.5),var(--available-height))] min-h-0 scroll-my-1.25 overflow-x-hidden overflow-y-auto scroll-fade-y scroll-py-6 p-1.25 pointer-coarse:max-h-[min(--spacing(112.5),var(--available-height))] pointer-coarse:min-w-[calc(min(var(--available-width),var(--anchor-width))-2px)]"
 +          >
 +            {children}
 +          </SelectPrimitive.List>
@@ -645,6 +722,14 @@ index e8a22e1..7e9d560 100644
 +                    </Button>
 +                  ) : null}
 +                </>
++              ) : noOptions ? (
++                // Nothing to show yet: the list's ten rows as skeletons, so it never resizes.
++                <>
++                  <span className="sr-only">{loadingLabel}</span>
++                  <div className="-mx-2 -my-1.5 flex w-full flex-col p-1.25">
++                    <OptionSkeletons />
++                  </div>
++                </>
 +              ) : (
 +                <>
 +                  <Spinner />
@@ -657,7 +742,10 @@ index e8a22e1..7e9d560 100644
 +            <div
 +              data-slot="select-empty"
 +              role="status"
-+              className="hidden px-3.25 pb-2.5 text-sm text-muted-foreground in-[[data-slot=select-content]:not(:has([role=option]))]:block"
++              className={cn(
++                "px-3.25 pb-2.5 text-sm text-muted-foreground",
++                !noOptions && "hidden",
++              )}
 +            >
 +              {emptyLabel}
 +            </div>
@@ -670,7 +758,7 @@ index e8a22e1..7e9d560 100644
  }
  
  function SelectLabel({
-@@ -101,10 +566,13 @@ function SelectLabel({
+@@ -101,10 +647,13 @@ function SelectLabel({
    return (
      <SelectPrimitive.GroupLabel
        data-slot="select-label"
@@ -686,7 +774,7 @@ index e8a22e1..7e9d560 100644
  }
  
  function SelectItem({
-@@ -112,27 +580,31 @@ function SelectItem({
+@@ -112,27 +661,31 @@ function SelectItem({
    children,
    ...props
  }: SelectPrimitive.Item.Props) {
@@ -712,7 +800,7 @@ index e8a22e1..7e9d560 100644
 +        data-slot="select-item"
 +        aria-describedby={description.id || undefined}
 +        className={cn(
-+          "relative flex w-full items-center gap-1.5 rounded-item py-1 pe-8 ps-2 text-sm not-in-[[data-slot=select-content]:has([data-selected],[aria-multiselectable=true])]:pe-2 pointer-coarse:touch-row pointer-coarse:ps-3 pointer-coarse:pe-10 outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground not-data-[variant=destructive]:focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-highlighted:**:[svg:not([data-icon-tone])]:text-accent-foreground",
++          "relative flex w-full items-center gap-1.5 rounded-item py-1 pe-[var(--item-end,--spacing(2))] ps-2 text-sm pointer-coarse:touch-row pointer-coarse:ps-3 pointer-coarse:pe-10 outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground not-data-[variant=destructive]:focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-highlighted:**:[svg:not([data-icon-tone])]:text-accent-foreground",
 +          className,
 +        )}
 +        {...props}
@@ -737,7 +825,7 @@ index e8a22e1..7e9d560 100644
  }
  
  function SelectSeparator({
-@@ -142,10 +614,13 @@ function SelectSeparator({
+@@ -142,10 +695,13 @@ function SelectSeparator({
    return (
      <SelectPrimitive.Separator
        data-slot="select-separator"
@@ -753,7 +841,7 @@ index e8a22e1..7e9d560 100644
  }
  
  function SelectScrollUpButton({
-@@ -157,14 +632,13 @@ function SelectScrollUpButton({
+@@ -157,14 +713,13 @@ function SelectScrollUpButton({
        data-slot="select-scroll-up-button"
        className={cn(
          "top-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -771,7 +859,7 @@ index e8a22e1..7e9d560 100644
  }
  
  function SelectScrollDownButton({
-@@ -176,14 +650,13 @@ function SelectScrollDownButton({
+@@ -176,14 +731,13 @@ function SelectScrollDownButton({
        data-slot="select-scroll-down-button"
        className={cn(
          "bottom-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -789,7 +877,7 @@ index e8a22e1..7e9d560 100644
  }
  
  export {
-@@ -197,4 +670,72 @@ export {
+@@ -197,4 +751,72 @@ export {
    SelectSeparator,
    SelectTrigger,
    SelectValue,

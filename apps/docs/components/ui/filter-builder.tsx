@@ -1,9 +1,23 @@
-// @vegastack filter-builder@0.211.0 sha256-G9+Ig1tdZHdHcfFdirB+ioqpHcoBdhpkZ7Iy6PVWfX0=
+// @vegastack filter-builder@0.211.0 sha256-35zMcXRQaY0yc2YW7nN9Jw7iVbctqIOFzNiMufH/K08=
 
 "use client";
 
 import * as React from "react";
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, Plus, X } from "lucide-react";
+import { createPortal } from "react-dom";
+import {
+  ArrowDownWideNarrow,
+  ArrowUpNarrowWide,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Ellipsis,
+  Group,
+  Plus,
+  Search as SearchIcon,
+  Trash2,
+  Ungroup,
+  X,
+} from "lucide-react";
 import { cn, mergeRefs } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,7 +42,9 @@ import {
   panelRowUnderGripClasses,
   panelRowWordsClasses,
 } from "@/lib/panel-row";
+import { PanelSearch, PanelSearchField } from "@/components/ui/panel-search";
 import {
+  LIST_SEARCH_FROM,
   Select,
   SelectContent,
   SelectItem,
@@ -36,6 +52,22 @@ import {
   SelectValue,
   type SelectSearchProps,
 } from "@/components/ui/select";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+
+/**
+ * Where a surface that holds a `FilterBuilder` wants its "Match all | Match any" switch: the
+ * element at the end of its own header (Filter › Advanced filter's drill header). Unset, the
+ * builder draws the switch in its own head.
+ */
+export const FilterBuilderHeadContext = React.createContext<HTMLElement | null>(
+  null,
+);
 
 /* ---
 `FilterBuilder` (the `filter-bar-managed` item) is the condition builder a list's
@@ -212,9 +244,9 @@ export interface FilterBuilderProps<V = unknown> {
   /** Fired with the next tree on every edit. */
   onValueChange: (value: Extract<FilterNode<V>, { type: "group" }>) => void;
   /**
-   * Maximum group nesting depth (the root group is depth 1). The add-group
-   * affordance disables at the cap and the reason renders as visible text
-   * beside it. `1` means a flat list: no add-group control and no reason at all.
+   * Maximum group nesting depth (the root group is depth 1). New groups are made one level deep
+   * whatever this says (TBH-5 A, "Turn into group" in a root condition's menu); a saved tree that
+   * nests deeper still opens whole and stays editable. `1` means a flat list: no condition menu.
    * @default 3
    */
   maxDepth?: number;
@@ -224,6 +256,23 @@ export interface FilterBuilderProps<V = unknown> {
    * @default true
    */
   allowGroups?: boolean;
+  /**
+   * The head's words at its start ("Show this question when"). The head shows while it has a title,
+   * or from two conditions on, when "Match all | Match any" stands at its end.
+   * @default undefined
+   */
+  title?: React.ReactNode;
+  /**
+   * The foot's end, after "Add condition": the host's own action ("Clear", "Remove all").
+   * @default undefined
+   */
+  actions?: React.ReactNode;
+  /**
+   * Replaces the rows and the foot — for a builder that has no field to offer yet ("A condition
+   * needs an earlier question.").
+   * @default undefined
+   */
+  emptyState?: React.ReactNode;
   /**
    * What the rule is for, read as the root fieldset's name ("Required when") and put before the
    * sentence summary. Falls back to `aria-label`.
@@ -371,13 +420,41 @@ export function TextValueEditor<V>({
 
 /** The words `FilterBuilder` and `describeFilter` print. */
 export interface FilterBuilderLabels {
-  /** The "and" match type. */
+  /** The "and" match type, in a sentence (`describeFilter`, a group's name). */
   matchAll: string;
-  /** The "or" match type. */
+  /** The "or" match type, in a sentence. */
   matchAny: string;
+  /** The switch's "and". */
+  matchAllShort: string;
+  /** The switch's "or". */
+  matchAnyShort: string;
+  /** The switch's accessible name. */
+  matchType: string;
+  /** A condition's or a group's menu item that copies it below itself. */
+  duplicate: string;
+  /** A condition's menu item that makes it a group of one. */
+  turnIntoGroup: string;
+  /** A group's menu item that puts its conditions back in the filter. */
+  ungroup: string;
+  /** A group's remove button. */
+  removeGroup: string;
+  /** A condition's menu button. */
+  conditionActions: string;
+  /** A group's menu button. */
+  groupActions: string;
+  /** The narrow page's row name for the operator. */
+  condition: string;
+  /** The narrow page's row name for the value. */
+  value: string;
+  /** The narrow page's remove action. */
+  removeCondition: string;
+  /** The narrow page's back button. */
+  back: string;
   /** The add-condition button. */
   addCondition: string;
-  /** The button that adds a nested group of conditions. */
+  /**
+   * @deprecated Groups come from a condition's menu ("Turn into group"); nothing shows this.
+   */
   addGroup: string;
   /** The read-only summary of an empty tree. */
   empty: string;
@@ -396,6 +473,19 @@ export interface FilterBuilderLabels {
 const DEFAULT_LABELS: FilterBuilderLabels = {
   matchAll: "All conditions match",
   matchAny: "Any condition matches",
+  matchAllShort: "Match all",
+  matchAnyShort: "Match any",
+  matchType: "Match type",
+  duplicate: "Duplicate",
+  turnIntoGroup: "Turn into group",
+  ungroup: "Ungroup",
+  removeGroup: "Remove group",
+  conditionActions: "Condition actions",
+  groupActions: "Group actions",
+  condition: "Condition",
+  value: "Value",
+  removeCondition: "Remove",
+  back: "Back",
   addCondition: "Add condition",
   addGroup: "Add condition group",
   empty: "No filters",
@@ -647,8 +737,9 @@ const optionPicker = {
   itemToStringLabel: (o: FilterOption) => o.label,
   renderItem: (o: FilterOption) => o.label,
   size: "sm",
-  containerClassName: "w-fit",
-  className: "w-auto min-w-32",
+  // The condition list's value column: the cell's width, a long value ends in "…".
+  containerClassName: "w-full min-w-0",
+  className: "w-full min-w-0",
   contentClassName: "min-w-48",
 } as const;
 
@@ -704,7 +795,7 @@ export function OptionValueEditor<V>({
         aria-label={ariaLabel}
         aria-invalid={ariaInvalid || undefined}
         aria-describedby={ariaDescribedBy}
-        className="w-fit min-w-32"
+        className="w-full min-w-0"
       >
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
@@ -800,6 +891,9 @@ export function FilterBuilder<V = unknown>({
   maxDepth: maxDepthProp = 3,
   allowGroups = true,
   prefix,
+  title,
+  actions,
+  emptyState,
   labels: labelsProp,
   fieldPicker = "select",
   fieldPickerProps,
@@ -863,6 +957,21 @@ export function FilterBuilder<V = unknown>({
     () => new Map(vocabulary.map((field) => [field.key, field])),
     [vocabulary],
   );
+
+  const switchHost = React.useContext(FilterBuilderHeadContext);
+  // The narrow form (a phone's sheet, adv390): one summary row per condition, each opening its
+  // own page with Field, Condition and the value.
+  const [narrow, setNarrow] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const node = rootRef.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    const read = () => setNarrow(node.getBoundingClientRect().width < 448);
+    read();
+    const observer = new ResizeObserver(read);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  const [editing, setEditing] = React.useState<readonly number[] | null>(null);
 
   const rowId = (path: readonly number[]) => `${idBase}-row-${path.join("-")}`;
   const addId = (path: readonly number[]) => `${idBase}-add-${path.join("-")}`;
@@ -931,402 +1040,715 @@ export function FilterBuilder<V = unknown>({
     );
   }
 
-  const renderGroup = (
+  // TBH-5 A: groups are made one level deep (from a condition's own menu, in the root). A saved
+  // filter with groups inside groups still opens whole and stays editable.
+  const groupsAllowed = maxDepth > 1;
+  const totalShown = countConditions(value);
+
+  const replaceAt = (
+    path: readonly number[],
+    make: (
+      node: FilterNode<V>,
+    ) => FilterNode<V> | readonly FilterNode<V>[] | null,
+  ) => {
+    const parentPath = path.slice(0, -1);
+    const index = path[path.length - 1]!;
+    onValueChange(
+      updateGroup(value, parentPath, (g) => {
+        const node = g.children[index];
+        if (!node) return g;
+        const made = make(node);
+        const children = [...g.children];
+        children.splice(
+          index,
+          1,
+          ...(made == null
+            ? []
+            : Array.isArray(made)
+              ? made
+              : [made as FilterNode<V>]),
+        );
+        return { ...g, children };
+      }),
+    );
+  };
+
+  const addCondition = (path: readonly number[]) => {
+    // Read inside the handler and guard: a compiled memo must never dereference an empty
+    // vocabulary while rendering.
+    const first = vocabulary[0];
+    if (!first) return;
+    onValueChange(
+      updateGroup(value, path, (g) => ({
+        ...g,
+        children: [
+          ...g.children,
+          {
+            type: "condition",
+            field: first.key,
+            operator: first.operators[0]?.value ?? "",
+          },
+        ],
+      })),
+    );
+  };
+
+  const matchSwitch = (
     group: Extract<FilterNode<V>, { type: "group" }>,
     path: readonly number[],
-  ): React.ReactNode => {
-    const depth = path.length + 1;
-    const atDepthCap = depth >= maxDepth;
-    // A flat builder (`maxDepth={1}`) has no groups to add, so it shows no control and no reason.
-    const allowsGroups = maxDepth > 1;
-    const conditionIndexes = group.children
-      .map((child, index) => (child.type === "condition" ? index : -1))
-      .filter((index) => index !== -1);
+  ) => (
+    <ToggleGroup
+      data-slot="filter-builder-match"
+      aria-label={labels.matchType}
+      variant="outline"
+      size="sm"
+      spacing={0}
+      deselectable={false}
+      disabled={disabled}
+      value={[group.op]}
+      onValueChange={(next) => {
+        const op = next[0];
+        if ((op === "and" || op === "or") && op !== group.op)
+          onValueChange(updateGroup(value, path, (g) => ({ ...g, op })));
+      }}
+      className="shrink-0"
+    >
+      <ToggleGroupItem value="and">{labels.matchAllShort}</ToggleGroupItem>
+      <ToggleGroupItem value="or">{labels.matchAnyShort}</ToggleGroupItem>
+    </ToggleGroup>
+  );
 
-    const removeChild = (index: number) => {
-      // Focus policy: the next condition in this group, else the previous one,
-      // else this group's add-condition button.
-      const siblings = conditionIndexes.filter((i) => i !== index);
-      const next =
-        siblings.find((i) => i > index) ??
-        siblings.filter((i) => i < index).pop();
-      armFocus(
-        next !== undefined
-          ? // Indexes shift down after removal for rows past the removed one.
-            rowId([...path, next > index ? next - 1 : next])
-          : addId(path),
-      );
-      // Paths shift after a removal, so the touched marks of this group's rows would point at
-      // the wrong rows; drop them.
-      setTouched((prev) => {
-        const prefix = `${path.join("-")}-`;
-        return new Set([...prev].filter((key) => !key.startsWith(prefix)));
-      });
-      onValueChange(
-        updateGroup(value, path, (g) => ({
-          ...g,
-          children: g.children.filter((_, i) => i !== index),
-        })),
-      );
-    };
-
+  /** The one menu of a condition or a group: Duplicate, then Turn into group or Ungroup. */
+  const rowMenu = (
+    node: FilterNode<V>,
+    path: readonly number[],
+    parentOp: "and" | "or",
+    label: string,
+  ) => {
+    const depth = path.length; // a root child is depth 1
+    const canGroup = groupsAllowed && node.type === "condition" && depth === 1;
+    const canUngroup = node.type === "group";
+    const atCap =
+      atConditionCap || totalConditions + countConditions(node) > maxConditions;
     return (
-      <fieldset
-        key={path.join("-") || "root"}
-        data-slot="filter-builder-group"
-        data-depth={depth}
-        data-op={group.op}
-        disabled={disabled}
-        className={cn(
-          "flex min-w-0 flex-col gap-2",
-          depth > 1 && "rounded-block border border-border p-3",
-        )}
-      >
-        <legend className="sr-only">
-          {depth === 1 ? rootName : `Condition group (${opLabel[group.op]})`}
-        </legend>
-        <div className="flex items-center gap-2">
-          <Select
-            items={opLabel}
-            value={group.op}
-            onValueChange={(next) => {
-              if (next === "and" || next === "or")
-                onValueChange(
-                  updateGroup(value, path, (g) => ({ ...g, op: next })),
-                );
-            }}
-            disabled={disabled}
-          >
-            <SelectTrigger size="sm" aria-label="Match type" className="w-fit">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="and">{opLabel.and}</SelectItem>
-              <SelectItem value="or">{opLabel.or}</SelectItem>
-            </SelectContent>
-          </Select>
-          {depth > 1 ? (
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
             <Button
               variant="ghost"
               size="icon-sm"
-              className="-me-1.5 ms-auto text-muted-foreground"
-              aria-label="Remove group"
+              aria-label={label}
+              data-slot="filter-builder-row-menu"
               disabled={disabled}
-              onClick={() => {
-                const parentPath = path.slice(0, -1);
-                const index = path[path.length - 1]!;
-                armFocus(addId(parentPath));
-                onValueChange(
-                  updateGroup(value, parentPath, (g) => ({
-                    ...g,
-                    children: g.children.filter((_, i) => i !== index),
-                  })),
-                );
-              }}
+              className="text-muted-foreground"
+            />
+          }
+        >
+          <Ellipsis aria-hidden />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem
+            disabled={atCap}
+            onClick={() => replaceAt(path, (n) => [n, n])}
+          >
+            <Copy aria-hidden />
+            {labels.duplicate}
+          </DropdownMenuItem>
+          {canGroup ? (
+            <DropdownMenuItem
+              onClick={() =>
+                replaceAt(path, (n) => ({
+                  type: "group",
+                  // The group reads the other way from the filter round it.
+                  op: parentOp === "and" ? "or" : "and",
+                  children: [n],
+                }))
+              }
             >
-              <X />
-            </Button>
+              <Group aria-hidden />
+              {labels.turnIntoGroup}
+            </DropdownMenuItem>
           ) : null}
-        </div>
-
-        {group.children.map((child, index) => {
-          const childPath = [...path, index];
-          if (child.type === "group") return renderGroup(child, childPath);
-
-          const field = fieldByKey.get(child.field);
-          if (!field) return null;
-          const operator = field.operators.find(
-            (op) => op.value === child.operator,
-          );
-          const needsValue = valueShapeOf(operator) !== "none";
-          const touchKey = `${childPath.join("-")}-`;
-          const missingValue =
-            needsValue &&
-            (touched.has(touchKey) || submitted) &&
-            (child.value === undefined ||
-              child.value === ("" as unknown) ||
-              (Array.isArray(child.value) && child.value.length === 0));
-          const shape = valueShapeOf(operator);
-          // "between" is always two boxes: a host's `range` editor, else Minimum–Maximum. A
-          // single-value editor registered for the field's type never answers a range — it
-          // would store one number where the operator needs two bounds.
-          const Editor: React.ComponentType<FilterValueEditorProps<V>> =
-            (shape !== "scalar"
-              ? editors?.[`${field.type}:${shape}`]
-              : undefined) ??
-            (shape === "range"
-              ? (editors?.range ?? NumberRangeEditor<V>)
-              : ((shape === "list" ? editors?.list : undefined) ??
-                editors?.[field.type] ??
-                (shape === "list" && field.options
-                  ? OptionsValueEditor<V>
-                  : field.options
-                    ? OptionValueEditor<V>
-                    : TextValueEditor<V>)));
-          const rowError = conditionError?.(child, childPath);
-          const invalid = missingValue || rowError !== undefined;
-          const editorId = `${rowId(childPath)}-value`;
-          const errorId = `${rowId(childPath)}-error`;
-
-          const patchCondition = (
-            patch: Partial<Extract<FilterNode<V>, { type: "condition" }>>,
-          ) =>
-            onValueChange(
-              updateGroup(value, path, (g) => {
-                const children = [...g.children];
-                children[index] = { ...child, ...patch };
-                return { ...g, children };
-              }),
-            );
-          const changeField = (nextKey: string | undefined) => {
-            const nextField = nextKey ? fieldByKey.get(nextKey) : undefined;
-            if (!nextField) return;
-            // Changing field resets operator (and value when the editor
-            // type changes — a date value in a text field is garbage).
-            patchCondition({
-              field: nextField.key,
-              operator: nextField.operators[0]?.value ?? "",
-              value: nextField.type === field.type ? child.value : undefined,
-            });
-          };
-          // A row error (`conditionError`) is about the row, not only its value — and with a
-          // no-value operator there is no editor to carry it — so the field picker reads it.
-          const rowErrorProps =
-            rowError !== undefined
-              ? { "aria-invalid": true, "aria-describedby": errorId }
-              : {};
-
-          return (
-            <div
-              key={childPath.join("-")}
-              data-slot="filter-builder-condition"
-              data-invalid={invalid ? "" : undefined}
-              // In a narrow builder the value takes a line of its own, the full width under the field;
-              // the × stays at the end of the first line. `flex-wrap` places them, the order in the
-              // page (and for the keyboard) stays field, operator, value, ×.
-              className="flex min-w-0 flex-wrap items-center gap-2"
+          {canUngroup ? (
+            <DropdownMenuItem
+              onClick={() =>
+                replaceAt(path, (n) => (n.type === "group" ? n.children : n))
+              }
             >
-              {fieldPicker === "searchable" ? (
-                <Select<FilterField<V>>
-                  search
-                  items={vocabulary}
-                  itemToKey={(f) => f.key}
-                  itemToStringLabel={(f) => f.label}
-                  renderItem={(f) => fieldName(f, true)}
-                  renderValue={(f) => fieldName(f)}
-                  searchLabel={labels.searchFields}
-                  size="sm"
-                  // A long name ends in "…", so the operator and × keep the line.
-                  containerClassName="w-fit max-w-1/2"
-                  className="w-auto max-w-full"
-                  contentClassName="min-w-48"
-                  {...fieldPickerProps}
-                  value={field}
-                  isItemEqualToValue={(a, b) => a.key === b.key}
-                  onValueChange={(next) => changeField(next?.key)}
-                  id={rowId(childPath)}
-                  aria-label={labels.field}
-                  {...rowErrorProps}
-                  disabled={disabled}
-                />
-              ) : (
-                <Select
-                  items={fieldNames(vocabulary)}
-                  value={child.field}
-                  onValueChange={(nextKey) => changeField(String(nextKey))}
-                  disabled={disabled}
-                >
-                  <SelectTrigger
-                    id={rowId(childPath)}
-                    size="sm"
-                    aria-label={labels.field}
-                    {...rowErrorProps}
-                    className="w-fit max-w-1/2"
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {vocabulary.map((f) => (
-                      <SelectItem key={f.key} value={f.key}>
-                        {fieldName(f, true)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
+              <Ungroup aria-hidden />
+              {labels.ungroup}
+            </DropdownMenuItem>
+          ) : null}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  };
+
+  const conditionParts = (
+    child: Extract<FilterNode<V>, { type: "condition" }>,
+    childPath: number[],
+  ) => {
+    const field = fieldByKey.get(child.field);
+    const operator = field?.operators.find((op) => op.value === child.operator);
+    const shape = valueShapeOf(operator);
+    const needsValue = field != null && shape !== "none";
+    const touchKey = `${childPath.join("-")}-`;
+    const missingValue =
+      needsValue &&
+      (touched.has(touchKey) || submitted) &&
+      (child.value === undefined ||
+        child.value === ("" as unknown) ||
+        (Array.isArray(child.value) && child.value.length === 0));
+    // "between" is always two boxes: a host's `range` editor, else Minimum–Maximum. A single-value
+    // editor registered for the field's type never answers a range — it would store one number
+    // where the operator needs two bounds.
+    const Editor: React.ComponentType<FilterValueEditorProps<V>> | null = field
+      ? ((shape !== "scalar"
+          ? editors?.[`${field.type}:${shape}`]
+          : undefined) ??
+        (shape === "range"
+          ? (editors?.range ?? NumberRangeEditor<V>)
+          : ((shape === "list" ? editors?.list : undefined) ??
+            editors?.[field.type] ??
+            (shape === "list" && field.options
+              ? OptionsValueEditor<V>
+              : field.options
+                ? OptionValueEditor<V>
+                : TextValueEditor<V>))))
+      : null;
+    const rowError = conditionError?.(child, childPath);
+    const invalid = missingValue || rowError !== undefined;
+    const editorId = `${rowId(childPath)}-value`;
+    const errorId = `${rowId(childPath)}-error`;
+    const path = childPath.slice(0, -1);
+    const index = childPath[childPath.length - 1]!;
+    const patchCondition = (
+      patch: Partial<Extract<FilterNode<V>, { type: "condition" }>>,
+    ) =>
+      onValueChange(
+        updateGroup(value, path, (g) => {
+          const children = [...g.children];
+          children[index] = { ...child, ...patch };
+          return { ...g, children };
+        }),
+      );
+    const changeField = (nextKey: string | undefined) => {
+      const nextField = nextKey ? fieldByKey.get(nextKey) : undefined;
+      if (!nextField || nextField.key === child.field) return;
+      // Changing field resets operator (and value when the editor type changes — a date value in
+      // a text field is garbage).
+      patchCondition({
+        field: nextField.key,
+        operator: nextField.operators[0]?.value ?? "",
+        value: nextField.type === field?.type ? child.value : undefined,
+      });
+    };
+    // A row error (`conditionError`) is about the row, not only its value — and with a no-value
+    // operator there is no editor to carry it — so the field picker reads it.
+    const rowErrorProps =
+      rowError !== undefined
+        ? { "aria-invalid": true, "aria-describedby": errorId }
+        : {};
+    const searchFields =
+      fieldPicker === "searchable" || vocabulary.length >= LIST_SEARCH_FROM;
+    const fieldControl = searchFields ? (
+      <Select<FilterField<V>>
+        search
+        items={vocabulary}
+        itemToKey={(f) => f.key}
+        itemToStringLabel={(f) => f.label}
+        renderItem={(f) => fieldName(f, true)}
+        renderValue={(f) => fieldName(f)}
+        searchLabel={labels.searchFields}
+        searchPlaceholder={labels.searchFields}
+        placeholder={labels.field}
+        size="sm"
+        containerClassName="w-full min-w-0"
+        className="w-full"
+        contentClassName="min-w-56"
+        {...fieldPickerProps}
+        value={field ?? null}
+        isItemEqualToValue={(a, b) => a.key === b.key}
+        onValueChange={(next) => changeField(next?.key)}
+        id={rowId(childPath)}
+        aria-label={labels.field}
+        {...rowErrorProps}
+        disabled={disabled}
+      />
+    ) : (
+      <Select
+        items={fieldNames(vocabulary)}
+        value={field ? child.field : null}
+        onValueChange={(nextKey) => changeField(String(nextKey))}
+        disabled={disabled}
+      >
+        <SelectTrigger
+          id={rowId(childPath)}
+          size="sm"
+          aria-label={labels.field}
+          {...rowErrorProps}
+          className="w-full min-w-0"
+        >
+          <SelectValue placeholder={labels.field} />
+        </SelectTrigger>
+        <SelectContent alignItemWithTrigger={false} align="start">
+          {vocabulary.map((f) => (
+            <SelectItem key={f.key} value={f.key}>
+              {fieldName(f, true)}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    );
+    const operatorControl = (
+      <Select
+        items={Object.fromEntries(
+          (field?.operators ?? []).map((op) => [op.value, op.label]),
+        )}
+        value={field ? child.operator : null}
+        onValueChange={(next) => {
+          const nextOperator = field?.operators.find(
+            (op) => op.value === String(next),
+          );
+          patchCondition({
+            operator: String(next),
+            // A value of another shape is garbage for the new operator — a scalar under "is any
+            // of", a list under "is" — and an operator that takes no value must not leave a stale
+            // one in the tree for the host to serialise.
+            value:
+              valueShapeOf(nextOperator) === valueShapeOf(operator)
+                ? child.value
+                : undefined,
+          });
+        }}
+        disabled={disabled || field == null}
+      >
+        <SelectTrigger
+          size="sm"
+          aria-label={labels.operator}
+          className="w-full min-w-0"
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent alignItemWithTrigger={false} align="start">
+          {(field?.operators ?? []).map((op) => (
+            <SelectItem key={op.value} value={op.value}>
+              {op.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    );
+    const valueControl =
+      needsValue && Editor && field ? (
+        <span
+          data-slot="filter-builder-value"
+          className="flex min-w-0 *:w-full *:min-w-0"
+          onBlur={() => markTouched(touchKey)}
+        >
+          <Editor
+            field={field}
+            operator={child.operator}
+            value={child.value}
+            onValueChange={(next) => patchCondition({ value: next })}
+            aria-label={`${field.label} value`}
+            disabled={disabled}
+            id={editorId}
+            aria-invalid={invalid || undefined}
+            aria-describedby={invalid ? errorId : undefined}
+          />
+        </span>
+      ) : null;
+    const error = invalid ? (
+      <span
+        id={errorId}
+        data-slot="filter-builder-condition-error"
+        className="text-xs text-destructive-text"
+      >
+        {missingValue ? labels.valueRequired : rowError}
+      </span>
+    ) : null;
+    return {
+      field,
+      operator,
+      invalid,
+      fieldControl,
+      operatorControl,
+      valueControl,
+      error,
+      label: field?.label ?? labels.field,
+    };
+  };
+
+  /** Remove a node and move focus to its neighbour, or to the group's Add condition. */
+  const removeAt = (
+    group: Extract<FilterNode<V>, { type: "group" }>,
+    path: readonly number[],
+    index: number,
+  ) => {
+    const siblings = group.children.map((_, i) => i).filter((i) => i !== index);
+    const next =
+      siblings.find((i) => i > index) ??
+      siblings.filter((i) => i < index).pop();
+    armFocus(
+      next !== undefined
+        ? // Indexes shift down after removal for rows past the removed one.
+          `${rowId([...path, next > index ? next - 1 : next])}`
+        : addId(path),
+    );
+    // Paths shift after a removal, so the touched marks of this group's rows would point at the
+    // wrong rows; drop them.
+    setTouched((prev) => {
+      const prefix = `${path.join("-")}-`;
+      return new Set([...prev].filter((key) => !key.startsWith(prefix)));
+    });
+    onValueChange(
+      updateGroup(value, path, (g) => ({
+        ...g,
+        children: g.children.filter((_, i) => i !== index),
+      })),
+    );
+  };
+
+  const addButton = (path: readonly number[], quiet: boolean) => (
+    <Button
+      id={addId(path)}
+      variant="ghost"
+      size="sm"
+      data-slot="filter-builder-add"
+      className={cn(
+        "w-fit px-1.5 pointer-coarse:h-11",
+        quiet && "text-muted-foreground",
+      )}
+      disabled={disabled || atConditionCap || vocabulary.length === 0}
+      onClick={() => addCondition(path)}
+    >
+      <Plus aria-hidden /> {labels.addCondition}
+    </Button>
+  );
+
+  const capReason = atConditionCap ? (
+    <span
+      data-slot="filter-builder-cap-reason"
+      className="text-xs text-muted-foreground"
+    >
+      {maxConditions === 1
+        ? "A filter can hold 1 condition at most"
+        : `A filter can hold ${maxConditions} conditions at most`}
+    </span>
+  ) : null;
+
+  /* ---------------------------------------------------------------- wide: the condition list */
+
+  const renderRows = (
+    group: Extract<FilterNode<V>, { type: "group" }>,
+    path: readonly number[],
+  ): React.ReactNode =>
+    group.children.map((child, index) => {
+      const childPath = [...path, index];
+      if (child.type === "group") {
+        const depth = childPath.length + 1;
+        return (
+          <fieldset
+            key={childPath.join("-")}
+            data-slot="filter-builder-group"
+            data-depth={depth}
+            data-op={child.op}
+            disabled={disabled}
+            className="flex min-w-0 flex-col gap-1.5 rounded-block bg-state-tile p-1.5"
+          >
+            <legend className="sr-only">
+              {`Condition group (${opLabel[child.op]})`}
+            </legend>
+            <div className="flex min-w-0 items-center gap-1">
               <Select
-                items={Object.fromEntries(
-                  field.operators.map((op) => [op.value, op.label]),
-                )}
-                value={child.operator}
+                items={{ and: labels.matchAllShort, or: labels.matchAnyShort }}
+                value={child.op}
                 onValueChange={(next) => {
-                  const nextOperator = field.operators.find(
-                    (op) => op.value === String(next),
-                  );
-                  patchCondition({
-                    operator: String(next),
-                    // A value of another shape is garbage for the new operator — a scalar
-                    // under "is any of", a list under "is" — and an operator that takes no
-                    // value must not leave a stale one in the tree for the host to serialise.
-                    value:
-                      valueShapeOf(nextOperator) === valueShapeOf(operator)
-                        ? child.value
-                        : undefined,
-                  });
+                  if (next === "and" || next === "or")
+                    onValueChange(
+                      updateGroup(value, childPath, (g) => ({
+                        ...g,
+                        op: next,
+                      })),
+                    );
                 }}
                 disabled={disabled}
               >
                 <SelectTrigger
+                  id={rowId(childPath)}
                   size="sm"
-                  aria-label={labels.operator}
-                  className="w-fit"
+                  variant="ghost"
+                  aria-label={labels.matchType}
+                  className="w-fit text-muted-foreground"
                 >
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
-                  {field.operators.map((op) => (
-                    <SelectItem key={op.value} value={op.value}>
-                      {op.label}
-                    </SelectItem>
-                  ))}
+                <SelectContent alignItemWithTrigger={false} align="start">
+                  <SelectItem value="and">{labels.matchAllShort}</SelectItem>
+                  <SelectItem value="or">{labels.matchAnyShort}</SelectItem>
                 </SelectContent>
               </Select>
-              {needsValue ? (
-                <span
-                  // Beside the operator it holds the room of the × too, so the × never takes a line alone.
-                  className={cn(
-                    "min-w-0 flex-1 basis-40 @max-md/filter:order-1 @max-md/filter:basis-full",
-                    !invalid && "@md/filter:me-7.5",
-                  )}
-                  onBlur={() => markTouched(touchKey)}
+              <span className="ms-auto flex items-center">
+                {rowMenu(child, childPath, group.op, labels.groupActions)}
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="text-muted-foreground"
+                  aria-label={labels.removeGroup}
+                  disabled={disabled}
+                  onClick={() => removeAt(group, path, index)}
                 >
-                  <Editor
-                    field={field}
-                    operator={child.operator}
-                    value={child.value}
-                    onValueChange={(next) => patchCondition({ value: next })}
-                    aria-label={`${field.label} value`}
-                    disabled={disabled}
-                    id={editorId}
-                    aria-invalid={invalid || undefined}
-                    aria-describedby={invalid ? errorId : undefined}
-                  />
-                </span>
-              ) : null}
-              {invalid ? (
-                <span
-                  id={errorId}
-                  data-slot="filter-builder-condition-error"
-                  className="text-xs text-destructive-text @max-md/filter:order-1"
-                >
-                  {missingValue ? labels.valueRequired : rowError}
-                </span>
-              ) : null}
-              {/* At the row's end whatever the row holds, so every × stands in one column. */}
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                className={cn(
-                  "-me-1.5 ms-auto text-muted-foreground",
-                  needsValue && !invalid && "@md/filter:-ms-7.5",
-                )}
-                aria-label={labels.remove(field.label)}
-                disabled={disabled}
-                onClick={() => removeChild(index)}
-              >
-                <X />
-              </Button>
+                  <X aria-hidden />
+                </Button>
+              </span>
             </div>
-          );
-        })}
-
-        {/* Hangs by its own start padding: the + stands under the fields' edge. */}
-        <div className="-ms-1.5 flex flex-wrap items-center gap-2">
-          <Button
-            id={addId(path)}
-            variant="ghost"
-            size="sm"
-            className="px-1.5"
-            disabled={disabled || atConditionCap || vocabulary.length === 0}
-            onClick={() => {
-              // Read inside the handler and guard: a compiled memo must never
-              // dereference an empty vocabulary while rendering.
-              const first = vocabulary[0];
-              if (!first) return;
-              onValueChange(
-                updateGroup(value, path, (g) => ({
-                  ...g,
-                  children: [
-                    ...g.children,
-                    {
-                      type: "condition",
-                      field: first.key,
-                      operator: first.operators[0]?.value ?? "",
-                    },
-                  ],
-                })),
-              );
-            }}
-          >
-            <Plus /> {labels.addCondition}
-          </Button>
-          {allowsGroups ? (
+            {renderRows(child, childPath)}
+            {addButton(childPath, true)}
+          </fieldset>
+        );
+      }
+      const parts = conditionParts(child, childPath);
+      return (
+        <div
+          key={childPath.join("-")}
+          data-slot="filter-builder-condition"
+          data-invalid={parts.invalid ? "" : undefined}
+          className="grid min-w-0 grid-cols-[minmax(0,8rem)_minmax(0,7rem)_minmax(0,1fr)_auto] items-center gap-x-1.5 gap-y-1"
+        >
+          {parts.fieldControl}
+          {parts.operatorControl}
+          {parts.valueControl ?? <span aria-hidden />}
+          {/* Visible at rest (RULES.md: × in Filter is always shown); the menu only where groups are. */}
+          <span className="flex items-center">
+            {groupsAllowed
+              ? rowMenu(child, childPath, group.op, labels.conditionActions)
+              : null}
             <Button
               variant="ghost"
-              size="sm"
-              className="px-1.5"
-              data-slot="filter-builder-add-group"
-              // FRM-4: `Button` keeps a disabled control focusable (`aria-disabled`, pointer
-              // events alive), so the reason beside it stays reachable in the tab order.
-              disabled={disabled || atDepthCap}
-              onClick={() =>
-                onValueChange(
-                  updateGroup(value, path, (g) => ({
-                    ...g,
-                    children: [
-                      ...g.children,
-                      { type: "group", op: "and", children: [] },
-                    ],
-                  })),
-                )
-              }
+              size="icon-sm"
+              className="text-muted-foreground"
+              aria-label={labels.remove(parts.label)}
+              disabled={disabled}
+              onClick={() => removeAt(group, path, index)}
             >
-              <Plus /> {labels.addGroup}
+              <X aria-hidden />
             </Button>
-          ) : null}
-          {/* Cap reasons render as VISIBLE text beside the affordance, readable by everyone. */}
-          {atConditionCap ? (
-            <span
-              data-slot="filter-builder-cap-reason"
-              className="text-xs text-muted-foreground"
-            >
-              {maxConditions === 1
-                ? "A filter can hold 1 condition at most"
-                : `A filter can hold ${maxConditions} conditions at most`}
-            </span>
-          ) : allowsGroups && atDepthCap ? (
-            <span
-              data-slot="filter-builder-cap-reason"
-              className="text-xs text-muted-foreground"
-            >
-              {/* Only reached with `maxDepth` ≥ 2 — a flat builder shows no reason — so the
-                  count is always plural. */}
-              Groups can nest {maxDepth} levels deep at most
-            </span>
+          </span>
+          {parts.error ? (
+            <span className="col-span-3 col-start-3">{parts.error}</span>
           ) : null}
         </div>
-      </fieldset>
+      );
+    });
+
+  /* ------------------------------------------------- narrow: summaries, one page per condition */
+
+  const nodeAt = (path: readonly number[]): FilterNode<V> | undefined => {
+    let node: FilterNode<V> | undefined = value;
+    for (const i of path)
+      node = node?.type === "group" ? node.children[i] : undefined;
+    return node;
+  };
+
+  const renderSummaries = (
+    group: Extract<FilterNode<V>, { type: "group" }>,
+    path: readonly number[],
+  ): React.ReactNode =>
+    group.children.map((child, index) => {
+      const childPath = [...path, index];
+      if (child.type === "group")
+        return (
+          <div
+            key={childPath.join("-")}
+            data-slot="filter-builder-group"
+            data-depth={childPath.length + 1}
+            className="flex min-w-0 flex-col rounded-block bg-state-tile py-1"
+          >
+            <div className="flex h-9 items-center justify-between gap-2 ps-3 pe-1">
+              <span className="text-sm text-muted-foreground">
+                {opLabel[child.op]}
+              </span>
+              {rowMenu(child, childPath, group.op, labels.groupActions)}
+            </div>
+            {renderSummaries(child, childPath)}
+            {addButton(childPath, true)}
+          </div>
+        );
+      const field = fieldByKey.get(child.field);
+      const operator = field?.operators.find(
+        (op) => op.value === child.operator,
+      );
+      const formatted =
+        child.value === undefined
+          ? undefined
+          : formatFilterValue(field, child.value, ", ");
+      return (
+        <Button
+          key={childPath.join("-")}
+          id={rowId(childPath)}
+          variant="ghost"
+          data-slot="filter-builder-summary"
+          disabled={disabled}
+          onClick={() => setEditing(childPath)}
+          className="h-11 w-full min-w-0 justify-start gap-3 rounded-item px-3 text-start text-base font-normal [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
+        >
+          {field?.icon}
+          <span className="min-w-0 flex-1 truncate">
+            {[field?.label ?? labels.field, operator?.label, formatted]
+              .filter(Boolean)
+              .join(" ")}
+          </span>
+          <ChevronRight aria-hidden />
+        </Button>
+      );
+    });
+
+  const editPage = (path: readonly number[]) => {
+    const node = nodeAt(path);
+    if (!node || node.type !== "condition") return null;
+    const parts = conditionParts(node, [...path]);
+    const parentPath = path.slice(0, -1);
+    const parent = nodeAt(parentPath);
+    const row = (label: string, control: React.ReactNode) => (
+      <div className="grid min-h-11 grid-cols-[minmax(0,7rem)_minmax(0,1fr)] items-center gap-3 px-3">
+        <span className="text-base">{label}</span>
+        <span className="flex min-w-0 justify-end *:w-full">{control}</span>
+      </div>
+    );
+    return (
+      <div
+        data-slot="filter-builder-edit"
+        className="flex min-w-0 flex-col gap-1"
+      >
+        <Button
+          variant="ghost"
+          aria-label={labels.back}
+          data-slot="filter-builder-edit-back"
+          className="h-11 w-full justify-start gap-2 px-3 text-base font-medium [&_svg]:text-muted-foreground"
+          onClick={() => {
+            armFocus(rowId(path));
+            setEditing(null);
+          }}
+        >
+          <ChevronLeft aria-hidden />
+          <span className="min-w-0 truncate">{parts.label}</span>
+        </Button>
+        {row(labels.field, parts.fieldControl)}
+        {row(labels.condition, parts.operatorControl)}
+        {parts.valueControl ? row(labels.value, parts.valueControl) : null}
+        {parts.error ? <span className="px-3">{parts.error}</span> : null}
+        <Button
+          variant="ghost"
+          data-slot="filter-builder-edit-remove"
+          className="h-11 w-full justify-start gap-3 px-3 text-base text-destructive-text"
+          disabled={disabled}
+          onClick={() => {
+            setEditing(null);
+            if (parent?.type === "group")
+              removeAt(parent, parentPath, path[path.length - 1]!);
+          }}
+        >
+          <Trash2 aria-hidden />
+          {labels.removeCondition}
+        </Button>
+      </div>
     );
   };
+
+  const head =
+    title != null || (totalShown > 1 && switchHost == null) ? (
+      <div
+        data-slot="filter-builder-head"
+        className={cn(
+          "flex min-h-10 min-w-0 items-center gap-2 px-3.5 py-1.5",
+          !narrow && "border-b border-border",
+        )}
+      >
+        {title != null ? (
+          <span className="min-w-0 flex-1 truncate text-sm font-medium">
+            {title}
+          </span>
+        ) : null}
+        {totalShown > 1 ? (
+          <span
+            className={cn(title != null ? "" : "ms-auto", narrow && "ms-auto")}
+          >
+            {matchSwitch(value, [])}
+          </span>
+        ) : null}
+      </div>
+    ) : null;
+
+  const editingNode = editing ? nodeAt(editing) : undefined;
 
   return (
     <div
       ref={mergedRef}
       data-slot="filter-builder"
       data-empty={value.children.length === 0 ? "" : undefined}
-      className={cn("@container/filter flex min-w-0 flex-col gap-2", className)}
+      data-narrow={narrow ? "" : undefined}
+      className={cn("flex min-w-0 flex-col", className)}
     >
-      {renderGroup(value, [])}
+      {switchHost != null && totalShown > 1 && title == null
+        ? createPortal(matchSwitch(value, []), switchHost)
+        : null}
+      {narrow && editingNode?.type === "condition" ? (
+        editPage(editing!)
+      ) : (
+        <fieldset
+          data-slot="filter-builder-group"
+          data-depth={1}
+          data-op={value.op}
+          disabled={disabled}
+          className="flex min-w-0 flex-col"
+        >
+          <legend className="sr-only">{rootName}</legend>
+          {head}
+          {emptyState != null ? (
+            <div
+              data-slot="filter-builder-empty"
+              className="px-3.5 py-3 text-sm text-muted-foreground"
+            >
+              {emptyState}
+            </div>
+          ) : (
+            <>
+              {value.children.length > 0 ? (
+                <div
+                  data-slot="filter-builder-rows"
+                  className={cn(
+                    "flex min-w-0 flex-col",
+                    narrow ? "gap-0.5 py-1" : "gap-1.5 p-2",
+                  )}
+                >
+                  {narrow ? renderSummaries(value, []) : renderRows(value, [])}
+                </div>
+              ) : null}
+              <div
+                data-slot="filter-builder-foot"
+                className={cn(
+                  "flex min-h-10 min-w-0 flex-wrap items-center gap-2 px-2 py-1",
+                  !narrow &&
+                    value.children.length > 0 &&
+                    "border-t border-border",
+                )}
+              >
+                {addButton([], false)}
+                {capReason}
+                {actions != null ? (
+                  <span
+                    data-slot="filter-builder-actions"
+                    className="ms-auto flex items-center gap-1"
+                  >
+                    {actions}
+                  </span>
+                ) : null}
+              </div>
+            </>
+          )}
+        </fieldset>
+      )}
     </div>
   );
 }
@@ -1645,7 +2067,7 @@ export function CheckboxValueEditor<V>({
         aria-label={ariaLabel}
         aria-invalid={ariaInvalid || undefined}
         aria-describedby={ariaDescribedBy}
-        className="w-fit min-w-32"
+        className="w-full min-w-0"
       >
         <SelectValue placeholder="Choose…" />
       </SelectTrigger>
@@ -1817,6 +2239,12 @@ export interface SortBuilderLabels {
   ascending: string;
   /** The direction options of a field that brings no `directions`. */
   descending: string;
+  /** The field list's search row. */
+  searchFields: string;
+  /** No field matches the search. */
+  noMatch: string;
+  /** Back from the field list to the sorts. */
+  back: string;
 }
 
 const SORT_BUILDER_LABELS: SortBuilderLabels = {
@@ -1825,6 +2253,9 @@ const SORT_BUILDER_LABELS: SortBuilderLabels = {
   limit: (max) => `Up to ${max} sorts`,
   ascending: "Ascending",
   descending: "Descending",
+  searchFields: "Search fields",
+  noMatch: "No fields match",
+  back: "Back",
 };
 
 /**
@@ -1980,6 +2411,7 @@ export function SortBuilder({
   const taken = value.map((entry) => entry.key);
   const free = remaining(vocabulary, taken);
   const rows = useRowIds(value.length);
+  const [picking, setPicking] = React.useState(false);
   if (readOnly)
     return (
       <div
@@ -2025,35 +2457,56 @@ export function SortBuilder({
     label: labelOf(entry.key),
   }));
   const atMax = value.length >= max || free.length === 0;
+  const add = (key: string) => {
+    onChange([...value, { key, dir: "asc" }]);
+    setPicking(false);
+  };
+  // TBH-6: with no sort the menu is the field list — one click sorts. "Add sort" opens the same
+  // list in place, of the fields still free.
+  if (!disabled && (value.length === 0 || picking))
+    return (
+      <div
+        data-slot="sort-builder"
+        data-picking={value.length > 0 ? "" : undefined}
+        className={cn("flex min-w-0 flex-col", className)}
+      >
+        {value.length > 0 ? (
+          <Button
+            variant="ghost"
+            aria-label={labels.back}
+            data-slot="sort-builder-back"
+            onClick={() => setPicking(false)}
+            className="h-7 w-full min-w-0 justify-start gap-1.5 rounded-item px-2 text-sm font-medium pointer-coarse:h-11 [&_svg]:text-muted-foreground"
+          >
+            <ChevronLeft aria-hidden />
+            <span className="min-w-0 truncate">{labels.addSort}</span>
+          </Button>
+        ) : null}
+        <FieldPickList
+          fields={free}
+          onPick={add}
+          searchLabel={labels.searchFields}
+          noMatch={labels.noMatch}
+          onEscape={value.length > 0 ? () => setPicking(false) : undefined}
+          top={value.length === 0}
+        />
+      </div>
+    );
   return (
     <div
       data-slot="sort-builder"
-      // The toolbar's popover grows with it.
-      data-worded={worded ? "" : undefined}
       className={cn("flex min-w-0 flex-col", className)}
     >
       {header ? (
         <div
           data-slot="sort-builder-header"
-          className="flex items-center justify-between gap-2"
+          className="flex h-7 items-center px-2 text-sm font-medium pointer-coarse:h-11"
         >
-          <span className={panelLabelClasses}>{ariaLabel}</span>
-          {/* One key's own × clears it already. */}
-          {value.length > 1 && !disabled ? (
-            <Button
-              variant="ghost"
-              size="xs"
-              data-slot="sort-builder-clear"
-              className="ms-auto font-normal text-muted-foreground"
-              onClick={() => onChange([])}
-            >
-              {labels.clear}
-            </Button>
-          ) : null}
+          {ariaLabel}
         </div>
       ) : null}
-      {/* One surface: rows carry no fill or hover wash; the grip (and its column) shows only once
-          two keys can move, and the words stay where they are. */}
+      {/* One surface: the grip (and its column) shows only once two keys can move; the field's
+          name is plain words, the direction a quiet picker, the × there at rest. */}
       <SortableList
         aria-label={ariaLabel}
         items={items}
@@ -2072,88 +2525,215 @@ export function SortBuilder({
           onChange(value.filter((_, i) => i !== item.index));
         }}
         removeLabel={(label) => `Remove sort by ${label}`}
-        renderItem={(item) => (
-          <span className="flex min-w-0 items-center gap-1">
-            <FieldSelect
-              fields={remaining(vocabulary, taken, item.key)}
-              value={item.key}
-              disabled={disabled}
-              label={`Sort field ${items.indexOf(item) + 1}`}
-              className={cn("flex-1", rowWords(items.length))}
-              onChange={(key) =>
-                onChange(
-                  value.map((e) => (e.key === item.key ? { ...e, key } : e)),
-                )
-              }
-            />
-            <Select
-              items={{
-                asc: directionsOf(item.key).ascending,
-                desc: directionsOf(item.key).descending,
-              }}
-              value={item.dir}
-              onValueChange={(dir) =>
-                onChange(
-                  value.map((e, i) =>
-                    i === item.index
-                      ? { ...e, dir: dir === "desc" ? "desc" : "asc" }
-                      : e,
-                  ),
-                )
-              }
-              disabled={disabled}
-            >
-              <SelectTrigger
-                size="sm"
-                variant="ghost"
-                aria-label={`${item.label} direction`}
+        renderItem={(item) => {
+          const field = vocabulary.find((f) => f.key === item.key);
+          return (
+            <span className="flex min-w-0 items-center gap-1">
+              <span
+                data-slot="sort-builder-field"
                 className={cn(
-                  panelRowClasses,
-                  "shrink-0 text-muted-foreground state-layer",
-                  worded ? "w-40" : "w-28",
+                  "flex h-7 min-w-0 flex-1 items-center gap-2 pointer-coarse:h-11",
+                  items.length > 1 ? "ps-0.5" : "ps-2",
+                  "[&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground",
                 )}
               >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="asc">
-                  {directionsOf(item.key).ascending}
-                </SelectItem>
-                <SelectItem value="desc">
-                  {directionsOf(item.key).descending}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </span>
-        )}
+                {field?.icon}
+                <span className="min-w-0 truncate text-sm">{item.label}</span>
+              </span>
+              <Select
+                items={{
+                  asc: directionsOf(item.key).ascending,
+                  desc: directionsOf(item.key).descending,
+                }}
+                value={item.dir}
+                onValueChange={(dir) =>
+                  onChange(
+                    value.map((e, i) =>
+                      i === item.index
+                        ? { ...e, dir: dir === "desc" ? "desc" : "asc" }
+                        : e,
+                    ),
+                  )
+                }
+                disabled={disabled}
+              >
+                <SelectTrigger
+                  size="sm"
+                  variant="ghost"
+                  aria-label={`${item.label} direction`}
+                  data-slot="sort-builder-direction"
+                  className={cn(
+                    panelRowClasses,
+                    "w-fit shrink-0 gap-1 state-layer",
+                  )}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent alignItemWithTrigger={false} align="end">
+                  <SelectItem value="asc">
+                    {directionsOf(item.key).ascending}
+                  </SelectItem>
+                  <SelectItem value="desc">
+                    {directionsOf(item.key).descending}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </span>
+          );
+        }}
       />
-      {disabled ? null : !atMax ? (
-        <Button
-          variant="ghost"
-          size="sm"
-          className={ADD_ROW}
-          data-slot="sort-builder-add"
-          onClick={() => {
-            // Guarded, not `free[0]!.key`: the React Compiler hoists an unguarded
-            // property read into render, which crashes once every field is used.
-            const next = free[0];
-            if (next) onChange([...value, { key: next.key, dir: "asc" }]);
+      {disabled ? null : (
+        <div
+          data-slot="sort-builder-foot"
+          className="-mx-1.25 mt-1.25 flex items-center gap-2 border-t border-border px-1.25 pt-1.25"
+        >
+          {!atMax ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 w-fit gap-1.5 px-2 font-normal pointer-coarse:h-11"
+              data-slot="sort-builder-add"
+              onClick={() => setPicking(true)}
+            >
+              <Plus aria-hidden /> {labels.addSort}
+            </Button>
+          ) : value.length >= max ? (
+            <span
+              data-slot="sort-builder-limit"
+              className="flex h-7 items-center px-2 text-sm text-muted-foreground pointer-coarse:h-11"
+            >
+              {labels.limit(max)}
+            </span>
+          ) : null}
+          {/* One key's own × clears it already: Clear from two keys on (RULES.md). */}
+          {value.length > 1 ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              data-slot="sort-builder-clear"
+              className="ms-auto h-7 px-2 font-normal text-muted-foreground pointer-coarse:h-11"
+              onClick={() => onChange([])}
+            >
+              {labels.clear}
+            </Button>
+          ) : null}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * A searchable list of fields, one press picks: the search row every list draws, then the fields
+ * with their icons, ten whole rows before it scrolls (TBH-7).
+ */
+function FieldPickList({
+  fields,
+  onPick,
+  searchLabel,
+  noMatch,
+  onEscape,
+  top,
+}: {
+  fields: readonly Pick<FilterField, "key" | "label" | "icon">[];
+  onPick: (key: string) => void;
+  searchLabel: string;
+  noMatch: string;
+  onEscape?: () => void;
+  /** The list opens the panel: its search row meets the panel's top edge. */
+  top: boolean;
+}) {
+  const [query, setQuery] = React.useState("");
+  const [active, setActive] = React.useState(0);
+  const listId = React.useId();
+  const input = React.useRef<HTMLInputElement | null>(null);
+  const needle = query.trim().toLowerCase();
+  const shown = fields.filter(
+    (f) => needle === "" || f.label.toLowerCase().includes(needle),
+  );
+  React.useEffect(() => setActive(0), [query]);
+  React.useEffect(() => {
+    const frame = requestAnimationFrame(() => input.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  const activeId = shown[active] ? `${listId}-${shown[active].key}` : undefined;
+  React.useEffect(() => {
+    if (activeId)
+      document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
+  }, [activeId]);
+  return (
+    <div data-slot="sort-builder-fields" className="flex min-w-0 flex-col">
+      <PanelSearch
+        className={cn(
+          "-mx-1.25 mb-1.25",
+          top ? "-mt-1.25" : "mt-1.25 border-t",
+        )}
+      >
+        <PanelSearchField
+          ref={input}
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.currentTarget.value)}
+          placeholder={searchLabel}
+          aria-label={searchLabel}
+          role="combobox"
+          aria-expanded
+          aria-controls={listId}
+          aria-autocomplete="list"
+          aria-activedescendant={activeId}
+          className="[&::-webkit-search-cancel-button]:hidden"
+          onKeyDown={(event) => {
+            if (event.key === "ArrowDown") {
+              event.preventDefault();
+              setActive((i) => Math.min(i + 1, shown.length - 1));
+            } else if (event.key === "ArrowUp") {
+              event.preventDefault();
+              setActive((i) => Math.max(i - 1, 0));
+            } else if (
+              event.key === "Enter" &&
+              !event.nativeEvent.isComposing
+            ) {
+              event.preventDefault();
+              const field = shown[active];
+              if (field) onPick(field.key);
+            } else if (event.key === "Escape" && onEscape) {
+              // Back to the sorts, not out of the menu.
+              event.preventDefault();
+              event.stopPropagation();
+              onEscape();
+            }
           }}
-        >
-          <Plus /> {labels.addSort}
-        </Button>
-      ) : value.length >= max ? (
-        <span
-          data-slot="sort-builder-limit"
-          className={cn(
-            panelRowClasses,
-            "flex items-center text-muted-foreground",
-            panelRowWordsClasses,
-          )}
-        >
-          {labels.limit(max)}
-        </span>
-      ) : null}
+        />
+      </PanelSearch>
+      <div
+        id={listId}
+        role="listbox"
+        aria-label={searchLabel}
+        tabIndex={-1}
+        className="relative flex max-h-70 min-w-0 flex-col overflow-y-auto overscroll-contain pointer-coarse:max-h-110"
+      >
+        {shown.map((field, index) => (
+          <div
+            key={field.key}
+            id={`${listId}-${field.key}`}
+            role="option"
+            aria-selected={index === active}
+            data-slot="sort-builder-field-option"
+            data-highlighted={index === active ? "" : undefined}
+            onPointerMove={() => setActive(index)}
+            onClick={() => onPick(field.key)}
+            className="flex h-7 min-w-0 shrink-0 cursor-default items-center gap-2 rounded-item px-2 text-sm data-highlighted:bg-state-hover pointer-coarse:touch-row [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
+          >
+            {field.icon}
+            <span className="min-w-0 flex-1 truncate">{field.label}</span>
+          </div>
+        ))}
+        {shown.length === 0 ? (
+          <p className="flex h-7 shrink-0 items-center px-2 text-sm text-muted-foreground pointer-coarse:h-11">
+            {noMatch}
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }

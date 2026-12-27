@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.213.0 sha256-0QsAk52X221InAAbLFt0WUGS8NzDJUuZavoUEyescnU=
+// @vegastack searchable-select@0.213.0 sha256-9m9/bbYR0PYd4SZaoVv8YtfZGdRDorD7DzKvETpyHzk=
 
 "use client";
 
@@ -26,9 +26,10 @@ import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
 import { Button } from "@/components/ui/button";
 import { ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 import { LoadMore, type LoadMoreState } from "@/components/ui/load-more";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import {
+  LIST_SEARCH_FROM,
+  OptionSkeletons,
   PersonOption,
   PickedChip,
   type PersonOptionProps,
@@ -255,9 +256,10 @@ export interface SearchableSelectProps<
    */
   placeholder?: string;
   /**
-   * Show the in-panel search field. Set `false` for a short list that needs no filtering; the
-   * panel is then just the options.
-   * @default true
+   * Show the in-panel search field. By the dropdown standard (TBH-7) it shows by itself from nine
+   * options on (more than 8), and always for a remote search or a list that creates; set it to
+   * force it on or off.
+   * @default true from 9 options, a remote search or `onCreateOption`
    */
   searchable?: boolean;
   /** Placeholder text for the in-panel search field.
@@ -308,9 +310,9 @@ export interface SearchableSelectProps<
    */
   clearLabel?: string;
   /**
-   * Ends the list with a clear option (`clearLabel`) while a value is set, reached like any option
-   * (arrows, Enter); choosing it reports `null` (`[]` with `multiple`). The in-list alternative to
-   * `clearable`'s control on the trigger — a filter facet clears from its own dropdown.
+   * @deprecated The dropdown standard (TBH-7) takes Clear out of the list: with the built-in
+   * trigger this now shows `clearable`'s × on the trigger. Only a host's own `renderTrigger`, which
+   * has no room for the ×, still ends its list with the clear option (`clearLabel`).
    * @default false
    */
   clearOption?: boolean;
@@ -466,34 +468,6 @@ type ActionRow = CreateRow | ClearRow | SelectAllRow;
 const isActionRow = (item: unknown): item is ActionRow =>
   isCreateRow(item) || isClearRow(item) || isSelectAllRow(item);
 
-/** Skeleton rows the height of real options: one line, or two with a secondary label. */
-function OptionSkeletons({
-  count,
-  twoLine,
-}: {
-  count: number;
-  twoLine: boolean;
-}) {
-  return (
-    <>
-      {Array.from({ length: count }, (_, i) => (
-        <div
-          key={i}
-          className={cn(
-            "flex flex-col justify-center gap-1.5 px-1.5 pointer-coarse:px-3",
-            twoLine ? "h-11 pointer-coarse:h-12.5" : "h-7 pointer-coarse:h-11",
-          )}
-        >
-          <Skeleton className={cn("h-3.5", i % 2 === 0 ? "w-3/5" : "w-2/5")} />
-          {twoLine ? (
-            <Skeleton className={cn("h-3", i % 2 === 0 ? "w-2/5" : "w-1/2")} />
-          ) : null}
-        </div>
-      ))}
-    </>
-  );
-}
-
 /**
  * @deprecated Use `<Select search …>` with the same props (DS-2.29). Retires in R2.
  *
@@ -564,7 +538,7 @@ export function SearchableSelect<
   renderItem,
   renderValue,
   placeholder = "Select an option",
-  searchable = true,
+  searchable: searchableProp,
   searchPlaceholder = "Search…",
   searchLabel = "Search",
   emptyMessage = "No results found.",
@@ -684,7 +658,13 @@ export function SearchableSelect<
         : null,
     [onCreateOption, created, allItems, itemToStringLabel],
   );
-  const clearRow = clearOption && hasValue ? CLEAR_ROW_ITEM : null;
+  // TBH-7: Clear lives on the trigger; only a host's own trigger keeps it in the list.
+  const clearRow =
+    clearOption && hasValue && renderTrigger ? CLEAR_ROW_ITEM : null;
+  // TBH-7: the search row from nine options on, or whenever typing reaches more than the list.
+  const searchable =
+    searchableProp ??
+    (remote || onCreateOption != null || allItems.length >= LIST_SEARCH_FROM);
   // `selectAll`: the options it acts on (every listed option a reader could pick — not a disabled
   // one), and how many of them are selected. Shown only while the search field is empty.
   const selectable = React.useMemo(
@@ -1080,7 +1060,7 @@ export function SearchableSelect<
         : hasValue
           ? valueText(selectedList)
           : placeholder);
-  const showClear = clearable && hasValue && !renderTrigger;
+  const showClear = (clearable || clearOption) && hasValue && !renderTrigger;
   const ghost = variant === "ghost";
   // One truncated line, or with `wrap` the whole value (LAY-11: `min-w-0` either way).
   const valueClass = wrap ? "min-w-0" : "min-w-0 truncate";
@@ -1203,6 +1183,8 @@ export function SearchableSelect<
                 className={cn(
                   "w-full justify-start pe-9 font-normal",
                   size === "sm" && "text-sm",
+                  // A finger's field reads at 16px, as Input's does; `sm` stays 14px.
+                  size !== "sm" && "pointer-coarse:text-base",
                   !ghost && !flat && fieldTriggerClasses,
                   ghost &&
                     "border-transparent bg-transparent shadow-none hover:border-input dark:border-transparent dark:bg-transparent dark:hover:border-input",
@@ -1386,10 +1368,7 @@ export function SearchableSelect<
                 !leadingItems?.length && "pt-1",
               )}
             >
-              <OptionSkeletons
-                count={5}
-                twoLine={Boolean(itemToSecondaryLabel)}
-              />
+              <OptionSkeletons twoLine={Boolean(itemToSecondaryLabel)} />
             </div>
           ) : null}
           {loading && items.length > 0 && !loadMore?.loading ? (
