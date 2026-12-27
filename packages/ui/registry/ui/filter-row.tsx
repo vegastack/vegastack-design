@@ -606,10 +606,10 @@ export function FilterRow({
               // One line at every width. Wide, what doesn't fit folds into "+N"; on a phone it
               // slides sideways under a soft edge.
               className={cn(
-                "relative flex min-w-0 flex-nowrap items-center gap-1.5",
+                "flex min-w-0 flex-nowrap items-center gap-1.5",
                 phone
-                  ? "flex-1 overflow-x-auto overscroll-x-contain scroll-fade-x scrollbar-none"
-                  : "shrink",
+                  ? "relative flex-1 overflow-x-auto overscroll-x-contain scroll-fade-x scrollbar-none"
+                  : "relative shrink",
               )}
             >
               {facets}
