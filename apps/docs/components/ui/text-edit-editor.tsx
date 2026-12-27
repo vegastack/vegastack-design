@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.207.0 sha256-q8gKaEIj694ZoAL/R+b6if7BmGmoxd4GP+4kA2FfWpU=
+// @vegastack text-edit@0.207.0 sha256-8pH+UbAo8uvbGSvQe/9CumUA8TnH2o6uOt9Tmb1Qa9s=
 
 "use client";
 
@@ -7522,20 +7522,36 @@ const isEmptyShared = (element: Y.XmlElement) =>
     .every((child) => child instanceof Y.XmlText && child.length === 0);
 
 /**
- * Puts in what the blocks of `fragment` lack. What this editor doesn't know stays as it is. A second
- * title that has words becomes a line with `lines`: for one editor alone, or it would stand there twice.
+ * Puts in what the blocks of `fragment` lack; false when this editor can't show all of it then, which
+ * leaves it half done: try it on a copy first. A second title that has words becomes a line with
+ * `lines`: for one editor alone, or it would stand there twice.
  */
 function completeShared(
   fragment: Y.XmlFragment,
   schema: Schema,
   lines: boolean,
-) {
-  const complete = (element: Y.XmlFragment) => {
+): boolean {
+  const complete = (element: Y.XmlFragment): boolean => {
     const type =
       element instanceof Y.XmlElement
         ? schema.nodes[element.nodeName]
         : schema.topNodeType;
-    if (!type || type.inlineContent || type.isLeaf) return;
+    if (!type) return false;
+    if (type.inlineContent)
+      return element
+        .toArray()
+        .every((child) =>
+          child instanceof Y.XmlText
+            ? child
+                .toDelta()
+                .every((run: { attributes?: object }) =>
+                  Object.keys(run.attributes ?? {}).every(
+                    (mark) => mark.replace(/--.{8}$/, "") in schema.marks,
+                  ),
+                )
+            : child instanceof Y.XmlElement && child.nodeName in schema.nodes,
+        );
+    if (type.isLeaf) return true;
     let match = type.contentMatch;
     let at = 0;
     const fill = (missing: Fragment | null | undefined) => {
@@ -7550,8 +7566,8 @@ function completeShared(
         child instanceof Y.XmlElement
           ? schema.nodes[child.nodeName]
           : undefined;
-      if (!(child instanceof Y.XmlElement) || !kind) return;
-      complete(child);
+      if (!(child instanceof Y.XmlElement) || !kind) return false;
+      if (!complete(child)) return false;
       if (!match.matchType(kind))
         fill(match.fillBefore(Fragment.from(kind.create())));
       let next = match.matchType(kind);
@@ -7563,7 +7579,7 @@ function completeShared(
         }
         const line = schema.nodes.paragraph!;
         const asLine = kind.isTextblock ? match.matchType(line) : null;
-        if (!lines || !asLine) return;
+        if (!lines || !asLine) return false;
         const words = child.toArray().map((each) => each.clone());
         element.delete(at, 1);
         const paragraph = new Y.XmlElement(line.name);
@@ -7575,9 +7591,10 @@ function completeShared(
       at += 1;
     }
     if (!match.validEnd) fill(match.fillBefore(Fragment.empty, true));
+    return match.validEnd;
   };
   // No undo step of anybody's.
-  fragment.doc?.transact(() => complete(fragment), "textEditComplete");
+  return fragment.doc!.transact(() => complete(fragment), "textEditComplete");
 }
 
 /** The extensions a shared document adds: the Yjs binding and the collaborators' carets. */
@@ -7600,12 +7617,20 @@ function collaborationExtensions(collaboration: TextEditCollaboration) {
         // With it the binding deletes nothing: it keeps what it can't show, and takes no changes then.
         onInvalidContent: () => {
           const { awareness } = collaboration.provider;
-          const first = Math.min(...awareness.getStates().keys());
+          const isFirst = () =>
+            awareness.clientID <= Math.min(...awareness.getStates().keys());
           const complete = (lines: boolean) => {
             if (!editor?.options.editable || editor.isDestroyed) return true;
             const { binding } = ySyncPluginKey.getState(editor.state)!;
-            if (binding.invalidContentError)
+            if (!binding.invalidContentError) return true;
+            // With something newer anywhere in it nothing is written at all.
+            const copy = new Y.Doc();
+            Y.applyUpdate(copy, Y.encodeStateAsUpdate(collaboration.document));
+            if (
+              completeShared(copy.getXmlFragment(field), editor.schema, lines)
+            )
               completeShared(binding.type, editor.schema, lines);
+            copy.destroy();
             return !binding.invalidContentError;
           };
           const last = () => {
@@ -7618,9 +7643,11 @@ function collaborationExtensions(collaboration: TextEditCollaboration) {
                 timeout: 0,
               });
           };
-          if (awareness.clientID <= first) last();
-          // Someone else's editor does it, unless it is gone or an older one.
-          else if (!complete(false)) setTimeout(last, 1000);
+          // Who types here can't wait: the text takes no letter meanwhile.
+          if (editor?.isFocused && complete(isFirst())) return;
+          // Else one editor alone writes it, or a missing line would come in twice. Who else is here is
+          // known a moment after the page opened. Is that one gone, or an older one, this one does it.
+          setTimeout(() => (isFirst() ? last() : setTimeout(last, 1000)), 300);
         },
       },
     }),
@@ -7914,6 +7941,10 @@ function codeWrapperKind(html: string): "code" | "text" | null {
   if (typeof DOMParser === "undefined") return null;
   const body = new DOMParser().parseFromString(html, "text/html").body;
   if (body.querySelector(RICH_PASTE_TAGS)) return null;
+  // Copied from an editor like this one: its mentions, gaps and marks are in the HTML alone. Code by
+  // itself is code still.
+  const own = body.querySelector("[data-pm-slice]");
+  if (own && !(own.matches("pre") && !own.nextElementSibling)) return null;
   const mono = body.querySelector(
     "pre, code, [style*='monospace' i], [style*='white-space: pre' i], [style*='white-space:pre' i]",
   );

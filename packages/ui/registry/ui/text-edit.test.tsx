@@ -10089,6 +10089,42 @@ test("a value leaves as what this reader reads: no @, and a restricted one never
   expect(visibleText(root)).toBe("Offer €18,900 at Restricted");
 });
 
+test("arriving text: a link's address that comes after someone typed in its line cuts nothing off what follows", async () => {
+  const handleRef = React.createRef<TextEditHandle>();
+  const screen = await render(
+    <TextEdit
+      format="markdown"
+      aria-label="Doc"
+      defaultValue="Start."
+      suggestions={[]}
+      handleRef={handleRef}
+    />,
+  );
+  const editor = suggestionEditor(
+    await vi.waitFor(() => {
+      const pm = screen.container.querySelector(".ProseMirror");
+      expect(pm).not.toBeNull();
+      return pm!;
+    }),
+  );
+  const writing = handleRef.current!.write({ at: "end" })!;
+  writing.add("See [the plan][floor-plan] for it.\n\nSecond");
+  writing.add(" line goes");
+  const text = () => editor.getText({ blockSeparator: "\n" });
+  await vi.waitFor(() => expect(text()).toContain("Second line"));
+  editor.view.dispatch(
+    editor.state.tr.insertText("mine ", placeOf(editor, "Second")),
+  );
+  writing.add(
+    " on here.\n\n[floor-plan]: https://a.test/plan\n\nAll these words remain.",
+  );
+  writing.end();
+  expect(await writing.done).toBe("done");
+  expect(text()).toBe(
+    "Start.\nSee [the plan][floor-plan] for it.\nmine Second line \ngoes on here.\n[floor-plan]: https://a.test/plan\nAll these words remain.",
+  );
+});
+
 /* --- nobody's words are lost, doubled or pulled apart ------------------------------------------*/
 
 /** Two people's editors of one shared document. */
@@ -10201,6 +10237,60 @@ test("collaboration: a block two people left incomplete is completed, with every
   expect(asha.isEditable && ben.isEditable).toBe(true);
   asha.view.dispatch(asha.state.tr.insertText("s", placeOf(asha, "Room") + 4));
   expect(linesOfText(ben)).toMatch(/code!\nRooms$/);
+});
+
+test("collaboration: a page with something newer in it is not changed at all, its incomplete blocks neither", async () => {
+  const shared = sharedDocument("- One\n- Two\n\nLast");
+  const fragment = shared.b.getXmlFragment("default");
+  shared.b.transact(() => {
+    const item = (fragment.get(0) as Y.XmlElement).get(0) as Y.XmlElement;
+    item.delete(0, item.length);
+    fragment.insert(2, [new Y.XmlElement("someNewerBlock")]);
+  }, "newer");
+  const before = Y.encodeStateAsUpdate(shared.a);
+  await render(
+    <TextEdit
+      format="markdown"
+      aria-label="A"
+      collaboration={shared.collaboration("a")}
+    />,
+  );
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  expect(Y.encodeStateAsUpdate(shared.a)).toEqual(before);
+});
+
+test("collaboration: two people open a page with an incomplete block, one of them completes it", async () => {
+  const shared = sharedDocument("- One\n- Two\n\nLast");
+  shared.b.transact(() => {
+    const list = shared.b.getXmlFragment("default").get(0) as Y.XmlElement;
+    (list.get(0) as Y.XmlElement).delete(0, 1);
+  }, "broken");
+  shared.network.hold(true);
+  const screen = await render(
+    <>
+      {(["a", "b"] as const).map((who) => (
+        <TextEdit
+          key={who}
+          format="markdown"
+          aria-label={who}
+          collaboration={shared.collaboration(who)}
+        />
+      ))}
+    </>,
+  );
+  await vi.waitFor(() =>
+    expect(screen.container.querySelectorAll(".ProseMirror")).toHaveLength(2),
+  );
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  shared.network.hold(false);
+  shared.network.flush();
+  const editors = [...screen.container.querySelectorAll(".ProseMirror")].map(
+    suggestionEditor,
+  );
+  await vi.waitFor(() => {
+    for (const editor of editors)
+      expect(linesOfText(editor)).toBe("\nTwo\nLast");
+  });
 });
 
 test("collaboration: what a newer version wrote stays in the document, and this one stops writing until it is reloaded", async () => {
@@ -10341,3 +10431,58 @@ for (const order of ["together", "the list first", "the text first"])
       "Wednesday: the hall and the stairs\nSecond!",
     );
   });
+
+test("a line copied here and pasted here is the same line: its mentions, values, gaps and marks", async () => {
+  const lines = [
+    "Ask [@Office move](mention://deal/d1) today",
+    "Ask [@Ann Lee](mention://user/u1) today",
+    "It is [@Value](mention://value/v1) now",
+    "Ask [Who](gap://who) today",
+    "Run `npm i` and ==mark== it",
+  ];
+  const kinds = { value: { noun: "Value", look: "value" as const } };
+  const screen = await render(
+    <InlineChipProvider value={{ kinds, state: () => null }}>
+      <TextEdit
+        format="markdown"
+        aria-label="Doc"
+        defaultValue={`${lines.join("\n\n")}\n\nHere`}
+        suggestions={[]}
+      />
+    </InlineChipProvider>,
+  );
+  const editor = suggestionEditor(
+    await vi.waitFor(() => {
+      const pm = screen.container.querySelector(".ProseMirror");
+      expect(pm).not.toBeNull();
+      return pm!;
+    }),
+  );
+  const start = editor.getJSON();
+  const wrong: string[] = [];
+  lines.forEach((line, index) => {
+    // The whole line, and a part of it.
+    for (const cut of [0, 2]) {
+      editor.commands.setContent(start);
+      const { doc } = editor.state;
+      let from = 1;
+      for (let at = 0; at < index; at++) from += doc.child(at).nodeSize;
+      const to = from + doc.child(index).content.size;
+      editor.commands.setTextSelection({ from: from + cut, to: to - cut });
+      const copied = editor.state.selection.content().content.child(0).content;
+      const clipboardData = new DataTransfer();
+      const event = { clipboardData, bubbles: true, cancelable: true };
+      editor.view.dom.dispatchEvent(new ClipboardEvent("copy", event));
+      const last = editor.state.doc.lastChild!;
+      const end = editor.state.doc.content.size;
+      editor.commands.setTextSelection({
+        from: end - last.nodeSize + 1,
+        to: end - 1,
+      });
+      editor.view.dom.dispatchEvent(new ClipboardEvent("paste", event));
+      const pasted = editor.state.doc.lastChild!.content;
+      if (!pasted.eq(copied)) wrong.push(`${line} (${cut}): ${pasted}`);
+    }
+  });
+  expect(wrong).toEqual([]);
+});

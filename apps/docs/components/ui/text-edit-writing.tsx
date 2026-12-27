@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.207.0 sha256-q8gKaEIj694ZoAL/R+b6if7BmGmoxd4GP+4kA2FfWpU=
+// @vegastack text-edit@0.207.0 sha256-8pH+UbAo8uvbGSvQe/9CumUA8TnH2o6uOt9Tmb1Qa9s=
 
 // @vegastack text-edit
 
@@ -258,14 +258,14 @@ function between(doc: PMNode, from: number, to: number): Fragment | null {
 /** A break in a line stands for a space. */
 const isBreak = (node: PMNode) => node.type.name === "hardBreak";
 
-/** How much is in there: its letters, and what stands for itself (a picture, a mention). */
-function lettersIn(content: Fragment): number {
-  let count = 0;
+/** What is in there: its letters, and a sign for what stands for itself (a picture, a mention). */
+function lettersIn(content: Fragment): string {
+  let letters = "";
   content.descendants((node) => {
-    if (node.isText) count += node.text!.replace(/\s+/g, "").length;
-    else if (node.isLeaf && !isBreak(node)) count += 1;
+    if (node.isText) letters += node.text!.replace(/\s+/g, "");
+    else if (node.isLeaf && !isBreak(node)) letters += "\uFFFC";
   });
-  return count;
+  return letters;
 }
 
 /** Whole blocks again, after the first of them were cut open `open` deep. */
@@ -331,6 +331,35 @@ function afterLetters(whole: PMNode, count: number): Fragment {
   return Fragment.fromArray(
     mended(whole.content.cut(from), whole.resolve(from)),
   );
+}
+
+/** The source from there on, its links' addresses as words: what they belong to is written already. */
+function plainFrom(source: string, from: number): string {
+  const text = source.slice(from);
+  return /^ *(`{3}|~{3})/m.test(text)
+    ? text
+    : text.replace(/^( {0,3})\[(?=[^\]\n]+\]:)/gm, "$1\\[");
+}
+
+/** Blocks after others; a line goes on where the source was cut in one. */
+function joined(rest: Fragment, nodes: PMNode[], source: string): Fragment {
+  const last = rest.lastChild;
+  const [first, ...others] = nodes;
+  if (
+    !last?.isTextblock ||
+    first?.type.name !== "paragraph" ||
+    /\n\s*$/.test(source)
+  )
+    return rest.append(Fragment.fromArray(nodes));
+  const space = /\s$/.test(source) ? [last.type.schema.text(" ")] : [];
+  return rest
+    .cut(0, rest.size - last.nodeSize)
+    .addToEnd(
+      last.copy(
+        last.content.append(Fragment.from(space)).append(first.content),
+      ),
+    )
+    .append(Fragment.fromArray(others));
 }
 
 /** Whether the two stand in blocks of the same kinds, with the same words before them in their line. */
@@ -441,11 +470,16 @@ export function startWriting(
   const spaced = inline && /\S$/.test(before?.text ?? "");
   let source = text ?? "";
   let ended = text !== undefined;
-  /** What has been written and is ours to go on with, and how many letters came before that. */
+  /** What has been written and is ours to go on with, and the letters that came before that. */
   let old = editor.state.doc.slice(place.from, place.to).content;
-  let begun = 0;
+  let begun = "";
+  /** The source `old` was read from, and all it said; the source from `cutAt` on goes after `unread`. */
+  let known = { source: "", whole: Fragment.empty };
+  let cutAt = 0;
+  let unread = Fragment.empty;
   let shown = 0;
-  let parsed: { source: string; content: Fragment } | null = null;
+  let parsed: { source: string; whole: Fragment; content: Fragment } | null =
+    null;
   let end = runtime.hold(editor, place.to);
   /** Where that is now. */
   let here: number | null = place.to;
@@ -472,7 +506,11 @@ export function startWriting(
   const contentNow = (): Fragment => {
     const ready = ended ? source : settledMarkdown(source);
     if (parsed?.source === ready) return parsed.content;
-    const line = inline ? oneLine(ready) : ready;
+    const line = inline
+      ? oneLine(ready)
+      : cutAt
+        ? plainFrom(ready, cutAt)
+        : ready;
     const json = editor.markdown?.parse(line) as JSONContent | undefined;
     const fitted = json && (runtime.fit?.(json) ?? json);
     let nodes = (fitted?.content ?? []).map((node) =>
@@ -492,12 +530,22 @@ export function startWriting(
             : [];
       if (nodes.length > 0 && spaced) nodes.unshift(schema.text(" "));
     }
-    const whole = Fragment.fromArray(nodes);
-    const content =
-      begun === 0
-        ? whole
-        : afterLetters(schema.topNodeType.create(null, whole), begun);
-    parsed = { source: ready, content };
+    const whole = joined(unread, nodes, source.slice(0, cutAt));
+    // The address of a link that stands in someone's line by now, say: what was written there reads
+    // differently, and its letters count for nothing. It stays, and the rest goes on by itself.
+    if (!lettersIn(whole).startsWith(begun)) {
+      unread = afterLetters(
+        schema.topNodeType.create(null, known.whole),
+        begun.length,
+      );
+      cutAt = known.source.length;
+      begun = "";
+      return contentNow();
+    }
+    const content = begun
+      ? afterLetters(schema.topNodeType.create(null, whole), begun.length)
+      : whole;
+    parsed = { source: ready, whole, content };
     return content;
   };
 
@@ -611,6 +659,7 @@ export function startWriting(
       }
     }
     old = next;
+    if (parsed) known = parsed;
     hold(editor.state.doc.content.size - behind);
     return true;
   };

@@ -16,3 +16,6 @@ The selection toolbar hands `bubbleActions` the words selected now, in an app co
 those actions stand after Comment.
 
 `mentionLabels` and `mentionParts` read a long run of backticks once.
+
+A line copied in the editor and pasted in one keeps its mentions, values, gaps, highlights and inline code; it came
+back as plain words.
