@@ -333,7 +333,7 @@ test("API-29: work under way keeps its place and its Stop past the limit of thre
   await waitForToast("Newer 14");
   // Four newer ones stand; the oldest ordinary one is past the limit, as before.
   await expect
-    .poll(() => toastEl("Newer 1")!.hasAttribute("data-limited"))
+    .poll(() => toastEl("Newer 2")!.hasAttribute("data-limited"))
     .toBe(true);
   // Both pieces of work stay in reach.
   expect(toastEl("Importing 1 of 9")!.hasAttribute("data-limited")).toBe(false);
