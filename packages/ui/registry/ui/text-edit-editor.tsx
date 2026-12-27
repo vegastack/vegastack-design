@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-X2UBN3oB7q2nlJR2GPlBkJFhxyPTxLt9T/Z41EMFCCY=
+// @vegastack text-edit@0.205.10 sha256-t4vYr3/2pOqeP0fpSYrPL7nu0SbTiB9vCIaCyyf9WuU=
 
 "use client";
 
@@ -3779,7 +3779,9 @@ function saidAfter(said: Said, tr: Transaction, saying: boolean): Said {
  */
 function saidToDelete(doc: PMNode, said: Said): Said {
   return joined(said, true)
-    .map(({ from, to, cutStart, cutEnd }) => {
+    .map(({ from, to, cutStart: cut, cutEnd, gap }) => {
+      // Its words deleted by hand: the space may stand between two typed words by now.
+      const cutStart = cut || gap;
       const $from = doc.resolve(from);
       const { parent } = $from;
       if (!parent.inlineContent || to > $from.end()) return { from, to };
