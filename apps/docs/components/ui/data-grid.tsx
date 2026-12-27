@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.206.1 sha256-Rq2hVzORD5gH/W/mROxOAwpIVtpISg6s/AWF/GPBtLc=
+// @vegastack data-grid@0.206.1 sha256-8y4zfbzTDPcjnv3PcKuidCd4XUVn1ATPzPdEQeHhRng=
 
 "use client";
 
@@ -1865,16 +1865,19 @@ function GridCellImpl<T>({
       }
       // Shift+press extends the range, so the keys are the grid's whatever resting value the press was
       // on: the cell takes the focus the value would keep (Delete then empties the range), and the
-      // value's editor stays closed. Not in a field someone types in: Shift selects its text.
+      // value's editor stays closed. Not on a control of its own (a link) or a field someone types in.
       onMouseDownCapture={
         cellsMode && !editing
           ? (event) => {
               const target = event.target as Element;
+              const control = target.closest(
+                "a[href], button, input, textarea, [contenteditable=true]",
+              );
               if (
                 event.button !== 0 ||
                 !event.shiftKey ||
                 !target.closest(RESTING_VALUE) ||
-                target.closest("input, textarea, [contenteditable=true]")
+                (control && !control.matches(RESTING_VALUE))
               )
                 return;
               event.preventDefault();
