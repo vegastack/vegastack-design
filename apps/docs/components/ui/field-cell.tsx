@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.208.1 sha256-PlWkFzEpnjG+EJ/xRAlIlg3kp2TV5FJQz+DyK5lMJ7s=
+// @vegastack field-cell@0.208.1 sha256-uCxLFIyLrB5Yrsq6aDEh0oAbz7/wmRevFCf/EOL+myw=
 
 "use client";
 
@@ -936,6 +936,8 @@ function LinkNameDisclosure({
 }) {
   const ref = React.useRef<HTMLSpanElement | null>(null);
   const [chipFocusable, setChipFocusable] = React.useState(false);
+  // A chip that opens a card names itself there: one name, one window.
+  const [chipCard, setChipCard] = React.useState(false);
   // The host's chip provider decides what the chip renders: reading it re-renders this wrapper
   // with the chip, so the check below runs again whenever the provider changes.
   const resolver = useInlineChipResolver();
@@ -944,9 +946,12 @@ function LinkNameDisclosure({
       ref.current?.querySelector("a[href], [tabindex]:not([tabindex='-1'])") !=
         null,
     );
+    setChipCard(
+      ref.current?.querySelector("[data-inline-chip-has-card]") != null,
+    );
   }, [resolver, children]);
   return (
-    <Tooltip>
+    <Tooltip disabled={chipCard}>
       <TooltipTrigger
         render={
           <span

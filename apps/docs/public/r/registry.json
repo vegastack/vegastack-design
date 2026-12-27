@@ -2378,7 +2378,7 @@
         "whenToUse": "Editing the options of a choice field or a built-in list, in a panel, a menu or a settings page.",
         "whenNotToUse": "Choosing among existing options (Select search, ChipInput); statuses in groups (StatusGroupEditor).",
         "version": "0.208.1",
-        "integrity": "sha256-eUu7o4o181dgAG17n5WeatEG1/AeTD6i4wP3uN0Nftw="
+        "integrity": "sha256-dcnJzFGI5gy5rZvbMFWCvHahmlzmDR1JzrkgD4HjSGk="
       }
     },
     {
@@ -2415,7 +2415,7 @@
         "whenToUse": "Editing a list's statuses and their default bindings (Settings › Fields).",
         "whenNotToUse": "A list with no groups (OptionListEditor), picking a status (a Status menu with WorkflowIcon).",
         "version": "0.208.1",
-        "integrity": "sha256-TsSTIY2rrBra03KH31XNlQt03IRqKI1kRCLh3ctR5wA="
+        "integrity": "sha256-IJYLP1RvWh8whaOOyiMRuP2qIP/yZ7gx8CaUdrZmrqA="
       }
     },
     {
@@ -4281,7 +4281,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.208.1",
-        "integrity": "sha256-PlWkFzEpnjG+EJ/xRAlIlg3kp2TV5FJQz+DyK5lMJ7s="
+        "integrity": "sha256-uCxLFIyLrB5Yrsq6aDEh0oAbz7/wmRevFCf/EOL+myw="
       }
     },
     {
@@ -4588,7 +4588,7 @@
         "whenToUse": "A non-essential preview of what a link points at — a profile, a repository, a document card.",
         "whenNotToUse": "Essential content or anything a touch user must reach — hover is not available there.",
         "version": "0.208.1",
-        "integrity": "sha256-NzdjVSRblBMcujr+A+mq37eWaJHxa2QWMEGkhlM6x1s="
+        "integrity": "sha256-U2jHnkDiFDtjMa/azaxSBg5PAhC6iTbIzjlrJJb4I3Y="
       }
     },
     {
@@ -18153,7 +18153,7 @@
         "whenToUse": "A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target.",
         "whenNotToUse": "A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).",
         "version": "0.209.0",
-        "integrity": "sha256-4xlcXu8d7R1boOyiHQ/oQYV6PSrtQhAz63vsZWkeyFg="
+        "integrity": "sha256-emkxkoGBHa61SJh8VQVIwqGfNbsD1qDnVglIxXMPz+A="
       }
     },
     {

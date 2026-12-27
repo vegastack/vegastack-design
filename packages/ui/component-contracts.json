@@ -35390,6 +35390,10 @@
               "values": [""]
             },
             {
+              "name": "data-inline-chip-has-card",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": [
                 "inline-chip-avatar",
@@ -44218,6 +44222,7 @@
                 "option-list-editor-empty",
                 "option-list-editor-error",
                 "option-list-editor-facts",
+                "option-list-editor-grip",
                 "option-list-editor-heading",
                 "option-list-editor-loading",
                 "option-list-editor-marker",

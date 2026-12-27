@@ -767,6 +767,31 @@ test("an empty date-time editor focuses its day picker; a link list names what +
   await expect.poll(() => wrapper().getAttribute("tabindex")).toBe("0");
 });
 
+test("a linked name opens one window: its card, or without one its tooltip", async () => {
+  const cell = (preview: React.ReactNode) => (
+    <InlineChipProvider value={{ href: () => "/c/p", preview: () => preview }}>
+      <FieldCellDisplay
+        type="link"
+        value={[{ kind: "contact", id: "p", label: "Asha Rao" }]}
+      />
+    </InlineChipProvider>
+  );
+  const card = () => document.querySelector('[data-slot="hover-card-content"]');
+  const tooltip = () => document.querySelector('[data-slot="tooltip-content"]');
+  const screen = await render(cell("Buyer, Lobby lights"));
+  await userEvent.hover(screen.getByText("Asha Rao"));
+  await expect.poll(card).not.toBeNull();
+  await new Promise((resolve) => setTimeout(resolve, 700));
+  expect(tooltip()).toBeNull();
+
+  await userEvent.unhover(screen.getByText("Asha Rao"));
+  await expect.poll(card).toBeNull();
+  await screen.rerender(cell(null));
+  await userEvent.hover(screen.getByText("Asha Rao"));
+  await expect.poll(tooltip).not.toBeNull();
+  expect(card()).toBeNull();
+});
+
 test("a link editor never names an unreachable target; a numeric editor focuses its field", async () => {
   const screen = await render(
     <FieldInput
