@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.206.1 sha256-8y4zfbzTDPcjnv3PcKuidCd4XUVn1ATPzPdEQeHhRng=
+// @vegastack data-grid@0.206.1 sha256-GqZs6UOlRrifBhjL87t1qnUty8PeWtWzPVTvPiRE7g8=
 
 "use client";
 
@@ -1871,7 +1871,7 @@ function GridCellImpl<T>({
           ? (event) => {
               const target = event.target as Element;
               const control = target.closest(
-                "a[href], button, input, textarea, [contenteditable=true]",
+                'a[href], button, [role="button"], [role="link"], input, textarea, [contenteditable=true]',
               );
               if (
                 event.button !== 0 ||

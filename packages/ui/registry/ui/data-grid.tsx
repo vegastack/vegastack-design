@@ -1871,7 +1871,7 @@ function GridCellImpl<T>({
           ? (event) => {
               const target = event.target as Element;
               const control = target.closest(
-                "a[href], button, input, textarea, [contenteditable=true]",
+                'a[href], button, [role="button"], [role="link"], input, textarea, [contenteditable=true]',
               );
               if (
                 event.button !== 0 ||
