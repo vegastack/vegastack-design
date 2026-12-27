@@ -2138,7 +2138,13 @@ export function ListToolbar({
                     ? "[&_[data-slot=list-toolbar-search-toggle]]:-me-1.5 max-sm:[&_[data-slot=list-toolbar-search-toggle]]:-me-1"
                     : "[&_[data-slot=list-toolbar-search-toggle]]:-me-1"),
               ),
-            wrapped || !live || inline ? "flex-wrap" : compact ? "h-7" : "h-8",
+            wrapped || !live || inline
+              ? "flex-wrap"
+              : cn(
+                  compact ? "h-7" : "h-8",
+                  // A phone's main button is 44px: the row is as tall, unless it floats.
+                  primary != null && !floats && "max-sm:h-11",
+                ),
           )}
         >
           <div
