@@ -1,4 +1,4 @@
-// @vegastack floating-cell-editor@0.212.0 sha256-3iUOs+fwRpQhB4C8hvDfrHITeilGa/nJMwRW1y4LHz0=
+// @vegastack floating-cell-editor@0.212.0 sha256-rbmt0o8tSuYIknO8mINUiIzb4o37tO+HRQwTsHm0jCM=
 
 "use client";
 
@@ -229,6 +229,9 @@ export function FloatingCellEditor({
   }, []);
   // What the editor asks for, measured as it opens and as it grows.
   const [content, setContent] = React.useState({ width: 0, height: 0 });
+  // Once it had to open upwards it stays there: what is typed or chosen never jumps to the cell's
+  // other side as the content gets shorter (people arriving after their placeholders).
+  const [above, setAbove] = React.useState(false);
   const measure = React.useCallback((node: HTMLDivElement) => {
     const read = () =>
       setContent((now) => {
@@ -240,7 +243,15 @@ export function FloatingCellEditor({
     read();
     const observer = new ResizeObserver(read);
     observer.observe(node);
-    return () => observer.disconnect();
+    const popup = node.closest("[data-side]");
+    const placed = new MutationObserver(() => {
+      if (popup?.getAttribute("data-side") === "top") setAbove(true);
+    });
+    if (popup) placed.observe(popup, { attributeFilter: ["data-side"] });
+    return () => {
+      observer.disconnect();
+      placed.disconnect();
+    };
   }, []);
   // A place, not an element in the cell: a row that holds an open popup's trigger reads as selected.
   const at = React.useMemo(
@@ -275,14 +286,17 @@ export function FloatingCellEditor({
             <PopoverContent
               anchor={at}
               align="start"
-              side="bottom"
+              side={above ? "top" : "bottom"}
+              collisionAvoidance={
+                above ? { side: "none", fallbackAxisSide: "none" } : undefined
+              }
               sideOffset={-anchor.height}
               initialFocus={false}
               finalFocus={false}
               className={cn(
                 // The cell itself, being typed in: its selection line, its place, its square corners.
                 // At once: faded in or out, the value would show twice.
-                "z-50 h-(--editor-height) gap-0 rounded-none border-2 border-info bg-popover bg-none p-0 has-data-refused:border-destructive data-open:animate-none data-closed:animate-none",
+                "group/cell-editor z-50 h-(--editor-height) gap-0 rounded-none border-2 border-info bg-popover bg-none p-0 has-data-refused:border-destructive data-open:animate-none data-closed:animate-none",
                 size === "text"
                   ? "w-fit max-w-80 min-w-(--editor-width)"
                   : "w-(--editor-width)",

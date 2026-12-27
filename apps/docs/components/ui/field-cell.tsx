@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.213.0 sha256-bn8C/GAZSpgBeIWWygxUOyj2kelVZaACvT5TbTJHwj8=
+// @vegastack field-cell@0.213.0 sha256-USF+XqiDSWJ4OByO29xJkBVbrY6+5l23UGJirkEyzF0=
 
 "use client";
 
@@ -2567,7 +2567,9 @@ function PersonCellEditor({
       ref={host}
       data-slot="field-person-editor"
       tabIndex={-1}
-      className="flex w-full min-w-0 flex-col outline-hidden"
+      // Opened upwards, it stands the other way round: who is chosen stays on the cell and the list
+      // rises above it.
+      className="flex w-full min-w-0 flex-col outline-hidden group-data-[side=top]/cell-editor:flex-col-reverse"
       onKeyDownCapture={(event) => {
         // Held down, it would open the cell and add the next person again and again.
         if (event.key === "Enter" && (event.repeat || removed.current)) {
@@ -2591,7 +2593,7 @@ function PersonCellEditor({
         <span
           role="list"
           aria-label={`${label}, chosen`}
-          className="flex flex-wrap gap-1 border-b px-1.75 py-1 select-none"
+          className="flex flex-wrap gap-1 border-b px-1.75 py-1 select-none group-data-[side=top]/cell-editor:border-t group-data-[side=top]/cell-editor:border-b-0"
         >
           {chosen.map((person) => (
             <Chip
@@ -2623,6 +2625,7 @@ function PersonCellEditor({
         </span>
       ) : null}
       <PeoplePickerContent
+        className="group-data-[side=top]/cell-editor:flex-col-reverse group-data-[side=top]/cell-editor:**:data-[slot=command-input-wrapper]:border-t group-data-[side=top]/cell-editor:**:data-[slot=command-input-wrapper]:border-b-0"
         search={config.searchPeople}
         options={config.people?.map((person) => ({ ...person }))}
         exclude={chosen.map((person) => person.id)}
@@ -3272,8 +3275,6 @@ function FieldCellEditorBody({
   const root = React.useRef<HTMLSpanElement | null>(null);
   const longText = React.useRef<TextEditHandle | null>(null);
   const addressForm = React.useRef<HTMLDivElement | null>(null);
-  // A date being typed on its calendar: the typed field takes the focus, the closing calendar not.
-  const typing = React.useRef(false);
   const longTextLimitId = React.useId();
   const commit = (next: FieldValue, move?: EditableCellMove) => {
     if (done.current) return;
@@ -3344,7 +3345,6 @@ function FieldCellEditorBody({
           return;
         event.preventDefault();
         event.stopPropagation();
-        typing.current = true;
         onTyped(event.key);
       };
       document.addEventListener("keydown", onKey, true);
@@ -3890,9 +3890,12 @@ function FieldCellEditorBody({
           clearable
           calendarProps={{ required: true }}
           renderValue={cell ? () => cellMoment : undefined}
-          className="w-full"
+          // Figures as wide as the resting cell's: the text keeps its width too.
+          className="w-full tabular-nums"
           open={calendarOpen}
-          finalFocus={() => !typing.current}
+          // The host gives its cell the focus back. The picker would look for what had it before,
+          // find that gone with the editor, and take an older cell instead.
+          finalFocus={false}
           value={
             typeof draft === "string" ? parseCalendarDay(draft) : undefined
           }
@@ -3930,8 +3933,10 @@ function FieldCellEditorBody({
           // A grid cell is the trigger's box: no border, fill or open tint inside it.
           flat={cell}
           renderValue={cell ? () => cellMoment : undefined}
-          className="w-full"
+          // Figures as wide as the resting cell's: the text keeps its width too.
+          className="w-full tabular-nums"
           open={calendarOpen}
+          finalFocus={false}
           value={
             typeof draft === "string" && !Number.isNaN(Date.parse(draft))
               ? new Date(draft)

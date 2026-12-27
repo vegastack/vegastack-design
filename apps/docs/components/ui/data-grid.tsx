@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.212.0 sha256-LUUiMCpFZ7cvyWE5SQ3lZLpbq1I/2M5DWXwfQu7ITE8=
+// @vegastack data-grid@0.212.0 sha256-p9+Fkr3ZUA7SeC4RHKM/c8tUz7v2S+i/L+fu7DBy4y4=
 
 "use client";
 
@@ -2637,7 +2637,9 @@ function GridFooterCellImpl<T>({
       className={cn(common.className, "py-1 text-xs text-muted-foreground")}
     >
       {p.primary && summaryRow?.label != null ? (
-        <span data-slot="data-grid-summary-label">{summaryRow.label}</span>
+        <span data-slot="data-grid-summary-label" className="block">
+          {summaryRow.label}
+        </span>
       ) : null}
     </TableCell>
   );

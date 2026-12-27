@@ -5,6 +5,7 @@ import { expect, onTestFinished, test, vi } from "vitest";
 import geometryCss from "../../test/geometry.css?inline";
 import { DataGrid } from "./data-grid";
 import { DataList } from "./data-list";
+import { FloatingCellEditor } from "./floating-cell-editor";
 import { InlineChipProvider } from "./inline-chip";
 import { TimeZoneProvider } from "./relative-time";
 import { PropertyList } from "./property-list";
@@ -3476,4 +3477,62 @@ test("the first date opened on a page takes the keys at once, though its calenda
     .toBeTruthy();
   await userEvent.keyboard("{ArrowRight}{Enter}");
   await expect.poll(() => onCommit.mock.calls[0]?.[0]).toBe("2027-01-06");
+});
+
+test("a calendar's focus goes back to its own cell, never to one edited before", async () => {
+  injectCompiledCss();
+  const CELLS = [
+    ["first", "date", "2027-01-05"],
+    ["second", "datetime", "2027-01-05T09:00:00.000Z"],
+    ["third", "date", "2027-01-05"],
+    ["fourth", "datetime", "2027-01-05T09:00:00.000Z"],
+  ] as const;
+  function Cells() {
+    const [open, setOpen] = React.useState<string | null>(null);
+    const close = (id: string) => {
+      setOpen(null);
+      // As a grid does: the cell takes the focus nothing else holds.
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body)
+          document.querySelector<HTMLElement>(`[data-testid=${id}]`)?.focus();
+      });
+    };
+    return CELLS.map(([id, type, value]) => (
+      <div
+        key={id}
+        role="gridcell"
+        data-testid={id}
+        tabIndex={0}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" || open) return;
+          event.preventDefault();
+          setOpen(id);
+        }}
+      >
+        {open === id ? (
+          <FloatingCellEditor face={null} size="wide">
+            <FieldCellEditor
+              variant="cell"
+              type={type}
+              label={id}
+              value={value}
+              onCommit={() => close(id)}
+              onCancel={() => close(id)}
+            />
+          </FloatingCellEditor>
+        ) : null}
+      </div>
+    ));
+  }
+  const screen = await render(<Cells />);
+  for (const [id] of CELLS) {
+    const cell = screen.getByTestId(id).element() as HTMLElement;
+    cell.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect
+      .poll(() => document.activeElement?.getAttribute("data-day"))
+      .toBeTruthy();
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => document.activeElement).toBe(cell);
+  }
 });

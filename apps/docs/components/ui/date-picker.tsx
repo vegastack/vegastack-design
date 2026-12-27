@@ -1,4 +1,4 @@
-// @vegastack date-picker@0.213.0 sha256-h4qF9+GXdq8s2zpuJHxClooBNN/iHzW1IrehSXzxuk4=
+// @vegastack date-picker@0.213.0 sha256-SIJ1jQZxi7UdApQ8F9T1RN67QTl819JwYLK+bR7DCes=
 
 "use client";
 
@@ -933,6 +933,11 @@ export interface DateTimePickerProps {
    * @default "start"
    */
   align?: React.ComponentProps<typeof PopoverContent>["align"];
+  /**
+   * Where focus goes when the popup closes, as `DatePicker`'s.
+   * @default undefined
+   */
+  finalFocus?: React.ComponentProps<typeof PopoverContent>["finalFocus"];
   /** Extra classes for the trigger button.
    * @default undefined
    */
@@ -1041,6 +1046,7 @@ export function DateTimePicker({
   disabled,
   side = "bottom",
   align = "start",
+  finalFocus,
   className,
   "aria-label": ariaLabel,
   id,
@@ -1208,6 +1214,7 @@ export function DateTimePicker({
       />
       <PopoverContent
         data-slot="date-time-picker-content"
+        finalFocus={finalFocus}
         side={side}
         align={align}
         // A phone stacks the time list under the calendar: the popup is capped at the room the

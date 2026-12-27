@@ -2278,7 +2278,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.212.0",
-        "integrity": "sha256-LUUiMCpFZ7cvyWE5SQ3lZLpbq1I/2M5DWXwfQu7ITE8="
+        "integrity": "sha256-p9+Fkr3ZUA7SeC4RHKM/c8tUz7v2S+i/L+fu7DBy4y4="
       }
     },
     {
@@ -2307,7 +2307,7 @@
         "whenToUse": "An editor too big for its cell (a long text, a picker, a date) that should open over the cell and keep the cell's own face visible; DataGrid uses it for `editing=\"floating\"`.",
         "whenNotToUse": "A pop-up that is not tied to a cell (Popover), or an editor that fits the cell (EditableCell inline).",
         "version": "0.212.0",
-        "integrity": "sha256-3iUOs+fwRpQhB4C8hvDfrHITeilGa/nJMwRW1y4LHz0="
+        "integrity": "sha256-rbmt0o8tSuYIknO8mINUiIzb4o37tO+HRQwTsHm0jCM="
       }
     },
     {
@@ -2980,7 +2980,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.212.0",
-        "integrity": "sha256-Y2uIvVN8UzCHDrXx09Jbd1T631gPOC8DgWAyRctgaSE="
+        "integrity": "sha256-YHnU8qRFyg3ygv4TKWlaGz5NL5mjPkypXbANSjGY/cE="
       }
     },
     {
@@ -3024,7 +3024,7 @@
         "whenToUse": "Selecting a single date, a date with a time of day (DateTimePicker: the calendar and the time in one popup, on the reader's clock), or a range (with optional Today/Last-7-days presets) from a popover. size=\"sm\" + variant=\"ghost\" is the inline row tier; clearable adds a clear control that returns focus to the trigger.",
         "whenNotToUse": "Free-form/partial dates (masked Input) or inline-only calendars (use Calendar directly).",
         "version": "0.213.0",
-        "integrity": "sha256-h4qF9+GXdq8s2zpuJHxClooBNN/iHzW1IrehSXzxuk4="
+        "integrity": "sha256-SIJ1jQZxi7UdApQ8F9T1RN67QTl819JwYLK+bR7DCes="
       }
     },
     {
@@ -4291,7 +4291,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.213.0",
-        "integrity": "sha256-bn8C/GAZSpgBeIWWygxUOyj2kelVZaACvT5TbTJHwj8="
+        "integrity": "sha256-USF+XqiDSWJ4OByO29xJkBVbrY6+5l23UGJirkEyzF0="
       }
     },
     {
