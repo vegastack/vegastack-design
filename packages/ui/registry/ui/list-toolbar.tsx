@@ -1005,6 +1005,11 @@ function useSelectionBarShown(watch: boolean) {
 const INLINE_TOOLS_ROOM = 640;
 
 /** The width those parts need at a collapse level. */
+/** The parts with an open icon search at its readable width. */
+function openSearchParts(parts: ToolbarParts): ToolbarParts {
+  return { ...parts, search: METRICS.search, foldedSearch: METRICS.search };
+}
+
 function neededWidth(level: number, parts: ToolbarParts): number {
   const own = partsWidth(level, parts);
   const outside = level < 1 && parts.hasLayout;
