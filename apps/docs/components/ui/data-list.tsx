@@ -1,4 +1,4 @@
-// @vegastack data-list@0.208.1 sha256-rVEH5PzxWl5rtpSsNPCzOmaTuS43UvxH3uJqiRxs67g=
+// @vegastack data-list@0.208.1 sha256-tzI4A8zRu9y1HqwmVXRPjtL4myCGfseyHU1CMsl2E3E=
 
 "use client";
 
@@ -317,6 +317,19 @@ export interface DataListColumn<T> extends DataTableColumnLayout {
    * @default undefined
    */
   leading?: (row: T) => React.ReactNode;
+  /**
+   * Pixels this column takes, while loading and with its rows: its edges never move, and a longer
+   * value ends in "…". It is the column's `minWidth` too. Give it to every column but the first,
+   * which takes the rest and is the last to be cut (its own `width` is ignored). Without it a column
+   * is as wide as its widest value, so its edges move when the rows arrive.
+   * @default undefined
+   */
+  width?: number;
+  /**
+   * Pixels of this column's bar in a loading row, for a value much shorter than its column (a date).
+   * @default 70% of `width` or `minWidth`, at most 160
+   */
+  loadingWidth?: number;
   /** Extra className applied to every body cell in this column. */
   className?: string;
   /**
@@ -359,6 +372,16 @@ export interface DataListRowProps {
   className?: string;
   /** Any `data-*` attribute, passed through to the row. */
   [attribute: `data-${string}`]: string | number | boolean | undefined;
+}
+
+/** The shape of a real row, for `DataList`'s `loadingRow`. */
+export interface DataListLoadingRow {
+  /** The mark before the words: a face or a logo. @default undefined */
+  mark?: "round" | "square";
+  /** The mark's size in pixels. @default 32 */
+  size?: number;
+  /** How many lines the first cell has. @default 1 */
+  lines?: 1 | 2;
 }
 
 /**
@@ -573,6 +596,14 @@ export interface DataListProps<T> extends Omit<
    * @default 5
    */
   loadingRows?: number;
+  /**
+   * What a real row's first cell looks like, so a loading row is as high as it: a `round` (a face) or
+   * `square` (a logo) `mark` of `size` pixels before the words, and one or two `lines` (a name with
+   * a `DataListSecondary` under it; compact rows keep one). Without it the first column's
+   * `thumbnail` or `leading` icon is drawn, on one line.
+   * @default undefined
+   */
+  loadingRow?: DataListLoadingRow;
   /**
    * The rows arrive one after another (`motion-stagger`, 20ms apart, capped at the eighth) the
    * first time the list shows them; a refresh, a sort or the next page shows at once (DS-2.31).
@@ -1295,6 +1326,8 @@ export function trailingColumn<T>({
     key: "__row-trailing",
     align: "end",
     mobile: "visible",
+    // A short date or count in small type.
+    loadingWidth: 48,
     ...column,
     header: headed ? (
       header
@@ -1615,6 +1648,7 @@ function columnLayoutKey<T>(column: DataListColumn<T>): string {
   return [
     column.key,
     column.minWidth,
+    column.width,
     column.mobile,
     column.align,
     column.mono,
@@ -1628,6 +1662,27 @@ function columnLayoutKey<T>(column: DataListColumn<T>): string {
     column.thumbnail != null,
   ].join(",");
 }
+
+/**
+ * A column with a `width` of its own: every cell of it, the header's and a loading row's too, is
+ * that wide, whatever it holds. Strained, the last rung, it gives the width up like any fit column.
+ */
+const FIXED_CELL_CLASS =
+  "w-(--data-list-column) min-w-(--data-list-column) max-w-(--data-list-column) overflow-hidden text-ellipsis *:max-w-full in-data-strained:w-auto in-data-strained:min-w-0 in-data-strained:max-w-none";
+
+function fixedCell<T>(
+  column: DataListColumn<T>,
+  index: number,
+): { className?: string; style?: React.CSSProperties } {
+  if (index === 0 || column.width == null) return {};
+  return {
+    className: FIXED_CELL_CLASS,
+    style: { "--data-list-column": `${column.width}px` } as React.CSSProperties,
+  };
+}
+
+/** Before the list has measured itself (the server's HTML), a phone's loading rows show what its real rows will. */
+const UNMEASURED_FOLD_CLASS = "@max-[30rem]/data-list:hidden";
 
 function sameFitInputs(a: FitInputs, b: FitInputs): boolean {
   return (
@@ -2123,6 +2178,7 @@ export function DataList<T>({
   onSortChange,
   loading = false,
   loadingRows = 5,
+  loadingRow,
   stagger = false,
   empty,
   emptyState,
@@ -2215,7 +2271,7 @@ export function DataList<T>({
   // div is `w-full` and clips its own overflow, so its width is the width the
   // columns must fit, independent of how wide the table currently renders.
   // The standard row-actions column, always last.
-  const allColumns = React.useMemo(
+  const shownColumns = React.useMemo(
     () =>
       trailing
         ? [
@@ -2247,6 +2303,18 @@ export function DataList<T>({
       trailing,
       trailingHeader,
     ],
+  );
+  // A column's own width is the room it needs, too.
+  const allColumns = React.useMemo(
+    () =>
+      shownColumns.some((col, index) => index > 0 && col.width != null)
+        ? shownColumns.map((col, index) =>
+            index > 0 && col.width != null
+              ? { ...col, minWidth: col.width }
+              : col,
+          )
+        : shownColumns,
+    [shownColumns],
   );
 
   const [measureRef, containerWidth] = useContainerWidth();
@@ -2947,7 +3015,26 @@ export function DataList<T>({
     (getRowGroup != null && (sections ?? []).some((s) => s.groups?.length));
   // A loading row holds the place of what its real row draws: the first column's media, and the
   // values folded under its title (a compact row keeps them on the title's own line).
-  const skeletonLead = columns[0]?.thumbnail ? (
+  const loadingLines = compactLine ? 1 : (loadingRow?.lines ?? 1);
+  const skeletonLead = loadingRow?.mark ? (
+    <span
+      className={cn(
+        "flex shrink-0 items-center",
+        // Beside two lines it stands in their middle, as the real mark does.
+        loadingLines > 1 && "max-h-[2lh] self-stretch",
+      )}
+    >
+      <Skeleton
+        className={
+          loadingRow.mark === "round" ? "rounded-full" : "rounded-tile"
+        }
+        style={{
+          width: `calc(var(--spacing) * ${(loadingRow.size ?? 32) / 4})`,
+          height: `calc(var(--spacing) * ${(loadingRow.size ?? 32) / 4})`,
+        }}
+      />
+    </span>
+  ) : columns[0]?.thumbnail ? (
     <Skeleton
       className={cn("shrink-0 rounded-tile", compactLine ? "size-6" : "size-8")}
     />
@@ -2966,6 +3053,25 @@ export function DataList<T>({
     : lineLayout === "line"
       ? Math.min(1, mergedColumns.length)
       : mergedColumns.length;
+
+  const unmeasured = loading && containerWidth == null;
+  const foldsUnmeasured = (column: DataListColumn<T>, index: number) =>
+    unmeasured && index > 0 && column.mobile !== "visible"
+      ? UNMEASURED_FOLD_CLASS
+      : undefined;
+  const skeletonCell = (_: unknown, index: number) => {
+    const column = visibleColumns[index]!;
+    const fixed = fixedCell(column, index);
+    return {
+      className: cn(
+        fixed.className,
+        column.className,
+        foldsUnmeasured(column, index),
+      ),
+      style: fixed.style,
+      barWidth: column.loadingWidth,
+    };
+  };
 
   const renderRow = (row: T, index: number) => {
     const id = rowIds[index]!;
@@ -3303,6 +3409,7 @@ export function DataList<T>({
               {col.leading!(row)}
             </span>
           );
+          const fixed = fixedCell(col, colIdx);
           return (
             <TableCell
               key={col.key}
@@ -3313,9 +3420,11 @@ export function DataList<T>({
                 colIdx === 0 && RECORD_TITLE_CLASS,
                 // A nested row's title steps in under its parent's (`getRowParentId`).
                 colIdx === 0 && nesting?.parentOf.has(index) && "ps-9",
+                fixed.className,
                 col.className,
                 col.cellClassName?.(row, index),
               )}
+              style={fixed.style}
             >
               {media ? (
                 <span
@@ -3917,6 +4026,11 @@ export function DataList<T>({
                   key={col.key}
                   data-slot="data-list-head"
                   column={col}
+                  className={cn(
+                    fixedCell(col, colIdx).className,
+                    foldsUnmeasured(col, colIdx),
+                  )}
+                  style={fixedCell(col, colIdx).style}
                   fill={colIdx === 0}
                   direction={
                     activeSort?.key === col.key ? activeSort.direction : null
@@ -3959,6 +4073,8 @@ export function DataList<T>({
                 lead={skeletonLead}
                 foldedLines={skeletonLines}
                 rowButton={visibleColumns.some((col) => col.interactive)}
+                lines={loadingLines}
+                cell={skeletonCell}
               />
             </TableBody>
           ) : data.length === 0 ? (
@@ -4051,6 +4167,8 @@ export function DataList<T>({
                 lead={skeletonLead}
                 foldedLines={skeletonLines}
                 rowButton={visibleColumns.some((col) => col.interactive)}
+                lines={loadingLines}
+                cell={skeletonCell}
               />
             </TableBody>
           ) : null}

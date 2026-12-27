@@ -1,9 +1,10 @@
-// @vegastack command@0.210.0 sha256-0CbJR6aQevYU8GQd5eKNFOHonWrSyACv8Bkso+fO3pI=
+// @vegastack command@0.210.0 sha256-iSjc4Ilb1A4NYNXdRDSp6rO4V4CGgsVi1ueZ4NCiC5c=
 
 "use client";
 
 import * as React from "react";
 import { Command as CommandPrimitive, useCommandState } from "cmdk";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn, mergeRefs } from "@vegastack/design";
 
 import {
@@ -324,11 +325,16 @@ function CommandInput({
   shape?: "rect" | "pill";
 }) {
   return (
-    <div data-slot="command-input-wrapper" className="p-1.25 pb-0">
+    <div
+      data-slot="command-input-wrapper"
+      className="p-1.25 pb-0 in-data-[slot=popover-positioner]:pt-1.75 in-data-[slot=popover-positioner]:pb-1.5"
+    >
       <InputGroup
         shape={shape}
         className={cn(
           "h-8! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:ps-2!",
+          // OVL-11: in a popover the field has no box of its own, as Select's search: a box in a box.
+          "in-data-[slot=popover-positioner]:border-0 in-data-[slot=popover-positioner]:bg-transparent dark:in-data-[slot=popover-positioner]:bg-transparent",
           shape === "rect" && "rounded-item!",
         )}
       >
@@ -339,7 +345,7 @@ function CommandInput({
             // 20px inside the 32px InputGroup, under the 24px target floor the geometry lane
             // probes with a real `elementFromPoint`. `min-h-6` is the same correction Batch 3
             // applied to `ComboboxChipsInput` and the calendar's month/year dropdown.
-            "min-h-6 w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
+            "min-h-6 w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50 in-data-[slot=popover-positioner]:text-small",
             className,
           )}
           {...props}
@@ -475,6 +481,27 @@ function CommandEmpty({
   );
 }
 
+/** The rows a popover's list shows while it is fetched: six of two lines fill `CommandList`. */
+function CommandLoadingRows() {
+  return (
+    <div
+      aria-hidden
+      data-slot="command-loading-rows"
+      className="hidden max-h-69.5 flex-col overflow-hidden in-data-[slot=popover-positioner]:flex"
+    >
+      {Array.from({ length: 6 }, (_, i) => (
+        <div
+          key={i}
+          className="flex h-12 shrink-0 flex-col justify-center gap-1.5 px-2 pointer-coarse:px-3"
+        >
+          <Skeleton className={cn("h-3", i % 2 ? "w-2/5" : "w-3/5")} />
+          <Skeleton className={cn("h-2.5", i % 2 ? "w-3/5" : "w-2/5")} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /**
  * API-18 — cmdk's loading slot. cmdk renders it as a `progressbar` whose visible text is
  * `aria-hidden`; with no `progress` value that bar has nothing to report, so a screen reader hears
@@ -493,6 +520,7 @@ function CommandLoading({
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Loading>) {
   const determinate = progress !== undefined;
+  const count = useResultCount();
   const nodeRef = React.useRef<HTMLDivElement | null>(null);
   const setRef = React.useMemo(
     () => mergeRefs<HTMLDivElement>(nodeRef, ref),
@@ -527,16 +555,31 @@ function CommandLoading({
       progress={progress}
       className={cn(
         "flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground",
+        // Popover: rows in place of the words, as high as a full list, so the panel opens at its
+        // size. A search over rows that are still there moves none of them.
+        !determinate &&
+          (count > 0
+            ? "in-data-[slot=popover-positioner]:sr-only"
+            : "in-data-[slot=popover-positioner]:block in-data-[slot=popover-positioner]:p-1.25"),
         className,
       )}
       {...props}
     >
-      {children ?? (
-        <>
-          <CommandSearchingIcon />
-          {label}
-        </>
-      )}
+      <span
+        data-slot="command-loading-label"
+        className={cn(
+          "contents",
+          !determinate && "in-data-[slot=popover-positioner]:sr-only",
+        )}
+      >
+        {children ?? (
+          <>
+            <CommandSearchingIcon />
+            {label}
+          </>
+        )}
+      </span>
+      {determinate || count > 0 ? null : <CommandLoadingRows />}
     </CommandPrimitive.Loading>
   );
 }

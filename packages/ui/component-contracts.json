@@ -18081,7 +18081,8 @@
         "@vegastack/use-announcer",
         "@vegastack/use-platform",
         "@vegastack/shortcut-keys",
-        "@vegastack/server-label"
+        "@vegastack/server-label",
+        "@vegastack/skeleton"
       ],
       "npmDependencies": [
         "cmdk@^1.1.1",
@@ -18159,7 +18160,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["command-loading"]
+              "values": ["command-loading", "command-loading-label"]
             }
           ],
           "cssVariables": []
@@ -21086,6 +21087,15 @@
         },
         {
           "name": "TrailingColumnOptions",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/data-list.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DataListLoadingRow",
           "kind": "interface",
           "source": "packages/ui/registry/ui/data-list.tsx",
           "ref": {
@@ -26130,7 +26140,8 @@
       "registryDependencies": [
         "@vegastack/item",
         "@vegastack/kbd",
-        "@vegastack/shortcut-keys"
+        "@vegastack/shortcut-keys",
+        "@vegastack/spinner"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -26190,7 +26201,11 @@
             },
             {
               "name": "data-slot",
-              "values": ["dropdown-menu-content", "dropdown-menu-scroller"]
+              "values": [
+                "dropdown-menu-content",
+                "dropdown-menu-loading",
+                "dropdown-menu-scroller"
+              ]
             }
           ],
           "cssVariables": []
@@ -54396,7 +54411,12 @@
             },
             {
               "name": "data-slot",
-              "values": ["select-content", "select-list", "select-status"]
+              "values": [
+                "select-content",
+                "select-empty",
+                "select-list",
+                "select-status"
+              ]
             },
             {
               "name": "data-state",

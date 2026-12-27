@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.210.0 sha256-D0yQxe1bp18C2r55jx5ofFlKl/Pp/Ey7NDj5XZxNQiM=
+// @vegastack add-filter-menu@0.210.0 sha256-otlpN3GGxrQmu590E1eOmZ1/yT5vri0de404s1BGIAM=
 
 "use client";
 
@@ -519,7 +519,10 @@ export function AddFilterMenu({
           role="listbox"
           aria-label={labels.fields}
           data-slot="add-filter-menu-list"
-          className="relative flex max-h-72 min-w-0 flex-col overflow-y-auto overscroll-contain"
+          // The field keeps the focus and moves the highlight, so the scroller is no Tab stop. In a
+          // phone's sheet the sheet scrolls: no second scroller cuts a row in half.
+          tabIndex={-1}
+          className="relative flex max-h-72 min-w-0 flex-col overflow-y-auto overscroll-contain in-data-[slot=list-toolbar-sheet-body]:max-h-none"
         >
           {options.map((option, index) =>
             option.kind === "ai" ? (

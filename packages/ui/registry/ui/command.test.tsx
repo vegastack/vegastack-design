@@ -1,7 +1,8 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
+import geometryCss from "../../test/geometry.css?inline";
 import {
   Command,
   CommandActions,
@@ -12,6 +13,7 @@ import {
   CommandList,
   CommandLoading,
 } from "./command";
+import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 
 /*
  * The eleven SPEC behaviours that used to live in `command.characterization.test.tsx` are ported
@@ -594,4 +596,48 @@ test("OVL-20: a palette without actions keeps cmdk's own highlight (a pending de
   }
   const screen = await render(<Async />);
   await expect.poll(() => activeRow(screen.container)).toBe("Beta");
+});
+
+test("in a popover a list being fetched is as high as a full one, and a new search moves no row", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const list = (state: "first" | "rows" | "again") => (
+    <Popover defaultOpen>
+      <PopoverTrigger>Company</PopoverTrigger>
+      <PopoverContent className="p-0">
+        <Command shouldFilter={false}>
+          <CommandInput aria-label="Search" />
+          <CommandList data-testid="list">
+            {state === "rows" ? null : <CommandLoading />}
+            {state === "first" ? null : (
+              <CommandGroup>
+                {Array.from({ length: 12 }, (_, i) => (
+                  <CommandItem key={i} value={`c${i}`}>
+                    Company {i}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            )}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+  const screen = await render(list("first"));
+  // Offsets, not rectangles: the popover zooms in while it opens.
+  const box = () => screen.getByTestId("list").element() as HTMLElement;
+  await expect.element(screen.getByText("Searching…")).toBeInTheDocument();
+  const loading = box().offsetHeight;
+  expect(loading).toBeGreaterThan(200);
+  await screen.rerender(list("rows"));
+  const first = screen.getByText("Company 0", { exact: true });
+  await expect.element(first).toBeVisible();
+  expect(Math.abs(box().offsetHeight - loading)).toBeLessThanOrEqual(1);
+  const row = () => first.element().closest<HTMLElement>("[cmdk-item]")!;
+  const top = row().offsetTop;
+  await screen.rerender(list("again"));
+  await expect.element(screen.getByText("Searching…")).toBeInTheDocument();
+  expect(row().offsetTop).toBe(top);
 });

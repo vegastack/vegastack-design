@@ -6,7 +6,12 @@ import { expect, onTestFinished, test, vi } from "vitest";
 import geometryCss from "../../test/geometry.css?inline";
 import { ActionBarButton } from "./action-bar";
 import { useFileDrop } from "./use-file-drop";
-import { DataList, rowActionsColumn, type DataListColumn } from "./data-list";
+import {
+  DataList,
+  DataListSecondary,
+  rowActionsColumn,
+  type DataListColumn,
+} from "./data-list";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -2520,4 +2525,86 @@ test("in a phone's folded row the ⋯ stands on the title's line, level with the
       ),
     )
     .toBeLessThan(1);
+});
+
+test("a column with a width keeps its edges as the rows arrive, and a long value there never cuts the name", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  type Person = { id: string; name: string; company: string; owner: string };
+  const people: Person[] = [
+    { id: "a", name: "Ada Nair", company: "Halo", owner: "You" },
+    {
+      id: "b",
+      name: "Venkatanarasimharajuvaripeta Rao",
+      company:
+        "Meridian Towers and Institutional Property Holdings of South India",
+      owner: "You",
+    },
+  ];
+  const list = (rows: Person[]) => (
+    <div style={{ width: 900 }}>
+      <DataList<Person>
+        aria-label="People"
+        columns={[
+          {
+            key: "name",
+            header: "Name",
+            leading: () => (
+              <span
+                data-slot="avatar"
+                className="block size-8 shrink-0 rounded-full"
+              />
+            ),
+            render: (person) => (
+              <span className="flex flex-col">
+                <span>{person.name}</span>
+                <DataListSecondary className="text-xs">Buyer</DataListSecondary>
+              </span>
+            ),
+          },
+          { key: "company", header: "Company", width: 200 },
+          { key: "owner", header: "Owner", width: 120, className: "text-end" },
+        ]}
+        data={rows}
+        loading={rows.length === 0}
+        loadingRows={2}
+        loadingRow={{ mark: "round", size: 32, lines: 2 }}
+        getRowId={(person) => person.id}
+      />
+    </div>
+  );
+  const screen = await render(list([]));
+  const shape = (slot: string) => {
+    const head = screen.container.querySelectorAll(
+      '[data-slot="data-list-head"]',
+    );
+    const row = screen.container.querySelector(`[data-slot="${slot}"]`)!;
+    return {
+      edges: [...head, ...row.children].map(
+        (cell) => cell.getBoundingClientRect().left,
+      ),
+      height: row.getBoundingClientRect().height,
+    };
+  };
+  const loading = shape("data-list-skeleton-row");
+  const bars = Array.from(
+    screen.container.querySelectorAll(
+      '[data-slot="data-list-skeleton-row"] > :nth-child(2) [data-slot="skeleton"]',
+    ),
+    (bar) => bar.getBoundingClientRect().width,
+  );
+  expect(bars[0]).not.toBe(bars[1]);
+  await screen.rerender(list(people));
+  const loaded = shape("data-list-row");
+  expect(loaded.edges).toEqual(loading.edges);
+  expect(loaded.height).toBeCloseTo(loading.height, 0);
+  // The name is whole on its line; the long company ends in "…".
+  const name = screen.getByText(/Venkata/).element();
+  expect(name.getClientRects()).toHaveLength(1);
+  expect(name.scrollWidth).toBeLessThanOrEqual(name.clientWidth);
+  const company = screen.getByText(/Meridian/).element();
+  expect(company.scrollWidth).toBeGreaterThan(company.clientWidth);
+  expect(getComputedStyle(company).textOverflow).toBe("ellipsis");
 });

@@ -1,4 +1,4 @@
-// @vegastack panel-search@0.210.0 sha256-/i2R0Zrvrt6152BdO8WOboi81+yalXYJg9CCEOYbmEI=
+// @vegastack panel-search@0.210.0 sha256-2sujia4N3CY4EG00tfBBTFd3XvH8p7TTxHsKB/Ijmrs=
 
 "use client";
 
@@ -65,7 +65,7 @@ export function PanelSearch({
       data-slot="panel-search"
       data-field-group=""
       className={cn(
-        "sticky top-0 z-10 flex h-8 items-center gap-2 border-b border-border bg-popover px-3.25",
+        "sticky top-0 z-10 flex h-8 items-center gap-1.5 border-b border-border bg-popover px-3.25",
         className,
       )}
       {...props}

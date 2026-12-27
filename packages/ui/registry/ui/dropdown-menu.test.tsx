@@ -290,3 +290,24 @@ test("preferred: the row Enter takes is washed only while the menu's own field h
   document.querySelector<HTMLElement>('[data-slot="field-menu"]')!.focus();
   await expect.poll(washed).toEqual([]);
 });
+
+test("a menu whose rows haven't arrived says so in place of an empty strip", async () => {
+  const menu = (rows: string[]) => (
+    <DropdownMenu defaultOpen>
+      <DropdownMenuTrigger>Status</DropdownMenuTrigger>
+      <DropdownMenuContent>
+        {rows.map((row) => (
+          <DropdownMenuItem key={row}>{row}</DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+  const screen = await render(menu([]));
+  await expect.element(screen.getByText("Loading…")).toBeVisible();
+  expect(slot("content")!.getAttribute("aria-busy")).toBe("true");
+  await screen.rerender(menu(["Todo"]));
+  await expect
+    .element(screen.getByRole("menuitem", { name: "Todo" }))
+    .toBeVisible();
+  expect(slot("loading")).toBeNull();
+});

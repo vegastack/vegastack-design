@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu@0.210.0 sha256-11EpxCuuk1zzQlOLzG4nbF8ynSYFfL9M3SiEgr9r7hs=
+// @vegastack dropdown-menu@0.210.0 sha256-J+BbzMiL/2dhqfGmQtDp4JR2TYrhv75z2hHWPdOuZpM=
 
 "use client";
 
@@ -8,6 +8,7 @@ import { cn, FLOATING } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 import { ChevronRightIcon, CheckIcon } from "lucide-react";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import { Spinner } from "@/components/ui/spinner";
 import { ShortcutKeys } from "@/components/ui/shortcut-keys";
 
 import {
@@ -98,15 +99,26 @@ function DropdownMenuContent({
   container,
   children,
   onKeyDown,
+  loading,
+  loadingLabel = "Loading…",
   ...props
 }: MenuPrimitive.Popup.Props &
   Pick<
     MenuPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset"
   > &
-  Pick<MenuPrimitive.Portal.Props, "container">) {
+  Pick<MenuPrimitive.Portal.Props, "container"> & {
+    /**
+     * The rows are still being fetched: a `loadingLabel` line stands under what is there.
+     * @default whether the menu has no children, so it never opens as an empty strip
+     */
+    loading?: boolean;
+    /** @default "Loading…" */
+    loadingLabel?: React.ReactNode;
+  }) {
   const themeScope = useInternalThemeScope();
   const density = React.useContext(DropdownMenuDensityContext);
+  const waiting = loading ?? React.Children.toArray(children).length === 0;
   const compact = density === "compact";
 
   return (
@@ -127,6 +139,7 @@ function DropdownMenuContent({
             compact && "min-w-56",
             className,
           )}
+          aria-busy={waiting || undefined}
           onKeyDown={(event) => {
             onKeyDown?.(event);
             if (compact && !event.defaultPrevented) pickByShortcutKey(event);
@@ -138,6 +151,15 @@ function DropdownMenuContent({
             className="relative min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain scroll-fade-y scroll-py-6"
           >
             {children}
+            {waiting ? (
+              <div
+                data-slot="dropdown-menu-loading"
+                className="flex items-center gap-1.5 px-2 py-1 text-sm text-muted-foreground pointer-coarse:min-h-11 pointer-coarse:px-3"
+              >
+                <Spinner />
+                {loadingLabel}
+              </div>
+            ) : null}
           </div>
         </MenuPrimitive.Popup>
       </MenuPrimitive.Positioner>

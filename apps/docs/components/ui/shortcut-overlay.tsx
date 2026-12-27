@@ -1,4 +1,4 @@
-// @vegastack shortcut-overlay@0.208.1 sha256-zRjk7faxvOjIG9VwYoo+61k/m6ZOcpwIg67setnWrS8=
+// @vegastack shortcut-overlay@0.208.1 sha256-UQ5JXjXG4X3Gtlmn0RdjZfU2XjIs/P8yukPR+F+9pbo=
 
 "use client";
 
@@ -360,7 +360,7 @@ export function ShortcutOverlay({
           </div>
         ) : null}
         {showSearch ? (
-          <PanelSearch className="border-t">
+          <PanelSearch className="border-t px-6">
             <PanelSearchField
               aria-label="Filter shortcuts"
               placeholder="Filter shortcuts…"
@@ -370,7 +370,7 @@ export function ShortcutOverlay({
           </PanelSearch>
         ) : null}
         <ScrollArea className="max-h-[calc(100dvh-16rem)]">
-          <div className="flex flex-col gap-4 p-6 pt-4 pe-3">
+          <div className="flex flex-col gap-4 p-6 pt-4">
             {categories.length === 0 ? (
               <p
                 data-slot="shortcut-overlay-empty"

@@ -145,3 +145,15 @@ test("a value written in pieces reads as one text, beside its icon", async () =>
   );
   expect([...texts].map((text) => text.textContent)).toEqual(["3 selected"]);
 });
+
+test("a list with no options says so in place of an empty strip", async () => {
+  const screen = await render(
+    <Select defaultOpen>
+      <SelectTrigger aria-label="Group by">
+        <SelectValue placeholder="Choose a field" />
+      </SelectTrigger>
+      <SelectContent>{[]}</SelectContent>
+    </Select>,
+  );
+  await expect.element(screen.getByText("Nothing to choose")).toBeVisible();
+});

@@ -1,4 +1,4 @@
-// @vegastack composer@0.210.0 sha256-2yuioZ1lwzPTlrvFsVPLXFx8z2Sn6aRui2MIy3SHj6U=
+// @vegastack composer@0.210.0 sha256-SXdMKvw+SRr3NRNa10VYiuFluEJjHqLnYissTU0+8Fk=
 
 "use client";
 
@@ -2730,7 +2730,7 @@ function MentionList({
     : [];
   return (
     <>
-      <PanelSearch className="static mb-1 h-8.5 rounded-capsule border-0 bg-state-hover">
+      <PanelSearch className="static mb-1 h-9 border-0 bg-transparent px-2">
         <PanelSearchField
           ref={field}
           aria-label={search}

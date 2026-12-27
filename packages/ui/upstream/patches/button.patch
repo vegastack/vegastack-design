@@ -1,6 +1,7 @@
 # component: button
 # decisions: A11Y-12, A11Y-13, API-5, API-29, DOC-2, FOC-13, FOC-5, FOC-6, FRM-4, TYP-18, FOC-14, A11Y-24, COL-24, INT-4, BRD-12, COL-27, API-25, MOT-16, API-70
 # hunks:
+#   COL-24: in dark a `secondary` button's hover is the selected step (7%): 4% over its own fill was hardly seen.
 #   API-70 (DS-2.31): `variant="inline"` — no height, padding or fill, muted ink to foreground, a 44px touch target; a compound variant so it wins over every size.
 #   MOT-16 (Regent operator 2026-12-15, polish L6): `transition-all` becomes the properties a button
 #     changes (colours, shadow, opacity) on `instant` with `standard`.
@@ -53,7 +54,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/button.tsx b/button.tsx
-index 1efb940..2888338 100644
+index 1efb940..284a134 100644
 --- a/button.tsx
 +++ b/button.tsx
 @@ -1,57 +1,117 @@
@@ -81,7 +82,7 @@ index 1efb940..2888338 100644
 +          "state-layer border-border bg-background hover:text-foreground aria-expanded:layer-selected aria-expanded:text-foreground [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground hover:**:[svg:not([data-icon-tone])]:text-foreground aria-expanded:**:[svg:not([data-icon-tone])]:text-foreground dark:border-input dark:bg-input/30",
          secondary:
 -          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
-+          "state-layer bg-secondary text-secondary-foreground aria-expanded:layer-selected aria-expanded:text-secondary-foreground",
++          "state-layer bg-secondary text-secondary-foreground dark:[--state-hover:var(--state-selected)] aria-expanded:layer-selected aria-expanded:text-secondary-foreground",
          ghost:
 -          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
 +          "state-layer hover:text-foreground aria-expanded:bg-state-selected aria-expanded:text-foreground [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground hover:**:[svg:not([data-icon-tone])]:text-foreground aria-expanded:**:[svg:not([data-icon-tone])]:text-foreground",

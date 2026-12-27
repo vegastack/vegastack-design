@@ -1,6 +1,8 @@
 # component: command
-# decisions: A11Y-2, A11Y-3, A11Y-4, A11Y-7, API-18, API-19, DOC-1, DOC-2, INT-1, LAY-10, OVL-16, OVL-20, VOI-1, COL-24, BRD-12, LAY-26, OVL-24, LAY-28, OVL-35, A11Y-24
+# decisions: A11Y-2, A11Y-3, A11Y-4, A11Y-7, API-18, API-19, DOC-1, DOC-2, INT-1, LAY-10, OVL-16, OVL-20, VOI-1, COL-24, BRD-12, LAY-26, OVL-24, LAY-28, OVL-35, A11Y-24, OVL-11
 # hunks:
+#   OVL-11, OVL-20: in a popover `CommandInput` has no box of its own (the open row of Select's search), and
+#     `CommandLoading` draws rows as high as a full list, or nothing visible over rows that stay.
 #   BRD-12: in a popover `Command` drops its own frame padding (`p-1`), so its search and rows stand on the menu's
 #     inset; a checkable row keeps the check's room only while a row is checked.
 #   A11Y-24 (rewritten 23-12-2026; the design file's `PMenu`; coordinator, 23-12-2026, not the operator's own words): on a coarse
@@ -102,10 +104,10 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/command.tsx b/command.tsx
-index 5cb64c9..c136fd6 100644
+index 5cb64c9..01cd04f 100644
 --- a/command.tsx
 +++ b/command.tsx
-@@ -1,8 +1,8 @@
+@@ -1,8 +1,9 @@
 -"use client"
 +"use client";
  
@@ -114,11 +116,12 @@ index 5cb64c9..c136fd6 100644
 -import { cn } from "cn"
 +import * as React from "react";
 +import { Command as CommandPrimitive, useCommandState } from "cmdk";
++import { Skeleton } from "@/components/ui/skeleton";
 +import { cn, mergeRefs } from "@vegastack/design";
  
  import {
    Dialog,
-@@ -10,42 +10,277 @@ import {
+@@ -10,42 +11,277 @@ import {
    DialogDescription,
    DialogHeader,
    DialogTitle,
@@ -418,7 +421,7 @@ index 5cb64c9..c136fd6 100644
  }) {
    return (
      <Dialog {...props}>
-@@ -55,29 +290,55 @@ function CommandDialog({
+@@ -55,29 +291,60 @@ function CommandDialog({
        </DialogHeader>
        <DialogContent
          className={cn(
@@ -461,11 +464,16 @@ index 5cb64c9..c136fd6 100644
    return (
 -    <div data-slot="command-input-wrapper" className="p-1 pb-0">
 -      <InputGroup className="h-8! rounded-lg! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:ps-2!">
-+    <div data-slot="command-input-wrapper" className="p-1.25 pb-0">
++    <div
++      data-slot="command-input-wrapper"
++      className="p-1.25 pb-0 in-data-[slot=popover-positioner]:pt-1.75 in-data-[slot=popover-positioner]:pb-1.5"
++    >
 +      <InputGroup
 +        shape={shape}
 +        className={cn(
 +          "h-8! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:ps-2!",
++          // OVL-11: in a popover the field has no box of its own, as Select's search: a box in a box.
++          "in-data-[slot=popover-positioner]:border-0 in-data-[slot=popover-positioner]:bg-transparent dark:in-data-[slot=popover-positioner]:bg-transparent",
 +          shape === "rect" && "rounded-item!",
 +        )}
 +      >
@@ -478,12 +486,12 @@ index 5cb64c9..c136fd6 100644
 +            // 20px inside the 32px InputGroup, under the 24px target floor the geometry lane
 +            // probes with a real `elementFromPoint`. `min-h-6` is the same correction Batch 3
 +            // applied to `ComboboxChipsInput` and the calendar's month/year dropdown.
-+            "min-h-6 w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
++            "min-h-6 w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50 in-data-[slot=popover-positioner]:text-small",
 +            className,
            )}
            {...props}
          />
-@@ -86,36 +347,299 @@ function CommandInput({
+@@ -86,36 +353,336 @@ function CommandInput({
          </InputGroupAddon>
        </InputGroup>
      </div>
@@ -621,6 +629,27 @@ index 5cb64c9..c136fd6 100644
 +  );
 +}
 +
++/** The rows a popover's list shows while it is fetched: six of two lines fill `CommandList`. */
++function CommandLoadingRows() {
++  return (
++    <div
++      aria-hidden
++      data-slot="command-loading-rows"
++      className="hidden max-h-69.5 flex-col overflow-hidden in-data-[slot=popover-positioner]:flex"
++    >
++      {Array.from({ length: 6 }, (_, i) => (
++        <div
++          key={i}
++          className="flex h-12 shrink-0 flex-col justify-center gap-1.5 px-2 pointer-coarse:px-3"
++        >
++          <Skeleton className={cn("h-3", i % 2 ? "w-2/5" : "w-3/5")} />
++          <Skeleton className={cn("h-2.5", i % 2 ? "w-3/5" : "w-2/5")} />
++        </div>
++      ))}
++    </div>
++  );
++}
++
 +/**
 + * API-18 — cmdk's loading slot. cmdk renders it as a `progressbar` whose visible text is
 + * `aria-hidden`; with no `progress` value that bar has nothing to report, so a screen reader hears
@@ -639,6 +668,7 @@ index 5cb64c9..c136fd6 100644
 +  ...props
 +}: React.ComponentProps<typeof CommandPrimitive.Loading>) {
 +  const determinate = progress !== undefined;
++  const count = useResultCount();
 +  const nodeRef = React.useRef<HTMLDivElement | null>(null);
 +  const setRef = React.useMemo(
 +    () => mergeRefs<HTMLDivElement>(nodeRef, ref),
@@ -673,16 +703,31 @@ index 5cb64c9..c136fd6 100644
 +      progress={progress}
 +      className={cn(
 +        "flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground",
++        // Popover: rows in place of the words, as high as a full list, so the panel opens at its
++        // size. A search over rows that are still there moves none of them.
++        !determinate &&
++          (count > 0
++            ? "in-data-[slot=popover-positioner]:sr-only"
++            : "in-data-[slot=popover-positioner]:block in-data-[slot=popover-positioner]:p-1.25"),
 +        className,
 +      )}
 +      {...props}
 +    >
-+      {children ?? (
-+        <>
-+          <CommandSearchingIcon />
-+          {label}
-+        </>
-+      )}
++      <span
++        data-slot="command-loading-label"
++        className={cn(
++          "contents",
++          !determinate && "in-data-[slot=popover-positioner]:sr-only",
++        )}
++      >
++        {children ?? (
++          <>
++            <CommandSearchingIcon />
++            {label}
++          </>
++        )}
++      </span>
++      {determinate || count > 0 ? null : <CommandLoadingRows />}
 +    </CommandPrimitive.Loading>
 +  );
 +}
@@ -791,7 +836,7 @@ index 5cb64c9..c136fd6 100644
  }
  
  function CommandGroup({
-@@ -126,45 +650,81 @@ function CommandGroup({
+@@ -126,45 +693,81 @@ function CommandGroup({
      <CommandPrimitive.Group
        data-slot="command-group"
        className={cn(
@@ -882,7 +927,7 @@ index 5cb64c9..c136fd6 100644
  }
  
  function CommandShortcut({
-@@ -176,21 +736,70 @@ function CommandShortcut({
+@@ -176,21 +779,70 @@ function CommandShortcut({
        data-slot="command-shortcut"
        className={cn(
          "ms-auto text-xs tracking-widest text-muted-foreground group-data-selected/command-item:text-foreground",

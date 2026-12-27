@@ -139,7 +139,8 @@ The toolbar measures its own width, not the viewport, and gives way one step at 
 shrinks from 320px to 144px, Layout moves into Display, Sort moves into Display, the search becomes
 an icon, and a table's undo/redo (and its state button) move into ⋯. Filter, Display and ⋯ never
 go. Only when all of that still leaves the row too narrow (large text on a phone) does the primary
-button take a line of its own, its label whole. The tab row above folds to a dropdown on its own.
+button take a line of its own, its label whole. `search.fill` lets the open field take the row's free
+room, for a list whose search is its main tool. The tab row above folds to a dropdown on its own.
 
 <ComponentPreview
   name="listToolbarWidths"

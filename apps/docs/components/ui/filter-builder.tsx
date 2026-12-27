@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.210.0 sha256-+1rAVg//RUVoRgM7Eln1MiYZz+PzVFzddXmBjHSRceI=
+// @vegastack filter-builder@0.210.0 sha256-bSg8gdf/9FoQzHCdPp9N16mCYmftS6R6wz19RyG7Aic=
 
 "use client";
 
@@ -1116,8 +1116,9 @@ export function FilterBuilder<V = unknown>({
                   renderValue={(f) => fieldName(f)}
                   searchLabel={labels.searchFields}
                   size="sm"
-                  containerClassName="w-fit"
-                  className="w-auto"
+                  // A long name ends in "…", so the operator and × keep the line.
+                  containerClassName="w-fit max-w-1/2"
+                  className="w-auto max-w-full"
                   contentClassName="min-w-48"
                   {...fieldPickerProps}
                   value={field}
@@ -1140,7 +1141,7 @@ export function FilterBuilder<V = unknown>({
                     size="sm"
                     aria-label={labels.field}
                     {...rowErrorProps}
-                    className="w-fit"
+                    className="w-fit max-w-1/2"
                   >
                     <SelectValue />
                   </SelectTrigger>

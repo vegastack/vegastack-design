@@ -108,6 +108,9 @@ out of the `dir` subtree and would otherwise render its text left-to-right.
   file="components/preview/hover-card.tsx"
 />
 
+One hover card is open at a time: a card opened by the pointer closes the one the keyboard opened. A
+card inside a card leaves the outer one open.
+
 ## API Reference
 
 <ApiTable path="lib/api-props.ts" name="HoverCardContentProps" />
