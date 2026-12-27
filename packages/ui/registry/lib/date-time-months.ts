@@ -1,4 +1,4 @@
-// @vegastack date-time@0.201.0 sha256-fyTQhLMIrA3opOFisSMsDbyd6rjfysmCbo2I+aQehJ0=
+// @vegastack date-time@0.201.0 sha256-zeXotSDfj76SDLLruUioL1Z/egklnHrArHm2ALAspgI=
 
 import {
   DEFAULT_LOCALE,

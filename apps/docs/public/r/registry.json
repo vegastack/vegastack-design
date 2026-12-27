@@ -543,7 +543,7 @@
         "whenToUse": "A record page (a task, a meeting, a page, a company): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
         "version": "0.208.1",
-        "integrity": "sha256-+8dVGXEqU4a5qJnZHe87aUWpuBvDdC4vs8KY4KBABQ4="
+        "integrity": "sha256-LWfi0MRmDNqYKS8haQLVFpLBe9E4+kpeb6DDIonmXRs="
       }
     },
     {
@@ -3209,7 +3209,7 @@
         "whenToUse": "Any date, time, duration, due label or day grouping shown as text — on the server, in route handlers, emails or client code.",
         "whenNotToUse": "API/JSON output — keep ISO strings there.",
         "version": "0.201.0",
-        "integrity": "sha256-fyTQhLMIrA3opOFisSMsDbyd6rjfysmCbo2I+aQehJ0="
+        "integrity": "sha256-zeXotSDfj76SDLLruUioL1Z/egklnHrArHm2ALAspgI="
       }
     },
     {
@@ -4281,7 +4281,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.208.1",
-        "integrity": "sha256-UuypeRjWBjOA/ce5lPt9MGw8taM7tTd47ylsaC3ctCU="
+        "integrity": "sha256-8E54OMi+91iteYelBgFLO5lVeJ2RTHaXCO1eePr31ms="
       }
     },
     {
@@ -23804,7 +23804,7 @@
         "whenToUse": "Deciding something only when content is ACTUALLY clipped — offering a reveal affordance for truncated text, or making a scroll viewport focusable only while it can scroll. Called with { fold: true }, it folds a row into one control when it does not fit (the switcher's fold).",
         "whenNotToUse": "Layout CSS can express on its own (line-clamp, overflow) with no JavaScript branch hanging off the measurement.",
         "version": "0.205.14",
-        "integrity": "sha256-pEFFiE//1FGC9CxBhs0//l4ZwS1rMi/VHBIbgrLXb/Q="
+        "integrity": "sha256-8A2O2eDl5pt7l0pbnUedJEV6Ymau86WuSRgeFB+f6+o="
       }
     },
     {
@@ -28191,7 +28191,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.208.1",
-        "integrity": "sha256-AVpno9Pn6WQaLN615iwYeSS502ilh7QibG6mAhhlGqg="
+        "integrity": "sha256-FHNE/xyXVg7xTK/hG9IItfmgJDOPDAJKK8KVSTXEey0="
       }
     },
     {

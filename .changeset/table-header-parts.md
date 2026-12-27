@@ -12,3 +12,6 @@
 - **`ListToolbar` hints:** a tool's shortcut is drawn as a key, so the hint is as wide as what it shows.
 - **`SearchInput`:** an open, empty `collapsible` field has a × that closes it (`closeLabel`).
 - **`FieldTypeIcon`:** `currency` draws a money field's own sign. Without one the icon is a coin, and an amount without a currency shows no dollar sign.
+- **`FieldCellDisplay` dates:** a day in the current year leaves the year out, as a date with a time already does (`formatCalendarDate` takes `year: "other"`).
+- **`ScopeTabs` before it is measured:** the current tab has its tile from the first picture on; on a phone a row that will fold is drawn folded from the start, and with `overflow="rest"` no tab shows that then leaves (`useOverflow({ fold: true })` also says whether it has `measured`).
+- **`RecordPanelSkeleton`:** its bars stand on the lines and in the columns of the panel's facts, with uneven lengths; five rows unless `rows` says otherwise (it was eight).

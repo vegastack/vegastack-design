@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.208.1 sha256-UuypeRjWBjOA/ce5lPt9MGw8taM7tTd47ylsaC3ctCU=
+// @vegastack field-cell@0.208.1 sha256-8E54OMi+91iteYelBgFLO5lVeJ2RTHaXCO1eePr31ms=
 
 "use client";
 
@@ -1325,7 +1325,7 @@ export function FieldCellDisplay({
       if (typeof value !== "string" || !value) return empty;
       const text =
         type === "date"
-          ? formatCalendarDate(value, { dateFormat })
+          ? formatCalendarDate(value, { dateFormat, timeZone, year: "other" })
           : formatDateTime(value, { timeZone, dateFormat });
       return root(
         cell ? (

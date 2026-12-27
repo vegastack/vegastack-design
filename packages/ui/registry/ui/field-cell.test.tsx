@@ -31,13 +31,12 @@ const OPTIONS: FieldConfig["options"] = [
 test("a calendar day never shifts with the reader's zone; filling and recalculating states show", async () => {
   const screen = await render(
     <>
-      <FieldCellDisplay type="date" value="2026-01-01" />
+      <FieldCellDisplay type="date" value="2001-01-01" />
       <FieldCellDisplay type="text" value="x" state="filling" />
       <FieldCellDisplay type="calculated" value={3} state="recalculating" />
     </>,
   );
-  expect(screen.container.textContent).toContain("2026");
-  expect(screen.container.textContent).toContain("Jan");
+  expect(screen.container.textContent).toContain("Jan 1, 2001");
   expect(
     screen.container.querySelector('[data-slot="field-cell-filling"]'),
   ).not.toBeNull();
