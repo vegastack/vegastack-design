@@ -42,6 +42,7 @@ const undoToast = createToastManager();
 const undoKeyToast = createToastManager();
 const progressToast = createToastManager();
 const kindsToast = createToastManager();
+const stackToast = createToastManager();
 
 export function toast(): ReactNode {
   function showToast() {
@@ -561,6 +562,24 @@ const KINDS: Record<string, () => Parameters<typeof kindsToast.add>[0]> = {
       "Three dates don't fit the Due field. Correct them in the file, then import it again.",
   }),
   "Text only": () => ({ type: "success", title: "Link copied" }),
+  "Two actions, long text": () => ({
+    title: "Dev Patel changed this cell while you were writing in it",
+    description:
+      "Your text wasn't saved. Choose which version stays in the Notes field.",
+    data: {
+      icon: <UserRound strokeWidth={1.75} aria-hidden="true" />,
+      actions: [
+        { label: "Use mine", onClick() {} },
+        { label: "Keep theirs", onClick() {} },
+      ],
+    },
+  }),
+  "Long action, long text": () => ({
+    type: "success",
+    title: "Import finished with 3 rows skipped",
+    description: "Their Due dates didn't fit the field.",
+    data: { actions: [{ label: "Open import report", onClick() {} }] },
+  }),
   "Long action": () => ({
     type: "success",
     title: "Import finished",
@@ -584,6 +603,55 @@ export function toastKinds(): ReactNode {
             {name}
           </Button>
         ))}
+      </Toaster>
+    </Wrapper>
+  );
+}
+
+/**
+ * Several at once: they stack, the newest in front, and open on hover or focus. Work under way
+ * keeps its place even with three newer toasts in front of it.
+ */
+export function toastStack(): ReactNode {
+  const three = () => {
+    stackToast.add({ type: "success", title: "Link copied", timeout: 0 });
+    stackToast.add({
+      type: "error",
+      title: "Couldn't fill 2 rows",
+      description: "Autofill isn't available right now.",
+      timeout: 0,
+    });
+    stackToast.add({
+      type: "error",
+      title: "Couldn't import “Fixture schedule, level 4”",
+      description:
+        "Three dates don't fit the Due field. Correct them in the file, then import it again.",
+      timeout: 0,
+    });
+  };
+  return (
+    <Wrapper>
+      <Toaster toastManager={stackToast}>
+        <Button
+          variant="outline"
+          onClick={() => {
+            stackToast.close();
+            three();
+          }}
+        >
+          Show three
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() => {
+            stackToast.add(
+              ProgressToast({ label: "Filling", value: 5, max: 14, onStop() {} }),
+            );
+            three();
+          }}
+        >
+          Work beside three
+        </Button>
       </Toaster>
     </Wrapper>
   );

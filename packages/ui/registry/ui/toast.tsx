@@ -1,4 +1,4 @@
-// @vegastack toast@0.208.1 sha256-wCg6dCmYwbzehKeXCFDVmYwFT2OAABdZqrBPPlYXCtE=
+// @vegastack toast@0.208.1 sha256-TVOa/ysg7FRyq1DIhNmyrwulNJ1gVoEiS2zIf3+78LM=
 
 "use client";
 
@@ -564,22 +564,42 @@ function ToastIcon({
   let icon: React.ReactNode = override ?? null;
 
   if (!icon && type === "success") {
-    icon = <CircleCheckIcon strokeWidth={1.75} className="text-check" aria-hidden="true" />;
+    icon = (
+      <CircleCheckIcon
+        strokeWidth={1.75}
+        className="text-check"
+        aria-hidden="true"
+      />
+    );
   }
 
   if (!icon && type === "info") {
-    icon = <InfoIcon strokeWidth={1.75} className="text-info-text" aria-hidden="true" />;
+    icon = (
+      <InfoIcon
+        strokeWidth={1.75}
+        className="text-info-text"
+        aria-hidden="true"
+      />
+    );
   }
 
   if (!icon && type === "warning") {
     icon = (
-      <TriangleAlertIcon strokeWidth={1.75} className="text-warning-text" aria-hidden="true" />
+      <TriangleAlertIcon
+        strokeWidth={1.75}
+        className="text-warning-text"
+        aria-hidden="true"
+      />
     );
   }
 
   if (!icon && type === "error") {
     icon = (
-      <OctagonXIcon strokeWidth={1.75} className="text-destructive-text" aria-hidden="true" />
+      <OctagonXIcon
+        strokeWidth={1.75}
+        className="text-destructive-text"
+        aria-hidden="true"
+      />
     );
   }
 
@@ -595,12 +615,24 @@ function ToastIcon({
   }
 
   if (!icon && type === "loading") {
-    icon = <LoaderIcon strokeWidth={1.75} className="animate-spin" aria-hidden="true" />;
+    icon = (
+      <LoaderIcon
+        strokeWidth={1.75}
+        className="animate-spin"
+        aria-hidden="true"
+      />
+    );
   }
 
   // L28: every toast shows its glyph; one with no type is the neutral notice.
   if (!icon && (type === undefined || type === "" || type === "default")) {
-    icon = <InfoIcon strokeWidth={1.75} className="text-muted-foreground" aria-hidden="true" />;
+    icon = (
+      <InfoIcon
+        strokeWidth={1.75}
+        className="text-muted-foreground"
+        aria-hidden="true"
+      />
+    );
   }
 
   if (!icon) {

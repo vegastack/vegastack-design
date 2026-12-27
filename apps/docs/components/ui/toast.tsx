@@ -1,4 +1,4 @@
-// @vegastack toast@0.208.1 sha256-wCg6dCmYwbzehKeXCFDVmYwFT2OAABdZqrBPPlYXCtE=
+// @vegastack toast@0.208.1 sha256-TVOa/ysg7FRyq1DIhNmyrwulNJ1gVoEiS2zIf3+78LM=
 
 "use client";
 
@@ -492,7 +492,7 @@ function ToastDescription({
       // description-only toast's ONLY line is this one — its primary message. `first:` gives it the
       // default ink exactly then; a description that follows a title stays the secondary ink.
       className={cn(
-        "text-sm text-muted-foreground tabular-nums first:text-popover-foreground",
+        "text-sm text-muted-foreground tabular-nums first:font-medium first:text-popover-foreground",
         className,
       )}
       {...props}
@@ -542,7 +542,7 @@ function ToastClose({
       // A11Y-9: out of the tab order while the toast around it is `aria-hidden`.
       tabIndex={hiddenFromAt ? -1 : 0}
       className={cn(
-        "relative -my-1 -me-1.5 shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground",
+        "relative -my-1 -me-1.5 shrink-0 bg-clip-border text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground",
         className,
       )}
       {...props}
@@ -564,22 +564,42 @@ function ToastIcon({
   let icon: React.ReactNode = override ?? null;
 
   if (!icon && type === "success") {
-    icon = <CircleCheckIcon className="text-check" aria-hidden="true" />;
+    icon = (
+      <CircleCheckIcon
+        strokeWidth={1.75}
+        className="text-check"
+        aria-hidden="true"
+      />
+    );
   }
 
   if (!icon && type === "info") {
-    icon = <InfoIcon className="text-info-text" aria-hidden="true" />;
+    icon = (
+      <InfoIcon
+        strokeWidth={1.75}
+        className="text-info-text"
+        aria-hidden="true"
+      />
+    );
   }
 
   if (!icon && type === "warning") {
     icon = (
-      <TriangleAlertIcon className="text-warning-text" aria-hidden="true" />
+      <TriangleAlertIcon
+        strokeWidth={1.75}
+        className="text-warning-text"
+        aria-hidden="true"
+      />
     );
   }
 
   if (!icon && type === "error") {
     icon = (
-      <OctagonXIcon className="text-destructive-text" aria-hidden="true" />
+      <OctagonXIcon
+        strokeWidth={1.75}
+        className="text-destructive-text"
+        aria-hidden="true"
+      />
     );
   }
 
@@ -595,12 +615,24 @@ function ToastIcon({
   }
 
   if (!icon && type === "loading") {
-    icon = <LoaderIcon className="animate-spin" aria-hidden="true" />;
+    icon = (
+      <LoaderIcon
+        strokeWidth={1.75}
+        className="animate-spin"
+        aria-hidden="true"
+      />
+    );
   }
 
   // L28: every toast shows its glyph; one with no type is the neutral notice.
   if (!icon && (type === undefined || type === "" || type === "default")) {
-    icon = <InfoIcon className="text-muted-foreground" aria-hidden="true" />;
+    icon = (
+      <InfoIcon
+        strokeWidth={1.75}
+        className="text-muted-foreground"
+        aria-hidden="true"
+      />
+    );
   }
 
   if (!icon) {
@@ -610,7 +642,8 @@ function ToastIcon({
   return (
     <span
       data-slot="toast-icon"
-      className="flex h-5 shrink-0 items-center [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4"
+      // A box at least 16 wide, so the text starts in the same place after a dot (`agent`) too.
+      className="flex h-5 min-w-4 shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4"
     >
       {icon}
     </span>
@@ -851,12 +884,12 @@ function ToastBody({
           <ToastIcon type={toastItem.type} override={data?.icon} />
         )}
       </span>
-      <div
-        ref={textRef}
-        className="flex min-w-0 flex-1 flex-col justify-center"
-      >
-        <ToastTitle />
-        <ToastDescription />
+      <div className="flex min-w-0 flex-1 flex-col justify-center">
+        {/* Measured, not the column around it: that one stretches with the toast in a stack. */}
+        <div ref={textRef}>
+          <ToastTitle />
+          <ToastDescription />
+        </div>
       </div>
       {/* API-29: one action stands in the row, before the close; two go under the text, still
           before the close in the reading and tab order. */}
