@@ -1457,7 +1457,16 @@ export function ListToolbar({
       primaryWidth > 0 ? available - primaryWidth - METRICS.gap : available;
     const wraps =
       primaryWidth > 0 && neededWidth(MAX_LEVEL, measured) > beside + 0.05;
-    const lead = wraps ? available : beside;
+    // An open icon search keeps the tools as they are and asks for the primary's line instead,
+    // when a readable field doesn't fit beside even the folded tools (the server's HTML asks the
+    // same through the lead's width, `--list-toolbar-lead`).
+    const opensWide =
+      openIconSearch &&
+      primaryWidth > 0 &&
+      neededWidth(MAX_LEVEL, openSearchParts(measured)) > beside + 0.05;
+    // A page that arrives with the field open has nothing to keep: its tools fold as the server's
+    // HTML folded them, on the whole line the primary left.
+    const lead = wraps || (opensWide && !liveRef.current) ? available : beside;
     let next = MAX_LEVEL;
     for (let lvl = 0; lvl <= MAX_LEVEL; lvl++) {
       const need = neededWidth(lvl, measured);
@@ -1469,13 +1478,6 @@ export function ListToolbar({
     // While an icon search is open the level never drops below the icon step, so the field does
     // not flip back mid-edit; a narrowing row still collapses further.
     next = Math.max(next, frozen.current);
-    // An open icon search keeps the tools as they are and asks for the primary's line instead,
-    // when a readable field doesn't fit beside even the folded tools (the server's HTML asks the
-    // same through the lead's width, `--list-toolbar-lead`).
-    const opensWide =
-      openIconSearch &&
-      primaryWidth > 0 &&
-      neededWidth(MAX_LEVEL, openSearchParts(measured)) > beside + 0.05;
     const focused = document.activeElement;
     if (!liveRef.current && focused instanceof HTMLElement)
       early.current = row.contains(focused)
