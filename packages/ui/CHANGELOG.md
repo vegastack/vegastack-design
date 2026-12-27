@@ -1,5 +1,13 @@
 # @vegastack/ui
 
+## 0.208.0
+
+### Minor Changes
+
+- [#1327](https://github.com/vegastack/vegastack-design/pull/1327) [`7bed29a`](https://github.com/vegastack/vegastack-design/commit/7bed29a7dced930b280882f192142bcee3c99c31) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - **`text-edit-grammar`**: `mentionLinksIn` and `replaceMentionLinks` find the mention links a global search with `MENTION_LINK_SOURCE` finds, and read a text once: a long one of unclosed `[@` no longer holds a page up. **`record-brief`** uses them. `MENTION_LINK_SOURCE` stays for a match at one place.
+
 ## 0.207.2
 
 ### Patch Changes
