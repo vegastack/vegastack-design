@@ -587,6 +587,14 @@ function namedByHost(button, sf) {
 // `resizableNested` exclusion).
 const RAW_INTERACTIVE_EXEMPTIONS = new Map([
   [
+    "registry/ui/searchable-select.tsx",
+    {
+      counts: { input: 1 },
+      rationale:
+        "raw-interactive-html, the phone sheet's form value (TBH-7): an unseen, untabbable input kept in the form while the sheet comes and goes, so the choice posts under `name` and `required` holds the submit; no person types in it, and a refused submit hands focus to the trigger",
+    },
+  ],
+  [
     "registry/ui/decision-line.tsx",
     {
       counts: { button: 2 },

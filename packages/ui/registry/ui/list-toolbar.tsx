@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.212.0 sha256-gp0Xk1MNOnT6MxPk4RhYs+CJLQuUmYorhjWslzl6ecY=
+// @vegastack list-toolbar@0.212.0 sha256-1wQ9tsliU/C3sQvvSn+G9MpuUexcrgfmf5F4xbfIQ4g=
 
 "use client";
 
@@ -615,11 +615,18 @@ export function ListToolbarPopover({
       </Drawer>
     );
   return (
-    <Popover open={open} onOpenChange={onOpenChange}>
+    // Beside an anchor, with no trigger of its own, Tab has nowhere past the panel to go: it keeps
+    // the keys inside, Escape closes it, and they return to the anchor when it can take them.
+    <Popover
+      open={open}
+      onOpenChange={onOpenChange}
+      modal={trigger ? undefined : "trap-focus"}
+    >
       {trigger ? <PopoverTrigger render={trigger} /> : null}
       <PopoverContent
         align={align}
         anchor={anchor}
+        finalFocus={trigger ? undefined : () => anchorElement(anchor) ?? true}
         size={size === "lg" ? "default" : size}
         aria-label={title}
         data-slot={dataSlot}
@@ -638,6 +645,17 @@ export function ListToolbarPopover({
       </PopoverContent>
     </Popover>
   );
+}
+
+/** The element behind an `anchor`, for the focus to come back to (a point has none). */
+function anchorElement(
+  anchor: ListToolbarPopoverProps["anchor"],
+): HTMLElement | undefined {
+  const node =
+    anchor && typeof anchor === "object" && "current" in anchor
+      ? anchor.current
+      : anchor;
+  return node instanceof HTMLElement ? node : undefined;
 }
 
 /** Props accepted by `ListToolbarDrillHeader`. */

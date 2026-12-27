@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.213.0 sha256-ZSzz5qlhxhYo586+/7QHfYDd5o7OO2RQKTDGkd6i5mw=
+// @vegastack searchable-select@0.213.0 sha256-d/UkBtcf8HsyO/JKpH3Hz/48+gGnqanuBmMh5kSNa/I=
 
 "use client";
 
@@ -1227,6 +1227,64 @@ export function SearchableSelect<
   );
   // The list itself — search row, states, rows, paging — the same in the popup, a phone's sheet
   // and an inline page (TBH-7, drop390).
+  // The list's states, one way in both heads (the searchable Combobox and the plain Select).
+  const failedRow = (
+    <div
+      role="alert"
+      data-slot={`${slot}-failed`}
+      className="flex min-h-9 items-center gap-2 p-1.25 ps-3 text-sm text-muted-foreground pointer-coarse:min-h-11 pointer-coarse:text-base"
+    >
+      <span className="min-w-0 flex-1">{failure}</span>
+      <Button
+        variant="secondary"
+        size="xs"
+        onClick={loadMore?.onLoadMore ?? onRetry}
+      >
+        {retryLabel}
+      </Button>
+    </div>
+  );
+  const pagingTail =
+    loadMore &&
+    (items.length > 0 || loadMore.hasMore) &&
+    failure === undefined ? (
+      <LoadMore
+        hasMore={loadMore.hasMore}
+        loading={loadMore.loading}
+        onLoadMore={loadMore.onLoadMore}
+        rootMargin="0px 0px 96px 0px"
+        skeleton={
+          items.length > 0 ? (
+            <OptionSkeletons
+              count={2}
+              twoLine={Boolean(itemToSecondaryLabel)}
+            />
+          ) : null
+        }
+      />
+    ) : null;
+  const loadingRows = (
+    <div
+      aria-hidden
+      data-slot={`${slot}-loading`}
+      className={cn(
+        // The list's own 5px inset, so the loading panel is the loaded one's height.
+        "flex flex-col px-1.25 pb-1.25",
+        !leadingItems?.length && "pt-1.25",
+      )}
+    >
+      <OptionSkeletons twoLine={Boolean(itemToSecondaryLabel)} />
+    </div>
+  );
+  const failureFooter = showFooter ? (
+    <LoadMore
+      hasMore
+      error={failure}
+      retryLabel={retryLabel}
+      onLoadMore={loadMore?.onLoadMore ?? onRetry ?? (() => {})}
+      className="border-t border-border p-1.25"
+    />
+  ) : null;
   const listBody = (
     <>
       {searchable ? (
@@ -1257,20 +1315,7 @@ export function SearchableSelect<
         {loading ? loadingLabel : null}
       </ComboboxStatus>
       {failedFirst ? (
-        <div
-          role="alert"
-          data-slot={`${slot}-failed`}
-          className="flex min-h-9 items-center gap-2 p-1.25 ps-3 text-sm text-muted-foreground pointer-coarse:min-h-11 pointer-coarse:text-base"
-        >
-          <span className="min-w-0 flex-1">{failure}</span>
-          <Button
-            variant="secondary"
-            size="xs"
-            onClick={loadMore?.onLoadMore ?? onRetry}
-          >
-            {retryLabel}
-          </Button>
-        </div>
+        failedRow
       ) : loading ? null : (
         <ComboboxEmpty>{emptyMessage}</ComboboxEmpty>
       )}
@@ -1303,43 +1348,14 @@ export function SearchableSelect<
         {/* With no rows (a page the host filtered empty) the tail still pages on, under the
                 panel's own loading skeleton, so every match stays reachable. */}
         {/* After any failure nothing pages by itself: only Try again asks again. */}
-        {loadMore &&
-        (items.length > 0 || loadMore.hasMore) &&
-        failure === undefined ? (
-          <LoadMore
-            hasMore={loadMore.hasMore}
-            loading={loadMore.loading}
-            onLoadMore={loadMore.onLoadMore}
-            rootMargin="0px 0px 96px 0px"
-            skeleton={
-              items.length > 0 ? (
-                <OptionSkeletons
-                  count={2}
-                  twoLine={Boolean(itemToSecondaryLabel)}
-                />
-              ) : null
-            }
-          />
-        ) : null}
+        {pagingTail}
       </ComboboxList>
       {/* Loading with no rows yet (first open, or a new query that cleared them): skeleton
               rows the height of real options (two lines with `itemToSecondaryLabel`), under any
               `leadingItems`, so the panel is never blank. With rows already on screen they stay
               and a small spinner at the search field's end marks the fetch. The status region
               above carries the announcement. */}
-      {loading && items.length === 0 ? (
-        <div
-          aria-hidden
-          data-slot={`${slot}-loading`}
-          className={cn(
-            // The list's own 5px inset, so the loading panel is the loaded one's height.
-            "flex flex-col px-1.25 pb-1.25",
-            !leadingItems?.length && "pt-1.25",
-          )}
-        >
-          <OptionSkeletons twoLine={Boolean(itemToSecondaryLabel)} />
-        </div>
-      ) : null}
+      {loading && items.length === 0 ? loadingRows : null}
       {loading && items.length > 0 && !loadMore?.loading ? (
         <Spinner
           aria-hidden
@@ -1347,15 +1363,7 @@ export function SearchableSelect<
           className="pointer-events-none absolute end-3 top-2.75 size-3.5 text-muted-foreground pointer-coarse:top-3.75"
         />
       ) : null}
-      {showFooter ? (
-        <LoadMore
-          hasMore
-          error={failure}
-          retryLabel={retryLabel}
-          onLoadMore={loadMore?.onLoadMore ?? onRetry ?? (() => {})}
-          className="border-t border-border p-1.25"
-        />
-      ) : null}
+      {failureFooter}
     </>
   );
   // The one Combobox root: around the popup's trigger and panel, or (`inline`) around the list a
@@ -1369,7 +1377,13 @@ export function SearchableSelect<
       items={listed as Item[]}
       multiple={isMultiple}
       value={value}
-      onValueChange={(next: Item | ActionRow | (Item | ActionRow)[] | null) => {
+      onValueChange={(
+        next: Item | ActionRow | (Item | ActionRow)[] | null,
+        details?: { reason?: string },
+      ) => {
+        // Base UI drops a chosen value its list no longer holds (reason "none"); a value stays
+        // chosen until the person removes it (TBH-5).
+        if (details?.reason === "none") return;
         const picked = Array.isArray(next) ? next : [next];
         if (picked.some(isSelectAllRow)) {
           toggleAll();
@@ -1427,8 +1441,9 @@ export function SearchableSelect<
       onOpenChange={handleOpenChange}
       autoHighlight
       disabled={disabled}
-      name={name}
-      required={required}
+      // In a sheet or a page the form's own control is the one kept in the form (below).
+      name={rootInline ? undefined : name}
+      required={rootInline ? undefined : required}
       // A form posts the item's key, not "[object Object]".
       itemToStringValue={(item: Item | ActionRow) =>
         isActionRow(item) ? "" : itemToKey(item)
@@ -1510,26 +1525,34 @@ export function SearchableSelect<
       // On a page its rows start where the page's do; in a sheet, 5px in as every list.
       className={cn("flex min-w-0 flex-col", !inlineProp && "p-1.25")}
     >
-      {allItems.map((item) => {
-        const on = isSelected(item);
-        return (
-          <Button
-            key={itemToKey(item)}
-            variant="ghost"
-            aria-pressed={on}
-            data-slot={itemSlot}
-            disabled={disabled || itemToDisabledReason?.(item) !== undefined}
-            onClick={() => pickRow(item)}
-            className="h-auto min-h-11 w-full min-w-0 justify-start gap-3 rounded-item px-3 py-2 text-start text-base font-normal aria-pressed:bg-transparent hover:aria-pressed:bg-state-hover pointer-coarse:touch-row"
-          >
-            <span className="flex min-w-0 flex-1 items-center gap-2 [&_svg:not([class*='size-'])]:size-5">
-              {optionInner(item)}
-            </span>
-            {on ? <CheckIcon aria-hidden className="size-5 shrink-0" /> : null}
-          </Button>
-        );
-      })}
-      {allItems.length === 0 ? (
+      {failedFirst ? failedRow : null}
+      {loading && !loadMore?.loading ? loadingRows : null}
+      {(failedFirst || (loading && !loadMore?.loading) ? [] : allItems).map(
+        (item) => {
+          const on = isSelected(item);
+          return (
+            <Button
+              key={itemToKey(item)}
+              variant="ghost"
+              aria-pressed={on}
+              data-slot={itemSlot}
+              disabled={disabled || itemToDisabledReason?.(item) !== undefined}
+              onClick={() => pickRow(item)}
+              className="h-auto min-h-11 w-full min-w-0 justify-start gap-3 rounded-item px-3 py-2 text-start text-base font-normal aria-pressed:bg-transparent hover:aria-pressed:bg-state-hover pointer-coarse:touch-row"
+            >
+              <span className="flex min-w-0 flex-1 items-center gap-2 [&_svg:not([class*='size-'])]:size-5">
+                {optionInner(item)}
+              </span>
+              {on ? (
+                <CheckIcon aria-hidden className="size-5 shrink-0" />
+              ) : null}
+            </Button>
+          );
+        },
+      )}
+      {pagingTail}
+      {failureFooter}
+      {allItems.length === 0 && !loading && !failedFirst ? (
         <p className="flex min-h-11 items-center px-3 text-base text-muted-foreground">
           {emptyMessage}
         </p>
@@ -1614,6 +1637,28 @@ export function SearchableSelect<
             disabled && "opacity-50",
           )}
         />
+        {/* The form's control stays in the form while the sheet comes and goes: it posts each
+            chosen key under `name`, and `required` holds the submit while nothing is chosen. Out
+            of sight and out of the tab order; a refused submit hands the keys to the trigger. */}
+        {name != null || required
+          ? (selectedList.length > 0 ? selectedList : [null]).map((item, i) => (
+              <input
+                key={item ? itemToKey(item) : "empty"}
+                aria-hidden
+                tabIndex={-1}
+                data-slot={`${slot}-form-value`}
+                name={name}
+                value={item ? itemToKey(item) : ""}
+                required={required && i === 0}
+                disabled={disabled}
+                // Not readOnly: a read-only field skips `required`. Only the sheet changes it.
+                onChange={() => {}}
+                onFocus={() => trigger?.focus()}
+                onInvalid={() => trigger?.focus()}
+                className="pointer-events-none absolute inset-0 -z-10 opacity-0"
+              />
+            ))
+          : null}
       </div>
     );
   }
@@ -1641,7 +1686,9 @@ export function SearchableSelect<
           }))}
           value={value as never}
           multiple={multiple}
-          onValueChange={(next: unknown) => {
+          onValueChange={(next: unknown, details?: { reason?: string }) => {
+            // As the Combobox head: a list that changes drops no chosen value by itself.
+            if (details?.reason === "none") return;
             const picked = (Array.isArray(next) ? next : [next]) as (
               Item | ActionRow | null
             )[];
@@ -1695,9 +1742,17 @@ export function SearchableSelect<
           </PlainSelectTrigger>
           <PlainSelectContent
             className={contentClassName}
-            emptyLabel={emptyMessage}
+            emptyLabel={loading || failedFirst ? null : emptyMessage}
           >
-            {allItems.map(renderOption)}
+            {/* The same states as the searchable head: the failed row, skeleton rows while it
+                loads (no row from before can be taken meanwhile), the paging tail, the footer. */}
+            {failedFirst
+              ? failedRow
+              : loading && !loadMore?.loading
+                ? loadingRows
+                : allItems.map(renderOption)}
+            {pagingTail}
+            {failureFooter}
             {clearRow ? (
               <PlainSelectItem
                 value={clearRow}

@@ -671,3 +671,71 @@ test("a short list without a search row keeps the full keys", async () => {
   await userEvent.keyboard("{Escape}");
   await expect.poll(() => document.activeElement).toBe(trigger.element());
 });
+
+test("on a phone the sheet's choice posts with the form, and required holds the submit", async () => {
+  // A phone: its width (the test window) and a finger.
+  const real = window.matchMedia.bind(window);
+  const finger = vi
+    .spyOn(window, "matchMedia")
+    .mockImplementation((query: string) =>
+      query.includes("pointer: coarse")
+        ? ({
+            matches: true,
+            media: query,
+            onchange: null,
+            addEventListener: () => {},
+            removeEventListener: () => {},
+            addListener: () => {},
+            removeListener: () => {},
+            dispatchEvent: () => false,
+          } as MediaQueryList)
+        : real(query),
+    );
+  try {
+    function Controlled() {
+      const [value, setValue] = React.useState<Project | null>(null);
+      return (
+        <form aria-label="New task">
+          <Picker
+            aria-label="Project"
+            name="project"
+            required
+            value={value}
+            onValueChange={(next) => setValue(next as Project | null)}
+          />
+        </form>
+      );
+    }
+    const screen = await render(<Controlled />);
+    const form = screen
+      .getByRole("form", { name: "New task" })
+      .element() as HTMLFormElement;
+    expect(form.checkValidity()).toBe(false);
+    await screen.getByRole("button", { name: "Project" }).click();
+    // By keys: the sheet's search takes them at once.
+    await expect
+      .element(screen.getByRole("combobox", { name: "Search projects" }))
+      .toHaveFocus();
+    await userEvent.keyboard("bor{Enter}");
+    await expect.poll(() => new FormData(form).get("project")).toBe("borealis");
+    expect(form.checkValidity()).toBe(true);
+  } finally {
+    finger.mockRestore();
+  }
+});
+
+test("without a search row, a failed load still offers Try again", async () => {
+  const onRetry = vi.fn();
+  const screen = await render(
+    <Picker
+      aria-label="Project"
+      searchable={false}
+      items={[]}
+      error="Couldn't load projects"
+      onRetry={onRetry}
+    />,
+  );
+  await screen.getByRole("combobox", { name: "Project" }).click();
+  await screen.getByRole("button", { name: "Try again" }).click();
+  expect(onRetry).toHaveBeenCalledOnce();
+});

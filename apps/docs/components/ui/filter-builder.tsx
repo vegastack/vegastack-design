@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.211.0 sha256-jbe8pbs6oRnzz+PXT8Yuw05nEHsldSaX2vqO2OpYPkQ=
+// @vegastack filter-builder@0.211.0 sha256-hRvFh3ivspYqCw6i5CfbQwWbzxrDXCURICyDXAvpImo=
 
 "use client";
 
@@ -807,17 +807,21 @@ export function OptionValueEditor<V>({
   inline,
 }: OptionValueEditorProps<V>) {
   const options = field.options ?? [];
+  // A chosen value the options no longer list stays chosen, as a row of its own read by its key.
+  const missing =
+    typeof value === "string" &&
+    value !== "" &&
+    !options.some((o) => o.value === value)
+      ? { value, label: value }
+      : null;
   // One picker at every count: its search row shows from nine options (TBH-7), and an option's
   // tag shows in the list and on the field.
   return (
     <Select<FilterOption>
       search
       {...optionPicker}
-      items={options}
-      value={
-        options.find((o) => o.value === value) ??
-        (typeof value === "string" ? { value, label: value } : null)
-      }
+      items={missing ? [...options, missing] : options}
+      value={options.find((o) => o.value === value) ?? missing}
       onValueChange={(next) => onValueChange(next?.value as V | undefined)}
       id={id}
       aria-label={ariaLabel}
@@ -858,12 +862,14 @@ export function OptionsValueEditor<V>({
   // person removes it: it reads by its stored key and is kept, by key, on every change.
   const known = new Map(options.map((o) => [o.value, o]));
   const current = selected.map((v) => known.get(v) ?? { value: v, label: v });
+  // Each of them is a row of its own after the options, so it can be taken off like any other.
+  const missing = current.filter((o) => !known.has(o.value));
   return (
     <Select<FilterOption, true>
       search
       {...optionPicker}
       multiple
-      items={options}
+      items={missing.length > 0 ? [...options, ...missing] : options}
       value={current}
       onValueChange={(next) => {
         const keys = new Set(next.map((o) => o.value));
@@ -1063,11 +1069,15 @@ export function FilterBuilder<V = unknown>({
       '[data-slot="filter-builder-edit"]',
     );
     if (!page) return;
-    const target = page.querySelector<HTMLElement>(
-      editStep
-        ? '[data-slot="filter-builder-edit-step"] :is(input, button:not(:disabled), [tabindex="0"])'
-        : '[data-slot="filter-builder-edit-row"]:not(:disabled)',
-    );
+    // A page whose list is still loading waits for it; an empty one gives the keys to Back.
+    if (page.querySelector('[aria-busy="true"]')) return;
+    const target =
+      page.querySelector<HTMLElement>(
+        editStep
+          ? '[data-slot="filter-builder-edit-step"] :is(input, button:not(:disabled), [tabindex="0"])'
+          : '[data-slot="filter-builder-edit-row"]:not(:disabled)',
+      ) ??
+      page.querySelector<HTMLElement>('[data-slot="filter-builder-edit-back"]');
     if (!target) return;
     focusPage.current = false;
     target.focus();
@@ -1786,6 +1796,9 @@ export function FilterBuilder<V = unknown>({
     // Back from a step: the edit page again, with the focus on the row that opened the step.
     const back = () => {
       const from = editStep;
+      // A host that searches the fields itself starts from no words next time, as the page does.
+      if (from === "field" && fieldPicker === "searchable")
+        fieldPickerProps?.onSearchChange?.("");
       setEditStep(null);
       if (from) armFocus(editRowId(path, from));
     };
