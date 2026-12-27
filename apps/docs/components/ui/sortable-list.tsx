@@ -1,4 +1,4 @@
-// @vegastack sortable-list@0.209.0 sha256-FUz+q3MC4+mmgZTk/b0Yy38Z34ssVE8Hja1bDuEyZ8s=
+// @vegastack sortable-list@0.209.0 sha256-JlJNmchOUGnvj21FHhJTx/z8VBhNmT7h62eXFE1bSjg=
 
 "use client";
 
@@ -736,7 +736,9 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
                     aria-hidden="true"
                     data-slot="sortable-list-handle-spacer"
                     className={cn(
-                      flush ? "h-7 w-6 shrink-0" : "size-7 shrink-0",
+                      flush
+                        ? "h-7 w-6 shrink-0 pointer-coarse:w-9.25"
+                        : "size-7 shrink-0",
                       handle === "fine" && "pointer-coarse:hidden",
                     )}
                   />
@@ -758,10 +760,11 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
                     "cursor-grab touch-none",
                     !grid && "text-muted-foreground",
                     // Flush: the 16px glyph's box is 24px, so its dots stand on a popover's text line.
-                    // Its touch area is 44px, from a popover's edge into the row; nothing drawn grows.
+                    // On touch its 44px area has a column of its own: 8px of it before the box, the
+                    // rest after it, where the row's words begin. Nothing drawn grows.
                     flush &&
                       !grid &&
-                      "relative z-1 w-6 pointer-coarse:after:-inset-y-2.25 pointer-coarse:after:-start-1.75 pointer-coarse:after:-end-3.75",
+                      "relative z-1 w-6 pointer-coarse:after:-inset-y-2.25 pointer-coarse:me-3.25 pointer-coarse:after:-start-2 pointer-coarse:after:-end-3.5",
                     // The tile's top-left overlay slot, on the scrim.
                     grid &&
                       cn(tileCornerClasses.start, tileOverlayButtonClasses),
@@ -829,7 +832,10 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
           {!handleColumn || loneFooter ? null : (
             <span
               aria-hidden="true"
-              className={cn("shrink-0", flush ? "w-6" : "w-7")}
+              className={cn(
+                "shrink-0",
+                flush ? "w-6 pointer-coarse:w-9.25" : "w-7",
+              )}
             />
           )}
           <div className="flex min-w-0 flex-1 items-center gap-2">{footer}</div>

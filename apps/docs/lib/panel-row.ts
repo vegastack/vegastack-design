@@ -1,4 +1,4 @@
-// @vegastack panel-row@0.209.0 sha256-fkUvpNzKmoZTt39oFo/qeYH0HB6jR5rTJ76F+eely3g=
+// @vegastack panel-row@0.209.0 sha256-5LxpAwjKzOLsoeJe+yxd7FzhwWDDJynAEEdpq53F79E=
 
 /**
  * panel-row — the ONE row of a panel that is made of rows: a menu's 28px line, for a popover whose
@@ -21,16 +21,18 @@ export const panelRowClasses =
 export const panelRowListClasses =
   "**:data-[slot=sortable-list-item]:py-0 pointer-coarse:**:data-[slot=sortable-list-item]:min-h-11";
 
-/** The last row, "Add sort": its + where the rows' text or grips start, its words 36px in. */
+/** The last row, "Add sort": its + where the rows' text or grips start, its words 36px in
+ *  (44px on touch, past a grip's touch area). */
 export const panelAddRowClasses =
-  "w-full justify-start gap-1.5 text-muted-foreground";
+  "w-full justify-start gap-1.5 pointer-coarse:gap-3.5 text-muted-foreground";
 
-/** A row's words 36px in, on the title's and the add row's, while it has no grip. */
-export const panelRowWordsClasses = "ps-7.5";
+/** A row's words 36px in (44px on touch), on the title's and the add row's, while it has no grip. */
+export const panelRowWordsClasses = "ps-7.5 pointer-coarse:ps-9.5";
 
-/** The same beside a 24px grip: the row's fill runs under the grip, one band as wide as any row's. */
+/** The same beside a 24px grip: the row's fill runs under the grip, one band as wide as any row's.
+ *  On touch the grip's column is 37px, so its touch area ends where the words begin. */
 export const panelRowUnderGripClasses =
-  "-ms-6 w-[calc(100%+--spacing(6))] ps-7.5";
+  "-ms-6 w-[calc(100%+--spacing(6))] ps-7.5 pointer-coarse:-ms-9.25 pointer-coarse:w-[calc(100%+--spacing(9.25))] pointer-coarse:ps-9.5";
 
 /** The quiet heading over rows. */
 export const panelLabelClasses =

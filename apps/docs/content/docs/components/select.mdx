@@ -148,7 +148,8 @@ A trigger is one line and cuts a long value off. When the value is a long user-e
 product, a task — give `SelectTrigger` the `wrap` prop: its fixed height becomes a minimum (one line
 still measures `h-8`, or `h-7` at `size="sm"`) and the value runs onto as many lines as it needs. The
 popup is as wide as its longest option, never narrower than the trigger; past 384px (or the trigger's
-width) an option wraps. `wrap` on `SelectContent` keeps the popup to the trigger's width. A long word with no spaces breaks anywhere. Both write `data-wrap` (API-35).
+width) an option wraps. With a mouse, `wrap` on `SelectContent` keeps
+the popup to the trigger's width; on touch the popup is still as wide as its longest option. A long word with no spaces breaks anywhere. Both write `data-wrap` (API-35).
 Keep short picklists and inline triggers on one line.
 
 <ComponentPreview name="selectWrap" file="components/preview/select.tsx" />

@@ -5,7 +5,7 @@
 🔧 Popovers, menus and pickers share one layout: the same inset at both sides, one left line, and no room kept for what can't be seen.
 
 - **`SortableList`:** the × and the ⋯ are there at rest, in the muted ink. `handle` is now `auto` by default: no grip and no empty column until two rows can move. Pass `handle="always"` where two lists line up.
-- **`SortBuilder`, `GroupByPicker`, `DisplayMenu`, `SortMenu`, `FilterRow`:** their lines are a menu's 28px rows (44px on a touch screen), from the new `panel-row`. A row's words stand on one line with and without a grip, and its hover fill runs under the grip. "Clear" in Sort shows from two sorts on, since one sort has its own ×. A date filter's presets are 44px on touch too, and so is a grip's touch area, drawn as small as before.
+- **`SortBuilder`, `GroupByPicker`, `DisplayMenu`, `SortMenu`, `FilterRow`:** their lines are a menu's 28px rows (44px on a touch screen), from the new `panel-row`. A row's words stand on one line with and without a grip, and its hover fill runs under the grip. "Clear" in Sort shows from two sorts on, since one sort has its own ×. A date filter's presets are 44px on touch too, and its panel scrolls on a short screen. A grip's touch area is 44px, drawn as small as before, and ends where the row's words begin.
 - **`FilterBuilder`:** in a narrow box the value takes a full line of its own and the × stays at the end of the first line. In `AddFilterMenu` its boxes and its × have the same inset at both sides.
 - **`Command` in a popover:** its search and rows stand on the menu's inset, so status, people, space and country pickers match every other menu.
 - **`Select`, `Combobox`, `Command`:** the check's column is there only while a row is checked, or in a list with several choices.
