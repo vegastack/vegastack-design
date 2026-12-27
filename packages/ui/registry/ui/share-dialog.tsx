@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.210.0 sha256-ZpwVxR+0QWruI1aBR89wEmX3gjzGMajrwbF2Nw08ucc=
+// @vegastack share-dialog@0.210.0 sha256-XBt3eW5SwQO9BBLyGgP5EMhUam4KTPZdAZayuNmbXyY=
 
 "use client";
 
@@ -1111,7 +1111,7 @@ export function ShareDialog({
             // has a ⋯.
             <span
               aria-hidden
-              className="size-7 shrink-0 not-in-[[data-slot=share-dialog-body]:has([data-slot=member-list-more])]:hidden"
+              className="hidden size-7 shrink-0 group-has-data-[slot=member-list-more]/share-dialog-body:block"
             />
           ) : null}
         </div>
@@ -1192,7 +1192,10 @@ export function ShareDialog({
     ) : null;
 
   const shareBody = (
-    <div data-slot="share-dialog-body" className="flex flex-col gap-4 pb-1">
+    <div
+      data-slot="share-dialog-body"
+      className="group/share-dialog-body flex flex-col gap-4 pb-1"
+    >
       {audienceSection}
       {inviteRow}
       {inviteConflict}

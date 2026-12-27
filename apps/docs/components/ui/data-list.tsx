@@ -1,4 +1,4 @@
-// @vegastack data-list@0.211.0 sha256-6u/G63yB7RJGlnL20rxxnzgIUkzayNn2Z6ukF4Pvprc=
+// @vegastack data-list@0.211.0 sha256-Z3WOmK/mUwul0w5mVIkmYIu0Vn2Pox5Snl11muUGLFQ=
 
 "use client";
 
@@ -1853,13 +1853,17 @@ function shownBand(node: HTMLElement): { top: number; bottom: number } {
 const TYPING =
   'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
 
+/** A cell on a row of several lines holds the first of them (see the table's own classes). */
+const FIRST_LINE_CELL =
+  "group-has-[[data-slot=data-list-secondary],[data-slot=data-list-merged]]/data-list-row:align-top";
+
 /** The box column's cell on a row that can't be selected: the column's width, no box. */
-function NoBoxCell() {
+function NoBoxCell({ className }: { className?: string }) {
   return (
     <TableCell
       aria-hidden
       data-slot="data-table-selection-cell"
-      className="w-0"
+      className={cn("w-0", className)}
     />
   );
 }
@@ -2252,6 +2256,7 @@ export function DataList<T>({
   );
   // Compact density is ONE line per row: merged values join the primary value's line.
   const compactLine = density === "compact";
+  const firstLine = !compactLine && FIRST_LINE_CELL;
   const lineLayout = compactLine ? "line" : mergedLayout;
   // On a phone a `line` list's folded values are running text; a compact row is one line by definition.
   const phoneLine = lineLayout === "line" && !compactLine;
@@ -3159,9 +3164,10 @@ export function DataList<T>({
             checked={isSelected}
             onToggle={() => toggleFromCheckbox(id)}
             label={selectLabel}
+            className={firstLine || undefined}
           />
         ) : (
-          <NoBoxCell />
+          <NoBoxCell className={firstLine || undefined} />
         )}
         {visibleColumns.map((col, colIdx) => {
           const raw = renderCell(col, row, index, id, isSelected);
@@ -3415,6 +3421,7 @@ export function DataList<T>({
               key={col.key}
               className={cn(
                 columnCellClass(col, { fill: colIdx === 0 }),
+                firstLine,
                 // The first column is the record's title: the grid card's title weight, so a
                 // name reads the same in the list and the grid (`RECORD_TITLE_CLASS`).
                 colIdx === 0 && RECORD_TITLE_CLASS,
@@ -3964,7 +3971,7 @@ export function DataList<T>({
             // on the same 20px line, level with the title's icon; a ⋯'s 32px button reaches 6px past
             // the line both ways, its dots on it.
             density !== "compact" &&
-              "[&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>:is([data-slot=table-cell],[data-slot=data-table-selection-cell])]:align-top [&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=table-cell]>svg]:mt-0.5 [&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=data-table-selection-cell]>[data-slot=checkbox]]:mt-0.5 [&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=table-cell]>:is([data-slot=row-actions-menu-trigger],[data-slot=row-actions-menu-action])]:-my-1.5 [&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=table-cell]>:is([data-slot=row-actions-menu-trigger],[data-slot=row-actions-menu-action])]:align-top",
+              "[&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=table-cell]>svg]:mt-0.5 [&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=data-table-selection-cell]>.peer]:mt-0.5 [&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=table-cell]>:is([data-slot=row-actions-menu-trigger],[data-slot=row-actions-menu-action])[aria-label]]:-my-1.5 [&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=table-cell]>:is([data-slot=row-actions-menu-trigger],[data-slot=row-actions-menu-action])[aria-label]]:align-top",
             // Folded to one column it reads as a list: rows part by space, not hairlines (L1). The
             // plain sections list (Tasks) has no hairlines either. Without hairlines the row fill
             // is inset with the item corner (`ROW_FILL_INSET_CLASS`).

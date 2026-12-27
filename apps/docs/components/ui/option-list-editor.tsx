@@ -1,4 +1,4 @@
-// @vegastack option-list-editor@0.212.0 sha256-cQv44AVxZ0npTV+yY6nbWMdZgoP37rKjbwRE1lDmosI=
+// @vegastack option-list-editor@0.212.0 sha256-Tj53emBDXdSEK/l7FaUyez8tRjkwyHEIUOQSW9+riqA=
 
 "use client";
 
@@ -1056,7 +1056,7 @@ export function OptionListEditor({
           "@container/options flex min-w-0 flex-col gap-2 [contain-intrinsic-inline-size:min(17.5rem,calc(100vw-4rem))]",
         // A narrow row's handle and actions stand on its name, not between the name and its facts.
         !page &&
-          "@3xs/options:@max-lg/options:[&_:is([data-slot=sortable-list-item],[data-slot=option-list-editor-row]):has([data-slot=option-list-editor-facts])]:items-start @3xs/options:@max-lg/options:[&_:has([data-slot=option-list-editor-facts])>[data-slot=sortable-list-handle]]:mt-0.5",
+          "@3xs/options:@max-lg/options:[&_:is([data-slot=sortable-list-item],[data-slot=option-list-editor-row]):has([data-slot=option-list-editor-facts])]:items-start @3xs/options:@max-lg/options:[&_[data-slot=sortable-list-handle]:has(~*_[data-slot=option-list-editor-facts])]:mt-0.5",
         // Narrower still (a phone with enlarged text): the handle, the colour and the actions share a
         // line, and the name has the whole of the next one.
         !page &&

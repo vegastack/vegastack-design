@@ -1,4 +1,4 @@
-// @vegastack drawer@0.208.1 sha256-OGva+Cjtw9XFt3J+un1mj5OtGip8LPCrOHC3SjR1zMY=
+// @vegastack drawer@0.208.1 sha256-7w06eJ1gbrsOPq9Tw9sYmVn2yGr/j4xnb2BY8nwdS08=
 
 "use client";
 
@@ -628,7 +628,7 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="drawer-header"
       className={cn(
-        "title-hint",
+        "group/drawer-header title-hint",
         context?.phone
           ? cn(
               // OVL-33: the phone app's sheet header, 52px: the title centred on the sheet, moving
@@ -640,7 +640,6 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
               PHONE_FACE,
               // A line under it makes the title a step smaller. An info mark beside it follows.
               "[--title-hint-size:var(--text-xl)] has-data-[slot=drawer-description]:[--title-hint-size:var(--text-lg)]",
-              "has-data-[slot=drawer-description]:**:data-[slot=drawer-title]:text-lg",
             )
           : cn(
               "flex shrink-0 flex-col gap-0.5 p-4 pb-0 has-data-[slot=drawer-action]:grid has-data-[slot=drawer-action]:grid-cols-[minmax(0,1fr)_auto] has-data-[slot=drawer-action]:gap-x-4 in-data-close-button:not-has-data-[slot=drawer-action]:pe-12",
@@ -774,7 +773,8 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
       className={cn(
         "font-heading text-base font-medium text-foreground",
         // `justify-center`: a title with an icon beside its words is a flex row.
-        phone && "justify-center text-xl font-semibold text-balance",
+        phone &&
+          "justify-center text-xl font-semibold text-balance group-has-data-[slot=drawer-description]/drawer-header:text-lg",
         className,
       )}
       {...props}

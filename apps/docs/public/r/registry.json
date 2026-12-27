@@ -228,7 +228,7 @@
         "whenToUse": "A decision that must be made before anything else continues — deleting, discarding, signing out.",
         "whenNotToUse": "Anything dismissible by clicking away, or a form — use a Dialog.",
         "version": "0.208.1",
-        "integrity": "sha256-69I5XKnVk+37ck37mfzMNkAywFvQ5aAlUKL/iX2GgZU="
+        "integrity": "sha256-t4qSVZJ9c9urq9ZZxxqFxku6r5dxi0GrNu3yGNlBt20="
       }
     },
     {
@@ -303,7 +303,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.208.1",
-        "integrity": "sha256-JsMMMg5ThHFvjPQ10xBDXl1sLhfq01SFhz+Vqqh0JKQ="
+        "integrity": "sha256-KFpCYkH2CORXO85DSnsr2Xa7xdhfDbi1PfttkkZWZOw="
       }
     },
     {
@@ -2380,7 +2380,7 @@
         "whenToUse": "Editing the options of a choice field or a built-in list, in a panel, a menu or a settings page.",
         "whenNotToUse": "Choosing among existing options (Select search, ChipInput); statuses in groups (StatusGroupEditor).",
         "version": "0.212.0",
-        "integrity": "sha256-cQv44AVxZ0npTV+yY6nbWMdZgoP37rKjbwRE1lDmosI="
+        "integrity": "sha256-Tj53emBDXdSEK/l7FaUyez8tRjkwyHEIUOQSW9+riqA="
       }
     },
     {
@@ -2464,7 +2464,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.211.0",
-        "integrity": "sha256-6u/G63yB7RJGlnL20rxxnzgIUkzayNn2Z6ukF4Pvprc="
+        "integrity": "sha256-Z3WOmK/mUwul0w5mVIkmYIu0Vn2Pox5Snl11muUGLFQ="
       }
     },
     {
@@ -4071,7 +4071,7 @@
         "whenToUse": "Every form and record editor, and every side panel over a page: a detail or research view, a record peek, a panel the user drags.",
         "whenNotToUse": "A short confirmation or choice (ConfirmDialog, ResponsiveDialog), a quick pick (DropdownMenu, Popover), or a panel docked beside the page with no backdrop (the shell's panel, RecordPanel).",
         "version": "0.208.1",
-        "integrity": "sha256-OGva+Cjtw9XFt3J+un1mj5OtGip8LPCrOHC3SjR1zMY="
+        "integrity": "sha256-7w06eJ1gbrsOPq9Tw9sYmVn2yGr/j4xnb2BY8nwdS08="
       }
     },
     {
@@ -18335,7 +18335,7 @@
         "whenToUse": "You are building a player around your own <audio>/<video> element and want the VegaStack transport, chrome and keyboard map.",
         "whenNotToUse": "A ready-made player — reach for Audio Player or Video Player, which compose this.",
         "version": "0.208.1",
-        "integrity": "sha256-Zp2uV4S+iOnUcaMFM4OzAHFeiZydfyiGvwvRaTRlRwE="
+        "integrity": "sha256-7/OHCx4seZ2ijmgIQ6cEnPyxUglJZfWHOHpi6LQkJrU="
       }
     },
     {
@@ -20320,7 +20320,7 @@
         "whenToUse": "Settings/preferences screens — titled sections, bordered cards, label/description + control rows, and a rows × channels matrix (Push / Email) of switches.",
         "whenNotToUse": "Free-form content surfaces (Card), data tables, or complex multi-field forms.",
         "version": "0.208.1",
-        "integrity": "sha256-PDQricCCdDz+/RZrPzlc45DH7Oq/M78QJI3m5WkwFrs="
+        "integrity": "sha256-2dDVkqOavU1XOr4JfsSXuwtHnal4ZZ7VODLQJl2QwX0="
       }
     },
     {
@@ -22564,7 +22564,7 @@
         "whenToUse": "The work log of an agent turn drawn from AI SDK parts (its task list as steps), the streamed answer, a turn-level error row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.208.1",
-        "integrity": "sha256-WDrrYOLW8tXg/ARt3xDRZD8c509MLZhmTPIppdxWouU="
+        "integrity": "sha256-f71DkcghpQ0rgr1WuNlhj25ovWBcCeSnYN72qN5KuzM="
       }
     },
     {
@@ -24218,7 +24218,7 @@
         "whenToUse": "Share a record, page or meeting with people and teams, set its space access and publish it to the web — canManage gates access changes and canPublish the Publish tab.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
         "version": "0.210.0",
-        "integrity": "sha256-ZpwVxR+0QWruI1aBR89wEmX3gjzGMajrwbF2Nw08ucc="
+        "integrity": "sha256-XBt3eW5SwQO9BBLyGgP5EMhUam4KTPZdAZayuNmbXyY="
       }
     },
     {
@@ -27264,7 +27264,7 @@
         "whenToUse": "A record (a task, a table row) with an agent on it: the rail card on its page, the section in its peek, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (RequestCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
         "version": "0.208.1",
-        "integrity": "sha256-Jqw9KIpgOjh3ORI7WvulH67EZKpsbcARtkQZwXc9GWA="
+        "integrity": "sha256-DnGBIwks2IBtSqJOhwlX+TYsSC41s8YCIjfN6a3UwWc="
       }
     },
     {
@@ -27980,7 +27980,7 @@
         "whenToUse": "A contact's phones or emails, a company's domains.",
         "whenNotToUse": "One value (the input alone), or a list of records (DataList).",
         "version": "0.208.1",
-        "integrity": "sha256-4UGBVmodZo/w2qDmAKoL/GE0Fs16KYDhUhDliqCaJdI="
+        "integrity": "sha256-ZC3DJmlzvXflij21UzBSMckvdgWYShQJzydc0N52Wok="
       }
     },
     {

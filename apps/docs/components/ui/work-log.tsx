@@ -1,4 +1,4 @@
-// @vegastack work-log@0.208.1 sha256-WDrrYOLW8tXg/ARt3xDRZD8c509MLZhmTPIppdxWouU=
+// @vegastack work-log@0.208.1 sha256-f71DkcghpQ0rgr1WuNlhj25ovWBcCeSnYN72qN5KuzM=
 
 "use client";
 
@@ -436,12 +436,7 @@ function StepRow({
       data-slot="step-row"
       data-status={step.status}
       data-kind={step.kind}
-      className={cn(
-        "relative flex min-w-0 gap-2.5",
-        // A failed step's dot is smaller than an icon: the line above it reaches 2px further.
-        "[&:has(+[data-status=failed])>span>[data-slot=step-row-connector]]:-bottom-0.5",
-        className,
-      )}
+      className={cn("relative flex min-w-0 gap-2.5", className)}
     >
       {/* A queued step fades its glyph only: its words stay at muted-foreground, the faintest text
           that keeps 4.5:1 (faded, they measured 2.6:1). */}
@@ -487,6 +482,8 @@ function StepRow({
               // the icon's exact centre is one.
               "absolute start-1.75 bottom-0 w-px bg-foreground/16 [@media(min-resolution:2dppx)]:start-[7.5px]",
               failed ? "top-4.5" : "top-5",
+              // A failed step's dot is smaller than an icon: the line above it reaches 2px further.
+              "[:has(+[data-status=failed])>span>&]:-bottom-0.5",
             )}
           />
         )}
