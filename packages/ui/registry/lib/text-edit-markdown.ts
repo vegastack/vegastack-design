@@ -1,4 +1,4 @@
-// @vegastack text-edit-markdown@0.142.0 sha256-tCM8zjgG1Ab0xp43YSYpe/ICkQoeoVfCXGbfrD+39y0=
+// @vegastack text-edit-markdown@0.209.0 sha256-NWUNlTPo1vplpDhAbBhWGKkR0EU5327hAqxm5MXZ+x4=
 
 import {
   Mark,

@@ -748,7 +748,7 @@
       "meta": {
         "whenToUse": "Diagrams written as ```mermaid fences — in a TextEdit or MarkdownView (blockViews={{ mermaid: mermaidBlockView }}) or on their own (MermaidBlock, renderMermaid).",
         "whenNotToUse": "Charts of data (Chart), or an image someone uploaded (FileViewer).",
-        "version": "0.208.1"
+        "version": "0.209.0"
       }
     },
     {
@@ -3010,7 +3010,7 @@
         }
       ],
       "meta": {
-        "version": "0.208.0",
+        "version": "0.209.0",
         "whenToUse": "Reading or writing the Markdown constructs TextEdit stores — mentions, callouts, toggles, media, image widths — on a server or in a light renderer.",
         "whenNotToUse": "Parsing a whole document — use text-edit-markdown."
       }
@@ -3254,7 +3254,7 @@
         }
       ],
       "meta": {
-        "version": "0.205.8",
+        "version": "0.209.0",
         "whenToUse": "Building a TextEdit document anywhere — a collaboration server, an import, an API — with exactly the editor’s nodes and attributes.",
         "whenNotToUse": "Rendering a document to read — use MarkdownView."
       }
@@ -3284,7 +3284,7 @@
         }
       ],
       "meta": {
-        "version": "0.142.0",
+        "version": "0.209.0",
         "whenToUse": "Converting between Markdown and a TextEdit document on a server — import, export, search text, a collaboration server’s read copy.",
         "whenNotToUse": "Rendering Markdown to read — use MarkdownView."
       }
@@ -3882,7 +3882,7 @@
       "meta": {
         "whenToUse": "Installed automatically with TextEdit or TemplateEditor; import it directly when another editor that keeps focus needs a caret-anchored list of suggestions.",
         "whenNotToUse": "A list that takes focus or hangs off a trigger element — that is Combobox, Command or DropdownMenu.",
-        "version": "0.208.1"
+        "version": "0.209.0"
       }
     },
     {
@@ -14766,7 +14766,7 @@
       "meta": {
         "whenToUse": "A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target.",
         "whenNotToUse": "A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).",
-        "version": "0.208.1"
+        "version": "0.209.0"
       }
     },
     {
@@ -14820,7 +14820,7 @@
       "meta": {
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
-        "version": "0.208.1"
+        "version": "0.209.0"
       }
     },
     {
@@ -16993,7 +16993,7 @@
       "meta": {
         "whenToUse": "User-orderable single lists and tile grids — settings sections, pipeline stages, attribute values with locked built-ins, editable rows with inline actions, ordered product photos and attachments — where the host persists (and may refuse) the order.",
         "whenNotToUse": "Cross-container card movement (board), selectable data tables (DataList — never mix selection with reordering), or read-only lists (ItemGroup).",
-        "version": "0.208.1"
+        "version": "0.209.0"
       }
     },
     {
@@ -17885,7 +17885,7 @@
       "meta": {
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
-        "version": "0.208.1"
+        "version": "0.209.0"
       }
     },
     {

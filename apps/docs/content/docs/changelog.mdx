@@ -10,6 +10,63 @@ npm package versions are listed per entry. This page is generated from the repo'
 
 {/* CHANGELOG:START — generated from /CHANGELOG.md by tooling/sync-changelog.mjs. DO NOT EDIT. */}
 
+## [0.209.0] — December 27, 2026
+
+### 🧩 New components
+
+- **TextEdit: a + beside every block.** With `blockAdd`, a press on the + next to the grip adds a line
+  under the block, and ⌥ and a press one above it. Off by default.
+  [`cb8416a`](https://github.com/VegaStack/vegastack-design/commit/cb8416a)
+- **TextEdit: text that arrives word by word.** `handleRef.write()` puts a model's answer into the
+  document as it comes, about twenty words a second, never half a mark or a link. It can be stopped, and
+  all of it is one undo step, in a shared document too.
+  [`cb8416a`](https://github.com/VegaStack/vegastack-design/commit/cb8416a)
+- **TextEdit: a gap, a piece still to fill in.** `[company](gap://company.name)` is drawn in orange
+  over a dotted line, in `MarkdownView` too. A press selects it whole, typing takes its place, and Tab
+  goes on to the next. `gapOffer` puts a question, answers or an action of yours under it, and `gapsIn` lists what a text still has open.
+  An older version shows it as a link and keeps its words.
+  [`cb8416a`](https://github.com/VegaStack/vegastack-design/commit/cb8416a)
+- **TextEdit, MarkdownView, InlineChip: a record's field in the sentence.** `mentions.fields` adds a second
+  step to the `@` menu: the record's name, or one of its fields with what it holds now. A kind with
+  `look: "value"` reads as part of the text, on a dotted line, and a restricted one says only "Restricted".
+  `replaceMention`, and `replace` in the hover card's `preview`, turn it into plain words. `SuggestionMenu`
+  rows can be `separated`.
+  [`cb8416a`](https://github.com/VegaStack/vegastack-design/commit/cb8416a)
+- **TextEdit: suggested changes in the text.** `suggestions` draws proposed changes over the words:
+  the old ones struck, the new ones on a purple ground, with Keep and Undo for each and for all. They are
+  never part of the document until one is kept, in a shared document too. With `onSuggestionsKeep` your
+  server writes a kept one instead. `show: "new"` rewrites words in place, and `show: "mark"` underlines
+  them for a list beside the page.
+  [`cb8416a`](https://github.com/VegaStack/vegastack-design/commit/cb8416a)
+
+### 🔧 Changed components
+
+- **SortableList: the open page's shading takes in the drag handle.** A row whose link has
+  `aria-current="page"` is shaded whole, not from the handle on.
+  [`cb8416a`](https://github.com/VegaStack/vegastack-design/commit/cb8416a)
+- **TextEdit: moving, typing and pasting repairs.** A block can be dragged into a toggle or a callout and
+  out again, and a list line out of its list; not while a colleague's caret is in it. Backspace under a table goes into its last cell instead of
+  marking the table. `tabKey="stay"` keeps the caret in the text. `slashWish` answers what is typed after `/`
+  in one's own words. A live block gets `remove()`, a new diagram opens empty, and a picture that can't be
+  brought in leaves its own words as the link, not a long address.
+
+  In a shared document Replace all, a paste over a line and kept suggestions no longer pull apart what a colleague
+  types in that line, and a block that no longer fits the editor stays in the document. Needs
+  `@tiptap/y-tiptap` 3.3.3: update it together with the part, on a server that reads the document too.
+
+  The selection toolbar hands `bubbleActions` the words selected now, in an app compiled by React's compiler too, and
+  those actions stand after Comment.
+
+  `mentionLabels` and `mentionParts` read a long run of backticks once.
+
+  A line copied in the editor and pasted in one keeps its mentions, values, gaps, highlights and inline code; it came
+  back as plain words.
+  [`cb8416a`](https://github.com/VegaStack/vegastack-design/commit/cb8416a)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.208.1 → 0.209.0.
+
 ## [0.208.1] — December 27, 2026
 
 ### 🔧 Changed components

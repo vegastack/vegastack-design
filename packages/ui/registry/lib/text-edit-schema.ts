@@ -1,4 +1,4 @@
-// @vegastack text-edit-schema@0.205.8 sha256-g0/ffCf9emK8Cy8a9Jeal1SQqNRmJcKVCjo/CuUAqz8=
+// @vegastack text-edit-schema@0.209.0 sha256-9umZl7m6TrZItTIe/KUg38PP5yLx9zwEC4yjL3M1wmk=
 
 import {
   Extension,
