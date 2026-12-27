@@ -24031,7 +24031,8 @@
       ],
       "invariants": [
         "A field's whole row is its switch, by pointer and by Enter/Space; a locked field can't turn off; the Fields count follows and Back returns",
-        "Group reports the field picked, and None"
+        "Group reports the field picked, and None",
+        "On a phone the sheet has one head: a page's back and name take the close button's and title's place"
       ],
       "testFiles": ["packages/ui/registry/ui/display-menu.test.tsx"],
       "coverage": {

@@ -179,3 +179,24 @@ test("under a finger a row's words are the row's own: the grip's 44px end before
   await expect.element(field.getByText("Owner")).toBeVisible();
   meets(sort, field.element(), field.getByText("Owner").element());
 });
+
+test("on a phone the sheet has one head: a page's ‹ and name take the ×'s and title's place", async () => {
+  await page.viewport(390, 844);
+  onTestFinished(() => page.viewport(414, 896));
+  const screen = await render(<Harness />);
+  await screen.getByRole("button", { name: "View options" }).click();
+  const heads = () =>
+    document.querySelectorAll('[data-slot="list-toolbar-sheet-header"]').length;
+  await expect.poll(heads).toBe(1);
+  await page.getByRole("button", { name: /Columns/ }).click();
+  await expect
+    .element(page.getByRole("button", { name: "Back" }))
+    .toHaveAttribute("data-slot", "list-toolbar-sheet-back");
+  expect(heads()).toBe(1);
+  expect(
+    document.querySelector('[data-slot="list-toolbar-drill-header"]'),
+  ).toBeNull();
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect.element(page.getByText("2 of 3")).toBeVisible();
+  expect(document.querySelector('[data-slot="list-toolbar-sheet-back"]')).toBeNull();
+});

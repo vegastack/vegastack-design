@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/suggestion-menu";
 import {
   Drawer,
+  DrawerAction,
   DrawerBody,
   DrawerContent,
   DrawerHeader,
@@ -595,6 +596,69 @@ export interface ListToolbarPopoverProps {
  *   <SortMenu … />
  * </ListToolbarPopover>
  */
+/** What a page inside a phone's sheet puts in the sheet's one head. */
+export interface ListToolbarSheetHead {
+  /** The page's name, in place of the sheet's title. */
+  title: React.ReactNode;
+  /** Back to the page before: a 44px ‹ at the start, in place of the ×. */
+  onBack?: () => void;
+  /**
+   * The back control's accessible name.
+   * @default "Back"
+   */
+  backLabel?: string;
+  /** At the end: the page's Clear or Done, ghost text buttons with 44px targets. */
+  end?: React.ReactNode;
+}
+
+/**
+ * Inside a `ListToolbarPopover` on a phone: set the sheet's one head from the page shown (`null`
+ * gives the sheet's own × and title back). `null` on a wider screen, where pages draw their own
+ * `ListToolbarDrillHeader`. Set it from an effect, with a stable `onBack`.
+ */
+export const ListToolbarSheetHeadContext = React.createContext<
+  null | ((head: ListToolbarSheetHead | null) => void)
+>(null);
+
+/** The phone sheet's head: ‹ or ×, the title, and what the page puts at the end. */
+function ListToolbarSheetHeader({
+  title,
+  head,
+}: {
+  title: string;
+  head: ListToolbarSheetHead | null;
+}) {
+  return (
+    <DrawerHeader
+      data-slot="list-toolbar-sheet-header"
+      // The ‹ takes the ×'s place and room, so the title stays centred.
+      className={cn("pb-2", head?.onBack && "[--start:3.25rem]")}
+    >
+      {head?.onBack ? (
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={head.backLabel ?? "Back"}
+          data-slot="list-toolbar-sheet-back"
+          onClick={head.onBack}
+          className="absolute start-1.5 top-1 size-11 rounded-full"
+        >
+          <ChevronLeft aria-hidden />
+        </Button>
+      ) : null}
+      <DrawerTitle>{head?.title ?? title}</DrawerTitle>
+      {head?.end != null ? (
+        <DrawerAction
+          data-slot="list-toolbar-sheet-end"
+          className="[&_button]:h-11 [&_button]:px-2.5"
+        >
+          {head.end}
+        </DrawerAction>
+      ) : null}
+    </DrawerHeader>
+  );
+}
+
 export function ListToolbarPopover({
   trigger,
   title,
@@ -609,14 +673,14 @@ export function ListToolbarPopover({
   const toolbar = React.useContext(ListToolbarContext);
   const phoneWindow = useMediaQuery(layoutTierQuery(undefined, "tablet"));
   const phone = toolbar?.phone ?? phoneWindow;
+  // One head per sheet: a page inside sets it, never a second head in the body.
+  const [head, setHead] = React.useState<ListToolbarSheetHead | null>(null);
   if (phone)
     return (
       <Drawer showSwipeHandle open={open} onOpenChange={onOpenChange}>
         <DrawerTrigger render={trigger} />
-        <DrawerContent showCloseButton data-slot={dataSlot}>
-          <DrawerHeader data-slot="list-toolbar-sheet-header" className="pb-2">
-            <DrawerTitle>{title}</DrawerTitle>
-          </DrawerHeader>
+        <DrawerContent showCloseButton={!head?.onBack} data-slot={dataSlot}>
+          <ListToolbarSheetHeader title={title} head={head} />
           {/* 10px + a row's 6px inset puts every row's text on the title's 16px edge; hairlines
               reach the sheet's edges as they reach the popover's. */}
           <DrawerBody
@@ -628,7 +692,9 @@ export function ListToolbarPopover({
               className,
             )}
           >
-            {children}
+            <ListToolbarSheetHeadContext.Provider value={setHead}>
+              {children}
+            </ListToolbarSheetHeadContext.Provider>
           </DrawerBody>
         </DrawerContent>
       </Drawer>
@@ -686,6 +752,25 @@ export function ListToolbarDrillHeader({
   backLabel = "Back",
   action,
 }: ListToolbarDrillHeaderProps) {
+  // In a phone's sheet the page's name and ‹ go into the sheet's one head.
+  const setHead = React.useContext(ListToolbarSheetHeadContext);
+  const back = React.useRef(onBack);
+  const end = React.useRef(action);
+  React.useLayoutEffect(() => {
+    back.current = onBack;
+    end.current = action;
+  });
+  React.useLayoutEffect(() => {
+    if (!setHead) return;
+    setHead({
+      title,
+      backLabel,
+      onBack: () => back.current(),
+      end: end.current,
+    });
+    return () => setHead(null);
+  }, [setHead, title, backLabel]);
+  if (setHead) return null;
   return (
     <div
       data-slot="list-toolbar-drill-header"
