@@ -812,7 +812,11 @@ test("CheckboxValueEditor stores a boolean; LinkValueEditor searches and stores 
 
 const SORT_FIELDS = [
   { key: "due", label: "Due" },
-  { key: "qty", label: "Qty" },
+  {
+    key: "qty",
+    label: "Qty",
+    directions: { ascending: "Smallest first", descending: "Largest first" },
+  },
   { key: "name", label: "Name" },
   { key: "owner", label: "Owner" },
 ];
@@ -858,6 +862,10 @@ test("SortBuilder: add up to the max, change direction, reorder from the keyboar
   await screen.getByRole("combobox", { name: "Due direction" }).click();
   await screen.getByRole("option", { name: "Descending" }).click();
   expect(onChange.mock.lastCall![0][0]).toEqual({ key: "due", dir: "desc" });
+  // A field that brings its own words shows them, also in its menu.
+  await screen.getByRole("combobox", { name: "Qty direction" }).click();
+  await screen.getByRole("option", { name: "Smallest first" }).click();
+  expect(onChange.mock.lastCall![0][1]).toEqual({ key: "qty", dir: "asc" });
   // The move-mode keyboard path SortableList owns.
   const handle = screen.getByRole("button", { name: "Reorder Qty" });
   (handle.element() as HTMLElement).focus();

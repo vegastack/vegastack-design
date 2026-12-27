@@ -1,6 +1,12 @@
-// @vegastack text-edit-markdown@0.142.0 sha256-8DcEQOfdH3g4SY/LXDgvvf0bIgnY3MRivmm1jiabydk=
+// @vegastack text-edit-markdown@0.142.0 sha256-8NXyeX9vKamtayv5lwAE6fyvXkvJcSRJa/Qj/07EMd8=
 
-import { Mark, type AnyExtension, type JSONContent } from "@tiptap/core";
+import {
+  Mark,
+  decodeHtmlEntities,
+  type AnyExtension,
+  type JSONContent,
+  type MarkdownToken,
+} from "@tiptap/core";
 import { Markdown, MarkdownManager } from "@tiptap/markdown";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import {
@@ -18,7 +24,9 @@ import {
   highlightMarkdown,
   highlightTokenizer,
   isHighlightColor,
+  readGap,
   trackedLexing,
+  type Gap,
   type LiveBlockKind,
   type MentionKind,
 } from "@/lib/text-edit-grammar";
@@ -1193,6 +1201,63 @@ export function normalizeMarkdown(
  */
 export function docToText(doc: PMNode): string {
   return anchorText(doc);
+}
+
+/** What can hold the look of a gap without being one. */
+const OPAQUE = new Set(["code", "codespan", "escape", "html"]);
+
+/**
+ * Every gap a Markdown text still has, in order, with where its Markdown is: those the editor and
+ * `MarkdownView` draw. What only looks like one, in code or behind a `\`, is none.
+ *
+ * @example
+ * gapsIn("Hello [company](gap://company.name)");
+ * // [{ words: "company", key: "company.name", from: 6, to: 35 }]
+ */
+export function gapsIn(
+  markdown: string,
+): (Gap & { from: number; to: number })[] {
+  if (!markdown.includes("](gap://")) return [];
+  const found: (Gap & { from: number; to: number })[] = [];
+  // Each token's Markdown stands after the one before it.
+  let at = 0;
+  const pass = (raw: string): number => {
+    let first = at;
+    // By lines: in a quote each one stands behind a sign that isn't in `raw`.
+    raw.split("\n").forEach((line, index) => {
+      const start = line ? markdown.indexOf(line, at) : -1;
+      if (start === -1) return;
+      if (index === 0) first = start;
+      at = start + line.length;
+    });
+    return first;
+  };
+  const wordsOf = (tokens: MarkdownToken[] = []): string =>
+    tokens
+      .map((each) =>
+        each.tokens
+          ? wordsOf(each.tokens)
+          : each.type === "codespan"
+            ? (each.text ?? "")
+            : decodeHtmlEntities(each.text ?? ""),
+      )
+      .join("");
+  const walk = (value: unknown): void => {
+    if (Array.isArray(value)) return value.forEach(walk);
+    if (!value || typeof value !== "object") return;
+    const token = value as MarkdownToken;
+    const gap =
+      token.type === "link"
+        ? readGap(decodeHtmlEntities(String(token.href ?? "")))
+        : null;
+    if (gap) {
+      const from = pass(token.raw ?? "");
+      found.push({ words: wordsOf(token.tokens), ...gap, from, to: at });
+    } else if (OPAQUE.has(token.type ?? "")) pass(token.raw ?? "");
+    else Object.values(token).forEach(walk);
+  };
+  walk(manager().instance.lexer(markdown));
+  return found;
 }
 
 /**

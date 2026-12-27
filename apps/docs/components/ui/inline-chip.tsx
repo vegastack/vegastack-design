@@ -1,4 +1,4 @@
-// @vegastack inline-chip@0.205.10 sha256-9oSAkVk7oFcuAXeZQdqWlftMeomwnDH0xbzHR2d1VRs=
+// @vegastack inline-chip@0.207.0 sha256-9W1Dfelh4VT3DBNZBWpYw8ekPEhRYwc38eIh84ADHTI=
 
 "use client";
 
@@ -74,7 +74,7 @@ export interface InlineChipKindConfig {
   noun: string;
   /**
    * `chip`: the neutral ground, its glyph, `@` before it in plain text. `value`: what a field holds
-   * right now ("₹18.9 lakh"), read as part of the sentence: a dotted blue line under it, no ground,
+   * right now ("€18,900"), read as part of the sentence: a dotted blue line under it, no ground,
    * no glyph, no `@`, and it wraps. Its words are the provider's (`state().label`); a restricted one
    * reads "Restricted" alone, and its hover card is all the host's (`preview`).
    * @default "chip"

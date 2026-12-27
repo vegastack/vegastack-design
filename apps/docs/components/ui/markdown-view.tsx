@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.205.10 sha256-5o1a6YXrytPAxYdE4xd+JKJE2N++xEL+yu5jDpd+yUU=
+// @vegastack markdown-view@0.207.0 sha256-xOk4rKNpduGDqvjqpfN7BYqI1og6eta9jfe7uILpoGg=
 
 import * as React from "react";
 import { Lexer, Marked, Tokenizer, type Token, type Tokens } from "marked";
@@ -48,7 +48,7 @@ import {
   parseCodeFenceInfo,
   parseImageAlt,
   mentionFromLink,
-  parseGapLink,
+  readGap,
   parseMentionLink,
   refParts,
   isMentionKind,
@@ -583,9 +583,8 @@ function inline(tokens: Token[] | undefined): DocNode[] {
         // exactly what was written (the link's own tokens would parse emphasis inside it). One with
         // a bracket left bare in its label is the same mention.
         const href = decode(t.href);
-        const gap = href.startsWith("gap://") ? parseGapLink(t.raw) : null;
-        if (gap) {
-          out.push(el("gap", {}, [gap.words]));
+        if (readGap(href)) {
+          out.push(el("gap", {}, withoutLinks(inline(t.tokens))));
           break;
         }
         const mention = href.startsWith("mention://")

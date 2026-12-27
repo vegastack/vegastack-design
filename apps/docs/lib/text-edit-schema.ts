@@ -1,4 +1,4 @@
-// @vegastack text-edit-schema@0.205.8 sha256-rUWYaKpQMiMK3ITbzkLIlwTBfbTCxUT8l6Ygx6j2C8Y=
+// @vegastack text-edit-schema@0.205.8 sha256-g0/ffCf9emK8Cy8a9Jeal1SQqNRmJcKVCjo/CuUAqz8=
 
 import {
   Extension,
@@ -65,15 +65,15 @@ import {
   markdownDestination,
   markdownTitle,
   mediaMarkdown,
-  gapMarkdown,
+  gapAddress,
   mentionFromLink,
   mentionMarkdown,
   parseCodeFenceInfo,
   parseImageAlt,
   mapMentionLinks,
   mentionToken,
-  parseGapLink,
   parseMentionLink,
+  readGap,
 } from "@/lib/text-edit-grammar";
 import { embedProviderOf, type EmbedNodeProvider } from "@/lib/embed-providers";
 
@@ -101,7 +101,6 @@ export type TextEditNodeView =
   | "codeBlock"
   | "image"
   | "mention"
-  | "gap"
   | "callout"
   | "toggle"
   | "video"
@@ -577,7 +576,17 @@ const withoutLinks = (tokens: MarkdownToken[]): MarkdownToken[] =>
  */
 const FILE_NAME = /^[^\s/@:?#]+\.(?:md|mov|py|rs|sh|zip)(?::\d+)?$/i;
 
-/** Links: `&amp;` in a destination is `&`, and a destination with a space is written `<…>`. */
+/** Whether a link's label has a gap in it. */
+const holdsGap = (tokens: MarkdownToken[] = []): boolean =>
+  tokens.some(
+    (token) =>
+      (token.type === "link" && readGap(token.href)) || holdsGap(token.tokens),
+  );
+
+/**
+ * Links: `&amp;` in a destination is `&`, and a destination with a space is written `<…>`. One to
+ * `gap://<key>` is a gap, a piece still to fill in: in HTML it is a span, as nothing opens by it.
+ */
 const LinkMd = Link.extend({
   addOptions() {
     const options = this.parent!();
@@ -588,6 +597,27 @@ const LinkMd = Link.extend({
         (!FILE_NAME.test(url) || /^www\./i.test(url)) &&
         options.shouldAutoLink(url),
     };
+  },
+  parseHTML() {
+    return [
+      {
+        tag: "span[data-type=gap]",
+        getAttrs: (element) => ({
+          href: gapAddress(element.dataset.key) ?? gapAddress(),
+        }),
+      },
+      ...(this.parent?.() ?? []),
+    ];
+  },
+  renderHTML(props) {
+    const gap = readGap(props.mark.attrs.href);
+    return gap
+      ? [
+          "span",
+          { "data-type": "gap", ...(gap.key ? { "data-key": gap.key } : {}) },
+          0,
+        ]
+      : this.parent!(props);
   },
   parseMarkdown: (token, helpers) => {
     const attrs = {
@@ -607,7 +637,10 @@ const LinkMd = Link.extend({
     // A link around a mention or a gap is a link inside a link — CommonMark makes the outer one text. Keep
     // it as its text, the destination included, rather than drop the URL. No longer inside a link,
     // the links in it are links again.
-    if (content.some(({ type }) => type === "mention" || type === "gap")) {
+    if (
+      content.some(({ type }) => type === "mention") ||
+      holdsGap(token.tokens)
+    ) {
       const title = attrs.title
         ? ` "${markdownTitle(String(attrs.title))}"`
         : "";
@@ -1093,74 +1126,6 @@ function imageNode(view: (() => NodeViewRenderer) | undefined) {
       }),
     ...(view ? { addNodeView: view } : {}),
   }).configure({ inline: false });
-}
-
-/**
- * A gap: an inline atom `{ words, key }`, still to fill in. Markdown: `[<words>](gap://<key>)`,
- * read before marked's own link rule. As text, and in a comment's anchor, it is its words.
- */
-function gapNode(view: (() => NodeViewRenderer) | undefined) {
-  return Node.create({
-    name: "gap",
-    group: "inline",
-    inline: true,
-    atom: true,
-    selectable: false,
-    draggable: false,
-    addAttributes() {
-      return {
-        words: {
-          default: "",
-          parseHTML: (element) => element.textContent,
-          rendered: false,
-        },
-        key: {
-          default: null,
-          parseHTML: (element) => element.getAttribute("data-key") || null,
-          renderHTML: (attrs) => (attrs.key ? { "data-key": attrs.key } : {}),
-        },
-      };
-    },
-    parseHTML() {
-      return [{ tag: "span[data-type=gap]" }];
-    },
-    renderHTML({ node, HTMLAttributes }) {
-      return [
-        "span",
-        mergeAttributes({ "data-type": "gap" }, HTMLAttributes),
-        String(node.attrs.words),
-      ];
-    },
-    renderText: ({ node }) => String(node.attrs.words),
-    extendNodeSchema(extension) {
-      return extension.name === "gap"
-        ? {
-            leafText: (node: { attrs: Record<string, unknown> }) =>
-              String(node.attrs.words),
-          }
-        : {};
-    },
-    markdownTokenName: "gap",
-    markdownTokenizer: {
-      name: "gap",
-      level: "inline",
-      // A bounded look, as a mention's: marked already stops text at every `[`.
-      start: (src: string) => {
-        const near = src.slice(0, 256);
-        const end = near.indexOf("](gap://");
-        return end === -1 ? -1 : near.lastIndexOf("[", end);
-      },
-      tokenize: (src: string) => {
-        const gap = parseGapLink(src);
-        return gap ? { type: "gap", ...gap } : undefined;
-      },
-    },
-    parseMarkdown: (token, helpers) =>
-      helpers.createNode("gap", { words: token.words, key: token.key }),
-    renderMarkdown: (node) =>
-      gapMarkdown(String(node.attrs?.words ?? ""), node.attrs?.key),
-    ...(view ? { addNodeView: view } : {}),
-  });
 }
 
 /**
@@ -2004,7 +1969,6 @@ export function textEditExtensions(
     OpenEnd,
     imageNode(view.image),
     mentionNode(view.mention),
-    gapNode(view.gap),
     calloutNode(view.callout),
     toggleNode(view.toggle),
     ToggleSummary,
@@ -2552,7 +2516,6 @@ export type TextEditBlock = (typeof TEXT_EDIT_BLOCKS)[number];
 const INLINE_TYPES: ReadonlySet<string> = new Set([
   "text",
   "mention",
-  "gap",
   "hardBreak",
 ]);
 
@@ -2599,8 +2562,9 @@ export function textEditBlockKind(
     case "embed":
     case "bookmark":
     case "mention":
-    case "gap":
       return type;
+    case "link":
+      return readGap(attrs?.href) ? "gap" : "link";
     default:
       return MARK_KINDS.has(type) ? (type as TextEditBlock) : null;
   }
@@ -2749,12 +2713,6 @@ export function toAllowedBlocks(
           String(node.attrs?.label ?? ""),
         );
         if (label) out.push(text(`@${label}`, keptMarks(node.marks)));
-        continue;
-      }
-      if (node.type === "gap" && !allows("gap")) {
-        note("gap");
-        const words = String(node.attrs?.words ?? "");
-        if (words) out.push(text(words, keptMarks(node.marks)));
         continue;
       }
       out.push(node.marks ? { ...node, marks: keptMarks(node.marks) } : node);
@@ -2946,7 +2904,7 @@ export function toAllowedBlocks(
         return [];
       default:
         // An inline node at a slice's top (text pasted into a line) stays inline.
-        if (["text", "mention", "gap"].includes(node.type ?? ""))
+        if (node.type === "text" || node.type === "mention")
           return inline([node]);
         return [node];
     }

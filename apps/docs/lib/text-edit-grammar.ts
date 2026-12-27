@@ -1,4 +1,4 @@
-// @vegastack text-edit-grammar@0.194.0 sha256-USvYi2io1bRe6R6KZ7ugcnEtc8NJNsp9eNkbd0YTtF4=
+// @vegastack text-edit-grammar@0.194.0 sha256-aaGJqTZpjOhp7Icq1Rm1766a6MxY6agzIInWJaL/qyc=
 
 /**
  * text-edit-grammar — the constructs VegaStack Markdown v1 carries beyond CommonMark + GFM, as
@@ -353,70 +353,31 @@ export interface Gap {
   key: string | null;
 }
 
-/**
- * `[<words>](gap://<key>)`, unanchored: a gap, the key optional (`[when?](gap://)`). Groups: 1 the
- * words (`\`, `[`, `]` and `` ` `` escaped), 2 the key (letters, digits, `.`, `_`, `-`).
- */
-export const GAP_LINK_SOURCE = String.raw`\[((?:[^\\[\]\n]|\\[^\n])+)\]\(gap:\/\/([A-Za-z0-9][\w.-]{0,63})?\)`;
-
-const GAP_LINK = new RegExp(`^${GAP_LINK_SOURCE}`);
+/** A gap's address: the key letters, digits, `.`, `_`, `-`, or nothing. */
+const GAP_ADDRESS = /^gap:\/\/([A-Za-z0-9][\w.-]{0,63})?$/;
 
 /**
- * Read a gap at the start of `source`, or null when it does not start with one.
+ * Whether a link is a gap, by its address: with its key, null without one. A gap is stored as the link
+ * it is written as, so an editor that knows nothing of gaps keeps it, its words and its key.
  *
  * @example
- * parseGapLink("[company](gap://company.name), hello");
- * // { raw: "[company](gap://company.name)", words: "company", key: "company.name" }
+ * readGap("gap://company.name"); // { key: "company.name" }
+ * readGap("https://a.test"); // null
  */
-export function parseGapLink(source: string): (Gap & { raw: string }) | null {
-  const match = GAP_LINK.exec(source);
-  if (!match) return null;
-  return {
-    raw: match[0],
-    words: unescapeLabel(match[1]!),
-    key: match[2] ?? null,
-  };
+export function readGap(href: unknown): { key: string | null } | null {
+  const match = typeof href === "string" ? GAP_ADDRESS.exec(href) : null;
+  return match && { key: match[1] ?? null };
 }
 
 /**
- * A gap's Markdown.
+ * The address of a gap with this key; null when it can't be a key.
  *
  * @example
- * gapMarkdown("company", "company.name"); // "[company](gap://company.name)"
+ * gapAddress("company.name"); // "gap://company.name"
  */
-export function gapMarkdown(words: string, key?: string | null): string {
-  return `[${escapeMentionLabel(words.replace(/\s+/g, " ").trim())}](gap://${key ?? ""})`;
-}
-
-/** Code (a fence, a span), an escaped sign, or a gap (groups 3 and 4). */
-const GAP_SCAN = new RegExp(
-  `${/(?<=^|\n) {0,3}(`{3,}|~{3,})[^\n]*(?:\n[\s\S]*?)??(?:\n {0,3}\1[^\n]*(?=\n|$)|$)|\\[^\n]|(`+)(?!`)(?:(?!\n\n)[\s\S])*?(?<!`)\2(?!`)/.source}|${GAP_LINK_SOURCE}`,
-  "g",
-);
-
-/**
- * Every gap a Markdown text still has, in order, with where its Markdown is. What only looks like
- * one, in code or behind a `\`, is none.
- *
- * @example
- * gapsIn("Hello [company](gap://company.name)");
- * // [{ words: "company", key: "company.name", from: 6, to: 35 }]
- */
-export function gapsIn(
-  markdown: string,
-): (Gap & { from: number; to: number })[] {
-  if (!markdown.includes("](gap://")) return [];
-  const found: (Gap & { from: number; to: number })[] = [];
-  for (const match of markdown.matchAll(GAP_SCAN)) {
-    if (match[3] === undefined) continue;
-    found.push({
-      words: unescapeLabel(match[3]),
-      key: match[4] ?? null,
-      from: match.index,
-      to: match.index + match[0].length,
-    });
-  }
-  return found;
+export function gapAddress(key?: string | null): string | null {
+  const href = `gap://${key ?? ""}`;
+  return readGap(href) && href;
 }
 
 /** How a gap is drawn, in the editor and in `MarkdownView`: orange words over a dotted line. */

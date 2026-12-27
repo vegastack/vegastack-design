@@ -1,5 +1,16 @@
 # @vegastack/design-tokens
 
+## 0.56.0
+
+### Minor Changes
+
+- [#1322](https://github.com/vegastack/vegastack-design/pull/1322) [`0e21212`](https://github.com/vegastack/vegastack-design/commit/0e21212b75cb9a54ccdce912556e39dd21c91beb) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 **PageCover, and 54 drawings to choose from.** `PageCover` is the band above a page's title: one of
+  the catalogue's drawings or the person's own picture. It opens from the top as it arrives, fades to the
+  next, closes when it goes, and holds Change, Shuffle and Remove in a capsule. `Cover` takes a `drawing`
+  too, with two new shapes: `strip` for the top of a card and `wide` for a picker. A drawing's code loads
+  only when it is shown. A picture that can't be loaded shows a neutral ground, and taking the cover away by
+  keyboard moves the focus on to the title (`finalFocus` for another place). Everything `Cover` did stays as it was.
+
 ## 0.55.18
 
 ### Patch Changes

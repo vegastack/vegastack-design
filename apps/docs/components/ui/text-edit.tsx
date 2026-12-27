@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-IwE63GeGYLn1FIscBPKMd+oN4e5SVT2RTiEPrOTJM4M=
+// @vegastack text-edit@0.207.0 sha256-lu8WIRqcYYxIPw9SwUrmmr+FnSEXO7MbTeI5rvY4rXM=
 
 "use client";
 
@@ -213,7 +213,7 @@ export interface TextEditMentionField {
   label: string;
   /** Its icon. @default undefined */
   icon?: React.ReactNode;
-  /** What it holds right now, as this person may read it ("₹18.9 lakh"). @default undefined */
+  /** What it holds right now, as this person may read it ("€18,900"). @default undefined */
   now?: string | null;
 }
 
@@ -692,10 +692,14 @@ export interface TextEditAnnotationLayout {
 
 /**
  * Which words a suggestion is about: an anchor as `getAnchorForSelection` gives it, or only the
- * `quote`, with some of the text around it when the words stand in the text more than once.
+ * `quote`, with some of the text around it when the words stand in the text more than once. With the
+ * `blockId` of their block they are looked for in that block alone: when they don't stand there exactly
+ * once, with the `prefix` and `suffix` given right beside them, the suggestion is out of date, and is
+ * never drawn anywhere else.
  */
-export type TextEditSuggestionWords =
-  TextEditAnchor | { quote: string; prefix?: string; suffix?: string };
+export type TextEditSuggestionWords = (
+  TextEditAnchor | { quote: string; prefix?: string; suffix?: string }
+) & { blockId?: string };
 
 /**
  * Where a suggestion goes. Words alone: it replaces (or deletes) them. `after` and `before`: inside
@@ -737,7 +741,8 @@ export interface TextEditSuggestion {
   place?: TextEditSuggestionPlace;
   /**
    * The words there now. When the text says something else by now, the suggestion is out of date: it
-   * is not shown and can't be kept (`onSuggestionsGone`).
+   * is not shown and can't be kept (`onSuggestionsGone`). So is one whose words run over the edge of a
+   * table cell, a list line, a callout or a toggle.
    * @default the place's own quote
    */
   from?: string;
@@ -772,6 +777,14 @@ export interface TextEditSuggestion {
    * @default "ready"
    */
   state?: "working" | "arriving" | "ready";
+  /**
+   * Why it could not be kept, in a few words ("Someone changed this line"), after
+   * `onSuggestionsKeep` asked for it: it shows in the reason's place, and it can be kept again. Give the
+   * suggestion back as a new object that has it; one made anew at every render leaves it out while it is
+   * being kept.
+   * @default undefined
+   */
+  refused?: string;
 }
 
 /** The imperative handle `handleRef` receives. */
@@ -811,7 +824,8 @@ export interface TextEditHandle {
   /**
    * Write suggestions into the text, all of them (but the `unknown`) or those named, as one undo
    * step, and report them through `onSuggestionsAnswer`. Returns the ids that were written: one whose words changed
-   * meanwhile, or that is still arriving, is left out. Needs an editor that can be edited.
+   * meanwhile, or that is still arriving, is left out. With `onSuggestionsKeep` it asks for them instead and
+   * returns the ids asked for. Needs an editor that can be edited.
    */
   keepSuggestions: (ids?: readonly string[]) => string[];
   /** Let suggestions go, all of them or those named: the text stays as it is. Returns their ids. */
@@ -831,7 +845,8 @@ export interface TextEditHandle {
   write: (options?: TextEditWritingOptions) => TextEditWriting | null;
   /**
    * Put a gap in place of the selection. Its words default to the selected ones. Returns false when
-   * there are none, or the text can't be changed.
+   * there are none, the text can't be changed, or `key` is no key (letters, digits, `.`, `_` and `-`,
+   * up to 64).
    */
   setGap: (gap?: { words?: string; key?: string | null }) => boolean;
   /**
@@ -896,7 +911,7 @@ export interface TextEditHandle {
    * which of the mentions with this id, from 0 in reading order. False when it is gone, or this
    * person can't write here. A chip's own hover card gets the same through
    * `InlineChipResolver.preview`'s `replace`.
-   * @example handle.current?.replaceMention("deal.d1.value", "₹18.9 lakh");
+   * @example handle.current?.replaceMention("deal.d1.value", "€18,900");
    */
   replaceMention: (id: string, text: string, at?: number) => boolean;
   /**
@@ -909,7 +924,8 @@ export interface TextEditHandle {
   /**
    * Dictation: the words are settled. Inserts `text` where the unsettled words stood (at the caret
    * when none show), as one undo step, removes the unsettled words and puts the caret after the
-   * text; a space goes first when the text before doesn't end in one.
+   * text; a space goes first when the text before doesn't end in one, and one stands after the caret
+   * when a word follows.
    */
   commitInterim: (text: string) => void;
   /** Dictation stopped or failed: remove the unsettled words and insert nothing. */
@@ -2396,11 +2412,21 @@ export interface TextEditProps {
    */
   onSuggestionOpen?: (id: string | null) => void;
   /**
-   * Suggestions were answered. `keep`: they are in the text now. `undo`: they are gone and the text
-   * is as it was.
+   * Suggestions were answered. It is told after the editor has written or undone: `keep`, they are in
+   * the text now; `undo`, they are gone and the text is as it was. With `onSuggestionsKeep` it is not
+   * called for `keep`.
    * @default undefined
    */
   onSuggestionsAnswer?: (ids: string[], answer: "keep" | "undo") => void;
+  /**
+   * Suggestions are to be kept, and the host writes them (a server that records who said yes). It is
+   * asked instead of writing: with it the editor writes nothing on Keep and Keep all, and
+   * `onSuggestionsAnswer` is not called for `keep`, only for `undo`. Each one stays in the text as being
+   * kept, with nothing to press, until it is taken out of `suggestions` or comes back with why it was
+   * `refused`.
+   * @default undefined
+   */
+  onSuggestionsKeep?: (ids: string[]) => void;
   /**
    * The suggestions that no longer fit, whenever that changes: their words were edited or deleted.
    * One comes back when the words do (<kbd>⌘Z</kbd>).
@@ -2817,6 +2843,7 @@ function TextEditRecord(props: TextEditProps) {
   const pendingValueRef = React.useRef<string | null>(null);
   // Dictation calls before the editor was in: replayed in order once it is.
   const pendingWriteRef = React.useRef<(() => void) | null>(null);
+  const stopPendingWriteRef = React.useRef<(() => void) | null>(null);
   const pendingDictationRef = React.useRef<
     (
       | { kind: "set"; text: string | null }
@@ -2914,7 +2941,14 @@ function TextEditRecord(props: TextEditProps) {
         let writing: TextEditWriting | null = null;
         let settle: (how: "done" | "stopped") => void = () => {};
         const early = { text: "", ended: false, stopped: false };
+        // One at a time, as in the editor itself.
+        stopPendingWriteRef.current?.();
+        stopPendingWriteRef.current = () => {
+          early.stopped = true;
+          settle("stopped");
+        };
         pendingWriteRef.current = () => {
+          stopPendingWriteRef.current = null;
           if (early.stopped) return;
           writing = editorHandle.current?.write(options) ?? null;
           if (!writing) return settle("stopped");
@@ -3129,8 +3163,10 @@ function TextEditRecord(props: TextEditProps) {
         .elementFromPoint(intent.x, intent.y)
         ?.closest("[data-slot=text-edit-gap]");
       if (gap && editor.view.dom.contains(gap)) {
-        const at = editor.view.posAtDOM(gap, 0);
-        place({ from: at, to: at + 1 });
+        place({
+          from: editor.view.posAtDOM(gap, 0),
+          to: editor.view.posAtDOM(gap, gap.childNodes.length),
+        });
         return release();
       }
       const pos = editor.view.posAtCoords({ left: intent.x, top: intent.y });

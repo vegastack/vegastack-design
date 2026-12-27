@@ -19,6 +19,11 @@ It appears only as a small signal, an agent toast's dot, never as a
 fill, a button, a heading or text. Agent words ("Scout is reading…") stay ink or muted, with the
 bolt beside them in the text's colour. At most one presence mark per row.
 
+One control may take a colour for AI: the microphone that changes the page someone writes (`MicButton`
+with `tone="ai"`), in the tag purple, with the frame of the box it listens in. Every other mic is
+neutral, in a message box and on a record alike, and so is everything else, Ask buttons included.
+`tone="ai"` is off unless a page's design asks for it.
+
 Words the Assistant suggests in a text (`suggestions` on `TextEdit`) stand on a soft ground in the tag
 purple until they are kept. Then they are text like any other.
 

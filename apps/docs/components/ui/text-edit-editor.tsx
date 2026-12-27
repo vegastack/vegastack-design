@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-IwE63GeGYLn1FIscBPKMd+oN4e5SVT2RTiEPrOTJM4M=
+// @vegastack text-edit@0.207.0 sha256-lu8WIRqcYYxIPw9SwUrmmr+FnSEXO7MbTeI5rvY4rXM=
 
 "use client";
 
@@ -186,6 +186,8 @@ import {
 import {
   TextEditSuggestionBar,
   TextEditSuggestionCapsule,
+  askSuggestionsIn,
+  blockById,
   keepSuggestionsIn,
   setActiveSuggestionIn,
   setSuggestionsIn,
@@ -196,8 +198,8 @@ import {
 } from "@/components/ui/text-edit-suggestions";
 import {
   gapSelected,
-  gapView,
   selectGapIn,
+  setGapIn,
   TextEditGapCapsule,
   textEditGaps,
 } from "@/components/ui/text-edit-gap";
@@ -2469,7 +2471,10 @@ const Shortcuts = Extension.create({
   },
 });
 
-/** Before the editor's own keys: <kbd>Backspace</kbd> under a table goes into its last cell. */
+/**
+ * Before the editor's own keys: <kbd>Backspace</kbd> at the start of a line under a table goes into the
+ * table's last cell, and takes the line along when it is empty.
+ */
 const TableEdge = Extension.create({
   name: "textEditTableEdge",
   priority: 1000,
@@ -2487,11 +2492,18 @@ const TableEdge = Extension.create({
         )
           return false;
         const before = $from.before();
-        if (state.doc.resolve(before).nodeBefore?.type.name !== "table")
-          return false;
+        const $before = state.doc.resolve(before);
+        if ($before.nodeBefore?.type.name !== "table") return false;
+        const { tr } = state;
+        // An empty line there is not needed any more.
+        if (
+          $from.parent.content.size === 0 &&
+          $before.parent.canReplace($before.index(), $before.index() + 1)
+        )
+          tr.delete(before, $from.after());
         view.dispatch(
-          state.tr
-            .setSelection(Selection.near(state.doc.resolve(before - 1), -1))
+          tr
+            .setSelection(Selection.near(tr.doc.resolve(before - 1), -1))
             .scrollIntoView(),
         );
         return true;
@@ -3288,12 +3300,22 @@ function insertedIn(tr: Transaction, range: { from: number; to: number }) {
 }
 
 /** Words in the document, and in a shared one the relative positions that follow them. */
-function locateWords(state: EditorState, anchor: TextEditAnchor) {
-  const given = anchor.y && {
-    start: Y.decodeRelativePosition(anchor.y.start),
-    end: Y.decodeRelativePosition(anchor.y.end),
-  };
-  const range = resolveAnchorY(state, anchor, given);
+function locateWords(
+  state: EditorState,
+  anchor: TextEditAnchor,
+  blockId?: string,
+) {
+  const given =
+    anchor.y && blockId === undefined
+      ? {
+          start: Y.decodeRelativePosition(anchor.y.start),
+          end: Y.decodeRelativePosition(anchor.y.end),
+        }
+      : undefined;
+  const range =
+    blockId === undefined
+      ? resolveAnchorY(state, anchor, given)
+      : wordsInBlock(state.doc, blockId, anchor);
   if (!range) return null;
   const y = yBinding(state);
   const refs: YRefs | null =
@@ -3303,6 +3325,24 @@ function locateWords(state: EditorState, anchor: TextEditAnchor) {
       end: relativeAt(y, range.to, -1),
     });
   return { ...range, refs };
+}
+
+/** Words in one block, only when they stand there exactly once with the sides given. */
+function wordsInBlock(
+  doc: PMNode,
+  blockId: string,
+  { quote, prefix, suffix }: TextAnchor,
+) {
+  const pos = blockById(doc, blockId);
+  const block = pos === null ? null : doc.nodeAt(pos);
+  if (pos === null || !block || block.isLeaf || !quote) return null;
+  const text = anchorText(block);
+  const whole = prefix + quote + suffix;
+  const at = text.indexOf(whole);
+  if (at === -1 || text.indexOf(whole, at + 1) !== -1) return null;
+  const start = at + prefix.length;
+  const range = offsetsToRange(block, start, start + quote.length);
+  return range && { from: pos + 1 + range.from, to: pos + 1 + range.to };
 }
 
 /** Resolve an anchor in `doc`: offsets → context → unique quote, then into document positions. */
@@ -3963,6 +4003,22 @@ function gapBefore(doc: PMNode, pos: number, text: string): string {
   return before && !/\s$/.test(before) && !/^\s/.test(text) ? " " : "";
 }
 
+/** Whether a word, of any script, starts at `pos`. Two units are read: some letters are a pair. */
+function wordAt(doc: PMNode, pos: number): boolean {
+  const $pos = doc.resolve(pos);
+  return (
+    $pos.parent.inlineContent &&
+    /^[\p{L}\p{N}]/u.test(
+      doc.textBetween(pos, Math.min(pos + 2, $pos.end()), undefined, "\uFFFC"),
+    )
+  );
+}
+
+/** The space dictated words need when a word follows `pos` at once. */
+function gapAfter(doc: PMNode, pos: number, text: string): string {
+  return wordAt(doc, pos) && !/\s$/.test(text) ? " " : "";
+}
+
 /** What dictation has written since it began (`TextEditHandle.beginDictation`), to take back whole. */
 type Said = readonly {
   from: number;
@@ -3970,41 +4026,52 @@ type Said = readonly {
   /** Something was put in among the said words here, so a word at this edge may be one typed into. */
   cutStart?: boolean;
   cutEnd?: boolean;
+  /** The space after the said words (`gapAfter`), `cutStart` when something was typed right before it. */
+  gap?: boolean;
 }[];
-type SaidMeta = { begin: true } | { add: { from: number; to: number } };
+type SaidMeta = { begin: true } | { add: Said };
 
 const SAID_KEY = new PluginKey<Said>("textEditSaid");
 
-/** Said ranges that touch or overlap as one: where two settled chunks meet is not an edge. */
-function joined(said: Said): Said {
+/**
+ * Said ranges that touch or overlap as one: where two settled chunks meet is not an edge. A `gap` stays
+ * a range of its own, or typing before it would count as typing into the said words, until `gaps`.
+ */
+function joined(said: Said, gaps = false): Said {
   const runs: { -readonly [K in keyof Said[number]]: Said[number][K] }[] = [];
   for (const part of [...said].sort((a, b) => a.from - b.from)) {
     const last = runs.at(-1);
-    if (last && part.from <= last.to) {
+    if (last && part.from <= last.to && (gaps || (!part.gap && !last.gap))) {
       if (part.to < last.to) continue;
       last.to = part.to;
       last.cutEnd = part.cutEnd;
+      if (part.gap && part.cutStart) last.cutStart = true;
     } else runs.push({ ...part });
   }
   return runs;
 }
 
-/** Where the said words are after a change; what the change put in among them was not said. */
-function saidAfter(said: Said, tr: Transaction): Said {
+/** Where the said words are after a change; what the change put in among them was not said, unless `saying`. */
+function saidAfter(said: Said, tr: Transaction, saying: boolean): Said {
   let next = said;
   for (const map of tr.mapping.maps)
     next = next.flatMap((range) => {
-      const { from, to } = range;
+      const { from, to, gap } = range;
       const parts: Said[number][] = [];
       let start = from;
       let cutStart = range.cutStart;
       map.forEach((oldStart, oldEnd, newStart, newEnd) => {
+        if (gap && !saying && newStart < newEnd && oldEnd === from)
+          cutStart = true;
         if (newStart === newEnd || oldStart >= to || oldEnd <= from) return;
-        parts.push({ from: start, to: oldStart, cutStart, cutEnd: true });
+        parts.push({ from: start, to: oldStart, cutStart, cutEnd: true, gap });
         start = oldEnd;
         cutStart = true;
       });
-      return [...parts, { from: start, to, cutStart, cutEnd: range.cutEnd }]
+      return [
+        ...parts,
+        { from: start, to, cutStart, cutEnd: range.cutEnd, gap },
+      ]
         .filter((part) => part.from < part.to)
         .map((part) => ({
           ...part,
@@ -4019,11 +4086,14 @@ function saidAfter(said: Said, tr: Transaction): Said {
 /**
  * What ✕ deletes: the said words, whole. A word someone typed into is theirs and stays, and what is
  * left on either side of it keeps one space between. Said words that only stand next to typed ones,
- * a full stop, a line break or a chip all go.
+ * a full stop, a line break or a chip all go. So does the space after them, unless something typed
+ * stands before it and needs it.
  */
 function saidToDelete(doc: PMNode, said: Said): Said {
-  return joined(said)
-    .map(({ from, to, cutStart, cutEnd }) => {
+  return joined(said, true)
+    .map(({ from, to, cutStart: cut, cutEnd, gap }) => {
+      // Its words deleted by hand: the space may stand between two typed words by now.
+      const cutStart = cut || gap;
       const $from = doc.resolve(from);
       const { parent } = $from;
       if (!parent.inlineContent || to > $from.end()) return { from, to };
@@ -4037,11 +4107,7 @@ function saidToDelete(doc: PMNode, said: Said): Said {
       let [a, b] = [from, to];
       if (cutStart && letter(a - 1)) while (a < b && letter(a)) a += 1;
       if (cutEnd && letter(b)) while (a < b && letter(b - 1)) b -= 1;
-      if (
-        (cutStart || cutEnd) &&
-        letter(a - 1) &&
-        /[\p{L}\p{N}]/u.test(at(b))
-      ) {
+      if ((cutStart || cutEnd) && letter(a - 1) && wordAt(doc, b)) {
         if (a < b && space(b - 1)) b -= 1;
         else if (a < b && space(a)) a += 1;
       }
@@ -4068,8 +4134,8 @@ const Interim = Extension.create({
           apply(tr, value) {
             const meta = tr.getMeta(SAID_KEY) as SaidMeta | undefined;
             if (meta && "begin" in meta) return [];
-            const kept = tr.docChanged ? saidAfter(value, tr) : value;
-            return meta ? joined([...kept, meta.add]) : kept;
+            const kept = tr.docChanged ? saidAfter(value, tr, !!meta) : value;
+            return meta ? joined([...kept, ...meta.add]) : kept;
           },
         },
       }),
@@ -4106,19 +4172,21 @@ const Interim = Extension.create({
           decorations(state) {
             const interim = INTERIM_KEY.getState(state);
             if (!interim) return null;
+            const { pos, text } = interim;
+            const words = `${gapBefore(state.doc, pos, text)}${text}${gapAfter(state.doc, pos, text)}`;
             return DecorationSet.create(state.doc, [
               PMDecoration.widget(
-                interim.pos,
+                pos,
                 () => {
                   const span = document.createElement("span");
                   span.className = "text-muted-foreground";
                   span.dataset.slot = "text-edit-interim";
-                  span.textContent = `${gapBefore(state.doc, interim.pos, interim.text)}${interim.text}`;
+                  span.textContent = words;
                   return span;
                 },
                 {
                   // Drawn again when the words change; the caret sits after them.
-                  key: `interim:${gapBefore(state.doc, interim.pos, interim.text)}${interim.text}`,
+                  key: `interim:${words}`,
                   side: -1,
                   marks: [],
                   ignoreSelection: true,
@@ -4143,8 +4211,9 @@ function setInterimIn(editor: Editor, text: string | null) {
 
 /**
  * Settle dictation's words: insert `text` where the unsettled words stood (else at the caret), with
- * a space before it when the text there doesn't end in one, as one undo step; the unsettled words
- * go and the caret lands after the text.
+ * a space before it when the text there doesn't end in one and a space after it when a word follows,
+ * as one undo step; the unsettled words go and the caret lands after the text, before that space, so
+ * what is said next brings its own.
  */
 function commitInterimIn(editor: Editor, text: string) {
   const { state } = editor;
@@ -4155,10 +4224,13 @@ function commitInterimIn(editor: Editor, text: string) {
   } satisfies InterimMeta);
   if (text) {
     const words = `${gapBefore(state.doc, pos, text)}${text}`;
-    tr.insertText(words, pos);
-    tr.setSelection(TextSelection.create(tr.doc, pos + words.length));
+    const gap = gapAfter(state.doc, pos, text);
+    const end = pos + words.length;
+    tr.insertText(`${words}${gap}`, pos);
+    tr.setSelection(TextSelection.create(tr.doc, end));
+    const add: Said = [{ from: pos, to: end }];
     tr.setMeta(SAID_KEY, {
-      add: { from: pos, to: pos + words.length },
+      add: gap ? [...add, { from: end, to: end + 1, gap: true }] : add,
     } satisfies SaidMeta);
   }
   // Its own undo step (ProseMirror's and a shared document's), never merged with what was typed
@@ -5457,8 +5529,7 @@ function mentionBehaviour(runtime: EditorRuntime) {
         if (!selection.empty) return false;
         const $pos = selection.$from;
         const beside = before ? $pos.nodeBefore : $pos.nodeAfter;
-        if (beside?.type.name !== "mention" && beside?.type.name !== "gap")
-          return false;
+        if (beside?.type.name !== "mention") return false;
         const from = before ? $pos.pos - beside.nodeSize : $pos.pos;
         this.editor.view.dispatch(
           this.editor.state.tr.delete(from, from + beside.nodeSize),
@@ -7397,10 +7468,6 @@ function buildExtensions(
               "[data-slot=task-inline-title],[data-slot=task-inline-open]",
             ) !== null,
         }),
-      gap:
-        () =>
-        ({ node }) =>
-          gapView(node),
       callout: () =>
         ReactNodeViewRenderer(CalloutView, { attrs: changeAttrsOf }),
       toggle: () =>
@@ -9476,12 +9543,13 @@ function startBlockDrag(
     place();
     frame = requestAnimationFrame(scrollTick);
   };
-  const onRemote = ({ transaction }: { transaction: Transaction }) => {
-    if (!transaction.docChanged || !isChangeOrigin(transaction)) return;
+  // A colleague's change, or text that is arriving here.
+  const onChange = ({ transaction }: { transaction: Transaction }) => {
+    if (!transaction.docChanged) return;
     measure();
     if (target) place();
   };
-  editor.on("transaction", onRemote);
+  editor.on("transaction", onChange);
   // Synchronous (tiptap's `focus()` waits a frame): the edit session opens before the move.
   editor.view.focus();
   startDrag(event, dom, {
@@ -9504,7 +9572,7 @@ function startBlockDrag(
     onClick: handlers.onClick,
     onEnd: () => {
       cancelAnimationFrame(frame);
-      editor.off("transaction", onRemote);
+      editor.off("transaction", onChange);
       held.release();
       lastHeld?.release();
       handlers.setLine(null);
@@ -13824,6 +13892,7 @@ export function TextEditEditor({
   activeSuggestionId,
   onSuggestionOpen,
   onSuggestionsAnswer,
+  onSuggestionsKeep,
   onSuggestionsGone,
   gapOffer,
   suggestionActions,
@@ -13948,6 +14017,7 @@ export function TextEditEditor({
     onAnnotationsLayout,
     onSuggestionOpen,
     onSuggestionsAnswer,
+    onSuggestionsKeep,
     onSuggestionsGone,
     onPendingUploadsChange,
     onFailedUploadsChange,
@@ -13972,6 +14042,7 @@ export function TextEditEditor({
       onAnnotationsLayout,
       onSuggestionOpen,
       onSuggestionsAnswer,
+      onSuggestionsKeep,
       onSuggestionsGone,
       onPendingUploadsChange,
       onFailedUploadsChange,
@@ -15969,6 +16040,7 @@ export function TextEditEditor({
         event.key.toLowerCase() === "k" &&
         allowsKind("link")
       ) {
+        if (gapSelected(view.state)) return true;
         event.preventDefault();
         // The editor's ⌘K is the link panel; an app's own ⌘K palette must not open too.
         event.stopPropagation();
@@ -16694,6 +16766,13 @@ export function TextEditEditor({
     (answer: "keep" | "undo", ids?: readonly string[]): string[] => {
       const ed = editorRef.current;
       if (!ed || ed.isDestroyed) return [];
+      const ask = callbacks.current.onSuggestionsKeep;
+      // The host writes it: nothing here is, and nothing is answered yet.
+      if (answer === "keep" && ask) {
+        const asked = askSuggestionsIn(ed, ids);
+        if (asked.length > 0) ask(asked);
+        return asked;
+      }
       const answered =
         answer === "keep"
           ? keepSuggestionsIn(ed, ids, dispatchOwnStep)
@@ -16937,23 +17016,23 @@ export function TextEditEditor({
       write: (options = {}) => {
         const ed = editorRef.current;
         return ed && !ed.isDestroyed
-          ? startWriting(ed, options, WRITING_RUNTIME, commitNow)
+          ? startWriting(
+              ed,
+              options,
+              {
+                ...WRITING_RUNTIME,
+                fit: blockList
+                  ? (doc) => toAllowedBlocks(doc, blockList).doc
+                  : undefined,
+              },
+              commitNow,
+            )
           : null;
       },
-      setGap: ({ words, key } = {}) => {
+      setGap: (gap = {}) => {
         const ed = editorRef.current;
-        if (!ed || ed.isDestroyed || !ed.isEditable) return false;
-        const { from, to, $from, $to } = ed.state.selection;
-        if (!$from.parent.isTextblock || !$from.sameParent($to)) return false;
-        const text = (words ?? ed.state.doc.textBetween(from, to, " "))
-          .replace(/\s+/g, " ")
-          .trim();
-        return (
-          text !== "" &&
-          ed.commands.insertContentAt(
-            { from, to },
-            { type: "gap", attrs: { words: text, key: key ?? null } },
-          )
+        return Boolean(
+          ed && !ed.isDestroyed && ed.isEditable && setGapIn(ed, gap),
         );
       },
       selectGap: (to = "next") => {

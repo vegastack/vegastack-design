@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-IwE63GeGYLn1FIscBPKMd+oN4e5SVT2RTiEPrOTJM4M=
+// @vegastack text-edit@0.207.0 sha256-lu8WIRqcYYxIPw9SwUrmmr+FnSEXO7MbTeI5rvY4rXM=
 
 "use client";
 
@@ -924,7 +924,8 @@ export interface TextEditHandle {
   /**
    * Dictation: the words are settled. Inserts `text` where the unsettled words stood (at the caret
    * when none show), as one undo step, removes the unsettled words and puts the caret after the
-   * text; a space goes first when the text before doesn't end in one.
+   * text; a space goes first when the text before doesn't end in one, and one stands after the caret
+   * when a word follows.
    */
   commitInterim: (text: string) => void;
   /** Dictation stopped or failed: remove the unsettled words and insert nothing. */

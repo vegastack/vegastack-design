@@ -1782,6 +1782,60 @@ test("cells mode: Shift+arrows and Shift+click extend a range by id; a plain mov
   expect(inRange()).toHaveLength(9);
 });
 
+test("cells mode: after Shift+click on a value, Delete empties the range", async () => {
+  const onCellsCommit = vi.fn(async () => []);
+  // A value a click opens (`readOnlyHint` off) keeps the focus for itself, but not from Shift.
+  await render(
+    cellsGrid({
+      onCellsCommit,
+      columns: [
+        { key: "name", header: "Name", editable: { type: "text" } },
+        {
+          key: "stage",
+          header: "Stage",
+          readOnlyHint: false,
+          editable: { type: "text" },
+        },
+        {
+          key: "amount",
+          header: "Amount",
+          editable: {
+            type: "select",
+            options: [{ value: "1", label: "One" }],
+          },
+        },
+      ],
+    }),
+  );
+  await userEvent.click(cellAt("d1", "name"));
+  await userEvent.click(
+    cellAt("d2", "stage").querySelector<HTMLElement>(
+      '[data-slot="editable-cell-display"]',
+    )!,
+    { modifiers: ["Shift"] },
+  );
+  expect(document.activeElement).toBe(cellAt("d2", "stage"));
+  await userEvent.keyboard("{Delete}");
+  await expect.poll(() => onCellsCommit.mock.calls.length).toBe(1);
+  // A choice's own list stays closed too, and a plain click still opens the value.
+  await userEvent.click(
+    cellAt("d2", "amount").querySelector<HTMLElement>(
+      '[data-slot="select-trigger"]',
+    )!,
+    { modifiers: ["Shift"] },
+  );
+  expect(document.activeElement).toBe(cellAt("d2", "amount"));
+  expect(document.querySelector('[role="listbox"]')).toBeNull();
+  await userEvent.click(
+    cellAt("d1", "stage").querySelector<HTMLElement>(
+      '[data-slot="editable-cell-display"]',
+    )!,
+  );
+  await expect
+    .poll(() => cellAt("d1", "stage").querySelector("input"))
+    .not.toBeNull();
+});
+
 test("cells mode: Shift+Space a row, Ctrl+Space a column, ⌘/Ctrl+A all, Escape back to one cell", async () => {
   await render(cellsGrid());
   cellAt("d2", "stage").focus();
@@ -3203,7 +3257,10 @@ test("a column hidden from its own menu gives the focus to the header that takes
     .element(later.getByRole("menuitem", { name: "Hide" }))
     .toBeInTheDocument();
   await userEvent.keyboard("{Escape}");
-  await new Promise((r) => setTimeout(r, 1200));
+  // A host that passes new columns meanwhile doesn't make the closing any later.
+  await new Promise((r) => setTimeout(r, 800));
+  await later.rerender(<Host />);
+  await new Promise((r) => setTimeout(r, 400));
   (document.activeElement as HTMLElement).blur();
   await later.rerender(<Host gone />);
   await new Promise((r) => setTimeout(r, 100));

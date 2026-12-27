@@ -392,8 +392,16 @@ export function filterBuilderTableEditors(): ReactNode {
 }
 
 const SORT_FIELDS = [
-  { key: "due", label: "Due" },
-  { key: "qty", label: "Qty" },
+  {
+    key: "due",
+    label: "Due",
+    directions: { ascending: "Soonest first", descending: "Latest first" },
+  },
+  {
+    key: "qty",
+    label: "Qty",
+    directions: { ascending: "Smallest first", descending: "Largest first" },
+  },
   { key: "status", label: "Status" },
   { key: "owner", label: "Owner" },
 ];

@@ -1,6 +1,6 @@
 ---
 title: Cover
-description: One picture for a space, a project, a collection or a product — an image, a drawing on a ground of its hue, or the ground alone, at one crop and one corner.
+description: One picture for a page, a space, a project, a collection or a product — an image, one of 54 drawings, or a ground of its hue, at one crop.
 audience: public
 registry: cover
 status: preview
@@ -49,6 +49,28 @@ own corner. Lay it under the content.
 
 <ComponentPreview name="coverBand" file="components/preview/cover.tsx" />
 
+### Drawings
+
+Pages and templates take a drawing from the catalogue: 54 of our own in nine groups. Store its
+`name`. `cover-art` holds names, labels, groups and tones and is light enough for any page; the
+drawings themselves load, a group at a time, when a cover shows one. They keep their colours in dark,
+like a photograph.
+
+<ComponentPreview name="coverCatalogue" file="components/preview/cover.tsx" />
+
+`coverArtSvg(name)` gives a drawing as an SVG of its own, for a PDF or a picture made on a server; a
+name that is none of ours gives nothing. What a drawing refers to inside is named after it, so
+several can stand in one document. In the page a drawing is an image with a `data:` address: a
+content security policy needs `data:` in `img-src`.
+
+### Strip
+
+`shape="strip"` is a low cover, 46px, with a clean edge, over the first lines of a page. It shows the
+part of a drawing its subject stands in. The cover above the
+page's own title is [`PageCover`](/docs/components/page-cover).
+
+<ComponentPreview name="coverStrip" file="components/preview/cover.tsx" />
+
 ## API Reference
 
 <ApiTable path="../../packages/ui/registry/ui/cover.tsx" name="CoverProps" />
@@ -58,7 +80,7 @@ own corner. Lay it under the content.
 - The name beside a cover says what it is, so `alt` is empty by default. Pass one only when the
   picture shows something the name does not.
 - No text sits on a cover, so its ground may be stronger than a page's.
-- It never moves. The card around it answers hover with a background fill (MOT-20).
+- It never moves; a drawing fades in once when it has loaded. The card around it answers hover with a background fill (MOT-20).
 
 <StatesTested name="cover" />
 

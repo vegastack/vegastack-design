@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-IwE63GeGYLn1FIscBPKMd+oN4e5SVT2RTiEPrOTJM4M=
+// @vegastack text-edit@0.207.0 sha256-lu8WIRqcYYxIPw9SwUrmmr+FnSEXO7MbTeI5rvY4rXM=
 
 // @vegastack text-edit
 
@@ -52,6 +52,8 @@ export interface TextEditWritingRuntime {
         lastChange: number;
       }
     | undefined;
+  /** The blocks as this editor may hold them (`blocks`). */
+  fit?: (doc: JSONContent) => JSONContent;
 }
 
 type Fresh = { from: number; to: number; until: number };
@@ -127,12 +129,15 @@ export function stopWriting(editor: Editor | null): boolean {
 
 /** Markdown that is still coming, up to where nothing can change what it is any more. */
 export function settledMarkdown(source: string): string {
-  const text = source.slice(0, source.search(/\S*$/));
+  // By hand, as every look at a whole text here: a pattern would try each of its places.
+  let whole = source.length;
+  while (whole > 0 && /\S/.test(source[whole - 1]!)) whole -= 1;
+  const text = source.slice(0, whole);
   const block = text.lastIndexOf("\n\n") + 1;
   const last = text.slice(block);
   if (/^\n*(`{3,}|~{3,})/.test(last)) return text;
   // A table is one once its second line is there, and grows by whole lines.
-  if (/^\n*\s*\|/.test(last)) {
+  if (last.trimStart().startsWith("|")) {
     const lines = last.trimStart().split("\n");
     return lines.length < 3
       ? text.slice(0, block)
@@ -141,15 +146,16 @@ export function settledMarkdown(source: string): string {
   const line = text.lastIndexOf("\n") + 1;
   let rest = text.slice(line);
   // A line that is only its sign (`-`, `##`, `- [ ]`) waits for its words.
-  if (/^\s*(?:#{1,6}|[-*+]|\d+[.)]|>)?\s*(?:\[[ xX]?\]?)?\s*$/.test(rest))
+  if (/^(?:#{1,6}|[-*+]|\d+[.)]|>)?\s*(?:\[[ xX]?\]?)?$/.test(rest.trim()))
     return text.slice(0, line);
   // Up to the last mark, or link, that has begun and not ended.
   for (const mark of ["`", "**", "~~", "=="]) {
     const parts = rest.split(mark);
     if (parts.length % 2 === 0) rest = parts.slice(0, -1).join(mark);
   }
+  const words = rest.search(/\S/);
   const stars = [...rest.matchAll(/(?<!\*)\*(?!\*)/g)].filter(
-    ({ index }) => rest.slice(0, index).trim() !== "",
+    ({ index }) => index > words,
   );
   if (stars.length % 2) rest = rest.slice(0, stars.at(-1)!.index);
   const under = [...rest.matchAll(/(?<![\p{L}\p{N}_])_(?=\S)/gu)].at(-1);
@@ -162,6 +168,18 @@ export function settledMarkdown(source: string): string {
   )
     rest = rest.slice(0, rest[open - 1] === "!" ? open - 1 : open);
   return text.slice(0, line) + rest;
+}
+
+/** Text for inside a line: a break in it is a space. */
+export function oneLine(text: string): string {
+  const lines = text.split("\n");
+  return lines
+    .map((line, at) => {
+      const start = at === 0 ? line : line.trimStart();
+      return at === lines.length - 1 ? start : start.trimEnd();
+    })
+    .filter((line, at) => line || at === lines.length - 1)
+    .join(" ");
 }
 
 const WORD = /\s*\S+/g;
@@ -196,6 +214,36 @@ function firstWords(content: Fragment, count: number): Fragment {
     break;
   }
   return Fragment.fromArray(out);
+}
+
+/** The same blocks and words, whatever ids and marks the editor gave them since. */
+function sameWords(a: Fragment, b: Fragment): boolean {
+  const run = (content: Fragment) =>
+    content.content.every((node) => node.isInline);
+  if (run(a) && run(b))
+    return (
+      a.size === b.size &&
+      a.textBetween(0, a.size, "\n", "\uFFFC") ===
+        b.textBetween(0, b.size, "\n", "\uFFFC")
+    );
+  return (
+    a.childCount === b.childCount &&
+    a.content.every(
+      (node, index) =>
+        node.type === b.child(index).type &&
+        sameWords(node.content, b.child(index).content),
+    )
+  );
+}
+
+/** What stands from one place to another in the same parent; null when they aren't. */
+function between(doc: PMNode, from: number, to: number): Fragment | null {
+  if (from < 0 || to > doc.content.size || from > to) return null;
+  const $from = doc.resolve(from);
+  const $to = doc.resolve(to);
+  return $from.sameParent($to)
+    ? $from.parent.content.cut($from.parentOffset, $to.parentOffset)
+    : null;
 }
 
 /** Where blocks are written: over the empty line there, or under the block at `pos`. */
@@ -311,18 +359,20 @@ export function startWriting(
   const contentNow = (): Fragment => {
     const ready = ended ? source : settledMarkdown(source);
     if (parsed?.source === ready) return parsed.content;
-    const json = editor.markdown?.parse(
-      inline ? ready.replace(/\s*\n\s*/g, " ") : ready,
-    ) as JSONContent | undefined;
-    let nodes = (json?.content ?? []).map((node) => schema.nodeFromJSON(node));
+    const line = inline ? oneLine(ready) : ready;
+    const json = editor.markdown?.parse(line) as JSONContent | undefined;
+    const fitted = json && (runtime.fit?.(json) ?? json);
+    let nodes = (fitted?.content ?? []).map((node) =>
+      schema.nodeFromJSON(node),
+    );
     if (inline) {
       // One line of text: "1. January" is no list here.
-      const [line, ...more] = nodes;
+      const [only, ...more] = nodes;
       nodes =
-        line?.type.name === "paragraph" && more.length === 0
-          ? [...line.content.content]
-          : ready.trim()
-            ? [schema.text(ready.trim())]
+        only?.type.name === "paragraph" && more.length === 0
+          ? [...only.content.content]
+          : line.trim()
+            ? [schema.text(line.trim())]
             : [];
       if (nodes.length > 0 && spaced) nodes.unshift(schema.text(" "));
     }
@@ -339,7 +389,6 @@ export function startWriting(
   const write = (next: Fragment): boolean => {
     const to = end.get();
     if (to === null) return false;
-    const from = to - old.size;
     const { state } = editor;
     const before = wrap(old);
     const after = wrap(next);
@@ -355,8 +404,8 @@ export function startWriting(
     const at = to - (old.size - a);
     const read = (doc: PMNode, x: number, y: number) =>
       doc.textBetween(x, y, "\n", "\uFFFC");
-    if (at < 0 || read(state.doc, at, to) !== read(before, a, old.size)) {
-      // Someone is in the line being written: it is theirs now, and comes again under it.
+    /** Someone is in the line being written: it is theirs now, and comes again under it. */
+    const leave = () => {
       if (inline || !touched) return false;
       touched = false;
       skip += Math.max(0, old.childCount - 1);
@@ -364,21 +413,42 @@ export function startWriting(
       shown = 0;
       parsed = null;
       return true;
-    }
-    const { tr } = state;
+    };
+    if (at < 0 || read(state.doc, at, to) !== read(before, a, old.size))
+      return leave();
+    // The blocks that change, as they are and as they shall be.
+    let same = 0;
+    while (
+      same < Math.min(old.childCount, next.childCount) &&
+      old.child(same).eq(next.child(same))
+    )
+      same += 1;
+    const rest = (content: Fragment) =>
+      Fragment.fromArray(content.content.slice(same));
+    const was = rest(old);
+    const will = rest(next);
+    const from = to - was.size;
+    const grown = from + will.size;
+    let { tr } = state;
+    let fits = false;
     try {
       tr.replace(at, at + (ends.a - a), after.slice(a, ends.b));
+      const now = between(tr.doc, from, grown);
+      fits = now !== null && sameWords(now, will);
     } catch {
-      // Not to be cut there: all of it again, when all of it is still ours.
-      if (from < 0 || read(state.doc, from, to) !== read(before, 0, old.size))
-        return false;
-      tr.replaceWith(from, to, next);
+      // Not to be cut there.
     }
-    const grown = to + (tr.doc.content.size - state.doc.content.size);
+    // A table and the words after it can't be opened in one cut: whole blocks for whole blocks.
+    if (!fits) {
+      const now = between(state.doc, from, to);
+      if (!now || !sameWords(now, was)) return leave();
+      tr = state.tr.replaceWith(from, to, will);
+    }
+    const behind = state.doc.content.size - to;
     if (!still)
       tr.setMeta(KEY, {
         fresh: {
-          from: Math.min(at, grown),
+          from: Math.min(fits ? at : from, grown),
           to: grown,
           until: Date.now() + FADE_MS,
         },
@@ -410,7 +480,7 @@ export function startWriting(
     old = next;
     touched = false;
     end.release();
-    end = runtime.hold(editor, grown);
+    end = runtime.hold(editor, editor.state.doc.content.size - behind);
     return true;
   };
 
@@ -431,16 +501,27 @@ export function startWriting(
   const stop = () => finish("stopped");
 
   const tick = () => {
+    try {
+      step();
+    } catch (error) {
+      // Whoever waits for its end hears of it.
+      stop();
+      throw error;
+    }
+  };
+  const step = () => {
     timer = undefined;
     if (over || editor.isDestroyed) return;
+    // Made read-only meanwhile.
+    if (!editor.isEditable) return stop();
     const now = performance.now();
     const ticks = Math.max(1, Math.floor((now - last) / TICK_MS));
     last = now;
     const content = contentNow();
     const total = countWords(content);
     if (shown < total) {
-      const step = Math.max(1, Math.ceil((total - shown) / CATCH_UP_TICKS));
-      shown = still ? total : Math.min(total, shown + step * ticks);
+      const words = Math.max(1, Math.ceil((total - shown) / CATCH_UP_TICKS));
+      shown = still ? total : Math.min(total, shown + words * ticks);
       if (!write(shown >= total ? content : firstWords(content, shown)))
         return stop();
     } else if (ended) {

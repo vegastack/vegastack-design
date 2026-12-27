@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.206.0 sha256-gQfG8d+W2As75KlC5SlpDJ3bfT+uqwzk5bcpWZ00kZw=
+// @vegastack filter-builder@0.207.1 sha256-T4DvMlBhzBOfxjMI5LsZZkcuTJo1cNMlcuFahIt8IJI=
 
 "use client";
 
@@ -1724,10 +1724,20 @@ export interface SortBuilderEntry {
   dir: "asc" | "desc";
 }
 
+/** A field `SortBuilder` can sort by. */
+export interface SortField extends Pick<FilterField, "key" | "label" | "icon"> {
+  /**
+   * What its two directions are called, in the words people use for its values ("A to Z",
+   * "Smallest first").
+   * @default the builder's "Ascending" and "Descending"
+   */
+  directions?: { ascending: string; descending: string };
+}
+
 /** Props accepted by `SortBuilder`. */
 export interface SortBuilderProps {
   /** The fields that can sort — the same vocabulary `FilterBuilder` takes. */
-  vocabulary: readonly Pick<FilterField, "key" | "label" | "icon">[];
+  vocabulary: readonly SortField[];
   /** The sort keys, first one first. */
   value: readonly SortBuilderEntry[];
   /** Called with the next keys. */
@@ -1777,9 +1787,9 @@ export interface SortBuilderLabels {
   addSort: string;
   /** The note that replaces the append action at `max`. */
   limit: (max: number) => string;
-  /** The direction options. */
+  /** The direction options of a field that brings no `directions`. */
   ascending: string;
-  /** The direction options. */
+  /** The direction options of a field that brings no `directions`. */
   descending: string;
 }
 
@@ -1908,8 +1918,8 @@ function FieldSelect({
 /**
  * `SortBuilder` — up to three sort keys, first one first: a field and a direction per row, drag
  * (or the keyboard move mode) to reorder on `SortableList`, × to remove, "Add sort" to append the
- * next free field. `readOnly` shows the keys as removable `FilterChip`s. It edits data; the host
- * sorts.
+ * next free field. A field's `directions` name its two orders in its own words. `readOnly` shows
+ * the keys as removable `FilterChip`s. It edits data; the host sorts.
  *
  * @example
  * <SortBuilder
@@ -1933,6 +1943,10 @@ export function SortBuilder({
   const labels = { ...SORT_BUILDER_LABELS, ...labelsProp };
   const labelOf = (key: string) =>
     vocabulary.find((f) => f.key === key)?.label ?? key;
+  const directionsOf = (key: string) =>
+    vocabulary.find((f) => f.key === key)?.directions ?? labels;
+  // One width for every row, so the directions line up: wider once a field brings its own words.
+  const worded = vocabulary.some((f) => f.directions);
   const taken = value.map((entry) => entry.key);
   const free = remaining(vocabulary, taken);
   const rows = useRowIds(value.length);
@@ -1963,7 +1977,11 @@ export function SortBuilder({
                 <ArrowDownWideNarrow aria-hidden />
               )
             }
-            value={entry.dir === "asc" ? "ascending" : "descending"}
+            value={
+              vocabulary.find((f) => f.key === entry.key)?.directions?.[
+                entry.dir === "asc" ? "ascending" : "descending"
+              ] ?? (entry.dir === "asc" ? "ascending" : "descending")
+            }
             removeLabel={`Remove sort by ${labelOf(entry.key)}`}
             onRemove={() => onChange(value.filter((_, i) => i !== index))}
           />
@@ -1980,6 +1998,8 @@ export function SortBuilder({
   return (
     <div
       data-slot="sort-builder"
+      // The toolbar's popover grows with it.
+      data-worded={worded ? "" : undefined}
       className={cn("flex min-w-0 flex-col gap-1", className)}
     >
       {header ? (
@@ -2036,7 +2056,10 @@ export function SortBuilder({
               }
             />
             <Select
-              items={{ asc: labels.ascending, desc: labels.descending }}
+              items={{
+                asc: directionsOf(item.key).ascending,
+                desc: directionsOf(item.key).descending,
+              }}
               value={item.dir}
               onValueChange={(dir) =>
                 onChange(
@@ -2053,13 +2076,20 @@ export function SortBuilder({
                 size="sm"
                 variant="ghost"
                 aria-label={`${item.label} direction`}
-                className="h-7 w-28 shrink-0 px-1.5 text-sm font-normal text-muted-foreground hover:border-transparent state-layer"
+                className={cn(
+                  "h-7 shrink-0 px-1.5 text-sm font-normal text-muted-foreground hover:border-transparent state-layer",
+                  worded ? "w-40" : "w-28",
+                )}
               >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="asc">{labels.ascending}</SelectItem>
-                <SelectItem value="desc">{labels.descending}</SelectItem>
+                <SelectItem value="asc">
+                  {directionsOf(item.key).ascending}
+                </SelectItem>
+                <SelectItem value="desc">
+                  {directionsOf(item.key).descending}
+                </SelectItem>
               </SelectContent>
             </Select>
           </span>

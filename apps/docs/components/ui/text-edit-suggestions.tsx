@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-IwE63GeGYLn1FIscBPKMd+oN4e5SVT2RTiEPrOTJM4M=
+// @vegastack text-edit@0.207.0 sha256-lu8WIRqcYYxIPw9SwUrmmr+FnSEXO7MbTeI5rvY4rXM=
 
 "use client";
 
@@ -23,12 +23,15 @@ import {
   type EditorState,
   type Transaction,
 } from "@tiptap/pm/state";
+import { Transform } from "@tiptap/pm/transform";
 import { Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
 import { Toolbar } from "@base-ui/react/toolbar";
 import { Sparkles } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { leafText } from "@/lib/text-anchor-doc";
+import { readGap } from "@/lib/text-edit-grammar";
 import { useOpenLink } from "@/components/ui/link-provider";
 import type {
   TextEditAnchor,
@@ -43,17 +46,19 @@ until one is kept, and keeping writes it as one undo step.
 
 Each suggestion holds on to its words. They follow every edit (a shared document's by Yjs relative
 positions), and as soon as they read differently the suggestion is out of date: hidden, never
-written, and back when the words are.
+written, and back when the words are. One that names its block is looked for in that block alone, after
+every change, as whoever writes it on a server does.
 --- */
 
 /** What the editor lends to its suggestions. */
 export interface TextEditSuggestionRuntime {
   /** A press on a suggestion's words, or Alt+Enter in them (`focus`). */
   open: (id: string, focus: boolean) => void;
-  /** Finds words in the document, with what follows them in a shared one. */
+  /** Finds words in the document, or in one block of it, with what follows them in a shared one. */
   locate: (
     state: EditorState,
     anchor: TextEditAnchor,
+    blockId?: string,
   ) => { from: number; to: number; refs: unknown } | null;
   /** Reads `locate`'s `refs` again. */
   read: (
@@ -81,9 +86,15 @@ interface Tracked {
   refs: unknown;
   /** How the words read when they were found. */
   expected: string | null;
+  /** How long they are in the document: words that come back stand beside the place they left. */
+  size: number;
   /** Looked for in a document that had text: not found then is not there. */
   settled: boolean;
   answered: boolean;
+  /** Asked for with `onSuggestionsKeep`, and the host hasn't answered yet. */
+  keeping: boolean;
+  /** It could not be written where it stands. */
+  unfit: boolean;
   spot: Spot | null;
   content: Fragment | null;
 }
@@ -97,7 +108,8 @@ interface SuggestionState {
 type SuggestionMeta =
   | { type: "set"; items: readonly TextEditSuggestion[] }
   | { type: "active"; id: string | null }
-  | { type: "answered"; ids: readonly string[] };
+  | { type: "answered"; ids: readonly string[]; unfit?: readonly string[] }
+  | { type: "keeping"; ids: readonly string[] };
 
 const KEY = new PluginKey<SuggestionState>("textEditSuggestions");
 
@@ -117,9 +129,9 @@ function wordsOf(item: TextEditSuggestion): {
   if ("after" in place) return { words: place.after, side: "after" };
   if ("before" in place) return { words: place.before, side: "before" };
   if ("below" in place)
-    return "blockId" in place.below
-      ? { words: null, side: "below", blockId: place.below.blockId }
-      : { words: place.below, side: "below" };
+    return "quote" in place.below
+      ? { words: place.below, side: "below" }
+      : { words: null, side: "below", blockId: place.below.blockId };
   return { words: place, side: "instead" };
 }
 
@@ -139,6 +151,8 @@ const isMark = (item: TextEditSuggestion) =>
 /** Whether there is something to write, all of it here. */
 const isReady = (item: TextEditSuggestion) =>
   item.to !== undefined && (item.state ?? "ready") === "ready";
+
+const spaceless = (text: string) => text.replace(/\s+/g, "");
 
 /* --- where ------------------------------------------------------------------------------------ */
 
@@ -166,13 +180,52 @@ function under(
   return { at: $pos.depth === 0 ? pos : $pos.after(depth), line };
 }
 
-function blockById(doc: PMNode, id: string): number | null {
-  let found: number | null = null;
-  doc.descendants((node, pos) => {
-    if (found === null && node.attrs.blockId === id) found = pos;
-    return found === null;
+const BLOCKS = new WeakMap<PMNode, Map<string, number>>();
+
+/** Where the block with this id stands. */
+export function blockById(doc: PMNode, id: string): number | null {
+  let blocks = BLOCKS.get(doc);
+  if (!blocks) {
+    blocks = new Map();
+    const all = blocks;
+    doc.descendants((node, pos) => {
+      const own: unknown = node.attrs.blockId;
+      if (typeof own === "string" && !all.has(own)) all.set(own, pos);
+      return !node.isTextblock;
+    });
+    BLOCKS.set(doc, blocks);
+  }
+  return blocks.get(id) ?? null;
+}
+
+/** The words without the ends of a range that only touch the block before or after them. */
+function trimmed(doc: PMNode, { from, to }: Words): Words | null {
+  let start: number | null = null;
+  let end = from;
+  doc.nodesBetween(from, to, (node, pos) => {
+    if (!node.isInline) return true;
+    start ??= Math.max(from, pos);
+    end = Math.min(to, pos + node.nodeSize);
+    return false;
   });
-  return found;
+  return start === null || end <= start ? null : { from: start, to: end };
+}
+
+/**
+ * Whether words can be taken out in one piece: in one line, or over lines that stand under each other.
+ * Over the edge of a cell, a list line, a callout or a toggle, others would go or move with them.
+ */
+function inOnePiece(doc: PMNode, { from, to }: Words): boolean {
+  const $from = doc.resolve(from);
+  const $to = doc.resolve(to);
+  if ($from.sameParent($to)) return true;
+  return (
+    $from.depth === $to.depth &&
+    $from.start(-1) === $to.start(-1) &&
+    [$from.parent, $to.parent].every(
+      ({ type }) => type.name !== "toggleSummary",
+    )
+  );
 }
 
 function spotOf(doc: PMNode, tracked: Tracked): Spot | null {
@@ -211,11 +264,13 @@ function spotOf(doc: PMNode, tracked: Tracked): Spot | null {
   }
   if (side === "after") return at(words.to, false);
   if (side === "before") return at(words.from, false);
-  const $from = doc.resolve(words.from);
+  const range = trimmed(doc, words);
+  if (!range || !inOnePiece(doc, range)) return null;
+  const $from = doc.resolve(range.from);
   const inLine =
-    $from.sameParent(doc.resolve(words.to)) &&
+    $from.sameParent(doc.resolve(range.to)) &&
     (!long || $from.parent.type.spec.code === true);
-  return { ...words, block: !inLine, line: null };
+  return { ...range, block: !inLine, line: null };
 }
 
 /** The whole blocks that `from`–`to` covers, when it leaves nothing of them out. */
@@ -246,8 +301,12 @@ function marksAt(doc: PMNode, spot: Spot, side: string): readonly Mark[] {
       ? common.filter((mark) => mark.isInSet(node.marks))
       : node.marks;
   });
-  return common ?? [];
+  return (common ?? []).filter((mark) => !isGap(mark));
 }
+
+/** Words that take a gap's place are none any more. */
+const isGap = (mark: Mark) =>
+  mark.type.name === "link" && readGap(mark.attrs.href) !== null;
 
 function parse(editor: Editor, markdown: string): Fragment {
   const { schema } = editor.state;
@@ -304,6 +363,62 @@ function contentOf(
   return Fragment.fromArray(inline.content.map((node) => node.mark(marks)));
 }
 
+/**
+ * New words for old ones in a line, changing only the letters that differ: what someone made bold or
+ * linked in the rest of them stays. False when one of the two is more than plain words.
+ */
+function writeLetters(
+  tr: Transform,
+  { from, to }: Spot,
+  next: Fragment,
+): boolean {
+  const { doc } = tr;
+  let simple = next.content.every((node) => node.isText);
+  doc.nodesBetween(from, to, (node) => {
+    if (node.isInline && (!node.isText || node.marks.some(isGap)))
+      simple = false;
+  });
+  const [first, ...others] = next.content;
+  if (!simple || !first) return false;
+  if (others.some((node) => !first.sameMarkup(node))) return false;
+  const old = doc.textBetween(from, to);
+  const words = next.textBetween(0, next.size);
+  const most = Math.min(old.length, words.length);
+  let start = 0;
+  while (start < most && old[start] === words[start]) start += 1;
+  let end = 0;
+  while (
+    end < most - start &&
+    old[old.length - 1 - end] === words[words.length - 1 - end]
+  )
+    end += 1;
+  // Never between the two halves of one sign.
+  if (/[\uD800-\uDBFF]/.test(old[start - 1] ?? "")) start -= 1;
+  if (/[\uDC00-\uDFFF]/.test(old[old.length - end] ?? "")) end -= 1;
+  const spot = { from: from + start, to: to - end, block: false, line: null };
+  const fresh = words.slice(start, words.length - end);
+  if (!fresh) tr.delete(spot.from, spot.to);
+  else {
+    const marks = marksAt(doc, spot, start > 0 ? "after" : "before");
+    tr.replaceWith(spot.from, spot.to, doc.type.schema.text(fresh, marks));
+  }
+  return true;
+}
+
+/** Whether the new words bring a look of their own (`**bold**`, a link). */
+function isStyled(editor: Editor, { to }: TextEditSuggestion): boolean {
+  let styled = false;
+  try {
+    parse(editor, to?.trim() ?? "").descendants((node) => {
+      if (node.marks.length > 0) styled = true;
+      return !styled;
+    });
+  } catch {
+    // Only its characters.
+  }
+  return styled;
+}
+
 /** Blocks as lines of a list: a list gives its own, a paragraph is one; null when one can't be. */
 function linesOf(type: NodeType, blocks: Fragment): Fragment | null {
   const lines: PMNode[] = [];
@@ -324,8 +439,12 @@ function linesOf(type: NodeType, blocks: Fragment): Fragment | null {
 
 /* --- drawing ---------------------------------------------------------------------------------- */
 
-const OLD_CLASS = "text-muted-foreground line-through";
-const OLD_HIDDEN_CLASS = "not-print:hidden";
+// On paper the text is what it is without any suggestion.
+const OLD_CLASS =
+  "text-muted-foreground line-through print:text-inherit print:no-underline in-data-copying:no-underline";
+const OLD_HIDDEN_CLASS = "not-print:not-in-data-copying:hidden";
+/** While someone else writes it: no colour of its own, and nothing to press. */
+const KEEPING_CLASS = "opacity-60";
 const NEW_CLASS =
   "rounded-mark bg-tag-purple-subtle box-decoration-clone text-foreground";
 const NEW_ACTIVE_CLASS = "bg-tag-purple/22";
@@ -334,7 +453,8 @@ const UNSURE_CLASS =
 /** The words while their new ones are made: the working shimmer, in the suggestions' own ink. */
 const WORKING_CLASS =
   "text-working [--color-foreground:var(--tag-purple-text)]";
-const MARK_CLASS = "underline decoration-2 underline-offset-4";
+const MARK_CLASS =
+  "underline decoration-2 underline-offset-4 print:no-underline";
 const MARK_HUE = {
   red: {
     line: "decoration-tag-red-text",
@@ -446,6 +566,7 @@ function newWords(
   view: EditorView,
   options: {
     active: boolean;
+    keeping: boolean;
     born: number[];
     open: () => void;
   },
@@ -454,6 +575,7 @@ function newWords(
   const ground = cn(
     NEW_CLASS,
     options.active && NEW_ACTIVE_CLASS,
+    options.keeping && KEEPING_CLASS,
     item.sure && item.sure !== "yes" && UNSURE_CLASS,
   );
   let root: HTMLElement;
@@ -492,7 +614,12 @@ function newWords(
   root.dataset.slot = "text-edit-suggestion-new";
   root.dataset.suggestion = item.id;
   if (options.active) root.dataset.active = "";
-  root.classList.add("cursor-pointer", "print:hidden");
+  root.classList.add(
+    "cursor-pointer",
+    "select-none",
+    "print:hidden",
+    "in-data-copying:hidden",
+  );
   // The caret stays where it is.
   root.addEventListener("mousedown", (event) => event.preventDefault());
   root.addEventListener("click", (event) => {
@@ -511,7 +638,7 @@ function decorate(
 ): DecorationSet {
   const drawn: Decoration[] = [];
   for (const tracked of items) {
-    const { item, spot, content } = tracked;
+    const { item, spot, content, keeping } = tracked;
     if (!spot || tracked.answered) continue;
     const { id } = item;
     const on = id === active;
@@ -527,6 +654,7 @@ function decorate(
         ...(on ? { "data-active": "" } : {}),
         class: cn(
           "cursor-pointer",
+          keeping && KEEPING_CLASS,
           working
             ? WORKING_CLASS
             : mark
@@ -596,12 +724,13 @@ function decorate(
           (view) =>
             newWords(item, piece, view, {
               active: on,
+              keeping,
               born: words,
               open: () => runtime.open(id, false),
             }),
           {
             id,
-            key: `suggestion:${id}:${index}:${on ? 1 : 0}:${item.sure ?? ""}:${item.to}`,
+            key: `suggestion:${id}:${index}:${on ? 1 : 0}:${keeping ? 1 : 0}:${item.sure ?? ""}:${item.to}`,
             // Before a caret at the words' end: what is typed there comes after them.
             side: -1 + index / 1000,
             marks: [],
@@ -669,18 +798,17 @@ export function textEditSuggestions(runtime: TextEditSuggestionRuntime) {
       /** Finds the words of a suggestion that has none yet. */
       const find = (tracked: Tracked, state: EditorState): Tracked => {
         const { words } = wordsOf(tracked.item);
-        if (tracked.settled || !words) return tracked;
+        if (!words || (tracked.settled && !words.blockId)) return tracked;
         const { doc } = state;
         const settled = doc.textContent !== "" || doc.childCount > 1;
-        if (!words.quote) return { ...tracked, settled };
-        const found = runtime.locate(state, {
-          start: -1,
-          end: -1,
-          prefix: "",
-          suffix: "",
-          ...words,
-        });
-        if (!found) return { ...tracked, settled };
+        const lost = { ...tracked, words: null, refs: null, settled };
+        if (!words.quote) return lost;
+        const found = runtime.locate(
+          state,
+          { start: -1, end: -1, prefix: "", suffix: "", ...words },
+          words.blockId,
+        );
+        if (!found) return lost;
         // Its own words, unless a name in them reads differently to this person.
         let named = false;
         doc.nodesBetween(found.from, found.to, (node) => {
@@ -700,6 +828,7 @@ export function textEditSuggestions(runtime: TextEditSuggestionRuntime) {
           words: { from: found.from, to: found.to },
           refs: found.refs,
           expected,
+          size: found.to - found.from,
           settled: true,
         };
       };
@@ -712,7 +841,10 @@ export function textEditSuggestions(runtime: TextEditSuggestionRuntime) {
       ) => {
         const { words, refs } = tracked;
         if (refs && runtime.rebuilt(tr))
-          return { ...tracked, words: runtime.read(state, refs) };
+          return {
+            ...tracked,
+            words: back(state.doc, tracked, runtime.read(state, refs)),
+          };
         if (!words) return tracked;
         // Words that read differently take in what comes to their edges: an undo puts it there.
         const lost = tracked.spot === null;
@@ -724,6 +856,24 @@ export function textEditSuggestions(runtime: TextEditSuggestionRuntime) {
         };
       };
 
+      /** Words that were deleted and came back are new ones, right beside the place the old ones left. */
+      const back = (doc: PMNode, tracked: Tracked, words: Words | null) => {
+        const { expected, size } = tracked;
+        if (!words || words.from < words.to || !expected) return words;
+        const at = words.from;
+        return (
+          [
+            { from: at - size, to: at },
+            { from: at, to: at + size },
+          ].find(
+            (each) =>
+              each.from >= 0 &&
+              each.to <= doc.content.size &&
+              reads(doc, each) === expected,
+          ) ?? words
+        );
+      };
+
       /** Its place and content in this document; no place when its words are not there. */
       const place = (tracked: Tracked, doc: PMNode): Tracked => {
         const { words, expected, item } = tracked;
@@ -732,7 +882,7 @@ export function textEditSuggestions(runtime: TextEditSuggestionRuntime) {
           (words !== null &&
             words.from < words.to &&
             squash(reads(doc, words)) === squash(expected ?? ""));
-        const spot = here ? spotOf(doc, { ...tracked }) : null;
+        const spot = here && !tracked.unfit ? spotOf(doc, tracked) : null;
         let content: Fragment | null = null;
         if (spot && item.to !== undefined) {
           const before = tracked.spot;
@@ -771,7 +921,15 @@ export function textEditSuggestions(runtime: TextEditSuggestionRuntime) {
                 items = meta.items.map((item) => {
                   const known = before.get(item.id);
                   const key = keyOf(item);
-                  if (known?.key === key) return { ...known, item };
+                  // Asked for, until the host takes it away or gives it back as refused.
+                  if (known?.key === key)
+                    return {
+                      ...known,
+                      item,
+                      keeping:
+                        known.keeping &&
+                        (item === known.item || item.refused === undefined),
+                    };
                   const same =
                     known && placeKeyOf(known.item) === placeKeyOf(item);
                   // Other new words for the same old ones ("Try again") start from their first.
@@ -785,8 +943,11 @@ export function textEditSuggestions(runtime: TextEditSuggestionRuntime) {
                         words: same ? known.words : null,
                         refs: same ? known.refs : null,
                         expected: same ? known.expected : null,
+                        size: same ? known.size : 0,
                         settled: same ? known.settled : false,
                         answered: false,
+                        keeping: false,
+                        unfit: false,
                         spot: null,
                         content: null,
                       },
@@ -801,8 +962,18 @@ export function textEditSuggestions(runtime: TextEditSuggestionRuntime) {
               } else if (meta?.type === "active") active = meta.id;
               else if (meta?.type === "answered") {
                 const ids = new Set(meta.ids);
+                const unfit = new Set(meta.unfit);
                 items = items.map((each) =>
-                  ids.has(each.item.id) ? { ...each, answered: true } : each,
+                  ids.has(each.item.id)
+                    ? { ...each, answered: true }
+                    : unfit.has(each.item.id)
+                      ? { ...each, unfit: true, spot: null, content: null }
+                      : each,
+                );
+              } else if (meta?.type === "keeping") {
+                const ids = new Set(meta.ids);
+                items = items.map((each) =>
+                  ids.has(each.item.id) ? { ...each, keeping: true } : each,
                 );
               }
               return {
@@ -817,6 +988,20 @@ export function textEditSuggestions(runtime: TextEditSuggestionRuntime) {
                 ),
               };
             },
+          },
+          view: (view) => {
+            // A copy that began outside the text is the browser's own, of what it shows: for that moment
+            // it shows the text without its suggestions.
+            const page = view.dom.ownerDocument;
+            const copy = () => {
+              if (!page.getSelection()?.containsNode(view.dom, true)) return;
+              view.dom.dataset.copying = "";
+              setTimeout(() => delete view.dom.dataset.copying);
+            };
+            page.addEventListener("copy", copy, true);
+            return {
+              destroy: () => page.removeEventListener("copy", copy, true),
+            };
           },
           props: {
             decorations: (state) => KEY.getState(state)?.decorations,
@@ -885,10 +1070,17 @@ export function suggestionsIn(state: EditorState): {
       .sort((a, b) => a.spot!.from - b.spot!.from)
       .map((each) => each.item),
     gone: items
-      .filter((each) => !each.spot && each.settled)
+      // One that is being kept went because it was written.
+      .filter((each) => !each.spot && each.settled && !each.keeping)
       .map((each) => each.item.id),
   };
 }
+
+/** Whether someone was asked to write a suggestion and hasn't answered yet. */
+export const suggestionKeepingIn = (state: EditorState, id: string) =>
+  KEY.getState(state)?.items.some(
+    (each) => each.item.id === id && each.keeping,
+  ) ?? false;
 
 /** Where a suggestion's words are; null when it is not on show. */
 export const suggestionRangeIn = (state: EditorState, id: string) =>
@@ -896,12 +1088,16 @@ export const suggestionRangeIn = (state: EditorState, id: string) =>
     (each) => each.item.id === id && !each.answered,
   )?.spot ?? null;
 
-function write(tr: Transaction, tracked: Tracked) {
-  const { content } = tracked;
-  const spot = tracked.spot!;
+/** `free`: how far to the left the text is no other suggestion's. */
+function write(
+  tr: Transform,
+  spot: Spot,
+  next: Fragment,
+  letters: boolean,
+  free: number,
+) {
   const { doc } = tr;
   const { from, to } = spot;
-  const next = content ?? Fragment.empty;
   if (from === to) {
     if (next.size > 0) tr.insert(from, next);
     return;
@@ -912,20 +1108,22 @@ function write(tr: Transaction, tracked: Tracked) {
       tr.deleteRange(from, to);
       return;
     }
-    // One of the two spaces around a deleted word goes with it.
+    // One of the two spaces around a deleted word goes with it; at a line's start, the one after it.
     const { parent } = $from;
     const start = $from.start();
-    const char = (pos: number) =>
-      pos >= start && pos < start + parent.content.size
-        ? parent.textBetween(pos - start, pos - start + 1, undefined, "x")
-        : " ";
-    const spare = char(from - 1) === " " && char(to) === " ";
-    const before = spare && from > start;
-    tr.delete(before ? from - 1 : from, to);
+    const end = start + parent.content.size;
+    const space = (pos: number) =>
+      pos >= start &&
+      pos < end &&
+      parent.textBetween(pos - start, pos - start + 1, undefined, "x") === " ";
+    const before = space(from - 1) && (to === end || space(to));
+    if (before && from > free) tr.delete(from - 1, to);
+    else tr.delete(from, (before || from === start) && space(to) ? to + 1 : to);
     return;
   }
   if (!spot.block) {
-    tr.replaceWith(from, to, next);
+    if (!letters || !writeLetters(tr, spot, next))
+      tr.replaceWith(from, to, next);
     return;
   }
   // Whole blocks for whole blocks, as far out as their container takes the new ones.
@@ -954,9 +1152,69 @@ function write(tr: Transaction, tracked: Tracked) {
   );
 }
 
+/** Whether the document holds, with every word outside the place still there and in its order. */
+function leftAlone(before: PMNode, after: PMNode, { from, to }: Words) {
+  // Blocks a change didn't touch are the very same ones.
+  const most = Math.min(before.childCount, after.childCount);
+  let first = 0;
+  let start = 0;
+  while (first < most && before.child(first) === after.child(first))
+    start += before.child(first++).nodeSize;
+  let last = 0;
+  let rest = 0;
+  while (
+    last < most - first &&
+    before.child(before.childCount - 1 - last) ===
+      after.child(after.childCount - 1 - last)
+  )
+    rest += before.child(before.childCount - 1 - last++).nodeSize;
+  for (let at = first; at < after.childCount - last; at++)
+    after.child(at).check();
+  start = Math.min(start, from);
+  rest = Math.min(rest, before.content.size - to);
+  const words = (doc: PMNode, a: number, b: number) =>
+    spaceless(doc.textBetween(a, b, "\n", leafText));
+  const text = words(after, start, after.content.size - rest);
+  const head = words(before, start, from);
+  const tail = words(before, to, before.content.size - rest);
+  return (
+    text.length >= head.length + tail.length &&
+    text.startsWith(head) &&
+    text.endsWith(tail)
+  );
+}
+
+/** Those that can be kept now, from the end of the document to its start; without `ids`, no question. */
+function chosenIn(state: EditorState, ids: readonly string[] | undefined) {
+  const chosen = (KEY.getState(state)?.items ?? [])
+    .map((each, index) => ({ each, index }))
+    .filter(
+      ({ each }) =>
+        each.spot &&
+        !each.answered &&
+        !each.keeping &&
+        isReady(each.item) &&
+        (ids ? ids.includes(each.item.id) : each.item.sure !== "unknown"),
+    )
+    // No place moves under the next one: at one place the words go before what comes in front of them.
+    .sort(
+      (a, b) =>
+        b.each.spot!.from - a.each.spot!.from ||
+        b.each.spot!.to - a.each.spot!.to ||
+        b.index - a.index,
+    );
+  let floor = Infinity;
+  return chosen.flatMap(({ each }) => {
+    if (each.spot!.to > floor) return [];
+    floor = each.spot!.from;
+    return [each];
+  });
+}
+
 /**
  * Writes suggestions into the document as one undo step and returns the ids it wrote. Without `ids`
- * it takes every one but the questions (`sure: "unknown"`).
+ * it takes every one but the questions (`sure: "unknown"`). One that can't be written without touching
+ * other words is left out, and is out of date from then on.
  */
 export function keepSuggestionsIn(
   editor: Editor,
@@ -964,31 +1222,55 @@ export function keepSuggestionsIn(
   ownStep: (view: EditorView, tr: Transaction) => void,
 ): string[] {
   if (!editor.isEditable) return [];
-  const items = KEY.getState(editor.state)?.items ?? [];
-  const chosen = items
-    .map((each, index) => ({ each, index }))
-    .filter(
-      ({ each }) =>
-        each.spot &&
-        !each.answered &&
-        isReady(each.item) &&
-        (ids ? ids.includes(each.item.id) : each.item.sure !== "unknown"),
-    )
-    // From the end of the document to its start, so that no place moves under the next one.
-    .sort((a, b) => b.each.spot!.from - a.each.spot!.from || b.index - a.index);
+  const chosen = chosenIn(editor.state, ids);
   const { tr } = editor.state;
   const kept: string[] = [];
-  let floor = Infinity;
-  for (const { each } of chosen) {
-    if (each.spot!.to > floor) continue;
-    write(tr, each);
-    floor = each.spot!.from;
-    kept.push(each.item.id);
-  }
-  if (kept.length === 0) return [];
-  tr.setMeta(KEY, { type: "answered", ids: kept } satisfies SuggestionMeta);
-  ownStep(editor.view, tr);
+  const unfit: string[] = [];
+  chosen.forEach(({ item, spot }, index) => {
+    const attempt = new Transform(tr.doc);
+    try {
+      // As the words look now: someone may have made them bold since they were first drawn.
+      const next = contentOf(editor, tr.doc, item, spot!);
+      write(
+        attempt,
+        spot!,
+        next,
+        !isStyled(editor, item),
+        chosen[index + 1]?.spot!.to ?? 0,
+      );
+      if (!leftAlone(tr.doc, attempt.doc, spot!)) throw new RangeError();
+    } catch {
+      unfit.push(item.id);
+      return;
+    }
+    for (const step of attempt.steps) tr.step(step);
+    kept.push(item.id);
+  });
+  if (kept.length === 0 && unfit.length === 0) return [];
+  tr.setMeta(KEY, {
+    type: "answered",
+    ids: kept,
+    unfit,
+  } satisfies SuggestionMeta);
+  if (kept.length > 0) ownStep(editor.view, tr);
+  else editor.view.dispatch(tr.setMeta("addToHistory", false));
   return kept.reverse();
+}
+
+/**
+ * Marks suggestions as being kept by someone else and returns their ids; the document is not touched.
+ * They can't be pressed again until the host takes them away or refuses them.
+ */
+export function askSuggestionsIn(
+  editor: Editor,
+  ids: readonly string[] | undefined,
+): string[] {
+  if (!editor.isEditable) return [];
+  const asked = chosenIn(editor.state, ids)
+    .map(({ item }) => item.id)
+    .reverse();
+  if (asked.length > 0) quiet(editor, { type: "keeping", ids: asked });
+  return asked;
 }
 
 /** Lets suggestions go and returns their ids; the document is not touched. */
@@ -997,7 +1279,10 @@ export function undoSuggestionsIn(
   ids: readonly string[] | undefined,
 ): string[] {
   const known = (KEY.getState(editor.state)?.items ?? [])
-    .filter((each) => !each.answered && (!ids || ids.includes(each.item.id)))
+    .filter(
+      (each) =>
+        !each.answered && !each.keeping && (!ids || ids.includes(each.item.id)),
+    )
     .map((each) => each.item.id);
   if (known.length > 0) quiet(editor, { type: "answered", ids: known });
   return known;
@@ -1112,8 +1397,12 @@ export function TextEditSuggestionCapsule({
   const ref = React.useRef<HTMLDivElement>(null);
   const first = React.useRef<HTMLButtonElement>(null);
   const openLink = useOpenLink();
-  const { id, why, source, sure } = suggestion;
+  const { id, why, source, sure, refused } = suggestion;
   const writes = isReady(suggestion);
+  const keeping = useEditorState({
+    editor,
+    selector: ({ editor: ed }) => suggestionKeepingIn(ed.state, id),
+  });
   usePlacedUnder(
     ref,
     editor,
@@ -1135,7 +1424,13 @@ export function TextEditSuggestionCapsule({
     <Toolbar.Root
       ref={ref}
       data-slot="text-edit-suggestion"
-      aria-label={[sentenceOf(suggestion, old), why, source?.label]
+      aria-busy={keeping || undefined}
+      aria-label={[
+        sentenceOf(suggestion, old),
+        !keeping && refused,
+        why,
+        source?.label,
+      ]
         .filter(Boolean)
         .join(". ")}
       style={{ position: "fixed" }}
@@ -1157,12 +1452,21 @@ export function TextEditSuggestionCapsule({
       )}
     >
       <span className="flex min-w-0 items-center gap-1.5 ps-2.5 pe-2 font-medium">
-        <Sparkles
-          aria-hidden
-          className="size-4 shrink-0 text-tag-purple-text"
-        />
-        <span className="truncate">
-          {why ?? (sure === "unknown" ? "Is this right?" : "Suggested")}
+        {keeping ? (
+          <Spinner aria-hidden role={undefined} aria-label={undefined} />
+        ) : (
+          <Sparkles
+            aria-hidden
+            className="size-4 shrink-0 text-tag-purple-text"
+          />
+        )}
+        {/* Said aloud too: the press that asked for it is long over when an answer comes. */}
+        <span role="status" className="truncate">
+          {keeping
+            ? "Keeping"
+            : (refused ??
+              why ??
+              (sure === "unknown" ? "Is this right?" : "Suggested"))}
         </span>
       </span>
       {source ? (
@@ -1191,6 +1495,7 @@ export function TextEditSuggestionCapsule({
       {actions}
       <Toolbar.Button
         ref={writes ? undefined : first}
+        disabled={keeping}
         render={<Button variant="secondary" onClick={answer("undo")} />}
       >
         {writes ? "Undo" : "Leave it"}
@@ -1198,6 +1503,7 @@ export function TextEditSuggestionCapsule({
       {writes ? (
         <Toolbar.Button
           ref={first}
+          disabled={keeping}
           render={<Button onClick={answer("keep")} />}
         >
           Keep
@@ -1227,13 +1533,19 @@ export function TextEditSuggestionBar({
   bottom,
   onAnswer,
 }: TextEditSuggestionBarProps) {
-  const { count, ready } = useEditorState({
+  const { count, ready, open } = useEditorState({
     editor,
     selector: ({ editor: ed }) => {
       const live = suggestionsIn(ed.state).live.filter((item) => !isMark(item));
       return {
         count: live.length,
-        ready: live.some((item) => isReady(item) && item.sure !== "unknown"),
+        ready: live.some(
+          (item) =>
+            isReady(item) &&
+            item.sure !== "unknown" &&
+            !suggestionKeepingIn(ed.state, item.id),
+        ),
+        open: live.some((item) => !suggestionKeepingIn(ed.state, item.id)),
       };
     },
   });
@@ -1257,7 +1569,11 @@ export function TextEditSuggestionBar({
         <span className="me-2 ps-3 font-medium tabular-nums max-sm:me-auto">
           {words}
         </span>
-        <Button variant="secondary" onClick={() => onAnswer("undo")}>
+        <Button
+          variant="secondary"
+          disabled={!open}
+          onClick={() => onAnswer("undo")}
+        >
           Undo all
         </Button>
         <Button disabled={!ready} onClick={() => onAnswer("keep")}>

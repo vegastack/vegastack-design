@@ -10,6 +10,65 @@ npm package versions are listed per entry. This page is generated from the repo'
 
 {/* CHANGELOG:START — generated from /CHANGELOG.md by tooling/sync-changelog.mjs. DO NOT EDIT. */}
 
+## [0.207.1] — December 27, 2026
+
+### 🔧 Changed components
+
+- Changed components
+
+  - **SortBuilder**: a field may bring `directions`, the words for its two orders ("A to Z", "Smallest first"). Without them the menu keeps "Ascending" and "Descending". **List toolbar**: its Sort popover is wider for such fields, so nothing is cut.
+    [`9468315`](https://github.com/VegaStack/vegastack-design/commit/9468315)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.207.0 → 0.207.1.
+
+## [0.207.0] — December 27, 2026
+
+### 🧩 New components
+
+- **MicButton: one small microphone for every place.** At rest, listening with the voice's level, working,
+  or not allowed, in a toolbar's, a box's and a phone bar's size. It is neutral;
+  `tone="ai"` makes it purple where a page's design asks for that. A box with one round button puts Send in
+  its place once there is text and the mic rests. `MicWave` draws the last sound levels beside it, as many as its row
+  holds.
+  [`0e21212`](https://github.com/VegaStack/vegastack-design/commit/0e21212)
+- **PageCover, and 54 drawings to choose from.** `PageCover` is the band above a page's title: one of
+  the catalogue's drawings or the person's own picture. It opens from the top as it arrives, fades to the
+  next, closes when it goes, and holds Change, Shuffle and Remove in a capsule. `Cover` takes a `drawing`
+  too, with two new shapes: `strip` for the top of a card and `wide` for a picker. A drawing's code loads
+  only when it is shown. A picture that can't be loaded shows a neutral ground, and taking the cover away by
+  keyboard moves the focus on to the title (`finalFocus` for another place). Everything `Cover` did stays as it was.
+  [`0e21212`](https://github.com/VegaStack/vegastack-design/commit/0e21212)
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.56.0`** (was `0.55.18`).
+- **`@vegastack/design-tokens`** → **`0.56.0`** (was `0.55.18`).
+- The design-system registry (`@vegastack/ui`) bumps 0.206.3 → 0.207.0.
+
+### 🐛 Fixed
+
+- A list, quote or code block that opens or ends a table cell stands on the line of the cells beside it.
+  [`0e21212`](https://github.com/VegaStack/vegastack-design/commit/0e21212)
+- Words dictated right before a word keep a space to it: "Buy milk and bread today", not "breadtoday". Taking
+  the dictated words back, or one undo, takes that space back too.
+  [`0e21212`](https://github.com/VegaStack/vegastack-design/commit/0e21212)
+
+## [0.206.3] — December 27, 2026
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.206.2 → 0.206.3.
+
+### 🐛 Fixed
+
+- Fixes
+
+  - **Data grid**: after Shift+click on a value that opens on a click (a choice, a date, a person), the keys work on the selected cells again, so Delete empties them all.
+  - **Data grid**: a column that leaves long after its header menu closed no longer pulls the focus to the header when the host passes new `columns` on each render.
+    [`455e1a6`](https://github.com/VegaStack/vegastack-design/commit/455e1a6)
+
 ## [0.206.2] — December 26, 2026
 
 ### 🔧 Changed components

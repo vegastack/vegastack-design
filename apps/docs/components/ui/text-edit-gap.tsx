@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-IwE63GeGYLn1FIscBPKMd+oN4e5SVT2RTiEPrOTJM4M=
+// @vegastack text-edit@0.207.0 sha256-lu8WIRqcYYxIPw9SwUrmmr+FnSEXO7MbTeI5rvY4rXM=
 
 // @vegastack text-edit
 
@@ -17,43 +17,95 @@ import {
   type EditorState,
   type Transaction,
 } from "@tiptap/pm/state";
-import { Decoration, DecorationSet, type NodeView } from "@tiptap/pm/view";
-import type { Node as PMNode } from "@tiptap/pm/model";
+import { Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
+import {
+  DOMSerializer,
+  type Mark,
+  type Node as PMNode,
+} from "@tiptap/pm/model";
 import { Toolbar } from "@base-ui/react/toolbar";
 import { cn } from "@vegastack/design";
-import { GAP_CLASS, type Gap } from "@/lib/text-edit-grammar";
+import { leafText } from "@/lib/text-anchor-doc";
+import {
+  GAP_CLASS,
+  gapAddress,
+  readGap,
+  type Gap,
+} from "@/lib/text-edit-grammar";
 import { Button } from "@/components/ui/button";
 import type { TextEditGapOffer } from "@/components/ui/text-edit";
+import { oneLine } from "@/components/ui/text-edit-writing";
 import {
   SUGGESTION_SURFACE,
   usePlacedUnder,
 } from "@/components/ui/text-edit-suggestions";
 
 /* ---
-A gap: a piece of the text still to fill in. It is one thing: a press, or an arrow key into it,
+A gap: a piece of the text still to fill in. In the document it is words with a link to `gap://<key>`, which
+an editor that knows no gaps keeps as it is. Here it is one thing: a press, or an arrow key into it,
 selects all of it, and what is typed then takes its place as plain text.
 --- */
 
-/** The gap the selection holds, exactly. */
-export function gapSelected(state: EditorState): (Gap & { at: number }) | null {
-  const { selection, doc } = state;
-  if (!(selection instanceof TextSelection)) return null;
-  if (selection.to - selection.from !== 1) return null;
-  const node = doc.nodeAt(selection.from);
-  return node?.type.name === "gap"
-    ? { ...gapOf(node), at: selection.from }
-    : null;
+type GapAt = Gap & { from: number; to: number };
+
+const gapMark = (marks: readonly Mark[] | undefined) =>
+  marks?.find(({ type, attrs }) => type.name === "link" && readGap(attrs.href));
+
+/** Marks for words that are no gap's. */
+const plain = (marks: readonly Mark[]): readonly Mark[] => {
+  const gap = gapMark(marks);
+  return gap ? gap.removeFromSet(marks) : marks;
+};
+
+/** The gap that goes on, or ends, `after` or `before` a position. */
+function gapBeside(
+  doc: PMNode,
+  pos: number,
+  side: "after" | "before",
+): GapAt | null {
+  const $pos = doc.resolve(pos);
+  const { parent, textOffset } = $pos;
+  if (!parent.inlineContent) return null;
+  let first = $pos.index() - (side === "before" && textOffset === 0 ? 1 : 0);
+  const mark = gapMark(parent.maybeChild(first)?.marks);
+  if (!mark) return null;
+  const holds = (index: number) =>
+    mark.isInSet(parent.maybeChild(index)?.marks ?? []);
+  let last = first;
+  while (holds(first - 1)) first -= 1;
+  while (holds(last + 1)) last += 1;
+  const from = $pos.posAtIndex(first);
+  const to = $pos.posAtIndex(last + 1);
+  return {
+    words: doc.textBetween(from, to, " ", leafText),
+    key: readGap(mark.attrs.href)!.key,
+    from,
+    to,
+  };
 }
 
-const gapOf = (node: PMNode): Gap => ({
-  words: String(node.attrs.words ?? ""),
-  key: node.attrs.key ?? null,
-});
+/** The gap the selection holds, exactly. */
+export function gapSelected(state: EditorState): GapAt | null {
+  const { selection, doc } = state;
+  if (!(selection instanceof TextSelection) || selection.empty) return null;
+  const gap = gapBeside(doc, selection.from, "after");
+  return gap?.from === selection.from && gap.to === selection.to ? gap : null;
+}
 
-const select = (state: EditorState, at: number): Transaction =>
-  state.tr
-    .setSelection(TextSelection.create(state.doc, at, at + 1))
+const select = (tr: Transaction, { from, to }: GapAt): Transaction =>
+  tr.setSelection(TextSelection.create(tr.doc, from, to));
+
+/** Plain words in the gap's place, looking as it did. */
+function writeOver(state: EditorState, gap: GapAt, words: string): Transaction {
+  const { tr, schema, doc } = state;
+  const marks = plain(doc.nodeAt(gap.from)!.marks);
+  if (words) tr.replaceWith(gap.from, gap.to, schema.text(words, marks));
+  else tr.delete(gap.from, gap.to);
+  return tr
+    .setSelection(TextSelection.create(tr.doc, gap.from + words.length))
+    .setStoredMarks(marks)
     .scrollIntoView();
+}
 
 /**
  * Selects the gap after the selection, or before it, and returns it; null when there is none.
@@ -66,31 +118,67 @@ export function selectGapIn(
   to: "next" | "previous",
 ): Gap | null {
   const { state } = editor;
-  const { from, to: end } = state.selection;
-  let found: { node: PMNode; at: number } | null = null;
+  const { selection } = state;
+  let found: GapAt | null = null;
   state.doc.descendants((node, at) => {
-    if (node.type.name !== "gap") return !(found && to === "next");
-    if (to === "next" ? !found && at >= end : at < from) found = { node, at };
+    if (to === "next" && found) return false;
+    if (!node.isInline || !gapMark(node.marks)) return true;
+    if (to === "next" ? at < selection.to : at >= selection.from) return false;
+    const gap = gapBeside(state.doc, at, "after");
+    if (gap && (to === "next" ? gap.from === at : gap.to <= selection.from))
+      found = gap;
     return false;
   });
   if (!found) return null;
-  const { node, at } = found as { node: PMNode; at: number };
-  editor.view.dispatch(select(state, at));
-  return gapOf(node);
+  editor.view.dispatch(select(state.tr, found).scrollIntoView());
+  const { words, key } = found as GapAt;
+  return { words, key };
+}
+
+/**
+ * Puts a gap in the selection's place: the words given, or those selected. False when there are none,
+ * the text there takes no gap, or `key` can't be one.
+ *
+ * @example
+ * setGapIn(editor, { words: "company", key: "company.name" });
+ */
+export function setGapIn(
+  editor: Editor,
+  { words, key }: { words?: string; key?: string | null },
+): boolean {
+  const { state } = editor;
+  const { from, to, $from, $to } = state.selection;
+  const { link, code } = state.schema.marks;
+  const href = gapAddress(key);
+  const text = (words ?? state.doc.textBetween(from, to, " ", leafText))
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!text || href === null || !link) return false;
+  if (!$from.parent.isTextblock || !$from.sameParent($to)) return false;
+  if (!$from.parent.type.allowsMarkType(link)) return false;
+  const marks = ($from.marksAcross($to) ?? []).filter(
+    ({ type }) => type !== link && type !== code,
+  );
+  const gap = state.schema.text(text, link.create({ href }).addToSet(marks));
+  const tr = state.tr.replaceWith(from, to, gap);
+  tr.setSelection(TextSelection.create(tr.doc, from + text.length));
+  editor.view.dispatch(tr.scrollIntoView());
+  return true;
 }
 
 /** A gap in the editor: its words, and for a screen reader that they are still to fill in. */
-export function gapView(node: PMNode): NodeView {
+function gapView(): { dom: HTMLElement; contentDOM: HTMLElement } {
   const dom = document.createElement("span");
   dom.className = cn(GAP_CLASS, "cursor-pointer");
   dom.dataset.type = "gap";
   dom.dataset.slot = "text-edit-gap";
-  dom.contentEditable = "false";
+  const contentDOM = document.createElement("span");
   const note = document.createElement("span");
-  note.className = "sr-only";
+  note.className = "sr-only select-none";
+  note.contentEditable = "false";
   note.textContent = ", to fill in";
-  dom.append(String(node.attrs.words ?? ""), note);
-  return { dom };
+  dom.append(contentDOM, note);
+  return { dom, contentDOM };
 }
 
 /** A gap's behaviour while the text can be changed. */
@@ -103,22 +191,35 @@ export function textEditGaps(runtime: {
     // Before a table's and a list's own Tab: only a selected gap takes it.
     priority: 1100,
     addKeyboardShortcuts() {
-      const step = (by: 1 | -1) => () => {
-        const { state, view } = this.editor;
-        const { selection } = state;
-        if (!selection.empty) return false;
-        const { nodeBefore, nodeAfter, pos } = selection.$from;
-        const beside = by === 1 ? nodeAfter : nodeBefore;
-        if (beside?.type.name !== "gap") return false;
-        view.dispatch(select(state, by === 1 ? pos : pos - 1));
-        return true;
+      const beside = (side: "after" | "before") => {
+        const { selection, doc } = this.editor.state;
+        return selection.empty && this.editor.isEditable
+          ? gapBeside(doc, selection.from, side)
+          : null;
+      };
+      const step = (side: "after" | "before") => () => {
+        const gap = beside(side);
+        if (gap)
+          this.editor.view.dispatch(
+            select(this.editor.state.tr, gap).scrollIntoView(),
+          );
+        return gap !== null;
+      };
+      // It goes whole, never by one of its letters.
+      const remove = (side: "after" | "before") => () => {
+        const gap = beside(side);
+        if (gap)
+          this.editor.view.dispatch(writeOver(this.editor.state, gap, ""));
+        return gap !== null;
       };
       const next = (to: "next" | "previous") => () =>
         gapSelected(this.editor.state) !== null &&
         selectGapIn(this.editor, to) !== null;
       return {
-        ArrowRight: step(1),
-        ArrowLeft: step(-1),
+        ArrowRight: step("after"),
+        ArrowLeft: step("before"),
+        Backspace: remove("before"),
+        Delete: remove("after"),
         Tab: next("next"),
         "Shift-Tab": next("previous"),
         "Alt-Enter": () =>
@@ -127,38 +228,93 @@ export function textEditGaps(runtime: {
     },
     addProseMirrorPlugins() {
       const { editor } = this;
+      /** What is typed, however it comes, takes the selected gap's place. */
+      const fill = (view: EditorView, words: string) => {
+        const gap = view.editable ? gapSelected(view.state) : null;
+        if (gap) view.dispatch(writeOver(view.state, gap, words));
+        return gap !== null;
+      };
       return [
         new Plugin({
+          appendTransaction(_trs, _old, state) {
+            const { selection, doc, tr, storedMarks } = state;
+            if (!editor.isEditable || !(selection instanceof TextSelection))
+              return null;
+            if (!selection.empty) return null;
+            const gap = gapBeside(doc, selection.from, "before");
+            if (!gap) return null;
+            // The caret never stands in one, and what is typed after one is none of it.
+            if (gap.to > selection.from) return select(tr, gap);
+            return storedMarks
+              ? null
+              : tr.setStoredMarks(plain(selection.$from.marks()));
+          },
           props: {
+            nodeViews: {
+              link: ((mark: Mark, _view: EditorView, inline: boolean) =>
+                readGap(mark.attrs.href)
+                  ? gapView()
+                  : DOMSerializer.renderSpec(
+                      document,
+                      mark.type.spec.toDOM!(mark, inline),
+                    )) as never,
+            },
             decorations: (state) => {
               const gap = editor.isEditable ? gapSelected(state) : null;
               return gap
                 ? DecorationSet.create(state.doc, [
-                    Decoration.node(gap.at, gap.at + 1, {
+                    Decoration.inline(gap.from, gap.to, {
                       class:
                         "rounded-mark bg-tag-orange-subtle selection:bg-transparent",
-                      "data-active": "",
+                      "data-gap": "active",
                     }),
                   ])
                 : null;
             },
-            handleClickOn(view, _pos, node, at, event) {
-              if (node.type.name !== "gap" || !view.editable) return false;
+            handleClick(view, _pos, event) {
+              const at =
+                event.target instanceof Element
+                  ? event.target.closest("[data-type=gap]")
+                  : null;
+              if (!at || !view.editable || !view.dom.contains(at)) return false;
               if (event.shiftKey || event.metaKey || event.ctrlKey)
                 return false;
-              view.dispatch(select(view.state, at));
+              const gap = gapBeside(
+                view.state.doc,
+                view.posAtDOM(at, 0),
+                "after",
+              );
+              if (!gap) return false;
+              view.dispatch(select(view.state.tr, gap));
               view.focus();
               return true;
             },
-            // The browser would type beside an element it can't edit.
-            handleKeyPress(view, event) {
-              if (event.ctrlKey || event.metaKey || event.key.length !== 1)
+            // The browser would write into the link.
+            handleKeyPress: (view, event) =>
+              !event.ctrlKey &&
+              !event.metaKey &&
+              event.key.length === 1 &&
+              fill(view, event.key),
+            handleDOMEvents: {
+              // A link pasted over it would be put on its words.
+              paste: (view, event) => {
+                if (event.clipboardData?.types.length) fill(view, "");
                 return false;
-              if (!gapSelected(view.state)) return false;
-              view.dispatch(
-                view.state.tr.insertText(event.key).scrollIntoView(),
-              );
-              return true;
+              },
+              // Letters made of several keys start in an empty place.
+              compositionstart: (view) => {
+                fill(view, "");
+                return false;
+              },
+              beforeinput: (view, event) => {
+                if (view.composing || event.isComposing || !event.data)
+                  return false;
+                if (!/^insert(Text|Replacement)/.test(event.inputType))
+                  return false;
+                if (!fill(view, event.data)) return false;
+                event.preventDefault();
+                return true;
+              },
             },
           },
         }),
@@ -207,10 +363,10 @@ export function TextEditGapCapsule({
   if (!gap) return null;
   const fill = (markdown: string) => {
     const now = gapSelected(editor.state);
-    if (now?.at !== gap.at || now.words !== gap.words) return;
+    if (now?.from !== gap.from || now.words !== gap.words) return;
     const { schema, tr, doc } = editor.state;
-    const { marks } = doc.nodeAt(gap.at)!;
-    const words = markdown.trim();
+    const marks = plain(doc.nodeAt(gap.from)!.marks);
+    const words = oneLine(markdown.trim());
     const parsed = editor.markdown?.parse(words) as JSONContent | undefined;
     const [line, ...more] = parsed?.content ?? [];
     // One line, as text: "31. January" is a date here, not a list.
@@ -221,11 +377,11 @@ export function TextEditGapCapsule({
           ? [schema.text(words)]
           : [];
     tr.replaceWith(
-      gap.at,
-      gap.at + 1,
+      gap.from,
+      gap.to,
       nodes.map((node) => (node.marks.length > 0 ? node : node.mark(marks))),
     );
-    const end = tr.mapping.map(gap.at + 1);
+    const end = tr.mapping.map(gap.to);
     ownStep(editor.view, tr.setSelection(TextSelection.create(tr.doc, end)));
     editor.view.focus();
   };
@@ -236,7 +392,7 @@ export function TextEditGapCapsule({
   if (!list && actions.length === 0) return null;
   return (
     <GapToolbar
-      key={gap.at}
+      key={gap.from}
       editor={editor}
       name={question ?? `Fill in “${gap.words}”`}
       list={list}
@@ -297,7 +453,7 @@ function GapToolbar({
   "editor" | "safeArea" | "focus" | "onLeave"
 > & { name: string; list: boolean; children: React.ReactNode }) {
   const ref = React.useRef<HTMLDivElement>(null);
-  usePlacedUnder(ref, editor, "[data-type=gap][data-active]", safeArea);
+  usePlacedUnder(ref, editor, "[data-gap=active]", safeArea);
   const seen = React.useRef(focus);
   React.useEffect(() => {
     if (seen.current === focus) return;
