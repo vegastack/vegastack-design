@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.213.0 sha256-9m9/bbYR0PYd4SZaoVv8YtfZGdRDorD7DzKvETpyHzk=
+// @vegastack searchable-select@0.213.0 sha256-aagpTqpGD/G09EXnN+1KAER4R0anxR2gv94egYyCSmQ=
 
 "use client";
 
@@ -664,7 +664,10 @@ export function SearchableSelect<
   // TBH-7: the search row from nine options on, or whenever typing reaches more than the list.
   const searchable =
     searchableProp ??
-    (remote || onCreateOption != null || allItems.length >= LIST_SEARCH_FROM);
+    (remote ||
+      onCreateOption != null ||
+      loading ||
+      allItems.length >= LIST_SEARCH_FROM);
   // `selectAll`: the options it acts on (every listed option a reader could pick — not a disabled
   // one), and how many of them are selected. Shown only while the search field is empty.
   const selectable = React.useMemo(
@@ -1035,7 +1038,10 @@ export function SearchableSelect<
   const failure = [error, loadMore?.error].find(
     (e) => e != null && e !== false,
   );
-  const showFooter = failure !== undefined;
+  // A first load that failed is one row — the reason muted at the start, Try again at the end —
+  // never "No results" over it (judge 22). A failed next page keeps the footer under the rows.
+  const failedFirst = failure !== undefined && allItems.length === 0;
+  const showFooter = failure !== undefined && !failedFirst;
   // DS-22: the trigger is named by its label. Inside a `Field`, Base UI's Combobox gives the
   // trigger `aria-labelledby` (and the description ids and `aria-invalid`), and a `<label for>`
   // names it natively; an `aria-label` would override either, so only a trigger with neither
@@ -1306,7 +1312,24 @@ export function SearchableSelect<
           <ComboboxStatus data-slot={`${slot}-status`}>
             {loading ? loadingLabel : null}
           </ComboboxStatus>
-          {loading ? null : <ComboboxEmpty>{emptyMessage}</ComboboxEmpty>}
+          {failedFirst ? (
+            <div
+              role="alert"
+              data-slot={`${slot}-failed`}
+              className="flex min-h-9 items-center gap-2 p-1.25 ps-3 text-sm text-muted-foreground pointer-coarse:min-h-11 pointer-coarse:text-base"
+            >
+              <span className="min-w-0 flex-1">{failure}</span>
+              <Button
+                variant="secondary"
+                size="xs"
+                onClick={loadMore?.onLoadMore ?? onRetry}
+              >
+                {retryLabel}
+              </Button>
+            </div>
+          ) : loading ? null : (
+            <ComboboxEmpty>{emptyMessage}</ComboboxEmpty>
+          )}
           {/* The listbox carries a name of its own: Base UI labels it from nothing here, and an
               unnamed listbox is axe `aria-input-field-name` (serious). Its `aria-labelledby`,
               when Base UI writes one, still outranks this. */}

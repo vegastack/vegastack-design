@@ -2123,7 +2123,7 @@
         "whenToUse": "Choosing from a large or dynamic set that benefits from typing to narrow it down — searchable pickers, tag/label multi-select, async-loaded results. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
         "whenNotToUse": "A small, fixed set with no need to search (Select), boolean on/off (Switch), or a few always-visible options (radios/checkboxes).",
         "version": "0.213.0",
-        "integrity": "sha256-eJiGdyBjJ6hEYECYEKrdw8qGT7epKtSt5JGg1HoEhMA="
+        "integrity": "sha256-ZZVgxDNq49qe0Yhb1Vpmvrto0JAYRxNjGIE3D3Pxbfk="
       }
     },
     {
@@ -2872,7 +2872,7 @@
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
         "version": "0.211.0",
-        "integrity": "sha256-vTkK7sbCAUf7Uk4TEWigz7yfeuW3SzPXt4M4STLawVk="
+        "integrity": "sha256-hOjYwVx1d2DW9jHEznnwkrYEqlrOXAW5ggl/fp/BlbI="
       }
     },
     {
@@ -4353,7 +4353,7 @@
         "whenToUse": "A popover whose lines are buttons, borderless selects or switches: pad the panel p-1.25 and give each line panelRowClasses, so it reads as a menu.",
         "whenNotToUse": "A list of actions or choices — DropdownMenu, Select and Combobox bring their own rows; a popover of text or a form — PopoverContent's own padding.",
         "version": "0.213.0",
-        "integrity": "sha256-dhCYJRWiwCA5PPN8/2W4cYd6j+YwwauRVXednGf0lxs="
+        "integrity": "sha256-FxNXhPQFIXEg4+wbwjokAxEHXYJaqwmHSihor7tRdxU="
       }
     },
     {
@@ -4603,7 +4603,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.211.0",
-        "integrity": "sha256-1X5rIG74vO+XgItwb+yU0SBWycJBtq/a3sqoltbiH+o="
+        "integrity": "sha256-uO/7f25MkYkcOBU5xm38gHNJuWQmUyu1GCSDLd7866k="
       }
     },
     {
@@ -20167,7 +20167,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.213.0",
-        "integrity": "sha256-9m9/bbYR0PYd4SZaoVv8YtfZGdRDorD7DzKvETpyHzk="
+        "integrity": "sha256-aagpTqpGD/G09EXnN+1KAER4R0anxR2gv94egYyCSmQ="
       }
     },
     {
@@ -20267,7 +20267,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), or free-text/async search (Combobox).",
         "version": "0.213.0",
-        "integrity": "sha256-Jg2NoxibsupDTzTxU2/Lf+hUo54LLiiuKQx5+tCuxfI="
+        "integrity": "sha256-p05w54ks47nHXUPQiMjhK8DWoF+y1dIKThbWk8AAqck="
       }
     },
     {
@@ -21832,7 +21832,7 @@
         "whenToUse": "A binary on/off control that persists — bold/italic, mute, pin.",
         "whenNotToUse": "One-shot action (Button) or mutually-exclusive options (ToggleGroup/RadioGroup).",
         "version": "0.208.1",
-        "integrity": "sha256-B4vZG7aInGDitmLee7nidSayDd6fqfcXi1eR6+8xUlY="
+        "integrity": "sha256-qWi1AMyVpHYmeC3bucZR9WiK3vXU210GrN4wSASzOkI="
       }
     },
     {
@@ -21863,7 +21863,7 @@
         "whenToUse": "An immediate view or scope switch over the same content (Mine | Team, Grid | List) — pass deselectable={false} so one item always stays pressed — or related toggle buttons such as formatting; wrap lets a long option set fall onto rows on a narrow screen.",
         "whenNotToUse": "A form value (RadioGroup), swapping page regions (Tabs), moving between URLs (links), or a single on/off control (Toggle/Switch).",
         "version": "0.208.1",
-        "integrity": "sha256-yw9tjXjllgqsqTLLooKvHPGdPFgbphl2+ZSaY0f06Hk="
+        "integrity": "sha256-3hBu5azpD35e7ii2+A9AqJSLADhWB8r57agMZslWBCM="
       }
     },
     {

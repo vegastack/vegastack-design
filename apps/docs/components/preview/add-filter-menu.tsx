@@ -2,7 +2,15 @@
 
 import * as React from "react";
 import type { ReactNode } from "react";
-import { Calendar, CircleDot, Flag, Hash, Type, UserRound } from "lucide-react";
+import {
+  Calendar,
+  CalendarDays,
+  CircleDot,
+  Flag,
+  Hash,
+  Type,
+  UserRound,
+} from "lucide-react";
 import { Wrapper } from "./wrapper";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,6 +20,7 @@ import {
   FilterValueList,
 } from "@/components/ui/add-filter-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { StatusChip, type StatusOption } from "@/components/ui/status-chip";
 import {
   FilterBuilder,
   type FilterField,
@@ -47,12 +56,33 @@ const FIELDS = [
   },
 ];
 
+const STATUSES: (Pick<StatusOption, "group" | "hue" | "label"> & {
+  id: string;
+})[] = [
+  { id: "ordered", group: "new", hue: "blue", label: "Ordered" },
+  { id: "on-the-way", group: "active", hue: "purple", label: "On the way" },
+  { id: "delivered", group: "done", hue: "green", label: "Delivered" },
+  { id: "damaged", group: "inactive", hue: "red", label: "Damaged" },
+];
+
+const PEOPLE_OPTIONS = [
+  { value: "me", label: "Alex Morgan" },
+  { value: "u2", label: "Ben Kim" },
+  { value: "u3", label: "Chris Lee" },
+];
+
 type AdvancedGroup = Extract<FilterNode<string>, { type: "group" }>;
 const ADVANCED_FIELDS: FilterField<string>[] = [
   {
     key: "stage",
-    label: "Stage",
-    type: "text",
+    label: "Status",
+    icon: <CircleDot />,
+    type: "option",
+    options: STATUSES.map((x) => ({
+      value: x.id,
+      label: x.label,
+      render: <StatusChip status={x} />,
+    })),
     operators: [
       { value: "is", label: "is" },
       { value: "is-not", label: "is not" },
@@ -61,10 +91,22 @@ const ADVANCED_FIELDS: FilterField<string>[] = [
   {
     key: "owner",
     label: "Owner",
-    type: "text",
+    icon: <UserRound />,
+    type: "option",
+    options: PEOPLE_OPTIONS,
     operators: [
       { value: "is", label: "is" },
       { value: "is-empty", label: "is empty", requiresValue: false },
+    ],
+  },
+  {
+    key: "due",
+    label: "Due",
+    icon: <Calendar />,
+    type: "text",
+    operators: [
+      { value: "is", label: "is" },
+      { value: "before", label: "is before" },
     ],
   },
 ];
@@ -75,7 +117,13 @@ function AdvancedFilter() {
     type: "group",
     op: "and",
     children: [
-      { type: "condition", field: "stage", operator: "is", value: "Qualified" },
+      {
+        type: "condition",
+        field: "stage",
+        operator: "is-not",
+        value: "delivered",
+      },
+      { type: "condition", field: "due", operator: "before", value: "12 Jan" },
     ],
   });
   return (
@@ -137,6 +185,11 @@ function useKindFields(
   const [amount, setAmount] = React.useState("");
   const [name, setName] = React.useState("");
   const [amountOp, setAmountOp] = React.useState("gte");
+  const [dateOp, setDateOp] = React.useState("is");
+  const [ownerOp, setOwnerOp] = React.useState("is");
+  const [status, setStatus] = React.useState<string[]>(["delivered"]);
+  const [statusOp, setStatusOp] = React.useState("is-not");
+  const [priority, setPriority] = React.useState<string[]>([]);
   const [nameOp, setNameOp] = React.useState("contains");
   const [retries, setRetries] = React.useState(0);
   return [
@@ -145,6 +198,13 @@ function useKindFields(
       label: "Due date",
       icon: <Calendar />,
       summary: date.length ? "This week" : undefined,
+      operators: [
+        { value: "is", label: "is" },
+        { value: "before", label: "is before" },
+        { value: "after", label: "is after" },
+      ],
+      operator: dateOp,
+      onOperatorChange: setDateOp,
       editor: (
         <FilterValueList
           multiple={false}
@@ -158,7 +218,12 @@ function useKindFields(
             { value: "overdue", label: "Overdue" },
           ]}
           extra={[
-            { value: "pick", label: "Choose a date…", onSelect: () => {} },
+            {
+              value: "pick",
+              label: "Choose a date…",
+              icon: <CalendarDays />,
+              onSelect: () => {},
+            },
             { value: "none", label: "No date" },
           ]}
         />
@@ -170,6 +235,12 @@ function useKindFields(
       icon: <UserRound />,
       keywords: ["assignee"],
       summary: owners.length ? `${owners.length} selected` : undefined,
+      operators: [
+        { value: "is", label: "is" },
+        { value: "is-not", label: "is not" },
+      ],
+      operator: ownerOp,
+      onOperatorChange: setOwnerOp,
       editor: (
         <FilterValueList
           value={owners}
@@ -181,9 +252,11 @@ function useKindFields(
               : undefined
           }
           onRetry={() => setRetries((n) => n + 1)}
+          skeleton="people"
           options={PEOPLE.map((person) => ({
             value: person.id,
-            label: person.you ? `${person.name} (you)` : person.name,
+            label: person.name,
+            hint: person.you ? "(you)" : undefined,
             icon: (
               <Avatar size="sm">
                 <AvatarFallback>{initials(person.name)}</AvatarFallback>
@@ -235,8 +308,47 @@ function useKindFields(
         />
       ),
     },
-    { key: "status", label: "Status", icon: <CircleDot /> },
-    { key: "priority", label: "Priority", icon: <Flag /> },
+    {
+      key: "status",
+      label: "Status",
+      icon: <CircleDot />,
+      summary: status.length
+        ? STATUSES.find((x) => x.id === status[0])?.label
+        : undefined,
+      operators: [
+        { value: "is", label: "is" },
+        { value: "is-not", label: "is not" },
+      ],
+      operator: statusOp,
+      onOperatorChange: setStatusOp,
+      editor: (
+        <FilterValueList
+          value={status}
+          onValueChange={setStatus}
+          options={STATUSES.map((x) => ({
+            value: x.id,
+            label: x.label,
+            render: <StatusChip status={x} />,
+          }))}
+        />
+      ),
+    },
+    {
+      key: "priority",
+      label: "Priority",
+      icon: <Flag />,
+      editor: (
+        <FilterValueList
+          value={priority}
+          onValueChange={setPriority}
+          options={["Urgent", "High", "Medium", "Low"].map((p) => ({
+            value: p.toLowerCase(),
+            label: p,
+          }))}
+          extra={[{ value: "none", label: "No priority" }]}
+        />
+      ),
+    },
   ];
 }
 

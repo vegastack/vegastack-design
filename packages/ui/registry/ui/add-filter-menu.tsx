@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.211.0 sha256-vTkK7sbCAUf7Uk4TEWigz7yfeuW3SzPXt4M4STLawVk=
+// @vegastack add-filter-menu@0.211.0 sha256-hOjYwVx1d2DW9jHEznnwkrYEqlrOXAW5ggl/fp/BlbI=
 
 "use client";
 
@@ -320,10 +320,14 @@ export function AddFilterMenu({
   const listId = React.useId();
   const messageId = React.useId();
   const inputRef = React.useRef<HTMLInputElement | null>(null);
+  const lastField = React.useRef<string | null>(null);
 
   // Every opening starts fresh, focus in the input.
   React.useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      lastField.current = null;
+      return;
+    }
     setQuery(initialQuery);
     setPage(null);
     setMessage(null);
@@ -369,6 +373,55 @@ export function AddFilterMenu({
     setActive(exact >= 0 ? exact + (offerAi ? 1 : 0) : 0);
     setMessage(null);
   }, [query]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Where the keys go when a page opens or closes (TBH-4): a field's page hands them to its first
+  // control (`data-autofocus`, else the first input, list or button under the header); Back hands
+  // them to the search, on the field it came from. The popup's own focus handling moves focus to
+  // the panel when the focused row unmounts, so the hand-over repeats until it holds.
+  const pageBodyRef = React.useRef<HTMLDivElement | null>(null);
+  React.useLayoutEffect(() => {
+    if (!open) return;
+    if (page == null && lastField.current != null) {
+      const index = options.findIndex(
+        (o) => o.kind === "field" && o.field.key === lastField.current,
+      );
+      if (index >= 0) setActive(index);
+    }
+    const target = (): HTMLElement | null => {
+      if (page == null) return inputRef.current;
+      const body = pageBodyRef.current;
+      if (!body) return null;
+      return (
+        body.querySelector<HTMLElement>("[data-autofocus]") ??
+        body.querySelector<HTMLElement>(
+          'input:not([type=hidden]):not([disabled]), textarea, [role="listbox"][tabindex], [role="combobox"], button:not([disabled])',
+        )
+      );
+    };
+    const place = () => {
+      const el = target();
+      if (!el || document.activeElement === el) return;
+      // Never take the keys back from a control the person is already in on this page.
+      const current = document.activeElement as HTMLElement | null;
+      if (
+        page != null &&
+        current &&
+        pageBodyRef.current?.contains(current) &&
+        current.matches(
+          "input, textarea, [role=listbox], [role=combobox], button",
+        )
+      )
+        return;
+      el.focus({ preventScroll: true });
+    };
+    place();
+    const frame = requestAnimationFrame(place);
+    const timers = [50, 150].map((ms) => window.setTimeout(place, ms));
+    return () => {
+      cancelAnimationFrame(frame);
+      timers.forEach(clearTimeout);
+    };
+  }, [page, open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Keep the highlighted option in sight in everything that scrolls round it: the list, clear of
   // its fade (`scroll-py`), and a phone's sheet.
@@ -427,6 +480,7 @@ export function AddFilterMenu({
       return;
     }
     if (option.field.editor != null) {
+      lastField.current = option.field.key;
       setPage(option.field.key);
       return;
     }
@@ -467,7 +521,8 @@ export function AddFilterMenu({
           variant="ghost"
           aria-label={labels.operator}
           data-slot="add-filter-menu-operator"
-          className="w-fit shrink-0 gap-1 ps-2 pe-1.5 text-muted-foreground"
+          // The pressed fill at most: no border after a click (judge 25).
+          className="w-fit shrink-0 gap-1 border-transparent ps-2 pe-1.5 text-muted-foreground hover:border-transparent aria-expanded:border-transparent dark:border-transparent dark:hover:border-transparent"
         >
           <SelectValue />
         </SelectTrigger>
@@ -510,20 +565,26 @@ export function AddFilterMenu({
             }
           />
         </div>
-        {page === ADVANCED ? (
-          // The builder brings its own padding; a long one scrolls inside the panel, never past
-          // the window.
-          <FilterBuilderHeadContext.Provider value={headSlot}>
-            <div
-              data-slot="add-filter-menu-advanced-body"
-              className="relative -mx-1.25 -mb-1.25 -mt-1.25 max-h-[min(28rem,60dvh)] min-h-0 overflow-y-auto overscroll-contain"
-            >
-              {drilledContent}
-            </div>
-          </FilterBuilderHeadContext.Provider>
-        ) : (
-          drilledContent
-        )}
+        <div
+          ref={pageBodyRef}
+          data-slot="add-filter-menu-page-body"
+          className="flex min-w-0 flex-col"
+        >
+          {page === ADVANCED ? (
+            // The builder brings its own padding; a long one scrolls inside the panel, never past
+            // the window.
+            <FilterBuilderHeadContext.Provider value={headSlot}>
+              <div
+                data-slot="add-filter-menu-advanced-body"
+                className="relative -mx-1.25 -mb-1.25 -mt-1.25 flex max-h-[min(28rem,60dvh)] min-h-0 flex-col overflow-hidden"
+              >
+                {drilledContent}
+              </div>
+            </FilterBuilderHeadContext.Provider>
+          ) : (
+            drilledContent
+          )}
+        </div>
       </div>
     ) : (
       <div data-slot="add-filter-menu-body" className="flex min-w-0 flex-col">
@@ -615,7 +676,9 @@ export function AddFilterMenu({
           // The field keeps the focus and moves the highlight, so the scroller is no Tab stop. Ten
           // whole rows, then it scrolls (TBH-7); a phone's sheet scrolls round it.
           tabIndex={-1}
-          className="relative flex max-h-70 min-w-0 flex-col overflow-y-auto overscroll-contain pointer-coarse:max-h-110"
+          // Full-bleed (`-mx-1.25 px-1.25`), so a section's hairline runs from edge to edge inside
+          // it with nothing to scroll sideways.
+          className="relative -mx-1.25 flex max-h-70 min-w-0 flex-col overflow-x-hidden overflow-y-auto overscroll-contain px-1.25 pointer-coarse:max-h-110"
         >
           {options.map((option, index) => {
             const previous = options[index - 1];
@@ -702,14 +765,15 @@ export function AddFilterMenu({
             <Button
               variant="ghost"
               data-slot="add-filter-menu-advanced"
-              className="h-7 w-full min-w-0 justify-start gap-1.5 rounded-item px-2 text-sm font-normal pointer-coarse:touch-row [&_svg]:text-muted-foreground"
+              // On the field rows' lines: no border box, the same inset, glyphs and touch sizes.
+              className="h-7 w-full min-w-0 justify-start gap-1.5 rounded-item border-0 px-2 text-sm font-normal pointer-coarse:touch-row pointer-coarse:px-2 [&_svg]:text-muted-foreground"
               onClick={() => setPage(ADVANCED)}
             >
-              <ListTree aria-hidden className="size-4" />
+              <ListTree aria-hidden />
               <span className="min-w-0 flex-1 truncate text-start">
                 {labels.advanced}
               </span>
-              <ChevronRight aria-hidden className="size-4" />
+              <ChevronRight aria-hidden />
             </Button>
           </>
         ) : null}
@@ -842,6 +906,11 @@ export interface FilterValueListProps {
    */
   searchable?: boolean;
   /**
+   * The loading rows' shape: `people` draws a face circle after each checkbox.
+   * @default "plain"
+   */
+  skeleton?: "plain" | "people";
+  /**
    * The component's words.
    * @default English
    */
@@ -875,6 +944,20 @@ function CheckMark({ checked }: { checked: boolean }) {
  *   onValueChange={setChosen}
  * />
  */
+/** The loading rows' lengths: varied, never a striped pattern. */
+const SKELETON_WIDTHS = [
+  "w-2/5",
+  "w-3/5",
+  "w-1/3",
+  "w-1/2",
+  "w-2/5",
+  "w-1/4",
+  "w-1/2",
+  "w-1/3",
+  "w-3/5",
+  "w-2/5",
+];
+
 export function FilterValueList({
   options,
   extra = [],
@@ -885,6 +968,7 @@ export function FilterValueList({
   error,
   onRetry,
   searchable,
+  skeleton = "plain",
   labels: labelsProp,
 }: FilterValueListProps) {
   const labels = { ...VALUE_LIST_LABELS, ...labelsProp };
@@ -893,8 +977,11 @@ export function FilterValueList({
   const listId = React.useId();
   const inputRef = React.useRef<HTMLInputElement | null>(null);
   const listRef = React.useRef<HTMLDivElement | null>(null);
+  // While the count isn't known (loading) the search row is there already, so the page never
+  // grows a row when the options arrive (TBH-7).
   const showSearch =
-    searchable ?? options.length + extra.length >= LIST_SEARCH_FROM;
+    searchable ??
+    (loading || options.length + extra.length >= LIST_SEARCH_FROM);
   const needle = query.trim().toLowerCase();
   const shown = options.filter(
     (o) => needle === "" || o.label.toLowerCase().includes(needle),
@@ -910,7 +997,16 @@ export function FilterValueList({
     );
     return () => cancelAnimationFrame(frame);
   }, [showSearch]);
-  React.useEffect(() => setActive(0), [query]);
+  // A search starts at the top; the page opens on the chosen value (judge 23).
+  const firstChosen = Math.max(
+    0,
+    rows.findIndex((o) => value.includes(o.value)),
+  );
+  const opened = React.useRef(false);
+  React.useEffect(() => {
+    setActive(opened.current ? 0 : firstChosen);
+    opened.current = true;
+  }, [query]); // eslint-disable-line react-hooks/exhaustive-deps
   const activeId = rows[active] ? `${listId}-${rows[active].value}` : undefined;
   React.useEffect(() => {
     if (!activeId) return;
@@ -986,13 +1082,14 @@ export function FilterValueList({
 
   return (
     <div data-slot="filter-value-list" className="flex min-w-0 flex-col">
-      {showSearch && !busy ? (
+      {showSearch && error == null ? (
         <PanelSearch
           data-slot="filter-value-search"
           className="-mx-1.25 -mt-1.25 mb-1.25"
         >
           <PanelSearchField
             ref={inputRef}
+            data-autofocus=""
             type="search"
             value={query}
             onChange={(event) => setQuery(event.currentTarget.value)}
@@ -1034,11 +1131,19 @@ export function FilterValueList({
             <div
               key={i}
               aria-hidden
+              // The rows fade downwards, each its own length, as the drawing's loading list.
+              style={{ opacity: 1 - i * 0.07 }}
               className="flex h-7 items-center gap-2 px-2 pointer-coarse:h-11"
             >
               {multiple ? <CheckMark checked={false} /> : null}
+              {skeleton === "people" ? (
+                <Skeleton className="size-5 shrink-0 rounded-full" />
+              ) : null}
               <Skeleton
-                className={cn("h-3", i % 2 === 0 ? "w-2/5" : "w-1/3")}
+                className={cn(
+                  "h-3",
+                  SKELETON_WIDTHS[i % SKELETON_WIDTHS.length],
+                )}
               />
             </div>
           ))}
@@ -1048,13 +1153,14 @@ export function FilterValueList({
           id={listId}
           ref={listRef}
           role="listbox"
+          data-autofocus={showSearch ? undefined : ""}
           aria-label={labels.list}
           aria-multiselectable={multiple || undefined}
           aria-activedescendant={showSearch ? undefined : activeId}
           tabIndex={showSearch ? -1 : 0}
           onKeyDown={showSearch ? undefined : onKeyDown}
           data-slot="filter-value-options"
-          className="relative flex max-h-70 min-w-0 flex-col overflow-y-auto overscroll-contain outline-none pointer-coarse:max-h-110"
+          className="relative -mx-1.25 flex max-h-70 min-w-0 flex-col overflow-x-hidden overflow-y-auto overscroll-contain px-1.25 outline-none pointer-coarse:max-h-110"
         >
           {shown.map((option, index) => row(option, index))}
           {shown.length === 0 ? (
@@ -1126,6 +1232,7 @@ export function FilterValueInput({
     <div data-slot="filter-value-input" className="p-1">
       <Input
         ref={ref}
+        data-autofocus=""
         type={type}
         inputMode={type === "number" ? "decimal" : undefined}
         value={value}

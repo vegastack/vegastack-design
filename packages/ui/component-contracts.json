@@ -2333,6 +2333,7 @@
                 "add-filter-menu-list",
                 "add-filter-menu-message",
                 "add-filter-menu-operator",
+                "add-filter-menu-page-body",
                 "add-filter-menu-summary",
                 "add-filter-menu-trigger"
               ]
@@ -2346,6 +2347,10 @@
         },
         "FilterValueList": {
           "attributes": [
+            {
+              "name": "data-autofocus",
+              "values": [""]
+            },
             {
               "name": "data-highlighted",
               "values": [""]
@@ -2366,6 +2371,10 @@
         },
         "FilterValueInput": {
           "attributes": [
+            {
+              "name": "data-autofocus",
+              "values": [""]
+            },
             {
               "name": "data-slot",
               "values": ["filter-value-input"]
@@ -30650,11 +30659,13 @@
                 "filter-builder-actions",
                 "filter-builder-add",
                 "filter-builder-cap-reason",
+                "filter-builder-clear",
                 "filter-builder-condition",
                 "filter-builder-condition-error",
                 "filter-builder-edit",
                 "filter-builder-edit-back",
                 "filter-builder-edit-remove",
+                "filter-builder-edit-row",
                 "filter-builder-empty",
                 "filter-builder-foot",
                 "filter-builder-group",
@@ -30666,6 +30677,10 @@
                 "filter-builder-summary",
                 "filter-builder-value"
               ]
+            },
+            {
+              "name": "data-step",
+              "values": ["field", "operator", "value"]
             }
           ],
           "cssVariables": []
@@ -30704,7 +30719,8 @@
                 "sort-builder-field",
                 "sort-builder-foot",
                 "sort-builder-header",
-                "sort-builder-limit"
+                "sort-builder-limit",
+                "sort-builder-remove"
               ]
             }
           ],

@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.211.0 sha256-35zMcXRQaY0yc2YW7nN9Jw7iVbctqIOFzNiMufH/K08=
+// @vegastack filter-builder@0.211.0 sha256-uO/7f25MkYkcOBU5xm38gHNJuWQmUyu1GCSDLd7866k=
 
 "use client";
 
@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import {
   ArrowDownWideNarrow,
   ArrowUpNarrowWide,
+  Check,
   ChevronLeft,
   ChevronRight,
   Copy,
@@ -166,7 +167,16 @@ export interface FilterField<V = unknown> {
    * what `describeFilter` and the chip summary print for a stored value.
    * @default undefined
    */
-  options?: readonly { value: string; label: string }[];
+  options?: readonly {
+    value: string;
+    label: string;
+    /**
+     * What the option shows in place of its words: its coloured tag (`StatusChip`, a tag), as the
+     * table and Filter's own list draw it.
+     * @default undefined
+     */
+    render?: React.ReactNode;
+  }[];
   /**
    * The unit a number field is measured in ("W", "°", "mm"), printed after its values.
    * @default undefined
@@ -221,6 +231,10 @@ export interface FilterValueEditorProps<V = unknown> {
    * @default undefined
    */
   "aria-describedby"?: string;
+  /** The muted words of an empty value ("Choose a value").
+   * @default the editor's own
+   */
+  placeholder?: string;
 }
 
 /** Props accepted by `FilterBuilder`. */
@@ -371,6 +385,16 @@ function countConditions(node: FilterNode<unknown>): number {
   return node.children.reduce((sum, child) => sum + countConditions(child), 0);
 }
 
+function nodeAtPath<V>(
+  root: FilterNode<V>,
+  path: readonly number[],
+): FilterNode<V> | undefined {
+  let node: FilterNode<V> | undefined = root;
+  for (const i of path)
+    node = node?.type === "group" ? node.children[i] : undefined;
+  return node;
+}
+
 function collectConditions<V>(
   node: FilterNode<V>,
   path: readonly number[] = [],
@@ -401,11 +425,15 @@ export function TextValueEditor<V>({
   id,
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
+  placeholder = "Choose a value",
 }: FilterValueEditorProps<V>) {
   void field;
   return (
     <Input
       id={id}
+      // The condition list's one row height: 28px beside its pickers (TBH-5).
+      className="h-7 py-0.5 text-sm pointer-coarse:h-11 pointer-coarse:text-base"
+      placeholder={placeholder}
       aria-label={ariaLabel}
       aria-invalid={ariaInvalid || undefined}
       aria-describedby={ariaDescribedBy}
@@ -468,6 +496,10 @@ export interface FilterBuilderLabels {
   operator: string;
   /** A condition's remove button, from its field label. */
   remove: (label: string) => string;
+  /** The foot's Clear (when the host passes no `actions`). */
+  clear: string;
+  /** An empty value's muted words. */
+  chooseValue: string;
 }
 
 const DEFAULT_LABELS: FilterBuilderLabels = {
@@ -490,6 +522,8 @@ const DEFAULT_LABELS: FilterBuilderLabels = {
   addGroup: "Add condition group",
   empty: "No filters",
   valueRequired: "Value required",
+  clear: "Clear",
+  chooseValue: "Choose a value",
   field: "Field",
   searchFields: "Search fields",
   operator: "Operator",
@@ -616,10 +650,13 @@ export function NumberValueEditor<V>({
   id,
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
+  placeholder = "Choose a value",
 }: FilterValueEditorProps<V>) {
   return (
     <NumberField
       id={id}
+      className="h-7 pointer-coarse:h-11"
+      placeholder={placeholder}
       aria-label={ariaLabel}
       aria-invalid={ariaInvalid || undefined}
       aria-describedby={ariaDescribedBy}
@@ -715,7 +752,7 @@ export interface OptionValueEditorProps<
 > extends FilterValueEditorProps<V> {
   /**
    * Shown while nothing is chosen.
-   * @default "Choose…"
+   * @default "Choose a value"
    */
   placeholder?: string;
   /**
@@ -726,16 +763,14 @@ export interface OptionValueEditorProps<
   searchLabel?: string;
 }
 
-type FilterOption = { value: string; label: string };
-
-/** Above this many options, one-option picking gets a search field. */
-const SEARCHABLE_OPTIONS = 7;
+type FilterOption = { value: string; label: string; render?: React.ReactNode };
 
 /** The `Select search` face both option editors share: an inline `sm` trigger. */
 const optionPicker = {
   itemToKey: (o: FilterOption) => o.value,
   itemToStringLabel: (o: FilterOption) => o.label,
-  renderItem: (o: FilterOption) => o.label,
+  renderItem: (o: FilterOption) => o.render ?? o.label,
+  renderValue: (o: FilterOption) => o.render ?? o.label,
   size: "sm",
   // The condition list's value column: the cell's width, a long value ends in "…".
   containerClassName: "w-full min-w-0",
@@ -744,8 +779,7 @@ const optionPicker = {
 } as const;
 
 /**
- * One option from the field's `options`: a `Select` up to seven options, a `Select search`
- * above seven.
+ * One option from the field's `options`, on one picker whose search row shows from nine options.
  *
  * @example
  * editors={{ option: OptionValueEditor }}
@@ -759,54 +793,27 @@ export function OptionValueEditor<V>({
   id,
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
-  placeholder = "Choose…",
+  placeholder = "Choose a value",
   searchLabel = "Search options",
 }: OptionValueEditorProps<V>) {
   const options = field.options ?? [];
-  if (options.length > SEARCHABLE_OPTIONS)
-    return (
-      <Select<FilterOption>
-        search
-        {...optionPicker}
-        items={options}
-        value={options.find((o) => o.value === value) ?? null}
-        onValueChange={(next) => onValueChange(next?.value as V | undefined)}
-        id={id}
-        aria-label={ariaLabel}
-        aria-invalid={ariaInvalid}
-        aria-describedby={ariaDescribedBy}
-        disabled={disabled}
-        placeholder={placeholder}
-        searchLabel={searchLabel}
-      />
-    );
+  // One picker at every count: its search row shows from nine options (TBH-7), and an option's
+  // tag shows in the list and on the field.
   return (
-    <Select
-      items={Object.fromEntries(options.map((o) => [o.value, o.label]))}
-      value={typeof value === "string" ? value : null}
-      onValueChange={(next) =>
-        onValueChange((next ?? undefined) as V | undefined)
-      }
+    <Select<FilterOption>
+      search
+      {...optionPicker}
+      items={options}
+      value={options.find((o) => o.value === value) ?? null}
+      onValueChange={(next) => onValueChange(next?.value as V | undefined)}
+      id={id}
+      aria-label={ariaLabel}
+      aria-invalid={ariaInvalid}
+      aria-describedby={ariaDescribedBy}
       disabled={disabled}
-    >
-      <SelectTrigger
-        id={id}
-        size="sm"
-        aria-label={ariaLabel}
-        aria-invalid={ariaInvalid || undefined}
-        aria-describedby={ariaDescribedBy}
-        className="w-full min-w-0"
-      >
-        <SelectValue placeholder={placeholder} />
-      </SelectTrigger>
-      <SelectContent>
-        {options.map((o) => (
-          <SelectItem key={o.value} value={o.value}>
-            {o.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+      placeholder={placeholder}
+      searchLabel={searchLabel}
+    />
   );
 }
 
@@ -827,7 +834,7 @@ export function OptionsValueEditor<V>({
   id,
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
-  placeholder = "Choose…",
+  placeholder = "Choose a value",
   searchLabel = "Search options",
 }: OptionValueEditorProps<V>) {
   const options = field.options ?? [];
@@ -934,6 +941,7 @@ export function FilterBuilder<V = unknown>({
   // (no re-render follows), the id expires instead of yanking focus on some
   // unrelated later render.
   const pendingFocusId = React.useRef<string | null>(null);
+  const focusTimers = React.useRef<number[]>([]);
   const armFocus = React.useCallback((id: string) => {
     pendingFocusId.current = id;
     requestAnimationFrame(() =>
@@ -944,12 +952,47 @@ export function FilterBuilder<V = unknown>({
   }, []);
   React.useEffect(() => {
     if (pendingFocusId.current) {
-      const target = document.getElementById(pendingFocusId.current);
+      const id = pendingFocusId.current;
       pendingFocusId.current = null;
-      // A disabled/absent target would silently drop focus to <body>.
-      if (target && !target.matches(":disabled")) target.focus();
+      const place = () => {
+        const target = document.getElementById(id);
+        // A disabled/absent target would silently drop focus to <body>.
+        if (!target || target.matches(":disabled")) return;
+        if (document.activeElement === target) return;
+        // A closing menu hands focus back to its trigger, which a regrouped row has lost: the
+        // hand-over repeats once the menu is gone, unless the person has moved on in the builder.
+        const current = document.activeElement;
+        if (
+          current &&
+          current !== document.body &&
+          rootRef.current?.contains(current) &&
+          !current.matches('[data-slot="filter-builder-row-menu"]')
+        )
+          return;
+        target.focus();
+      };
+      const first = document.getElementById(id);
+      if (first && !first.matches(":disabled")) first.focus();
+      focusTimers.current.forEach(clearTimeout);
+      // The repeat is for the closing menu only: the person's next key or press ends it, so it
+      // never pulls focus out of a menu they have just opened.
+      const stop = () => {
+        focusTimers.current.forEach(clearTimeout);
+        focusTimers.current = [];
+        document.removeEventListener("pointerdown", stop, true);
+        document.removeEventListener("keydown", stop, true);
+      };
+      document.addEventListener("pointerdown", stop, true);
+      document.addEventListener("keydown", stop, true);
+      focusTimers.current = [60, 200].map((ms, i) =>
+        window.setTimeout(() => {
+          place();
+          if (i === 1) stop();
+        }, ms),
+      );
     }
   });
+  React.useEffect(() => () => focusTimers.current.forEach(clearTimeout), []);
 
   const totalConditions = countConditions(value);
   const atConditionCap = totalConditions >= maxConditions;
@@ -971,7 +1014,17 @@ export function FilterBuilder<V = unknown>({
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
-  const [editing, setEditing] = React.useState<readonly number[] | null>(null);
+  const [editing, setEditingState] = React.useState<readonly number[] | null>(
+    null,
+  );
+  // The narrow edit page's own next page: the field list, the conditions, or the value.
+  const [editStep, setEditStep] = React.useState<
+    "field" | "operator" | "value" | null
+  >(null);
+  const setEditing = (path: readonly number[] | null) => {
+    setEditStep(null);
+    setEditingState(path);
+  };
 
   const rowId = (path: readonly number[]) => `${idBase}-row-${path.join("-")}`;
   const addId = (path: readonly number[]) => `${idBase}-add-${path.join("-")}`;
@@ -1076,8 +1129,14 @@ export function FilterBuilder<V = unknown>({
   const addCondition = (path: readonly number[]) => {
     // Read inside the handler and guard: a compiled memo must never dereference an empty
     // vocabulary while rendering.
-    const first = vocabulary[0];
+    // The first field not used yet, so a second condition doesn't repeat the first (TBH-5).
+    const used = new Set(
+      collectConditions(value).map((c) => c.condition.field),
+    );
+    const first = vocabulary.find((f) => !used.has(f.key)) ?? vocabulary[0];
     if (!first) return;
+    const at = nodeAtPath(value, path);
+    armFocus(rowId([...path, at?.type === "group" ? at.children.length : 0]));
     onValueChange(
       updateGroup(value, path, (g) => ({
         ...g,
@@ -1100,9 +1159,8 @@ export function FilterBuilder<V = unknown>({
     <ToggleGroup
       data-slot="filter-builder-match"
       aria-label={labels.matchType}
-      variant="outline"
-      size="sm"
-      spacing={0}
+      variant="segmented"
+      spacing={0.5}
       deselectable={false}
       disabled={disabled}
       value={[group.op]}
@@ -1149,21 +1207,28 @@ export function FilterBuilder<V = unknown>({
         <DropdownMenuContent align="end">
           <DropdownMenuItem
             disabled={atCap}
-            onClick={() => replaceAt(path, (n) => [n, n])}
+            onClick={() => {
+              armFocus(
+                rowId([...path.slice(0, -1), path[path.length - 1]! + 1]),
+              );
+              replaceAt(path, (n) => [n, n]);
+            }}
           >
             <Copy aria-hidden />
             {labels.duplicate}
           </DropdownMenuItem>
           {canGroup ? (
             <DropdownMenuItem
-              onClick={() =>
+              onClick={() => {
+                // The keys stay on the condition, now the group's first.
+                armFocus(rowId([...path, 0]));
                 replaceAt(path, (n) => ({
                   type: "group",
                   // The group reads the other way from the filter round it.
                   op: parentOp === "and" ? "or" : "and",
                   children: [n],
-                }))
-              }
+                }));
+              }}
             >
               <Group aria-hidden />
               {labels.turnIntoGroup}
@@ -1171,9 +1236,10 @@ export function FilterBuilder<V = unknown>({
           ) : null}
           {canUngroup ? (
             <DropdownMenuItem
-              onClick={() =>
-                replaceAt(path, (n) => (n.type === "group" ? n.children : n))
-              }
+              onClick={() => {
+                armFocus(rowId(path));
+                replaceAt(path, (n) => (n.type === "group" ? n.children : n));
+              }}
             >
               <Ungroup aria-hidden />
               {labels.ungroup}
@@ -1300,32 +1366,35 @@ export function FilterBuilder<V = unknown>({
         </SelectContent>
       </Select>
     );
+    const changeOperator = (nextValue: string) => {
+      const nextOperator = field?.operators.find(
+        (op) => op.value === nextValue,
+      );
+      patchCondition({
+        operator: nextValue,
+        // A value of another shape is garbage for the new operator — a scalar under "is any
+        // of", a list under "is" — and an operator that takes no value must not leave a stale
+        // one in the tree for the host to serialise.
+        value:
+          valueShapeOf(nextOperator) === valueShapeOf(operator)
+            ? child.value
+            : undefined,
+      });
+    };
     const operatorControl = (
       <Select
         items={Object.fromEntries(
           (field?.operators ?? []).map((op) => [op.value, op.label]),
         )}
         value={field ? child.operator : null}
-        onValueChange={(next) => {
-          const nextOperator = field?.operators.find(
-            (op) => op.value === String(next),
-          );
-          patchCondition({
-            operator: String(next),
-            // A value of another shape is garbage for the new operator — a scalar under "is any
-            // of", a list under "is" — and an operator that takes no value must not leave a stale
-            // one in the tree for the host to serialise.
-            value:
-              valueShapeOf(nextOperator) === valueShapeOf(operator)
-                ? child.value
-                : undefined,
-          });
-        }}
+        onValueChange={(next) => changeOperator(String(next))}
         disabled={disabled || field == null}
       >
         <SelectTrigger
           size="sm"
           aria-label={labels.operator}
+          // A long condition still cut at this width reads whole on hover.
+          title={operator?.label}
           className="w-full min-w-0"
         >
           <SelectValue />
@@ -1356,6 +1425,7 @@ export function FilterBuilder<V = unknown>({
             id={editorId}
             aria-invalid={invalid || undefined}
             aria-describedby={invalid ? errorId : undefined}
+            placeholder={labels.chooseValue}
           />
         </span>
       ) : null;
@@ -1372,6 +1442,9 @@ export function FilterBuilder<V = unknown>({
       field,
       operator,
       invalid,
+      changeField,
+      changeOperator,
+      needsValue,
       fieldControl,
       operatorControl,
       valueControl,
@@ -1417,7 +1490,7 @@ export function FilterBuilder<V = unknown>({
       size="sm"
       data-slot="filter-builder-add"
       className={cn(
-        "w-fit px-1.5 pointer-coarse:h-11",
+        "w-fit px-1.5 pointer-coarse:h-11 pointer-coarse:text-base pointer-coarse:[&_svg]:size-4.5",
         quiet && "text-muted-foreground",
       )}
       disabled={disabled || atConditionCap || vocabulary.length === 0}
@@ -1459,7 +1532,10 @@ export function FilterBuilder<V = unknown>({
               "flex min-w-0 flex-col gap-1.5 rounded-block p-1.5",
               // A saved group inside a group (deeper than new ones go) is outlined, not a second
               // tile: two stacked fills would sink the fields' edges into the grey.
-              depth > 2 ? "border border-border" : "bg-state-tile",
+              // Light: half the tile's step (#f8), so the fields' edges stay; dark keeps the tile.
+              depth > 2
+                ? "border border-border"
+                : "bg-state-tile/50 dark:bg-state-tile",
             )}
           >
             <legend className="sr-only">
@@ -1519,7 +1595,7 @@ export function FilterBuilder<V = unknown>({
           key={childPath.join("-")}
           data-slot="filter-builder-condition"
           data-invalid={parts.invalid ? "" : undefined}
-          className="grid min-w-0 grid-cols-[minmax(0,8rem)_minmax(0,7rem)_minmax(0,1fr)_auto] items-center gap-x-1.5 gap-y-1"
+          className="grid min-w-0 grid-cols-[minmax(0,8rem)_minmax(0,8rem)_minmax(0,1fr)_auto] items-center gap-x-1.5 gap-y-1"
         >
           {parts.fieldControl}
           {parts.operatorControl}
@@ -1570,12 +1646,16 @@ export function FilterBuilder<V = unknown>({
             data-depth={childPath.length + 1}
             className={cn(
               "flex min-w-0 flex-col rounded-block py-1",
-              childPath.length > 1 ? "border border-border" : "bg-state-tile",
+              childPath.length > 1
+                ? "border border-border"
+                : "bg-state-tile/50 dark:bg-state-tile",
             )}
           >
             <div className="flex h-9 items-center justify-between gap-2 ps-3 pe-1">
-              <span className="text-sm text-muted-foreground">
-                {opLabel[child.op]}
+              <span className="text-base text-muted-foreground">
+                {child.op === "and"
+                  ? labels.matchAllShort
+                  : labels.matchAnyShort}
               </span>
               {rowMenu(child, childPath, group.op, labels.groupActions)}
             </div>
@@ -1606,6 +1686,12 @@ export function FilterBuilder<V = unknown>({
             {[field?.label ?? labels.field, operator?.label, formatted]
               .filter(Boolean)
               .join(" ")}
+            {formatted == null && valueShapeOf(operator) !== "none" ? (
+              <span className="text-muted-foreground">
+                {" "}
+                {labels.chooseValue}
+              </span>
+            ) : null}
           </span>
           <ChevronRight aria-hidden />
         </Button>
@@ -1618,38 +1704,139 @@ export function FilterBuilder<V = unknown>({
     const parts = conditionParts(node, [...path]);
     const parentPath = path.slice(0, -1);
     const parent = nodeAt(parentPath);
-    const row = (label: string, control: React.ReactNode) => (
-      <div className="grid min-h-11 grid-cols-[minmax(0,7rem)_minmax(0,1fr)] items-center gap-3 px-3">
-        <span className="text-base">{label}</span>
-        <span className="flex min-w-0 justify-end *:w-full">{control}</span>
-      </div>
-    );
-    return (
-      <div
-        data-slot="filter-builder-edit"
-        className="flex min-w-0 flex-col gap-1"
+    const backTo = (label: React.ReactNode, onBack: () => void) => (
+      <Button
+        variant="ghost"
+        aria-label={labels.back}
+        data-slot="filter-builder-edit-back"
+        className="h-11 w-full justify-start gap-2 px-3 text-base font-medium [&_svg]:size-5 [&_svg]:text-muted-foreground"
+        onClick={onBack}
       >
-        <Button
-          variant="ghost"
-          aria-label={labels.back}
-          data-slot="filter-builder-edit-back"
-          className="h-11 w-full justify-start gap-2 px-3 text-base font-medium [&_svg]:text-muted-foreground"
-          onClick={() => {
-            armFocus(rowId(path));
-            setEditing(null);
-          }}
+        <ChevronLeft aria-hidden />
+        <span className="min-w-0 truncate">{label}</span>
+      </Button>
+    );
+    // adv390: each line is a row — its name, then the value muted and a chevron — that opens its
+    // own list or field on the next page.
+    const row = (
+      step: "field" | "operator" | "value",
+      label: string,
+      shown: React.ReactNode,
+    ) => (
+      <Button
+        variant="ghost"
+        data-slot="filter-builder-edit-row"
+        data-step={step}
+        disabled={disabled}
+        onClick={() => setEditStep(step)}
+        className="h-11 w-full min-w-0 justify-between gap-3 rounded-item px-3 text-base font-normal [&_svg]:size-5 [&_svg]:text-muted-foreground"
+      >
+        <span className="shrink-0">{label}</span>
+        <span className="flex min-w-0 items-center gap-1 text-muted-foreground">
+          <span className="min-w-0 truncate">{shown}</span>
+          <ChevronRight aria-hidden />
+        </span>
+      </Button>
+    );
+    const choiceRow = (
+      key: string,
+      label: React.ReactNode,
+      checked: boolean,
+      onPick: () => void,
+      icon?: React.ReactNode,
+    ) => (
+      <Button
+        key={key}
+        variant="ghost"
+        role="menuitemradio"
+        aria-checked={checked}
+        onClick={onPick}
+        className="h-11 w-full min-w-0 justify-start gap-3 rounded-item px-3 text-base font-normal [&_svg]:size-5 [&_svg]:shrink-0"
+      >
+        {icon ? <span className="text-muted-foreground">{icon}</span> : null}
+        <span className="min-w-0 flex-1 truncate text-start">{label}</span>
+        {checked ? <Check aria-hidden /> : null}
+      </Button>
+    );
+    const back = () => setEditStep(null);
+    if (editStep === "field")
+      return (
+        <div
+          data-slot="filter-builder-edit"
+          data-step="field"
+          className="flex min-w-0 flex-col"
         >
-          <ChevronLeft aria-hidden />
-          <span className="min-w-0 truncate">{parts.label}</span>
-        </Button>
-        {row(labels.field, parts.fieldControl)}
-        {row(labels.condition, parts.operatorControl)}
-        {parts.valueControl ? row(labels.value, parts.valueControl) : null}
+          {backTo(labels.field, back)}
+          <div role="menu" aria-label={labels.field} className="flex flex-col">
+            {vocabulary.map((f) =>
+              choiceRow(
+                f.key,
+                f.label,
+                f.key === node.field,
+                () => {
+                  parts.changeField(f.key);
+                  back();
+                },
+                f.icon,
+              ),
+            )}
+          </div>
+        </div>
+      );
+    if (editStep === "operator")
+      return (
+        <div
+          data-slot="filter-builder-edit"
+          data-step="operator"
+          className="flex min-w-0 flex-col"
+        >
+          {backTo(labels.condition, back)}
+          <div
+            role="menu"
+            aria-label={labels.condition}
+            className="flex flex-col"
+          >
+            {(parts.field?.operators ?? []).map((op) =>
+              choiceRow(op.value, op.label, op.value === node.operator, () => {
+                parts.changeOperator(op.value);
+                back();
+              }),
+            )}
+          </div>
+        </div>
+      );
+    if (editStep === "value" && parts.valueControl)
+      return (
+        <div
+          data-slot="filter-builder-edit"
+          data-step="value"
+          className="flex min-w-0 flex-col gap-1"
+        >
+          {backTo(labels.value, back)}
+          <div className="px-3 pb-2 *:w-full">{parts.valueControl}</div>
+          {parts.error ? <span className="px-3">{parts.error}</span> : null}
+        </div>
+      );
+    const formatted =
+      node.value === undefined
+        ? undefined
+        : formatFilterValue(parts.field, node.value, ", ");
+    return (
+      <div data-slot="filter-builder-edit" className="flex min-w-0 flex-col">
+        {backTo(parts.label, () => {
+          armFocus(rowId(path));
+          setEditing(null);
+        })}
+        {row("field", labels.field, parts.field?.label ?? labels.field)}
+        {row("operator", labels.condition, parts.operator?.label ?? "")}
+        {parts.needsValue
+          ? row("value", labels.value, formatted ?? labels.chooseValue)
+          : null}
         {parts.error ? <span className="px-3">{parts.error}</span> : null}
         <Button
           variant="ghost"
           data-slot="filter-builder-edit-remove"
-          className="h-11 w-full justify-start gap-3 px-3 text-base text-destructive-text"
+          className="h-11 w-full justify-start gap-3 px-3 text-base font-normal text-destructive-text [&_svg]:size-5 [&_svg]:text-destructive-text"
           disabled={disabled}
           onClick={() => {
             setEditing(null);
@@ -1669,7 +1856,7 @@ export function FilterBuilder<V = unknown>({
       <div
         data-slot="filter-builder-head"
         className={cn(
-          "flex min-h-10 min-w-0 items-center gap-2 px-3.5 py-1.5",
+          "flex min-h-10 min-w-0 shrink-0 items-center gap-2 px-3.5 py-1.5",
           !narrow && "border-b border-border",
         )}
       >
@@ -1696,7 +1883,8 @@ export function FilterBuilder<V = unknown>({
       data-slot="filter-builder"
       data-empty={value.children.length === 0 ? "" : undefined}
       data-narrow={narrow ? "" : undefined}
-      className={cn("flex min-w-0 flex-col", className)}
+      // In a panel with a height of its own the head and foot stay and only the rows scroll.
+      className={cn("flex max-h-full min-h-0 min-w-0 flex-col", className)}
     >
       {switchHost != null && totalShown > 1 && title == null
         ? createPortal(matchSwitch(value, []), switchHost)
@@ -1709,7 +1897,7 @@ export function FilterBuilder<V = unknown>({
           data-depth={1}
           data-op={value.op}
           disabled={disabled}
-          className="flex min-w-0 flex-col"
+          className="flex min-h-0 min-w-0 flex-col"
         >
           <legend className="sr-only">{rootName}</legend>
           {head}
@@ -1726,7 +1914,7 @@ export function FilterBuilder<V = unknown>({
                 <div
                   data-slot="filter-builder-rows"
                   className={cn(
-                    "flex min-w-0 flex-col",
+                    "relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain",
                     narrow ? "gap-0.5 py-1" : "gap-1.5 p-2",
                   )}
                 >
@@ -1736,7 +1924,7 @@ export function FilterBuilder<V = unknown>({
               <div
                 data-slot="filter-builder-foot"
                 className={cn(
-                  "flex min-h-10 min-w-0 flex-wrap items-center gap-2 px-2 py-1",
+                  "flex min-h-10 min-w-0 shrink-0 flex-wrap items-center gap-2 px-2 py-1",
                   !narrow &&
                     value.children.length > 0 &&
                     "border-t border-border",
@@ -1751,6 +1939,21 @@ export function FilterBuilder<V = unknown>({
                   >
                     {actions}
                   </span>
+                ) : totalShown > 0 ? (
+                  // With a condition set, Clear is always there, muted, at the end (TBH-5).
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    data-slot="filter-builder-clear"
+                    disabled={disabled}
+                    className="ms-auto px-2 font-normal text-muted-foreground pointer-coarse:h-11 pointer-coarse:text-base"
+                    onClick={() => {
+                      armFocus(addId([]));
+                      onValueChange({ ...value, children: [] });
+                    }}
+                  >
+                    {labels.clear}
+                  </Button>
                 ) : null}
               </div>
             </>
@@ -1892,7 +2095,7 @@ export function DateValueEditor<V>({
       role="group"
       aria-label={ariaLabel}
       data-slot="filter-date-editor"
-      className="flex min-w-0 flex-wrap items-center gap-2"
+      className="flex w-full min-w-0 items-center gap-1.5 *:min-w-0 *:flex-1"
     >
       <Select
         items={modeLabels}
@@ -1911,7 +2114,7 @@ export function DateValueEditor<V>({
           aria-label={`${ariaLabel}: kind of date`}
           aria-invalid={ariaInvalid || undefined}
           aria-describedby={ariaDescribedBy}
-          className="w-fit min-w-32"
+          className="w-full min-w-0"
         >
           <SelectValue />
         </SelectTrigger>
@@ -2077,7 +2280,7 @@ export function CheckboxValueEditor<V>({
         aria-describedby={ariaDescribedBy}
         className="w-full min-w-0"
       >
-        <SelectValue placeholder="Choose…" />
+        <SelectValue placeholder="Choose a value" />
       </SelectTrigger>
       <SelectContent>
         <SelectItem value="true">{checkedLabel}</SelectItem>
@@ -2183,9 +2386,8 @@ export interface SortBuilderEntry {
 /** A field `SortBuilder` can sort by. */
 export interface SortField extends Pick<FilterField, "key" | "label" | "icon"> {
   /**
-   * What its two directions are called, in the words people use for its values ("A to Z",
-   * "Smallest first").
-   * @default the builder's "Ascending" and "Descending"
+   * @deprecated Every field reads "Ascending" and "Descending" (TBH-6); the builder no longer
+   * shows a field's own words. Kept so present callers compile.
    */
   directions?: { ascending: string; descending: string };
 }
@@ -2412,10 +2614,25 @@ export function SortBuilder({
   const labels = { ...SORT_BUILDER_LABELS, ...labelsProp };
   const labelOf = (key: string) =>
     vocabulary.find((f) => f.key === key)?.label ?? key;
-  const directionsOf = (key: string) =>
-    vocabulary.find((f) => f.key === key)?.directions ?? labels;
-  // One width for every row, so the directions line up: wider once a field brings its own words.
-  const worded = vocabulary.some((f) => f.directions);
+  // One pair of words for every field type (TBH-6): Ascending, Descending.
+  const directionsOf = (_key: string) => labels;
+  const rootRef = React.useRef<HTMLDivElement | null>(null);
+  // After a sort is picked, the keys go to its direction (the next thing to set).
+  const focusDirection = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    const key = focusDirection.current;
+    if (!key) return;
+    focusDirection.current = null;
+    const label = `${labelOf(key)} direction`;
+    const place = () =>
+      rootRef.current
+        ?.querySelector<HTMLElement>(
+          `[data-slot="sort-builder-direction"][aria-label="${CSS.escape(label)}"]`,
+        )
+        ?.focus();
+    place();
+    window.setTimeout(place, 60);
+  });
   const taken = value.map((entry) => entry.key);
   const free = remaining(vocabulary, taken);
   const rows = useRowIds(value.length);
@@ -2447,11 +2664,7 @@ export function SortBuilder({
                 <ArrowDownWideNarrow aria-hidden />
               )
             }
-            value={
-              vocabulary.find((f) => f.key === entry.key)?.directions?.[
-                entry.dir === "asc" ? "ascending" : "descending"
-              ] ?? (entry.dir === "asc" ? "ascending" : "descending")
-            }
+            value={entry.dir === "asc" ? labels.ascending : labels.descending}
             removeLabel={`Remove sort by ${labelOf(entry.key)}`}
             onRemove={() => onChange(value.filter((_, i) => i !== index))}
           />
@@ -2466,6 +2679,7 @@ export function SortBuilder({
   }));
   const atMax = value.length >= max || free.length === 0;
   const add = (key: string) => {
+    focusDirection.current = key;
     onChange([...value, { key, dir: "asc" }]);
     setPicking(false);
   };
@@ -2474,6 +2688,7 @@ export function SortBuilder({
   if (!disabled && (value.length === 0 || picking))
     return (
       <div
+        ref={rootRef}
         data-slot="sort-builder"
         data-picking={value.length > 0 ? "" : undefined}
         className={cn("flex min-w-0 flex-col", className)}
@@ -2502,6 +2717,7 @@ export function SortBuilder({
     );
   return (
     <div
+      ref={rootRef}
       data-slot="sort-builder"
       className={cn("flex min-w-0 flex-col", className)}
     >
@@ -2528,11 +2744,6 @@ export function SortBuilder({
           rows.move(from.index, to.index);
           onChange(next);
         }}
-        onRemove={(item) => {
-          rows.remove(item.index);
-          onChange(value.filter((_, i) => i !== item.index));
-        }}
-        removeLabel={(label) => `Remove sort by ${label}`}
         renderItem={(item) => {
           const field = vocabulary.find((f) => f.key === item.key);
           return (
@@ -2586,6 +2797,21 @@ export function SortBuilder({
                   </SelectItem>
                 </SelectContent>
               </Select>
+              {/* The condition list's ×: a 15px glyph in a 28px target (44 on touch). */}
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                data-slot="sort-builder-remove"
+                aria-label={`Remove sort by ${item.label}`}
+                disabled={disabled}
+                className="shrink-0 text-muted-foreground [&_svg]:size-3.75 pointer-coarse:size-11 pointer-coarse:[&_svg]:size-4.5"
+                onClick={() => {
+                  rows.remove(item.index);
+                  onChange(value.filter((_, i) => i !== item.index));
+                }}
+              >
+                <X aria-hidden />
+              </Button>
             </span>
           );
         }}

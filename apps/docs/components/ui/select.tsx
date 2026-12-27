@@ -1,4 +1,4 @@
-// @vegastack select@0.213.0 sha256-Jg2NoxibsupDTzTxU2/Lf+hUo54LLiiuKQx5+tCuxfI=
+// @vegastack select@0.213.0 sha256-p05w54ks47nHXUPQiMjhK8DWoF+y1dIKThbWk8AAqck=
 
 "use client";
 
@@ -582,7 +582,7 @@ function SelectContent({
           <SelectPrimitive.List
             ref={list}
             data-slot="select-list"
-            className="relative max-h-[min(--spacing(72.5),var(--available-height))] min-h-0 scroll-my-1.25 overflow-x-hidden overflow-y-auto scroll-fade-y scroll-py-6 p-1.25 pointer-coarse:max-h-[min(--spacing(112.5),var(--available-height))] pointer-coarse:min-w-[calc(min(var(--available-width),var(--anchor-width))-2px)]"
+            className="relative my-1.25 max-h-[min(--spacing(70),calc(var(--available-height)---spacing(2.5)))] min-h-0 overflow-x-hidden overflow-y-auto px-1.25 py-0 pointer-coarse:max-h-[min(--spacing(110),calc(var(--available-height)---spacing(2.5)))] pointer-coarse:min-w-[calc(min(var(--available-width),var(--anchor-width))-2px)]"
           >
             {children}
           </SelectPrimitive.List>

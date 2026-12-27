@@ -1,4 +1,4 @@
-// @vegastack panel-row@0.213.0 sha256-dhCYJRWiwCA5PPN8/2W4cYd6j+YwwauRVXednGf0lxs=
+// @vegastack panel-row@0.213.0 sha256-FxNXhPQFIXEg4+wbwjokAxEHXYJaqwmHSihor7tRdxU=
 
 /**
  * panel-row — the ONE row of a panel that is made of rows: a menu's 28px line, for a popover whose
@@ -16,10 +16,11 @@
 export const panelRowClasses =
   "h-7 pointer-coarse:h-11 min-w-0 rounded-item border-0 ps-2 pe-2 text-sm font-normal [&_svg:not([class*='size-'])]:size-4";
 
-/** A flush `SortableList` of rows: they stand one under the other, 44px each on a touch
- *  screen (a `SelectTrigger` in one keeps its own height). */
+/** A flush `SortableList` of rows: they stand one under the other, 28px apart (TBH-6), 44px each on a touch
+ *  screen (a `SelectTrigger` in one keeps its own height). The gap rule names the group twice, so it
+ *  outranks `SortableList`'s own `has-data-[size=*]:gap-0.5` without `!`. */
 export const panelRowListClasses =
-  "**:data-[slot=sortable-list-item]:py-0 pointer-coarse:**:data-[slot=sortable-list-item]:min-h-11";
+  "[&_[data-slot=item-group][role=list]]:gap-0 **:data-[slot=sortable-list-item]:py-0 pointer-coarse:**:data-[slot=sortable-list-item]:min-h-11";
 
 /** The last row, "Add sort": its + where the rows' text or grips start, its words 36px in
  *  (44px on touch, past a grip's touch area). */

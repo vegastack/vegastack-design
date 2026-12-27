@@ -381,6 +381,10 @@ test("TBH-5: Turn into group wraps one root condition; Ungroup puts it back as i
     op: "or",
     children: [start.children[1]],
   });
+  // Focus stays with the condition that moved: its field picker inside the new group (TBH-5).
+  await expect
+    .poll(() => document.activeElement?.closest("fieldset fieldset") != null)
+    .toBe(true);
   // New groups are one level deep: a condition inside a group offers no Turn into group.
   await screen
     .getByRole("button", { name: "Condition actions" })
@@ -393,6 +397,14 @@ test("TBH-5: Turn into group wraps one root condition; Ungroup puts it back as i
   await screen.getByRole("button", { name: "Group actions" }).click();
   await screen.getByRole("menuitem", { name: "Ungroup" }).click();
   expect(onChange.mock.calls.at(-1)![0]).toEqual(start);
+  await expect
+    .poll(
+      () =>
+        document.activeElement !== document.body &&
+        document.activeElement?.closest("fieldset fieldset") == null &&
+        document.activeElement?.closest("[data-slot=filter-builder]") != null,
+    )
+    .toBe(true);
 });
 
 test("the condition cap disables Add condition", async () => {
@@ -951,6 +963,10 @@ test("SortBuilder: add up to the max, change direction, reorder from the keyboar
     { key: "qty", dir: "desc" },
     { key: "name", dir: "asc" },
   ]);
+  // The new sort's direction takes the focus, so the keys go on from there (TBH-6).
+  await expect
+    .poll(() => document.activeElement?.getAttribute("aria-label"))
+    .toBe("Name direction");
   // Three is the most: "Add sort" goes, a note says the limit.
   await expect
     .element(screen.getByRole("button", { name: "Add sort" }))
@@ -959,9 +975,9 @@ test("SortBuilder: add up to the max, change direction, reorder from the keyboar
   await screen.getByRole("combobox", { name: "Due direction" }).click();
   await screen.getByRole("option", { name: "Descending" }).click();
   expect(onChange.mock.lastCall![0][0]).toEqual({ key: "due", dir: "desc" });
-  // A field that brings its own words shows them, also in its menu.
+  // Every field reads Ascending and Descending, also one that still passes its own words (TBH-6).
   await screen.getByRole("combobox", { name: "Qty direction" }).click();
-  await screen.getByRole("option", { name: "Smallest first" }).click();
+  await screen.getByRole("option", { name: "Ascending" }).click();
   expect(onChange.mock.lastCall![0][1]).toEqual({ key: "qty", dir: "asc" });
   // The move-mode keyboard path SortableList owns.
   const handle = screen.getByRole("button", { name: "Reorder Qty" });
