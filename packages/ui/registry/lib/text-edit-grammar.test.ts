@@ -170,7 +170,7 @@ test("the links of a text are read once: twice the text takes about twice as lon
     for (let turn = 0; turn < 5; turn++) {
       const started = performance.now();
       replaceMentionLinks(text, ({ label }) => label);
-      mentionLabels(`${text} mention://`);
+      mentionLabels(`[a](mention://page/${text}`);
       best = Math.min(best, performance.now() - started);
     }
     return best;
@@ -184,6 +184,7 @@ test("the links of a text are read once: twice the text takes about twice as lon
     "\\[@a](",
     "[@x](mention://task/",
     "[@x](mention://task/a",
+    "/restricted:x",
     "\\",
     "[@a\\[@b \\\\[@x](mention://task/t \\]",
   ]) {

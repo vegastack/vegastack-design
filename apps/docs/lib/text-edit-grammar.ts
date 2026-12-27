@@ -1,4 +1,4 @@
-// @vegastack text-edit-grammar@0.194.0 sha256-a8SueKwfavddX3VI2uklVaG8MUNmyhDvK5rIE7yeQcw=
+// @vegastack text-edit-grammar@0.194.0 sha256-2+l70B8FBTr5yQ560zuItbP/hoevK86UsuJAU7DHeNc=
 
 /**
  * text-edit-grammar — the constructs VegaStack Markdown v1 carries beyond CommonMark + GFM, as
@@ -1229,9 +1229,9 @@ export function mentionLabels(text: string): string {
     .join("");
 }
 
-/** From a label's `]`: the destination of a link to a target the reader may not open. */
+/** From a label's `]`: the destination of a link to a target the reader may not open, read once. */
 const RESTRICTED_DESTINATION =
-  /\]\([ \t]*<?(mention:\/\/[^\s()<>]*\/restricted:[^\s()<>]+)>?(?:\s+(?:"[^"\n]*"|'[^'\n]*'))?[ \t]*\)/y;
+  /\]\([ \t]*<?(mention:\/\/(?=[^\s()<>]*\/restricted:[^\s()<>])[^\s()<>]+)>?(?:\s+(?:"[^"\n]*"|'[^'\n]*'))?[ \t]*\)/y;
 
 /**
  * A text whose links to a restricted target are all written as a mention is. A label with a bracket
