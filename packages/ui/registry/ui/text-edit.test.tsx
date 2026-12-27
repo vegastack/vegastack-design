@@ -9167,6 +9167,9 @@ test("a gap is selected whole by a press or an arrow, typing replaces it as plai
     .toHaveAccessibleName("On which day?");
   await userEvent.keyboard("Friday");
   expect(markdown()).toBe("- Hello [company](gap://c), on Friday");
+  // From the words that took its place too, as long as the caret is in them.
+  await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+  expect(editor.state.selection.to - editor.state.selection.from).toBe(7);
   editor.commands.setTextSelection(9);
   await userEvent.keyboard("{ArrowRight}{Alt>}{Enter}{/Alt}");
   const ask = screen.getByRole("button", { name: "The company" });

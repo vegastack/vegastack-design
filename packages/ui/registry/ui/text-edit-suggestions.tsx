@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.207.0 sha256-fwL30bGefiClJIyAHL/ONtBIgQgX/I7qrvvJeH2QFSs=
+// @vegastack text-edit@0.207.0 sha256-sZ8ZpCigbGpT7hFXqo99j7FRKYoTZHGYS5lVc3ie+MI=
 
 "use client";
 
@@ -439,9 +439,9 @@ function linesOf(type: NodeType, blocks: Fragment): Fragment | null {
 
 /* --- drawing ---------------------------------------------------------------------------------- */
 
-// On paper the text is what it is without any suggestion.
+// On paper the text is what it is without any suggestion. Prose strikes every `del`: hence `&&`.
 const OLD_CLASS =
-  "text-muted-foreground line-through print:text-inherit print:no-underline in-data-copying:no-underline";
+  "text-muted-foreground line-through print:text-inherit print:[&&]:no-underline in-data-copying:[&&]:no-underline";
 const OLD_HIDDEN_CLASS = "not-print:not-in-data-copying:hidden";
 /** While someone else writes it: no colour of its own, and nothing to press. */
 const KEEPING_CLASS = "opacity-60";
@@ -710,12 +710,21 @@ function decorate(
     // The old and the new words side by side: a space between them, which a line may break at.
     if (spot.from < spot.to && item.show !== "new" && !spot.block)
       drawn.push(
-        Decoration.widget(at, () => document.createTextNode(" "), {
-          key: `suggestion:${id}:space`,
-          side: -2,
-          marks: [],
-          ignoreSelection: true,
-        }),
+        Decoration.widget(
+          at,
+          () => {
+            const space = document.createElement("span");
+            space.className = "print:hidden in-data-copying:hidden";
+            space.textContent = " ";
+            return space;
+          },
+          {
+            key: `suggestion:${id}:space`,
+            side: -2,
+            marks: [],
+            ignoreSelection: true,
+          },
+        ),
       );
     pieces.forEach((piece, index) => {
       drawn.push(

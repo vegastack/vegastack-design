@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.207.0 sha256-fwL30bGefiClJIyAHL/ONtBIgQgX/I7qrvvJeH2QFSs=
+// @vegastack text-edit@0.207.0 sha256-sZ8ZpCigbGpT7hFXqo99j7FRKYoTZHGYS5lVc3ie+MI=
 
 // @vegastack text-edit
 
@@ -13,6 +13,7 @@ import {
 } from "@tiptap/react";
 import {
   Plugin,
+  PluginKey,
   TextSelection,
   type EditorState,
   type Transaction,
@@ -47,6 +48,11 @@ selects all of it, and what is typed then takes its place as plain text.
 --- */
 
 type GapAt = Gap & { from: number; to: number };
+
+/** Where the gap that was filled in last stood, while the caret is still in its words. */
+const FILLED = new PluginKey<{ from: number; to: number } | null>(
+  "textEditGapFilled",
+);
 
 const gapMark = (marks: readonly Mark[] | undefined) =>
   marks?.find(({ type, attrs }) => type.name === "link" && readGap(attrs.href));
@@ -101,9 +107,11 @@ function writeOver(state: EditorState, gap: GapAt, words: string): Transaction {
   const marks = plain(doc.nodeAt(gap.from)!.marks);
   if (words) tr.replaceWith(gap.from, gap.to, schema.text(words, marks));
   else tr.delete(gap.from, gap.to);
+  const to = gap.from + words.length;
   return tr
-    .setSelection(TextSelection.create(tr.doc, gap.from + words.length))
+    .setSelection(TextSelection.create(tr.doc, to))
     .setStoredMarks(marks)
+    .setMeta(FILLED, { from: gap.from, to })
     .scrollIntoView();
 }
 
@@ -212,8 +220,11 @@ export function textEditGaps(runtime: {
           this.editor.view.dispatch(writeOver(this.editor.state, gap, ""));
         return gap !== null;
       };
+      // From a selected gap, and from the words that have just taken one's place.
       const next = (to: "next" | "previous") => () =>
-        gapSelected(this.editor.state) !== null &&
+        this.editor.isEditable &&
+        (gapSelected(this.editor.state) !== null ||
+          Boolean(FILLED.getState(this.editor.state))) &&
         selectGapIn(this.editor, to) !== null;
       return {
         ArrowRight: step("after"),
@@ -236,6 +247,22 @@ export function textEditGaps(runtime: {
       };
       return [
         new Plugin({
+          key: FILLED,
+          state: {
+            init: () => null,
+            apply(tr, before) {
+              const filled = tr.getMeta(FILLED) ?? before;
+              if (!filled) return null;
+              const now = tr.getMeta(FILLED)
+                ? filled
+                : {
+                    from: tr.mapping.map(filled.from, -1),
+                    to: tr.mapping.map(filled.to, 1),
+                  };
+              const { from, empty } = tr.selection;
+              return empty && from >= now.from && from <= now.to ? now : null;
+            },
+          },
           appendTransaction(_trs, _old, state) {
             const { selection, doc, tr, storedMarks } = state;
             if (!editor.isEditable || !(selection instanceof TextSelection))
@@ -385,6 +412,7 @@ export function TextEditGapCapsule({
       nodes.map((node) => (node.marks.length > 0 ? node : node.mark(marks))),
     );
     const end = tr.mapping.map(gap.to);
+    tr.setMeta(FILLED, { from: gap.from, to: end });
     ownStep(editor.view, tr.setSelection(TextSelection.create(tr.doc, end)));
     editor.view.focus();
   };
