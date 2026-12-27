@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.213.0 sha256-hgtSw4e1CPjd3h31hHiJrTwKknX94w9w3iLcOHUEwOc=
+// @vegastack searchable-select@0.213.0 sha256-ZSzz5qlhxhYo586+/7QHfYDd5o7OO2RQKTDGkd6i5mw=
 
 "use client";
 
@@ -28,10 +28,26 @@ import { ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 import { LoadMore, type LoadMoreState } from "@/components/ui/load-more";
 import { Spinner } from "@/components/ui/spinner";
 import {
+  Drawer,
+  DrawerAction,
+  DrawerBody,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
+import { useMediaQuery } from "@/components/ui/use-media-query";
+import { layoutTierQuery } from "@/lib/page-layout";
+import {
   LIST_SEARCH_FROM,
   OptionSkeletons,
   PersonOption,
   PickedChip,
+  Select as PlainSelect,
+  SelectContent as PlainSelectContent,
+  SelectItem as PlainSelectItem,
+  SelectTrigger as PlainSelectTrigger,
+  SelectValue as PlainSelectValue,
   type PersonOptionProps,
 } from "@/components/ui/select";
 
@@ -310,9 +326,10 @@ export interface SearchableSelectProps<
    */
   clearLabel?: string;
   /**
-   * @deprecated The dropdown standard (TBH-7) takes Clear out of the list: with the built-in
-   * trigger this now shows `clearable`'s × on the trigger. Only a host's own `renderTrigger`, which
-   * has no room for the ×, still ends its list with the clear option (`clearLabel`).
+   * Ends the list with a clear option (`clearLabel`) while a value is set, reached like any option
+   * (arrows, Enter); choosing it reports `null` (`[]` with `multiple`). The in-list alternative to
+   * `clearable`'s control on the trigger — a filter facet clears from its own dropdown, and keeps
+   * that one way to clear (no × over its chevron).
    * @default false
    */
   clearOption?: boolean;
@@ -373,6 +390,23 @@ export interface SearchableSelectProps<
    * @default undefined
    */
   open?: boolean;
+  /**
+   * The list alone, in place — no trigger, no popup: a page in a phone's sheet that is itself the
+   * choice (a condition's Field or Value). Its rows are 44px on a finger; the search row follows
+   * the same rule as the popup's.
+   * @default false
+   */
+  inline?: boolean;
+  /**
+   * The phone sheet's title (drop390: ×, the title, Clear). Defaults to `aria-label`, else the
+   * placeholder.
+   * @default undefined
+   */
+  sheetTitle?: React.ReactNode;
+  /** The phone sheet's Clear, while a value is set and the field can be cleared.
+   * @default 'Clear'
+   */
+  sheetClearLabel?: string;
   /** Called when the panel opens or closes.
    * @default undefined
    */
@@ -559,6 +593,9 @@ export function SearchableSelect<
   contentClassName,
   open,
   onOpenChange,
+  inline: inlineProp = false,
+  sheetTitle,
+  sheetClearLabel = "Clear",
   defaultSearch,
   "aria-label": ariaLabel,
   "aria-invalid": ariaInvalid,
@@ -658,16 +695,48 @@ export function SearchableSelect<
         : null,
     [onCreateOption, created, allItems, itemToStringLabel],
   );
-  // TBH-7: Clear lives on the trigger; only a host's own trigger keeps it in the list.
-  const clearRow =
-    clearOption && hasValue && renderTrigger ? CLEAR_ROW_ITEM : null;
-  // TBH-7: the search row from nine options on, or whenever typing reaches more than the list.
-  const searchable =
-    searchableProp ??
-    (remote ||
-      onCreateOption != null ||
-      loading ||
-      allItems.length >= LIST_SEARCH_FROM);
+  const clearRow = clearOption && hasValue ? CLEAR_ROW_ITEM : null;
+  // TBH-7: one decision per opening. The search row shows from nine options, with an opening
+  // text (`defaultSearch`), or while the list loads, pages, fails or searches remotely; it stays
+  // until the list closes. A short list without it is the plain `Select` (below), which keeps
+  // every key — arrows, type-ahead, Enter, Escape, focus back — that a list with no field needs.
+  const [openState, setOpenState] = React.useState(Boolean(defaultSearch));
+  // drop390: on a phone — a phone's width and a finger — the list opens in a bottom sheet (×, the
+  // title, Clear). A narrow window on a desk keeps the popup.
+  const phoneWindow = useMediaQuery(layoutTierQuery(undefined, "tablet"));
+  const finger = useMediaQuery("(pointer: coarse)");
+  const sheet = phoneWindow && finger && !inlineProp && !renderTrigger;
+  const isOpen = open ?? openState;
+  const handleOpenChange = (next: boolean) => {
+    setOpenState(next);
+    onOpenChange?.(next);
+  };
+  const failing = [error, loadMore?.error].some(
+    (e) => e != null && e !== false,
+  );
+  const autoSearch =
+    remote ||
+    onCreateOption != null ||
+    loading ||
+    loadMore != null ||
+    failing ||
+    Boolean(defaultSearch) ||
+    allItems.length >= LIST_SEARCH_FROM;
+  const plainCapable =
+    !renderTrigger &&
+    !selectAll &&
+    !groupBy &&
+    !(isMultiple && wrap) &&
+    onCreateOption == null &&
+    !remote;
+  const plainNow =
+    plainCapable &&
+    (searchableProp === false || (searchableProp === undefined && !autoSearch));
+  // Taken while closed, kept while open: the list never changes kind under the person.
+  const plainRef = React.useRef(plainNow);
+  if (!isOpen) plainRef.current = plainNow;
+  const plain = plainRef.current;
+  const searchable = searchableProp ?? true;
   // `selectAll`: the options it acts on (every listed option a reader could pick — not a disabled
   // one), and how many of them are selected. Shown only while the search field is empty.
   const selectable = React.useMemo(
@@ -995,7 +1064,7 @@ export function SearchableSelect<
           ? renderClearRow()
           : renderOption(item);
 
-  const renderOption = (item: Item) => {
+  const optionInner = (item: Item) => {
     const reason = itemToDisabledReason?.(item);
     const description = reason ?? itemToDescription?.(item);
     const secondary = itemToSecondaryLabel?.(item);
@@ -1010,28 +1079,36 @@ export function SearchableSelect<
     ) : (
       rowName(item)
     );
+    const inner =
+      description !== undefined ? (
+        <ItemContent>
+          {/* `wrap`: the whole name, on the lines it needs, so names that differ at the end do. */}
+          <ItemTitle
+            className={wrap ? "wrap-anywhere whitespace-normal" : undefined}
+          >
+            {main}
+          </ItemTitle>
+          <ItemDescription>{description}</ItemDescription>
+        </ItemContent>
+      ) : (
+        main
+      );
+    return inner;
+  };
+  const renderOption = (item: Item) => {
+    const reason = itemToDisabledReason?.(item);
+    const inner = optionInner(item);
+    const Row = plain ? PlainSelectItem : ComboboxItem;
     return (
-      <ComboboxItem
+      <Row
         key={itemToKey(item)}
         value={item}
         data-slot={itemSlot}
         disabled={reason !== undefined}
         className={wrap ? "wrap-anywhere" : undefined}
       >
-        {description !== undefined ? (
-          <ItemContent>
-            {/* `wrap`: the whole name, on the lines it needs, so names that differ at the end do. */}
-            <ItemTitle
-              className={wrap ? "wrap-anywhere whitespace-normal" : undefined}
-            >
-              {main}
-            </ItemTitle>
-            <ItemDescription>{description}</ItemDescription>
-          </ItemContent>
-        ) : (
-          main
-        )}
-      </ComboboxItem>
+        {inner}
+      </Row>
     );
   };
   // A failed search or a failed page: the message and Try again under the list, and no paging.
@@ -1066,11 +1143,480 @@ export function SearchableSelect<
         : hasValue
           ? valueText(selectedList)
           : placeholder);
-  const showClear = (clearable || clearOption) && hasValue && !renderTrigger;
+  // One way to clear: `clearable`'s × on the trigger, or `clearOption`'s row in the list.
+  const showClear = clearable && !clearOption && hasValue && !renderTrigger;
+  // What the built-in trigger shows: the placeholder, one value's face, or several.
+  const triggerFace = (selected: Item | Item[] | null) => {
+    const list = Array.isArray(selected)
+      ? selected
+      : selected
+        ? [selected]
+        : [];
+    if (renderTriggerValue)
+      return (
+        <span className={valueClass}>
+          {renderTriggerContent
+            ? renderTriggerContent(list)
+            : renderTriggerValue(list)}
+        </span>
+      );
+    if (list.length === 0)
+      return (
+        <span className={cn(valueClass, "text-muted-foreground")}>
+          {placeholder}
+        </span>
+      );
+    // A flex child only truncates with `min-w-0` (LAY-11).
+    const person = isMultiple ? undefined : itemToAvatar?.(list[0]!);
+    return (
+      <>
+        {person ? (
+          <PersonAvatar person={person} className="data-[size=sm]:size-5" />
+        ) : null}
+        <span
+          className={cn(
+            valueClass,
+            // A rendered face (icon + name) lays out on one line: svg is a block
+            // box, so inline flow would stack it above the name.
+            isMultiple && wrap && "flex flex-wrap gap-1",
+            !isMultiple &&
+              !isPerson &&
+              (renderValue ?? renderItem) &&
+              "flex items-center gap-2",
+          )}
+        >
+          {!isMultiple
+            ? textFace(face(list[0]!), wrap)
+            : wrap
+              ? list.map((item, i) => (
+                  <PickedChip
+                    key={itemToKey(item)}
+                    last={i === list.length - 1}
+                  >
+                    {itemToStringLabel(item)}
+                  </PickedChip>
+                ))
+              : valueText(list)}
+        </span>
+      </>
+    );
+  };
   const ghost = variant === "ghost";
   // One truncated line, or with `wrap` the whole value (LAY-11: `min-w-0` either way).
   const valueClass = wrap ? "min-w-0" : "min-w-0 truncate";
 
+  // The built-in trigger's look, the popup's and the sheet's alike.
+  const triggerButtonClass = cn(
+    "w-full justify-start pe-9 font-normal",
+    size === "sm" && "text-sm",
+    // A finger's field reads at 16px, as Input's does; `sm` stays 14px.
+    size !== "sm" && "pointer-coarse:text-base",
+    !ghost && !flat && fieldTriggerClasses,
+    ghost &&
+      "border-transparent bg-transparent shadow-none hover:border-input dark:border-transparent dark:bg-transparent dark:hover:border-input",
+    flat &&
+      "border-transparent bg-transparent shadow-none hover:border-transparent data-flat:aria-expanded:bg-none dark:border-transparent dark:bg-transparent",
+    // `wrap`: the trigger's fixed height becomes its minimum, and the value runs onto
+    // as many lines as it needs; one line still measures the fixed height.
+    wrap &&
+      cn(
+        "h-auto text-start whitespace-normal wrap-anywhere",
+        size === "sm" ? "min-h-7 py-0.5" : "min-h-8 py-1",
+      ),
+    className,
+  );
+  // The list itself — search row, states, rows, paging — the same in the popup, a phone's sheet
+  // and an inline page (TBH-7, drop390).
+  const listBody = (
+    <>
+      {searchable ? (
+        <div data-slot={`${slot}-search`} className={panelSearchClasses}>
+          <SearchIcon aria-hidden />
+          <BaseCombobox.Input
+            ref={input}
+            data-slot="combobox-input"
+            className={panelSearchFieldClasses}
+            aria-label={searchLabel}
+            // Inside a `Field`, Base UI hands the Field label's id to the combobox input as
+            // `aria-labelledby`, which outranks `aria-label`: the search box answered to the
+            // trigger's name ("Assignee"). The trigger is the control the Field names; an
+            // explicit `undefined` wins Base UI's prop merge (API-26's recipe on the toggle).
+            aria-labelledby={undefined}
+            placeholder={searchPlaceholder}
+            onKeyDown={(event) => {
+              if (!holdEnter(event)) askToCreate(event);
+            }}
+            {...(unasked && { "aria-activedescendant": undefined })}
+          />
+        </div>
+      ) : null}
+      {/* The polite status region (API-27): mounted for the panel's life, only its text
+              changes, and a sibling of the list (never inside the listbox). Screen-reader only: the
+              skeleton rows below are the visible loading state. */}
+      <ComboboxStatus data-slot={`${slot}-status`}>
+        {loading ? loadingLabel : null}
+      </ComboboxStatus>
+      {failedFirst ? (
+        <div
+          role="alert"
+          data-slot={`${slot}-failed`}
+          className="flex min-h-9 items-center gap-2 p-1.25 ps-3 text-sm text-muted-foreground pointer-coarse:min-h-11 pointer-coarse:text-base"
+        >
+          <span className="min-w-0 flex-1">{failure}</span>
+          <Button
+            variant="secondary"
+            size="xs"
+            onClick={loadMore?.onLoadMore ?? onRetry}
+          >
+            {retryLabel}
+          </Button>
+        </div>
+      ) : loading ? null : (
+        <ComboboxEmpty>{emptyMessage}</ComboboxEmpty>
+      )}
+      {/* The listbox carries a name of its own: Base UI labels it from nothing here, and an
+              unnamed listbox is axe `aria-input-field-name` (serious). Its `aria-labelledby`,
+              when Base UI writes one, still outranks this. */}
+      <ComboboxList aria-label={ariaLabel ?? placeholder}>
+        <ComboboxCollection>
+          {grouped
+            ? (group: { value: string; items: (Item | ActionRow)[] }) => (
+                <ComboboxGroup
+                  key={
+                    group.value ||
+                    (group.items.some(isSelectAllRow)
+                      ? "searchable-select-select-all"
+                      : "searchable-select-actions")
+                  }
+                  items={group.items}
+                >
+                  {group.value ? (
+                    <ComboboxLabel>{group.value}</ComboboxLabel>
+                  ) : null}
+                  <ComboboxCollection>{renderRow}</ComboboxCollection>
+                </ComboboxGroup>
+              )
+            : renderRow}
+        </ComboboxCollection>
+        {/* Infinite paging: a sentinel after the last option, inside the scrolling list, loads
+                the next page as it nears the panel's edge, with skeleton options while it does. */}
+        {/* With no rows (a page the host filtered empty) the tail still pages on, under the
+                panel's own loading skeleton, so every match stays reachable. */}
+        {/* After any failure nothing pages by itself: only Try again asks again. */}
+        {loadMore &&
+        (items.length > 0 || loadMore.hasMore) &&
+        failure === undefined ? (
+          <LoadMore
+            hasMore={loadMore.hasMore}
+            loading={loadMore.loading}
+            onLoadMore={loadMore.onLoadMore}
+            rootMargin="0px 0px 96px 0px"
+            skeleton={
+              items.length > 0 ? (
+                <OptionSkeletons
+                  count={2}
+                  twoLine={Boolean(itemToSecondaryLabel)}
+                />
+              ) : null
+            }
+          />
+        ) : null}
+      </ComboboxList>
+      {/* Loading with no rows yet (first open, or a new query that cleared them): skeleton
+              rows the height of real options (two lines with `itemToSecondaryLabel`), under any
+              `leadingItems`, so the panel is never blank. With rows already on screen they stay
+              and a small spinner at the search field's end marks the fetch. The status region
+              above carries the announcement. */}
+      {loading && items.length === 0 ? (
+        <div
+          aria-hidden
+          data-slot={`${slot}-loading`}
+          className={cn(
+            // The list's own 5px inset, so the loading panel is the loaded one's height.
+            "flex flex-col px-1.25 pb-1.25",
+            !leadingItems?.length && "pt-1.25",
+          )}
+        >
+          <OptionSkeletons twoLine={Boolean(itemToSecondaryLabel)} />
+        </div>
+      ) : null}
+      {loading && items.length > 0 && !loadMore?.loading ? (
+        <Spinner
+          aria-hidden
+          data-slot={`${slot}-searching`}
+          className="pointer-events-none absolute end-3 top-2.75 size-3.5 text-muted-foreground pointer-coarse:top-3.75"
+        />
+      ) : null}
+      {showFooter ? (
+        <LoadMore
+          hasMore
+          error={failure}
+          retryLabel={retryLabel}
+          onLoadMore={loadMore?.onLoadMore ?? onRetry ?? (() => {})}
+          className="border-t border-border p-1.25"
+        />
+      ) : null}
+    </>
+  );
+  // The one Combobox root: around the popup's trigger and panel, or (`inline`) around the list a
+  // sheet or a page shows by itself.
+  const comboboxRoot = (
+    children: React.ReactNode,
+    rootInline = false,
+    rootOpen?: boolean,
+  ) => (
+    <Combobox
+      items={listed as Item[]}
+      multiple={isMultiple}
+      value={value}
+      onValueChange={(next: Item | ActionRow | (Item | ActionRow)[] | null) => {
+        const picked = Array.isArray(next) ? next : [next];
+        if (picked.some(isSelectAllRow)) {
+          toggleAll();
+          return;
+        }
+        if (picked.some(isClearRow)) {
+          // A clear supersedes an option still on its way (`onCreateOption`).
+          createdRef.current++;
+          onValueChange?.(
+            (isMultiple ? [] : null) as SearchableSelectValue<Item, Multiple>,
+          );
+          return;
+        }
+        const row = picked.find(isCreateRow);
+        if (row) {
+          create(row[CREATE_ROW]);
+          return;
+        }
+        if (!isMultiple) createdRef.current++;
+        onValueChange?.(next as SearchableSelectValue<Item, Multiple>);
+      }}
+      filter={filter}
+      onInputValueChange={
+        onSearchChange || onCreateOption || selectAll
+          ? (text: string) => {
+              heldEnter.current = false;
+              movedTo.current = false;
+              setQuery(text);
+              setAsked(false);
+              onSearchChange?.(text);
+            }
+          : undefined
+      }
+      isItemEqualToValue={isEqual}
+      onItemHighlighted={(item: Item | ActionRow | undefined) => {
+        highlightedRef.current = item;
+      }}
+      itemToStringLabel={(item: Item | ActionRow) =>
+        isCreateRow(item)
+          ? item[CREATE_ROW]
+          : isClearRow(item)
+            ? clearLabel
+            : isSelectAllRow(item)
+              ? (selectAll?.label(selectable.length) ?? "")
+              : itemToStringLabel(item)
+      }
+      open={rootOpen ?? open}
+      inline={rootInline}
+      defaultOpen={defaultSearch ? true : undefined}
+      // The query starts empty (or at `defaultSearch`), never at the selection's label. Left
+      // unset, Base UI seeds it with the label of the value at mount and only the in-panel
+      // search field clears it, so a list with no search field (`searchable={false}`) kept
+      // filtering by that first label after another pick: reopened, it listed only the old one.
+      defaultInputValue={defaultSearch ?? ""}
+      onOpenChange={handleOpenChange}
+      autoHighlight
+      disabled={disabled}
+      name={name}
+      required={required}
+      // A form posts the item's key, not "[object Object]".
+      itemToStringValue={(item: Item | ActionRow) =>
+        isActionRow(item) ? "" : itemToKey(item)
+      }
+    >
+      {children}
+    </Combobox>
+  );
+  const popupTrigger = (
+    <>
+      {renderTrigger ? (
+        <BaseCombobox.Trigger
+          id={id}
+          ref={triggerRef}
+          disabled={disabled}
+          aria-label={triggerLabel}
+          aria-invalid={ariaInvalid || undefined}
+          aria-describedby={ariaDescribedBy}
+          onFocus={quietFocus}
+          data-placeholder={hasValue ? undefined : ""}
+          data-slot={`${slot}-trigger`}
+          render={renderTrigger(selectedList)}
+        />
+      ) : (
+        <BaseCombobox.Trigger
+          id={id}
+          ref={triggerRef}
+          disabled={disabled}
+          aria-label={triggerLabel}
+          aria-invalid={ariaInvalid || undefined}
+          aria-describedby={ariaDescribedBy}
+          onFocus={quietFocus}
+          // The styling hook for "nothing selected yet", so a wrapper can tint the trigger from
+          // the outside without reaching through to the value span.
+          data-placeholder={hasValue ? undefined : ""}
+          render={
+            <Button
+              variant="outline"
+              size={size === "sm" ? "sm" : "default"}
+              // `pe-9` is the trailing reserve the chevron AND the clear control share, so the
+              // label's box is identical whether or not something is selected. The `sm` tier
+              // keeps the 14px text of `Select size="sm"`, so an inline row reads as one type.
+              className={triggerButtonClass}
+              data-slot={`${slot}-trigger`}
+              data-flat={flat ? "" : undefined}
+            />
+          }
+        >
+          <ComboboxValue>{triggerFace}</ComboboxValue>
+        </BaseCombobox.Trigger>
+      )}
+    </>
+  );
+  // A short list in a sheet or on a page: the options themselves, 44px rows with a check — plain
+  // buttons, so Tab, Enter and Space are all the keys they need. A long one keeps its search.
+  const clearAll = () => {
+    createdRef.current++;
+    onValueChange?.(
+      (isMultiple ? [] : null) as SearchableSelectValue<Item, Multiple>,
+    );
+  };
+  const pickRow = (item: Item) => {
+    if (isMultiple) {
+      const next = isSelected(item)
+        ? selectedList.filter((v) => !sameItem(v, item))
+        : [...selectedList, item];
+      onValueChange?.(next as SearchableSelectValue<Item, Multiple>);
+      return;
+    }
+    createdRef.current++;
+    onValueChange?.(item as SearchableSelectValue<Item, Multiple>);
+    if (sheet) handleOpenChange(false);
+  };
+  const shortRows = (
+    <div
+      role="group"
+      aria-label={ariaLabel ?? placeholder}
+      data-slot={`${slot}-rows`}
+      // On a page its rows start where the page's do; in a sheet, 5px in as every list.
+      className={cn("flex min-w-0 flex-col", !inlineProp && "p-1.25")}
+    >
+      {allItems.map((item) => {
+        const on = isSelected(item);
+        return (
+          <Button
+            key={itemToKey(item)}
+            variant="ghost"
+            aria-pressed={on}
+            data-slot={itemSlot}
+            disabled={disabled || itemToDisabledReason?.(item) !== undefined}
+            onClick={() => pickRow(item)}
+            className="h-auto min-h-11 w-full min-w-0 justify-start gap-3 rounded-item px-3 py-2 text-start text-base font-normal aria-pressed:bg-transparent hover:aria-pressed:bg-state-hover pointer-coarse:touch-row"
+          >
+            <span className="flex min-w-0 flex-1 items-center gap-2 [&_svg:not([class*='size-'])]:size-5">
+              {optionInner(item)}
+            </span>
+            {on ? <CheckIcon aria-hidden className="size-5 shrink-0" /> : null}
+          </Button>
+        );
+      })}
+      {allItems.length === 0 ? (
+        <p className="flex min-h-11 items-center px-3 text-base text-muted-foreground">
+          {emptyMessage}
+        </p>
+      ) : null}
+    </div>
+  );
+  if (inlineProp || sheet) {
+    const body = plain
+      ? shortRows
+      : comboboxRoot(listBody, true, inlineProp ? true : isOpen);
+    if (inlineProp)
+      return (
+        <div
+          data-slot={slot}
+          data-inline=""
+          className={cn("min-w-0", containerClassName)}
+        >
+          {body}
+        </div>
+      );
+    // drop390: the head's Clear while anything is chosen, unless the field must hold a value.
+    const canClear = hasValue && !required;
+    return (
+      <div
+        ref={rootRef}
+        data-slot={slot}
+        data-size={size}
+        data-variant={variant}
+        className={cn(
+          "relative min-w-0",
+          ghost ? "w-fit" : "w-full",
+          containerClassName,
+        )}
+      >
+        <Drawer showSwipeHandle open={isOpen} onOpenChange={handleOpenChange}>
+          <DrawerTrigger
+            id={id}
+            ref={triggerRef}
+            disabled={disabled}
+            aria-label={triggerLabel}
+            aria-invalid={ariaInvalid || undefined}
+            aria-describedby={ariaDescribedBy}
+            data-placeholder={hasValue ? undefined : ""}
+            data-slot={`${slot}-trigger`}
+            render={
+              <Button
+                variant="outline"
+                size={size === "sm" ? "sm" : "default"}
+                className={triggerButtonClass}
+              />
+            }
+          >
+            {triggerFace(value)}
+          </DrawerTrigger>
+          <DrawerContent showCloseButton data-slot={`${slot}-sheet`}>
+            <DrawerHeader>
+              <DrawerTitle>
+                {sheetTitle ?? ariaLabel ?? placeholder}
+              </DrawerTitle>
+              {canClear ? (
+                <DrawerAction>
+                  <Button
+                    variant="ghost"
+                    data-slot={`${slot}-sheet-clear`}
+                    className="h-11 px-3 text-base font-normal"
+                    onClick={clearAll}
+                  >
+                    {sheetClearLabel}
+                  </Button>
+                </DrawerAction>
+              ) : null}
+            </DrawerHeader>
+            <DrawerBody gap={0} className="p-0">
+              {body}
+            </DrawerBody>
+          </DrawerContent>
+        </Drawer>
+        <ChevronDown
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute end-2.25 top-1/2 size-4 -translate-y-1/2 text-muted-foreground",
+            disabled && "opacity-50",
+          )}
+        />
+      </div>
+    );
+  }
   return (
     <div
       ref={rootRef}
@@ -1084,335 +1630,104 @@ export function SearchableSelect<
         containerClassName,
       )}
     >
-      <Combobox
-        items={listed as Item[]}
-        multiple={isMultiple}
-        value={value}
-        onValueChange={(
-          next: Item | ActionRow | (Item | ActionRow)[] | null,
-        ) => {
-          const picked = Array.isArray(next) ? next : [next];
-          if (picked.some(isSelectAllRow)) {
-            toggleAll();
-            return;
-          }
-          if (picked.some(isClearRow)) {
-            // A clear supersedes an option still on its way (`onCreateOption`).
-            createdRef.current++;
-            onValueChange?.(
-              (isMultiple ? [] : null) as SearchableSelectValue<Item, Multiple>,
-            );
-            return;
-          }
-          const row = picked.find(isCreateRow);
-          if (row) {
-            create(row[CREATE_ROW]);
-            return;
-          }
-          if (!isMultiple) createdRef.current++;
-          onValueChange?.(next as SearchableSelectValue<Item, Multiple>);
-        }}
-        filter={filter}
-        onInputValueChange={
-          onSearchChange || onCreateOption || selectAll
-            ? (text: string) => {
-                heldEnter.current = false;
-                movedTo.current = false;
-                setQuery(text);
-                setAsked(false);
-                onSearchChange?.(text);
-              }
-            : undefined
-        }
-        isItemEqualToValue={isEqual}
-        onItemHighlighted={(item: Item | ActionRow | undefined) => {
-          highlightedRef.current = item;
-        }}
-        itemToStringLabel={(item: Item | ActionRow) =>
-          isCreateRow(item)
-            ? item[CREATE_ROW]
-            : isClearRow(item)
+      {plain ? (
+        <PlainSelect<Item | ActionRow, Multiple>
+          // The labels come from here, so a closed list mounts nothing to read them from.
+          items={[...allItems, ...(clearRow ? [clearRow] : [])].map((item) => ({
+            value: item,
+            label: isClearRow(item)
               ? clearLabel
-              : isSelectAllRow(item)
-                ? (selectAll?.label(selectable.length) ?? "")
-                : itemToStringLabel(item)
-        }
-        open={open}
-        defaultOpen={defaultSearch ? true : undefined}
-        // The query starts empty (or at `defaultSearch`), never at the selection's label. Left
-        // unset, Base UI seeds it with the label of the value at mount and only the in-panel
-        // search field clears it, so a list with no search field (`searchable={false}`) kept
-        // filtering by that first label after another pick: reopened, it listed only the old one.
-        defaultInputValue={defaultSearch ?? ""}
-        onOpenChange={onOpenChange}
-        autoHighlight
-        disabled={disabled}
-        name={name}
-        required={required}
-        // A form posts the item's key, not "[object Object]".
-        itemToStringValue={(item: Item | ActionRow) =>
-          isActionRow(item) ? "" : itemToKey(item)
-        }
-      >
-        {renderTrigger ? (
-          <BaseCombobox.Trigger
+              : itemToStringLabel(item as Item),
+          }))}
+          value={value as never}
+          multiple={multiple}
+          onValueChange={(next: unknown) => {
+            const picked = (Array.isArray(next) ? next : [next]) as (
+              Item | ActionRow | null
+            )[];
+            if (picked.some((p) => p != null && isClearRow(p))) {
+              onValueChange?.(
+                (isMultiple ? [] : null) as SearchableSelectValue<
+                  Item,
+                  Multiple
+                >,
+              );
+              return;
+            }
+            onValueChange?.(next as SearchableSelectValue<Item, Multiple>);
+          }}
+          isItemEqualToValue={isEqual}
+          itemToStringLabel={(item: Item | ActionRow) =>
+            isClearRow(item) ? clearLabel : itemToStringLabel(item as Item)
+          }
+          itemToStringValue={(item: Item | ActionRow) =>
+            isActionRow(item) ? "" : itemToKey(item)
+          }
+          open={open}
+          onOpenChange={handleOpenChange}
+          disabled={disabled}
+          name={name}
+          required={required}
+        >
+          <PlainSelectTrigger
             id={id}
             ref={triggerRef}
-            disabled={disabled}
+            size={size === "sm" ? "sm" : "default"}
+            variant={ghost ? "ghost" : "outline"}
             aria-label={triggerLabel}
             aria-invalid={ariaInvalid || undefined}
             aria-describedby={ariaDescribedBy}
             onFocus={quietFocus}
             data-placeholder={hasValue ? undefined : ""}
             data-slot={`${slot}-trigger`}
-            render={renderTrigger(selectedList)}
-          />
-        ) : (
-          <BaseCombobox.Trigger
-            id={id}
-            ref={triggerRef}
-            disabled={disabled}
-            aria-label={triggerLabel}
-            aria-invalid={ariaInvalid || undefined}
-            aria-describedby={ariaDescribedBy}
-            onFocus={quietFocus}
-            // The styling hook for "nothing selected yet", so a wrapper can tint the trigger from
-            // the outside without reaching through to the value span.
-            data-placeholder={hasValue ? undefined : ""}
-            render={
-              <Button
-                variant="outline"
-                size={size === "sm" ? "sm" : "default"}
-                // `pe-9` is the trailing reserve the chevron AND the clear control share, so the
-                // label's box is identical whether or not something is selected. The `sm` tier
-                // keeps the 14px text of `Select size="sm"`, so an inline row reads as one type.
-                className={cn(
-                  "w-full justify-start pe-9 font-normal",
-                  size === "sm" && "text-sm",
-                  // A finger's field reads at 16px, as Input's does; `sm` stays 14px.
-                  size !== "sm" && "pointer-coarse:text-base",
-                  !ghost && !flat && fieldTriggerClasses,
-                  ghost &&
-                    "border-transparent bg-transparent shadow-none hover:border-input dark:border-transparent dark:bg-transparent dark:hover:border-input",
-                  flat &&
-                    "border-transparent bg-transparent shadow-none hover:border-transparent data-flat:aria-expanded:bg-none dark:border-transparent dark:bg-transparent",
-                  // `wrap`: the trigger's fixed height becomes its minimum, and the value runs onto
-                  // as many lines as it needs; one line still measures the fixed height.
-                  wrap &&
-                    cn(
-                      "h-auto text-start whitespace-normal wrap-anywhere",
-                      size === "sm" ? "min-h-7 py-0.5" : "min-h-8 py-1",
-                    ),
-                  className,
-                )}
-                data-slot={`${slot}-trigger`}
-                data-flat={flat ? "" : undefined}
-              />
-            }
+            className={cn(
+              ghost ? "w-fit" : "w-full",
+              flat &&
+                "border-transparent bg-transparent shadow-none hover:border-transparent dark:border-transparent dark:bg-transparent",
+              // The × stands where the chevron is; one control at that end.
+              showClear && "[&>svg:last-child]:invisible",
+              className,
+            )}
           >
-            <ComboboxValue>
-              {(selected: Item | Item[] | null) => {
-                const list = Array.isArray(selected)
-                  ? selected
-                  : selected
-                    ? [selected]
-                    : [];
-                if (renderTriggerValue)
-                  return (
-                    <span className={valueClass}>
-                      {renderTriggerContent
-                        ? renderTriggerContent(list)
-                        : renderTriggerValue(list)}
-                    </span>
-                  );
-                if (list.length === 0)
-                  return (
-                    <span className={cn(valueClass, "text-muted-foreground")}>
-                      {placeholder}
-                    </span>
-                  );
-                // A flex child only truncates with `min-w-0` (LAY-11).
-                const person = isMultiple
-                  ? undefined
-                  : itemToAvatar?.(list[0]!);
-                return (
-                  <>
-                    {person ? (
-                      <PersonAvatar
-                        person={person}
-                        className="data-[size=sm]:size-5"
-                      />
-                    ) : null}
-                    <span
-                      className={cn(
-                        valueClass,
-                        // A rendered face (icon + name) lays out on one line: svg is a block
-                        // box, so inline flow would stack it above the name.
-                        isMultiple && wrap && "flex flex-wrap gap-1",
-                        !isMultiple &&
-                          !isPerson &&
-                          (renderValue ?? renderItem) &&
-                          "flex items-center gap-2",
-                      )}
-                    >
-                      {!isMultiple
-                        ? textFace(face(list[0]!), wrap)
-                        : wrap
-                          ? list.map((item, i) => (
-                              <PickedChip
-                                key={itemToKey(item)}
-                                last={i === list.length - 1}
-                              >
-                                {itemToStringLabel(item)}
-                              </PickedChip>
-                            ))
-                          : valueText(list)}
-                    </span>
-                  </>
-                );
-              }}
-            </ComboboxValue>
-          </BaseCombobox.Trigger>
-        )}
-        <ComboboxContent
-          align="start"
-          onKeyDown={selectAllRow ? onSpace : undefined}
-          className={cn(
-            "w-(--anchor-width) p-0",
-            // A person list (name over email) gets room so neither line truncates.
-            itemToSecondaryLabel &&
-              "min-w-[min(100vw,var(--available-width,100vw),--spacing(72))]",
-            contentClassName,
-          )}
-        >
-          {searchable ? (
-            <div data-slot={`${slot}-search`} className={panelSearchClasses}>
-              <SearchIcon aria-hidden />
-              <BaseCombobox.Input
-                ref={input}
-                data-slot="combobox-input"
-                className={panelSearchFieldClasses}
-                aria-label={searchLabel}
-                // Inside a `Field`, Base UI hands the Field label's id to the combobox input as
-                // `aria-labelledby`, which outranks `aria-label`: the search box answered to the
-                // trigger's name ("Assignee"). The trigger is the control the Field names; an
-                // explicit `undefined` wins Base UI's prop merge (API-26's recipe on the toggle).
-                aria-labelledby={undefined}
-                placeholder={searchPlaceholder}
-                onKeyDown={(event) => {
-                  if (!holdEnter(event)) askToCreate(event);
-                }}
-                {...(unasked && { "aria-activedescendant": undefined })}
-              />
-            </div>
-          ) : null}
-          {/* The polite status region (API-27): mounted for the panel's life, only its text
-              changes, and a sibling of the list (never inside the listbox). Screen-reader only: the
-              skeleton rows below are the visible loading state. */}
-          <ComboboxStatus data-slot={`${slot}-status`}>
-            {loading ? loadingLabel : null}
-          </ComboboxStatus>
-          {failedFirst ? (
-            <div
-              role="alert"
-              data-slot={`${slot}-failed`}
-              className="flex min-h-9 items-center gap-2 p-1.25 ps-3 text-sm text-muted-foreground pointer-coarse:min-h-11 pointer-coarse:text-base"
-            >
-              <span className="min-w-0 flex-1">{failure}</span>
-              <Button
-                variant="secondary"
-                size="xs"
-                onClick={loadMore?.onLoadMore ?? onRetry}
+            <PlainSelectValue>
+              {(selected: Item | Item[] | null) => triggerFace(selected)}
+            </PlainSelectValue>
+          </PlainSelectTrigger>
+          <PlainSelectContent
+            className={contentClassName}
+            emptyLabel={emptyMessage}
+          >
+            {allItems.map(renderOption)}
+            {clearRow ? (
+              <PlainSelectItem
+                value={clearRow}
+                data-slot={`${slot}-clear-option`}
               >
-                {retryLabel}
-              </Button>
-            </div>
-          ) : loading ? null : (
-            <ComboboxEmpty>{emptyMessage}</ComboboxEmpty>
-          )}
-          {/* The listbox carries a name of its own: Base UI labels it from nothing here, and an
-              unnamed listbox is axe `aria-input-field-name` (serious). Its `aria-labelledby`,
-              when Base UI writes one, still outranks this. */}
-          <ComboboxList aria-label={ariaLabel ?? placeholder}>
-            <ComboboxCollection>
-              {grouped
-                ? (group: { value: string; items: (Item | ActionRow)[] }) => (
-                    <ComboboxGroup
-                      key={
-                        group.value ||
-                        (group.items.some(isSelectAllRow)
-                          ? "searchable-select-select-all"
-                          : "searchable-select-actions")
-                      }
-                      items={group.items}
-                    >
-                      {group.value ? (
-                        <ComboboxLabel>{group.value}</ComboboxLabel>
-                      ) : null}
-                      <ComboboxCollection>{renderRow}</ComboboxCollection>
-                    </ComboboxGroup>
-                  )
-                : renderRow}
-            </ComboboxCollection>
-            {/* Infinite paging: a sentinel after the last option, inside the scrolling list, loads
-                the next page as it nears the panel's edge, with skeleton options while it does. */}
-            {/* With no rows (a page the host filtered empty) the tail still pages on, under the
-                panel's own loading skeleton, so every match stays reachable. */}
-            {loadMore &&
-            (items.length > 0 || loadMore.hasMore) &&
-            !showFooter ? (
-              <LoadMore
-                hasMore={loadMore.hasMore}
-                loading={loadMore.loading}
-                onLoadMore={loadMore.onLoadMore}
-                rootMargin="0px 0px 96px 0px"
-                skeleton={
-                  items.length > 0 ? (
-                    <OptionSkeletons
-                      count={2}
-                      twoLine={Boolean(itemToSecondaryLabel)}
-                    />
-                  ) : null
-                }
-              />
+                {clearLabel}
+              </PlainSelectItem>
             ) : null}
-          </ComboboxList>
-          {/* Loading with no rows yet (first open, or a new query that cleared them): skeleton
-              rows the height of real options (two lines with `itemToSecondaryLabel`), under any
-              `leadingItems`, so the panel is never blank. With rows already on screen they stay
-              and a small spinner at the search field's end marks the fetch. The status region
-              above carries the announcement. */}
-          {loading && items.length === 0 ? (
-            <div
-              aria-hidden
-              data-slot={`${slot}-loading`}
+          </PlainSelectContent>
+        </PlainSelect>
+      ) : (
+        comboboxRoot(
+          <>
+            {popupTrigger}
+            <ComboboxContent
+              align="start"
+              onKeyDown={selectAllRow ? onSpace : undefined}
               className={cn(
-                // The list's own 5px inset, so the loading panel is the loaded one's height.
-                "flex flex-col px-1.25 pb-1.25",
-                !leadingItems?.length && "pt-1.25",
+                "w-(--anchor-width) p-0",
+                // A person list (name over email) gets room so neither line truncates.
+                itemToSecondaryLabel &&
+                  "min-w-[min(100vw,var(--available-width,100vw),--spacing(72))]",
+                contentClassName,
               )}
             >
-              <OptionSkeletons twoLine={Boolean(itemToSecondaryLabel)} />
-            </div>
-          ) : null}
-          {loading && items.length > 0 && !loadMore?.loading ? (
-            <Spinner
-              aria-hidden
-              data-slot={`${slot}-searching`}
-              className="pointer-events-none absolute end-3 top-2.75 size-3.5 text-muted-foreground pointer-coarse:top-3.75"
-            />
-          ) : null}
-          {showFooter ? (
-            <LoadMore
-              hasMore
-              error={failure}
-              retryLabel={retryLabel}
-              onLoadMore={loadMore?.onLoadMore ?? onRetry ?? (() => {})}
-              className="border-t border-border p-1.25"
-            />
-          ) : null}
-        </ComboboxContent>
-      </Combobox>
+              {listBody}
+            </ComboboxContent>
+          </>,
+        )
+      )}
       {showClear ? (
         <Button
           variant="ghost"
@@ -1434,7 +1749,7 @@ export function SearchableSelect<
         >
           <X />
         </Button>
-      ) : renderTrigger ? null : (
+      ) : renderTrigger || plain ? null : (
         <ChevronDown
           aria-hidden
           className={cn(

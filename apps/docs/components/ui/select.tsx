@@ -1,4 +1,4 @@
-// @vegastack select@0.213.0 sha256-blQEC2nr6QNv8OdG6OEfL+a/Swmrvir4QS4VL7jP1L0=
+// @vegastack select@0.213.0 sha256-K/02lM3ldbOB4IEHjCG+ogipU2iTKx1FpX5gM8RF12Y=
 
 "use client";
 
@@ -381,11 +381,15 @@ function SelectTrigger({
       {...props}
     >
       {children}
+      {/* Base UI's Icon brings a "▼" of its own as children, which the svg drew as text: the
+          trigger then read "Cinder▼". No children, only the chevron. */}
       <SelectPrimitive.Icon
         render={
           <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
         }
-      />
+      >
+        {null}
+      </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );
 }
@@ -630,7 +634,7 @@ function SelectContent({
           <SelectPrimitive.List
             ref={list}
             data-slot="select-list"
-            className="relative my-1.25 max-h-[min(--spacing(70),calc(var(--available-height)---spacing(2.5)))] min-h-0 overflow-x-hidden overflow-y-auto px-1.25 py-0 pointer-coarse:max-h-[min(--spacing(110),calc(var(--available-height)---spacing(2.5)))] pointer-coarse:min-w-[calc(min(var(--available-width),var(--anchor-width))-2px)]"
+            className="relative my-1.25 max-h-[min(--spacing(70),calc(var(--available-height)---spacing(2.5)))] min-h-0 overflow-x-hidden overflow-y-auto scrollbar-shown px-1.25 py-0 pointer-coarse:max-h-[min(--spacing(110),calc(var(--available-height)---spacing(2.5)))] pointer-coarse:min-w-[calc(min(var(--available-width),var(--anchor-width))-2px)]"
           >
             {children}
           </SelectPrimitive.List>

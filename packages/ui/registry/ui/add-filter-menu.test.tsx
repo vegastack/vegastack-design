@@ -202,6 +202,7 @@ test("TBH-4: a field's page takes the keys at once; Back returns to the search o
             editor: (
               <FilterValueInput
                 type="number"
+                aria-label="Amount"
                 value={amount}
                 onValueChange={(next) => {
                   setAmount(next);
@@ -232,4 +233,51 @@ test("TBH-4: a field's page takes the keys at once; Back returns to the search o
   await screen.getByRole("option", { name: /Amount/ }).click();
   await userEvent.keyboard("12");
   await expect.poll(() => onAmount.mock.lastCall?.[0]).toBe("12");
+});
+
+test("Enter while the list is loading chooses nothing it is not showing", async () => {
+  const onValueChange = vi.fn();
+  const screen = await render(
+    <FilterValueList
+      loading
+      options={[
+        { value: "a", label: "Ana" },
+        { value: "b", label: "Ben" },
+      ]}
+      value={[]}
+      onValueChange={onValueChange}
+    />,
+  );
+  await screen.getByRole("combobox", { name: "Search" }).click();
+  await userEvent.keyboard("{ArrowDown}{Enter}");
+  await new Promise((done) => setTimeout(done, 100));
+  expect(onValueChange).not.toHaveBeenCalled();
+});
+
+test("a search typed while loading stays in view when the answer is short", async () => {
+  function Harness({ loading }: { loading: boolean }) {
+    return (
+      <FilterValueList
+        loading={loading}
+        options={
+          loading
+            ? []
+            : [
+                { value: "a", label: "Ana" },
+                { value: "b", label: "Ben" },
+                { value: "c", label: "Cal" },
+              ]
+        }
+        value={[]}
+        onValueChange={() => {}}
+      />
+    );
+  }
+  const screen = await render(<Harness loading />);
+  await screen.getByRole("combobox", { name: "Search" }).click();
+  await userEvent.keyboard("zzz");
+  await screen.rerender(<Harness loading={false} />);
+  const search = screen.getByRole("combobox", { name: "Search" });
+  await expect.element(search).toBeVisible();
+  await expect.element(search).toHaveValue("zzz");
 });

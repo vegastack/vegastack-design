@@ -160,9 +160,7 @@
      Clicking the empty part of `<main>` focuses it, and the next key press (Shift or ⌘ alone is
      enough) flips it to `:focus-visible` in Chromium. Before this exclusion that painted the entire
      page grey. Combobox chips are the one `tabindex="-1"` control that arrow keys move focus onto,
-     so they keep the cue. A listbox that keeps the focus and points at its active row
-     (`aria-activedescendant`, Filter's value list) takes no tint either: the highlighted row is its
-     cue, and a tint over the whole list reads as every row chosen (TBH-4). */
+     so they keep the cue. */
   :focus-visible {
     outline: none;
   }
@@ -179,8 +177,7 @@
       [type="color"],
       [type="file"]
     ),
-    [tabindex="-1"]:not([data-slot="combobox-chip"]),
-    [role="listbox"][aria-activedescendant]
+    [tabindex="-1"]:not([data-slot="combobox-chip"])
   ) {
     background-image: linear-gradient(var(--state-focus), var(--state-focus));
   }

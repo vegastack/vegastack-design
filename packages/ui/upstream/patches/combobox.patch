@@ -132,7 +132,7 @@
 #     (`my-1.25`), so it scrolls and opens on the picked option at a whole row.
 #   BRD-12 (TBH-7): the check's room is the `--item-end` property the popup sets, not a `:has()` rule on the row.
 diff --git a/combobox.tsx b/combobox.tsx
-index 39e776a..cf11bf3 100644
+index 39e776a..4ddbd42 100644
 --- a/combobox.tsx
 +++ b/combobox.tsx
 @@ -1,52 +1,99 @@
@@ -422,7 +422,7 @@ index 39e776a..cf11bf3 100644
        className={cn(
 -        "no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-1 data-empty:p-0",
 -        className
-+        "relative my-1.25 max-h-[min(--spacing(70),calc(var(--available-height)---spacing(11.5)))] pointer-coarse:max-h-[min(--spacing(110),calc(var(--available-height)---spacing(13.5)))] overflow-y-auto overscroll-contain px-1.25 py-0 data-empty:my-0 data-empty:p-0",
++        "relative my-1.25 max-h-[min(--spacing(70),calc(var(--available-height)---spacing(11.5)))] pointer-coarse:max-h-[min(--spacing(110),calc(var(--available-height)---spacing(13.5)))] overflow-y-auto scrollbar-shown overscroll-contain px-1.25 py-0 data-empty:my-0 data-empty:p-0",
 +        className,
        )}
        {...props}

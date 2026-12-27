@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.211.0 sha256-7ogt5y41HQaHMrn3PNws8SV9gxkJltHvBT6BOt2U2Uw=
+// @vegastack add-filter-menu@0.211.0 sha256-tsweL75scwUToYbz395AknguMKC0rkxp+PeP12tIhTE=
 
 "use client";
 
@@ -177,10 +177,10 @@ export interface AddFilterMenuLabels {
   /** The advanced filter entry, and its page's title. */
   advanced: string;
   /** The comparison picker's accessible name on a field's page. */
-  operator: string;
+  operator?: string;
 }
 
-const DEFAULT_LABELS: AddFilterMenuLabels = {
+const DEFAULT_LABELS: Required<AddFilterMenuLabels> = {
   filter: "Filter",
   placeholder: "Search fields",
   fields: "Fields",
@@ -298,7 +298,7 @@ export function AddFilterMenu({
     // The input takes plain language too while the AI is on.
     placeholder: ai ? "Filter by…" : DEFAULT_LABELS.placeholder,
     ...labelsProp,
-  };
+  } as Required<AddFilterMenuLabels>;
   const [openState, setOpenState] = React.useState(false);
   const open = openProp ?? openState;
   const setOpen = React.useCallback(
@@ -679,7 +679,7 @@ export function AddFilterMenu({
           tabIndex={-1}
           // Full-bleed (`-mx-1.25 px-1.25`), so a section's hairline runs from edge to edge inside
           // it with nothing to scroll sideways.
-          className="relative -mx-1.25 flex max-h-70 min-w-0 flex-col overflow-x-hidden overflow-y-auto overscroll-contain px-1.25 pointer-coarse:max-h-110"
+          className="relative -mx-1.25 flex max-h-70 min-w-0 flex-col overflow-x-hidden overflow-y-auto scrollbar-shown overscroll-contain px-1.25 pointer-coarse:max-h-110"
         >
           {options.map((option, index) => {
             const previous = options[index - 1];
@@ -774,7 +774,8 @@ export function AddFilterMenu({
               <span className="min-w-0 flex-1 truncate text-start">
                 {labels.advanced}
               </span>
-              <ChevronRight aria-hidden />
+              {/* 16px as the field rows' chevrons, on a phone too (a bare glyph grows to 20). */}
+              <ChevronRight aria-hidden className="size-4" />
             </Button>
           </>
         ) : null}
@@ -964,11 +965,18 @@ export function FilterValueList({
   const listId = React.useId();
   const inputRef = React.useRef<HTMLInputElement | null>(null);
   const listRef = React.useRef<HTMLDivElement | null>(null);
-  // While the count isn't known (loading) the search row is there already, so the page never
-  // grows a row when the options arrive (TBH-7).
-  const showSearch =
-    searchable ??
-    (loading || options.length + extra.length >= LIST_SEARCH_FROM);
+  // One rule for the search row (TBH-7): from nine options, while loading (the count isn't known
+  // yet), and while a search is typed. Once shown it stays until the page closes, so a list that
+  // arrives short — or shrinks — never hides a query still filtering it.
+  const wantsSearch =
+    loading ||
+    query !== "" ||
+    options.length + extra.length >= LIST_SEARCH_FROM;
+  const [searchShown, setSearchShown] = React.useState(false);
+  React.useEffect(() => {
+    if (wantsSearch) setSearchShown(true);
+  }, [wantsSearch]);
+  const showSearch = searchable ?? (wantsSearch || searchShown);
   const needle = query.trim().toLowerCase();
   const shown = options.filter(
     (o) => needle === "" || o.label.toLowerCase().includes(needle),
@@ -997,14 +1005,17 @@ export function FilterValueList({
       setActive(0);
     }
   }, [query]); // eslint-disable-line react-hooks/exhaustive-deps
-  const activeId = rows[active] ? `${listId}-${rows[active].value}` : undefined;
+  // Nothing points at, or picks, a row that isn't on screen: while loading or failed the rows
+  // aren't drawn.
+  const activeId =
+    !busy && rows[active] ? `${listId}-${rows[active].value}` : undefined;
   React.useEffect(() => {
     if (!activeId) return;
     document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
   }, [activeId]);
 
   const choose = (option: FilterValueOption | undefined) => {
-    if (!option) return;
+    if (!option || busy) return;
     if (option.onSelect) return option.onSelect();
     const on = value.includes(option.value);
     if (multiple)
@@ -1014,6 +1025,10 @@ export function FilterValueList({
     else onValueChange(on ? [] : [option.value]);
   };
   const onKeyDown = (event: React.KeyboardEvent) => {
+    if (busy) {
+      if (event.key === "Enter") event.preventDefault();
+      return;
+    }
     if (event.key === "ArrowDown") {
       event.preventDefault();
       setActive((i) => Math.min(i + 1, rows.length - 1));
@@ -1136,7 +1151,9 @@ export function FilterValueList({
           tabIndex={showSearch ? -1 : 0}
           onKeyDown={showSearch ? undefined : onKeyDown}
           data-slot="filter-value-options"
-          className="relative -mx-1.25 flex max-h-70 min-w-0 flex-col overflow-x-hidden overflow-y-auto overscroll-contain px-1.25 outline-none pointer-coarse:max-h-110"
+          // The list keeps the focus and points at its highlighted row, which is its focus cue:
+          // the global tint over the whole list would read as every row chosen (TBH-4).
+          className="relative -mx-1.25 flex max-h-70 min-w-0 flex-col overflow-x-hidden overflow-y-auto scrollbar-shown overscroll-contain px-1.25 outline-none focus-visible:bg-none pointer-coarse:max-h-110"
         >
           {shown.map((option, index) => row(option, index))}
           {shown.length === 0 ? (

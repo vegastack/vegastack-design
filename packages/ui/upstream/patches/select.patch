@@ -1,6 +1,8 @@
 # component: select
 # decisions: API-19, API-24, API-26, BRD-1, DOC-1, DOC-2, FOC-13, FOC-16, FOC-14, FOC-5, FOC-6, FRM-4, INT-1, OVL-13, API-35, API-38, COL-24, INT-4, BRD-12, MOT-16, FOC-17, LAY-31, OVL-29, OVL-32, A11Y-24
 # hunks:
+#   API-38 (TBH-7, 28-12-2026): the trigger's `Icon` takes no children; Base UI's own "▼" was drawn as text in the
+#     chevron, so a trigger's text read "Cinder▼".
 #   OVL-32 (TBH-7, 28-12-2026): a popup holding more than ten `SelectItem`s opens beside its trigger, not over it
 #     (`alignItemWithTrigger` is honoured up to ten), so the ten-row limit holds when it opens on a chosen value.
 #   BRD-12 (TBH-7): `OptionSkeletons` rows vary in length and fade downwards; `face` and `leading` draw a person's
@@ -101,10 +103,10 @@
 #     no style rule asks a parent what it holds (`:has()` before another selector is retired).
 #   FRM-4 (TBH-7): on touch the default-size trigger's words are 16px, as Input's; `sm` stays 14px.
 diff --git a/select.tsx b/select.tsx
-index e8a22e1..0872bb4 100644
+index e8a22e1..7689bc6 100644
 --- a/select.tsx
 +++ b/select.tsx
-@@ -1,47 +1,380 @@
+@@ -1,58 +1,537 @@
 -"use client"
 +"use client";
  
@@ -498,9 +500,17 @@ index e8a22e1..0872bb4 100644
        )}
        {...props}
      >
-@@ -52,7 +385,149 @@ function SelectTrigger({
+       {children}
++      {/* Base UI's Icon brings a "▼" of its own as children, which the svg drew as text: the
++          trigger then read "Cinder▼". No children, only the chevron. */}
+       <SelectPrimitive.Icon
+         render={
+           <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
          }
-       />
+-      />
++      >
++        {null}
++      </SelectPrimitive.Icon>
      </SelectPrimitive.Trigger>
 -  )
 +  );
@@ -649,7 +659,7 @@ index e8a22e1..0872bb4 100644
  }
  
  function SelectContent({
-@@ -63,35 +538,156 @@ function SelectContent({
+@@ -63,35 +542,156 @@ function SelectContent({
    align = "center",
    alignOffset = 0,
    alignItemWithTrigger = true,
@@ -751,7 +761,7 @@ index e8a22e1..0872bb4 100644
 +          <SelectPrimitive.List
 +            ref={list}
 +            data-slot="select-list"
-+            className="relative my-1.25 max-h-[min(--spacing(70),calc(var(--available-height)---spacing(2.5)))] min-h-0 overflow-x-hidden overflow-y-auto px-1.25 py-0 pointer-coarse:max-h-[min(--spacing(110),calc(var(--available-height)---spacing(2.5)))] pointer-coarse:min-w-[calc(min(var(--available-width),var(--anchor-width))-2px)]"
++            className="relative my-1.25 max-h-[min(--spacing(70),calc(var(--available-height)---spacing(2.5)))] min-h-0 overflow-x-hidden overflow-y-auto scrollbar-shown px-1.25 py-0 pointer-coarse:max-h-[min(--spacing(110),calc(var(--available-height)---spacing(2.5)))] pointer-coarse:min-w-[calc(min(var(--available-width),var(--anchor-width))-2px)]"
 +          >
 +            {children}
 +          </SelectPrimitive.List>
@@ -815,7 +825,7 @@ index e8a22e1..0872bb4 100644
  }
  
  function SelectLabel({
-@@ -101,10 +697,13 @@ function SelectLabel({
+@@ -101,10 +701,13 @@ function SelectLabel({
    return (
      <SelectPrimitive.GroupLabel
        data-slot="select-label"
@@ -831,7 +841,7 @@ index e8a22e1..0872bb4 100644
  }
  
  function SelectItem({
-@@ -112,27 +711,31 @@ function SelectItem({
+@@ -112,27 +715,31 @@ function SelectItem({
    children,
    ...props
  }: SelectPrimitive.Item.Props) {
@@ -882,7 +892,7 @@ index e8a22e1..0872bb4 100644
  }
  
  function SelectSeparator({
-@@ -142,10 +745,13 @@ function SelectSeparator({
+@@ -142,10 +749,13 @@ function SelectSeparator({
    return (
      <SelectPrimitive.Separator
        data-slot="select-separator"
@@ -898,7 +908,7 @@ index e8a22e1..0872bb4 100644
  }
  
  function SelectScrollUpButton({
-@@ -157,14 +763,13 @@ function SelectScrollUpButton({
+@@ -157,14 +767,13 @@ function SelectScrollUpButton({
        data-slot="select-scroll-up-button"
        className={cn(
          "top-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -916,7 +926,7 @@ index e8a22e1..0872bb4 100644
  }
  
  function SelectScrollDownButton({
-@@ -176,14 +781,13 @@ function SelectScrollDownButton({
+@@ -176,14 +785,13 @@ function SelectScrollDownButton({
        data-slot="select-scroll-down-button"
        className={cn(
          "bottom-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -934,7 +944,7 @@ index e8a22e1..0872bb4 100644
  }
  
  export {
-@@ -197,4 +801,72 @@ export {
+@@ -197,4 +805,72 @@ export {
    SelectSeparator,
    SelectTrigger,
    SelectValue,

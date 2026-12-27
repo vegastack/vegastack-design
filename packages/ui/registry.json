@@ -16563,6 +16563,9 @@
         "@vegastack/design-tokens@^0.57.0"
       ],
       "registryDependencies": [
+        "@vegastack/drawer",
+        "@vegastack/use-media-query",
+        "@vegastack/page-layout",
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/combobox",

@@ -393,9 +393,14 @@ test("opening the toolbar's filter row opens nothing; Clear clears and closes th
   await vi.waitFor(() =>
     expect(row().contains(document.activeElement)).toBe(true),
   );
+  // Nothing shows: a short facet's plain Select may hold its list mounted, closed and unseen.
   expect(
-    document.querySelector('[role="listbox"], [role="dialog"]'),
-  ).toBeNull();
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        '[role="listbox"], [role="dialog"]',
+      ),
+    ].filter((popup) => popup.checkVisibility()),
+  ).toEqual([]);
   // Clear: the twin of + Filter, icon included.
   const clear = document.querySelector<HTMLElement>(
     '[data-slot="filter-row-clear"]',

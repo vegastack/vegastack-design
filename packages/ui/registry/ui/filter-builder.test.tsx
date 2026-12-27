@@ -919,7 +919,6 @@ const SORT_FIELDS = [
   {
     key: "qty",
     label: "Qty",
-    directions: { ascending: "Smallest first", descending: "Largest first" },
   },
   { key: "name", label: "Name" },
   { key: "owner", label: "Owner" },
@@ -1133,3 +1132,33 @@ test.each([460, 576])(
     );
   },
 );
+
+test("a chosen value the options no longer list stays chosen until it is removed", async () => {
+  const onValueChange = vi.fn();
+  const screen = await render(
+    <OptionsValueEditor
+      field={{
+        key: "tags",
+        label: "Tags",
+        type: "options",
+        operators: [{ value: "in", label: "is any of" }],
+        options: [
+          { value: "b", label: "Bravo" },
+          { value: "c", label: "Charlie" },
+        ],
+      }}
+      operator="in"
+      value={["a", "b"]}
+      onValueChange={onValueChange}
+      aria-label="Tags value"
+    />,
+  );
+  await screen.getByRole("combobox", { name: "Tags value" }).click();
+  await screen.getByRole("option", { name: "Charlie" }).click();
+  await expect.poll(() => onValueChange.mock.calls.length).toBe(1);
+  expect([...(onValueChange.mock.lastCall?.[0] ?? [])].sort()).toEqual([
+    "a",
+    "b",
+    "c",
+  ]);
+});

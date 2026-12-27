@@ -30663,9 +30663,11 @@
                 "filter-builder-condition",
                 "filter-builder-condition-error",
                 "filter-builder-edit",
+                "filter-builder-edit-action",
                 "filter-builder-edit-back",
                 "filter-builder-edit-remove",
                 "filter-builder-edit-row",
+                "filter-builder-edit-step",
                 "filter-builder-empty",
                 "filter-builder-foot",
                 "filter-builder-group",
@@ -30680,7 +30682,7 @@
             },
             {
               "name": "data-step",
-              "values": ["field", "operator", "value"]
+              "values": []
             }
           ],
           "cssVariables": []
@@ -54274,7 +54276,10 @@
         "@vegastack/select",
         "@vegastack/field-trigger",
         "@vegastack/panel-row",
-        "@vegastack/quiet-focus"
+        "@vegastack/quiet-focus",
+        "@vegastack/drawer",
+        "@vegastack/use-media-query",
+        "@vegastack/page-layout"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -54315,6 +54320,10 @@
             },
             {
               "name": "data-indeterminate",
+              "values": [""]
+            },
+            {
+              "name": "data-inline",
               "values": [""]
             },
             {
