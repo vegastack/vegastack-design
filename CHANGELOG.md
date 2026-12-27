@@ -9,6 +9,22 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.206.3] — December 27, 2026
+
+<!-- assembled from 1 changeset: 5b4a10a5e2f4 -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.206.2 → 0.206.3.
+
+### 🐛 Fixed
+
+- Fixes
+
+  - **Data grid**: after Shift+click on a value that opens on a click (a choice, a date, a person), the keys work on the selected cells again, so Delete empties them all.
+  - **Data grid**: a column that leaves long after its header menu closed no longer pulls the focus to the header when the host passes new `columns` on each render.
+    [`455e1a6`](https://github.com/VegaStack/vegastack-design/commit/455e1a6)
+
 ## [0.206.2] — December 26, 2026
 
 <!-- assembled from 1 changeset: ef4db2f0ea8e -->
