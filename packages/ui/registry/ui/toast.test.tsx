@@ -331,12 +331,16 @@ test("API-29: work under way keeps its place and its Stop past the limit of thre
   const onStop = vi.fn();
   manager.add(ProgressToast({ label: "Filling", value: 3, max: 14, onStop }));
   await waitForToast("Filling 3 of 14");
-  for (const n of [1, 2, 3]) manager.add({ title: `Kept ${n}`, timeout: 0 });
-  await waitForToast("Kept 3");
-  // Three newer ones stand; the oldest ordinary one is past the limit, as before.
+  manager.add(ProgressToast({ label: "Importing", value: 1, max: 9 }));
+  for (const n of [1, 2, 3, 4])
+    manager.add({ title: `Newer ${n}`, timeout: 60_000 });
+  await waitForToast("Newer 4");
+  // Four newer ones stand; the oldest ordinary one is past the limit, as before.
   await expect
-    .poll(() => toastEl("Kept 1")!.hasAttribute("data-limited"))
+    .poll(() => toastEl("Newer 1")!.hasAttribute("data-limited"))
     .toBe(true);
+  // Both pieces of work stay in reach.
+  expect(toastEl("Importing 1 of 9")!.hasAttribute("data-limited")).toBe(false);
   const work = toastEl("Filling 3 of 14")!;
   expect(work.hasAttribute("data-limited")).toBe(false);
   expect(work.closest("[inert]")).toBeNull();

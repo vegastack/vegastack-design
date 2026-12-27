@@ -138,7 +138,11 @@ toast.add(UndoToast({ title: "Marked done", onUndo: restore, shortcut: "Z" }));
 **Progress.** Work under way that the user can stop gets `ProgressToast`: a ring that fills in place
 of the glyph, the count in the title ("Filling 3 of 14") and Stop in the row. Stop is how it ends,
 so it has no close; it stays (`timeout: 0`) until you update or close it. Update the same toast as
-the count rises, and to the result when the work is done. Without `onStop` it keeps its close.
+the count rises, and to the result when the work is done: pass new `data` and a `timeout` then,
+because an update merges into the toast and would keep the ring and Stop otherwise. Without `onStop`
+it keeps its close. Pass `onClose` as well when a swipe or `Escape` should stop the work. Work
+under way (a progress or loading toast, or `timeout: 0`) is never hidden past the stack's limit of
+three: it keeps its place, so its Stop stays in reach.
 
 ```tsx
 const id = toast.add(

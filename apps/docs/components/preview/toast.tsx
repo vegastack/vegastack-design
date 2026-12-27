@@ -493,9 +493,11 @@ export function toastProgress(): ReactNode {
       if (timer.current) window.clearInterval(timer.current);
       timer.current = null;
     };
-    const id = progressToast.add(
-      ProgressToast({ label: "Filling", value, max, onStop: stop }),
-    );
+    // A swipe or Escape ends the work too, not only Stop.
+    const id = progressToast.add({
+      ...ProgressToast({ label: "Filling", value, max, onStop: stop }),
+      onClose: stop,
+    });
     timer.current = window.setInterval(() => {
       value += 1;
       if (value <= max) {
