@@ -1361,6 +1361,8 @@ export function ListToolbar({
   const [level, setLevel] = React.useState(0);
   /** Folded, the tools still leave the primary no room: it takes the next line. */
   const [wrapped, setWrapped] = React.useState(false);
+  /** The page arrived with the icon search open and wide: it folds on the whole line until closed. */
+  const arrivedOpen = React.useRef(false);
   /** On the next line, and even the folded parts may not fit on the first: they wrap as well. */
   const [tight, setTight] = React.useState(false);
   /** An open field beside inline tabs starts the row, covering them. */
@@ -1466,7 +1468,9 @@ export function ListToolbar({
       neededWidth(MAX_LEVEL, openSearchParts(measured)) > beside + 0.05;
     // A page that arrives with the field open has nothing to keep: its tools fold as the server's
     // HTML folded them, on the whole line the primary left.
-    const lead = wraps || (opensWide && !liveRef.current) ? available : beside;
+    if (!openIconSearch) arrivedOpen.current = false;
+    else if (opensWide && !liveRef.current) arrivedOpen.current = true;
+    const lead = wraps || (opensWide && arrivedOpen.current) ? available : beside;
     let next = MAX_LEVEL;
     for (let lvl = 0; lvl <= MAX_LEVEL; lvl++) {
       const need = neededWidth(lvl, measured);
