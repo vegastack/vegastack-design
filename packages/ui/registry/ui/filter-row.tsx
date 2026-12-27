@@ -371,9 +371,12 @@ export function FilterRow({
   React.useEffect(() => {
     reportCount?.(activeCount);
   }, [reportCount, activeCount]);
+  // A view that differs from what is saved keeps the row, also with no filter left: Save view and
+  // its Reset stay in reach.
+  const holds = items + (saveView?.changed ? 1 : 0);
   React.useEffect(() => {
-    reportItems?.(items);
-  }, [reportItems, items]);
+    reportItems?.(holds);
+  }, [reportItems, holds]);
   React.useEffect(
     () => () => {
       reportCount?.(null);

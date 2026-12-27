@@ -578,3 +578,37 @@ test("an on/off chip counts as set while on: the Filter tool shows its dot, and 
   await chip.click();
   await expect.poll(dot).toBe(false);
 });
+
+test("a changed view keeps the second row with no filter left, so Save view and Reset stay in reach", async () => {
+  await page.viewport(1280, 800);
+  function Harness() {
+    const [chips, setChips] = React.useState(["Ordered"]);
+    return (
+      <ListToolbar
+        filter={{ menu: (trigger) => trigger }}
+        filterRow={
+          <FilterRow
+            chips={chips.map((value) => ({
+              id: value,
+              label: "Status",
+              value,
+              onRemove: () => setChips([]),
+            }))}
+            // The saved view had the filter: removing it changes the view.
+            saveView={{ changed: chips.length === 0, onSave: () => {} }}
+          />
+        }
+      />
+    );
+  }
+  const screen = await render(<Harness />);
+  await screen.getByRole("button", { name: "Clear Status" }).click();
+  await expect
+    .element(screen.getByRole("button", { name: "Save view" }))
+    .toBeVisible();
+  expect(
+    document
+      .querySelector('[data-slot="list-toolbar-filter-row"]')!
+      .hasAttribute("inert"),
+  ).toBe(false);
+});
