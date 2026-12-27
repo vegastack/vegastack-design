@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.212.0 sha256-hLaHzfDiOoGL0IT9otC7k6A7TU3prEzS+pmPGnUr72o=
+// @vegastack list-toolbar@0.212.0 sha256-1Fmae1efGx7FKDPCdULCgKjZz8ZvXkeXJncSJrUXusw=
 
 "use client";
 
@@ -47,7 +47,15 @@ export interface ListToolbarContextValue {
   foldedEdit: readonly ListToolbarMenuItem[] | null;
   /** A FilterRow reports how many filters are applied. */
   reportFilterCount: (count: number | null) => void;
-  /** Close the filter row and hand focus back to the Filter tool — `FilterRow`'s Clear. */
+  /**
+   * A FilterRow reports everything it holds (filters, sorts, set facets): with a filter menu the
+   * row shows while that is above 0.
+   */
+  reportRowItems: (count: number | null) => void;
+  /**
+   * Close the filter row and hand focus back to the Filter tool — `FilterRow`'s Clear. With a filter
+   * menu the row goes by itself once it is empty; only the focus moves.
+   */
   closeFilterRow: () => void;
 }
 

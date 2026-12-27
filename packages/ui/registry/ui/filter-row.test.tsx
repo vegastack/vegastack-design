@@ -354,7 +354,12 @@ test("a row chip mounts closed; its × removes it and the focus goes to the next
 });
 
 test("Clear shows from two items, sorts counted; with a saved view, only while it's changed", async () => {
-  const sort = { id: "due", label: "Due", direction: "asc" as const, onRemove() {} };
+  const sort = {
+    id: "due",
+    label: "Due",
+    direction: "asc" as const,
+    onRemove() {},
+  };
   const chip = { id: "s", label: "Status", value: "Open", onRemove() {} };
   const clear = () =>
     document.querySelector('[data-slot="filter-row-clear"]') != null;
@@ -375,7 +380,9 @@ test("Clear shows from two items, sorts counted; with a saved view, only while i
   );
   // Saved: the chips alone, no Clear and no Save view.
   expect(clear()).toBe(false);
-  expect(document.querySelector('[data-slot="filter-row-save-view"]')).toBeNull();
+  expect(
+    document.querySelector('[data-slot="filter-row-save-view"]'),
+  ).toBeNull();
   await screen.rerender(
     <FilterRow
       chips={[chip]}
@@ -435,9 +442,7 @@ test("without the right to change the view for everyone, Save view offers only a
   await expect
     .element(page.getByRole("menuitem", { name: "Save as personal view" }))
     .toBeVisible();
-  expect(
-    document.querySelector('[data-action="everyone"]'),
-  ).toBeNull();
+  expect(document.querySelector('[data-action="everyone"]')).toBeNull();
 });
 
 test("opening the toolbar's filter row opens nothing; Clear clears and closes the row", async () => {

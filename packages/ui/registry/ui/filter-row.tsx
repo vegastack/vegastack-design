@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.211.0 sha256-d6jHc8btrIGSYX0D1Y7w4IeqvaUMlfA3/ThFmmqs0lU=
+// @vegastack filter-row@0.211.0 sha256-bLW6yMWFX1Lo1JcNwYyFSegOOW6N0KmHzoyAcAWWUyA=
 
 "use client";
 
@@ -455,9 +455,7 @@ export function FilterRow({
     return () => observer.disconnect();
   }, [measureFold]);
   const visible = fold ? shown : Infinity;
-  const hidden = Number.isFinite(visible)
-    ? keys.slice(visible as number)
-    : [];
+  const hidden = Number.isFinite(visible) ? keys.slice(visible as number) : [];
 
   // A chip whose picker opens (or that takes focus) scrolls into view inside the row — only the
   // row's own `scrollLeft` moves, never the page.
@@ -522,8 +520,10 @@ export function FilterRow({
         '[data-fold-key] [data-slot="chip-remove"]',
       ) ?? []),
     ].filter((node) => !node.closest("[data-folded]"));
-    (removes[Math.min(index, removes.length - 1)] ??
-      scrollRef.current?.querySelector<HTMLElement>("button"))?.focus();
+    (
+      removes[Math.min(index, removes.length - 1)] ??
+      scrollRef.current?.querySelector<HTMLElement>("button")
+    )?.focus();
   });
 
   const chipNode = (chip: FilterRowChip, index: number) => (
@@ -555,9 +555,7 @@ export function FilterRow({
             }
           />
         }
-        label={
-          <span className="text-foreground">{sort.label}</span>
-        }
+        label={<span className="text-foreground">{sort.label}</span>}
         editor={sort.editor}
         removeLabel={labels.removeSort(name)}
         onRemove={removing(chips.length + index, sort.onRemove)}
@@ -784,7 +782,11 @@ function FilterRowSaveViewMenu({
       className={cn(ROW_ACTION, "aria-expanded:bg-state-selected")}
     >
       {labels.saveView}
-      <ChevronDown aria-hidden data-icon="inline-end" className="text-muted-foreground" />
+      <ChevronDown
+        aria-hidden
+        data-icon="inline-end"
+        className="text-muted-foreground"
+      />
     </Button>
   );
   if (phone)

@@ -410,12 +410,54 @@ type RequestRow = {
   qty: number;
 };
 const REQUESTS: RequestRow[] = [
-  { id: "r1", name: "Oak flooring", status: "Ordered", due: "2027-01-08", owner: "Alex Kim", qty: 40 },
-  { id: "r2", name: "Marble tiles", status: "Quoted", due: "2027-01-12", owner: "Sam Lee", qty: 120 },
-  { id: "r3", name: "Brass fittings", status: "Ordered", due: "2027-01-05", owner: "Sam Lee", qty: 18 },
-  { id: "r4", name: "Wall paint", status: "Delivered", due: "2026-12-30", owner: "Jo Park", qty: 25 },
-  { id: "r5", name: "Glass panels", status: "Quoted", due: "2027-01-20", owner: "Alex Kim", qty: 6 },
-  { id: "r6", name: "Light fixtures", status: "Ordered", due: "2027-01-15", owner: "Jo Park", qty: 32 },
+  {
+    id: "r1",
+    name: "Oak flooring",
+    status: "Ordered",
+    due: "2027-01-08",
+    owner: "Alex Kim",
+    qty: 40,
+  },
+  {
+    id: "r2",
+    name: "Marble tiles",
+    status: "Quoted",
+    due: "2027-01-12",
+    owner: "Sam Lee",
+    qty: 120,
+  },
+  {
+    id: "r3",
+    name: "Brass fittings",
+    status: "Ordered",
+    due: "2027-01-05",
+    owner: "Sam Lee",
+    qty: 18,
+  },
+  {
+    id: "r4",
+    name: "Wall paint",
+    status: "Delivered",
+    due: "2026-12-30",
+    owner: "Jo Park",
+    qty: 25,
+  },
+  {
+    id: "r5",
+    name: "Glass panels",
+    status: "Quoted",
+    due: "2027-01-20",
+    owner: "Alex Kim",
+    qty: 6,
+  },
+  {
+    id: "r6",
+    name: "Light fixtures",
+    status: "Ordered",
+    due: "2027-01-15",
+    owner: "Jo Park",
+    qty: 32,
+  },
 ];
 const REQUEST_STATUSES = ["Quoted", "Ordered", "Delivered"];
 const REQUEST_OWNERS = ["Alex Kim", "Jo Park", "Sam Lee"];
@@ -514,7 +556,8 @@ function RequestRows({
   dimmed: boolean;
   empty: React.ReactNode;
 }) {
-  const rowHeight = height === "short" ? "h-8" : height === "tall" ? "h-14" : "h-10";
+  const rowHeight =
+    height === "short" ? "h-8" : height === "tall" ? "h-14" : "h-10";
   if (rows.length === 0)
     return (
       <div className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-block border border-border text-sm text-muted-foreground">
@@ -539,10 +582,24 @@ function RequestRows({
             rowHeight,
           )}
         >
-          <span role="cell" className="truncate font-medium">{row.name}</span>
-          <span role="cell" className="truncate text-muted-foreground">{row.status}</span>
-          <span role="cell" className="truncate tabular-nums text-muted-foreground">{row.due}</span>
-          <span role="cell" className="truncate text-muted-foreground max-sm:hidden">{row.owner}</span>
+          <span role="cell" className="truncate font-medium">
+            {row.name}
+          </span>
+          <span role="cell" className="truncate text-muted-foreground">
+            {row.status}
+          </span>
+          <span
+            role="cell"
+            className="truncate tabular-nums text-muted-foreground"
+          >
+            {row.due}
+          </span>
+          <span
+            role="cell"
+            className="truncate text-muted-foreground max-sm:hidden"
+          >
+            {row.owner}
+          </span>
         </div>
       ))}
     </div>
@@ -576,17 +633,19 @@ export function listToolbarTable(): ReactNode {
   const [answer, setAnswer] = React.useState<React.ReactNode>(null);
   const [noAnswer, setNoAnswer] = React.useState(false);
 
-  const changed =
-    JSON.stringify({ filters, sorts }) !== JSON.stringify(saved);
+  const changed = JSON.stringify({ filters, sorts }) !== JSON.stringify(saved);
   const removeFilter = (target: RequestFilter) =>
     setFilters((all) =>
       all.filter(
-        (filter) => !(filter.key === target.key && filter.value === target.value),
+        (filter) =>
+          !(filter.key === target.key && filter.value === target.value),
       ),
     );
   const addFilter = (next: RequestFilter) =>
     setFilters((all) =>
-      all.some((filter) => filter.key === next.key && filter.value === next.value)
+      all.some(
+        (filter) => filter.key === next.key && filter.value === next.value,
+      )
         ? all
         : [...all, next],
     );
@@ -595,7 +654,9 @@ export function listToolbarTable(): ReactNode {
   let rows = REQUESTS.filter((row) =>
     (["status", "owner"] as const).every((key) => {
       const set = filters.filter((filter) => filter.key === key);
-      return set.length === 0 || set.some((filter) => filter.value === row[key]);
+      return (
+        set.length === 0 || set.some((filter) => filter.value === row[key])
+      );
     }),
   ).filter((row) => words === "" || row.name.toLowerCase().includes(words));
   for (const sort of [...sorts].reverse())
@@ -669,8 +730,8 @@ export function listToolbarTable(): ReactNode {
                 setSorts([{ key: "due", dir: "asc" }]);
                 setAnswer(
                   <>
-                    <strong>3 requests</strong> are ordered and not yet delivered; the
-                    first is due <strong>5 Jan</strong>.
+                    <strong>3 requests</strong> are ordered and not yet
+                    delivered; the first is due <strong>5 Jan</strong>.
                   </>,
                 );
               },
@@ -708,11 +769,13 @@ export function listToolbarTable(): ReactNode {
               sorts={sorts.map((sort) => ({
                 id: sort.key,
                 label:
-                  REQUEST_FIELDS.find((field) => field.key === sort.key)?.label ??
-                  sort.key,
+                  REQUEST_FIELDS.find((field) => field.key === sort.key)
+                    ?.label ?? sort.key,
                 direction: sort.dir,
                 onRemove: () =>
-                  setSorts((all) => all.filter((entry) => entry.key !== sort.key)),
+                  setSorts((all) =>
+                    all.filter((entry) => entry.key !== sort.key),
+                  ),
               }))}
               onClear={clearAll}
               saveView={{
@@ -735,7 +798,10 @@ export function listToolbarTable(): ReactNode {
             count: sorts.length,
             content: (
               <SortBuilder
-                vocabulary={REQUEST_FIELDS.map(({ key, label }) => ({ key, label }))}
+                vocabulary={REQUEST_FIELDS.map(({ key, label }) => ({
+                  key,
+                  label,
+                }))}
                 value={sorts}
                 onChange={setSorts}
               />
@@ -788,7 +854,11 @@ export function listToolbarTable(): ReactNode {
             words !== "" ? (
               <>
                 <span>No rows match “{query.trim()}”</span>
-                <Button variant="outline" size="sm" onClick={() => setQuery("")}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setQuery("")}
+                >
                   Clear search
                 </Button>
               </>
@@ -809,7 +879,9 @@ export function listToolbarTable(): ReactNode {
 
 /** The views of a table in one header row, each view adding its own page to View options. */
 export function listToolbarViews(): ReactNode {
-  const [view, setView] = React.useState<"grid" | "board" | "calendar">("board");
+  const [view, setView] = React.useState<"grid" | "board" | "calendar">(
+    "board",
+  );
   const [group, setGroup] = React.useState<string | null>("status");
   const [colour, setColour] = React.useState("status");
   return (
@@ -844,7 +916,11 @@ export function listToolbarViews(): ReactNode {
           }}
           filter={{
             menu: (trigger) => (
-              <RequestFilterMenu trigger={trigger} filters={[]} onPick={() => {}} />
+              <RequestFilterMenu
+                trigger={trigger}
+                filters={[]}
+                onPick={() => {}}
+              />
             ),
           }}
           // A calendar is ordered by its dates: no Sort.
@@ -875,7 +951,10 @@ export function listToolbarViews(): ReactNode {
                         content: (
                           <Button
                             variant="ghost"
-                            className={cn(panelRowClasses, "w-full justify-between")}
+                            className={cn(
+                              panelRowClasses,
+                              "w-full justify-between",
+                            )}
                           >
                             Due
                             <Check aria-hidden />
@@ -891,7 +970,10 @@ export function listToolbarViews(): ReactNode {
                           <Button
                             key={value}
                             variant="ghost"
-                            className={cn(panelRowClasses, "w-full justify-between")}
+                            className={cn(
+                              panelRowClasses,
+                              "w-full justify-between",
+                            )}
                             onClick={() => setColour(value)}
                           >
                             {value === "status" ? "Status" : "Owner"}
@@ -910,8 +992,13 @@ export function listToolbarViews(): ReactNode {
                       lead: view === "board",
                       allowNone: view !== "board",
                       options: REQUEST_FIELDS.filter(
-                        (field) => field.key === "status" || field.key === "owner",
-                      ).map(({ key, label, icon }) => ({ value: key, label, icon })),
+                        (field) =>
+                          field.key === "status" || field.key === "owner",
+                      ).map(({ key, label, icon }) => ({
+                        value: key,
+                        label,
+                        icon,
+                      })),
                       onValueChange: setGroup,
                     }
               }
@@ -998,7 +1085,8 @@ export function listToolbarMembers(): ReactNode {
                 label: "Role",
                 operator: "is",
                 value: role,
-                onRemove: () => setRoles((all) => all.filter((r) => r !== role)),
+                onRemove: () =>
+                  setRoles((all) => all.filter((r) => r !== role)),
               }))}
               onClear={() => setRoles([])}
             />

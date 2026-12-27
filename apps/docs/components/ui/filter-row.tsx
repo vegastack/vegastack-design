@@ -1,20 +1,24 @@
-// @vegastack filter-row@0.211.0 sha256-d6jHc8btrIGSYX0D1Y7w4IeqvaUMlfA3/ThFmmqs0lU=
+// @vegastack filter-row@0.211.0 sha256-bLW6yMWFX1Lo1JcNwYyFSegOOW6N0KmHzoyAcAWWUyA=
 
 "use client";
 
 import * as React from "react";
 import { Select, type SelectSearchProps } from "@/components/ui/select";
 import {
+  ArrowDown,
+  ArrowUp,
   Check,
   ChevronDown,
   ChevronRight,
+  Link2,
   Plus,
   Sparkles,
-  X,
+  Undo2,
+  UserRound,
+  UsersRound,
 } from "lucide-react";
 import { cn, mergeRefs } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
-import { FILTER_ROW_ACTION } from "@/components/ui/add-filter-menu";
 import { Chip } from "@/components/ui/chip";
 import {
   Popover,
@@ -29,8 +33,16 @@ import {
 } from "@/components/ui/people-picker";
 import {
   ListToolbarDrillHeader,
+  ListToolbarPopover,
   useListToolbar,
 } from "@/components/ui/list-toolbar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
 import { useMediaQuery } from "@/components/ui/use-media-query";
 import { useDateFormat } from "@/components/ui/relative-time";
@@ -39,17 +51,17 @@ import { layoutTierQuery } from "@/lib/page-layout";
 import { panelRowClasses } from "@/lib/panel-row";
 
 /* ---
-`FilterRow` is the row of filters under a `ListToolbar`, opened by its Filter tool. Its order never
-changes, so chips never jump: the page's pinned facets (dashed while unset), then the other chips
-in the order they were added, then `+ Filter` and `Clear` (while any filter differs from the
-list's defaults) right after the last chip — all on one line that scrolls sideways and never wraps;
-opening a chip's picker scrolls that chip into view. Nothing on the row opens by itself — not when
-the row opens, not when a filter is added: the member clicks a chip to choose its values. Chips
-carry no ×: a filter is cleared from its own dropdown (deselect its values, or its Clear option),
-and an empty chip reads as unset. `Clear` matches `+ Filter` exactly and clears every filter back
-to the defaults, then closes the row. Every control on the row is a 28px pill with 12px type — the
-facets, the chips, + Filter and Clear (BRD-12: one shape per row). Chips an AI filter made carry a ✦ until edited; what the AI did is a
-toast with Undo (`useAiFilterApplied`), never a line under the row.
+`FilterRow` is the second row of a list's header: what is set, under the first row. Under a
+toolbar whose Filter tool opens the filter menu (`filter.menu`) it shows only while it holds
+something and goes with the last chip; the first row never moves. Its order never changes, so chips
+never jump: the page's pinned facets (dashed while unset), the filters in the order they were added
+("Status is Ordered ×"), then the sorts ("↑ Due ×"), then `Clear` from two items (one has its own
+×) and `Save view` with its menu (Save for everyone, Save as personal view, Copy link, Reset) while
+the view is changed. On a wide screen the chips that don't fit fold into one "+2" menu; on a phone
+they slide sideways under a soft edge and Save view keeps the row's end. Nothing on the row opens by
+itself: a chip's words open its editor, its × clears it. Every chip is a 28px pill with 12px type on
+the row's quiet fill. Chips an AI filter made carry a ✦ until edited; what the AI did is a toast with
+Undo (`useAiFilterApplied`), never a line under the row.
 --- */
 
 /**
@@ -98,6 +110,11 @@ export interface FilterRowChip {
    */
   value?: React.ReactNode;
   /**
+   * The words between name and value ("is", "is not"): the chip reads "Status is Ordered".
+   * @default undefined
+   */
+  operator?: React.ReactNode;
+  /**
    * A leading icon.
    * @default undefined
    */
@@ -108,12 +125,59 @@ export interface FilterRowChip {
    */
   source?: "ai" | "user";
   /**
-   * The editor that opens from the chip (a value picker), above the chip's Clear option.
+   * The editor that opens from the chip's words (a value picker).
    * @default undefined
    */
   editor?: React.ReactNode;
-  /** Clear the filter — the Clear option at the foot of the chip's dropdown (chips have no ×). */
+  /** Clear the filter: the chip's ×. */
   onRemove: () => void;
+}
+
+/** One sort key, as a chip after the filters ("↑ Due ×"). */
+export interface FilterRowSort {
+  /** Stable id. */
+  id: string;
+  /** The field's name ("Due"). */
+  label: React.ReactNode;
+  /** The order: ↑ ascending, ↓ descending. */
+  direction: "asc" | "desc";
+  /**
+   * What opens from the chip's words — the page's sort menu.
+   * @default undefined
+   */
+  editor?: React.ReactNode;
+  /** Remove this sort: the chip's ×. */
+  onRemove: () => void;
+}
+
+/** Save view, at the end of the filter row while the view has changes it doesn't keep yet. */
+export interface FilterRowSaveView {
+  /**
+   * The view differs from what is saved: Save view shows (and Clear, from two items). Saved, the
+   * row keeps only its chips.
+   */
+  changed: boolean;
+  /**
+   * Save the view: `everyone` into the view itself, `personal` as a view of the reader's own. Return
+   * a promise to hold the button busy until it settles; a failure is the page's to report (a toast
+   * with Try again), and Save view stays.
+   */
+  onSave: (audience: "everyone" | "personal") => void | Promise<unknown>;
+  /**
+   * The reader may change the view for everyone. `false` leaves "Save for everyone" out.
+   * @default true
+   */
+  canSaveForEveryone?: boolean;
+  /**
+   * Copy a link to the view as it is now.
+   * @default undefined
+   */
+  onCopyLink?: () => void;
+  /**
+   * Put the view back as it was saved.
+   * @default undefined
+   */
+  onReset?: () => void;
 }
 
 /** The words `FilterRow` shows. */
@@ -122,13 +186,43 @@ export interface FilterRowLabels {
   filters: string;
   /** The clear-everything action. */
   clear: string;
+  /** Save view's button and its sheet's title. */
+  saveView: string;
+  /** Save into the view, for everyone. */
+  saveForEveryone: string;
+  /** Save as a view of the reader's own. */
+  savePersonal: string;
+  /** Copy a link to the view. */
+  copyLink: string;
+  /** Put the view back as saved. */
+  reset: string;
+  /** "+2": the chips that don't fit, in one menu. */
+  more: (count: number) => string;
+  /** The "+2" menu's accessible name. */
+  moreLabel: (count: number) => string;
+  /** A sort chip's ascending and descending words, read out. */
+  ascending: string;
+  descending: string;
+  /** A sort chip's × name. */
+  removeSort: (label: string) => string;
 }
 
 const NO_AI_FACETS: readonly string[] = [];
+const NO_SORTS: readonly FilterRowSort[] = [];
 
 const DEFAULT_LABELS: FilterRowLabels = {
   filters: "Filters",
   clear: "Clear",
+  saveView: "Save view",
+  saveForEveryone: "Save for everyone",
+  savePersonal: "Save as personal view",
+  copyLink: "Copy link",
+  reset: "Reset",
+  more: (count) => `+${count}`,
+  moreLabel: (count) => `${count} more`,
+  ascending: "ascending",
+  descending: "descending",
+  removeSort: (label) => `Remove sort by ${label}`,
 };
 
 /** Props accepted by `FilterRow`. */
@@ -137,7 +231,8 @@ export interface FilterRowProps extends Omit<
   "children"
 > {
   /**
-   * `+ Filter` — an `AddFilterMenu`. Right after the last chip, before `Clear`.
+   * `+ Filter` — an `AddFilterMenu`, after the last chip. A toolbar whose Filter tool opens the
+   * filter menu (`ListToolbar` `filter.menu`) leaves it out.
    * @default undefined
    */
   addFilter?: React.ReactNode;
@@ -153,9 +248,14 @@ export interface FilterRowProps extends Omit<
    */
   chips?: readonly FilterRowChip[];
   /**
-   * Clear every filter back to the list's defaults. `Clear` (styled exactly as `+ Filter`, right
-   * after it) shows while `activeCount` is above 0; choosing it calls this, then closes the
-   * enclosing `ListToolbar`'s filter row.
+   * The sort keys, as chips after the filters, in their order.
+   * @default []
+   */
+  sorts?: readonly FilterRowSort[];
+  /**
+   * Clear every filter and sort back to the list's defaults. `Clear` shows from two items (filters
+   * and sorts together) — one has its own × — and, with `saveView`, only while the view is
+   * changed. Choosing it calls this, then hands focus back to the toolbar's Filter tool.
    * @default undefined
    */
   onClear?: () => void;
@@ -166,6 +266,12 @@ export interface FilterRowProps extends Omit<
    * @default undefined
    */
   activeCount?: number;
+  /**
+   * Save view and its menu (Save for everyone, Save as personal view, Copy link, Reset), at the end
+   * of the row while the view is changed.
+   * @default undefined
+   */
+  saveView?: FilterRowSaveView;
   /**
    * The component's words.
    * @default English
@@ -184,26 +290,36 @@ export interface FilterRowProps extends Omit<
   onAiFacetEdit?: (label: string) => void;
 }
 
+/** The row's quiet text actions (Clear, Save view): the row's height, a control's corner. */
+const ROW_ACTION = "shrink-0 px-2";
+
+/** Room kept at the row's end for "+N" when chips fold, in px. */
+const MORE_ROOM = 48;
+
 /**
- * `FilterRow` — the filter chips under a `ListToolbar`: the pinned facets, the other chips, then
- * `+ Filter` and `Clear` right after the last chip, in one sideways-scrolling line. Opening a
- * chip's picker scrolls the chip into view. Counts what is applied and reports it to the toolbar's
- * Filter tool. Put it in `ListToolbar`'s `filterRow`.
+ * `FilterRow` — the second row of a list's header: what is set, as chips ("Status is Ordered ×",
+ * "↑ Due ×"), then `Clear` from two items and `Save view` with its menu while the view is changed.
+ * Chips that don't fit fold into one "+2" menu on a wide screen; on a phone the chips slide
+ * sideways under a soft edge and Save view stays at the end. Counts what is set and reports it
+ * to the toolbar: under a toolbar whose Filter tool opens a menu, the row shows only while it
+ * holds something. Put it in `ListToolbar`'s `filterRow`.
  *
  * @example
  * <FilterRow
- *   addFilter={<AddFilterMenu fields={fields} onPick={addFilter} ai={ai} />}
- *   facets={<ListFacet label="Status" items={statuses} value={status} onValueChange={setStatus} />}
- *   chips={chips}
+ *   chips={[{ id: "status", label: "Status", operator: "is", value: "Ordered", onRemove }]}
+ *   sorts={[{ id: "due", label: "Due", direction: "asc", onRemove: removeSort }]}
  *   onClear={clearAll}
+ *   saveView={{ changed, onSave, onCopyLink, onReset }}
  * />
  */
 export function FilterRow({
   addFilter,
   facets,
   chips = [],
+  sorts = NO_SORTS,
   onClear,
   activeCount: activeCountProp,
+  saveView,
   labels: labelsProp,
   aiFacets = NO_AI_FACETS,
   onAiFacetEdit,
@@ -217,6 +333,8 @@ export function FilterRow({
   );
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
   const toolbar = useListToolbar();
+  const phoneWindow = useMediaQuery(layoutTierQuery(undefined, "tablet"));
+  const phone = toolbar?.phone ?? phoneWindow;
 
   // Facets report whether they are set; a label counts once however many copies render.
   const [facetState, setFacetState] = React.useState<
@@ -244,21 +362,35 @@ export function FilterRow({
       .map((entry) => entry.label),
   ).size;
   const activeCount = activeCountProp ?? activeFacets + chips.length;
+  /** Everything the row holds that Clear takes away. */
+  const items = activeCount + sorts.length;
 
   const reportCount = toolbar?.reportFilterCount;
+  const reportItems = toolbar?.reportRowItems;
   React.useEffect(() => {
     reportCount?.(activeCount);
   }, [reportCount, activeCount]);
-  React.useEffect(() => () => reportCount?.(null), [reportCount]);
+  React.useEffect(() => {
+    reportItems?.(items);
+  }, [reportItems, items]);
+  React.useEffect(
+    () => () => {
+      reportCount?.(null);
+      reportItems?.(null);
+    },
+    [reportCount, reportItems],
+  );
 
   const rowRef = React.useRef<HTMLDivElement>(null);
   const mergedRef = React.useMemo(() => mergeRefs(rowRef, ref), [ref]);
   const scrollRef = React.useRef<HTMLDivElement>(null);
-  const showClear = onClear != null && activeCount > 0;
+  const saved = saveView != null && !saveView.changed;
+  const showClear = onClear != null && items >= 2 && !saved;
+  const showSave = saveView != null && saveView.changed;
   const clear = () => {
     onClear?.();
-    // Then the row closes, focus back on the toolbar's Filter tool. Outside a toolbar the row
-    // stays: Clear unmounts once nothing is set, so hand focus to + Filter, else the first control.
+    // Then the row closes (or goes, once empty), focus back on the toolbar's Filter tool. Outside a
+    // toolbar the row stays: Clear unmounts, so hand focus to + Filter, else the first control.
     if (toolbar) {
       toolbar.closeFilterRow();
       return;
@@ -270,6 +402,60 @@ export function FilterRow({
       ) ?? row?.querySelector<HTMLElement>("button:not([disabled])")
     )?.focus();
   };
+
+  /* --- Folding: on a wide screen the chips that don't fit go into "+N" ---------------------- */
+  const keys = React.useMemo(
+    () => [
+      ...chips.map((chip) => `filter:${chip.id}`),
+      ...sorts.map((sort) => `sort:${sort.id}`),
+    ],
+    [chips, sorts],
+  );
+  const [shown, setShown] = React.useState(Infinity);
+  const fold = !phone;
+  const measureFold = React.useCallback(() => {
+    const row = rowRef.current;
+    const scroller = scrollRef.current;
+    if (!fold || !row || !scroller) return;
+    const gap = parseFloat(getComputedStyle(scroller).columnGap) || 0;
+    // Every chip is laid out, a folded one out of the flow, so each has its width.
+    const widths: Record<string, number> = {};
+    for (const node of scroller.querySelectorAll<HTMLElement>(
+      "[data-fold-key]",
+    ))
+      widths[node.dataset.foldKey!] = node.getBoundingClientRect().width;
+    // The row's room less what stands after the chips and what leads them.
+    let room = row.getBoundingClientRect().width;
+    for (const node of row.querySelectorAll<HTMLElement>(
+      ":scope > [data-slot=filter-row-end] > *",
+    ))
+      room -= node.getBoundingClientRect().width + gap;
+    for (const node of scroller.querySelectorAll<HTMLElement>(
+      ":scope > :not([data-fold-key]):not([data-slot=filter-row-more]):not([data-folded])",
+    ))
+      room -= node.getBoundingClientRect().width + gap;
+    const need = (count: number) =>
+      keys
+        .slice(0, count)
+        .reduce((sum, key) => sum + (widths[key] ?? 0) + gap, 0);
+    if (need(keys.length) <= room + 0.5) {
+      setShown(Infinity);
+      return;
+    }
+    let count = keys.length - 1;
+    while (count > 0 && need(count) + MORE_ROOM > room + 0.5) count--;
+    setShown(count);
+  }, [fold, keys]);
+  React.useLayoutEffect(() => {
+    measureFold();
+    const row = rowRef.current;
+    if (!row || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => measureFold());
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [measureFold]);
+  const visible = fold ? shown : Infinity;
+  const hidden = Number.isFinite(visible) ? keys.slice(visible as number) : [];
 
   // A chip whose picker opens (or that takes focus) scrolls into view inside the row — only the
   // row's own `scrollLeft` moves, never the page.
@@ -313,13 +499,100 @@ export function FilterRow({
     };
   }, []);
 
+  // A chip's × takes the chip away with the focus on it: the focus moves to the next chip's ×
+  // (or the one before), and with the last item gone, back to the toolbar's Filter tool.
+  const refocus = React.useRef<number | null>(null);
+  const removing = (index: number, onRemove: () => void) => () => {
+    if (items <= 1 && toolbar) {
+      onRemove();
+      toolbar.closeFilterRow();
+      return;
+    }
+    refocus.current = index;
+    onRemove();
+  };
+  React.useLayoutEffect(() => {
+    const index = refocus.current;
+    if (index == null) return;
+    refocus.current = null;
+    const removes = [
+      ...(scrollRef.current?.querySelectorAll<HTMLElement>(
+        '[data-fold-key] [data-slot="chip-remove"]',
+      ) ?? []),
+    ].filter((node) => !node.closest("[data-folded]"));
+    (
+      removes[Math.min(index, removes.length - 1)] ??
+      scrollRef.current?.querySelector<HTMLElement>("button")
+    )?.focus();
+  });
+
+  const chipNode = (chip: FilterRowChip, index: number) => (
+    <FilterChip
+      key={`filter:${chip.id}`}
+      data-filter-id={chip.id}
+      data-fold-key={`filter:${chip.id}`}
+      label={chip.label}
+      value={chip.value}
+      operator={chip.operator}
+      icon={chip.icon}
+      ai={chip.source === "ai"}
+      editor={chip.editor}
+      onRemove={removing(index, chip.onRemove)}
+    />
+  );
+  const sortNode = (sort: FilterRowSort, index: number) => {
+    const name = typeof sort.label === "string" ? sort.label : "field";
+    const Arrow = sort.direction === "asc" ? ArrowUp : ArrowDown;
+    return (
+      <FilterChip
+        key={`sort:${sort.id}`}
+        data-sort-id={sort.id}
+        data-fold-key={`sort:${sort.id}`}
+        icon={
+          <Arrow
+            aria-label={
+              sort.direction === "asc" ? labels.ascending : labels.descending
+            }
+          />
+        }
+        label={<span className="text-foreground">{sort.label}</span>}
+        editor={sort.editor}
+        removeLabel={labels.removeSort(name)}
+        onRemove={removing(chips.length + index, sort.onRemove)}
+      />
+    );
+  };
+  const all = [
+    ...chips.map((chip, index) => ({
+      key: `filter:${chip.id}`,
+      node: chipNode(chip, index),
+    })),
+    ...sorts.map((sort, index) => ({
+      key: `sort:${sort.id}`,
+      node: sortNode(sort, index),
+    })),
+  ];
+  const hiddenSet = new Set(hidden);
+
+  const clearButton = showClear ? (
+    <Button
+      variant="ghost"
+      size="sm"
+      data-slot="filter-row-clear"
+      className={cn(ROW_ACTION, "text-muted-foreground")}
+      onClick={clear}
+    >
+      {labels.clear}
+    </Button>
+  ) : null;
+
   return (
     <div
       ref={mergedRef}
       role="group"
       aria-label={labels.filters}
       data-slot="filter-row"
-      className={cn("flex w-full min-w-0 items-center", className)}
+      className={cn("flex w-full min-w-0 items-center gap-1.5", className)}
       {...props}
     >
       <InFilterRowContext.Provider value>
@@ -328,23 +601,59 @@ export function FilterRow({
             <div
               ref={scrollRef}
               data-slot="filter-row-scroll"
-              // One line at every width: it scrolls sideways, never wraps. + Filter and Clear ride
-              // at its end, right after the last chip.
-              className="relative flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto overscroll-x-contain scroll-fade-x scrollbar-none"
+              // One line at every width. Wide, what doesn't fit folds into "+N"; on a phone it
+              // slides sideways under a soft edge.
+              className={cn(
+                "flex min-w-0 flex-nowrap items-center gap-1.5",
+                phone
+                  ? "relative flex-1 overflow-x-auto overscroll-x-contain scroll-fade-x scrollbar-none"
+                  : "relative shrink",
+              )}
             >
               {facets}
-              {chips.map((chip) => (
-                <FilterChip
-                  key={chip.id}
-                  data-filter-id={chip.id}
-                  label={chip.label}
-                  value={chip.value}
-                  icon={chip.icon}
-                  ai={chip.source === "ai"}
-                  editor={chip.editor}
-                  onRemove={chip.onRemove}
-                />
-              ))}
+              {all.map(({ key, node }) =>
+                hiddenSet.has(key) ? (
+                  // Folded: still laid out to be measured, out of the flow, sight and reach.
+                  <span
+                    key={key}
+                    aria-hidden
+                    data-folded=""
+                    className="invisible absolute start-0 top-0"
+                  >
+                    {node}
+                  </span>
+                ) : (
+                  node
+                ),
+              )}
+              {hidden.length > 0 ? (
+                <Popover>
+                  <PopoverTrigger
+                    render={
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        data-slot="filter-row-more"
+                        aria-label={labels.moreLabel(hidden.length)}
+                        className="h-7 shrink-0 rounded-capsule bg-muted px-2.5 text-xs font-medium tabular-nums aria-expanded:bg-state-selected"
+                      />
+                    }
+                  >
+                    {labels.more(hidden.length)}
+                  </PopoverTrigger>
+                  <PopoverContent
+                    align="start"
+                    size="fit"
+                    aria-label={labels.moreLabel(hidden.length)}
+                    data-slot="filter-row-more-content"
+                    className="flex-col items-start gap-1.5 p-2"
+                  >
+                    {all
+                      .filter(({ key }) => hiddenSet.has(key))
+                      .map(({ node }) => node)}
+                  </PopoverContent>
+                </Popover>
+              ) : null}
               {addFilter != null ? (
                 <div
                   data-slot="filter-row-add"
@@ -353,24 +662,185 @@ export function FilterRow({
                   {addFilter}
                 </div>
               ) : null}
-              {showClear ? (
-                // The twin of + Filter's trigger: same variant, size, type and icon spacing.
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  data-slot="filter-row-clear"
-                  className={FILTER_ROW_ACTION}
-                  onClick={clear}
-                >
-                  <X aria-hidden />
-                  {labels.clear}
-                </Button>
+              {/* On a phone Clear rides with the chips; Save view keeps the end. */}
+              {phone ? clearButton : null}
+            </div>
+            <div
+              data-slot="filter-row-end"
+              className={cn(
+                "flex shrink-0 items-center gap-1.5",
+                // On a phone Save view stands at the row's end.
+                phone && "ms-auto",
+              )}
+            >
+              {phone ? null : clearButton}
+              {showSave ? (
+                <FilterRowSaveViewMenu
+                  saveView={saveView}
+                  labels={labels}
+                  phone={phone}
+                />
               ) : null}
             </div>
           </FilterFacetReporter>
         </FilterRowAiContext.Provider>
       </InFilterRowContext.Provider>
     </div>
+  );
+}
+
+/** Save view and its menu: a dropdown on a wide screen, a sheet on a phone. */
+function FilterRowSaveViewMenu({
+  saveView,
+  labels,
+  phone,
+}: {
+  saveView: FilterRowSaveView;
+  labels: FilterRowLabels;
+  phone: boolean;
+}) {
+  const [busy, setBusy] = React.useState(false);
+  const [open, setOpen] = React.useState(false);
+  const live = React.useRef(true);
+  React.useEffect(
+    () => () => {
+      live.current = false;
+    },
+    [],
+  );
+  const save = (audience: "everyone" | "personal") => {
+    setOpen(false);
+    const done = saveView.onSave(audience);
+    if (!(done instanceof Promise)) return;
+    setBusy(true);
+    void done
+      .catch(() => {})
+      .finally(() => {
+        if (live.current) setBusy(false);
+      });
+  };
+  const entries: {
+    id: string;
+    label: string;
+    icon: React.ReactNode;
+    onSelect: () => void;
+    group: 0 | 1;
+  }[] = [
+    ...(saveView.canSaveForEveryone === false
+      ? []
+      : [
+          {
+            id: "everyone",
+            label: labels.saveForEveryone,
+            icon: <UsersRound aria-hidden />,
+            onSelect: () => save("everyone"),
+            group: 0 as const,
+          },
+        ]),
+    {
+      id: "personal",
+      label: labels.savePersonal,
+      icon: <UserRound aria-hidden />,
+      onSelect: () => save("personal"),
+      group: 0,
+    },
+    ...(saveView.onCopyLink
+      ? [
+          {
+            id: "copy-link",
+            label: labels.copyLink,
+            icon: <Link2 aria-hidden />,
+            onSelect: () => {
+              setOpen(false);
+              saveView.onCopyLink?.();
+            },
+            group: 1 as const,
+          },
+        ]
+      : []),
+    ...(saveView.onReset
+      ? [
+          {
+            id: "reset",
+            label: labels.reset,
+            icon: <Undo2 aria-hidden />,
+            onSelect: () => {
+              setOpen(false);
+              saveView.onReset?.();
+            },
+            group: 1 as const,
+          },
+        ]
+      : []),
+  ];
+  const trigger = (
+    <Button
+      variant="secondary"
+      size="sm"
+      loading={busy}
+      data-slot="filter-row-save-view"
+      className={cn(ROW_ACTION, "aria-expanded:bg-state-selected")}
+    >
+      {labels.saveView}
+      <ChevronDown
+        aria-hidden
+        data-icon="inline-end"
+        className="text-muted-foreground"
+      />
+    </Button>
+  );
+  if (phone)
+    return (
+      <ListToolbarPopover
+        title={labels.saveView}
+        trigger={trigger}
+        open={open}
+        onOpenChange={setOpen}
+        data-slot="filter-row-save-view-content"
+      >
+        {entries.map((entry, index) => (
+          <React.Fragment key={entry.id}>
+            {index > 0 && entry.group !== entries[index - 1]!.group ? (
+              <div aria-hidden className="-mx-2.5 my-1 h-px bg-border" />
+            ) : null}
+            <Button
+              variant="ghost"
+              data-slot="filter-row-save-view-item"
+              data-action={entry.id}
+              onClick={entry.onSelect}
+              className={cn(panelRowClasses, "w-full justify-start gap-3")}
+            >
+              {entry.icon}
+              {entry.label}
+            </Button>
+          </React.Fragment>
+        ))}
+      </ListToolbarPopover>
+    );
+  return (
+    <DropdownMenu open={open} onOpenChange={setOpen}>
+      <DropdownMenuTrigger render={trigger} />
+      <DropdownMenuContent
+        align="start"
+        data-slot="filter-row-save-view-content"
+      >
+        {entries.map((entry, index) => (
+          <React.Fragment key={entry.id}>
+            {index > 0 && entry.group !== entries[index - 1]!.group ? (
+              <DropdownMenuSeparator />
+            ) : null}
+            <DropdownMenuItem
+              data-slot="filter-row-save-view-item"
+              data-action={entry.id}
+              onClick={entry.onSelect}
+            >
+              {entry.icon}
+              {entry.label}
+            </DropdownMenuItem>
+          </React.Fragment>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -570,19 +1040,32 @@ export interface FilterChipProps extends Omit<
    * @default false
    */
   unset?: boolean;
+  /**
+   * The words between the name and the value ("is", "is not", "before"): the chip reads
+   * "Status is Ordered". Without it, "Status: Ordered".
+   * @default undefined
+   */
+  operator?: React.ReactNode;
 }
 
 /** The chip's "Label: value" text, shared by the plain chip and its editor trigger. */
 function FilterChipText({
   label,
   value,
+  operator,
 }: {
   label: React.ReactNode;
   value?: React.ReactNode;
+  operator?: React.ReactNode;
 }) {
   return (
     <>
-      {value != null ? (
+      {value != null && operator != null ? (
+        // "Status is Ordered": name and operator muted, the value in the foreground ink.
+        <span className="shrink-0 text-muted-foreground">
+          {label} {operator}{" "}
+        </span>
+      ) : value != null ? (
         // "Label: value" — the colon joins the pair in the accessible name, and the trailing
         // space (collapsed at the end of the flex item) keeps the text reading "Status: Open".
         <span className="shrink-0 text-muted-foreground">
@@ -619,24 +1102,16 @@ export function FilterChip({
   onEditorOpenChange,
   ai = false,
   unset = false,
+  operator,
   ...props
 }: FilterChipProps) {
   const computedRemoveLabel =
     removeLabel ??
     (typeof label === "string" ? `Clear ${label}` : "Clear filter");
-  // In a filter row a chip has no ×: clearing it is the last option of its dropdown.
+  // In a filter row a chip stands on the row's quiet fill and carries its ×.
   const inRow = React.useContext(InFilterRowContext);
   const menu =
-    inRow && !unset && onRemove != null ? (
-      <>
-        {editor != null ? <div className="px-2 pt-1.25">{editor}</div> : null}
-        <FilterClearOption divided={editor != null} onSelect={onRemove}>
-          {computedRemoveLabel}
-        </FilterClearOption>
-      </>
-    ) : editor != null ? (
-      <div className="px-2 py-1.25">{editor}</div>
-    ) : null;
+    editor != null ? <div className="px-2 py-1.25">{editor}</div> : null;
 
   return (
     <Chip
@@ -644,8 +1119,8 @@ export function FilterChip({
       data-source={ai ? "ai" : undefined}
       data-state={unset ? "unset" : undefined}
       size="sm"
-      active={unset ? false : active}
-      onRemove={unset || inRow ? undefined : onRemove}
+      active={unset || inRow ? false : active}
+      onRemove={unset ? undefined : onRemove}
       removeLabel={computedRemoveLabel}
       // The filter row's one chip shape: the row's height, a pill (`rounded-capsule`), quiet type — set or unset.
       // An unset pinned facet is the same box, dashed and clear: an offer, not a value.
@@ -681,7 +1156,7 @@ export function FilterChip({
             // chip keeps its height.
             className="-my-1 -ms-1 inline-flex min-h-6 min-w-0 items-center rounded-capsule px-1 py-1 text-start state-layer"
           >
-            <FilterChipText label={label} value={value} />
+            <FilterChipText label={label} value={value} operator={operator} />
           </PopoverTrigger>
           <PopoverContent
             align="start"
@@ -692,7 +1167,7 @@ export function FilterChip({
           </PopoverContent>
         </Popover>
       ) : (
-        <FilterChipText label={label} value={value} />
+        <FilterChipText label={label} value={value} operator={operator} />
       )}
     </Chip>
   );

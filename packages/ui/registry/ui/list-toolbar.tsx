@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.212.0 sha256-hLaHzfDiOoGL0IT9otC7k6A7TU3prEzS+pmPGnUr72o=
+// @vegastack list-toolbar@0.212.0 sha256-1Fmae1efGx7FKDPCdULCgKjZz8ZvXkeXJncSJrUXusw=
 
 "use client";
 
@@ -943,7 +943,6 @@ function partsWidth(level: number, parts: ToolbarParts): number {
     Math.max(0, zones.filter((w) => w > 0).length - 1) * METRICS.gap
   );
 }
-
 
 /** What the row keeps for a state button, so it folds at the same width before it is measured. */
 const STATE_WIDTH = 160;

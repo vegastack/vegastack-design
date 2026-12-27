@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.212.0 sha256-hLaHzfDiOoGL0IT9otC7k6A7TU3prEzS+pmPGnUr72o=
+// @vegastack list-toolbar@0.212.0 sha256-1Fmae1efGx7FKDPCdULCgKjZz8ZvXkeXJncSJrUXusw=
 
 "use client";
 
@@ -65,7 +65,12 @@ right a tight cluster of borderless icon tools — Filter, Sort, Layout, Display
 page's one primary button (`primary`, "New task"), filled and last (UI ground rules P1a: a list's
 primary is never in the page bar). Scope tabs (or a table's saved views) sit in their own row ABOVE
 it, and the filter row of chips opens UNDER it from the Filter tool. A tool renders only when the
-page passes it something to do.
+page passes it something to do; the others keep their places. A set tool carries a dot, its count
+only in its tooltip and name ("Filter (2)"). With `filter.menu`, Filter opens the filter menu and
+the second row (`FilterRow`) shows only while a filter or sort is set: chips, Clear from two, Save
+view while the view is changed. It comes and goes under the first line, which never moves. The
+answer to a question asked in the search (`answer`, a `ListToolbarAnswer`) is one line above the
+rows.
 
 The row measures its own width and gives way in a fixed order: the search
 shrinks, Layout and then Sort move into Display, the search becomes an icon, and a table's
@@ -142,6 +147,11 @@ export interface ListToolbarSearch {
    * @default undefined
    */
   suggestion?: ListToolbarSearchSuggestion;
+  /**
+   * A question is being answered: a spinner in the field before its ×.
+   * @default false
+   */
+  pending?: boolean;
 }
 
 /** The action a toolbar search offers under its field (`ListToolbarSearch.suggestion`). */
@@ -174,8 +184,19 @@ export interface ListToolbarSearchSuggestion {
 const wordCount = (value: string) =>
   value.trim() === "" ? 0 : value.trim().split(/\s+/u).length;
 
-/** The Filter tool: it opens and closes the filter row. */
+/**
+ * The Filter tool. With `menu` it opens the page's filter menu and the filter row shows by itself
+ * while something is set; without it, it opens and closes the filter row.
+ */
 export interface ListToolbarFilter {
+  /**
+   * The filter menu the tool opens: called with the tool's button (its dot, its tooltip with the
+   * count, its `F` shortcut), which the menu uses as its trigger, e.g.
+   * `(trigger) => <AddFilterMenu trigger={trigger} … />`. With it the filter row is no switch: it
+   * shows while it holds a filter or a sort, and goes with the last one. The first line never moves.
+   * @default undefined
+   */
+  menu?: (trigger: React.ReactElement) => React.ReactNode;
   /**
    * Whether the filter row is open (controlled).
    * @default undefined
@@ -324,6 +345,12 @@ export interface ListToolbarProps extends Omit<
    */
   filterRow?: React.ReactNode;
   /**
+   * The answer to a question asked in the search, above the rows and under the filter row (where
+   * the filters it set stand as chips): a `ListToolbarAnswer`.
+   * @default undefined
+   */
+  answer?: React.ReactNode;
+  /**
    * The Sort tool. Omit it where order is fixed (a board).
    * @default undefined
    */
@@ -416,7 +443,8 @@ export interface ListToolbarButtonProps extends Omit<
   /** The tool's name: its tooltip and the start of its accessible name. */
   label: string;
   /**
-   * A count shown after the icon ("▽2") — filters applied, sort keys. Nothing at 0.
+   * How many are set — filters applied, sort keys. Above 0 the tool takes the dot and the count is
+   * only in its tooltip ("Filter (2)") and its accessible name, so the row never widens. Nothing at 0.
    * @default undefined
    */
   count?: number;
@@ -434,8 +462,9 @@ export interface ListToolbarButtonProps extends Omit<
 
 /**
  * `ListToolbarButton` — one icon tool of a `ListToolbar`: a borderless 32px button (28px in a
- * compact toolbar), muted until hovered or open, with a tooltip naming it (and its shortcut), a
- * count or a dot for its state, and an accessible name that says both ("Filter, 2 active").
+ * compact toolbar), muted until hovered or open, with a tooltip naming it (and its shortcut). A set
+ * tool stands in the foreground ink with a 6px dot at its corner; its count is only in the tooltip
+ * ("Filter (2)") and the accessible name ("Filter, 2 active"), so the tool never changes width.
  * Pass it as a popover or menu trigger's `render`.
  *
  * @example
@@ -455,6 +484,7 @@ export function ListToolbarButton({
   const compact = toolbar?.compact ?? false;
   const tooltip = toolbar?.tooltip;
   const counted = count != null && count > 0;
+  const marked = counted || dot;
   const name =
     ariaLabel ??
     [
@@ -464,38 +494,35 @@ export function ListToolbarButton({
     ]
       .filter(Boolean)
       .join(", ");
+  // The count lives in the tip alone: "Filter (2)". A set tool's tip names its state, not its key.
+  const tip: ListToolbarTip = counted
+    ? { label: `${label} (${count})` }
+    : { label, shortcut };
   const trigger = (
     <TooltipTrigger
       handle={tooltip}
-      payload={{ label, shortcut }}
+      payload={tip}
       render={
         <Button
           variant="ghost"
           size={compact ? "icon-sm" : "icon"}
           aria-label={name}
-          data-dot={dot && !counted ? "" : undefined}
+          data-dot={marked ? "" : undefined}
+          data-count={counted ? count : undefined}
           className={cn(
             "relative shrink-0 text-muted-foreground hover:text-foreground aria-expanded:bg-state-selected aria-expanded:text-foreground",
-            counted && "w-auto gap-1 px-2",
+            marked && "text-foreground",
             className,
           )}
           {...props}
         >
           {icon}
-          {counted ? (
-            <span
-              aria-hidden
-              data-slot="list-toolbar-count"
-              className="text-xs text-foreground tabular-nums"
-            >
-              {count}
-            </span>
-          ) : null}
-          {dot && !counted ? (
+          {marked ? (
+            // At the corner, clear of the icon's strokes by a ring of the page's ground.
             <span
               aria-hidden
               data-slot="list-toolbar-dot"
-              className="absolute end-1.5 top-1.5 size-1.5 rounded-full bg-ink"
+              className="absolute end-0.75 top-0.75 size-1.5 rounded-full bg-ink ring-2 ring-background"
             />
           ) : null}
         </Button>
@@ -507,7 +534,7 @@ export function ListToolbarButton({
   return (
     <Tooltip>
       {trigger}
-      <ListToolbarTipContent label={label} shortcut={shortcut} />
+      <ListToolbarTipContent {...tip} />
     </Tooltip>
   );
 }
@@ -615,13 +642,9 @@ export function ListToolbarPopover({
         aria-label={title}
         data-slot={dataSlot}
         className={cn(
-          "max-w-[calc(100vw-2rem)] gap-0 p-1.25",
-          size === "lg"
-            ? // A condition's three boxes on one line; with no condition yet, only its first words.
-              "w-144 has-[[data-slot=filter-builder][data-empty]]:w-72"
-            : // Room for a sort's own words ("First choice first") beside the field's name, before
-              // the first sort too: adding one never widens the box.
-              "has-[[data-slot=sort-builder][data-worded]]:w-96",
+          "max-w-[min(calc(100vw-2rem),var(--available-width))] gap-0 p-1.25",
+          // A condition's three boxes on one line. The builders inside size themselves otherwise.
+          size === "lg" && "w-144",
           className,
         )}
       >
@@ -759,6 +782,50 @@ export function ListToolbarMenu({
 }
 
 /* ------------------------------------------------------------------------------------------------
+ * ListToolbarAnswer
+ * ----------------------------------------------------------------------------------------------*/
+
+/** Props accepted by `ListToolbarAnswer`. */
+export interface ListToolbarAnswerProps extends React.ComponentPropsWithRef<"p"> {
+  /**
+   * `answer`: what the list says to the question, its key words in `<strong>`. `none`: the list
+   * has no answer to it ("No answer in this table. Try a field name, such as Due or Status.").
+   * @default "answer"
+   */
+  state?: "answer" | "none";
+}
+
+/**
+ * `ListToolbarAnswer` — the one line that answers a question asked in a list's search, above the
+ * rows: large muted text with its key words (`<strong>`) in the foreground ink, read out when it
+ * changes. The filters the answer set stand as chips in the filter row, where they can be changed
+ * or saved like any other. Put it in `ListToolbar`'s `answer`.
+ *
+ * @example
+ * <ListToolbarAnswer>
+ *   <strong>2 deliveries</strong> arrive this week: the <strong>Oak reception desk</strong> tomorrow.
+ * </ListToolbarAnswer>
+ */
+export function ListToolbarAnswer({
+  state = "answer",
+  className,
+  ...props
+}: ListToolbarAnswerProps) {
+  return (
+    <p
+      role="status"
+      data-slot="list-toolbar-answer"
+      data-state={state}
+      className={cn(
+        "min-w-0 text-lg text-pretty text-muted-foreground [&_strong]:font-medium [&_strong]:text-foreground",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/* ------------------------------------------------------------------------------------------------
  * ListToolbar
  * ----------------------------------------------------------------------------------------------*/
 
@@ -787,9 +854,9 @@ interface ToolbarParts {
   tabs: number;
   /** One icon tool. */
   tool: number;
-  /** The Filter tool, wider while it shows a count. */
+  /** The Filter tool (a set tool keeps its width: its count is in the tooltip). */
   filter: number;
-  /** The Sort tool, the same. */
+  /** The Sort tool. */
   sort: number;
   state: number;
   editCount: number;
@@ -808,7 +875,36 @@ interface ToolbarParts {
  * server's HTML has it in place.
  */
 const FLOATING_PRIMARY_CLASS =
-  "max-sm:fixed max-sm:end-4 max-sm:bottom-[calc(env(safe-area-inset-bottom)+1rem)] max-sm:z-40 max-sm:[body:has([data-slot$=selection-bar][data-active=true])_&]:hidden max-sm:in-data-has-bottombar:bottom-[calc(var(--shell-bottombar-height)+env(safe-area-inset-bottom)+1rem)] max-sm:[&>:is(a,button)]:rounded-capsule max-sm:[&>:is(a,button)]:px-3 max-sm:[&>:is(a,button)]:shadow-lg print:hidden";
+  "max-sm:fixed max-sm:end-4 max-sm:bottom-[calc(env(safe-area-inset-bottom)+1rem)] max-sm:z-40 max-sm:data-selecting:hidden max-sm:in-data-has-bottombar:bottom-[calc(var(--shell-bottombar-height)+env(safe-area-inset-bottom)+1rem)] max-sm:[&>:is(a,button)]:rounded-capsule max-sm:[&>:is(a,button)]:px-3 max-sm:[&>:is(a,button)]:shadow-lg print:hidden";
+
+/** A list's docked selection bar is showing (it takes the floating primary's place). */
+const SELECTION_BAR = '[data-slot$="selection-bar"][data-active="true"]';
+
+/**
+ * Whether a selection bar is showing on the page, followed only while `watch` is on (a phone with a
+ * floating primary): one observer of `data-active` changes, so no style rule has to look through
+ * the whole page for it.
+ */
+function useSelectionBarShown(watch: boolean) {
+  const [shown, setShown] = React.useState(false);
+  React.useEffect(() => {
+    if (!watch || typeof MutationObserver === "undefined") {
+      setShown(false);
+      return;
+    }
+    const read = () => setShown(document.querySelector(SELECTION_BAR) != null);
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["data-active"],
+    });
+    return () => observer.disconnect();
+  }, [watch]);
+  return shown;
+}
 
 /** Beside inline tabs, Layout and Sort stand in the row only from this width: under it the tabs do. */
 const INLINE_TOOLS_ROOM = 640;
@@ -847,13 +943,6 @@ function partsWidth(level: number, parts: ToolbarParts): number {
     Math.max(0, zones.filter((w) => w > 0).length - 1) * METRICS.gap
   );
 }
-
-/**
- * A tool's width: its square, or, with a count, the icon, a 4px gap, 8px at each end, the 1px borders
- * and at most 8px a digit.
- */
-const toolWidth = (tool: number, count = 0) =>
-  count > 0 ? 38 + 8 * String(count).length : tool;
 
 /** What the row keeps for a state button, so it folds at the same width before it is measured. */
 const STATE_WIDTH = 160;
@@ -1007,25 +1096,23 @@ const FOLD_STEPS = [
  */
 const INLINE_START_CLASS =
   "group/list-toolbar-start @container/list-toolbar-start relative flex min-w-[min(100%,8.5rem)] flex-1 items-center gap-2";
-/** The start box narrower than this (160 + 8 + 320px) has no room for tabs and a whole field. */
-const INLINE_FIELD_ROOM = 488;
+/** The start box narrower than this (160 + 8 + 280px) has no room for tabs and a whole field. */
+const INLINE_FIELD_ROOM = 448;
 /**
- * An open search beside inline tabs: 320px next to the tools where the tabs keep their
- * `METRICS.tabs`. In less, it covers the tabs edge to edge while it is used (it has the focus, or
- * is still empty); a query left in it takes two fifths, so the tabs stay in reach. All of it is CSS
- * on the field itself, so tabs and field change in one step. The field's end never moves.
+ * An open search beside inline tabs: 280px next to the tools where the tabs keep their
+ * `METRICS.tabs`; the tabs stay. In less, it covers the tabs edge to edge while it is used (it has
+ * the focus, or is still empty); a query left in it takes two fifths, so the tabs stay in reach.
+ * The field's own state is CSS on the field itself; the tabs it covers follow it from the
+ * toolbar's state (`covering`). The field's end never moves.
  */
 const INLINE_FIELD_CLASS =
-  "w-80 shrink-0 @max-[30.5rem]/list-toolbar-start:w-2/5 @max-[30.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:absolute @max-[30.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:inset-x-0 @max-[30.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:w-auto";
-/** The covered tabs: out of sight and reach. */
-const COVERED_TABS_CLASS =
-  "@max-[30.5rem]/list-toolbar-start:group-has-[[data-slot=list-toolbar-search]:focus-within,[data-slot=list-toolbar-search]_input:placeholder-shown]/list-toolbar-start:invisible";
-/** The room they keep then is the one beside the search's icon, so they never fold behind it. */
+  "w-70 shrink-0 @max-[28rem]/list-toolbar-start:w-2/5 @max-[28rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:absolute @max-[28rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:inset-x-0 @max-[28rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:w-auto";
+/** The room covered tabs keep: the one beside the search's icon, so they never fold behind it. */
 const COVERED_TABS_ROOM = {
-  7: "@max-[30.5rem]/list-toolbar-start:group-has-[[data-slot=list-toolbar-search]:focus-within,[data-slot=list-toolbar-search]_input:placeholder-shown]/list-toolbar-start:me-7",
-  8: "@max-[30.5rem]/list-toolbar-start:group-has-[[data-slot=list-toolbar-search]:focus-within,[data-slot=list-toolbar-search]_input:placeholder-shown]/list-toolbar-start:me-8",
-  9: "@max-[30.5rem]/list-toolbar-start:group-has-[[data-slot=list-toolbar-search]:focus-within,[data-slot=list-toolbar-search]_input:placeholder-shown]/list-toolbar-start:me-9",
-  10: "@max-[30.5rem]/list-toolbar-start:group-has-[[data-slot=list-toolbar-search]:focus-within,[data-slot=list-toolbar-search]_input:placeholder-shown]/list-toolbar-start:me-10",
+  7: "me-7",
+  8: "me-8",
+  9: "me-9",
+  10: "me-10",
 } as const;
 
 /** The step that folds a tool in a row narrower than `px`; past the last one, only a live row folds. */
@@ -1040,14 +1127,15 @@ function isTypingTarget(target: EventTarget | null): boolean {
 }
 
 /**
- * `ListToolbar` — the one header row of every list and table. The search left; the icon tools
+ * `ListToolbar` — the header of every list and table. The search (or the views) left; the icon tools
  * (Filter · Sort · Layout · Display · ⋯) right; scope tabs in their own row above; the filter row
  * under it when Filter is open. One look at every width: it measures its own width (not the
  * viewport) and gives way in a fixed order — the search shrinks, Layout then Sort move into
  * Display, the search becomes an icon (or is one at every width, `search.variant="icon"`), the edit
  * tools move into ⋯. Filter, Display and ⋯ always stay. `tabsPlacement="inline"` puts the tabs at
- * the start of this same row. No main button: that sits at the right end of the app's top bar. Presentational: the host
- * owns every value.
+ * the start of this same row, before the tools. `filter.menu` makes Filter open the filter menu, and
+ * the filter row show only while it holds something. A set tool shows a dot; its count is in its
+ * tooltip. `primary` is the page's one main button, last. Presentational: the host owns every value.
  *
  * @example
  * <ListToolbar
@@ -1065,6 +1153,7 @@ export function ListToolbar({
   search,
   filter,
   filterRow,
+  answer,
   sort,
   layout,
   display,
@@ -1093,10 +1182,20 @@ export function ListToolbar({
     [],
   );
   const filterCount = filter?.count ?? reportedCount ?? 0;
+  const filterMenu = filter?.menu;
+  // What the row holds (filters, sorts, set facets), as it reports it: with a filter menu, the row
+  // shows while that is above 0.
+  const [rowItems, setRowItems] = React.useState<number | null>(null);
+  const reportRowItems = React.useCallback(
+    (count: number | null) => setRowItems(count),
+    [],
+  );
   const [openState, setOpenState] = React.useState(
     filter?.defaultOpen ?? false,
   );
-  const filterOpen = filter?.open ?? openState;
+  const filterOpen =
+    filter?.open ??
+    (filterMenu != null ? (rowItems ?? filterCount) > 0 : openState);
   const storageKey = filter?.storageKey;
   React.useEffect(() => {
     if (filter?.open !== undefined || storageKey == null) return;
@@ -1110,6 +1209,8 @@ export function ListToolbar({
   // Opening the row moves focus into it (its first control), never into an open popover.
   const [focusRowRequest, setFocusRowRequest] = React.useState(0);
   const setFilterOpen = (next: boolean) => {
+    // With a filter menu the row follows what it holds: nothing to switch.
+    if (filterMenu != null) return;
     if (filter?.open === undefined) {
       setOpenState(next);
       if (storageKey != null) {
@@ -1139,7 +1240,7 @@ export function ListToolbar({
   }, [focusRowRequest, filterRowId]);
   // Open the row without + Filter's focus request: what the search suggestion set is the content.
   const revealFilterRow = () => {
-    if (openRef.current.filterOpen) return;
+    if (openRef.current.filterOpen || filterMenu != null) return;
     if (filter?.open === undefined) {
       setOpenState(true);
       if (storageKey != null) {
@@ -1181,6 +1282,8 @@ export function ListToolbar({
   const floats = primary != null && phonePrimary === "float";
   // Floating, it takes no room in the row.
   const hasPrimary = primary != null && !(floats && phone);
+  // While rows are picked their docked bar has the floating primary's place.
+  const selecting = useSelectionBarShown(floats && phone);
   /** An open or filled search: the freeze below, as a primitive the measuring effect follows. */
   const searchHeld = search != null && (searchOpen || search.value !== "");
   /** The tabs stand on this row, not above it. */
@@ -1189,12 +1292,11 @@ export function ListToolbar({
   const alwaysIcon = search != null && (inline || search.variant === "icon");
   const searchIsIcon = alwaysIcon && !searchHeld;
 
-  const sortCount = sort?.variant === "multi" ? sort.count : 0;
   const parts = React.useMemo<ToolbarParts>(
     () => ({
       tool: icon,
-      filter: hasFilter ? toolWidth(icon, filterCount) : 0,
-      sort: hasSort ? toolWidth(icon, sortCount) : 0,
+      filter: hasFilter ? icon : 0,
+      sort: hasSort ? icon : 0,
       state: hasState ? stateWidth : 0,
       editCount,
       tabs: inline ? METRICS.tabs : 0,
@@ -1213,7 +1315,6 @@ export function ListToolbar({
     [
       alwaysIcon,
       editCount,
-      filterCount,
       hasDisplay,
       hasFilter,
       hasLayout,
@@ -1224,7 +1325,6 @@ export function ListToolbar({
       icon,
       inline,
       searchIsIcon,
-      sortCount,
       stateWidth,
     ],
   );
@@ -1366,9 +1466,19 @@ export function ListToolbar({
 
   /* --- Shortcuts --------------------------------------------------------------------------- */
   const shortcutsOn = shortcuts ?? !compact;
-  const openRef = React.useRef({ filterOpen, setFilterOpen, hasFilter });
+  const openRef = React.useRef({
+    filterOpen,
+    setFilterOpen,
+    hasFilter,
+    menu: filterMenu != null,
+  });
   React.useEffect(() => {
-    openRef.current = { filterOpen, setFilterOpen, hasFilter };
+    openRef.current = {
+      filterOpen,
+      setFilterOpen,
+      hasFilter,
+      menu: filterMenu != null,
+    };
   });
   React.useEffect(() => {
     if (!shortcutsOn) return;
@@ -1407,6 +1517,13 @@ export function ListToolbar({
         openRef.current.hasFilter
       ) {
         event.preventDefault();
+        // With a filter menu, F opens it, as a press on the tool does.
+        if (openRef.current.menu) {
+          rootRef.current
+            ?.querySelector<HTMLElement>('[data-slot="list-toolbar-filter"]')
+            ?.click();
+          return;
+        }
         openRef.current.setFilterOpen(!openRef.current.filterOpen);
       }
     };
@@ -1433,6 +1550,7 @@ export function ListToolbar({
       foldsIn,
       foldedEdit: foldEdit ? edit! : null,
       reportFilterCount,
+      reportRowItems,
       closeFilterRow,
     }),
     [
@@ -1447,12 +1565,23 @@ export function ListToolbar({
       foldEdit,
       edit,
       reportFilterCount,
+      reportRowItems,
       closeFilterRow,
     ],
   );
 
   /* --- Tools ------------------------------------------------------------------------------- */
-  const filterTool = hasFilter ? (
+  const filterTool = !hasFilter ? null : filterMenu != null ? (
+    filterMenu(
+      <ListToolbarButton
+        data-slot="list-toolbar-filter"
+        icon={<ListFilter aria-hidden />}
+        label={filter?.label ?? "Filter"}
+        count={filterCount}
+        shortcut={shortcutsOn ? "F" : undefined}
+      />,
+    )
+  ) : (
     <ListToolbarButton
       data-slot="list-toolbar-filter"
       icon={<ListFilter aria-hidden />}
@@ -1465,7 +1594,7 @@ export function ListToolbar({
       className={cn(filterOpen && "bg-muted text-foreground")}
       onClick={() => setFilterOpen(!filterOpen)}
     />
-  ) : null;
+  );
 
   const sortTool =
     sort != null && !foldSort ? (
@@ -1517,6 +1646,14 @@ export function ListToolbar({
   const searchValue = search?.value ?? "";
   // Beside inline tabs it floats over the page, so it leaves with the field's focus.
   const [searchFocused, setSearchFocused] = React.useState(false);
+  // Any focus in the field beside inline tabs: while it is used there, a narrow row's field covers them.
+  const [searchHasFocus, setSearchHasFocus] = React.useState(false);
+  const covering =
+    inline &&
+    search != null &&
+    startNarrow &&
+    (searchOpen || searchValue !== "" || searchHasFocus) &&
+    (searchHasFocus || searchValue === "");
   const suggestionShown =
     suggestion != null &&
     searchUsed &&
@@ -1565,6 +1702,7 @@ export function ListToolbar({
         aria-label={search["aria-label"] ?? search.placeholder ?? "Search"}
         collapsible={iconSearch}
         onExpandedChange={setSearchOpen}
+        pending={search.pending}
         {...(suggestion != null
           ? {
               role: "combobox",
@@ -1832,14 +1970,22 @@ export function ListToolbar({
                   // Its height holds while the field covers it.
                   compact ? "min-h-7" : "min-h-8",
                 )}
+                onFocus={(event) =>
+                  setSearchHasFocus(
+                    event.target.closest('[data-slot="list-toolbar-search"]') !=
+                      null,
+                  )
+                }
+                onBlur={() => setSearchHasFocus(false)}
               >
                 <div
                   data-slot="list-toolbar-tabs"
                   className={cn(
                     "flex min-w-0 flex-1 items-center *:min-w-0 *:flex-1",
                     !live && "overflow-x-clip",
-                    hasSearch && COVERED_TABS_CLASS,
-                    hasSearch &&
+                    // Covered by the open search: out of sight and reach.
+                    covering && "invisible",
+                    covering &&
                       // The icon and the gap before it, less the gap it hasn't to the tools.
                       COVERED_TABS_ROOM[
                         ((compact ? 9 : 10) -
@@ -1897,7 +2043,7 @@ export function ListToolbar({
                   // Beside inline tabs the tools stand side by side, one button's width apart. On a
                   // phone they have 2px between them, and at the row's end their last icon ends
                   // nearer the edge of what stands under it.
-                  inline ? "max-sm:gap-0.5" : "gap-1",
+                  inline ? "gap-0.5" : "gap-1",
                   inline && (floats || primary == null) && "max-sm:-me-1",
                   tight && "ms-auto max-w-full flex-wrap justify-end",
                 )}
@@ -1913,6 +2059,7 @@ export function ListToolbar({
           {primary != null ? (
             <div
               data-slot="list-toolbar-primary"
+              data-selecting={floats && selecting ? "" : undefined}
               className={cn(
                 "flex shrink-0 items-center",
                 compact ? "*:h-7" : "*:h-8",
@@ -1926,6 +2073,11 @@ export function ListToolbar({
         </div>
         {inline ? null : suggestionRow}
         {filterRowNode}
+        {answer != null ? (
+          <div data-slot="list-toolbar-answer-slot" className="min-w-0 pt-1">
+            {answer}
+          </div>
+        ) : null}
       </div>
       <Tooltip handle={tooltip}>
         {({ payload }) => {

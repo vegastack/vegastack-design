@@ -23945,6 +23945,33 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "DisplayMenuGroup",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/display-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DisplayMenuGroupOption",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/display-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DisplayMenuPage",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/display-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -24025,8 +24052,15 @@
                 "display-menu-columns",
                 "display-menu-columns-list",
                 "display-menu-content",
+                "display-menu-drills",
+                "display-menu-group",
                 "display-menu-group-by",
+                "display-menu-group-list",
+                "display-menu-group-option",
                 "display-menu-layout",
+                "display-menu-new-field",
+                "display-menu-page",
+                "display-menu-page-body",
                 "display-menu-reset",
                 "display-menu-row-height",
                 "display-menu-rows",
@@ -30832,6 +30866,24 @@
             "status": "not-applicable",
             "rationale": "A context provider; it renders no element of its own."
           }
+        },
+        {
+          "name": "FilterRowSaveView",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/filter-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FilterRowSort",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/filter-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -30896,9 +30948,9 @@
         "@vegastack/relative-time",
         "@vegastack/toast",
         "@vegastack/use-media-query",
-        "@vegastack/add-filter-menu",
         "@vegastack/select",
-        "@vegastack/panel-row"
+        "@vegastack/panel-row",
+        "@vegastack/dropdown-menu"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -30932,13 +30984,28 @@
               "values": []
             },
             {
+              "name": "data-fold-key",
+              "values": []
+            },
+            {
+              "name": "data-folded",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": [
                 "filter-row",
                 "filter-row-add",
                 "filter-row-clear",
+                "filter-row-end",
+                "filter-row-more",
+                "filter-row-more-content",
                 "filter-row-scroll"
               ]
+            },
+            {
+              "name": "data-sort-id",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -37217,6 +37284,24 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "ListToolbarAnswer",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ListToolbarAnswerProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -37304,12 +37389,16 @@
         "ListToolbarButton": {
           "attributes": [
             {
+              "name": "data-count",
+              "values": []
+            },
+            {
               "name": "data-dot",
               "values": [""]
             },
             {
               "name": "data-slot",
-              "values": ["list-toolbar-count", "list-toolbar-dot"]
+              "values": ["list-toolbar-dot"]
             }
           ],
           "cssVariables": []
@@ -37341,6 +37430,19 @@
           ],
           "cssVariables": []
         },
+        "ListToolbarAnswer": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["list-toolbar-answer"]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
         "ListToolbar": {
           "attributes": [
             {
@@ -37356,6 +37458,10 @@
               "values": []
             },
             {
+              "name": "data-selecting",
+              "values": [""]
+            },
+            {
               "name": "data-size",
               "values": []
             },
@@ -37363,6 +37469,7 @@
               "name": "data-slot",
               "values": [
                 "list-toolbar",
+                "list-toolbar-answer-slot",
                 "list-toolbar-cluster",
                 "list-toolbar-edit",
                 "list-toolbar-filter",
@@ -53935,7 +54042,11 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/search-input",
-      "registryDependencies": ["@vegastack/input-group", "@vegastack/button"],
+      "registryDependencies": [
+        "@vegastack/input-group",
+        "@vegastack/button",
+        "@vegastack/spinner"
+      ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.57.0",
@@ -53966,8 +54077,16 @@
               "values": [""]
             },
             {
+              "name": "data-pending",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
-              "values": ["search-input-clear", "search-input-close"]
+              "values": [
+                "search-input-clear",
+                "search-input-close",
+                "search-input-pending"
+              ]
             }
           ],
           "cssVariables": []

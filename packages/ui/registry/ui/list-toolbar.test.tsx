@@ -973,7 +973,9 @@ test("with a filter menu, the second row shows only while it holds something, an
   }
   const screen = await render(<Page />);
   const row = () =>
-    document.querySelector<HTMLElement>('[data-slot="list-toolbar-filter-row"]');
+    document.querySelector<HTMLElement>(
+      '[data-slot="list-toolbar-filter-row"]',
+    );
   const shown = () => row() != null && !row()!.inert;
   const top = () =>
     document

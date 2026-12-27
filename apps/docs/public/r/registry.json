@@ -2791,7 +2791,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.212.0",
-        "integrity": "sha256-hLaHzfDiOoGL0IT9otC7k6A7TU3prEzS+pmPGnUr72o="
+        "integrity": "sha256-1Fmae1efGx7FKDPCdULCgKjZz8ZvXkeXJncSJrUXusw="
       }
     },
     {
@@ -2819,9 +2819,9 @@
         "@vegastack/relative-time",
         "@vegastack/toast",
         "@vegastack/use-media-query",
-        "@vegastack/add-filter-menu",
         "@vegastack/select",
-        "@vegastack/panel-row"
+        "@vegastack/panel-row",
+        "@vegastack/dropdown-menu"
       ],
       "files": [
         {
@@ -2834,7 +2834,7 @@
         "whenToUse": "The filters a ListToolbar's Filter tool opens: facets, applied chips, the AI note.",
         "whenNotToUse": "A single search box, or a condition builder (FilterBuilder in a dialog).",
         "version": "0.211.0",
-        "integrity": "sha256-d6jHc8btrIGSYX0D1Y7w4IeqvaUMlfA3/ThFmmqs0lU="
+        "integrity": "sha256-bLW6yMWFX1Lo1JcNwYyFSegOOW6N0KmHzoyAcAWWUyA="
       }
     },
     {
@@ -2935,7 +2935,7 @@
         "whenToUse": "How a list's rows look and which lifecycle states it includes, from a ListToolbar.",
         "whenNotToUse": "Actions on the view (ListToolbarMenu), or filters on rows (FilterRow).",
         "version": "0.211.0",
-        "integrity": "sha256-6o33aPwGkCob6SMHaAgz6Pv8u1fuDdGEsPktpC2662M="
+        "integrity": "sha256-+WjHf3UL9LCf3arySvYE7ZQ4Pz6i4CGzR9mdkug2hh0="
       }
     },
     {
@@ -20209,7 +20209,8 @@
       ],
       "registryDependencies": [
         "@vegastack/input-group",
-        "@vegastack/button"
+        "@vegastack/button",
+        "@vegastack/spinner"
       ],
       "files": [
         {
@@ -20222,7 +20223,7 @@
         "whenToUse": "A reusable search field with a consistent token-colored clear action, and a settled (debounced, Enter-flushed) value for sending the query.",
         "whenNotToUse": "A general text field without search semantics, or a command palette with result navigation.",
         "version": "0.212.0",
-        "integrity": "sha256-jDN/6g0m/ylwWizvnlz99UUtjNEtZLIKPi89rEWA3wk="
+        "integrity": "sha256-cMQqoGLhd3YYxte8JX6kda93vTSu1XSD4SWsBtTq6cE="
       }
     },
     {

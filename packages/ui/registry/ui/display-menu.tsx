@@ -1,4 +1,4 @@
-// @vegastack display-menu@0.211.0 sha256-6o33aPwGkCob6SMHaAgz6Pv8u1fuDdGEsPktpC2662M=
+// @vegastack display-menu@0.211.0 sha256-+WjHf3UL9LCf3arySvYE7ZQ4Pz6i4CGzR9mdkug2hh0=
 
 "use client";
 
@@ -546,8 +546,8 @@ export function DisplayMenu({
         icon={<Group aria-hidden />}
         label={labels.group}
         summary={
-          group.options.find((option) => option.value === group.value)
-            ?.label ?? labels.none
+          group.options.find((option) => option.value === group.value)?.label ??
+          labels.none
         }
         onOpen={() => setPage("group")}
       />
@@ -584,7 +584,11 @@ export function DisplayMenu({
   ];
   if (drills.length > 0)
     sections.push(
-      <div key="drills" data-slot="display-menu-drills" className="flex flex-col">
+      <div
+        key="drills"
+        data-slot="display-menu-drills"
+        className="flex flex-col"
+      >
         {drills}
       </div>,
     );
@@ -762,7 +766,10 @@ export function DisplayMenu({
           backLabel={labels.back}
           onBack={() => setPage("main")}
         />
-        <div data-slot="display-menu-page-body" className="flex min-w-0 flex-col">
+        <div
+          data-slot="display-menu-page-body"
+          className="flex min-w-0 flex-col"
+        >
           {openPage.content}
         </div>
       </>
