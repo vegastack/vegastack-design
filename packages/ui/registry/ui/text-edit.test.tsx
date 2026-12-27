@@ -9135,6 +9135,22 @@ test("onSuggestionsKeep: asked instead of writing, the text stays as it is and n
   await screen.rerender(lines("- Friday", "alike"));
   await vi.waitFor(() => expect(struck()).toHaveLength(1));
   expect(struck()).toEqual([0]);
+  // Hidden by a person's own change, it doesn't come back on the host's words, only by undo.
+  await screen.rerender(lines("- b Friday", "typed"));
+  await vi.waitFor(() => expect(struck()).toEqual([1]));
+  const typed = suggestionEditor(
+    screen.container.querySelector(".ProseMirror")!,
+  );
+  const end = typed.state.doc.textContent.length + 3;
+  typed.commands.deleteRange({ from: end - 3, to: end });
+  expect(typed.state.doc.textContent).toBe("b Fri");
+  expect(struck()).toEqual([0]);
+  typed.commands.undo();
+  expect(struck()).toEqual([1]);
+  typed.commands.deleteRange({ from: end - 3, to: end });
+  typed.commands.setContent("Friday", { emitUpdate: false });
+  expect(typed.state.doc.textContent).toBe("Friday");
+  expect(screen.container.querySelectorAll("del")).toHaveLength(0);
 });
 
 /* --- gaps ------------------------------------------------------------------------------------- */

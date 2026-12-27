@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.207.0 sha256-zEtyUbaAx+ekKPtE4EPc5f9rX2xST3KftlWLEXyhL0w=
+// @vegastack text-edit@0.207.0 sha256-9qpMWByzlNIj7IMOu2RpYCGdCPA9N6eD7bsrkK2XvdM=
 
 "use client";
 
@@ -23,6 +23,7 @@ import {
   type EditorState,
   type Transaction,
 } from "@tiptap/pm/state";
+import { isHistoryTransaction } from "@tiptap/pm/history";
 import { Transform } from "@tiptap/pm/transform";
 import { Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
 import { Toolbar } from "@base-ui/react/toolbar";
@@ -952,7 +953,10 @@ export function textEditSuggestions(runtime: TextEditSuggestionRuntime) {
         if (!words) return tracked;
         // Words that read differently take in what comes to their edges: an undo puts it there.
         const lost = tracked.spot === null;
-        const put = lost ? undefined : throughNewDocument(tr, words);
+        const put =
+          lost && isHistoryTransaction(tr)
+            ? undefined
+            : throughNewDocument(tr, words);
         if (put) return { ...tracked, words: put };
         const a = tr.mapping.map(words.from, lost ? -1 : 1);
         const b = tr.mapping.map(words.to, lost ? 1 : -1);
