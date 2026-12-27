@@ -627,6 +627,9 @@ export function listToolbarTable(): ReactNode {
     owner: true,
     qty: false,
   });
+  const [order, setOrder] = React.useState(() =>
+    REQUEST_FIELDS.map((field) => field.key),
+  );
   const [group, setGroup] = React.useState<string | null>(null);
   const [height, setHeight] = React.useState("medium");
   const [asking, setAsking] = React.useState(false);
@@ -684,13 +687,14 @@ export function listToolbarTable(): ReactNode {
               New row
             </Button>
           }
+          // On a phone the views fold into one menu and the primary floats over the rows.
+          phonePrimary="float"
           tabsPlacement="inline"
           tabs={
             <ScopeTabs
               label="Views"
               value={view}
               onValueChange={setView}
-              overflow="rest"
               items={[
                 { value: "all", label: "All requests" },
                 { value: "open", label: "Open" },
@@ -811,15 +815,25 @@ export function listToolbarTable(): ReactNode {
             <DisplayMenu
               columns={{
                 title: "Fields",
-                items: REQUEST_FIELDS.map((field) => ({
-                  id: field.key,
-                  label: field.label,
-                  icon: field.icon,
-                  visible: fields[field.key],
-                  locked: field.key === "name",
-                })),
+                items: order.map((key) => {
+                  const field = REQUEST_FIELDS.find((f) => f.key === key)!;
+                  return {
+                    id: field.key,
+                    label: field.label,
+                    icon: field.icon,
+                    visible: fields[field.key],
+                    locked: field.key === "name",
+                  };
+                }),
                 onToggle: (id, visible) =>
                   setFields((all) => ({ ...all, [id]: visible })),
+                onReorder: (from, to) =>
+                  setOrder((all) => {
+                    const next = [...all];
+                    const [moved] = next.splice(from, 1);
+                    next.splice(to, 0, moved!);
+                    return next;
+                  }),
                 onAdd: () => {},
               }}
               group={{
