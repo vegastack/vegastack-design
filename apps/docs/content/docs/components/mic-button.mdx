@@ -69,8 +69,9 @@ other tools it stays soft.
 
 With `finish="send"` the listening mic shows an arrow: a press sends what was said. `MicWave` beside it
 draws the last levels as bars and takes the same `tone`. It fills the width it is given, the newest at the
-end: keep as many levels as your widest row holds (320 for 1600px). Under 40px it draws nothing. `bars`
-sets a number instead.
+end: keep as many levels as your widest row holds (320 for 1600px). A row too narrow for eight bars
+stays empty, and it needs a width of its own (`flex-1`), not that of its content. `bars` sets a number
+instead.
 
 <ComponentPreview
   name="micButtonInUse"
@@ -109,7 +110,8 @@ sets a number instead.
 - That it listens, works or is blocked is announced once. One that is already on when the page opens says
   so too; one that is already blocked waits for a press.
 - While it works a press does nothing, and it stays in the tab order, so focus is never lost.
-- State is never colour alone: each one has its own glyph.
+- State is never colour alone: each one has its own glyph. With keyboard focus a filled mic steps to a deep
+  shade of its own colour.
 - With reduced motion the rings change without a transition and still show the level.
 
 | Key                                 | Action                                            |

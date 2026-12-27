@@ -1,4 +1,4 @@
-// @vegastack mic-button@0.205.10 sha256-sitM5tEKE7K8hPBG4G61kke/U1YCkqZUglBZVCFczH0=
+// @vegastack mic-button@0.205.10 sha256-2xKkPG3nZOLe8FJZbxSs/6lSdx0TSqNigayRjwWcZl4=
 
 // @vegastack mic-button
 
@@ -80,8 +80,9 @@ const SIZE = {
   },
 } as const;
 
+// Keyboard focus on a fill (FOC-13): a deep shade of the fill's own hue, so red stays red and purple purple.
 const AI_SOLID =
-  "bg-tag-purple-text text-background hover:bg-tag-purple-text/90 hover:text-background focus-visible:bg-tag-purple-text active:not-data-disabled:bg-tag-purple-text/90";
+  "bg-tag-purple-text text-background hover:bg-tag-purple-text/90 hover:text-background focus-visible:bg-[color-mix(in_oklab,var(--tag-purple-text)_50%,black)] dark:focus-visible:text-foreground active:not-data-disabled:bg-tag-purple-text/90";
 const AI_SOFT =
   "bg-tag-purple-subtle text-tag-purple-text hover:bg-tag-purple/20 hover:text-tag-purple-text active:not-data-disabled:bg-tag-purple/20";
 
@@ -91,7 +92,7 @@ const AI_SOFT =
  * voice; a loader while what was said is worked out; a crossed-out mic when it isn't allowed to
  * hear, and a press asks again. Neutral, unless a design draws it purple (`tone="ai"`). It never
  * captures audio: the host does, and feeds it `state` and `level`. In a box with one round button the
- * box puts its Send in this one's place as soon as there is text.
+ * box puts its Send in this one's place once there is text and the mic rests.
  *
  * @example
  * <MicButton
@@ -178,7 +179,7 @@ export function MicButton({
                 "shadow-[0_0_0_calc(var(--mic-level)*0.25rem)_color-mix(in_oklab,var(--mic-ring)_28%,transparent),0_0_0_calc(var(--mic-level)*0.5rem)_color-mix(in_oklab,var(--mic-ring)_12%,transparent)] transition-[box-shadow,background-color,color] duration-quick ease-standard",
                 live &&
                   !ai &&
-                  "bg-destructive text-destructive-foreground hover:bg-destructive/90 hover:text-destructive-foreground focus-visible:bg-destructive active:not-data-disabled:bg-destructive/90",
+                  "bg-destructive text-destructive-foreground hover:bg-destructive/90 hover:text-destructive-foreground focus-visible:bg-[color-mix(in_oklab,var(--destructive)_50%,black)] dark:focus-visible:text-foreground active:not-data-disabled:bg-destructive/90",
                 ai && state !== "refused" && (solid ? AI_SOLID : AI_SOFT),
                 state === "refused" && "text-muted-foreground",
                 className,
@@ -219,8 +220,8 @@ export interface MicWaveProps extends Omit<
   levels: readonly number[];
   /**
    * How many bars; older ones fall off at the start. Without it the wave fills the width it is given
-   * with as many as fit, and follows that width: 320px takes 64, 1600px takes 320, and under 40px
-   * there are none.
+   * with as many as fit, and follows that width: 320px takes 64, 1600px takes 320, and a row
+   * too narrow for eight takes none. Its row needs a width of its own, not that of its content.
    * @default undefined
    */
   bars?: number;

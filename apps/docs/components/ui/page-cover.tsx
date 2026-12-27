@@ -1,4 +1,4 @@
-// @vegastack page-cover@0.205.10 sha256-tA/C54Mv2BMnB3hqrKuTewzpSRAhzWcnmxlZGSadwAY=
+// @vegastack page-cover@0.205.10 sha256-+Sjl4BA9bHRBErMJdr3UUmac7S4PLpa0yY1WJRFJCcs=
 
 "use client";
 
@@ -250,6 +250,9 @@ export function PageCover({
       setLayers(base.id === wanted.id ? [wanted] : [base, wanted]);
       if (phase === "closing") setPhase("still");
     }
+  } else if (wanted && top && top.tone !== wanted.tone) {
+    // An own picture's tone can come after it, and stays with it under the next one.
+    setLayers([...layers.slice(0, -1), wanted]);
   } else if (!wanted && top && phase === "waiting") {
     setLayers([]);
     setPhase("still");
@@ -320,7 +323,7 @@ export function PageCover({
     settled && ready.failed && !seen.drawing
       ? undefined
       : settled || seen.drawing
-        ? (seen.id === wanted?.id ? wanted : seen).tone
+        ? seen.tone
         : undefined;
   return (
     <div

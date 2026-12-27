@@ -19367,8 +19367,8 @@
         }
       ],
       "meta": {
-        "whenToUse": "Speaking as one tool among others: a page's toolbar, a box to answer in, the bar at the bottom of a phone. Neutral everywhere; tone=\"ai\" (purple) only where the page's design draws it. A box with one round button swaps it for Send once there is text.",
-        "whenNotToUse": "A check-in's large mic (CheckInMic), or a message box, whose composer brings its own.",
+        "whenToUse": "Speaking as one tool among others: a page's toolbar, a box to answer in, the bar at the bottom of a phone. Neutral everywhere; tone=\"ai\" (purple) only where the page's design draws it. A box with one round button swaps it for Send once there is text and the mic rests.",
+        "whenNotToUse": "A check-in's large mic (CheckInMic), or a chat's message box, whose Composer brings its own.",
         "version": "0.205.10"
       }
     },

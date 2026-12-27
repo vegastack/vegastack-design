@@ -131,6 +131,14 @@ test("an own picture has its tone only once it shows, and until then what shows 
   const cover = box.querySelector('[data-slot="page-cover"]')!;
   const tone = () => cover.getAttribute("data-tone");
   await vi.waitFor(() => expect(tone()).toBe("light"));
+  // A tone that comes later is its own too, and stays while the next picture is on its way.
+  await screen.rerender(<PageCover src={A} tone="dark" />);
+  await screen.rerender(
+    <PageCover src="http://192.0.2.1/b.png" tone="light" />,
+  );
+  expect(tone()).toBe("dark");
+  await screen.rerender(<PageCover src={A} tone="light" />);
+  await vi.waitFor(() => expect(tone()).toBe("light"));
   const seen: unknown[] = [];
   const observer = new MutationObserver(() => seen.push([tone(), fading(box)]));
   observer.observe(cover, { attributeFilter: ["data-tone"] });

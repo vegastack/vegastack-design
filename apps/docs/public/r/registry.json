@@ -2744,7 +2744,7 @@
         "whenToUse": "The band above the title of a page someone writes, on the web or as wide as a phone.",
         "whenNotToUse": "A page's card or a picker's tile (Cover), a record's or a list's header (PageHeader, RecordHeader), behind text (HeroSurface).",
         "version": "0.205.10",
-        "integrity": "sha256-tA/C54Mv2BMnB3hqrKuTewzpSRAhzWcnmxlZGSadwAY="
+        "integrity": "sha256-+Sjl4BA9bHRBErMJdr3UUmac7S4PLpa0yY1WJRFJCcs="
       }
     },
     {
@@ -23292,10 +23292,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "Speaking as one tool among others: a page's toolbar, a box to answer in, the bar at the bottom of a phone. Neutral everywhere; tone=\"ai\" (purple) only where the page's design draws it. A box with one round button swaps it for Send once there is text.",
-        "whenNotToUse": "A check-in's large mic (CheckInMic), or a message box, whose composer brings its own.",
+        "whenToUse": "Speaking as one tool among others: a page's toolbar, a box to answer in, the bar at the bottom of a phone. Neutral everywhere; tone=\"ai\" (purple) only where the page's design draws it. A box with one round button swaps it for Send once there is text and the mic rests.",
+        "whenNotToUse": "A check-in's large mic (CheckInMic), or a chat's message box, whose Composer brings its own.",
         "version": "0.205.10",
-        "integrity": "sha256-sitM5tEKE7K8hPBG4G61kke/U1YCkqZUglBZVCFczH0="
+        "integrity": "sha256-2xKkPG3nZOLe8FJZbxSs/6lSdx0TSqNigayRjwWcZl4="
       }
     },
     {

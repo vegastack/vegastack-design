@@ -61,13 +61,16 @@ export function micButtonBox(): ReactNode {
   const [text, setText] = useState("");
   const [state, setState] = useState<MicButtonState>("idle");
   const send = useRef<HTMLButtonElement>(null);
+  const mic = useRef<HTMLButtonElement>(null);
   const spoke = useRef(false);
   const field = useRef<HTMLInputElement>(null);
   const sends = text.trim() !== "" && state === "idle";
   useEffect(() => {
     if (state !== "working") return;
     const done = setTimeout(() => {
-      setText("The ceiling opens on Monday");
+      spoke.current = document.activeElement === mic.current;
+      // What was typed meanwhile stays.
+      setText((before) => `${before} The ceiling opens on Monday`.trim());
       setState("idle");
     }, 900);
     return () => clearTimeout(done);
@@ -107,12 +110,10 @@ export function micButtonBox(): ReactNode {
           </Button>
         ) : (
           <MicButton
+            ref={mic}
             state={state}
             level={state === "listening" ? 0.5 : 0}
-            onClick={(event) => {
-              spoke.current = document.activeElement === event.currentTarget;
-              setState(state === "idle" ? "listening" : "working");
-            }}
+            onClick={() => setState(state === "idle" ? "listening" : "working")}
           />
         )}
       </form>
