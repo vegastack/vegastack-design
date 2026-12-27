@@ -636,6 +636,7 @@ export function listToolbarTable(): ReactNode {
   const [group, setGroup] = React.useState<string | null>(null);
   const [height, setHeight] = React.useState("medium");
   const [asking, setAsking] = React.useState(false);
+  const ask = React.useRef(0);
   const [answer, setAnswer] = React.useState<React.ReactNode>(null);
   const [noAnswer, setNoAnswer] = React.useState(false);
 
@@ -728,7 +729,9 @@ export function listToolbarTable(): ReactNode {
             value: query,
             onValueChange: (next) => {
               setQuery(next);
-              // An answer belongs to the words it answered.
+              // An answer belongs to the words it answered: one still on its way is dropped.
+              ask.current += 1;
+              setAsking(false);
               setAnswer(null);
               setNoAnswer(false);
             },
@@ -741,10 +744,12 @@ export function listToolbarTable(): ReactNode {
               minWords: 2,
               isQuestion: (value) => value.trim().endsWith("?"),
               onSelect: async (question) => {
+                const id = ++ask.current;
                 setAsking(true);
                 setAnswer(null);
                 setNoAnswer(false);
                 await new Promise((resolve) => setTimeout(resolve, 900));
+                if (id !== ask.current) return false;
                 setAsking(false);
                 if (/marble|weather/i.test(question)) {
                   setNoAnswer(true);

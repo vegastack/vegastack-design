@@ -3,6 +3,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import {
   ArrowUpDown,
@@ -635,14 +636,20 @@ export interface ListToolbarSheetHead {
 export const ListToolbarSheetHeadContext = React.createContext<
   null | ((head: ListToolbarSheetHead | null) => void)
 >(null);
+/** The sheet head's end, for a `ListToolbarDrillHeader`'s action. */
+const ListToolbarSheetEndContext = React.createContext<HTMLElement | null>(
+  null,
+);
 
 /** The phone sheet's head: ‹ or ×, the title, and what the page puts at the end. */
 function ListToolbarSheetHeader({
   title,
   head,
+  endRef,
 }: {
   title: string;
   head: ListToolbarSheetHead | null;
+  endRef: (node: HTMLElement | null) => void;
 }) {
   return (
     <DrawerHeader
@@ -670,10 +677,12 @@ function ListToolbarSheetHeader({
         </div>
       ) : null}
       <DrawerTitle>{head?.title ?? title}</DrawerTitle>
-      {head?.end != null ? (
+      {head != null ? (
+        // Always there under a page's head: its own `end`, or a drill header's action drawn in.
         <DrawerAction
+          ref={endRef}
           data-slot="list-toolbar-sheet-end"
-          className="[&_button]:h-11 [&_button]:px-2.5"
+          className="empty:hidden [&_button]:h-11 [&_button]:px-2.5"
         >
           {head.end}
         </DrawerAction>
@@ -698,12 +707,17 @@ export function ListToolbarPopover({
   const phone = toolbar?.phone ?? phoneWindow;
   // One head per sheet: a page inside sets it, never a second head in the body.
   const [head, setHead] = React.useState<ListToolbarSheetHead | null>(null);
+  const [endNode, setEndNode] = React.useState<HTMLElement | null>(null);
   if (phone)
     return (
       <Drawer showSwipeHandle open={open} onOpenChange={onOpenChange}>
         <DrawerTrigger render={trigger} />
         <DrawerContent showCloseButton={!head?.onBack} data-slot={dataSlot}>
-          <ListToolbarSheetHeader title={title} head={head} />
+          <ListToolbarSheetHeader
+            title={title}
+            head={head}
+            endRef={setEndNode}
+          />
           {/* 10px + a row's 6px inset puts every row's text on the title's 16px edge; hairlines
               reach the sheet's edges as they reach the popover's. */}
           <DrawerBody
@@ -716,7 +730,9 @@ export function ListToolbarPopover({
             )}
           >
             <ListToolbarSheetHeadContext.Provider value={setHead}>
-              {children}
+              <ListToolbarSheetEndContext.Provider value={endNode}>
+                {children}
+              </ListToolbarSheetEndContext.Provider>
             </ListToolbarSheetHeadContext.Provider>
           </DrawerBody>
         </DrawerContent>
@@ -775,25 +791,23 @@ export function ListToolbarDrillHeader({
   backLabel = "Back",
   action,
 }: ListToolbarDrillHeaderProps) {
-  // In a phone's sheet the page's name and ‹ go into the sheet's one head.
+  // In a phone's sheet the page's name and ‹ go into the sheet's one head; its action is drawn
+  // into the head's end from here, so it stays as live as the page.
   const setHead = React.useContext(ListToolbarSheetHeadContext);
+  const endNode = React.useContext(ListToolbarSheetEndContext);
   const back = React.useRef(onBack);
-  const end = React.useRef(action);
   React.useLayoutEffect(() => {
     back.current = onBack;
-    end.current = action;
   });
   React.useLayoutEffect(() => {
     if (!setHead) return;
-    setHead({
-      title,
-      backLabel,
-      onBack: () => back.current(),
-      end: end.current,
-    });
+    setHead({ title, backLabel, onBack: () => back.current() });
     return () => setHead(null);
   }, [setHead, title, backLabel]);
-  if (setHead) return null;
+  if (setHead)
+    return endNode != null && action != null
+      ? createPortal(action, endNode)
+      : null;
   return (
     <div
       data-slot="list-toolbar-drill-header"
@@ -1485,14 +1499,14 @@ export function ListToolbar({
     const beside =
       primaryWidth > 0 ? available - primaryWidth - METRICS.gap : available;
     const wraps =
-      primaryWidth > 0 && neededWidth(MAX_LEVEL, measured) > beside + 0.05;
+      primaryWidth > 0 && neededWidth(MAX_LEVEL, measured) > beside;
     // An open icon search keeps the tools as they are and asks for the primary's line instead,
     // when a readable field doesn't fit beside even the folded tools (the server's HTML asks the
     // same through the lead's width, `--list-toolbar-lead`).
     const opensWide =
       openIconSearch &&
       primaryWidth > 0 &&
-      neededWidth(MAX_LEVEL, openSearchParts(measured)) > beside + 0.05;
+      neededWidth(MAX_LEVEL, openSearchParts(measured)) > beside;
     // A page that arrives with the field open has nothing to keep: its tools fold as the server's
     // HTML folded them, on the whole line the primary left.
     if (!openIconSearch) arrivedOpen.current = false;
@@ -1502,7 +1516,8 @@ export function ListToolbar({
     let next = MAX_LEVEL;
     for (let lvl = 0; lvl <= MAX_LEVEL; lvl++) {
       const need = neededWidth(lvl, measured);
-      if ((foldBelow(need)?.px ?? need) <= lead + 0.05) {
+      // As the CSS fold: `@max-[step]` folds a row narrower than the step, so the step must fit.
+      if ((foldBelow(need)?.px ?? need) <= lead) {
         next = lvl;
         break;
       }
@@ -1523,7 +1538,8 @@ export function ListToolbar({
       '[data-slot="list-toolbar-start"]',
     );
     setStartNarrow(
-      start != null && widthOf(start) / scale <= INLINE_FIELD_ROOM,
+      // As the field's CSS: `@max-[25.5rem]` is a width under 408px.
+      start != null && widthOf(start) / scale < INLINE_FIELD_ROOM,
     );
     // An open icon search gives up its width first: beside an icon's worth of field the tools fit.
     // Beside inline tabs the line wraps by itself (`INLINE_START_CLASS`).
@@ -1670,8 +1686,9 @@ export function ListToolbar({
   }, [shortcutsOn, search]);
 
   // Stable across renders: reads the live open state through `openRef`.
-  const closeFilterRow = React.useCallback(() => {
-    if (openRef.current.filterOpen) openRef.current.setFilterOpen(false);
+  const closeFilterRow = React.useCallback((keepOpen = false) => {
+    if (!keepOpen && openRef.current.filterOpen)
+      openRef.current.setFilterOpen(false);
     rootRef.current
       ?.querySelector<HTMLElement>('[data-slot="list-toolbar-filter"]')
       ?.focus();
@@ -1780,7 +1797,10 @@ export function ListToolbar({
   const [searchUsed, setSearchUsed] = React.useState(false);
   // Escape hides the row until the query changes.
   const [dismissedAt, setDismissedAt] = React.useState<string | null>(null);
+  // The row reached by the keyboard (or a question's own): only this lets Enter ask. The pointer
+  // over it lights it, nothing more.
   const [suggestionActive, setSuggestionActive] = React.useState(-1);
+  const [suggestionHovered, setSuggestionHovered] = React.useState(false);
   const searchValue = search?.value ?? "";
   // Beside inline tabs it floats over the page, so it leaves with the field's focus.
   const [searchFocused, setSearchFocused] = React.useState(false);
@@ -1804,6 +1824,7 @@ export function ListToolbar({
   const asks = suggestion?.isQuestion?.(searchValue) ?? false;
   React.useLayoutEffect(() => {
     setSuggestionActive(asks ? 0 : -1);
+    setSuggestionHovered(false);
     // Set from outside the field (a saved view applied to the list), it offers nothing.
     const field = rootRef.current?.querySelector(
       '[data-slot="list-toolbar-search"]',
@@ -1858,6 +1879,8 @@ export function ListToolbar({
               onFocus: () => {
                 setSearchUsed(true);
                 setSearchFocused(true);
+                // Back in a question: its row is reached again.
+                if (asks) setSuggestionActive(0);
               },
               onBlur: () => {
                 setSearchFocused(false);
@@ -1956,13 +1979,15 @@ export function ListToolbar({
           id={suggestionMenuOptionId(suggestionId, 0)}
           role="option"
           aria-selected={suggestionActive === 0}
-          data-highlighted={suggestionActive === 0 ? "" : undefined}
+          data-highlighted={
+            suggestionActive === 0 || suggestionHovered ? "" : undefined
+          }
           // The field keeps the focus: its keys reach this row.
           onMouseDown={(event) => event.preventDefault()}
           // A move, not an enter: the row can appear under a resting pointer, and Enter
           // must still search.
-          onMouseMove={() => setSuggestionActive(0)}
-          onMouseLeave={() => setSuggestionActive(-1)}
+          onMouseMove={() => setSuggestionHovered(true)}
+          onMouseLeave={() => setSuggestionHovered(false)}
           onClick={pickSuggestion}
           className={cn(
             SUGGESTION_MENU_ROW,

@@ -826,8 +826,10 @@ test.each(["New task", "Filter"])(
 
 function SuggestionHarness({
   onSelect,
+  isQuestion,
 }: {
   onSelect: (value: string) => void;
+  isQuestion?: (value: string) => boolean;
 }) {
   const [query, setQuery] = React.useState("");
   return (
@@ -837,7 +839,7 @@ function SuggestionHarness({
           value: query,
           onValueChange: setQuery,
           placeholder: "Search tasks",
-          suggestion: { label: "Refine with words", onSelect },
+          suggestion: { label: "Refine with words", onSelect, isQuestion },
         }}
       />
       <output data-testid="query">{query}</output>
@@ -869,6 +871,28 @@ test("search suggestion: shows for a phrase, Enter still searches, ↓ Enter pic
   expect(onSelect).toHaveBeenCalledWith("two words and more");
   // Picked: the row hides until the query changes.
   expect(document.querySelector('[role="listbox"]')).toBeNull();
+});
+
+test("search suggestion: a pointer over the row never lets Enter ask; a question's row is reached, and Enter asks", async () => {
+  const onSelect = vi.fn();
+  const screen = await render(
+    <SuggestionHarness
+      onSelect={onSelect}
+      isQuestion={(value) => value.endsWith("?")}
+    />,
+  );
+  const field = screen.getByRole("combobox", { name: "Search tasks" });
+  await userEvent.click(field);
+  await userEvent.keyboard("open tasks today");
+  const option = screen.getByRole("option", { name: "Refine with words" });
+  await userEvent.hover(option);
+  await expect.element(option).toHaveAttribute("data-highlighted");
+  await userEvent.keyboard("{Enter}");
+  expect(onSelect).not.toHaveBeenCalled();
+  await userEvent.keyboard("?");
+  await expect.element(option).toHaveAttribute("aria-selected", "true");
+  await userEvent.keyboard("{Enter}");
+  expect(onSelect).toHaveBeenCalledWith("open tasks today?");
 });
 
 test("search suggestion: never lies over the list, and holds its place when a result is pressed", async () => {

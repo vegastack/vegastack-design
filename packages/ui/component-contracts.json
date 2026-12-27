@@ -30891,8 +30891,8 @@
           "kind": "component",
           "source": "packages/ui/registry/ui/filter-row.tsx",
           "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "status": "forwarded",
+            "rationale": "The toggle button takes ref through its props (React 19 ref-as-prop)."
           }
         },
         {
@@ -37318,16 +37318,16 @@
         {
           "name": "ListToolbarAnswer",
           "kind": "component",
-          "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
+          "source": "packages/ui/registry/ui/list-toolbar.tsx",
           "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "status": "forwarded",
+            "rationale": "The root element takes ref through its props (React 19 ref-as-prop)."
           }
         },
         {
           "name": "ListToolbarAnswerProps",
           "kind": "interface",
-          "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
+          "source": "packages/ui/registry/ui/list-toolbar.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
@@ -37336,7 +37336,7 @@
         {
           "name": "ListToolbarSheetHead",
           "kind": "interface",
-          "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
+          "source": "packages/ui/registry/ui/list-toolbar.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
@@ -37345,7 +37345,7 @@
         {
           "name": "ListToolbarSheetHeadContext",
           "kind": "component-constant",
-          "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
+          "source": "packages/ui/registry/ui/list-toolbar.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."

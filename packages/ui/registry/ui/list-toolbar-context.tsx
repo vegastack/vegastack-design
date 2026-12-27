@@ -54,9 +54,10 @@ export interface ListToolbarContextValue {
   reportRowItems: (count: number | null) => void;
   /**
    * Close the filter row and hand focus back to the Filter tool — `FilterRow`'s Clear. With a filter
-   * menu the row goes by itself once it is empty; only the focus moves.
+   * menu the row goes by itself once it is empty; only the focus moves. `keepOpen`: only the focus
+   * moves (the row still holds a changed view's Save view).
    */
-  closeFilterRow: () => void;
+  closeFilterRow: (keepOpen?: boolean) => void;
 }
 
 export const ListToolbarContext =
