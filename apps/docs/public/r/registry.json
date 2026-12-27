@@ -2791,7 +2791,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.212.0",
-        "integrity": "sha256-KH1kB7gGHQERDTULuz01bpMCDseq6s9xrKvNTmwR8Ls="
+        "integrity": "sha256-aHEKIbCcMhfU1/BSbBEZEyH8xkpHBTj5HnCwBRsuB4g="
       }
     },
     {
@@ -2835,7 +2835,7 @@
         "whenToUse": "The filters a ListToolbar's Filter tool opens: facets, applied chips, the AI note.",
         "whenNotToUse": "A single search box, or a condition builder (FilterBuilder in a dialog).",
         "version": "0.211.0",
-        "integrity": "sha256-n3J3DqRHd8ki0f62sYEQNZkSa0FHIYjdHC1JECSjaxU="
+        "integrity": "sha256-/C8Q5GvuoB2n77FKynsvJzCloPkWUp3qnQ60LbkxEpw="
       }
     },
     {
@@ -2936,7 +2936,7 @@
         "whenToUse": "How a list's rows look and which lifecycle states it includes, from a ListToolbar.",
         "whenNotToUse": "Actions on the view (ListToolbarMenu), or filters on rows (FilterRow).",
         "version": "0.211.0",
-        "integrity": "sha256-+WjHf3UL9LCf3arySvYE7ZQ4Pz6i4CGzR9mdkug2hh0="
+        "integrity": "sha256-swvXwqRlHKtOIDdopRWLPa/YN4YJb7ewTiDpg9xSAxg="
       }
     },
     {
@@ -23874,7 +23874,7 @@
         "whenToUse": "Deciding something only when content is ACTUALLY clipped — offering a reveal affordance for truncated text, or making a scroll viewport focusable only while it can scroll. Called with { fold: true }, it folds a row into one control when it does not fit (the switcher's fold).",
         "whenNotToUse": "Layout CSS can express on its own (line-clamp, overflow) with no JavaScript branch hanging off the measurement.",
         "version": "0.212.0",
-        "integrity": "sha256-wdEs5WkVjcFrAQPFvL0e8IzyB4tn94BG+zdNTwDyJZc="
+        "integrity": "sha256-kGacuyxzKHRDHQCIemyPODog8tPJ0gplXr/jd62LZnk="
       }
     },
     {
@@ -28261,7 +28261,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.212.0",
-        "integrity": "sha256-nKKstTFJo9Jn9A/bfC3O4D2R8J8hy9LRhj8OWRCyicc="
+        "integrity": "sha256-zXWfi3l4o5d0Ls5v09B3AGknbNTsRcCrRZbrbRL+u/c="
       }
     },
     {

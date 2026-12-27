@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.212.0 sha256-KH1kB7gGHQERDTULuz01bpMCDseq6s9xrKvNTmwR8Ls=
+// @vegastack list-toolbar@0.212.0 sha256-aHEKIbCcMhfU1/BSbBEZEyH8xkpHBTj5HnCwBRsuB4g=
 
 "use client";
 
@@ -1294,8 +1294,11 @@ export function ListToolbar({
   const phone = useMediaQuery(layoutTierQuery(undefined, "tablet"));
   // Beside inline views a phone's tools are 36px (CSS, so the server's HTML has them too): the
   // fold counts them at that width on every screen.
-  const icon =
-    compact ? 28 : tabsPlacement === "inline" && tabs != null ? 36 : 32;
+  const icon = compact
+    ? 28
+    : tabsPlacement === "inline" && tabs != null
+      ? 36
+      : 32;
 
   /* --- Filter row open state --------------------------------------------------------------- */
   const hasFilter = filter != null || filterRow != null;
@@ -1884,7 +1887,8 @@ export function ListToolbar({
           : {})}
         className={cn(
           compact ? "h-7" : "h-8",
-          coversRow && "max-sm:absolute max-sm:inset-x-0 max-sm:h-10 max-sm:w-auto",
+          coversRow &&
+            "max-sm:absolute max-sm:inset-x-0 max-sm:h-10 max-sm:w-auto",
           // 320px (or the row, `fill`) when there is room, down to 144px; open from an icon, it takes the row's free
           // room and the tools stay in view.
           inline

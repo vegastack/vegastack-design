@@ -484,9 +484,9 @@ test("inline views keep their places when the search opens: only those without r
   await expect.poll(() => all().length).toBe(7);
   const before = { first: left("All fixtures"), second: left("By status") };
   expect(
-    screen.container.querySelector('[data-slot="scope-tabs"]')!.hasAttribute(
-      "data-folded",
-    ),
+    screen.container
+      .querySelector('[data-slot="scope-tabs"]')!
+      .hasAttribute("data-folded"),
   ).toBe(false);
   await screen.getByRole("button", { name: "Search rows" }).click();
   await expect
@@ -552,9 +552,9 @@ test("on a phone the views are one filled menu with New view in it, the tools 36
   expect(node("list-toolbar-filter")!.getBoundingClientRect().width).toBe(36);
   // No + beside the views: it is New view in their menu.
   expect(
-    [...screen.container.querySelectorAll('[data-slot="scope-tabs-create"]')].some(
-      (el) => (el as HTMLElement).offsetParent != null,
-    ),
+    [
+      ...screen.container.querySelectorAll('[data-slot="scope-tabs-create"]'),
+    ].some((el) => (el as HTMLElement).offsetParent != null),
   ).toBe(false);
   const rowHeight = node("list-toolbar-row")!.getBoundingClientRect().height;
   await trigger.click();

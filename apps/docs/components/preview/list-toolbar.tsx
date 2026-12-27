@@ -704,7 +704,11 @@ export function listToolbarTable(): ReactNode {
                   label: "All requests",
                   icon: <Table2 aria-hidden />,
                 },
-                { value: "open", label: "Open", icon: <CircleDot aria-hidden /> },
+                {
+                  value: "open",
+                  label: "Open",
+                  icon: <CircleDot aria-hidden />,
+                },
                 {
                   value: "status",
                   label: "By status",
@@ -1378,7 +1382,16 @@ export function listToolbarHeaderStates(): ReactNode {
       <ListToolbar
         tabsPlacement="inline"
         tabs={views(three, false)}
-        sort={{ content: <SortMenu fields={SORT_FIELDS} value={DEFAULT_SORT} defaultValue={DEFAULT_SORT} onValueChange={() => {}} /> }}
+        sort={{
+          content: (
+            <SortMenu
+              fields={SORT_FIELDS}
+              value={DEFAULT_SORT}
+              defaultValue={DEFAULT_SORT}
+              onValueChange={() => {}}
+            />
+          ),
+        }}
         {...tools}
       />,
     ],
@@ -1398,7 +1411,10 @@ export function listToolbarHeaderStates(): ReactNode {
       <ListToolbar
         tabsPlacement="inline"
         tabs={views([
-          { value: "a", label: "Everything delivered to the north site this quarter" },
+          {
+            value: "a",
+            label: "Everything delivered to the north site this quarter",
+          },
           { value: "b", label: "Waiting on the supplier's confirmation" },
         ])}
         primary={newRow}
@@ -1437,8 +1453,14 @@ export function listToolbarHeaderStates(): ReactNode {
   return (
     <Wrapper className="flex-col items-stretch gap-6 p-4">
       {rows.map(([state, caption, toolbar]) => (
-        <figure key={state} className="m-0 flex flex-col gap-2" data-state={state}>
-          <figcaption className="text-xs text-muted-foreground">{caption}</figcaption>
+        <figure
+          key={state}
+          className="m-0 flex flex-col gap-2"
+          data-state={state}
+        >
+          <figcaption className="text-xs text-muted-foreground">
+            {caption}
+          </figcaption>
           {toolbar}
         </figure>
       ))}
