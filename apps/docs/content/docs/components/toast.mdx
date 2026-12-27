@@ -317,7 +317,9 @@ focus-visible:ring-[3px] focus-visible:ring-ring/50` halo goes; dropping `outlin
   under the text, `secondary` then a muted `ghost`, all in the neutral ink (R10); `ToastAction` composed by
   hand takes the same small `secondary` look. On touch the action's area and the close's meet halfway
   across the gap between them, so a tap beside Undo never closes the toast. `data.progress` draws a
-  ring in the glyph's place, and a progress toast with Stop has no close (`ProgressToast`).
+  ring in the glyph's place, and a progress toast with Stop has no close (`ProgressToast`). An action is
+  known by its `id`, or its label when that is a string, so it keeps its button (and focus) as its
+  place changes; give an `id` when the label is not a string.
 - **COL-32** — an `agent` type draws a small presence dot; `data.icon` draws in place of
   the type's glyph.
 - **COL-12** — `ToastIcon` paints each type in its own status family: `success`, `info` and
