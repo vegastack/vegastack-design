@@ -994,8 +994,8 @@ test("with a filter menu, the second row shows only while it holds something, an
     .toHaveFocus();
 });
 
-test("from 300 to 360px, a dot, the second row, Save view and an open search never move a tool of the first line", async () => {
-  function Page({ width }: { width: number }) {
+test("from 300 to 360px, with a short or a long primary, a dot, the second row, Save view and an open search never move a tool of the first line", async () => {
+  function Page({ width, primary }: { width: number; primary: string }) {
     const [query, setQuery] = React.useState("");
     const [chips, setChips] = React.useState<string[]>([]);
     return (
@@ -1044,13 +1044,14 @@ test("from 300 to 360px, a dot, the second row, Save view and an open search nev
               items={[{ id: "reset", label: "Reset", onSelect: () => {} }]}
             />
           }
-          primary={<Button>New task</Button>}
+          primary={<Button>{primary}</Button>}
         />
       </div>
     );
   }
+  for (const primary of ["New task", "New purchase request"])
   for (let width = 300; width <= 360; width += 6) {
-    const screen = await render(<Page width={width} />);
+    const screen = await render(<Page width={width} primary={primary} />);
     const host = screen.getByTestId("page").element() as HTMLElement;
     // The tools by kind, wherever the row puts them: what is folded must never change.
     const tools = () =>
