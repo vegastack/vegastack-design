@@ -9,6 +9,34 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.210.0] — December 27, 2026
+
+<!-- assembled from 1 changeset: 0ecdf6929608 -->
+
+### 🔧 Changed components
+
+- Popovers, menus and pickers share one layout: the same inset at both sides, one left line, and no room kept for what can't be seen.
+
+  - **`SortableList`:** the × and the ⋯ are there at rest, in the muted ink. `handle` is now `auto` by default: no grip and no empty column until two rows can move. Pass `handle="always"` where two lists line up.
+  - **`SortBuilder`, `GroupByPicker`, `DisplayMenu`, `SortMenu`, `FilterRow`:** their lines are a menu's 28px rows (44px on a touch screen), from the new `panel-row`. A row's words stand on one line with and without a grip, and its hover fill runs under the grip. "Clear" in Sort shows from two sorts on, since one sort has its own ×. A date filter's presets are 44px on touch too, and its panel scrolls on a short screen. A grip's touch area is 44px, drawn as small as before, and ends where the row's words begin.
+  - **`FilterBuilder`:** in a narrow box the value takes a full line of its own and the × stays at the end of the first line. In `AddFilterMenu` its boxes and its × have the same inset at both sides.
+  - **`Command` in a popover:** its search and rows stand on the menu's inset, so status, people, space and country pickers match every other menu.
+  - **`Select`, `Combobox`, `Command`:** the check's column is there only while a row is checked, or in a list with several choices.
+  - **`Select`:** its list is as wide as its longest option, never narrower than the trigger; past 384px an option wraps in place of being cut at the edge, and it never passes the screen's edge.
+  - **`FieldCell` editors:** a wide field's list of choices, people or records is as wide as names need, not as the field.
+  - **`DestinationPicker`:** no empty line under the tree until a place is refused.
+  - **Menus:** many fixed and least widths are gone, so a menu is as wide as its words. Rows with `inset` start exactly under the words of rows with an icon.
+  - **`StatusPicker`:** a group whose only status has the group's name shows no heading over it.
+  - **`MembersStack`:** its popover is as wide as its people.
+  - **`FieldCellDisplay` in a property row:** the value stands on its label's line, and a tick box you can change is a Tab stop.
+  - **`ComposerPill`:** closed, it opens for a press, the caret, or words or files in its box. A line alone (`ComposerNotice`: "You're offline"), an error or `holdOpen` no longer opens it; the line shows once the box is open.
+  - **`Input` and `Textarea` `ghost`:** no round corner, so the text cursor before the first letter is whole.
+    [`d3b2544`](https://github.com/VegaStack/vegastack-design/commit/d3b2544)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.209.0 → 0.210.0.
+
 ## [0.209.0] — December 27, 2026
 
 <!-- assembled from 7 changesets: de3e3abc4491 -->
