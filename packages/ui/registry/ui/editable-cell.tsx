@@ -1,4 +1,4 @@
-// @vegastack editable-cell@0.208.1 sha256-VOOKZGKIimmJf+5oWPyZlo7LQU6pC9IFSO73+ur7e8k=
+// @vegastack editable-cell@0.208.1 sha256-z3KwfowRhxunlwQQTZ4IJ2GS4P9AyD8C8G1IbIqgyTw=
 
 "use client";
 
@@ -36,9 +36,9 @@ import {
 `EditableCell` exists because every optimistic inline edit — in a grid, a property list,
 a settings row, an `Item` — needs the same four things: the edit interaction (Enter-commit /
 Esc-cancel / commit-on-blur with a double-commit guard), the async status layer
-(idle → saving → saved | error), conflict revert (a rejected commit snaps the value back and
-announces it), and a typed per-type editor so a status or date field edits with the right
-control instead of a bare text box.
+(idle → saving → saved | error), typed words that outlive a failed save (they stay in the field,
+with the reason and a way to try again), and a typed per-type editor so a status or date field
+edits with the right control instead of a bare text box.
 
 Edit looks like view. The text leaf renders ONE box in both modes: a CSS grid whose single cell
 holds the value text and, while editing, a borderless transparent field laid over it. The text
@@ -58,8 +58,9 @@ re-declared — so the system has exactly one word list for "an async field writ
 
 Deliberately NOT done here:
 - No persistence, no debounce. `onSave` fires once per commit; the host owns the write and
-  the conflict detection. A rejected promise IS the revert signal, and the error toast's Retry
-  re-runs the same `onSave`.
+  the conflict detection. A rejected promise says the words aren't saved; Try again sends the same
+  words through the same `onSave`. What an error means, and when the server is back, only the host
+  knows: `EditableCellSavesProvider`.
 - No focus registry. `focusMode="managed"` only removes this cell's own tab stop
   (`tabIndex -1` on the display) and hands edit-mode control to the host via
   `editing`/`onEditingChange`; the roving model itself belongs to the grid.
@@ -260,9 +261,10 @@ export interface EditableCellProps {
   /**
    * Save callback. Return a promise to engage the async layer: the display updates
    * optimistically, a subtle trailing spinner appears if the save takes longer than 300ms, and
-   * on reject the value **rolls back to `value`**, the failure is announced, and an error toast
-   * offers Retry (see `saveErrorToast`). Return `void` for synchronous hosts. Fires only when the
-   * value actually changed.
+   * on reject a cell with a `saveKey` **keeps the typed value**, with the error's message under it
+   * and Try again; one without goes back to `value`, announces it and offers Retry in a toast (see
+   * `saveErrorToast`). Return `void` for synchronous hosts. Fires only when the value actually
+   * changed, and once for each Try again.
    * @default undefined
    */
   onSave?: (next: string) => void | Promise<void>;
@@ -298,8 +300,16 @@ export interface EditableCellProps {
    */
   requiredMessage?: string;
   /**
-   * Raise an error toast with a Retry action when `onSave` rejects. `false` leaves the failure to
-   * the announcement and the rollback (a grid that reports errors itself).
+   * What the value belongs to, for example `"deal:42:name"`: one name per record and field. With it a
+   * value whose save fails stays, with the reason and Try again under it. It is there again when the
+   * cell comes back (a panel closed and opened), and never shows on another record. Give it wherever
+   * `onSave` returns a promise and the cell isn't a grid's.
+   * @default undefined
+   */
+  saveKey?: string;
+  /**
+   * Without a `saveKey`: raise an error toast with a Retry action when `onSave` rejects. `false`
+   * leaves the failure to the announcement and the rollback (a grid that reports errors itself).
    * @default true
    */
   saveErrorToast?: boolean;
@@ -1058,12 +1068,196 @@ function formatIsoDate(
     : value;
 }
 
+/** A value as the person reads it: a select's option, a date in words. */
+function textOf(
+  value: string,
+  editor: EditableCellEditor,
+  dateFormat: Parameters<typeof formatIsoDate>[3],
+): string {
+  if (editor.type === "select")
+    return (
+      editor.options.find((option) => option.value === value)?.label ?? value
+    );
+  if (editor.type === "date")
+    return formatIsoDate(
+      value,
+      editor.formatOptions,
+      editor.locale,
+      dateFormat,
+    );
+  return value;
+}
+
+/**
+ * What a failed save's error means. `away`: no answer, so the same words may be sent again by
+ * themselves. `again`: a fault worth another try by hand. `refused`: the same words would be
+ * refused again, so only the reason shows.
+ */
+export type EditableCellFailure = "away" | "again" | "refused";
+
+/** What only the app knows about failed saves (`EditableCellSavesProvider`). */
+export interface EditableCellSaves {
+  /** Reads the error `onSave` rejected with. */
+  failure: (error: unknown) => EditableCellFailure;
+  /**
+   * Runs `attempt` once the server may be back, until it answers `"done"` (saved, or refused).
+   * Returns the stop.
+   */
+  whenBack: (attempt: () => Promise<"done" | "away">) => () => void;
+  /** The words of a field that is gone couldn't be saved: the app tells the person, with the words. */
+  left: (words: string, label: string, error: unknown) => void;
+}
+
+const SavesContext = React.createContext<EditableCellSaves | null>(null);
+
+/**
+ * Tells every `EditableCell` below what a failed save means and when to try again. Once, around the
+ * app. Without it a cell with a `saveKey` keeps a failed value too, and waits for Try again.
+ *
+ * @example
+ * <EditableCellSavesProvider value={saves}>{children}</EditableCellSavesProvider>
+ */
+export function EditableCellSavesProvider({
+  value,
+  children,
+}: {
+  value: EditableCellSaves;
+  children: React.ReactNode;
+}) {
+  return <SavesContext value={value}>{children}</SavesContext>;
+}
+
+/** What an unsaved value says when its server never answered. */
+const NOT_SAVED = "Not saved yet";
+
+/** A value on its way to the server, or not saved yet. It may outlive its cell. */
+interface UnsavedValue {
+  next: string;
+  /** Null while its first save is still on its way. */
+  failed: UnsavedReason | null;
+  /** How it is sent: its cell's own `onSave`, the newest while the cell is there. */
+  send: (next: string) => void | Promise<void>;
+  /** Sends it again; the attempt under way when there is one. */
+  attempt: () => Promise<"done" | "away">;
+  /** Nothing is sent or shown any more; an answer still on its way is ignored. */
+  end: () => void;
+  /** Its cell is gone for good: words nothing sends again by itself are handed to the app. */
+  leave: () => void;
+  /** The cell that shows it; null while none does. */
+  shown:
+    ((news: "saved" | "failed" | "reverted", error?: unknown) => void) | null;
+}
+
+interface UnsavedReason {
+  message: string;
+  kind: EditableCellFailure;
+}
+
+/** The unsaved values by `saveKey`, for a cell that comes back. */
+const unsaved = new Map<string, UnsavedValue>();
+
+/**
+ * Drops every value kept under a `saveKey`: for whoever signs in next, nothing is shown and nothing
+ * is sent.
+ */
+export function dropUnsavedValues(): void {
+  for (const entry of [...unsaved.values()]) entry.end();
+}
+
+/** `next`, sent once as `sent`, until it is saved, refused for good, replaced or dropped. */
+function unsavedValue(
+  next: string,
+  sent: Promise<void>,
+  {
+    send,
+    words,
+    name,
+    saveKey,
+    saves,
+    shown,
+  }: {
+    send: UnsavedValue["send"];
+    /** `next` as the person read it. */
+    words: string;
+    name: string;
+    saveKey: string | undefined;
+    saves: EditableCellSaves | null;
+    shown: UnsavedValue["shown"];
+  },
+): UnsavedValue {
+  let over = false;
+  let underway: Promise<"done" | "away"> | null = null;
+  let stopAsking: (() => void) | null = null;
+  let lastError: unknown;
+
+  const settle = async (answer: Promise<void>): Promise<"done" | "away"> => {
+    try {
+      await answer;
+    } catch (error) {
+      return over ? "done" : fail(error);
+    }
+    if (over) return "done";
+    entry.end();
+    entry.shown?.("saved");
+    return "done";
+  };
+  const fail = (error: unknown): "done" | "away" => {
+    if (saveKey === undefined) {
+      entry.end();
+      entry.shown?.("reverted", error);
+      return "done";
+    }
+    lastError = error;
+    const kind = saves?.failure(error) ?? "again";
+    const message =
+      kind === "away"
+        ? NOT_SAVED
+        : error instanceof Error && error.message
+          ? error.message
+          : `Couldn't save ${name}`;
+    entry.failed = { message, kind };
+    if (kind === "away") stopAsking ??= saves!.whenBack(() => entry.attempt());
+    else {
+      stopAsking?.();
+      stopAsking = null;
+    }
+    if (entry.shown) entry.shown("failed");
+    else entry.leave();
+    return kind === "away" ? "away" : "done";
+  };
+  const track = (answer: Promise<void>) =>
+    (underway = settle(answer).finally(() => (underway = null)));
+
+  const entry: UnsavedValue = {
+    next,
+    failed: null,
+    shown,
+    send,
+    attempt: () => underway ?? track((async () => entry.send(next))()),
+    end: () => {
+      over = true;
+      stopAsking?.();
+      if (saveKey !== undefined && unsaved.get(saveKey) === entry)
+        unsaved.delete(saveKey);
+    },
+    leave: () => {
+      if (over || !entry.failed || entry.failed.kind === "away") return;
+      entry.end();
+      saves?.left(words, name, lastError);
+    },
+  };
+  if (saveKey !== undefined) unsaved.set(saveKey, entry);
+  void track(sent);
+  return entry;
+}
+
 /**
  * `EditableCell` — an inline-editable value with an async save lifecycle.
  * Runs `InlineTextEditor` as the text leaf — edit looks like view: no border, ring or background,
  * the same box and line box in both modes — and layers on what every optimistic inline edit needs
- * beyond it: a delayed trailing spinner, rollback with an announcement and a Retry toast on a
- * failed save, `required`, and a typed editor registry (`text` | `select` | `custom`).
+ * beyond it: a delayed trailing spinner, a failed save that keeps the typed words with the reason
+ * and Try again (`saveKey`) or goes back with a Retry toast, `required`, and a typed editor registry
+ * (`text` | `select` | `custom`).
  *
  * `focusMode` lets one component serve a record page and a grid — `standalone` owns its tab stop;
  * `managed` defers reachability and edit-mode control to a grid host.
@@ -1101,6 +1295,7 @@ export function EditableCell({
   multiline = false,
   required = false,
   requiredMessage,
+  saveKey,
   saveErrorToast = true,
   onNavigate,
   editSeed,
@@ -1127,17 +1322,30 @@ export function EditableCell({
   const [internalStatus, setInternalStatus] =
     React.useState<AutoSaveStatus>("idle");
   const status = statusProp ?? internalStatus;
-  // The optimistically shown value while a save is in flight. Cleared on resolve (the host has
-  // updated `value`) and on reject (the display rolls back to `value`).
-  const [pendingValue, setPendingValue] = React.useState<string | null>(null);
+  const saves = React.use(SavesContext);
+  // The value shown instead of `value` while it is on its way or not saved yet: let go once it is
+  // saved (the host has updated `value`), replaced, or dropped with Escape. One left by a cell that
+  // had this `saveKey` before is taken up again.
+  const keptNow = () => (saveKey && unsaved.get(saveKey)) || null;
+  const [held, setHeld] = React.useState<UnsavedValue | null>(keptNow);
+  const [failed, setFailed] = React.useState<UnsavedReason | null>(
+    held?.failed ?? null,
+  );
+  // Another record's cell now: what the last one held isn't this one's.
+  const [heldKey, setHeldKey] = React.useState(saveKey);
+  if (heldKey !== saveKey) {
+    const kept = keptNow();
+    setHeldKey(saveKey);
+    setHeld(kept);
+    setFailed(kept?.failed ?? null);
+    setInternalStatus("idle");
+  }
   // Inside a grid the status is spoken through the grid's one region (`AnnouncerScope`).
   const { announce: setAnnouncement, Announcer } = useAnnouncer({
     scoped: true,
   });
-  // Guards a stale promise settling after a newer save started.
-  const commitSeq = React.useRef(0);
 
-  const displayValue = pendingValue ?? value;
+  const displayValue = held?.next ?? value;
   const dateFormat = useDateFormat();
   const name = label ?? "value";
 
@@ -1164,6 +1372,67 @@ export function EditableCell({
   }, [statusProp, setAnnouncement]);
 
   const handleCommitRef = React.useRef<(next: string) => void>(() => {});
+  /** What the cell does with news of `entry`. */
+  const show = React.useCallback(
+    (entry: () => UnsavedValue): NonNullable<UnsavedValue["shown"]> => {
+      let said: string | undefined;
+      return (news, error) => {
+        if (news === "failed") {
+          const reason = entry().failed!;
+          setFailed(reason);
+          setInternalStatus("error");
+          // Once, not at every try.
+          if (said !== reason.message)
+            setAnnouncement(`${name}: ${reason.message}`);
+          said = reason.message;
+          return;
+        }
+        setHeld(null);
+        setFailed(null);
+        setInternalStatus(news === "saved" ? "saved" : "error");
+        setAnnouncement(
+          news === "saved" ? "Saved" : `Couldn't save ${name} — value restored`,
+        );
+        if (news === "saved" || !saveErrorToast) return;
+        const id = toast.add({
+          type: "error",
+          title: `Couldn't save ${name}`,
+          description: error instanceof Error ? error.message : undefined,
+          actionProps: {
+            children: "Try again",
+            onClick: () => {
+              toast.close(id);
+              handleCommitRef.current(entry().next);
+            },
+          },
+        });
+      };
+    },
+    [name, saveErrorToast, setAnnouncement],
+  );
+  React.useEffect(() => {
+    if (!held) return;
+    held.shown ??= show(() => held);
+    return () => {
+      held.shown = null;
+      // Not a cell that is only drawn again (its effect runs right after).
+      setTimeout(() => {
+        if (!held.shown) held.leave();
+      });
+    };
+  }, [held, show]);
+  // Try again saves over the record as it is now, not as it was when the value was typed.
+  React.useEffect(() => {
+    if (held && save) held.send = save;
+  }, [held, save]);
+
+  const letGo = () => {
+    held?.end();
+    setHeld(null);
+    setFailed(null);
+    setInternalStatus("idle");
+  };
+
   const handleCommit = React.useCallback(
     (next: string) => {
       setEditingState(false);
@@ -1179,43 +1448,25 @@ export function EditableCell({
         return;
       }
       if (!save) return;
-      const seq = ++commitSeq.current;
-      const result = save(next);
-      if (result == null || typeof result.then !== "function") {
-        setPendingValue(null);
+      const sent = save(next);
+      // Only the last value typed counts: an earlier one still on its way says nothing any more.
+      held?.end();
+      setFailed(null);
+      if (sent == null || typeof sent.then !== "function") {
+        setHeld(null);
         setInternalStatus("idle");
         return;
       }
-      setPendingValue(next);
       setInternalStatus("saving");
-      result.then(
-        () => {
-          if (seq !== commitSeq.current) return;
-          setPendingValue(null);
-          setInternalStatus("saved");
-          setAnnouncement("Saved");
-        },
-        (error: unknown) => {
-          if (seq !== commitSeq.current) return;
-          setPendingValue(null);
-          setInternalStatus("error");
-          setAnnouncement(`Couldn't save ${name} — value restored`);
-          if (saveErrorToast) {
-            const id = toast.add({
-              type: "error",
-              title: `Couldn't save ${name}`,
-              description: error instanceof Error ? error.message : undefined,
-              actionProps: {
-                children: "Try again",
-                onClick: () => {
-                  toast.close(id);
-                  handleCommitRef.current(next);
-                },
-              },
-            });
-          }
-        },
-      );
+      const entry: UnsavedValue = unsavedValue(next, sent, {
+        send: save,
+        words: textOf(next, editor, dateFormat),
+        name,
+        saveKey,
+        saves,
+        shown: show(() => entry),
+      });
+      setHeld(entry);
     },
     [
       save,
@@ -1224,7 +1475,12 @@ export function EditableCell({
       requiredMessage,
       label,
       name,
-      saveErrorToast,
+      saveKey,
+      saves,
+      held,
+      show,
+      editor,
+      dateFormat,
       setEditingState,
       setAnnouncement,
     ],
@@ -1353,20 +1609,9 @@ export function EditableCell({
     const isCustom = editor.type === "custom";
     const number = editor.type === "number" ? editor : null;
     // A READ-ONLY select cell reads the option's LABEL, like the editable one (2026-09-09).
-    const displayText =
-      editor.type === "select"
-        ? (editor.options.find((option) => option.value === displayValue)
-            ?.label ?? displayValue)
-        : editor.type === "date"
-          ? formatIsoDate(
-              displayValue,
-              editor.formatOptions,
-              editor.locale,
-              dateFormat,
-            )
-          : number
-            ? typedNumber(displayValue)
-            : displayValue;
+    const displayText = number
+      ? typedNumber(displayValue)
+      : textOf(displayValue, editor, dateFormat);
     const TextLeaf = isCustom ? InlineTextDisplay : InlineTextEditor;
     editorSurface = (
       <TextLeaf
@@ -1472,10 +1717,26 @@ export function EditableCell({
       data-wrap={wrap || variant === "heading" ? "" : undefined}
       data-flush={flush ? "" : undefined}
       data-align={align === "end" ? "end" : undefined}
+      data-unsaved={failed ? "" : undefined}
       aria-busy={status === "saving" ? true : undefined}
+      onKeyDownCapture={
+        failed
+          ? (event) => {
+              if (event.key !== "Escape" || event.nativeEvent.isComposing)
+                return;
+              letGo();
+              // An open editor closes by itself; at rest the key is the value's, not the panel's.
+              if (isEditing) return;
+              event.preventDefault();
+              event.stopPropagation();
+            }
+          : undefined
+      }
       className={cn(
         "max-w-full min-w-0 items-center gap-1.5",
         variant === "inline" ? "inline-flex" : "flex w-full",
+        // The line below is as wide as the value's place, not as the value.
+        failed && "relative w-full",
         // In a grid, an email or a phone keeps its cell's width once edited, as at rest.
         focusMode === "managed" && "has-data-[slot=contact-value]:w-full",
         // A number compared down a column: at the end, in tabular figures (the field laid over it
@@ -1496,6 +1757,30 @@ export function EditableCell({
           role={undefined}
           aria-label={undefined}
         />
+      ) : null}
+      {failed && !isEditing ? (
+        // Under the value, over what follows: nothing moves when it comes or goes.
+        <span
+          data-slot="editable-cell-unsaved"
+          className="absolute start-0 top-full z-10 mt-0.5 flex w-max max-w-full min-w-32 flex-wrap items-center gap-x-2 rounded-item border border-popover-border surface-popup bg-popover px-2 py-1 text-start font-sans text-xs font-normal wrap-anywhere text-popover-foreground shadow-sm"
+          onClick={(event) => event.stopPropagation()}
+        >
+          {failed.message}
+          {failed.kind === "refused" ? null : (
+            <Button
+              type="button"
+              variant="inline"
+              className="-my-1 min-h-6 text-xs"
+              aria-label={`Try again, ${name}`}
+              onClick={() => {
+                setInternalStatus("saving");
+                void held?.attempt();
+              }}
+            >
+              Try again
+            </Button>
+          )}
+        </span>
       ) : null}
       <Announcer />
     </span>

@@ -7,9 +7,12 @@ import { expect, onTestFinished, test, vi } from "vitest";
 // test here is structural and must not see real CSS.
 import geometryCss from "../../test/geometry.css?inline";
 import {
+  dropUnsavedValues,
   EditableCell,
   EditableCellRest,
   type EditableCellEditorProps,
+  type EditableCellSaves,
+  EditableCellSavesProvider,
 } from "./editable-cell";
 
 function deferred() {
@@ -98,30 +101,161 @@ test("a promise-returning commit shows the optimistic value + saving, then saved
   await expect.poll(() => root.getAttribute("data-status")).toBe("saved");
 });
 
-test("a rejected commit reverts the display to `value` and announces it", async () => {
-  const d = deferred();
+const display = () =>
+  document.querySelector<HTMLElement>('[data-slot="editable-cell-display"]')!;
+const line = () =>
+  document.querySelector('[data-slot="editable-cell-unsaved"]')?.textContent ??
+  "";
+
+test("a failed save keeps the typed words until they are saved, replaced or dropped", async () => {
+  const onSave = vi.fn((next: string) =>
+    next === "Refused" || onSave.mock.calls.length < 2
+      ? Promise.reject(new Error("The name is too long."))
+      : Promise.resolve(),
+  );
   const screen = await render(
     <EditableCell
       value="Acme"
       label="Account name"
-      onCommit={() => d.promise}
+      saveKey="a:1"
+      onSave={onSave}
     />,
   );
   await screen.getByRole("button", { name: "Edit Account name" }).click();
   await replaceDraft("Globex");
-  d.reject(new Error("version_conflict"));
-  const root = document.querySelector('[data-slot="editable-cell"]')!;
-  await expect.poll(() => root.getAttribute("data-status")).toBe("error");
-  // The revert: display snaps back to the persisted value.
-  await expect
-    .element(screen.getByRole("button", { name: "Edit Account name" }))
-    .toHaveTextContent("Acme");
-  const announcer = document.querySelector(
-    '[data-slot="announcer"]',
-  ) as HTMLElement;
-  expect(announcer.textContent).toContain(
-    "Couldn't save Account name — value restored",
+  await expect.poll(line).toContain("The name is too long.");
+  expect(display().textContent).toBe("Globex");
+  await screen.getByRole("button", { name: "Try again, Account name" }).click();
+  await expect.poll(line).toBe("");
+  expect(onSave.mock.calls).toEqual([["Globex"], ["Globex"]]);
+
+  await screen.getByRole("button", { name: "Edit Account name" }).click();
+  await replaceDraft("Refused");
+  await expect.poll(line).toContain("too long");
+  display().focus();
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => display().textContent).toBe("Acme");
+  expect(line()).toBe("");
+});
+
+test("without a `saveKey` a rejected commit goes back to `value` and announces it", async () => {
+  const screen = await render(
+    <EditableCell
+      value="Acme"
+      label="Account name"
+      onSave={() => Promise.reject(new Error("version_conflict"))}
+    />,
   );
+  await screen.getByRole("button", { name: "Edit Account name" }).click();
+  await replaceDraft("Globex");
+  await expect.poll(() => display().textContent).toBe("Acme");
+  expect(
+    document.querySelector('[data-slot="announcer"]')!.textContent,
+  ).toContain("Couldn't save Account name — value restored");
+});
+
+/** An app whose server is away until `back()`. */
+function awaySaves() {
+  let attempts: (() => Promise<"done" | "away">)[] = [];
+  const saves: EditableCellSaves = {
+    failure: (error) =>
+      (error as Error).message === "no answer" ? "away" : "refused",
+    whenBack: (attempt) => {
+      attempts.push(attempt);
+      return () => (attempts = attempts.filter((a) => a !== attempt));
+    },
+    left: vi.fn(),
+  };
+  return {
+    saves,
+    waiting: () => attempts.length,
+    back: () => Promise.all(attempts.map((attempt) => attempt())),
+  };
+}
+
+test("words without an answer outlive their cell, are sent again once, and never show on another record", async () => {
+  const app = awaySaves();
+  let away = true;
+  const onSave = vi.fn((_: string) =>
+    away ? Promise.reject(new Error("no answer")) : Promise.resolve(),
+  );
+  const cell = (id: number | null) => (
+    <EditableCellSavesProvider value={app.saves}>
+      {id === null ? null : (
+        <EditableCell
+          value={`Record ${id}`}
+          label="Name"
+          saveKey={`r:${id}`}
+          onSave={onSave}
+        />
+      )}
+    </EditableCellSavesProvider>
+  );
+  const screen = await render(cell(1));
+  await screen.getByRole("button", { name: "Edit Name" }).click();
+  await replaceDraft("Typed");
+  await expect.poll(line).toContain("Not saved yet");
+  // The same cell shows another record, then none, then the first one again.
+  await screen.rerender(cell(2));
+  expect(display().textContent).toBe("Record 2");
+  expect(line()).toBe("");
+  await screen.rerender(cell(null));
+  await screen.rerender(cell(1));
+  expect(display().textContent).toBe("Typed");
+  expect(line()).toContain("Not saved yet");
+  // Gone again when the server is back: saved without anybody there.
+  await screen.rerender(cell(null));
+  away = false;
+  await app.back();
+  expect(onSave.mock.calls).toEqual([["Typed"], ["Typed"]]);
+  expect(app.waiting()).toBe(0);
+  expect(app.saves.left).not.toHaveBeenCalled();
+  await screen.rerender(cell(1));
+  expect(display().textContent).toBe("Record 1");
+});
+
+test("only the last words are sent, refused ones of a closed cell are told, and none after somebody else signed in", async () => {
+  const app = awaySaves();
+  let answer = "no answer";
+  const onSave = vi.fn((_: string) => Promise.reject(new Error(answer)));
+  const cell = (shown: boolean) => (
+    <EditableCellSavesProvider value={app.saves}>
+      {shown ? (
+        <EditableCell value="Old" label="Name" saveKey="s:1" onSave={onSave} />
+      ) : null}
+    </EditableCellSavesProvider>
+  );
+  const screen = await render(cell(true));
+  const type = async (words: string) => {
+    await screen.getByRole("button", { name: "Edit Name" }).click();
+    await replaceDraft(words);
+    await expect.poll(line).toContain("Not saved yet");
+  };
+  await type("First");
+  await type("Second");
+  expect(app.waiting()).toBe(1);
+  await screen.rerender(cell(false));
+  answer = "You can't edit this.";
+  await app.back();
+  expect(onSave.mock.calls.map(([words]) => words)).toEqual([
+    "First",
+    "Second",
+    "Second",
+  ]);
+  expect(app.saves.left).toHaveBeenCalledExactlyOnceWith(
+    "Second",
+    "Name",
+    expect.objectContaining({ message: answer }),
+  );
+
+  answer = "no answer";
+  await screen.rerender(cell(true));
+  await type("Third");
+  await screen.rerender(cell(false));
+  dropUnsavedValues();
+  expect(app.waiting()).toBe(0);
+  await screen.rerender(cell(true));
+  expect(display().textContent).toBe("Old");
 });
 
 test("controlled status wins over the internal machine", async () => {

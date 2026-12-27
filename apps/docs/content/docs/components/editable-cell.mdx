@@ -37,9 +37,10 @@ line box.
 <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Enter</kbd> a multiline one; <kbd>Escape</kbd>
 cancels and restores. Nothing is saved when the value is unchanged. When
 `onSave` returns a promise the display updates at once; a subtle spinner trails
-the value only if the save takes longer than 300ms; on failure the value rolls
-back, the failure is announced and a toast offers Try again (the app mounts
-`Toaster`). `onCommit` is the older name of `onSave` and still works.
+the value only if the save takes longer than 300ms; on failure a cell with a
+`saveKey` keeps the typed value, with the reason and Try again under it, and one
+without goes back to the saved value with a toast that offers Try again (the app
+mounts `Toaster`). `onCommit` is the older name of `onSave` and still works.
 
 **Affordance.** No fill at rest, on hover or while editing — the text cursor and an optional
 `tooltip` are the only pointer affordances. Keyboard focus on the resting value shows the system's
@@ -54,12 +55,12 @@ area but paints no fill. See [Property List](/docs/components/property-list#inli
 
 ## Scope
 
-| Behaviour                        | Where it lives                                                                                   |
-| -------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Persistence, conflict check      | Host — `onSave` fires once per changed value; a rejected promise rolls back and offers Try again |
-| Debounced auto-save while typing | [`AutoSaveInput`](/docs/components/auto-save-input)                                              |
-| The grid's roving focus model    | The grid host — `focusMode="managed"` removes this tab stop; `onNavigate` reports Enter and Tab  |
-| Date / actor / currency editors  | Apps, via the open `custom` editor contract                                                      |
+| Behaviour                        | Where it lives                                                                                                                   |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Persistence, conflict check      | Host — `onSave` fires once per changed value; a rejected promise keeps the value (`saveKey`) or rolls back; both offer Try again |
+| Debounced auto-save while typing | [`AutoSaveInput`](/docs/components/auto-save-input)                                                                              |
+| The grid's roving focus model    | The grid host — `focusMode="managed"` removes this tab stop; `onNavigate` reports Enter and Tab                                  |
+| Date / actor / currency editors  | Apps, via the open `custom` editor contract                                                                                      |
 
 ## Anatomy
 
@@ -141,11 +142,29 @@ With `required`, clearing the value saves nothing: the previous value comes back
 
 ### Save error
 
-A rejected `onSave` rolls the value back, announces it and raises an error toast whose Try again runs
-the same save again. `saveErrorToast={false}` leaves the toast to the host.
+Give the cell a `saveKey` (one name per record and field) and a rejected `onSave` keeps the typed
+value. The error's message stands under it, over what follows, so nothing moves; Try again runs the
+same save again, <kbd>Escape</kbd> brings the saved value back, and a new value replaces the one
+waiting. The value is there again when the cell comes back, and never shows on another record.
+
+Without a `saveKey` the value rolls back, the failure is announced and an error toast offers Try
+again. `saveErrorToast={false}` leaves the toast to the host, as a grid does.
 
 <ComponentPreview
   name="editableCellConflict"
+  file="components/preview/editable-cell.tsx"
+/>
+
+### No answer from the server
+
+Only the app knows what an error means and when its server is back. Tell every cell once, around the
+app, with `EditableCellSavesProvider`: `failure` reads the error, `whenBack` runs the save again by
+itself after no answer ("Not saved yet"), and `left` tells the person when the words of a field that
+is gone were refused. An error read as `refused` shows its reason without Try again. Call
+`dropUnsavedValues()` when somebody else signs in.
+
+<ComponentPreview
+  name="editableCellNoAnswer"
   file="components/preview/editable-cell.tsx"
 />
 
@@ -317,9 +336,10 @@ leaves the cell with `commit(value, move)`: an unchanged commit saves nothing.
 - Read mode is a `role="button"` labelled `Edit {label}`, described by the value; edit mode is a
   text field labelled `label` (then `placeholder`, then a generic name).
 - Saves and errors are announced through a visually hidden polite live region — "Saved",
-  `Couldn't save {label} — value restored`, and the `required` message. The spinner is decorative.
+  the reason a value isn't saved (once, not at every try), and the `required` message. The spinner is
+  decorative.
 - <kbd>Escape</kbd> cancels, restores the prior value and returns focus to the
-  display.
+  display. On a value not saved yet it brings the saved value back.
 - In `focusMode="managed"` the cell has no tab stop of its own — the host grid owns reachability.
   Inside `DataGrid` its announcements are spoken through the grid's one live region rather than a
   region per cell.

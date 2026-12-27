@@ -26765,7 +26765,7 @@
       },
       "registryType": "registry:ui",
       "title": "Editable Cell",
-      "summary": "Inline-editable value whose edit mode looks like view — same box, inherited type, no border — with optimistic saves, a delayed spinner, rollback plus a Retry toast on failure, required, multiline, table-cell and heading variants, and a typed text/select/custom editor registry (select options may lead with an icon, such as a stage's StageDot).",
+      "summary": "Inline-editable value whose edit mode looks like view — same box, inherited type, no border — with optimistic saves, a delayed spinner, a failed save that keeps the typed words with the reason and Try again, required, multiline, table-cell and heading variants, and a typed text/select/custom editor registry (select options may lead with an icon, such as a stage's StageDot).",
       "status": "stable",
       "since": "0.4.0",
       "family": "form",
@@ -26853,6 +26853,42 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "dropUnsavedValues",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/editable-cell.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "EditableCellFailure",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/editable-cell.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "EditableCellSaves",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/editable-cell.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "EditableCellSavesProvider",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/editable-cell.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],
@@ -26987,11 +27023,19 @@
             },
             {
               "name": "data-slot",
-              "values": ["editable-cell", "editable-cell-status"]
+              "values": [
+                "editable-cell",
+                "editable-cell-status",
+                "editable-cell-unsaved"
+              ]
             },
             {
               "name": "data-status",
               "values": []
+            },
+            {
+              "name": "data-unsaved",
+              "values": [""]
             },
             {
               "name": "data-variant",

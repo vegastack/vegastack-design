@@ -1,4 +1,4 @@
-// @vegastack record-header@0.212.0 sha256-adsSNO3kA2WxbPAhrnSX9ofp6TpunuvsUy3R+YR0Bck=
+// @vegastack record-header@0.212.0 sha256-FiVMnItMkmv7NhHE3IeKdbqWkKcD9ZfiOxaII3t8Mgs=
 
 "use client";
 
@@ -41,11 +41,18 @@ export interface RecordHeaderProps extends Omit<
   /** The record's title. */
   title: string;
   /**
-   * Rename in place: the title becomes an `EditableCell` heading that saves on Enter or blur and
-   * rolls back on a failed save. Omit for a read-only title.
+   * Rename in place: the title becomes an `EditableCell` heading that saves on Enter or blur. Give
+   * it a `titleSaveKey`, so a failed save keeps the typed title. Omit for a read-only title.
    * @default undefined
    */
   onRename?: (next: string) => void | Promise<void>;
+  /**
+   * What the title belongs to (`"task:42:title"`), as `EditableCell`'s `saveKey`: a title whose save
+   * fails stays, with the reason under it. It is there again when the record is opened again, and
+   * never shows on another one. Without it the saved title comes back.
+   * @default undefined
+   */
+  titleSaveKey?: string;
   /**
    * Open with the title being renamed, the caret in it: a record made just now.
    * @default false
@@ -163,6 +170,7 @@ export function RecordHeader({
   defaultRenaming = false,
   titleMaxLength,
   titleMaxLengthMessage,
+  titleSaveKey,
   titleLabel = "Title",
   placeholder = "Untitled",
   level = 1,
@@ -267,6 +275,7 @@ export function RecordHeader({
               editing={renaming}
               onEditingChange={setRenaming}
               onSave={onRename}
+              saveKey={titleSaveKey}
             />
           ) : (
             <TruncatedText lines={2}>{title || placeholder}</TruncatedText>
