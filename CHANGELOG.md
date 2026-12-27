@@ -9,6 +9,25 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.215.0] — December 27, 2026
+
+<!-- assembled from 1 changeset: 48fc6253a676 -->
+
+### 🔧 Changed components
+
+- Changed components
+
+  - **Toaster**: one action (Undo, Try again) stands in the toast's row, before the close, so a short message is one line high; two actions go under the text, the first `secondary`, the second `ghost` in the muted ink. The row is 48px high, 60 with two lines; longer text pads 12 and keeps the icon, the action and the close on its first line. On touch, a tap beside the action never reaches the close. `ToastAction` composed by hand gets the same small `secondary` look. Present calls need no change.
+  - **Toaster**: `data.progress` draws a ring that fills in place of the glyph, and `ProgressToast({ label, value, max, onStop })` writes a progress toast: "Filling 3 of 14" with Stop and no close, until it is updated or closed. Counts use even-width digits, so they don't shift.
+  - **Toaster**: the close is 15px with a 1.75 stroke, and the toast lifts off the page with the new `shadow-toast`.
+    [`53d14d1`](https://github.com/VegaStack/vegastack-design/commit/53d14d1)
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.58.0`** (was `0.57.0`).
+- **`@vegastack/design-tokens`** → **`0.58.0`** (was `0.57.1`).
+- The design-system registry (`@vegastack/ui`) bumps 0.214.0 → 0.215.0.
+
 ## [0.214.0] — December 27, 2026
 
 <!-- assembled from 1 changeset: 1665294bef76 -->
