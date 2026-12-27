@@ -2,7 +2,7 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 // Real layout: the toolbar and its tools measure and size themselves from the compiled classes.
 import geometryCss from "../../test/geometry.css?inline";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import type { PeoplePickerOption } from "./people-picker";
 import {
@@ -107,6 +107,57 @@ test("dateRangeForPreset: overdue is open-ended, a week starts on weekStartsOn, 
     to: null,
     preset: "none",
   });
+});
+
+test("on a phone on its side the date filter scrolls to its last preset", async () => {
+  await page.viewport(844, 390);
+  sheet.textContent = geometryCss.replace(/\(pointer:\s*coarse\)/g, "all");
+  onTestFinished(async () => {
+    sheet.textContent = geometryCss;
+    await page.viewport(414, 896);
+  });
+  const onValueChange = vi.fn();
+  const screen = await render(
+    <DateRangeFilter
+      label="Due"
+      presets={[
+        "overdue",
+        "today",
+        "yesterday",
+        "thisWeek",
+        "nextWeek",
+        "next7",
+        "last7",
+        "thisMonth",
+        "lastMonth",
+        "none",
+      ]}
+      value={null}
+      onValueChange={onValueChange}
+    />,
+  );
+  await screen.getByRole("button", { name: "Due" }).click();
+  const panel = document.querySelector<HTMLElement>(
+    '[data-slot="date-range-filter-content"]',
+  )!;
+  const last = screen.getByRole("button", { name: "No date" });
+  // The panel has arrived once a row is drawn at its full height.
+  await expect
+    .poll(() => last.element().getBoundingClientRect().height)
+    .toBe(44);
+  expect(panel.scrollHeight).toBeGreaterThan(panel.clientHeight);
+  panel.scrollTop = panel.scrollHeight;
+  const box = last.element().getBoundingClientRect();
+  expect(box.bottom).toBeLessThanOrEqual(390);
+  expect(
+    last
+      .element()
+      .contains(document.elementFromPoint(box.left + 20, box.bottom - 2)),
+  ).toBe(true);
+  await last.click();
+  expect(onValueChange).toHaveBeenCalledWith(
+    expect.objectContaining({ preset: "none" }),
+  );
 });
 
 test("the date filter's presets are menu rows; picking one sets that range", async () => {

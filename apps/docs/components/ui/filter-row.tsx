@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.208.1 sha256-P8jcPBi1Q+JQGPjZ2raiXMJgptOgfA1trw71ygTTs0c=
+// @vegastack filter-row@0.208.1 sha256-+xfluG/rEmHWM/irhSQhJ/Q0n2jmkhCsriFSp1f6L6c=
 
 "use client";
 
@@ -1453,7 +1453,7 @@ export function dateRangeForPreset(
   }
 }
 
-/** One option row of a date filter: the menus' 28px row, a tick at the end when chosen. */
+/** One option row of a date filter: the menus' row, 44px on touch, a tick at the end when chosen. */
 function DateRangeOption({
   selected,
   onSelect,
@@ -1473,7 +1473,7 @@ function DateRangeOption({
       aria-pressed={trailing == null ? selected : undefined}
       data-slot={dataSlot}
       onClick={onSelect}
-      className="h-7 w-full min-w-0 justify-between gap-1.5 rounded-item px-1.5 text-sm font-normal"
+      className={cn(panelRowClasses, "w-full justify-between gap-1.5")}
     >
       <span className="min-w-0 truncate">{children}</span>
       {trailing ??
@@ -1615,7 +1615,11 @@ export function DateRangeFilter({
         <PopoverContent
           align="start"
           data-slot="date-range-filter-content"
-          className={cn("w-auto gap-0 p-1.25", !custom && "min-w-40")}
+          // A short screen (a phone on its side) has no room for every row: the panel scrolls.
+          className={cn(
+            "relative max-h-(--available-height) w-auto gap-0 overflow-y-auto p-1.25",
+            !custom && "min-w-40",
+          )}
         >
           {custom ? (
             <div data-slot="date-range-filter-custom" className="flex flex-col">

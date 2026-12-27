@@ -187,8 +187,7 @@ whatever the count, for two lists whose rows line up with each other.
 `handle="row"` has no handle at all: the whole row is what you drag, and a press on a control inside
 it stays the control's. **Move up** and **Move down** join the row's ⋯ menu, which is how the
 keyboard reorders; a host that draws its own menu through `renderActions` takes them from its second
-argument. In a list its ⋯ lies over the row's end on hover and focus, always on a touch screen: it
-takes no room and moves nothing. A row that can't move (locked, alone, or in a `disabled` or `orderLocked` list) doesn't drag and offers no
+argument. The ⋯ stands beside the row's content, at rest too, so a chip or a button there stays whole. A row that can't move (locked, alone, or in a `disabled` or `orderLocked` list) doesn't drag and offers no
 moves. Use it for plain rows on a settings page; keep a handle where a row's content is a field.
 
 <ComponentPreview

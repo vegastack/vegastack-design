@@ -1,4 +1,4 @@
-// @vegastack sortable-list@0.209.0 sha256-FOM3P0sbzuq0t4HyDLyvpR7TCTVNdwGXOe1vrP391Vs=
+// @vegastack sortable-list@0.209.0 sha256-JlJNmchOUGnvj21FHhJTx/z8VBhNmT7h62eXFE1bSjg=
 
 "use client";
 
@@ -68,9 +68,7 @@ middle, for tall rows — a card with a title line and an expandable body.
 Row actions: `onRemove` gives each row a small × ("Remove {label}") in its trailing corner; a
 host that needs more than remove passes `getItemActions` and gets the ⋯ menu instead — the
 escape hatch. Both are there at rest, in the muted ink: a row never keeps room for a control that
-can't be seen. The one exception is `handle="row"`, a list for reading: its ⋯ lies over the row's
-end on hover, on focus and while its menu is open (a fact there fades out under it), takes no room
-and moves nothing; on a touch screen it is always there. List rows are DataList-dense: compact
+can't be seen, and no control lies over what the row holds. List rows are DataList-dense: compact
 padding, a subtle hover wash.
 
 A LOCKED row (`item.disabled`) is still a row of the list, not a hole in it: its handle
@@ -547,9 +545,9 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
   };
   // A flush list with no rows: its footer stands alone (see the footer).
   const loneFooter = flush && items.length === 0;
-  // A row for reading (`handle="row"`) shows its ⋯ over its end; every other list shows its
-  // actions at rest, in the muted ink.
-  const overlaid = wholeRow && !settings && !renderActions && !onRemove;
+  // The rows end in a ⋯: the host's actions, or a whole row's moves.
+  const menuColumn =
+    getItemActions !== undefined || (wholeRow && !still && !renderActions);
 
   return (
     <div
@@ -727,8 +725,6 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
                             "flex-nowrap gap-2 px-1 py-1 state-layer has-aria-[current=page]:bg-state-selected has-aria-[current=page]:[&_[aria-current=page]]:bg-transparent",
                         // Start: the handle and actions keep to the first line of a tall row.
                         align === "start" && "items-start",
-                        // The ⋯ lies over the row's end: what stands there fades under it.
-                        overlaid && hasActions && "min-h-9.5 row-end-overlay",
                         wholeRow && !still && !locked && "cursor-grab",
                       ),
               )}
@@ -740,7 +736,9 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
                     aria-hidden="true"
                     data-slot="sortable-list-handle-spacer"
                     className={cn(
-                      flush ? "h-7 w-6 shrink-0" : "size-7 shrink-0",
+                      flush
+                        ? "h-7 w-6 shrink-0 pointer-coarse:w-9.25"
+                        : "size-7 shrink-0",
                       handle === "fine" && "pointer-coarse:hidden",
                     )}
                   />
@@ -762,7 +760,11 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
                     "cursor-grab touch-none",
                     !grid && "text-muted-foreground",
                     // Flush: the 16px glyph's box is 24px, so its dots stand on a popover's text line.
-                    flush && !grid && "relative z-1 w-6",
+                    // On touch its 44px area has a column of its own: 8px of it before the box, the
+                    // rest after it, where the row's words begin. Nothing drawn grows.
+                    flush &&
+                      !grid &&
+                      "relative z-1 w-6 pointer-coarse:after:-inset-y-2.25 pointer-coarse:me-3.25 pointer-coarse:after:-start-2 pointer-coarse:after:-end-3.5",
                     // The tile's top-left overlay slot, on the scrim.
                     grid &&
                       cn(tileCornerClasses.start, tileOverlayButtonClasses),
@@ -786,7 +788,6 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
               {settings ? null : hasActions ? (
                 <ItemActions
                   data-slot="sortable-list-actions"
-                  data-row-end={overlaid ? "" : undefined}
                   className={cn(
                     "gap-1",
                     flush && !grid && "ms-1",
@@ -831,21 +832,23 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
           {!handleColumn || loneFooter ? null : (
             <span
               aria-hidden="true"
-              className={cn("shrink-0", flush ? "w-6" : "w-7")}
+              className={cn(
+                "shrink-0",
+                flush ? "w-6 pointer-coarse:w-9.25" : "w-7",
+              )}
             />
           )}
           <div className="flex min-w-0 flex-1 items-center gap-2">{footer}</div>
           {disabled ||
           loneFooter ||
-          overlaid ||
-          (onRemove === undefined && getItemActions === undefined) ? null : (
+          (onRemove === undefined && !menuColumn) ? null : (
             // The rows' `ItemActions` column: × (icon-xs) and ⋯ (icon-sm), `gap-1` between.
             <span
               aria-hidden="true"
               className={cn("flex shrink-0 gap-1", flush && "ms-1")}
             >
               {onRemove !== undefined ? <span className="w-6" /> : null}
-              {getItemActions !== undefined ? <span className="w-7" /> : null}
+              {menuColumn ? <span className="w-7" /> : null}
             </span>
           )}
         </div>

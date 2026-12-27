@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.208.1 sha256-ykVLpnw2akAvf09DaJVSbqm4jfUVt+plmAwqfBdKhq8=
+// @vegastack filter-builder@0.208.1 sha256-II4kDKRfNAkVLOQ1fUvhi1ajM/RZ9KD6Tf75RAB9VJE=
 
 "use client";
 
@@ -2022,7 +2022,6 @@ export function SortBuilder({
       data-slot="sort-builder"
       // The toolbar's popover grows with it.
       data-worded={worded ? "" : undefined}
-      data-empty={value.length === 0 ? "" : undefined}
       className={cn("flex min-w-0 flex-col", className)}
     >
       {header ? (
