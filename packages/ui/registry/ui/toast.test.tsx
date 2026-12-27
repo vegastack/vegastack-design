@@ -327,9 +327,10 @@ test("API-29: work under way keeps its place and its Stop past the limit of thre
   manager.add(ProgressToast({ label: "Filling", value: 3, max: 14, onStop }));
   await waitForToast("Filling 3 of 14");
   manager.add(ProgressToast({ label: "Importing", value: 1, max: 9 }));
-  for (const n of [1, 2, 3, 4])
+  // Many newer ones: those past the limit are hidden and must leave no gap above the work.
+  for (let n = 1; n <= 14; n++)
     manager.add({ title: `Newer ${n}`, timeout: 60_000 });
-  await waitForToast("Newer 4");
+  await waitForToast("Newer 14");
   // Four newer ones stand; the oldest ordinary one is past the limit, as before.
   await expect
     .poll(() => toastEl("Newer 1")!.hasAttribute("data-limited"))
@@ -341,7 +342,22 @@ test("API-29: work under way keeps its place and its Stop past the limit of thre
   expect(work.closest("[inert]")).toBeNull();
   const stop = work.querySelector<HTMLElement>('[data-slot="toast-action"]')!;
   expect(stop.textContent).toBe("Stop");
-  stop.click();
+  // Open the stack and press Stop where it is drawn: it must be on screen and on top.
+  await userEvent.hover(toastEl("Newer 14")!);
+  await expect.poll(() => work.hasAttribute("data-expanded")).toBe(true);
+  await expect
+    .poll(() => {
+      const box = stop.getBoundingClientRect();
+      const hit = document.elementFromPoint(
+        box.left + box.width / 2,
+        box.top + box.height / 2,
+      );
+      return (
+        box.top >= 0 && box.bottom <= window.innerHeight && stop.contains(hit)
+      );
+    })
+    .toBe(true);
+  await userEvent.click(stop);
   expect(onStop).toHaveBeenCalledOnce();
 });
 
@@ -398,6 +414,25 @@ test("API-29: an action that changes is a new button, and focus goes to it; one 
         ).length,
     )
     .toBe(1);
+  expect(undo.isConnected).toBe(true);
+  expect(document.activeElement).toBe(undo);
+  // Its place may change too: second of two, then alone again.
+  const count = () =>
+    toastEl("14 rows filled")!.querySelectorAll('[data-slot="toast-action"]')
+      .length;
+  manager.update(id, {
+    data: {
+      actions: [
+        { label: "View", onClick() {} },
+        { label: "Undo", onClick() {} },
+      ],
+    },
+  });
+  await expect.poll(count).toBe(2);
+  expect(undo.isConnected).toBe(true);
+  expect(document.activeElement).toBe(undo);
+  manager.update(id, { data: { actions: [{ label: "Undo", onClick() {} }] } });
+  await expect.poll(count).toBe(1);
   expect(undo.isConnected).toBe(true);
   expect(document.activeElement).toBe(undo);
 });
