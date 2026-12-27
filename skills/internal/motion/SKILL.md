@@ -41,6 +41,7 @@ them running. This skill is the decision guide.
 | Drag                      | lift on `instant`; settle on `spring`                                                                          |
 | Changed number            | `motion-number`, `tabular-nums`, remount with a `key`; no odometers                                            |
 | Sent message              | `motion-send`                                                                                                  |
+| A page's cover            | `PageCover`: opens on `draw` (`motion-cover-open`), fades to the next on `draw-exit` (`motion-cover-fade`)     |
 | Streamed prose word       | `--duration-stream-word` fade, prose only                                                                      |
 | Agent working or thinking | `StatusGlyph state="working"`, the dotted bolt; a working line wears `text-working`                            |
 | Route change              | Nothing: the new page or its skeleton is there at once; a fade over a page already on screen blinks white      |

@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "728dd279646dfc3ddaa56823e228cfb1c02e97f09307d26d61cec2cf308a839b",
+  "contractSha256": "1f4de69854eb9e62d191fa768df9bdacb45760793b2be975d8fb45d191e96b1c",
   "inventory": {
-    "expected": 953,
-    "actual": 953,
-    "unique": 953
+    "expected": 955,
+    "actual": 955,
+    "unique": 955
   },
   "classes": {
-    "components": 340,
+    "components": 342,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
@@ -194,8 +194,8 @@
       ]
     },
     "Data display": {
-      "expected": 98,
-      "actual": 98,
+      "expected": 99,
+      "actual": 99,
       "members": [
         "activity-feed",
         "activity-item",
@@ -256,6 +256,7 @@
         "mini-stages",
         "number-cells",
         "number-source",
+        "page-cover",
         "people-row",
         "period-summary",
         "permission-table",
@@ -336,8 +337,8 @@
       ]
     },
     "AI/chat": {
-      "expected": 63,
-      "actual": 63,
+      "expected": 64,
+      "actual": 64,
       "members": [
         "agent-activity",
         "agent-card",
@@ -370,6 +371,7 @@
         "message",
         "message-parts",
         "message-scroller",
+        "mic-button",
         "model-effort-menu",
         "placeholder",
         "plan-card",
@@ -993,7 +995,7 @@
       ]
     }
   },
-  "componentRoutes": 333,
+  "componentRoutes": 335,
   "blockRoutes": 25,
   "modeledExemptions": 3
 }

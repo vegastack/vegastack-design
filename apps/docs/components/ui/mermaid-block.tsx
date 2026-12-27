@@ -1,4 +1,4 @@
-// @vegastack mermaid-block@0.205.10 sha256-Amd+cFLV5tVVBxyANRh7lu0ZXdrc9Cd1P8PZk3CR1H0=
+// @vegastack mermaid-block@0.207.0 sha256-ONcjA20S+G9x56y32L1p5LRNUSiApaR6Zr9pJrsa4rE=
 
 "use client";
 

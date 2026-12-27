@@ -1,4 +1,4 @@
-// @vegastack quick-actions@0.205.10 sha256-27oA2ZWl0/Sk5sm4TZKkwvCA+NDYm5qNIB9ZOqxYy4Q=
+// @vegastack quick-actions@0.207.0 sha256-+PXh7B2RCdauD2dagajNO37JnltmF46w7qHy6lM0hWQ=
 
 "use client";
 

@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "728dd279646dfc3ddaa56823e228cfb1c02e97f09307d26d61cec2cf308a839b",
+  "contractSha256": "1f4de69854eb9e62d191fa768df9bdacb45760793b2be975d8fb45d191e96b1c",
   "expectedCounts": {
-    "totalRegistryItems": 953,
-    "components": 340,
+    "totalRegistryItems": 955,
+    "components": 342,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
@@ -554,6 +554,17 @@
         "packages/ui/registry/ui/check-in-mic.tsx"
       ],
       "docsSlug": "/docs/components/check-in-mic",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "mic-button",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/mic-button.tsx"
+      ],
+      "docsSlug": "/docs/components/mic-button",
       "contractStatus": "reconciled"
     },
     {
@@ -2863,9 +2874,32 @@
       "wave": "Data display",
       "family": "data",
       "sourceFiles": [
-        "packages/ui/registry/ui/cover.tsx"
+        "packages/ui/registry/ui/cover.tsx",
+        "packages/ui/registry/ui/cover-art.ts",
+        "packages/ui/registry/ui/cover-art/kit.ts",
+        "packages/ui/registry/ui/cover-art/shapes.ts",
+        "packages/ui/registry/ui/cover-art/nature.ts",
+        "packages/ui/registry/ui/cover-art/places.ts",
+        "packages/ui/registry/ui/cover-art/work.ts",
+        "packages/ui/registry/ui/cover-art/people.ts",
+        "packages/ui/registry/ui/cover-art/plants.ts",
+        "packages/ui/registry/ui/cover-art/light.ts",
+        "packages/ui/registry/ui/cover-art/lines.ts",
+        "packages/ui/registry/ui/cover-art/patterns.ts",
+        "packages/ui/registry/ui/cover-drawing.tsx"
       ],
       "docsSlug": "/docs/components/cover",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "page-cover",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "data",
+      "sourceFiles": [
+        "packages/ui/registry/ui/page-cover.tsx"
+      ],
+      "docsSlug": "/docs/components/page-cover",
       "contractStatus": "reconciled"
     },
     {
