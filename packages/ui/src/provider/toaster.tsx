@@ -124,7 +124,7 @@ const TOAST_STACK = [
 ];
 
 const toastVariants = cva(
-  "group/toast pointer-events-auto w-full rounded-card border border-popover-border surface-popup bg-popover text-popover-foreground shadow-lg select-none",
+  "group/toast pointer-events-auto w-full rounded-card border border-popover-border surface-popup bg-popover text-popover-foreground shadow-toast select-none",
   {
     variants: {
       // Which edge the stack grows from — sets `origin` so the collapsed scale reads right, and
@@ -473,7 +473,7 @@ function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
   return (
     <ToastPrimitive.Title
       data-slot="toast-title"
-      className={cn("text-sm font-medium", className)}
+      className={cn("text-sm font-medium tabular-nums", className)}
       {...props}
     />
   );
@@ -490,7 +490,7 @@ function ToastDescription({
       // description-only toast's ONLY line is this one — its primary message. `first:` gives it the
       // default ink exactly then; a description that follows a title stays the secondary ink.
       className={cn(
-        "text-sm text-muted-foreground first:text-popover-foreground",
+        "text-sm text-muted-foreground tabular-nums first:text-popover-foreground",
         className,
       )}
       {...props}
@@ -498,9 +498,16 @@ function ToastDescription({
   );
 }
 
+/**
+ * API-29: a toast's action is a small `secondary` button whose face fills its whole 28px box
+ * (`bg-clip-border`), so its edge lines up with the text above it. On touch its area reaches 6px
+ * to the end: halfway to the close, which reaches 6px back, so a tap beside it never closes.
+ */
+const TOAST_ACTION = "shrink-0 bg-clip-border pointer-coarse:after:-end-1.5";
+
 function ToastAction({
   className,
-  render = <Button variant="ghost" />,
+  render = <Button variant="secondary" size="sm" />,
   ...props
 }: ToastPrimitive.Action.Props) {
   const hiddenFromAt = React.useContext(ToastHiddenFromAtContext);
@@ -511,7 +518,7 @@ function ToastAction({
       render={render}
       // A11Y-9: out of the tab order while the toast around it is `aria-hidden`.
       tabIndex={hiddenFromAt ? -1 : 0}
-      className={cn("shrink-0", className)}
+      className={cn(TOAST_ACTION, className)}
       {...props}
     />
   );
@@ -538,7 +545,9 @@ function ToastClose({
       )}
       {...props}
     >
-      {children ?? <XIcon aria-hidden="true" />}
+      {children ?? (
+        <XIcon className="size-3.75" strokeWidth={1.75} aria-hidden="true" />
+      )}
     </ToastPrimitive.Close>
   );
 }
@@ -607,7 +616,8 @@ function ToastIcon({
 }
 
 /**
- * API-29: `data.progress` as a 16px ring in the glyph's place: the track in `border`, the done part
+ * API-29: `data.progress` as a 16px ring in the glyph's place: the track in `strength-track` (the
+ * system's track ink, one step over `border`, so it holds in dark), the done part
  * in the body ink, moving on `state` as the count rises. The title says the count, so the ring is
  * hidden from assistive technology.
  */
@@ -626,7 +636,7 @@ function ToastProgressRing({ value, max }: { value: number; max: number }) {
         fill="none"
         strokeWidth={2}
       >
-        <circle cx="8" cy="8" r="6" className="stroke-border" />
+        <circle cx="8" cy="8" r="6" className="stroke-strength-track" />
         <circle
           cx="8"
           cy="8"
@@ -643,7 +653,7 @@ function ToastProgressRing({ value, max }: { value: number; max: number }) {
 
 /**
  * OVL-15: the buttons of `data.actions`, in order, each closing its toast once taken. API-29: the
- * first is `secondary`, a second one `ghost`, both `sm`.
+ * first is `secondary`, a second one `ghost` in the muted ink, both `sm`.
  */
 function ToastActionButtons({
   actions,
@@ -662,7 +672,8 @@ function ToastActionButtons({
         // A11Y-9: out of the tab order while the toast around it is `aria-hidden`.
         tabIndex={hiddenFromAt ? -1 : 0}
         aria-keyshortcuts={action.shortcut}
-        className="shrink-0"
+        // The second is the quieter choice: muted until the pointer is on it.
+        className={cn(TOAST_ACTION, index && "text-muted-foreground")}
         onClick={() => {
           action.onClick();
           onTaken();
@@ -767,6 +778,84 @@ function ProgressToast({
   };
 }
 
+/**
+ * API-29, BRD-12: the default body. The row is 48 high (60 with a second line), 16 in and 8 at the
+ * end, its parts 12 apart; the glyph, the one action and the close each sit in a box as high as
+ * the first two lines, so they are centred on one or two lines. Longer text (measured: over two
+ * lines) pads 12 and puts all three on the centre of the first line, beside the title.
+ */
+function ToastBody({
+  toastItem,
+  data,
+  onTaken,
+}: {
+  toastItem: ToastPrimitive.Root.ToastObject;
+  data: ToastData | undefined;
+  onTaken: () => void;
+}) {
+  const textRef = React.useRef<HTMLDivElement | null>(null);
+  const [tall, setTall] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const text = textRef.current;
+    if (!text) return;
+    // Two lines of `text-sm` are 40px; a third makes it tall.
+    const measure = () => setTall(text.offsetHeight > 44);
+    measure();
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(text);
+    return () => sizes.disconnect();
+  }, []);
+  const box = "flex max-h-10 items-center group-data-tall/toast-row:max-h-5";
+  const two = data?.actions?.length === 2;
+  return (
+    <ToastContent
+      data-tall={tall ? "" : undefined}
+      className="group/toast-row min-h-12 items-stretch gap-x-3 gap-y-2.5 py-2.5 ps-4 pe-2 data-tall:py-3"
+    >
+      <span className={box}>
+        {data?.progress ? (
+          <ToastProgressRing {...data.progress} />
+        ) : (
+          <ToastIcon type={toastItem.type} override={data?.icon} />
+        )}
+      </span>
+      <div
+        ref={textRef}
+        className="flex min-w-0 flex-1 flex-col justify-center"
+      >
+        <ToastTitle />
+        <ToastDescription />
+      </div>
+      {/* API-29: one action stands in the row, before the close; two go under the text, still
+          before the close in the reading and tab order. */}
+      {two ? (
+        <div
+          data-slot="toast-actions"
+          className="order-last flex basis-full items-center gap-1.5 ps-7 pb-0.5 group-data-tall/toast-row:pb-0"
+        >
+          <ToastActionButtons actions={data.actions!} onTaken={onTaken} />
+        </div>
+      ) : (
+        <div data-slot="toast-actions" className={cn(box, "empty:hidden")}>
+          {data?.actions?.length ? (
+            <ToastActionButtons actions={data.actions} onTaken={onTaken} />
+          ) : (
+            <ToastAction onClick={onTaken} />
+          )}
+        </div>
+      )}
+      {data?.progress && (data.actions?.length || toastItem.actionProps) ? (
+        // Work under way ends with Stop, not with a close: a little air at the end instead.
+        <span className="w-1 shrink-0" aria-hidden="true" />
+      ) : (
+        <span className={box}>
+          <ToastClose className="my-0 me-0 after:-start-1.5" />
+        </span>
+      )}
+    </ToastContent>
+  );
+}
+
 function ToastList({
   anchor,
   swipeDirection,
@@ -791,70 +880,11 @@ function ToastList({
         anchor={anchor}
         swipeDirection={swipeDirection}
       >
-        <ToastContent
-          // API-29: the row is 48 high (60 with a second line), 16 in and 8 at the end, its parts
-          // 12 apart; each control sits in a box as high as the text's first two lines, so it is
-          // centred on one or two lines and stays at the top of longer text.
-          className={
-            custom
-              ? undefined
-              : "min-h-12 items-stretch gap-x-3 gap-y-2.5 py-2.5 ps-4 pe-2"
-          }
-        >
-          {custom ? (
-            custom(toastItem)
-          ) : (
-            <>
-              <span className="flex max-h-10 items-center">
-                {data?.progress ? (
-                  <ToastProgressRing {...data.progress} />
-                ) : (
-                  <ToastIcon type={toastItem.type} override={data?.icon} />
-                )}
-              </span>
-              <div className="flex min-w-0 flex-1 flex-col justify-center">
-                <ToastTitle />
-                <ToastDescription />
-              </div>
-              {/* API-29: one action stands in the row, before the close; two go under the text, still
-                  before the close in the reading and tab order. */}
-              {data?.actions?.length === 2 ? (
-                <div
-                  data-slot="toast-actions"
-                  className="order-last flex basis-full items-center gap-1.5 ps-7 pb-0.5"
-                >
-                  <ToastActionButtons actions={data.actions} onTaken={taken} />
-                </div>
-              ) : (
-                <div
-                  data-slot="toast-actions"
-                  className="flex max-h-10 items-center empty:hidden"
-                >
-                  {data?.actions?.length ? (
-                    <ToastActionButtons
-                      actions={data.actions}
-                      onTaken={taken}
-                    />
-                  ) : (
-                    <ToastAction
-                      render={<Button variant="secondary" size="sm" />}
-                      onClick={taken}
-                    />
-                  )}
-                </div>
-              )}
-              {data?.progress &&
-              (data.actions?.length || toastItem.actionProps) ? (
-                // Work under way ends with Stop, not with a close: a little air at the end instead.
-                <span className="w-1 shrink-0" aria-hidden="true" />
-              ) : (
-                <span className="flex max-h-10 items-center">
-                  <ToastClose className="my-0 me-0" />
-                </span>
-              )}
-            </>
-          )}
-        </ToastContent>
+        {custom ? (
+          <ToastContent>{custom(toastItem)}</ToastContent>
+        ) : (
+          <ToastBody toastItem={toastItem} data={data} onTaken={taken} />
+        )}
       </Toast>
     );
   });

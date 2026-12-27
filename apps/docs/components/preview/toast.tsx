@@ -526,7 +526,7 @@ export function toastProgress(): ReactNode {
   );
 }
 
-/** Every layout a toast takes, one at a time: one action in the row, two under the text. */
+/** Every layout a toast takes, one at a time: one action in the row, two under the text, a long label. */
 const KINDS: Record<string, () => Parameters<typeof kindsToast.add>[0]> = {
   Progress: () =>
     ProgressToast({ label: "Filling", value: 5, max: 14, onStop() {} }),
@@ -559,6 +559,11 @@ const KINDS: Record<string, () => Parameters<typeof kindsToast.add>[0]> = {
       "Three dates don't fit the Due field. Correct them in the file, then import it again.",
   }),
   "Text only": () => ({ type: "success", title: "Link copied" }),
+  "Long action": () => ({
+    type: "success",
+    title: "Import finished",
+    data: { actions: [{ label: "Open import report", onClick() {} }] },
+  }),
 };
 
 export function toastKinds(): ReactNode {

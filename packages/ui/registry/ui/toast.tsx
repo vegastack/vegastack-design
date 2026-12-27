@@ -1,4 +1,4 @@
-// @vegastack toast@0.208.1 sha256-UhNQtt+EmfwBXjqPTNfoZGYq4KhMKa47VFGVvQNVox4=
+// @vegastack toast@0.208.1 sha256-wcwkPRfuMSJw0W/P/c9xFxJStBEx1dF4UgFIz3/EW2A=
 
 "use client";
 
@@ -505,8 +505,7 @@ function ToastDescription({
  * (`bg-clip-border`), so its edge lines up with the text above it. On touch its area reaches 6px
  * to the end: halfway to the close, which reaches 6px back, so a tap beside it never closes.
  */
-const TOAST_ACTION =
-  "shrink-0 bg-clip-border pointer-coarse:after:-end-1.5";
+const TOAST_ACTION = "shrink-0 bg-clip-border pointer-coarse:after:-end-1.5";
 
 function ToastAction({
   className,
@@ -808,8 +807,7 @@ function ToastBody({
     sizes.observe(text);
     return () => sizes.disconnect();
   }, []);
-  const box =
-    "flex max-h-10 items-center group-data-tall/toast-row:max-h-5";
+  const box = "flex max-h-10 items-center group-data-tall/toast-row:max-h-5";
   const two = data?.actions?.length === 2;
   return (
     <ToastContent
