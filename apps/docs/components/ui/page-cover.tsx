@@ -1,4 +1,4 @@
-// @vegastack page-cover@0.205.10 sha256-+Sjl4BA9bHRBErMJdr3UUmac7S4PLpa0yY1WJRFJCcs=
+// @vegastack page-cover@0.205.10 sha256-j50tJ2Iw76/I0i2CIFTDbgkG/iR5aFE/xxpRQdqzTMI=
 
 "use client";
 
@@ -406,7 +406,7 @@ export function PageCover({
               inert={!wanted}
               aria-label={actionsLabel}
               data-slot="page-cover-actions"
-              className="absolute end-3 bottom-3 flex max-w-[calc(100%-1.5rem)] items-center rounded-block border border-popover-border surface-popup bg-popover p-1 text-popover-foreground opacity-0 shadow-md transition-opacity duration-quick ease-standard group-hover/cover:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100 print:hidden"
+              className="absolute end-3 bottom-3 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center rounded-block border border-popover-border surface-popup bg-popover p-1 text-popover-foreground opacity-0 shadow-md transition-opacity duration-quick ease-standard group-hover/cover:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100 print:hidden"
             >
               {actions}
             </div>
@@ -441,8 +441,8 @@ export function PageCoverAction({ className, ...props }: PageCoverActionProps) {
       data-slot="page-cover-action"
       variant="ghost"
       className={cn(
-        // On a band too narrow for both, the word stays and its icon goes.
-        "rounded-segment @max-xs/cover:not-[[aria-label]]:[&>svg]:hidden",
+        // On a band too narrow for both, the word stays and its icon goes; on a phone's narrowest the sides close up.
+        "rounded-segment @max-xs/cover:not-[[aria-label]]:[&>svg]:hidden @max-2xs/cover:px-1.5",
         className,
       )}
       {...props}

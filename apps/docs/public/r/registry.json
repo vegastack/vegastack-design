@@ -2744,7 +2744,7 @@
         "whenToUse": "The band above the title of a page someone writes, on the web or as wide as a phone.",
         "whenNotToUse": "A page's card or a picker's tile (Cover), a record's or a list's header (PageHeader, RecordHeader), behind text (HeroSurface).",
         "version": "0.205.10",
-        "integrity": "sha256-+Sjl4BA9bHRBErMJdr3UUmac7S4PLpa0yY1WJRFJCcs="
+        "integrity": "sha256-j50tJ2Iw76/I0i2CIFTDbgkG/iR5aFE/xxpRQdqzTMI="
       }
     },
     {
