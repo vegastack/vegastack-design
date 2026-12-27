@@ -28,4 +28,4 @@
 - **`FieldCellDisplay`:** a linked record's name tooltip stays shut when its chip opens a card.
 - **`InlineChip`:** `side` and `anchor` say where its card opens, so it can stand beside a whole panel. **`HoverCardContent`** takes `anchor`.
 - **`OptionListEditor` `page`:** every row is 40px, 44px on touch. The note and the number stand at the end, before the ⋯, no longer under the name; facts too long for a narrow row go under it. A grip shows where the order can change, and there is no dot in a list without colours. `StatusGroupEditor` follows.
-- **`PlaceIconPicker`:** six more icons in its catalogue: `chart-column`, `gauge`, `clipboard-check`, `circle-check`, `square-kanban` and `recycle`. The names that were there keep their icons.
+- **`PlaceIconPicker`:** nine more icons in its catalogue: `chart-column`, `gauge`, `clipboard-check`, `circle-check`, `square-kanban`, `recycle`, `truck`, `car` and `triangle-alert`. The names that were there keep their icons.

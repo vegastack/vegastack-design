@@ -1,4 +1,4 @@
-// @vegastack icon-data@0.26.4 sha256-KwGNIM4QJFJ1y0IIYscvHZTghKL/w1aEo16fgPmL21g=
+// @vegastack icon-data@0.26.4 sha256-SDKV2MR9aglZNHNUHfZ+xyEGtYkSkH0x75aaQy5LFDw=
 
 /** Curated catalogue metadata. Upstream tags pinned to Lucide revision 3b9ea6d08707edc439f25a4c354cb0d6b8bee973. */
 export const ICON_CATEGORIES = [
@@ -13,7 +13,7 @@ export const ICON_CATEGORIES = [
 ] as const;
 /** A browsing category in the icon picker. */
 export type IconCategory = (typeof ICON_CATEGORIES)[number];
-/** The 166 reviewed outline icon entries; data only, safe for server validation. */
+/** The 169 reviewed outline icon entries; data only, safe for server validation. */
 export const ICON_CATALOGUE = [
   {
     name: "briefcase-business",
@@ -305,6 +305,27 @@ export const ICON_CATALOGUE = [
     category: "Work",
     tags: ["sustainability", "salvage", "arrows", "reuse", "waste"],
     aliases: ["rework", "rejects", "scrap"],
+  },
+  {
+    name: "truck",
+    label: "Truck",
+    category: "Work",
+    tags: ["delivery", "van", "shipping", "transport", "lorry"],
+    aliases: ["deliveries", "dispatch", "logistics"],
+  },
+  {
+    name: "car",
+    label: "Car",
+    category: "Work",
+    tags: ["vehicle", "drive", "trip", "transport", "travel"],
+    aliases: ["vehicles", "trips", "fleet"],
+  },
+  {
+    name: "triangle-alert",
+    label: "Triangle Alert",
+    category: "Work",
+    tags: ["warning", "alert", "danger", "caution", "problem"],
+    aliases: ["snags", "issues", "risks"],
   },
   {
     name: "users-round",

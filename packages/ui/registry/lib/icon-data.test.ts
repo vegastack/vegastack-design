@@ -3,9 +3,9 @@ import { ICON_CATALOGUE, isIconName } from "./icon-data";
 import { ICON_COMPONENTS } from "./icon-components";
 import { filterPickerEntries } from "./picker-search";
 
-test("catalogue contains 166 unique, renderable canonical names", () => {
-  expect(ICON_CATALOGUE).toHaveLength(166);
-  expect(new Set(ICON_CATALOGUE.map((entry) => entry.name)).size).toBe(166);
+test("catalogue contains 169 unique, renderable canonical names", () => {
+  expect(ICON_CATALOGUE).toHaveLength(169);
+  expect(new Set(ICON_CATALOGUE.map((entry) => entry.name)).size).toBe(169);
   for (const entry of ICON_CATALOGUE)
     expect(ICON_COMPONENTS[entry.name]).toBeDefined();
   expect(isIconName("not-an-icon")).toBe(false);
