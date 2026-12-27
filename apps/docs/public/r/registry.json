@@ -1720,8 +1720,8 @@
       "meta": {
         "whenToUse": "Any clickable action — submit, confirm, destructive, etc.",
         "whenNotToUse": "Navigation to a URL — style the link with buttonVariants(): <Link href className={buttonVariants({ variant, size })}>.",
-        "version": "0.208.1",
-        "integrity": "sha256-RxINkDBWwT4pWlWeklmqYCLSq9rDm4q48colXjz3Za4="
+        "version": "0.211.0",
+        "integrity": "sha256-v3hT+ORKo5UMMuPSIoLlheop+15PkI/wfq0tksc9N9w="
       }
     },
     {
@@ -2121,8 +2121,8 @@
       "meta": {
         "whenToUse": "Choosing from a large or dynamic set that benefits from typing to narrow it down — searchable pickers, tag/label multi-select, async-loaded results. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
         "whenNotToUse": "A small, fixed set with no need to search (Select), boolean on/off (Switch), or a few always-visible options (radios/checkboxes).",
-        "version": "0.210.0",
-        "integrity": "sha256-Uj4w5z1AwcsUVrtwHpilNh+lemlX4Gmchj+fecn/8dc="
+        "version": "0.211.0",
+        "integrity": "sha256-xINewIR5ZXS8v0VZgtHmNuy6THgwAio7WKN1+czv9wU="
       }
     },
     {
@@ -2160,8 +2160,8 @@
       "meta": {
         "whenToUse": "A keyboard-first command palette — global ⌘K, action launchers, a filtered list of things to do or go to — including a large palette over server results, with a loading status, two-line results and a footer of key hints.",
         "whenNotToUse": "Picking a form value, and never a multi-select — Command's check mark is visual only (Select, with search for a long list, or Combobox) — or a small static action menu (DropdownMenu).",
-        "version": "0.210.0",
-        "integrity": "sha256-ue9VANEJHVpoA0WKwUmTVqw+mbfpPUlaLTqB2Oz3N1E="
+        "version": "0.211.0",
+        "integrity": "sha256-U5AoJr7IxaUBE2lRJlQKJA7jfwSiLY6CTGyjuUNBTUY="
       }
     },
     {
@@ -2462,8 +2462,8 @@
       "meta": {
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
-        "version": "0.208.1",
-        "integrity": "sha256-tzI4A8zRu9y1HqwmVXRPjtL4myCGfseyHU1CMsl2E3E="
+        "version": "0.211.0",
+        "integrity": "sha256-6u/G63yB7RJGlnL20rxxnzgIUkzayNn2Z6ukF4Pvprc="
       }
     },
     {
@@ -2789,8 +2789,8 @@
       "meta": {
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
-        "version": "0.210.0",
-        "integrity": "sha256-8D6cRI9EGt/vRs1GSMySFA3P3ebCNEweZ9tLj7ebeGk="
+        "version": "0.211.0",
+        "integrity": "sha256-rSBqnO4AN9bKCHyUziYc0AOAadeSRwA6iXU7l345gqk="
       }
     },
     {
@@ -2832,8 +2832,8 @@
       "meta": {
         "whenToUse": "The filters a ListToolbar's Filter tool opens: facets, applied chips, the AI note.",
         "whenNotToUse": "A single search box, or a condition builder (FilterBuilder in a dialog).",
-        "version": "0.210.0",
-        "integrity": "sha256-2AbcNhNRldU6lj2DxS+AHTXzLEbWU/Oimm2rtZzERH0="
+        "version": "0.211.0",
+        "integrity": "sha256-d6jHc8btrIGSYX0D1Y7w4IeqvaUMlfA3/ThFmmqs0lU="
       }
     },
     {
@@ -2866,8 +2866,8 @@
       "meta": {
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
-        "version": "0.210.0",
-        "integrity": "sha256-oK3lxq+yfs1tF2ZMxPu5CMg6bOWnLgx8jybsuehk3nM="
+        "version": "0.211.0",
+        "integrity": "sha256-3XZrO5IapHMp1Zu4rjR58hJxMediLhVmzxeZEPuVzqQ="
       }
     },
     {
@@ -2933,8 +2933,8 @@
       "meta": {
         "whenToUse": "How a list's rows look and which lifecycle states it includes, from a ListToolbar.",
         "whenNotToUse": "Actions on the view (ListToolbarMenu), or filters on rows (FilterRow).",
-        "version": "0.210.0",
-        "integrity": "sha256-EcbqEuBnIgla5ryqIBz/CF70SyTroWsLJzl0Z1o7LMg="
+        "version": "0.211.0",
+        "integrity": "sha256-6o33aPwGkCob6SMHaAgz6Pv8u1fuDdGEsPktpC2662M="
       }
     },
     {
@@ -2978,8 +2978,8 @@
       "meta": {
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
-        "version": "0.210.0",
-        "integrity": "sha256-sQ3V8zBovJwCl+isvKXUSgUAcByUKi4MmclB3RVOrC4="
+        "version": "0.211.0",
+        "integrity": "sha256-5S+TpAnLKZwEN2U2jowtt/+dPI2eQiqQjKhEHIFzYX4="
       }
     },
     {
@@ -4102,8 +4102,8 @@
       "meta": {
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
-        "version": "0.210.0",
-        "integrity": "sha256-2sJC2jaZucblWF8DjEadrFVsgPoMXc2Xa5QgXTISrjI="
+        "version": "0.211.0",
+        "integrity": "sha256-379Z7MrtVBnXQpXG/NTKDcDVmGfDDqLYXKPSO8/caUc="
       }
     },
     {
@@ -4369,8 +4369,8 @@
       "meta": {
         "whenToUse": "Installed automatically with EmojiPicker or ShortcutOverlay; import it directly when building another popup that filters its own contents.",
         "whenNotToUse": "A standalone search field on a page — that is Input, or InputGroup with a leading addon. A command palette is Command, which brings its own input.",
-        "version": "0.210.0",
-        "integrity": "sha256-2sujia4N3CY4EG00tfBBTFd3XvH8p7TTxHsKB/Ijmrs="
+        "version": "0.211.0",
+        "integrity": "sha256-2bmk9y+gqaDMKVzbTcnUG5GYxgdK0LUmv3wKfjQPYjA="
       }
     },
     {
@@ -4537,8 +4537,8 @@
       "meta": {
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
-        "version": "0.210.0",
-        "integrity": "sha256-drkyFlra9teyc1kVmb3kSM2UGbHRceIxuBd78xvP/QY="
+        "version": "0.211.0",
+        "integrity": "sha256-G9+Ig1tdZHdHcfFdirB+ioqpHcoBdhpkZ7Iy6PVWfX0="
       }
     },
     {
@@ -4589,8 +4589,8 @@
       "meta": {
         "whenToUse": "A non-essential preview of what a link points at — a profile, a repository, a document card.",
         "whenNotToUse": "Essential content or anything a touch user must reach — hover is not available there.",
-        "version": "0.208.1",
-        "integrity": "sha256-ofeOz48b6bCbdTrT+fHjFDkQ4f3N89YKG1fppP+xE9E="
+        "version": "0.211.0",
+        "integrity": "sha256-P4LKou7VBCNqkMDUeoabQFVSd6mwpfnjuDC9gDbqZ3o="
       }
     },
     {
@@ -19065,8 +19065,8 @@
       "meta": {
         "whenToUse": "Rich, interactive content anchored to a control — a small form, a picker, a details card.",
         "whenNotToUse": "A short label (Tooltip), a list of actions (DropdownMenu), or anything that must block the page (Dialog).",
-        "version": "0.210.0",
-        "integrity": "sha256-heEJbru29L7/so1P37WN4DCAJQMHVp9mSV1bA6vBtQE="
+        "version": "0.211.0",
+        "integrity": "sha256-0vBh3ntFDih1KEzNMHyCpkLKjJrtwJRnnadccnwY8AM="
       }
     },
     {
@@ -19278,8 +19278,8 @@
       "meta": {
         "whenToUse": "Choose a person (assignee, owner, manager), an agent, or several people and groups (members of a group or space, a share invite), or filter by person — every people picker.",
         "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (RecordPicker).",
-        "version": "0.208.1",
-        "integrity": "sha256-poqVR7Xzvyz0o2Q7lkI4NPhddFUWFdiRVVtsoLtreVI="
+        "version": "0.211.0",
+        "integrity": "sha256-VSAaZaLECAeFA8WVtJpWmO2uEBEOY17+1fiEn57o4s0="
       }
     },
     {
@@ -19314,8 +19314,8 @@
       "meta": {
         "whenToUse": "Linking, relating, attaching or inserting records of several kinds: a relation field, a mention target, a block source, a Link to… dialog, an Add from… dialog that browses folders.",
         "whenNotToUse": "A fixed option list (Select, with search when it is long), people (PeoplePicker) or a place to move something (DestinationPicker).",
-        "version": "0.210.0",
-        "integrity": "sha256-Rm01l+gMmFGIUxmKMmXesvtM33vkiHtwAj7e6ehO9Ms="
+        "version": "0.211.0",
+        "integrity": "sha256-NegIA/B5zRZxJVN95y2qziO3uhTGnSNyVdcRrk8PScs="
       }
     },
     {
@@ -19382,8 +19382,8 @@
       "meta": {
         "whenToUse": "Choose or show the access level of one person, team or group on a sharing or membership row.",
         "whenNotToUse": "A form field choosing a value (Select), or a row's general actions (DropdownMenu).",
-        "version": "0.208.1",
-        "integrity": "sha256-zaxoK71Yeec/D1xv9abVDXlc9vOHSuqB0KYeHoZAdJA="
+        "version": "0.211.0",
+        "integrity": "sha256-kGtPo32VDy21LLnP680RASPxECri75zX3j79nN3Z8/w="
       }
     },
     {
@@ -20095,8 +20095,8 @@
       "meta": {
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
-        "version": "0.210.0",
-        "integrity": "sha256-EWY1ZU5d8hx+ChAzq4xdYEsMjZPJ99yma/qblFAfra0="
+        "version": "0.211.0",
+        "integrity": "sha256-766cdLyxPmEhtglBk4h7A/93GQLNKgo3ym0JQt11C/E="
       }
     },
     {
@@ -20193,8 +20193,8 @@
       "meta": {
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), or free-text/async search (Combobox).",
-        "version": "0.210.0",
-        "integrity": "sha256-DsyprNA7tAHJhjx0bd0MOklMAs0VMOBQ1lZDX0v5gFw="
+        "version": "0.211.0",
+        "integrity": "sha256-xCBfvluPqzp2yW83eW5BltzJ+O6LYUaf0P097sdiqhw="
       }
     },
     {
@@ -20505,8 +20505,8 @@
       "meta": {
         "whenToUse": "Any app with keyboard shortcuts — declare each binding once (keys, label, category) and get the ?-dialog for free; the same data can feed tooltips and Command rows.",
         "whenNotToUse": "Inline shortcut hints (Kbd in a Tooltip, CommandShortcut) or executing bindings — the app's key handler owns dispatch.",
-        "version": "0.208.1",
-        "integrity": "sha256-UQ5JXjXG4X3Gtlmn0RdjZfU2XjIs/P8yukPR+F+9pbo="
+        "version": "0.211.0",
+        "integrity": "sha256-SAdp4QPPmYaSuawaBNlUArQ7E35knckWlVltzwVi/zg="
       }
     },
     {
@@ -23224,8 +23224,8 @@
       "meta": {
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and ModelEffortMenu in ComposerActionsStart, the mic and Send in ComposerActionsEnd.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer, the same box without a model), or a one-line prompt in a popover (Textarea in an InputGroup).",
-        "version": "0.210.0",
-        "integrity": "sha256-SXdMKvw+SRr3NRNa10VYiuFluEJjHqLnYissTU0+8Fk="
+        "version": "0.211.0",
+        "integrity": "sha256-3GPxJX+CHVqkhq2GmMFIRx6Vm8YtEp4GPj6YKFoTfIM="
       }
     },
     {
@@ -27411,8 +27411,8 @@
       "meta": {
         "whenToUse": "Home's row of the actions each person picked, and the sheet where they pick and order them.",
         "whenNotToUse": "A page's own actions (the page bar), a list of records to return to (RecentStrip), or a menu of commands (DropdownMenu).",
-        "version": "0.210.0",
-        "integrity": "sha256-nbhHFlmQkvO1aMzIfLt/CTXrMhhR/LGjIOLIVTGEZNM="
+        "version": "0.211.0",
+        "integrity": "sha256-AT68vX6VfaUir4Tn2CMBdm0kAUSuwPFMuL/X0Y/uWO8="
       }
     },
     {

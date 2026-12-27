@@ -1545,7 +1545,7 @@
       "meta": {
         "whenToUse": "Any clickable action — submit, confirm, destructive, etc.",
         "whenNotToUse": "Navigation to a URL — style the link with buttonVariants(): <Link href className={buttonVariants({ variant, size })}>.",
-        "version": "0.208.1"
+        "version": "0.211.0"
       }
     },
     {
@@ -1891,7 +1891,7 @@
       "meta": {
         "whenToUse": "Choosing from a large or dynamic set that benefits from typing to narrow it down — searchable pickers, tag/label multi-select, async-loaded results. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
         "whenNotToUse": "A small, fixed set with no need to search (Select), boolean on/off (Switch), or a few always-visible options (radios/checkboxes).",
-        "version": "0.210.0"
+        "version": "0.211.0"
       }
     },
     {
@@ -1927,7 +1927,7 @@
       "meta": {
         "whenToUse": "A keyboard-first command palette — global ⌘K, action launchers, a filtered list of things to do or go to — including a large palette over server results, with a loading status, two-line results and a footer of key hints.",
         "whenNotToUse": "Picking a form value, and never a multi-select — Command's check mark is visual only (Select, with search for a long list, or Combobox) — or a small static action menu (DropdownMenu).",
-        "version": "0.210.0"
+        "version": "0.211.0"
       }
     },
     {
@@ -2200,7 +2200,7 @@
       "meta": {
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
-        "version": "0.208.1"
+        "version": "0.211.0"
       }
     },
     {
@@ -2488,7 +2488,7 @@
       "meta": {
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
-        "version": "0.210.0"
+        "version": "0.211.0"
       }
     },
     {
@@ -2528,7 +2528,7 @@
       "meta": {
         "whenToUse": "The filters a ListToolbar's Filter tool opens: facets, applied chips, the AI note.",
         "whenNotToUse": "A single search box, or a condition builder (FilterBuilder in a dialog).",
-        "version": "0.210.0"
+        "version": "0.211.0"
       }
     },
     {
@@ -2559,7 +2559,7 @@
       "meta": {
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
-        "version": "0.210.0"
+        "version": "0.211.0"
       }
     },
     {
@@ -2617,7 +2617,7 @@
       "meta": {
         "whenToUse": "How a list's rows look and which lifecycle states it includes, from a ListToolbar.",
         "whenNotToUse": "Actions on the view (ListToolbarMenu), or filters on rows (FilterRow).",
-        "version": "0.210.0"
+        "version": "0.211.0"
       }
     },
     {
@@ -2659,7 +2659,7 @@
       "meta": {
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
-        "version": "0.210.0"
+        "version": "0.211.0"
       }
     },
     {
@@ -3631,7 +3631,7 @@
       "meta": {
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
-        "version": "0.210.0"
+        "version": "0.211.0"
       }
     },
     {
@@ -3875,7 +3875,7 @@
       "meta": {
         "whenToUse": "Installed automatically with EmojiPicker or ShortcutOverlay; import it directly when building another popup that filters its own contents.",
         "whenNotToUse": "A standalone search field on a page — that is Input, or InputGroup with a leading addon. A command palette is Command, which brings its own input.",
-        "version": "0.210.0"
+        "version": "0.211.0"
       }
     },
     {
@@ -4026,7 +4026,7 @@
       "meta": {
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
-        "version": "0.210.0"
+        "version": "0.211.0"
       }
     },
     {
@@ -4072,7 +4072,7 @@
       "meta": {
         "whenToUse": "A non-essential preview of what a link points at — a profile, a repository, a document card.",
         "whenNotToUse": "Essential content or anything a touch user must reach — hover is not available there.",
-        "version": "0.208.1"
+        "version": "0.211.0"
       }
     },
     {
@@ -15606,7 +15606,7 @@
       "meta": {
         "whenToUse": "Rich, interactive content anchored to a control — a small form, a picker, a details card.",
         "whenNotToUse": "A short label (Tooltip), a list of actions (DropdownMenu), or anything that must block the page (Dialog).",
-        "version": "0.210.0"
+        "version": "0.211.0"
       }
     },
     {
@@ -15796,7 +15796,7 @@
       "meta": {
         "whenToUse": "Choose a person (assignee, owner, manager), an agent, or several people and groups (members of a group or space, a share invite), or filter by person — every people picker.",
         "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (RecordPicker).",
-        "version": "0.208.1"
+        "version": "0.211.0"
       }
     },
     {
@@ -15829,7 +15829,7 @@
       "meta": {
         "whenToUse": "Linking, relating, attaching or inserting records of several kinds: a relation field, a mention target, a block source, a Link to… dialog, an Add from… dialog that browses folders.",
         "whenNotToUse": "A fixed option list (Select, with search when it is long), people (PeoplePicker) or a place to move something (DestinationPicker).",
-        "version": "0.210.0"
+        "version": "0.211.0"
       }
     },
     {
@@ -15891,7 +15891,7 @@
       "meta": {
         "whenToUse": "Choose or show the access level of one person, team or group on a sharing or membership row.",
         "whenNotToUse": "A form field choosing a value (Select), or a row's general actions (DropdownMenu).",
-        "version": "0.208.1"
+        "version": "0.211.0"
       }
     },
     {
@@ -16523,7 +16523,7 @@
       "meta": {
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
-        "version": "0.210.0"
+        "version": "0.211.0"
       }
     },
     {
@@ -16607,7 +16607,7 @@
       "meta": {
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), or free-text/async search (Combobox).",
-        "version": "0.210.0"
+        "version": "0.211.0"
       }
     },
     {
@@ -16886,7 +16886,7 @@
       "meta": {
         "whenToUse": "Any app with keyboard shortcuts — declare each binding once (keys, label, category) and get the ?-dialog for free; the same data can feed tooltips and Command rows.",
         "whenNotToUse": "Inline shortcut hints (Kbd in a Tooltip, CommandShortcut) or executing bindings — the app's key handler owns dispatch.",
-        "version": "0.208.1"
+        "version": "0.211.0"
       }
     },
     {
@@ -19313,7 +19313,7 @@
       "meta": {
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and ModelEffortMenu in ComposerActionsStart, the mic and Send in ComposerActionsEnd.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer, the same box without a model), or a one-line prompt in a popover (Textarea in an InputGroup).",
-        "version": "0.210.0"
+        "version": "0.211.0"
       }
     },
     {
@@ -22758,7 +22758,7 @@
       "meta": {
         "whenToUse": "Home's row of the actions each person picked, and the sheet where they pick and order them.",
         "whenNotToUse": "A page's own actions (the page bar), a list of records to return to (RecentStrip), or a menu of commands (DropdownMenu).",
-        "version": "0.210.0"
+        "version": "0.211.0"
       }
     },
     {
