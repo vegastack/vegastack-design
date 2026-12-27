@@ -20,6 +20,7 @@ import {
 import { cn, mergeRefs } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
+import { Toggle } from "@/components/ui/toggle";
 import {
   Popover,
   PopoverContent,
@@ -1183,7 +1184,7 @@ export function FilterChip({
 /** Props accepted by `FilterToggleChip`. */
 export interface FilterToggleChipProps extends Omit<
   React.ComponentPropsWithRef<"button">,
-  "children" | "onChange"
+  "children" | "onChange" | "value" | "defaultValue"
 > {
   /** What it includes while on ("Include deactivated"). */
   label: string;
@@ -1206,7 +1207,6 @@ export function FilterToggleChip({
   pressed,
   onPressedChange,
   className,
-  onClick,
   ...props
 }: FilterToggleChipProps) {
   const row = React.useContext(FilterFacetContext);
@@ -1216,33 +1216,23 @@ export function FilterToggleChip({
   }, [row, id, label, pressed]);
   React.useEffect(() => () => row?.report(id, label, null), [row, id, label]);
   return (
-    <Chip
+    <Toggle
       size="sm"
+      pressed={pressed}
+      onPressedChange={(next) => onPressedChange(next)}
       data-slot="filter-toggle-chip"
-      data-state={pressed ? "on" : "off"}
-      render={
-        <button
-          type="button"
-          aria-pressed={pressed}
-          onClick={(event) => {
-            onClick?.(event);
-            if (!event.defaultPrevented) onPressedChange(!pressed);
-          }}
-          {...props}
-        />
-      }
       className={cn(
-        // The row's chip: its height, a pill, the ✓ before the words while on.
-        "max-w-xs shrink-0 cursor-pointer rounded-capsule state-layer",
-        pressed
-          ? "border-transparent"
-          : "border border-dashed border-border bg-transparent text-muted-foreground hover:border-transparent",
+        // The row's chip: its height, a pill, 12px medium type; on, the row's soft fill and a ✓.
+        "max-w-xs shrink-0 rounded-capsule border aria-pressed:border-transparent aria-pressed:bg-muted",
+        !pressed &&
+          "border-dashed border-border text-muted-foreground hover:border-transparent",
         className,
       )}
+      {...props}
     >
-      {pressed ? <Check aria-hidden className="size-3.5 shrink-0" /> : null}
+      {pressed ? <Check aria-hidden /> : null}
       <span className="min-w-0 truncate">{label}</span>
-    </Chip>
+    </Toggle>
   );
 }
 

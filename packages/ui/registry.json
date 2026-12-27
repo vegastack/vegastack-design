@@ -2517,7 +2517,8 @@
         "@vegastack/use-media-query",
         "@vegastack/select",
         "@vegastack/panel-row",
-        "@vegastack/dropdown-menu"
+        "@vegastack/dropdown-menu",
+        "@vegastack/toggle"
       ],
       "files": [
         {
