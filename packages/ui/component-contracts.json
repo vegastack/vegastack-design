@@ -12,12 +12,12 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 955,
+    "totalRegistryItems": 956,
     "components": 342,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
-    "libs": 43,
+    "libs": 44,
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
@@ -30472,10 +30472,6 @@
               "values": [""]
             },
             {
-              "name": "data-empty",
-              "values": [""]
-            },
-            {
               "name": "data-read-only",
               "values": [""]
             },
@@ -58536,10 +58532,6 @@
             },
             {
               "name": "data-locked",
-              "values": [""]
-            },
-            {
-              "name": "data-row-end",
               "values": [""]
             },
             {
@@ -90544,6 +90536,123 @@
       "coverage": {
         "source": "required",
         "test": "invariants",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      }
+    },
+    {
+      "name": "panel-row",
+      "registryType": "registry:lib",
+      "title": "Panel Row",
+      "summary": "The one row of a panel made of rows: a menu's 28px line, 44px on a touch screen, with one inset, one line of words and one hover fill, shared by SortBuilder, GroupByPicker, DisplayMenu, SortMenu and FilterRow.",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/panel-row.ts"],
+      "publicSymbols": [
+        {
+          "name": "panelRowClasses",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/panel-row.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "component-constant symbols do not expose a rendered DOM instance or ref contract."
+          }
+        },
+        {
+          "name": "panelRowListClasses",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/panel-row.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "component-constant symbols do not expose a rendered DOM instance or ref contract."
+          }
+        },
+        {
+          "name": "panelAddRowClasses",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/panel-row.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "component-constant symbols do not expose a rendered DOM instance or ref contract."
+          }
+        },
+        {
+          "name": "panelRowWordsClasses",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/panel-row.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "component-constant symbols do not expose a rendered DOM instance or ref contract."
+          }
+        },
+        {
+          "name": "panelRowUnderGripClasses",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/panel-row.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "component-constant symbols do not expose a rendered DOM instance or ref contract."
+          }
+        },
+        {
+          "name": "panelLabelClasses",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/panel-row.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "component-constant symbols do not expose a rendered DOM instance or ref contract."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": [],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Class strings: consumers own the DOM and state; this recipe styles it."
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM; the consumer's control owns its name, role and state."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Class strings for size and inset; the consumer's variant draws hover and focus."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
         "docs": "shared-guide-only",
         "navigation": "exempt",
         "preview": "exempt",

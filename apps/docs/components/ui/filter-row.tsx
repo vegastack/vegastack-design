@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.208.1 sha256-P8jcPBi1Q+JQGPjZ2raiXMJgptOgfA1trw71ygTTs0c=
+// @vegastack filter-row@0.208.1 sha256-ogbhk7WuIxejr93E1Fa3FsnlgeJe1rEghSQ52U2kwdk=
 
 "use client";
 
@@ -1453,7 +1453,7 @@ export function dateRangeForPreset(
   }
 }
 
-/** One option row of a date filter: the menus' 28px row, a tick at the end when chosen. */
+/** One option row of a date filter: the menus' row, 44px on touch, a tick at the end when chosen. */
 function DateRangeOption({
   selected,
   onSelect,
@@ -1473,7 +1473,7 @@ function DateRangeOption({
       aria-pressed={trailing == null ? selected : undefined}
       data-slot={dataSlot}
       onClick={onSelect}
-      className="h-7 w-full min-w-0 justify-between gap-1.5 rounded-item px-1.5 text-sm font-normal"
+      className={cn(panelRowClasses, "w-full justify-between gap-1.5")}
     >
       <span className="min-w-0 truncate">{children}</span>
       {trailing ??

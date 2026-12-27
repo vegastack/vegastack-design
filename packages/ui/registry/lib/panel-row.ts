@@ -1,4 +1,4 @@
-// @vegastack panel-row@0.209.0 sha256-pyToWOu6K+ValQBipDwRE59NBt/cOswLMVVqW03QJno=
+// @vegastack panel-row@0.209.0 sha256-fkUvpNzKmoZTt39oFo/qeYH0HB6jR5rTJ76F+eely3g=
 
 /**
  * panel-row — the ONE row of a panel that is made of rows: a menu's 28px line, for a popover whose
@@ -7,8 +7,7 @@
  * 1px border and 5px of padding is the row's 10px corner), so every row's fill stands 6px from the
  * panel's edge at both sides and every title, row, field text and last action starts 14px in.
  *
- * A row keeps no room for what can't be seen: a control on it is there at rest, or lies over its end
- * (`row-end-overlay`).
+ * A row keeps no room for what can't be seen: a control on it is there at rest.
  *
  * Every class is a literal so a consumer's Tailwind scanner sees it.
  */

@@ -1687,10 +1687,26 @@ test("a press on a mark in an editable cell shows its name and never opens the e
 test("FieldProperty: a mark on an editable value sits beside the edit button: a tab stop, its whole target, its own press", async () => {
   injectCompiledCss();
   const onSave = vi.fn();
-  const screen = await render(<Property mark={MARK} onSave={onSave} />);
-  const display = screen.container.querySelector<HTMLElement>(
-    '[data-slot="editable-cell-display"]',
-  )!;
+  // Rows above and below, as in a panel: the target is whole there, and no neighbour covers it.
+  const property = (value: string | null) => (
+    <PropertyList variant="panel" aria-label="Fields">
+      <FieldProperty label="Name" type="text" value="Lobby" onSave={onSave} />
+      <FieldProperty
+        label="Stage"
+        type="text"
+        value={value}
+        mark={MARK}
+        onSave={onSave}
+      />
+      <FieldProperty label="Place" type="text" value="Hall" onSave={onSave} />
+    </PropertyList>
+  );
+  const screen = await render(property("Open"));
+  const display = [
+    ...screen.container.querySelectorAll<HTMLElement>(
+      '[data-slot="editable-cell-display"]',
+    ),
+  ][1]!;
   expect(display.contains(markNode())).toBe(false);
   expect(display.nextElementSibling).toBe(markNode());
   // Before the tooltip opens over it. The value's clipped line no longer cuts the target.
@@ -1713,7 +1729,7 @@ test("FieldProperty: a mark on an editable value sits beside the edit button: a 
   await userEvent.click(screen.getByText("Open"));
   await expect.poll(markNode).toBeNull();
   await userEvent.keyboard("{Escape}");
-  await screen.rerender(<Property mark={MARK} onSave={onSave} value={null} />);
+  await screen.rerender(property(null));
   await expect.poll(() => document.querySelector("input")).toBeNull();
   expect(markNode()).toBeNull();
 });

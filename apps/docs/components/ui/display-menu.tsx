@@ -1,4 +1,4 @@
-// @vegastack display-menu@0.208.1 sha256-+GodxOcsxN+5zML3due1ZtwLRAmoGQrv3BVRrkK7t+A=
+// @vegastack display-menu@0.208.1 sha256-HXjFjibxKsuwQyECNSV3pEMgeBd4VJXsIQ1lJKrwB2A=
 
 "use client";
 
@@ -523,10 +523,11 @@ export function DisplayMenu({
             ) : undefined
           }
         />
-        {/* A long table's fields scroll inside the menu instead of running off the screen. */}
+        {/* A long table's fields scroll inside the menu instead of running off the screen. On touch
+            the box begins 7px earlier, so it doesn't cut the grips' 44px areas. */}
         <div
           data-slot="display-menu-columns-list"
-          className="relative -me-1 max-h-72 min-h-0 overflow-y-auto overscroll-contain pe-1"
+          className="relative -me-1 max-h-72 min-h-0 overflow-y-auto overscroll-contain pe-1 pointer-coarse:-ms-1.75 pointer-coarse:ps-1.75"
         >
           <ColumnsList columns={columns} />
         </div>
