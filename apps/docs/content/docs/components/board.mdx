@@ -172,7 +172,9 @@ Moves are optimistic: the card lands at once and shimmers while `onMove`'s promi
 and the lane counts (the header and the lane's spoken name) move with it: the host's
 `count` plus what the move put into the lane or took out. A rejection snaps the card and the counts
 back, announces it, and raises an error toast (`moveErrorToast` sets its
-title, or `false` turns it off; the app mounts [`Toaster`](/docs/components/toast)).
+title, or `false` turns it off; the app mounts [`Toaster`](/docs/components/toast)). The move ends
+at the host's first change of `columns`: from then on the board shows the host's lists, so an undo
+that puts them back shows at once.
 
 <ComponentPreview name="boardGated" file="components/preview/board.tsx" />
 

@@ -1,4 +1,4 @@
-// @vegastack board@0.215.0 sha256-sV9pDoJjrdRRsCf4ZltljQuND0VN/31oqn7mBA6YvUw=
+// @vegastack board@0.215.0 sha256-l6qeThHb9lUdntGgiYpuAvfY5WHVVNCFZM4U4/lyypQ=
 
 "use client";
 
@@ -84,7 +84,8 @@ announced. `canMoveItem` locks single cards (view-only records): they open but n
 
 Moves are optimistic: the card lands at once and the lane counts move with it, `onMove` runs, and
 when its promise rejects the card and the counts snap back, the rejection is announced and an error
-toast says so (the app mounts `Toaster`).
+toast says so (the app mounts `Toaster`). The move ends at the host's first change of `columns`
+(an undo that puts the lists back shows as it is).
 
 Deliberately NOT done here:
 - No data behaviour: ordering, persistence and the move command are the host's.
@@ -926,11 +927,17 @@ export function Board<T>({
   };
 
   // An optimistic move holds until the host's data changes (it applied the move, or something
-  // newer arrived) or the move is rejected.
+  // newer arrived) or the move is rejected. It ends for good then: lists that later come back to
+  // what they were before the move (an undo) show as they are, never the move again.
   const [optimistic, setOptimistic] = React.useState<{
     lists: Lists;
     base: string;
   } | null>(null);
+  const [seenBase, setSeenBase] = React.useState(baseSignature);
+  if (seenBase !== baseSignature) {
+    setSeenBase(baseSignature);
+    if (optimistic) setOptimistic(null);
+  }
   const lists =
     optimistic && optimistic.base === baseSignature
       ? optimistic.lists

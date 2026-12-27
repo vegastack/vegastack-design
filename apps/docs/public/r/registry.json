@@ -1415,7 +1415,7 @@
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
         "version": "0.215.0",
-        "integrity": "sha256-sV9pDoJjrdRRsCf4ZltljQuND0VN/31oqn7mBA6YvUw="
+        "integrity": "sha256-l6qeThHb9lUdntGgiYpuAvfY5WHVVNCFZM4U4/lyypQ="
       }
     },
     {
