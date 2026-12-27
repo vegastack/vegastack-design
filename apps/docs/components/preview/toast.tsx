@@ -547,7 +547,7 @@ const KINDS: Record<string, () => Parameters<typeof kindsToast.add>[0]> = {
     title: "Dev Patel changed this cell",
     description: "Your text wasn't saved.",
     data: {
-      icon: <UserRound aria-hidden="true" />,
+      icon: <UserRound strokeWidth={1.75} aria-hidden="true" />,
       actions: [
         { label: "Use mine", onClick() {} },
         { label: "Keep theirs", onClick() {} },

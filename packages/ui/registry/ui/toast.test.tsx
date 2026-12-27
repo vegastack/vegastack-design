@@ -402,6 +402,43 @@ test("API-29: an action that changes is a new button, and focus goes to it; one 
   expect(document.activeElement).toBe(undo);
 });
 
+test("API-29: a one-line toast behind a long one keeps its layout, collapsed and open", async () => {
+  const { manager, ui } = host();
+  await render(ui);
+  manager.add({ type: "success", title: "Link copied", timeout: 0 });
+  manager.add({
+    type: "error",
+    title: "Couldn't import “Fixture schedule, level 4”",
+    description:
+      "Three dates don't fit the Due field. Correct them in the file, then import it again.",
+    timeout: 0,
+  });
+  await waitForToast("Fixture schedule");
+  const short = toastEl("Link copied")!;
+  const row = () =>
+    short.querySelector<HTMLElement>('[data-slot="toast-content"]')!;
+  // Where the icon and the close stand inside the short toast's own row.
+  const places = () => {
+    const top = row().getBoundingClientRect().top;
+    return ["toast-icon", "toast-close"].map((slot) =>
+      Math.round(
+        short.querySelector(`[data-slot="${slot}"]`)!.getBoundingClientRect()
+          .top - top,
+      ),
+    );
+  };
+  await expect
+    .poll(() => toastEl("Fixture schedule")!.querySelector("[data-tall]"))
+    .not.toBeNull();
+  // Behind the long toast its box is stretched to that toast's height; its text is one line.
+  expect(row().hasAttribute("data-tall")).toBe(false);
+  const collapsed = places();
+  await userEvent.hover(toastEl("Fixture schedule")!);
+  await expect.poll(() => viewport()!.hasAttribute("data-expanded")).toBe(true);
+  expect(row().hasAttribute("data-tall")).toBe(false);
+  await expect.poll(places).toEqual(collapsed);
+});
+
 // --- Undo (OVL-28) ------------------------------------------------------------------------------
 
 test("OVL-28: UndoToast lasts UNDO_MS and its Undo calls onUndo and closes it", async () => {
