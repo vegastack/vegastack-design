@@ -1,16 +1,30 @@
-// @vegastack add-filter-menu@0.211.0 sha256-3XZrO5IapHMp1Zu4rjR58hJxMediLhVmzxeZEPuVzqQ=
+// @vegastack add-filter-menu@0.211.0 sha256-tsweL75scwUToYbz395AknguMKC0rkxp+PeP12tIhTE=
 
 "use client";
 
 import * as React from "react";
-import { ChevronRight, Plus, Search, Sparkles } from "lucide-react";
+import {
+  Check,
+  ChevronRight,
+  ListTree,
+  Plus,
+  Search,
+  Sparkles,
+} from "lucide-react";
 import { cn } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
+import { PanelSearch, PanelSearchField } from "@/components/ui/panel-search";
+import { FilterBuilderHeadContext } from "@/components/ui/filter-builder";
 import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group";
+  LIST_SEARCH_FROM,
+  OptionSkeletons,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 import {
   ListToolbarDrillHeader,
   ListToolbarPopover,
@@ -61,6 +75,33 @@ export interface AddFilterField {
    * @default []
    */
   keywords?: readonly string[];
+  /**
+   * The field's part of the list: a hairline stands between two fields of different sections
+   * (the choice fields first, then the rest).
+   * @default undefined
+   */
+  section?: string;
+  /**
+   * What the field filters by now ("Ordered"), muted at the row's end.
+   * @default undefined
+   */
+  summary?: React.ReactNode;
+  /**
+   * The comparisons the field's values page offers ("is", "is not", "contains"), as a quiet
+   * picker at the end of its header. Omitted, the header has none.
+   * @default undefined
+   */
+  operators?: readonly { value: string; label: string }[];
+  /**
+   * The comparison chosen now.
+   * @default the first of `operators`
+   */
+  operator?: string;
+  /**
+   * Called with the next comparison.
+   * @default undefined
+   */
+  onOperatorChange?: (operator: string) => void;
 }
 
 /** What the page's AI filter did with a request. */
@@ -135,15 +176,17 @@ export interface AddFilterMenuLabels {
   back: string;
   /** The advanced filter entry, and its page's title. */
   advanced: string;
+  /** The comparison picker's accessible name on a field's page. */
+  operator?: string;
 }
 
-const DEFAULT_LABELS: AddFilterMenuLabels = {
+const DEFAULT_LABELS: Required<AddFilterMenuLabels> = {
   filter: "Filter",
-  placeholder: "Filter by…",
+  placeholder: "Search fields",
   fields: "Fields",
   withAi: (text) => `Filter with AI: “${text}”`,
   working: "Working…",
-  noMatch: "No field matches",
+  noMatch: "No fields match",
   allInUse: "Every filter is in use",
   nothingAdded: "No filters added.",
   unavailable: "AI filters aren't available right now; pick a field instead.",
@@ -151,6 +194,7 @@ const DEFAULT_LABELS: AddFilterMenuLabels = {
     `Couldn't match ${terms.map((term) => `“${term}”`).join(", ")}.`,
   back: "Back",
   advanced: "Advanced filter",
+  operator: "Condition",
 };
 
 /* ------------------------------------------------------------------------------------------------
@@ -188,6 +232,12 @@ export interface AddFilterMenuProps {
    * @default undefined
    */
   onOpenChange?: (open: boolean) => void;
+  /**
+   * What opens the menu: the toolbar's Filter button (`ListToolbar`'s `filter.menu`). It is passed
+   * on unchanged, its props and ref kept.
+   * @default the filter row's "+ Filter"
+   */
+  trigger?: React.ReactElement;
   /**
    * The text the input opens with — the last AI prompt when "Edit filters" reopens the menu from
    * a list with no results. Each opening starts from it.
@@ -239,10 +289,16 @@ export function AddFilterMenu({
   advanced,
   open: openProp,
   onOpenChange,
+  trigger: triggerProp,
   initialQuery = "",
   labels: labelsProp,
 }: AddFilterMenuProps) {
-  const labels = { ...DEFAULT_LABELS, ...labelsProp };
+  const labels = {
+    ...DEFAULT_LABELS,
+    // The input takes plain language too while the AI is on.
+    placeholder: ai ? "Filter by…" : DEFAULT_LABELS.placeholder,
+    ...labelsProp,
+  } as Required<AddFilterMenuLabels>;
   const [openState, setOpenState] = React.useState(false);
   const open = openProp ?? openState;
   const setOpen = React.useCallback(
@@ -263,10 +319,14 @@ export function AddFilterMenu({
   const listId = React.useId();
   const messageId = React.useId();
   const inputRef = React.useRef<HTMLInputElement | null>(null);
+  const lastField = React.useRef<string | null>(null);
 
   // Every opening starts fresh, focus in the input.
   React.useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      lastField.current = null;
+      return;
+    }
     setQuery(initialQuery);
     setPage(null);
     setMessage(null);
@@ -312,6 +372,55 @@ export function AddFilterMenu({
     setActive(exact >= 0 ? exact + (offerAi ? 1 : 0) : 0);
     setMessage(null);
   }, [query]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Where the keys go when a page opens or closes (TBH-4): a field's page hands them to its first
+  // control (`data-autofocus`, else the first input, list or button under the header); Back hands
+  // them to the search, on the field it came from. The popup's own focus handling moves focus to
+  // the panel when the focused row unmounts, so the hand-over repeats until it holds.
+  const pageBodyRef = React.useRef<HTMLDivElement | null>(null);
+  React.useLayoutEffect(() => {
+    if (!open) return;
+    if (page == null && lastField.current != null) {
+      const index = options.findIndex(
+        (o) => o.kind === "field" && o.field.key === lastField.current,
+      );
+      if (index >= 0) setActive(index);
+    }
+    const target = (): HTMLElement | null => {
+      if (page == null) return inputRef.current;
+      const body = pageBodyRef.current;
+      if (!body) return null;
+      return (
+        body.querySelector<HTMLElement>("[data-autofocus]") ??
+        body.querySelector<HTMLElement>(
+          'input:not([type=hidden]):not([disabled]), textarea, [role="listbox"][tabindex], [role="combobox"], button:not([disabled])',
+        )
+      );
+    };
+    const place = () => {
+      const el = target();
+      if (!el || document.activeElement === el) return;
+      // Never take the keys back from a control the person is already in on this page.
+      const current = document.activeElement as HTMLElement | null;
+      if (
+        page != null &&
+        current &&
+        pageBodyRef.current?.contains(current) &&
+        current.matches(
+          "input, textarea, [role=listbox], [role=combobox], button",
+        )
+      )
+        return;
+      el.focus({ preventScroll: true });
+    };
+    place();
+    const frame = requestAnimationFrame(place);
+    const timers = [50, 150].map((ms) => window.setTimeout(place, ms));
+    return () => {
+      cancelAnimationFrame(frame);
+      timers.forEach(clearTimeout);
+    };
+  }, [page, open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Keep the highlighted option in sight in everything that scrolls round it: the list, clear of
   // its fade (`scroll-py`), and a phone's sheet.
@@ -370,6 +479,7 @@ export function AddFilterMenu({
       return;
     }
     if (option.field.editor != null) {
+      lastField.current = option.field.key;
       setPage(option.field.key);
       return;
     }
@@ -392,6 +502,39 @@ export function AddFilterMenu({
         ? drilled.editor(done)
         : drilled?.editor;
 
+  // The Advanced filter page's header end, where its builder puts "Match all | Match any".
+  const [headSlot, setHeadSlot] = React.useState<HTMLElement | null>(null);
+  const operatorPicker =
+    drilled?.operators && drilled.operators.length > 0 ? (
+      <Select
+        items={Object.fromEntries(
+          drilled.operators.map((o) => [o.value, o.label]),
+        )}
+        value={drilled.operator ?? drilled.operators[0]!.value}
+        onValueChange={(next) => {
+          if (next != null) drilled.onOperatorChange?.(String(next));
+        }}
+      >
+        <SelectTrigger
+          size="sm"
+          variant="ghost"
+          aria-label={labels.operator}
+          data-slot="add-filter-menu-operator"
+          // The pressed fill at most: no border after a click (judge 25).
+          className="w-fit shrink-0 gap-1 border-transparent ps-2 pe-1.5 text-muted-foreground hover:border-transparent aria-expanded:border-transparent dark:border-transparent dark:hover:border-transparent"
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent alignItemWithTrigger={false} align="end">
+          {drilled.operators.map((o) => (
+            <SelectItem key={o.value} value={o.value}>
+              {o.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    ) : undefined;
+
   const body =
     drilledTitle != null ? (
       <div
@@ -400,36 +543,58 @@ export function AddFilterMenu({
             ? "add-filter-menu-advanced-page"
             : "add-filter-menu-editor"
         }
-        className="flex min-w-0 flex-col gap-1"
+        className="flex min-w-0 flex-col"
       >
-        <ListToolbarDrillHeader
-          title={drilledTitle}
-          backLabel={labels.back}
-          onBack={() => setPage(null)}
-        />
-        {page === ADVANCED ? (
-          // A long condition builder scrolls inside the popover, never past the viewport.
-          <div
-            data-slot="add-filter-menu-advanced-body"
-            className="relative max-h-[min(28rem,60dvh)] min-h-0 overflow-y-auto overscroll-contain px-2 pb-1"
-          >
-            {drilledContent}
-          </div>
-        ) : (
-          drilledContent
-        )}
+        {/* The header stands over a hairline, as the search row does on the first page. */}
+        <div className="-mx-1.25 -mt-1.25 mb-1.25 border-b border-border px-1.25 py-1">
+          <ListToolbarDrillHeader
+            title={drilledTitle}
+            backLabel={labels.back}
+            onBack={() => setPage(null)}
+            action={
+              page === ADVANCED ? (
+                <span
+                  ref={setHeadSlot}
+                  data-slot="add-filter-menu-advanced-switch"
+                  className="flex shrink-0 items-center empty:hidden"
+                />
+              ) : (
+                operatorPicker
+              )
+            }
+          />
+        </div>
+        <div
+          ref={pageBodyRef}
+          data-slot="add-filter-menu-page-body"
+          className="flex min-w-0 flex-col"
+        >
+          {page === ADVANCED ? (
+            // The builder brings its own padding; a long one scrolls inside the panel, never past
+            // the window.
+            <FilterBuilderHeadContext.Provider value={headSlot}>
+              <div
+                data-slot="add-filter-menu-advanced-body"
+                className="relative -mx-1.25 -mb-1.25 -mt-1.25 flex max-h-[min(28rem,60dvh)] min-h-0 flex-col overflow-hidden"
+              >
+                {drilledContent}
+              </div>
+            </FilterBuilderHeadContext.Provider>
+          ) : (
+            drilledContent
+          )}
+        </div>
       </div>
     ) : (
       <div data-slot="add-filter-menu-body" className="flex min-w-0 flex-col">
-        {/* The people dropdown's input: a quiet filled field inside the menu's inset, no divider. */}
-        <InputGroup
+        {/* The one search row every list draws (TBH-7): as wide as the panel, a hairline under it. */}
+        <PanelSearch
           data-slot="add-filter-menu-input"
-          className="mb-1 shrink-0 border-input/30 bg-input/30"
+          // The list scrolls on its own, so the search stands still without sticking (and keeps
+          // its 5px over the first row).
+          className="static -mx-1.25 -mt-1.25 mb-1.25"
         >
-          <InputGroupAddon align="inline-start" aria-hidden="true">
-            <Search />
-          </InputGroupAddon>
-          <InputGroupInput
+          <PanelSearchField
             ref={inputRef}
             type="search"
             value={query}
@@ -468,12 +633,8 @@ export function AddFilterMenu({
               }
             }}
           />
-          {pending ? (
-            <InputGroupAddon align="inline-end" aria-hidden="true">
-              <Spinner />
-            </InputGroupAddon>
-          ) : null}
-        </InputGroup>
+          {pending ? <Spinner aria-hidden /> : null}
+        </PanelSearch>
         {ai?.maxLength !== undefined ? (
           <FieldCounter
             id={counterId}
@@ -500,7 +661,7 @@ export function AddFilterMenu({
             data-slot="add-filter-menu-message"
             data-state={message.error ? "error" : undefined}
             className={cn(
-              "px-1.5 py-1 text-sm",
+              "px-2 py-1 text-sm",
               message.error ? "text-destructive-text" : "text-muted-foreground",
             )}
           >
@@ -513,58 +674,82 @@ export function AddFilterMenu({
           role="listbox"
           aria-label={labels.fields}
           data-slot="add-filter-menu-list"
-          // The field keeps the focus and moves the highlight, so the scroller is no Tab stop. The
-          // rows scroll under it, in a phone's sheet too.
+          // The field keeps the focus and moves the highlight, so the scroller is no Tab stop. Ten
+          // whole rows, then it scrolls (TBH-7); a phone's sheet scrolls round it.
           tabIndex={-1}
-          className="relative flex max-h-72 min-w-0 flex-col overflow-y-auto overscroll-contain scroll-fade-y scroll-py-6"
+          // Full-bleed (`-mx-1.25 px-1.25`), so a section's hairline runs from edge to edge inside
+          // it with nothing to scroll sideways.
+          className="relative -mx-1.25 flex max-h-70 min-w-0 flex-col overflow-x-hidden overflow-y-auto scrollbar-shown overscroll-contain px-1.25 pointer-coarse:max-h-110"
         >
-          {options.map((option, index) =>
-            option.kind === "ai" ? (
-              <div
-                key={option.id}
-                id={option.id}
-                role="option"
-                aria-selected={index === active}
-                data-slot="add-filter-menu-ai"
-                data-highlighted={index === active ? "" : undefined}
-                onPointerMove={() => setActive(index)}
-                onClick={() => choose(option)}
-                className="flex h-7 min-w-0 cursor-default items-center gap-1.5 rounded-item px-2 text-sm data-highlighted:bg-state-hover pointer-coarse:touch-row"
-              >
-                <Sparkles
-                  aria-hidden
-                  className="size-4 shrink-0 text-muted-foreground pointer-coarse:size-5"
-                />
-                <span className="min-w-0 truncate">
-                  {pending ? labels.working : labels.withAi(text)}
-                </span>
-              </div>
-            ) : (
-              <div
-                key={option.id}
-                id={option.id}
-                role="option"
-                aria-selected={index === active}
-                data-slot="add-filter-menu-field"
-                data-highlighted={index === active ? "" : undefined}
-                onPointerMove={() => setActive(index)}
-                onClick={() => choose(option)}
-                className="flex h-7 min-w-0 cursor-default items-center gap-1.5 rounded-item px-2 text-sm data-highlighted:bg-state-hover pointer-coarse:touch-row [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
-              >
-                {option.field.icon}
-                <span className="min-w-0 flex-1 truncate">
-                  {option.field.label}
-                </span>
-                {option.field.editor != null ? (
-                  <ChevronRight aria-hidden className="size-4" />
+          {options.map((option, index) => {
+            const previous = options[index - 1];
+            const divider =
+              option.kind === "field" &&
+              previous?.kind === "field" &&
+              (previous.field.section ?? "") !== (option.field.section ?? "");
+            return (
+              <React.Fragment key={option.id}>
+                {divider ? (
+                  <div
+                    aria-hidden
+                    data-slot="add-filter-menu-divider"
+                    className="-mx-1.25 my-1.25 h-px shrink-0 bg-border"
+                  />
                 ) : null}
-              </div>
-            ),
-          )}
-          {/* "No field matches" answers a search; with nothing typed and only the advanced page
+                {option.kind === "ai" ? (
+                  <div
+                    id={option.id}
+                    role="option"
+                    aria-selected={index === active}
+                    data-slot="add-filter-menu-ai"
+                    data-highlighted={index === active ? "" : undefined}
+                    onPointerMove={() => setActive(index)}
+                    onClick={() => choose(option)}
+                    className="flex h-7 min-w-0 shrink-0 cursor-default items-center gap-1.5 rounded-item px-2 text-sm data-highlighted:bg-state-hover pointer-coarse:touch-row"
+                  >
+                    <Sparkles
+                      aria-hidden
+                      className="size-4 shrink-0 text-muted-foreground pointer-coarse:size-5"
+                    />
+                    <span className="min-w-0 truncate">
+                      {pending ? labels.working : labels.withAi(text)}
+                    </span>
+                  </div>
+                ) : (
+                  <div
+                    id={option.id}
+                    role="option"
+                    aria-selected={index === active}
+                    data-slot="add-filter-menu-field"
+                    data-highlighted={index === active ? "" : undefined}
+                    onPointerMove={() => setActive(index)}
+                    onClick={() => choose(option)}
+                    className="flex h-7 min-w-0 shrink-0 cursor-default items-center gap-1.5 rounded-item px-2 text-sm data-highlighted:bg-state-hover pointer-coarse:touch-row [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
+                  >
+                    {option.field.icon}
+                    <span className="min-w-0 flex-1 truncate">
+                      {option.field.label}
+                    </span>
+                    {option.field.summary != null ? (
+                      <span
+                        data-slot="add-filter-menu-summary"
+                        className="min-w-0 max-w-1/2 truncate text-muted-foreground"
+                      >
+                        {option.field.summary}
+                      </span>
+                    ) : null}
+                    {option.field.editor != null ? (
+                      <ChevronRight aria-hidden className="size-4" />
+                    ) : null}
+                  </div>
+                )}
+              </React.Fragment>
+            );
+          })}
+          {/* "No fields match" answers a search; with nothing typed and only the advanced page
               left (every field already a facet), the menu just offers that page. */}
           {options.length === 0 && (text !== "" || advanced == null) ? (
-            <p className="px-2 py-1 text-sm text-muted-foreground">
+            <p className="flex h-7 shrink-0 items-center px-2 text-sm text-muted-foreground pointer-coarse:h-11">
               {text === "" ? labels.allInUse : labels.noMatch}
             </p>
           ) : null}
@@ -575,16 +760,21 @@ export function AddFilterMenu({
               <div
                 aria-hidden
                 data-slot="add-filter-menu-divider"
-                className="-mx-1.25 my-1 h-px bg-border"
+                className="-mx-1.25 my-1.25 h-px bg-border"
               />
             ) : null}
             <Button
               variant="ghost"
               data-slot="add-filter-menu-advanced"
-              className="h-7 w-full min-w-0 justify-between gap-1.5 rounded-item px-2 text-sm font-normal pointer-coarse:touch-row [&_svg]:text-muted-foreground"
+              // On the field rows' lines: no border box, the same inset, glyphs and touch sizes.
+              className="h-7 w-full min-w-0 justify-start gap-1.5 rounded-item border-0 px-2 text-sm font-normal pointer-coarse:touch-row pointer-coarse:px-2 [&_svg]:text-muted-foreground"
               onClick={() => setPage(ADVANCED)}
             >
-              <span className="min-w-0 truncate">{labels.advanced}</span>
+              <ListTree aria-hidden />
+              <span className="min-w-0 flex-1 truncate text-start">
+                {labels.advanced}
+              </span>
+              {/* 16px as the field rows' chevrons, on a phone too (a bare glyph grows to 20). */}
               <ChevronRight aria-hidden className="size-4" />
             </Button>
           </>
@@ -596,26 +786,458 @@ export function AddFilterMenu({
     <ListToolbarPopover
       title={labels.filter}
       align="end"
-      size={page === ADVANCED ? "lg" : "md"}
+      size={page === ADVANCED ? "lg" : "default"}
       open={open}
       onOpenChange={setOpen}
       data-slot="add-filter-menu-content"
       trigger={
-        <Button
-          variant="ghost"
-          size="sm"
-          data-slot="add-filter-menu-trigger"
-          className={cn(
-            FILTER_ROW_ACTION,
-            "aria-expanded:bg-state-selected aria-expanded:text-foreground",
-          )}
-        >
-          <Plus aria-hidden />
-          {labels.filter}
-        </Button>
+        triggerProp ?? (
+          <Button
+            variant="ghost"
+            size="sm"
+            data-slot="add-filter-menu-trigger"
+            className={cn(
+              FILTER_ROW_ACTION,
+              "aria-expanded:bg-state-selected aria-expanded:text-foreground",
+            )}
+          >
+            <Plus aria-hidden />
+            {labels.filter}
+          </Button>
+        )
       }
     >
       {body}
     </ListToolbarPopover>
+  );
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * FilterValueList, FilterValueInput — a field's values page inside Filter (TBH-4)
+ * ----------------------------------------------------------------------------------------------*/
+
+/** One value a `FilterValueList` offers. */
+export interface FilterValueOption {
+  /** Stable key, what the filter stores. */
+  value: string;
+  /** The words searched and read out ("Ordered", "Asha Rao"). */
+  label: string;
+  /**
+   * What the row shows in place of the plain label: the option's coloured tag, a person's name.
+   * @default the label
+   */
+  render?: React.ReactNode;
+  /**
+   * A leading picture: a person's avatar, a calendar glyph.
+   * @default undefined
+   */
+  icon?: React.ReactNode;
+  /**
+   * Muted words after the label ("(you)").
+   * @default undefined
+   */
+  hint?: React.ReactNode;
+  /**
+   * An action instead of a value ("Choose a date…"): choosing the row calls it.
+   * @default undefined
+   */
+  onSelect?: () => void;
+}
+
+/** The words `FilterValueList` shows. */
+export interface FilterValueListLabels {
+  /** The search row's placeholder and name. */
+  search: string;
+  /** No option matches the search. */
+  noMatch: string;
+  /** While the options load (read out). */
+  loading: string;
+  /** The options could not load. */
+  error: string;
+  /** The retry button. */
+  retry: string;
+  /** The list's name. */
+  list: string;
+}
+
+const VALUE_LIST_LABELS: FilterValueListLabels = {
+  search: "Search",
+  noMatch: "No matches",
+  loading: "Loading…",
+  error: "Couldn't load the options",
+  retry: "Try again",
+  list: "Values",
+};
+
+/** Props accepted by `FilterValueList`. */
+export interface FilterValueListProps {
+  /** The values, in the order offered. */
+  options: readonly FilterValueOption[];
+  /**
+   * Rows after a hairline, after the options: "No owner", "Choose a date…", "No date".
+   * @default []
+   */
+  extra?: readonly FilterValueOption[];
+  /** The chosen values (one at most unless `multiple`). */
+  value: readonly string[];
+  /** Called with the next values on every choice: the list filters at once. */
+  onValueChange: (value: string[]) => void;
+  /**
+   * Several values, each row with a checkbox; one value shows a check at the row's end instead.
+   * @default true
+   */
+  multiple?: boolean;
+  /**
+   * The options are loading: ten skeleton rows, the list's own height, so nothing resizes.
+   * @default false
+   */
+  loading?: boolean;
+  /**
+   * The options could not load: this message (or `labels.error`) and Try again.
+   * @default undefined
+   */
+  error?: React.ReactNode;
+  /**
+   * Try loading again.
+   * @default undefined
+   */
+  onRetry?: () => void;
+  /**
+   * The search row: by itself from nine options on (TBH-7).
+   * @default more than 8 options
+   */
+  searchable?: boolean;
+  /**
+   * The loading rows' shape: `people` draws a face circle after each checkbox.
+   * @default "plain"
+   */
+  skeleton?: "plain" | "people";
+  /**
+   * The component's words.
+   * @default English
+   */
+  labels?: Partial<FilterValueListLabels>;
+}
+
+/** A checkbox's look, inside an option (the option is what takes the press). */
+function CheckMark({ checked }: { checked: boolean }) {
+  return (
+    <span
+      aria-hidden
+      data-slot="filter-value-check"
+      data-checked={checked ? "" : undefined}
+      className="flex size-4 shrink-0 items-center justify-center rounded-mark border border-control-boundary text-primary-foreground dark:bg-input/30 data-checked:border-primary data-checked:bg-primary dark:data-checked:bg-primary [&>svg]:size-3.5"
+    >
+      {checked ? <Check /> : null}
+    </span>
+  );
+}
+
+/**
+ * `FilterValueList` — a field's values on its page inside Filter: options (with a checkbox each,
+ * or one choice with a check), the field's own extra rows after a hairline ("No owner", "Choose a
+ * date…"), a search row from nine options on, ten skeleton rows while loading and a failed state
+ * with Try again. Every choice reports at once, so the list filters as you pick.
+ *
+ * @example
+ * <FilterValueList
+ *   options={statuses.map((s) => ({ value: s.id, label: s.name, render: <StatusTag status={s} /> }))}
+ *   value={chosen}
+ *   onValueChange={setChosen}
+ * />
+ */
+export function FilterValueList({
+  options,
+  extra = [],
+  value,
+  onValueChange,
+  multiple = true,
+  loading = false,
+  error,
+  onRetry,
+  searchable,
+  skeleton = "plain",
+  labels: labelsProp,
+}: FilterValueListProps) {
+  const labels = { ...VALUE_LIST_LABELS, ...labelsProp };
+  const [query, setQuery] = React.useState("");
+  const [active, setActive] = React.useState(0);
+  const listId = React.useId();
+  const inputRef = React.useRef<HTMLInputElement | null>(null);
+  const listRef = React.useRef<HTMLDivElement | null>(null);
+  // One rule for the search row (TBH-7): from nine options, while loading (the count isn't known
+  // yet), and while a search is typed. Once shown it stays until the page closes, so a list that
+  // arrives short — or shrinks — never hides a query still filtering it.
+  const wantsSearch =
+    loading ||
+    query !== "" ||
+    options.length + extra.length >= LIST_SEARCH_FROM;
+  const [searchShown, setSearchShown] = React.useState(false);
+  React.useEffect(() => {
+    if (wantsSearch) setSearchShown(true);
+  }, [wantsSearch]);
+  const showSearch = searchable ?? (wantsSearch || searchShown);
+  const needle = query.trim().toLowerCase();
+  const shown = options.filter(
+    (o) => needle === "" || o.label.toLowerCase().includes(needle),
+  );
+  const tail = needle === "" ? extra : [];
+  const rows = [...shown, ...tail];
+  const busy = loading || error != null;
+
+  // Focus lands where the keys work: the search row, else the list.
+  React.useEffect(() => {
+    const frame = requestAnimationFrame(() =>
+      (showSearch ? inputRef.current : listRef.current)?.focus(),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [showSearch]);
+  // A search starts at the top; the page opens on the chosen value (judge 23).
+  const firstChosen = Math.max(
+    0,
+    rows.findIndex((o) => value.includes(o.value)),
+  );
+  const searched = React.useRef(query);
+  React.useEffect(() => {
+    if (searched.current === query) setActive(firstChosen);
+    else {
+      searched.current = query;
+      setActive(0);
+    }
+  }, [query]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Nothing points at, or picks, a row that isn't on screen: while loading or failed the rows
+  // aren't drawn.
+  const activeId =
+    !busy && rows[active] ? `${listId}-${rows[active].value}` : undefined;
+  React.useEffect(() => {
+    if (!activeId) return;
+    document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
+  }, [activeId]);
+
+  const choose = (option: FilterValueOption | undefined) => {
+    if (!option || busy) return;
+    if (option.onSelect) return option.onSelect();
+    const on = value.includes(option.value);
+    if (multiple)
+      onValueChange(
+        on ? value.filter((v) => v !== option.value) : [...value, option.value],
+      );
+    else onValueChange(on ? [] : [option.value]);
+  };
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    if (busy) {
+      if (event.key === "Enter") event.preventDefault();
+      return;
+    }
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActive((i) => Math.min(i + 1, rows.length - 1));
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActive((i) => Math.max(i - 1, 0));
+    } else if (event.key === "Home" && !showSearch) {
+      event.preventDefault();
+      setActive(0);
+    } else if (event.key === "End" && !showSearch) {
+      event.preventDefault();
+      setActive(rows.length - 1);
+    } else if (
+      (event.key === "Enter" || (event.key === " " && !showSearch)) &&
+      !event.nativeEvent.isComposing
+    ) {
+      event.preventDefault();
+      choose(rows[active]);
+    }
+  };
+
+  const row = (option: FilterValueOption, index: number) => {
+    const checked = !option.onSelect && value.includes(option.value);
+    return (
+      <div
+        key={option.value}
+        id={`${listId}-${option.value}`}
+        role="option"
+        aria-selected={checked}
+        data-slot="filter-value-option"
+        data-highlighted={index === active ? "" : undefined}
+        onPointerMove={() => setActive(index)}
+        onClick={() => choose(option)}
+        className="flex h-7 min-w-0 shrink-0 cursor-default items-center gap-2 rounded-item px-2 text-sm data-highlighted:bg-state-hover pointer-coarse:touch-row [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0"
+      >
+        {multiple && !option.onSelect ? <CheckMark checked={checked} /> : null}
+        {option.icon != null ? (
+          <span className="flex shrink-0 items-center text-muted-foreground">
+            {option.icon}
+          </span>
+        ) : null}
+        <span className="flex min-w-0 flex-1 items-center gap-1">
+          <span className="min-w-0 truncate">
+            {option.render ?? option.label}
+          </span>
+          {option.hint != null ? (
+            <span className="text-muted-foreground">{option.hint}</span>
+          ) : null}
+        </span>
+        {!multiple && checked ? (
+          <Check aria-hidden className="ms-auto size-4" />
+        ) : null}
+      </div>
+    );
+  };
+
+  return (
+    <div data-slot="filter-value-list" className="flex min-w-0 flex-col">
+      {showSearch && error == null ? (
+        <PanelSearch
+          data-slot="filter-value-search"
+          // The list scrolls on its own, so the search stands still without sticking (and keeps
+          // its 5px over the first row).
+          className="static -mx-1.25 -mt-1.25 mb-1.25"
+        >
+          <PanelSearchField
+            ref={inputRef}
+            data-autofocus=""
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.currentTarget.value)}
+            placeholder={labels.search}
+            aria-label={labels.search}
+            role="combobox"
+            aria-expanded
+            aria-controls={listId}
+            aria-autocomplete="list"
+            aria-activedescendant={activeId}
+            onKeyDown={onKeyDown}
+            className="[&::-webkit-search-cancel-button]:hidden"
+          />
+        </PanelSearch>
+      ) : null}
+      {error != null ? (
+        <div
+          role="status"
+          data-slot="filter-value-error"
+          className="flex min-h-7 items-center gap-2 ps-2 text-sm text-muted-foreground pointer-coarse:min-h-11"
+        >
+          <span className="min-w-0 flex-1">
+            {typeof error === "string" ? error : labels.error}
+          </span>
+          {onRetry ? (
+            <Button variant="secondary" size="xs" onClick={onRetry}>
+              {labels.retry}
+            </Button>
+          ) : null}
+        </div>
+      ) : loading ? (
+        <div
+          data-slot="filter-value-loading"
+          role="status"
+          className="flex flex-col"
+        >
+          <span className="sr-only">{labels.loading}</span>
+          <OptionSkeletons
+            leading={multiple ? <CheckMark checked={false} /> : null}
+            face={skeleton === "people"}
+          />
+        </div>
+      ) : (
+        <div
+          id={listId}
+          ref={listRef}
+          role="listbox"
+          data-autofocus={showSearch ? undefined : ""}
+          aria-label={labels.list}
+          aria-multiselectable={multiple || undefined}
+          aria-activedescendant={showSearch ? undefined : activeId}
+          tabIndex={showSearch ? -1 : 0}
+          onKeyDown={showSearch ? undefined : onKeyDown}
+          data-slot="filter-value-options"
+          // The list keeps the focus and points at its highlighted row, which is its focus cue:
+          // the global tint over the whole list would read as every row chosen (TBH-4).
+          className="relative -mx-1.25 flex max-h-70 min-w-0 flex-col overflow-x-hidden overflow-y-auto scrollbar-shown overscroll-contain px-1.25 outline-none focus-visible:bg-none pointer-coarse:max-h-110"
+        >
+          {shown.map((option, index) => row(option, index))}
+          {shown.length === 0 ? (
+            <p className="flex h-7 shrink-0 items-center px-2 text-sm text-muted-foreground pointer-coarse:h-11">
+              {labels.noMatch}
+            </p>
+          ) : null}
+          {tail.length > 0 ? (
+            <>
+              <div
+                aria-hidden
+                data-slot="filter-value-divider"
+                className="-mx-1.25 my-1.25 h-px shrink-0 bg-border"
+              />
+              {tail.map((option, index) => row(option, shown.length + index))}
+            </>
+          ) : null}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Props accepted by `FilterValueInput`. */
+export interface FilterValueInputProps {
+  /** The typed value. */
+  value: string;
+  /** Called on every keystroke: the list filters as you type. */
+  onValueChange: (value: string) => void;
+  /**
+   * `number` for a number field.
+   * @default "text"
+   */
+  type?: "text" | "number";
+  /** The field's accessible name ("Quantity"). */
+  "aria-label": string;
+  /**
+   * Enter: the page closes the menu.
+   * @default undefined
+   */
+  onSubmit?: () => void;
+  /**
+   * Shown while empty.
+   * @default undefined
+   */
+  placeholder?: string;
+}
+
+/**
+ * `FilterValueInput` — a number or text field's value page inside Filter: one input, focused, that
+ * reports on every keystroke.
+ *
+ * @example
+ * <FilterValueInput type="number" aria-label="Quantity" value={min} onValueChange={setMin} />
+ */
+export function FilterValueInput({
+  value,
+  onValueChange,
+  type = "text",
+  "aria-label": ariaLabel,
+  onSubmit,
+  placeholder,
+}: FilterValueInputProps) {
+  const ref = React.useRef<HTMLInputElement | null>(null);
+  React.useEffect(() => {
+    const frame = requestAnimationFrame(() => ref.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  return (
+    <div data-slot="filter-value-input" className="p-1">
+      <Input
+        ref={ref}
+        data-autofocus=""
+        type={type}
+        inputMode={type === "number" ? "decimal" : undefined}
+        value={value}
+        aria-label={ariaLabel}
+        placeholder={placeholder}
+        onChange={(event) => onValueChange(event.currentTarget.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && !event.nativeEvent.isComposing)
+            onSubmit?.();
+        }}
+      />
+    </div>
   );
 }

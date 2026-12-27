@@ -1551,6 +1551,33 @@
   scrollbar-gutter: stable;
 }
 
+/* TBH-7 ("Long list"): a list past ten rows shows its thin bar at rest, so the person sees there is
+   more — also where the system hides bars until a scroll (macOS overlay bars). Chromium and Safari
+   draw a styled `::-webkit-scrollbar` as a classic bar that never fades, and Chromium draws it only
+   while `scrollbar-width` and `scrollbar-color` are `auto`; so this resets those two and draws
+   BRD-SCR's pill thumb (6px, `--scrollbar-thumb`, stronger on hover) itself. Firefox keeps
+   base.css's thin bar. */
+@utility scrollbar-shown {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+  &::-webkit-scrollbar {
+    width: calc(var(--spacing) * 1.5);
+    height: calc(var(--spacing) * 1.5);
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background-color: var(--scrollbar-thumb);
+  }
+  &:hover::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb-hover);
+  }
+  &::-webkit-scrollbar-track,
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
 /* ---------------------------------------------------------------------------
  * motion-* — the state-feedback animation vocabulary (VegaStack addition,
  * Phase M). Mount-triggered CSS animations for the "keyed presence" mechanism:

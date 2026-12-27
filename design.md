@@ -3865,7 +3865,9 @@ utilities: `h-8`, `size-4`, `shadow-md`, `z-50`, `bg-foreground/10`, `opacity-50
 MOT-16 (2026-12-15) every duration and easing in a component reads a motion token
 (`duration-instant|quick|quick-exit|state|state-exit|layout`, `ease-standard|enter|exit|emphasized|spring`),
 never `duration-<number>`, `ease-[…]`, a literal `cubic-bezier` or `transition-all`; transform and
-opacity only; exits faster than entries. Menus, popovers, tooltips and dialogs enter on `quick`
+opacity only; exits faster than entries. Menus, selects, comboboxes and popovers enter on
+`instant` (100ms, the dropdown standard TBH-7, so a menu is there as the finger lifts; their
+`quick-exit` leave is the one exit not faster than its entry); tooltips and dialogs enter on `quick`
 (scale .98→1, 4px from the trigger) and leave on `quick-exit`; sheets enter on `layout`/`enter`
 and leave on `state-exit`; toasts enter on `layout` and leave on `quick-exit`; a switch knob moves
 on `instant`; a check glyph arrives scale .9→1 on `quick`; tabs share one sliding `TabsIndicator`

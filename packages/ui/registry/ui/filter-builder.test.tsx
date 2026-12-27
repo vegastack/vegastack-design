@@ -48,22 +48,27 @@ const VOCABULARY: FilterField<string>[] = [
 function Controlled({
   initial,
   onChange,
+  width = 576,
   ...props
 }: Partial<React.ComponentProps<typeof FilterBuilder<string>>> & {
   initial: Group;
   onChange?: (v: Group) => void;
+  /** The panel's width: the Advanced filter panel's by default; below 448px it lists summaries. */
+  width?: number;
 }) {
   const [tree, setTree] = React.useState<Group>(initial);
   return (
-    <FilterBuilder<string>
-      vocabulary={VOCABULARY}
-      value={tree}
-      onValueChange={(next) => {
-        setTree(next);
-        onChange?.(next);
-      }}
-      {...props}
-    />
+    <div style={{ width }}>
+      <FilterBuilder<string>
+        vocabulary={VOCABULARY}
+        value={tree}
+        onValueChange={(next) => {
+          setTree(next);
+          onChange?.(next);
+        }}
+        {...props}
+      />
+    </div>
   );
 }
 
@@ -208,15 +213,17 @@ test('DS-28: switching "is" → "is any of" clears a scalar; a same-shape switch
       ],
     });
     return (
-      <FilterBuilder<string | string[]>
-        vocabulary={LIST_VOCABULARY}
-        editors={{ text: () => <span aria-label="Stage value" /> }}
-        value={tree}
-        onValueChange={(next) => {
-          setTree(next);
-          onChange(next);
-        }}
-      />
+      <div style={{ width: 576 }}>
+        <FilterBuilder<string | string[]>
+          vocabulary={LIST_VOCABULARY}
+          editors={{ text: () => <span aria-label="Stage value" /> }}
+          value={tree}
+          onValueChange={(next) => {
+            setTree(next);
+            onChange(next);
+          }}
+        />
+      </div>
     );
   }
   const screen = await render(<ListControlled />);
@@ -266,42 +273,141 @@ test("nested groups render as nested fieldsets and can flip and/or", async () =>
   expect((groups[1] as HTMLElement).dataset.op).toBe("or");
   expect((groups[1] as HTMLElement).tagName).toBe("FIELDSET");
   // Flip the nested group's op.
-  const matchTypes = screen.getByRole("combobox", { name: "Match type" });
-  await matchTypes.nth(1).click();
-  await screen.getByRole("option", { name: "All conditions match" }).click();
+  await screen.getByRole("combobox", { name: "Match type" }).click();
+  await screen.getByRole("option", { name: "Match all" }).click();
   const next = onChange.mock.calls.at(-1)![0] as Group;
   expect((next.children[0] as Group).op).toBe("and");
 });
 
-test("the depth cap disables add-group with a readable reason", async () => {
-  const screen = await render(
-    <Controlled
-      initial={{
+test("TBH-5: a saved filter with groups inside groups opens whole, stays editable and goes back unchanged when untouched", async () => {
+  // Three levels deep, as an older builder could save: deeper than new groups can be made.
+  const saved: Group = {
+    type: "group",
+    op: "or",
+    children: [
+      { type: "condition", field: "stage", operator: "is", value: "won" },
+      {
         type: "group",
         op: "and",
-        children: [{ type: "group", op: "and", children: [] }],
-      }}
-      maxDepth={2}
-    />,
+        children: [
+          { type: "condition", field: "owner", operator: "is", value: "ana" },
+          {
+            type: "group",
+            op: "or",
+            children: [
+              {
+                type: "condition",
+                field: "stage",
+                operator: "is-not",
+                value: "lost",
+              },
+              { type: "condition", field: "owner", operator: "is-empty" },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+  const original = structuredClone(saved);
+  const onChange = vi.fn();
+  const screen = await render(
+    <Controlled initial={saved} onChange={onChange} />,
   );
-  // The nested group (depth 2) is at the cap; its add-group is disabled.
-  // DOM order: the nested group's footer renders before the root's.
-  const addGroupButtons = screen.getByRole("button", {
-    name: "Add condition group",
-  });
-  const nested = addGroupButtons.nth(0).element() as HTMLButtonElement;
-  const root = addGroupButtons.nth(1).element() as HTMLButtonElement;
-  expect(root.getAttribute("aria-disabled")).not.toBe("true");
-  expect(nested.getAttribute("aria-disabled")).toBe("true");
-  // The reason is VISIBLE text beside the affordance, so it is readable by
-  // everyone rather than only by a screen reader that reaches the control.
-  const reason = document.querySelector(
-    '[data-slot="filter-builder-cap-reason"]',
+  // Shown fully: every group and every condition, with its own value.
+  expect(
+    document.querySelectorAll('[data-slot="filter-builder-group"]'),
+  ).toHaveLength(3);
+  expect(conditionRows()).toHaveLength(4);
+  for (const text of ["won", "ana", "lost"])
+    expect(
+      Array.from(document.querySelectorAll("input")).some(
+        (input) => input.value === text,
+      ),
+    ).toBe(true);
+  // Opening a picker and leaving it, and choosing what is already chosen, change nothing.
+  await screen.getByRole("combobox", { name: "Match type" }).first().click();
+  await userEvent.keyboard("{Escape}");
+  await screen.getByRole("button", { name: "Match any" }).click();
+  expect(onChange).not.toHaveBeenCalled();
+  expect(saved).toEqual(original);
+  // Editable at the deepest level: only that value changes, everything else stays as saved.
+  const deep = Array.from(document.querySelectorAll("input")).find(
+    (input) => input.value === "lost",
+  )!;
+  await userEvent.fill(deep, "lost-deal");
+  const next = onChange.mock.calls.at(-1)![0] as Group;
+  const expected = structuredClone(original);
+  ((expected.children[1] as Group).children[1] as Group).children[0] = {
+    type: "condition",
+    field: "stage",
+    operator: "is-not",
+    value: "lost-deal",
+  };
+  expect(next).toEqual(expected);
+  // The narrow form (a phone's sheet) lists every condition too.
+  await screen.rerender(
+    <Controlled initial={original} onChange={onChange} width={360} />,
   );
-  expect(reason?.textContent).toContain("levels deep");
+  await expect
+    .poll(
+      () =>
+        document.querySelectorAll('[data-slot="filter-builder-summary"]')
+          .length,
+    )
+    .toBe(4);
 });
 
-test("the condition cap disables add-condition but never add-group (restructuring stays possible)", async () => {
+test("TBH-5: Turn into group wraps one root condition; Ungroup puts it back as it was", async () => {
+  const start: Group = {
+    type: "group",
+    op: "and",
+    children: [
+      { type: "condition", field: "stage", operator: "is", value: "a" },
+      { type: "condition", field: "owner", operator: "is", value: "b" },
+    ],
+  };
+  const onChange = vi.fn();
+  const screen = await render(
+    <Controlled initial={start} onChange={onChange} />,
+  );
+  await screen
+    .getByRole("button", { name: "Condition actions" })
+    .nth(1)
+    .click();
+  await screen.getByRole("menuitem", { name: "Turn into group" }).click();
+  const grouped = onChange.mock.calls.at(-1)![0] as Group;
+  expect(grouped.children[1]).toEqual({
+    type: "group",
+    op: "or",
+    children: [start.children[1]],
+  });
+  // Focus stays with the condition that moved: its field picker inside the new group (TBH-5).
+  await expect
+    .poll(() => document.activeElement?.closest("fieldset fieldset") != null)
+    .toBe(true);
+  // New groups are one level deep: a condition inside a group offers no Turn into group.
+  await screen
+    .getByRole("button", { name: "Condition actions" })
+    .nth(1)
+    .click();
+  await expect
+    .element(screen.getByRole("menuitem", { name: "Turn into group" }))
+    .not.toBeInTheDocument();
+  await userEvent.keyboard("{Escape}");
+  await screen.getByRole("button", { name: "Group actions" }).click();
+  await screen.getByRole("menuitem", { name: "Ungroup" }).click();
+  expect(onChange.mock.calls.at(-1)![0]).toEqual(start);
+  await expect
+    .poll(
+      () =>
+        document.activeElement !== document.body &&
+        document.activeElement?.closest("fieldset fieldset") == null &&
+        document.activeElement?.closest("[data-slot=filter-builder]") != null,
+    )
+    .toBe(true);
+});
+
+test("the condition cap disables Add condition", async () => {
   const screen = await render(
     <Controlled
       initial={{
@@ -319,12 +425,6 @@ test("the condition cap disables add-condition but never add-group (restructurin
     .getByRole("button", { name: "Add condition" })
     .element() as HTMLButtonElement;
   expect(addCondition.getAttribute("aria-disabled")).toBe("true");
-  const addGroup = screen
-    .getByRole("button", { name: "Add condition group" })
-    .element() as HTMLButtonElement;
-  // An empty group adds zero conditions — at the cap the user may still
-  // restructure the filter.
-  expect(addGroup.getAttribute("aria-disabled")).not.toBe("true");
 });
 
 test("removing a condition moves focus to the NEXT sibling; removing the last focuses add-condition", async () => {
@@ -386,30 +486,32 @@ test("readOnly renders removable FilterChip summaries that prune the tree", asyn
   expect(next.children[0]!.type).toBe("group");
 });
 
-test("keyboard-only: build and remove a nested condition without a pointer", async () => {
-  const { userEvent } = await import("vitest/browser");
-  const screen = await render(<Controlled initial={EMPTY} />);
-  // Add a group by keyboard.
+test("keyboard-only: group a condition and remove it without a pointer", async () => {
+  const screen = await render(
+    <Controlled
+      initial={{
+        type: "group",
+        op: "and",
+        children: [
+          { type: "condition", field: "stage", operator: "is", value: "a" },
+        ],
+      }}
+    />,
+  );
   (
     screen
-      .getByRole("button", { name: "Add condition group" })
+      .getByRole("button", { name: "Condition actions" })
       .element() as HTMLElement
   ).focus();
   await userEvent.keyboard("{Enter}");
+  await expect
+    .element(screen.getByRole("menuitem", { name: "Turn into group" }))
+    .toBeVisible();
+  await userEvent.keyboard("{ArrowDown}{Enter}");
   expect(
     document.querySelectorAll('[data-slot="filter-builder-group"]'),
   ).toHaveLength(2);
-  // Add a condition INSIDE the nested group by keyboard (its add button
-  // renders before the root's).
-  (
-    screen
-      .getByRole("button", { name: "Add condition" })
-      .nth(0)
-      .element() as HTMLElement
-  ).focus();
-  await userEvent.keyboard("{Enter}");
-  expect(conditionRows()).toHaveLength(1);
-  // Remove it by keyboard; focus policy lands on the group's add button.
+  // Remove it by keyboard; focus lands on its group's Add condition.
   (
     screen
       .getByRole("button", { name: "Remove Stage condition" })
@@ -520,16 +622,18 @@ function RuleBuilder(
   const { initial = RULE, ...rest } = props;
   const [tree, setTree] = React.useState<AnyGroup>(initial);
   return (
-    <FilterBuilder<unknown>
-      vocabulary={RULES}
-      editors={{
-        option: OptionValueEditor,
-        number: NumberValueEditor,
-      }}
-      value={tree}
-      onValueChange={setTree}
-      {...rest}
-    />
+    <div style={{ width: 576 }}>
+      <FilterBuilder<unknown>
+        vocabulary={RULES}
+        editors={{
+          option: OptionValueEditor,
+          number: NumberValueEditor,
+        }}
+        value={tree}
+        onValueChange={setTree}
+        {...rest}
+      />
+    </div>
   );
 }
 
@@ -566,10 +670,7 @@ test("OptionsValueEditor round-trips a list value (DS-42)", async () => {
   );
   expect(screen.container.textContent).toContain("Non-dimmable");
   await screen.getByRole("combobox", { name: "Dimming values" }).click();
-  // A SearchableSelect multiple: the panel has a search field and stays open while picking.
-  await expect
-    .element(screen.getByRole("combobox", { name: "Search options" }))
-    .toBeInTheDocument();
+  // A SearchableSelect multiple: the panel stays open while picking (a search row only from 9 options).
   await screen.getByRole("option", { name: "DALI" }).click();
   expect(onValueChange).toHaveBeenLastCalledWith(["none", "dali"]);
 });
@@ -714,15 +815,17 @@ function R4Builder({
 }) {
   const [tree, setTree] = React.useState(initial);
   return (
-    <FilterBuilder<unknown>
-      vocabulary={R4_VOCABULARY}
-      editors={R4_EDITORS}
-      value={tree}
-      onValueChange={(next) => {
-        setTree(next);
-        onChange?.(next);
-      }}
-    />
+    <div style={{ width: 576 }}>
+      <FilterBuilder<unknown>
+        vocabulary={R4_VOCABULARY}
+        editors={R4_EDITORS}
+        value={tree}
+        onValueChange={(next) => {
+          setTree(next);
+          onChange?.(next);
+        }}
+      />
+    </div>
   );
 }
 
@@ -816,7 +919,6 @@ const SORT_FIELDS = [
   {
     key: "qty",
     label: "Qty",
-    directions: { ascending: "Smallest first", descending: "Largest first" },
   },
   { key: "name", label: "Name" },
   { key: "owner", label: "Owner" },
@@ -849,12 +951,21 @@ function SortHarness({
 test("SortBuilder: add up to the max, change direction, reorder from the keyboard, remove", async () => {
   const onChange = vi.fn();
   const screen = await render(<SortHarness onChange={onChange} />);
+  // Add sort opens the fields still free; one press sorts.
   await screen.getByRole("button", { name: "Add sort" }).click();
+  await expect
+    .element(screen.getByRole("option", { name: "Due" }))
+    .not.toBeInTheDocument();
+  await screen.getByRole("option", { name: "Name" }).click();
   expect(onChange.mock.lastCall![0]).toEqual([
     { key: "due", dir: "asc" },
     { key: "qty", dir: "desc" },
     { key: "name", dir: "asc" },
   ]);
+  // The new sort's direction takes the focus, so the keys go on from there (TBH-6).
+  await expect
+    .poll(() => document.activeElement?.getAttribute("aria-label"))
+    .toBe("Name direction");
   // Three is the most: "Add sort" goes, a note says the limit.
   await expect
     .element(screen.getByRole("button", { name: "Add sort" }))
@@ -863,9 +974,9 @@ test("SortBuilder: add up to the max, change direction, reorder from the keyboar
   await screen.getByRole("combobox", { name: "Due direction" }).click();
   await screen.getByRole("option", { name: "Descending" }).click();
   expect(onChange.mock.lastCall![0][0]).toEqual({ key: "due", dir: "desc" });
-  // A field that brings its own words shows them, also in its menu.
+  // Every field reads Ascending and Descending, also one that still passes its own words (TBH-6).
   await screen.getByRole("combobox", { name: "Qty direction" }).click();
-  await screen.getByRole("option", { name: "Smallest first" }).click();
+  await screen.getByRole("option", { name: "Ascending" }).click();
   expect(onChange.mock.lastCall![0][1]).toEqual({ key: "qty", dir: "asc" });
   // The move-mode keyboard path SortableList owns.
   const handle = screen.getByRole("button", { name: "Reorder Qty" });
@@ -876,6 +987,18 @@ test("SortBuilder: add up to the max, change direction, reorder from the keyboar
   ).toEqual(["qty", "due", "name"]);
   await screen.getByRole("button", { name: "Remove sort by Name" }).click();
   expect(onChange.mock.lastCall![0]).toHaveLength(2);
+});
+
+test("SortBuilder: with no sort the menu is the field list; typing narrows it, Enter sorts", async () => {
+  const onChange = vi.fn();
+  await render(
+    <SortBuilder vocabulary={SORT_FIELDS} value={[]} onChange={onChange} />,
+  );
+  await expect
+    .poll(() => document.activeElement?.getAttribute("aria-label"))
+    .toBe("Search fields");
+  await userEvent.keyboard("na{Enter}");
+  expect(onChange).toHaveBeenLastCalledWith([{ key: "name", dir: "asc" }]);
 });
 
 test("GroupByPicker: two levels at most, each field once; read-only chips", async () => {
@@ -944,16 +1067,9 @@ test("SortBuilder and GroupByPicker: with every field already used, Add is gone 
   ).toHaveLength(0);
 });
 
-test("SortBuilder: changing a row's field keeps the row (its picker keeps focus); a disabled summary is inert", async () => {
-  const screen = await render(<SortHarness />);
-  const picker = screen.getByRole("combobox", { name: "Sort field 1" });
-  await picker.click();
-  await screen.getByRole("option", { name: "Name" }).click();
-  await expect
-    .poll(() => document.activeElement?.getAttribute("aria-label"))
-    .toBe("Sort field 1");
+test("SortBuilder: a disabled summary is inert", async () => {
   const onChange = vi.fn();
-  await screen.rerender(
+  const screen = await render(
     <SortBuilder
       readOnly
       disabled
@@ -969,7 +1085,7 @@ test("SortBuilder: changing a row's field keeps the row (its picker keeps focus)
   ).toBe(true);
 });
 
-test.each([372, 458])(
+test.each([460, 576])(
   "in %d px a long field name ends in the panel, clear of the operator and the ×",
   async (width) => {
     const sheet = document.createElement("style");
@@ -981,6 +1097,7 @@ test.each([372, 458])(
     const screen = await render(
       <div style={{ width }} data-testid="panel">
         <Controlled
+          width={width}
           vocabulary={[{ ...VOCABULARY[0]!, key: "why", label }]}
           initial={{
             type: "group",
@@ -1009,9 +1126,39 @@ test.each([372, 458])(
     expect(
       [field!, value].some((box) => Math.abs(middle(box) - middle(remove)) < 3),
     ).toBe(true);
-    // The × hangs 6px out, into the panel's padding, so its glyph ends where the fields begin.
+    // The × stays inside the panel.
     expect(remove.right).toBeLessThanOrEqual(
-      at(screen.getByTestId("panel").element()).right + 6,
+      at(screen.getByTestId("panel").element()).right,
     );
   },
 );
+
+test("a chosen value the options no longer list stays chosen until it is removed", async () => {
+  const onValueChange = vi.fn();
+  const screen = await render(
+    <OptionsValueEditor
+      field={{
+        key: "tags",
+        label: "Tags",
+        type: "options",
+        operators: [{ value: "in", label: "is any of" }],
+        options: [
+          { value: "b", label: "Bravo" },
+          { value: "c", label: "Charlie" },
+        ],
+      }}
+      operator="in"
+      value={["a", "b"]}
+      onValueChange={onValueChange}
+      aria-label="Tags value"
+    />,
+  );
+  await screen.getByRole("combobox", { name: "Tags value" }).click();
+  await screen.getByRole("option", { name: "Charlie" }).click();
+  await expect.poll(() => onValueChange.mock.calls.length).toBe(1);
+  expect([...(onValueChange.mock.lastCall?.[0] ?? [])].sort()).toEqual([
+    "a",
+    "b",
+    "c",
+  ]);
+});

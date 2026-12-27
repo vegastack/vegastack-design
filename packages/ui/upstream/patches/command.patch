@@ -103,8 +103,10 @@
 #     `--state-hover` / `--state-pressed` over any fill) instead of opaque
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
+#   BRD-12 (TBH-7): whether any row is checked is a `data-any-checked` state on the root, read from the
+#     list, so the check column needs no `:has()` rule before another selector.
 diff --git a/command.tsx b/command.tsx
-index 5cb64c9..5f12fa0 100644
+index 5cb64c9..9fbeabe 100644
 --- a/command.tsx
 +++ b/command.tsx
 @@ -1,8 +1,9 @@
@@ -121,7 +123,7 @@ index 5cb64c9..5f12fa0 100644
  
  import {
    Dialog,
-@@ -10,42 +11,286 @@ import {
+@@ -10,42 +11,305 @@ import {
    DialogDescription,
    DialogHeader,
    DialogTitle,
@@ -336,6 +338,24 @@ index 5cb64c9..5f12fa0 100644
 +    return () => setActions((n) => n - 1);
 +  }, []);
 +  const [loading, setLoading] = React.useState<string | null>(null);
++  // Whether any row is checked: the check column exists only then. Read from what the list draws,
++  // so no style rule has to ask the root what it holds.
++  const [anyChecked, setAnyChecked] = React.useState(false);
++  React.useLayoutEffect(() => {
++    const node = rootRef.current;
++    if (!node) return;
++    const read = () =>
++      setAnyChecked(node.querySelector('[data-checked="true"]') != null);
++    read();
++    const observer = new MutationObserver(read);
++    observer.observe(node, {
++      subtree: true,
++      childList: true,
++      attributes: true,
++      attributeFilter: ["data-checked"],
++    });
++    return () => observer.disconnect();
++  }, []);
 +  const registry = React.useMemo<CommandActionsRegistry>(
 +    () => ({ count: actions, add, say: setLoading }),
 +    [actions, add],
@@ -353,6 +373,7 @@ index 5cb64c9..5f12fa0 100644
 +    <CommandRegistryContext.Provider value={registry}>
 +      <CommandPrimitive
 +        data-slot="command"
++        data-any-checked={anyChecked ? "" : undefined}
 +        className={cn(
 +          "flex min-h-0 size-full flex-col overflow-hidden rounded-bubble! bg-popover p-1 text-popover-foreground in-data-[slot=popover-positioner]:p-0",
 +          className,
@@ -430,7 +451,7 @@ index 5cb64c9..5f12fa0 100644
  }) {
    return (
      <Dialog {...props}>
-@@ -55,67 +300,414 @@ function CommandDialog({
+@@ -55,67 +319,414 @@ function CommandDialog({
        </DialogHeader>
        <DialogContent
          className={cn(
@@ -863,7 +884,7 @@ index 5cb64c9..5f12fa0 100644
  }
  
  function CommandGroup({
-@@ -126,45 +718,81 @@ function CommandGroup({
+@@ -126,45 +737,81 @@ function CommandGroup({
      <CommandPrimitive.Group
        data-slot="command-group"
        className={cn(
@@ -946,7 +967,7 @@ index 5cb64c9..5f12fa0 100644
 +          checkable list) without a shortcut keeps it, and only while some row is checked, so a plain row's trailing text reaches the row's end. */}
 +      <CheckIcon
 +        data-slot="command-item-check"
-+        className="ms-auto hidden size-4 opacity-0 group-data-[checked=true]/command-item:opacity-100 [[data-slot=command]:has([data-checked=true])_[data-checked]:not(:has([data-slot=command-shortcut]))>&]:block"
++        className="ms-auto hidden size-4 opacity-0 group-data-[checked=true]/command-item:opacity-100 in-data-any-checked:group-data-checked/command-item:block [[data-slot=command-shortcut]~&]:hidden"
 +      />
      </CommandPrimitive.Item>
 -  )
@@ -954,7 +975,7 @@ index 5cb64c9..5f12fa0 100644
  }
  
  function CommandShortcut({
-@@ -176,21 +804,70 @@ function CommandShortcut({
+@@ -176,21 +823,70 @@ function CommandShortcut({
        data-slot="command-shortcut"
        className={cn(
          "ms-auto text-xs tracking-widest text-muted-foreground group-data-selected/command-item:text-foreground",

@@ -30,6 +30,8 @@ function Picker(props: Partial<SearchableSelectProps<Project>>) {
       searchPlaceholder="Search projects…"
       placeholder="Select project"
       emptyMessage="No project found."
+      // Three projects: below the standard's search threshold, so the search is asked for.
+      searchable
       {...(props as Record<string, unknown>)}
     />
   );
@@ -517,6 +519,7 @@ function SelectAllPicker({
       searchLabel="Search projects"
       placeholder="Select projects"
       aria-label="Projects"
+      searchable
       selectAll={{ label: (n) => `All ${n} projects` }}
       {...(props as Record<string, unknown>)}
     />
@@ -646,4 +649,25 @@ test("selectAll follows isItemEqualToValue, as the rows do", async () => {
     .toHaveAttribute("data-state", "checked");
   await screen.getByRole("option", { name: "All 3 projects" }).click();
   expect(onChange).toHaveBeenLastCalledWith([]);
+});
+
+test("a short list without a search row keeps the full keys", async () => {
+  const onValueChange = vi.fn();
+  const screen = await render(
+    <Picker searchable={undefined} onValueChange={onValueChange} />,
+  );
+  const trigger = screen.getByRole("combobox", { name: "Select project" });
+  (trigger.element() as HTMLElement).focus();
+  // Type-ahead and Enter pick, arrows move, Escape closes and the keys go back to the trigger.
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(screen.getByRole("listbox")).toBeVisible();
+  expect(document.querySelector('[data-slot="combobox-input"]')).toBeNull();
+  await userEvent.keyboard("c");
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(() => onValueChange.mock.lastCall?.[0]?.id).toBe("cinder");
+  (trigger.element() as HTMLElement).focus();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(screen.getByRole("listbox")).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => document.activeElement).toBe(trigger.element());
 });

@@ -2547,9 +2547,12 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/field",
-        "@vegastack/input-group",
         "@vegastack/list-toolbar",
-        "@vegastack/spinner"
+        "@vegastack/spinner",
+        "@vegastack/filter-builder",
+        "@vegastack/select",
+        "@vegastack/input",
+        "@vegastack/panel-search"
       ],
       "files": [
         {
@@ -4067,7 +4070,10 @@
         "@vegastack/select",
         "@vegastack/sortable-list",
         "@vegastack/use-async-search",
-        "@vegastack/panel-row"
+        "@vegastack/panel-row",
+        "@vegastack/dropdown-menu",
+        "@vegastack/toggle-group",
+        "@vegastack/panel-search"
       ],
       "files": [
         {
@@ -16558,6 +16564,9 @@
         "@vegastack/design-tokens@^0.57.0"
       ],
       "registryDependencies": [
+        "@vegastack/drawer",
+        "@vegastack/use-media-query",
+        "@vegastack/page-layout",
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/combobox",
@@ -16568,7 +16577,6 @@
         "@vegastack/person-avatar",
         "@vegastack/quiet-focus",
         "@vegastack/select",
-        "@vegastack/skeleton",
         "@vegastack/spinner"
       ],
       "files": [
@@ -16658,7 +16666,8 @@
         "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
         "@vegastack/searchable-select",
-        "@vegastack/spinner"
+        "@vegastack/spinner",
+        "@vegastack/skeleton"
       ],
       "files": [
         {
