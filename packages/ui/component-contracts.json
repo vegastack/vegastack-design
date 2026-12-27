@@ -30422,6 +30422,10 @@
               "values": [""]
             },
             {
+              "name": "data-empty",
+              "values": [""]
+            },
+            {
               "name": "data-invalid",
               "values": [""]
             },

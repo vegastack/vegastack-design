@@ -1,4 +1,4 @@
-// @vegastack panel-row@0.209.0 sha256-Plo+0hmgROYUCqCLGbEr9X88Tnk5yeeSXngulEg8SiQ=
+// @vegastack panel-row@0.209.0 sha256-b8k3HOP8Cny+YFCigrnojmw3D/kWDmOrNmh/C6Lx2pE=
 
 /**
  * panel-row — the ONE row of a panel that is made of rows: a menu's 28px line, for a popover whose
@@ -13,17 +13,18 @@
  * Every class is a literal so a consumer's Tailwind scanner sees it.
  */
 
-/** A row. `ps`/`pe`, not `px`: a `SelectTrigger` states its own padding so, and `px` would lose to it. */
+/** A row, 44px on a touch screen. `ps`/`pe`, not `px`: a `SelectTrigger` states its own padding so, and `px` would lose to it. */
 export const panelRowClasses =
-  "h-7 min-w-0 rounded-item border-0 ps-2 pe-2 text-sm font-normal [&_svg:not([class*='size-'])]:size-4";
+  "h-7 pointer-coarse:h-11 min-w-0 rounded-item border-0 ps-2 pe-2 text-sm font-normal [&_svg:not([class*='size-'])]:size-4";
 
-/** A flush `SortableList` of rows: they stand one under the other, 44px each on a touch screen. */
+/** A flush `SortableList` of rows: they stand one under the other, 44px each on a touch
+ *  screen (a `SelectTrigger` in one keeps its own height). */
 export const panelRowListClasses =
-  "**:data-[slot=sortable-list-item]:py-0 pointer-coarse:**:data-[slot=sortable-list-item]:py-2";
+  "**:data-[slot=sortable-list-item]:py-0 pointer-coarse:**:data-[slot=sortable-list-item]:min-h-11";
 
 /** The last row, "Add sort": its + where the rows' text or grips start, its words 36px in. */
 export const panelAddRowClasses =
-  "w-full justify-start gap-1.5 text-muted-foreground pointer-coarse:h-11";
+  "w-full justify-start gap-1.5 text-muted-foreground";
 
 /** A row's text beside a 24px grip: 36px in, on the add row's words. */
 export const panelRowBesideGripClasses = "ps-1.5";

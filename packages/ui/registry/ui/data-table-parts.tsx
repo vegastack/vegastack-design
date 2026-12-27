@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.208.1 sha256-yHnfP1wUke7LE+KD2hC6evFzV7Q1L+2+9jR9kZHQcKE=
+// @vegastack data-table-parts@0.208.1 sha256-tHjD24EwYx2MFsAS0LrhvhxYt1lm1Nf3WlNu0FV7dbw=
 
 "use client";
 
@@ -2445,7 +2445,11 @@ export function GridSummaryCell({
                 )
               ) : null}
             </SelectTrigger>
-            <SelectContent alignItemWithTrigger={false} align="start">
+            <SelectContent
+              alignItemWithTrigger={false}
+              align="start"
+              className="min-w-32"
+            >
               <SelectItem value={SUMMARY_NONE}>{noneLabel}</SelectItem>
               {options.map((option) => (
                 <SelectItem key={option.value} value={option.value}>

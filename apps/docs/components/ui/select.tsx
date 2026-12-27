@@ -1,4 +1,4 @@
-// @vegastack select@0.208.1 sha256-n76KpkqM0JzZPtpOAPH+H1SZr0scrNi4dthMoNBu2Y8=
+// @vegastack select@0.208.1 sha256-+V5GOnwpcuxIagNmLd3YawmZZxWxlwOwjMUglyhRrAY=
 
 "use client";
 
@@ -460,10 +460,10 @@ function SelectContent({
           data-align-trigger={alignItemWithTrigger}
           data-wrap={wrap ? "" : undefined}
           className={cn(
-            "group/select-content relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) flex flex-col overflow-hidden rounded-card bg-popover text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[align-trigger=true]:w-[calc(var(--anchor-width)+--spacing(1.5))] data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
+            "group/select-content relative isolate z-50 max-h-(--available-height) w-max min-w-[max(--spacing(32),var(--anchor-width))] max-w-[min(var(--available-width),max(--spacing(96),var(--anchor-width)))] data-wrap:w-(--anchor-width) origin-(--transform-origin) flex flex-col overflow-hidden rounded-card bg-popover text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[align-trigger=true]:min-w-[calc(var(--anchor-width)+--spacing(1.5))] data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
             // A11Y-24: a finger's rows are wider than the trigger they open from, so the popup grows with
             // them, never past the screen.
-            "pointer-coarse:w-max pointer-coarse:max-w-(--available-width) pointer-coarse:data-[align-trigger=true]:w-max",
+            "pointer-coarse:w-max pointer-coarse:max-w-(--available-width)",
             className,
           )}
           {...props}
@@ -545,7 +545,7 @@ function SelectItem({
         )}
         {...props}
       >
-        <SelectPrimitive.ItemText className="flex flex-1 shrink-0 items-center gap-2 whitespace-nowrap pointer-coarse:shrink pointer-coarse:wrap-anywhere pointer-coarse:whitespace-normal group-data-wrap/select-content:shrink group-data-wrap/select-content:whitespace-normal group-data-wrap/select-content:wrap-anywhere">
+        <SelectPrimitive.ItemText className="flex flex-1 items-center gap-2 wrap-anywhere">
           {children}
         </SelectPrimitive.ItemText>
         <SelectPrimitive.ItemIndicator

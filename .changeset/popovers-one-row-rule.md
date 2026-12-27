@@ -10,6 +10,9 @@
 - **`FilterBuilder`:** in a narrow box the value takes a full line of its own and the × stays at the end of the first line.
 - **`Command` in a popover:** its search and rows stand on the menu's inset, so status, people, space and country pickers match every other menu.
 - **`Select`, `Combobox`, `Command`:** the check's column is there only while a row is checked, or in a list with several choices.
+- **`Select`:** its list is as wide as its longest option, never narrower than the trigger; past 384px an option wraps in place of being cut at the edge.
+- **`FieldCell` editors:** a wide field's list of choices, people or records is as wide as names need, not as the field.
+- **`DestinationPicker`:** no empty line under the tree until a place is refused.
 - **Menus:** many fixed and least widths are gone, so a menu is as wide as its words. Rows with `inset` start exactly under the words of rows with an icon.
 - **`MembersStack`:** its popover is as wide as its people.
 - **`FieldCellDisplay` in a property row:** the value stands on its label's line, and a tick box you can change is a Tab stop.

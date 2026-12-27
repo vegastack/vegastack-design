@@ -1,4 +1,4 @@
-// @vegastack display-menu@0.208.1 sha256-B1F8WDjCxr6dE4G+eMSQwBgJZd5xSuQUblzfB8iIt0I=
+// @vegastack display-menu@0.208.1 sha256-6b9pvdxrIIT9oO5twkYZpK/MjUcW6YlS7sCj8xR0PAE=
 
 "use client";
 
@@ -222,7 +222,7 @@ function DisplayRow({
     <div
       data-slot="display-menu-row"
       className={cn(
-        "flex min-h-7 min-w-0 items-center justify-between gap-3 px-2 py-0.5 text-sm",
+        "flex min-h-7 min-w-0 items-center justify-between gap-3 px-2 py-0.5 text-sm pointer-coarse:min-h-11",
         className,
       )}
     >
@@ -512,7 +512,10 @@ export function DisplayMenu({
               <Button
                 variant="ghost"
                 size="xs"
-                className={cn(panelRowClasses, "text-muted-foreground")}
+                className={cn(
+                  panelRowClasses,
+                  "text-muted-foreground pointer-coarse:h-7",
+                )}
                 onClick={columns.onShowAll}
               >
                 {labels.showAll}

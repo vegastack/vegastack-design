@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.208.1 sha256-kdVyRF2Xjm5BBss+j7w9WXBSIdPUKqbx44VmNGVctRA=
+// @vegastack field-cell@0.208.1 sha256-ePO2jZM0VHdn7OFjG0/yndHAhiYNQt0NqZePMbu6pvw=
 
 "use client";
 
@@ -1648,6 +1648,7 @@ function RecordLinkEditor({
       searchLabel="Search records"
       size="sm"
       flat={flat}
+      contentClassName="min-w-56 max-w-96"
       {...a11y}
     />
   );
@@ -2044,6 +2045,8 @@ export function FieldInput({
         searchLabel: "Search options",
         defaultSearch,
         size: "sm" as const,
+        // A wide field's list is as wide as names need, not as the field.
+        contentClassName: "min-w-56 max-w-80",
         ...a11y,
       };
       if (type === "multi_choice") {
@@ -2090,6 +2093,8 @@ export function FieldInput({
         search: config.searchPeople,
         defaultSearch,
         size: "sm" as const,
+        // A wide field's list is as wide as names need, not as the field.
+        contentClassName: "max-w-80",
         ...a11y,
       };
       if (config.multiple) {
@@ -2236,7 +2241,7 @@ function ChoiceCellEditor({
     defaultSearch,
     "aria-label": label,
     // A narrow column still gets a list its option names fit in.
-    contentClassName: "min-w-56",
+    contentClassName: "min-w-56 max-w-80",
     ref: trigger,
     open,
     onOpenChange: (next: boolean) => {

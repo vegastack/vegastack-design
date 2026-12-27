@@ -1,4 +1,4 @@
-// @vegastack sort-menu@0.208.1 sha256-gHzbQ0adVIBBht2rfjR9eJPmWojrnVHnAPJqlEQ13nc=
+// @vegastack sort-menu@0.208.1 sha256-jS9KP19njn4ihe6GH8y1Q6bfXmRbMj5KhY/0Nt1uVb8=
 
 "use client";
 
@@ -142,7 +142,7 @@ function SortMenuOption({
     <RadioPrimitive.Root
       value={value}
       data-slot="sort-menu-option"
-      className="group/sort-option flex h-7 w-full cursor-pointer items-center justify-between gap-1.5 rounded-item px-2 text-sm text-foreground outline-none state-layer data-disabled:opacity-50"
+      className="group/sort-option flex h-7 pointer-coarse:h-11 w-full cursor-pointer items-center justify-between gap-1.5 rounded-item px-2 text-sm text-foreground outline-none state-layer data-disabled:opacity-50"
     >
       <span className="min-w-0 truncate">
         {children}

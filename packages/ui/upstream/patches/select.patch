@@ -4,7 +4,8 @@
 #   BRD-12: a row keeps the check's room (`pe-8`) only while a row is checked, or in a list with several choices.
 #   A11Y-24 (rewritten 23-12-2026; the design file's `PMenu`; coordinator, 23-12-2026, not the operator's own words): on a coarse
 #     pointer every row wears `touch-row`, and the popup grows from the trigger's width to its longest
-#     row's, up to the window; a longer one wraps. A mouse's row and popup are as they were.
+#     row's, up to the window; a longer one wraps. A mouse's popup grows the same way up to 384px or the
+#     trigger's width, so a long option is never cut at the edge; `wrap` keeps it to the trigger's width.
 #   LAY-31 (Regent operator 16-12-2026, Round 2, via coordinator: "Centre them (Recommended)"): `SelectItem`'s `ItemText` is
 #     `items-center`, so a leading glyph (a status icon) centres on its label, not the row's top.
 #   FOC-17 (amended 2026-12-15, Regent coordinator, polish Phase A): a field's resting edge is the
@@ -87,7 +88,7 @@
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
 diff --git a/select.tsx b/select.tsx
-index e8a22e1..69e31d9 100644
+index e8a22e1..8c2f64f 100644
 --- a/select.tsx
 +++ b/select.tsx
 @@ -1,47 +1,342 @@
@@ -562,10 +563,10 @@ index e8a22e1..69e31d9 100644
 -          className={cn("relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
 +          data-wrap={wrap ? "" : undefined}
 +          className={cn(
-+            "group/select-content relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) flex flex-col overflow-hidden rounded-card bg-popover text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[align-trigger=true]:w-[calc(var(--anchor-width)+--spacing(1.5))] data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
++            "group/select-content relative isolate z-50 max-h-(--available-height) w-max min-w-[max(--spacing(32),var(--anchor-width))] max-w-[min(var(--available-width),max(--spacing(96),var(--anchor-width)))] data-wrap:w-(--anchor-width) origin-(--transform-origin) flex flex-col overflow-hidden rounded-card bg-popover text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[align-trigger=true]:min-w-[calc(var(--anchor-width)+--spacing(1.5))] data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
 +            // A11Y-24: a finger's rows are wider than the trigger they open from, so the popup grows with
 +            // them, never past the screen.
-+            "pointer-coarse:w-max pointer-coarse:max-w-(--available-width) pointer-coarse:data-[align-trigger=true]:w-max",
++            "pointer-coarse:w-max pointer-coarse:max-w-(--available-width)",
 +            className,
 +          )}
            {...props}
@@ -670,7 +671,7 @@ index e8a22e1..69e31d9 100644
 -      </SelectPrimitive.ItemIndicator>
 -    </SelectPrimitive.Item>
 -  )
-+        <SelectPrimitive.ItemText className="flex flex-1 shrink-0 items-center gap-2 whitespace-nowrap pointer-coarse:shrink pointer-coarse:wrap-anywhere pointer-coarse:whitespace-normal group-data-wrap/select-content:shrink group-data-wrap/select-content:whitespace-normal group-data-wrap/select-content:wrap-anywhere">
++        <SelectPrimitive.ItemText className="flex flex-1 items-center gap-2 wrap-anywhere">
 +          {children}
 +        </SelectPrimitive.ItemText>
 +        <SelectPrimitive.ItemIndicator

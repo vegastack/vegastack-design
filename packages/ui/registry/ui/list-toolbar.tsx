@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.208.1 sha256-DGPoxbXPInD+I55vJny7UaUQnEVxMcaU6AABJGoMG2s=
+// @vegastack list-toolbar@0.208.1 sha256-BVHBTA8YbV0RvXRtssOw5fS6qdDJDiVrcjA2ptJcPk8=
 
 "use client";
 
@@ -614,7 +614,8 @@ export function ListToolbarPopover({
         className={cn(
           "max-w-[calc(100vw-2rem)] gap-0 p-1.25",
           size === "lg"
-            ? "w-144"
+            ? // A condition's three boxes on one line; with no condition yet, only its first words.
+              "w-144 has-[[data-slot=filter-builder][data-empty]]:w-72"
             : // Room for a sort's own words ("First choice first") beside the field's name; with no
               // sort yet, only for "Add sort".
               "has-[[data-slot=sort-builder][data-worded]]:w-96 has-[[data-slot=sort-builder][data-empty]]:w-56",

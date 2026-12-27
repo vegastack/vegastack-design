@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.208.1 sha256-OkMnIwbTMD9ALczSapV8kf0z6WSr/tq+vqBgPuOp+iw=
+// @vegastack filter-builder@0.208.1 sha256-2o/V+xBNbOR64M0H29es5ToMuMPWJUqUWNTrs8ZGXIA=
 
 "use client";
 
@@ -1314,6 +1314,7 @@ export function FilterBuilder<V = unknown>({
     <div
       ref={mergedRef}
       data-slot="filter-builder"
+      data-empty={value.children.length === 0 ? "" : undefined}
       className={cn("@container/filter flex min-w-0 flex-col gap-2", className)}
     >
       {renderGroup(value, [])}

@@ -2789,7 +2789,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.208.1",
-        "integrity": "sha256-DGPoxbXPInD+I55vJny7UaUQnEVxMcaU6AABJGoMG2s="
+        "integrity": "sha256-BVHBTA8YbV0RvXRtssOw5fS6qdDJDiVrcjA2ptJcPk8="
       }
     },
     {
@@ -2898,7 +2898,7 @@
         "whenToUse": "Sorting a list by one key from the ListToolbar's Sort tool.",
         "whenNotToUse": "Several sort keys at once (SortBuilder), or a column header's own sort.",
         "version": "0.208.1",
-        "integrity": "sha256-gHzbQ0adVIBBht2rfjR9eJPmWojrnVHnAPJqlEQ13nc="
+        "integrity": "sha256-jS9KP19njn4ihe6GH8y1Q6bfXmRbMj5KhY/0Nt1uVb8="
       }
     },
     {
@@ -2933,7 +2933,7 @@
         "whenToUse": "How a list's rows look and which lifecycle states it includes, from a ListToolbar.",
         "whenNotToUse": "Actions on the view (ListToolbarMenu), or filters on rows (FilterRow).",
         "version": "0.208.1",
-        "integrity": "sha256-B1F8WDjCxr6dE4G+eMSQwBgJZd5xSuQUblzfB8iIt0I="
+        "integrity": "sha256-6b9pvdxrIIT9oO5twkYZpK/MjUcW6YlS7sCj8xR0PAE="
       }
     },
     {
@@ -2978,7 +2978,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.208.1",
-        "integrity": "sha256-yHnfP1wUke7LE+KD2hC6evFzV7Q1L+2+9jR9kZHQcKE="
+        "integrity": "sha256-tHjD24EwYx2MFsAS0LrhvhxYt1lm1Nf3WlNu0FV7dbw="
       }
     },
     {
@@ -4281,7 +4281,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.208.1",
-        "integrity": "sha256-kdVyRF2Xjm5BBss+j7w9WXBSIdPUKqbx44VmNGVctRA="
+        "integrity": "sha256-ePO2jZM0VHdn7OFjG0/yndHAhiYNQt0NqZePMbu6pvw="
       }
     },
     {
@@ -4339,7 +4339,7 @@
         "whenToUse": "A popover whose lines are buttons, borderless selects or switches: pad the panel p-1.25 and give each line panelRowClasses, so it reads as a menu.",
         "whenNotToUse": "A list of actions or choices — DropdownMenu, Select and Combobox bring their own rows; a popover of text or a form — PopoverContent's own padding.",
         "version": "0.209.0",
-        "integrity": "sha256-Plo+0hmgROYUCqCLGbEr9X88Tnk5yeeSXngulEg8SiQ="
+        "integrity": "sha256-b8k3HOP8Cny+YFCigrnojmw3D/kWDmOrNmh/C6Lx2pE="
       }
     },
     {
@@ -4536,7 +4536,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.208.1",
-        "integrity": "sha256-OkMnIwbTMD9ALczSapV8kf0z6WSr/tq+vqBgPuOp+iw="
+        "integrity": "sha256-2o/V+xBNbOR64M0H29es5ToMuMPWJUqUWNTrs8ZGXIA="
       }
     },
     {
@@ -19348,7 +19348,7 @@
         "whenToUse": "A Move to… dialog: moving a page, file, folder, table, task or meeting into a space or folder.",
         "whenNotToUse": "Picking a record to link (RecordPicker) or a space alone (SpacePicker).",
         "version": "0.208.1",
-        "integrity": "sha256-UNY+ZNg8i7o54QWpwZmsxvlAzUC5dY7xwSJokuOo/cA="
+        "integrity": "sha256-hL9lrlFz9PZbv0lFs5jvZ62syP2F6H5ZebgrHip0s6Q="
       }
     },
     {
@@ -20192,7 +20192,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), or free-text/async search (Combobox).",
         "version": "0.208.1",
-        "integrity": "sha256-n76KpkqM0JzZPtpOAPH+H1SZr0scrNi4dthMoNBu2Y8="
+        "integrity": "sha256-+V5GOnwpcuxIagNmLd3YawmZZxWxlwOwjMUglyhRrAY="
       }
     },
     {
@@ -24150,7 +24150,7 @@
         "whenToUse": "Share a record, page or meeting with people and teams, set its space access and publish it to the web — canManage gates access changes and canPublish the Publish tab.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
         "version": "0.208.1",
-        "integrity": "sha256-tUDLfU6uykVQL+XNvGNPMshNnvf1kqlA7sNlfek1g4Y="
+        "integrity": "sha256-HIL58FSgabBziyYbKpbB5ei7VdOob6x0qMMjohH81qA="
       }
     },
     {
