@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.207.0 sha256-lu8WIRqcYYxIPw9SwUrmmr+FnSEXO7MbTeI5rvY4rXM=
+// @vegastack text-edit@0.207.0 sha256-XT4PbGm5UGE//OpX7OKx7PZAYazsKYpmHPDeL3Nq7Eo=
 
 "use client";
 
@@ -1366,14 +1366,24 @@ export function usePlacedUnder(
 
 /** Props of `TextEditSuggestionCapsule`. */
 export interface TextEditSuggestionCapsuleProps {
+  /** The editor the suggestion is drawn in. */
   editor: Editor;
+  /** The open suggestion. */
   suggestion: TextEditSuggestion;
   /** Set when it was opened from the keyboard: Keep takes the focus. */
   focus: number;
+  /** Px to keep free at the window's top and bottom. */
   safeArea: { top: number; bottom: number };
+  /**
+   * The host's own buttons, before Undo and Keep.
+   * @default undefined
+   */
   actions?: React.ReactNode;
+  /** Keep or Undo was pressed; `focus` when that was with the keyboard. */
   onAnswer: (answer: "keep" | "undo", focus: boolean) => void;
+  /** Escape: back to the text. */
   onClose: () => void;
+  /** The focus went somewhere else. */
   onLeave: (next: EventTarget | null) => void;
 }
 
@@ -1515,9 +1525,11 @@ export function TextEditSuggestionCapsule({
 
 /** Props of `TextEditSuggestionBar`. */
 export interface TextEditSuggestionBarProps {
+  /** The editor the suggestions are drawn in. */
   editor: Editor;
   /** Px the bar keeps from the window's bottom. */
   bottom: number;
+  /** Keep all or Undo all was pressed. */
   onAnswer: (answer: "keep" | "undo") => void;
 }
 

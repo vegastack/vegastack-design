@@ -325,14 +325,17 @@ export function textEditGaps(runtime: {
 
 /** Props of `TextEditGapCapsule`. */
 export interface TextEditGapCapsuleProps {
+  /** The editor the gap is in. */
   editor: Editor;
   /** What the host offers for the gap; nothing shows when that is null. */
   offer: (gap: Gap) => TextEditGapOffer | null;
   /** Writes a change as an undo step of its own. */
   ownStep: (view: Editor["view"], tr: Transaction) => void;
+  /** Px to keep free at the window's top and bottom. */
   safeArea: { top: number; bottom: number };
   /** Goes up each time the keyboard asks for the first button. */
   focus: number;
+  /** The focus went somewhere else. */
   onLeave: (to: EventTarget | null) => void;
 }
 

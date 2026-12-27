@@ -35263,7 +35263,7 @@
           "source": "packages/ui/registry/ui/inline-chip.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "A function, not a component."
           }
         },
         {
@@ -35272,7 +35272,7 @@
           "source": "packages/ui/registry/ui/inline-chip.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -35281,7 +35281,7 @@
           "source": "packages/ui/registry/ui/inline-chip.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "A function, not a component."
           }
         }
       ],
@@ -62875,11 +62875,11 @@
         },
         {
           "name": "Gap",
-          "kind": "component",
+          "kind": "type",
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -63068,7 +63068,7 @@
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -63086,7 +63086,7 @@
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -63095,7 +63095,7 @@
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -63104,7 +63104,7 @@
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -63149,7 +63149,7 @@
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -63176,16 +63176,16 @@
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
           "name": "TextEditSuggestionWords",
-          "kind": "type",
+          "kind": "interface",
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -63203,7 +63203,7 @@
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -63212,7 +63212,7 @@
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -93531,7 +93531,7 @@
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "A function, not a component."
           }
         },
         {
@@ -93540,7 +93540,7 @@
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "A function, not a component."
           }
         }
       ],
@@ -93698,7 +93698,7 @@
           "source": "packages/ui/registry/lib/text-edit-markdown.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "A function, not a component."
           }
         }
       ],
