@@ -2789,7 +2789,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.208.1",
-        "integrity": "sha256-BVHBTA8YbV0RvXRtssOw5fS6qdDJDiVrcjA2ptJcPk8="
+        "integrity": "sha256-mjO/3GB1RRpTcVb0n4lslojy7+4pESzbt4w2reQxjA0="
       }
     },
     {
@@ -4281,7 +4281,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.208.1",
-        "integrity": "sha256-ePO2jZM0VHdn7OFjG0/yndHAhiYNQt0NqZePMbu6pvw="
+        "integrity": "sha256-GdGk3jd6l4fk7iVugfcGVFJaafOcqwCYSfyXxmTMTAs="
       }
     },
     {
@@ -20155,7 +20155,7 @@
         "whenToUse": "A reusable search field with a consistent token-colored clear action, and a settled (debounced, Enter-flushed) value for sending the query.",
         "whenNotToUse": "A general text field without search semantics, or a command palette with result navigation.",
         "version": "0.208.1",
-        "integrity": "sha256-/EU34K3GcVvGoAk2hL5yJT2ri/a9eTRPa0/wRFC6whQ="
+        "integrity": "sha256-YxRyRmH5e+2X5pVKvF7okuMb44QPqiYj85z8smwRbxE="
       }
     },
     {
@@ -28191,7 +28191,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.208.1",
-        "integrity": "sha256-t6nzobdCTRP8s3xbd2INl9aWnXF79W3qEMb6UdlMTvI="
+        "integrity": "sha256-cviZK+7hl6b0+foTaVMSbxw2JJan6qHUH62dHUN+6+Y="
       }
     },
     {

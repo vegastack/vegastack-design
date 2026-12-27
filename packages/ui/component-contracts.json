@@ -53882,7 +53882,7 @@
             },
             {
               "name": "data-slot",
-              "values": ["search-input-clear"]
+              "values": ["search-input-clear", "search-input-close"]
             }
           ],
           "cssVariables": []
@@ -74063,6 +74063,10 @@
               "values": [""]
             },
             {
+              "name": "data-no-room",
+              "values": [""]
+            },
+            {
               "name": "data-orientation",
               "values": ["horizontal"]
             },
@@ -74086,6 +74090,7 @@
                 "scope-tabs-create",
                 "scope-tabs-drop-line",
                 "scope-tabs-fold-trigger",
+                "scope-tabs-rest",
                 "scope-tabs-tab",
                 "tabs-indicator",
                 "tabs-list"

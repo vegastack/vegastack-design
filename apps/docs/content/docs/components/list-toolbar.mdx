@@ -164,11 +164,13 @@ icon; so does leaving it empty. Its name is the field's, `aria-label` or the pla
 
 `tabsPlacement="inline"`: the views and the tools stand on one row, so the rows start higher.
 `ScopeTabs` with a dot on a changed view at the start, "Save view" as the `state` button, undo/redo
-as the `edit` group, a multi-key `SortBuilder` showing its key count, and Fields in Display.
+as the `edit` group, a multi-key `SortBuilder` showing its key count, and Fields in Display. The
+search's icon and the tools stand side by side, 32px apart (34px on a phone). Give the views
+`overflow="rest"`, so those that fit stay in the row.
 
 With under 40rem beside the primary, the room is the tabs': Layout and Sort are in Display. `phonePrimary="float"` takes the
-primary off the row on a phone and floats it, large and round, at the window's bottom end above the
-shell's bottom bar. Keep it for a page that is one list, and leave room under the last row.
+primary off the row on a phone and floats it, round and at a button's normal height, at the window's
+bottom end above the shell's bottom bar. Keep it for a page that is one list, and leave room under the last row.
 
 The search is an icon here at every width. The tabs take the row's free room and fold into their own
 menu; Layout and Sort move into Display before the tabs get less than that menu needs. An open

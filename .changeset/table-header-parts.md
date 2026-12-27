@@ -7,3 +7,8 @@
 - **`DataGrid`, fixed layout:** a value, its column's name, a group's total and the summary row's result all start or end 10px from the column's edge. An editable value stood 18px in, so a column shows two or three letters more.
 - **`DataGrid` on a phone:** the summary line stands at the end of the cards or rows, where the table has its foot, and keeps its height while a result is counted.
 - **`GridSummaryCell`:** a total ends where its column's numbers end. The chevron lies over the cell on hover and takes no room at rest. While a result is counted, a skeleton lies over the last one, so nothing moves.
+- **`ScopeTabs`:** `overflow="rest"` keeps the tabs that fit, the current one always among them on its tile, and puts only the rest into a menu (+2).
+- **`ListToolbar` with inline tabs:** the search's icon and the tools stand 32px apart (34px on a phone), and the floating primary of a phone has a button's normal height.
+- **`ListToolbar` hints:** a tool's shortcut is drawn as a key, so the hint is as wide as what it shows.
+- **`SearchInput`:** an open, empty `collapsible` field has a × that closes it (`closeLabel`).
+- **`FieldTypeIcon`:** `currency` draws a money field's own sign. Without one the icon is a coin, and an amount without a currency shows no dollar sign.

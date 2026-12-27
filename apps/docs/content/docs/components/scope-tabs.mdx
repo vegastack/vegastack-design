@@ -40,7 +40,7 @@ is current at once while its page loads. `mode="state"` switches in place: contr
 Either way a soft tile slides under the current tab, the others are plain muted text, counts sit in
 muted tabular figures, and when the row does not fit the room it is given (measured, not a
 breakpoint) it folds into one menu showing the current tab and ▾ — never clipped, never scrolled.
-`overflow="none"` never folds.
+`overflow="none"` never folds; `overflow="rest"` folds only the tabs without room.
 
 <ComponentPreview name="scopeTabs" file="components/preview/scope-tabs.tsx" />
 
@@ -70,6 +70,17 @@ In a narrow room the row becomes one menu.
 
 <ComponentPreview
   name="scopeTabsFolded"
+  file="components/preview/scope-tabs.tsx"
+/>
+
+### The rest in a menu
+
+`overflow="rest"` (state mode) keeps the tabs that fit and puts the others into a menu at their end
+(+2). The current tab always stays in the row on its tile, wherever it stands in the order; only when
+it is alone may its name end in "…". Use it where people move between several named views.
+
+<ComponentPreview
+  name="scopeTabsRest"
   file="components/preview/scope-tabs.tsx"
 />
 

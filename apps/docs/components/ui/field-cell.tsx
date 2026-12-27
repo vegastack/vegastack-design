@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.208.1 sha256-ePO2jZM0VHdn7OFjG0/yndHAhiYNQt0NqZePMbu6pvw=
+// @vegastack field-cell@0.208.1 sha256-GdGk3jd6l4fk7iVugfcGVFJaafOcqwCYSfyXxmTMTAs=
 
 "use client";
 
@@ -14,7 +14,7 @@ import {
   CircleDot,
   CircleUser,
   Clock,
-  DollarSign,
+  Coins,
   Globe,
   Hash,
   Link2,
@@ -193,12 +193,15 @@ export const FIELD_TYPE_LABELS: Readonly<Record<FieldType, string>> = {
   updated_by: "Updated by",
 };
 
-/** Each field type's glyph (a lucide icon): a column header's leading icon, a type picker's. */
+/**
+ * Each field type's glyph (a lucide icon): a column header's leading icon, a type picker's. A
+ * currency's is a neutral coin; `FieldTypeIcon` draws the sign of the currency it is given.
+ */
 export const FIELD_TYPE_ICONS: Readonly<Record<FieldType, LucideIcon>> = {
   text: Text,
   long_text: TextQuote,
   number: Hash,
-  currency: DollarSign,
+  currency: Coins,
   percent: Percent,
   date: Calendar,
   datetime: CalendarClock,
@@ -227,6 +230,28 @@ export interface FieldTypeIconProps extends Omit<
 > {
   /** The field's type. */
   type: FieldType;
+  /**
+   * A currency field's ISO code, or the one a new field would take: its sign (₹, €, $) is the icon.
+   * Without one, or for a currency with no short sign, the icon is a coin.
+   * @default undefined
+   */
+  currency?: string;
+}
+
+/** A currency's short sign ("₹", "R$"), or `null` where it has only its code ("CHF"). */
+function currencySign(code: string): string | null {
+  try {
+    const sign = new Intl.NumberFormat("en", {
+      style: "currency",
+      currency: code,
+      currencyDisplay: "narrowSymbol",
+    })
+      .formatToParts(0)
+      .find((part) => part.type === "currency")?.value;
+    return sign && [...sign].length <= 2 ? sign : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -234,9 +259,45 @@ export interface FieldTypeIconProps extends Omit<
  * (`FIELD_TYPE_LABELS`). Sized by its slot (a header's icon, a picker row's).
  *
  * @example
- * <FieldTypeIcon type="currency" />
+ * <FieldTypeIcon type="currency" currency="INR" />
  */
-export function FieldTypeIcon({ type, ...props }: FieldTypeIconProps) {
+export function FieldTypeIcon({
+  type,
+  currency,
+  ...props
+}: FieldTypeIconProps) {
+  const sign = type === "currency" && currency ? currencySign(currency) : null;
+  if (sign) {
+    const {
+      size = 24,
+      strokeWidth: _strokeWidth,
+      absoluteStrokeWidth: _absoluteStrokeWidth,
+      ...rest
+    } = props;
+    return (
+      <svg
+        aria-hidden
+        data-slot="field-type-icon"
+        data-type={type}
+        viewBox="0 0 24 24"
+        width={size}
+        height={size}
+        fill="currentColor"
+        {...rest}
+      >
+        <text
+          x="12"
+          y="12"
+          textAnchor="middle"
+          dominantBaseline="central"
+          fontSize={[...sign].length > 1 ? 16 : 22}
+          fontWeight="500"
+        >
+          {sign}
+        </text>
+      </svg>
+    );
+  }
   const Icon = FIELD_TYPE_ICONS[type];
   return (
     <Icon aria-hidden data-slot="field-type-icon" data-type={type} {...props} />
@@ -371,7 +432,7 @@ export interface FieldConfig {
    * @default undefined
    */
   onCreateOption?: (label: string) => Promise<FieldChoiceOption>;
-  /** A currency field's ISO code. @default "USD" */
+  /** A currency field's ISO code. Without one an amount shows no sign. @default undefined */
   currency?: string;
   /** Decimal places a number, currency or percent shows. @default the value's own */
   decimals?: number;
@@ -560,8 +621,9 @@ function localeOf(
   config: FieldConfig,
   numbers: NumberFormat | undefined,
 ): string | undefined {
-  if (type !== "currency") return numbers && numberLocale(numbers);
-  const currency = config.currency ?? "USD";
+  const { currency } = config;
+  if (type !== "currency" || !currency)
+    return numbers && numberLocale(numbers);
   if (numbers) return amountLocale(currency, numbers);
   return currency.toUpperCase() === "INR"
     ? amountLocale(currency, { style: null, language: null })
@@ -582,9 +644,9 @@ function formatNumber(
           minimumFractionDigits: config.decimals,
           maximumFractionDigits: config.decimals,
         };
-  const currency = config.currency ?? "USD";
+  const { currency } = config;
   const options: Intl.NumberFormatOptions =
-    type === "currency"
+    type === "currency" && currency
       ? { style: "currency", currency, ...digits }
       : type === "percent"
         ? { style: "percent", maximumFractionDigits: 2, ...digits }
@@ -1739,11 +1801,11 @@ function NumberInput({
   const [round, setRound] = React.useState(0);
   const focused = React.useRef(false);
   const format: Intl.NumberFormatOptions =
-    type === "currency"
-      ? { style: "currency", currency: config.currency ?? "USD" }
+    type === "currency" && config.currency
+      ? { style: "currency", currency: config.currency }
       : type === "percent"
         ? { style: "percent" }
-        : { useGrouping: false };
+        : { useGrouping: type === "currency" };
   const read = (text: string) => {
     const mark = decimalMark(locale);
     const parts = new Intl.NumberFormat(locale, format).formatToParts(1.5);
