@@ -2517,7 +2517,9 @@
         "@vegastack/use-media-query",
         "@vegastack/add-filter-menu",
         "@vegastack/select",
-        "@vegastack/panel-row"
+        "@vegastack/panel-row",
+        "@vegastack/load-part",
+        "@vegastack/list-error"
       ],
       "files": [
         {
@@ -2684,7 +2686,9 @@
         "@vegastack/input",
         "@vegastack/popover",
         "@vegastack/relative-time",
-        "@vegastack/toggle-group"
+        "@vegastack/toggle-group",
+        "@vegastack/load-part",
+        "@vegastack/list-error"
       ],
       "files": [
         {
@@ -3880,6 +3884,27 @@
       "meta": {
         "whenToUse": "A control of ours that stands among form fields and opens a popup.",
         "whenNotToUse": "A button that opens a menu — Button; a cell or an inline value — the picker's own ghost variant.",
+        "version": "0.213.0"
+      }
+    },
+    {
+      "name": "load-part",
+      "type": "registry:lib",
+      "title": "Load Part",
+      "description": "A part whose code loads when it first renders: a failed load stays in its place with a way to try again, instead of taking the page with it.",
+      "categories": ["overlay"],
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/load-part.ts",
+          "type": "registry:lib",
+          "target": "@lib/load-part.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A heavy part beside something a person is typing or reading, loaded on demand with `import()`.",
+        "whenNotToUse": "Decoration that can stay away silently, or code the first paint needs.",
         "version": "0.213.0"
       }
     },
@@ -17927,7 +17952,9 @@
         "@vegastack/link-provider",
         "@vegastack/use-overflow",
         "@vegastack/icon-tile",
-        "@vegastack/spinner"
+        "@vegastack/spinner",
+        "@vegastack/load-part",
+        "@vegastack/list-error"
       ],
       "files": [
         {
@@ -18302,7 +18329,8 @@
         "@vegastack/truncated-text",
         "@vegastack/use-drag-reorder",
         "@vegastack/input",
-        "@vegastack/date-picker"
+        "@vegastack/date-picker",
+        "@vegastack/load-part"
       ],
       "files": [
         {

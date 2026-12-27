@@ -12,12 +12,12 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 959,
+    "totalRegistryItems": 960,
     "components": 343,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
-    "libs": 46,
+    "libs": 47,
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
@@ -22834,7 +22834,9 @@
         "@vegastack/relative-time",
         "@vegastack/input",
         "@vegastack/toggle-group",
-        "@vegastack/field-trigger"
+        "@vegastack/field-trigger",
+        "@vegastack/load-part",
+        "@vegastack/list-error"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -30898,7 +30900,9 @@
         "@vegastack/use-media-query",
         "@vegastack/add-filter-menu",
         "@vegastack/select",
-        "@vegastack/panel-row"
+        "@vegastack/panel-row",
+        "@vegastack/load-part",
+        "@vegastack/list-error"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -42581,7 +42585,8 @@
         "@vegastack/truncated-text",
         "@vegastack/use-drag-reorder",
         "@vegastack/input",
-        "@vegastack/date-picker"
+        "@vegastack/date-picker",
+        "@vegastack/load-part"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -63502,7 +63507,9 @@
         "@vegastack/use-overflow",
         "@vegastack/icon-tile",
         "@vegastack/skeleton",
-        "@vegastack/spinner"
+        "@vegastack/spinner",
+        "@vegastack/load-part",
+        "@vegastack/list-error"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -90913,6 +90920,91 @@
         "preview": "exempt",
         "vrt": "exempt"
       }
+    },
+    {
+      "name": "load-part",
+      "registryType": "registry:lib",
+      "title": "Load Part",
+      "summary": "A part whose code loads when it first renders: a failed load stays in its place with a way to try again, instead of taking the page with it.",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/load-part.ts"],
+      "publicSymbols": [
+        {
+          "name": "loadPart",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/load-part.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "function symbols do not expose a rendered DOM instance or ref contract."
+          }
+        },
+        {
+          "name": "LoadPartMiss",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/load-part.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": [],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["loading", "loaded", "failed", "retrying"],
+          "evidence": "One lazy per attempt; a failed one resolves to the caller's stand-in."
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "The stand-in is the caller's (ListError announces itself)."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM of its own."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": [],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      },
+      "testFiles": ["packages/ui/registry/lib/load-part.test.tsx"],
+      "invariants": [
+        "A part that couldn't load leaves the page and what was typed, and loads on Try again"
+      ]
     },
     {
       "name": "quiet-focus",

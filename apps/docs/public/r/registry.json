@@ -2821,7 +2821,9 @@
         "@vegastack/use-media-query",
         "@vegastack/add-filter-menu",
         "@vegastack/select",
-        "@vegastack/panel-row"
+        "@vegastack/panel-row",
+        "@vegastack/load-part",
+        "@vegastack/list-error"
       ],
       "files": [
         {
@@ -2834,7 +2836,7 @@
         "whenToUse": "The filters a ListToolbar's Filter tool opens: facets, applied chips, the AI note.",
         "whenNotToUse": "A single search box, or a condition builder (FilterBuilder in a dialog).",
         "version": "0.211.0",
-        "integrity": "sha256-d6jHc8btrIGSYX0D1Y7w4IeqvaUMlfA3/ThFmmqs0lU="
+        "integrity": "sha256-K6BYXKgX0yR2r9w9Ttoxd1Av1s+PBAQHoKg4mjG5s8o="
       }
     },
     {
@@ -3006,7 +3008,9 @@
         "@vegastack/input",
         "@vegastack/popover",
         "@vegastack/relative-time",
-        "@vegastack/toggle-group"
+        "@vegastack/toggle-group",
+        "@vegastack/load-part",
+        "@vegastack/list-error"
       ],
       "files": [
         {
@@ -3024,7 +3028,7 @@
         "whenToUse": "Selecting a single date, a date with a time of day (DateTimePicker: the calendar and the time in one popup, on the reader's clock), or a range (with optional Today/Last-7-days presets) from a popover. size=\"sm\" + variant=\"ghost\" is the inline row tier; clearable adds a clear control that returns focus to the trigger.",
         "whenNotToUse": "Free-form/partial dates (masked Input) or inline-only calendars (use Calendar directly).",
         "version": "0.213.0",
-        "integrity": "sha256-KA9U8enbqzvnVERf6PFAE/y3n0wRcUj+Nxuguafozu8="
+        "integrity": "sha256-ZTH09hJws5gk4GB8x5gDyyEDqpRzv+ZbWF+RnJ7pF2Q="
       }
     },
     {
@@ -4374,6 +4378,30 @@
         "whenNotToUse": "A button that opens a menu — Button; a cell or an inline value — the picker's own ghost variant.",
         "version": "0.213.0",
         "integrity": "sha256-WnbWnimNkUnTS6osATTWcvVrefLE0tqKUh2TMlzQKtY="
+      }
+    },
+    {
+      "name": "load-part",
+      "type": "registry:lib",
+      "title": "Load Part",
+      "description": "A part whose code loads when it first renders: a failed load stays in its place with a way to try again, instead of taking the page with it.",
+      "categories": [
+        "overlay"
+      ],
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/load-part.ts",
+          "type": "registry:lib",
+          "target": "@lib/load-part.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A heavy part beside something a person is typing or reading, loaded on demand with `import()`.",
+        "whenNotToUse": "Decoration that can stay away silently, or code the first paint needs.",
+        "version": "0.213.0",
+        "integrity": "sha256-QucWz9JN6z5KnWwXhEi3LVuY2b6AIkN6KwcbFBz5gm8="
       }
     },
     {
@@ -21686,7 +21714,9 @@
         "@vegastack/link-provider",
         "@vegastack/use-overflow",
         "@vegastack/icon-tile",
-        "@vegastack/spinner"
+        "@vegastack/spinner",
+        "@vegastack/load-part",
+        "@vegastack/list-error"
       ],
       "files": [
         {
@@ -21729,7 +21759,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.214.0",
-        "integrity": "sha256-j1yF5YWqVo5qoe+sw8e+iuAqIlYYaoIChbCLYCIfnnA="
+        "integrity": "sha256-6wzB7l8AOjuHkMBheb/D908oBOqxVAOExL/Ail6GE0c="
       }
     },
     {
@@ -22105,7 +22135,8 @@
         "@vegastack/truncated-text",
         "@vegastack/use-drag-reorder",
         "@vegastack/input",
-        "@vegastack/date-picker"
+        "@vegastack/date-picker",
+        "@vegastack/load-part"
       ],
       "files": [
         {
@@ -22118,7 +22149,7 @@
         "whenToUse": "The big steps of a project, in order, with their dates and progress.",
         "whenNotToUse": "A checklist of tasks (TaskList), a plain reorderable settings list (SortableList), or a timeline of dated work (Timeline).",
         "version": "0.208.1",
-        "integrity": "sha256-b5fLODoLf2QhYlqx8bGOZB70xzHdaRuAwWVvd71grxQ="
+        "integrity": "sha256-cgy7IK4IeNXa5fkvwoh8yyMnWqXtbGiG7u1Caj7U8lA="
       }
     },
     {

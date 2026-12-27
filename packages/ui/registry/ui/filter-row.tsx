@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.211.0 sha256-d6jHc8btrIGSYX0D1Y7w4IeqvaUMlfA3/ThFmmqs0lU=
+// @vegastack filter-row@0.211.0 sha256-K6BYXKgX0yR2r9w9Ttoxd1Av1s+PBAQHoKg4mjG5s8o=
 
 "use client";
 
@@ -31,10 +31,12 @@ import {
   ListToolbarDrillHeader,
   useListToolbar,
 } from "@/components/ui/list-toolbar";
+import { ListError } from "@/components/ui/list-error";
 import { toast } from "@/components/ui/toast";
 import { useMediaQuery } from "@/components/ui/use-media-query";
 import { useDateFormat } from "@/components/ui/relative-time";
 import { formatDateRange } from "@/lib/date-time";
+import { loadPart } from "@/lib/load-part";
 import { layoutTierQuery } from "@/lib/page-layout";
 import { panelRowClasses } from "@/lib/panel-row";
 
@@ -466,8 +468,19 @@ function loadCalendar() {
 function prefetchCalendar() {
   void loadCalendar().catch(() => {});
 }
-const Calendar = React.lazy(() =>
-  loadCalendar().then((module) => ({ default: module.Calendar })),
+const Calendar = loadPart(
+  () => loadCalendar().then((module) => module.Calendar),
+  {
+    failed: ({ again, busy }) => (
+      <ListError
+        size="inline"
+        things="the calendar"
+        onRetry={again}
+        retrying={busy}
+        className="p-2"
+      />
+    ),
+  },
 );
 
 /* ------------------------------------------------------------------------------------------------
@@ -1624,19 +1637,17 @@ export function DateRangeFilter({
                 backLabel={backLabel}
                 onBack={() => setCustom(false)}
               />
-              <React.Suspense fallback={null}>
-                <Calendar
-                  mode="range"
-                  numberOfMonths={phone ? 1 : 2}
-                  className="bg-transparent"
-                  selected={draft}
-                  onSelect={setDraft}
-                  defaultMonth={draft?.from ?? now}
-                  today={now}
-                  weekStartsOn={weekStartsOn}
-                  autoFocus
-                />
-              </React.Suspense>
+              <Calendar
+                mode="range"
+                numberOfMonths={phone ? 1 : 2}
+                className="bg-transparent"
+                selected={draft}
+                onSelect={setDraft}
+                defaultMonth={draft?.from ?? now}
+                today={now}
+                weekStartsOn={weekStartsOn}
+                autoFocus
+              />
               <div className="-mx-1 mt-1 flex items-center justify-end border-t border-border px-1 pt-1">
                 <Button
                   size="sm"
