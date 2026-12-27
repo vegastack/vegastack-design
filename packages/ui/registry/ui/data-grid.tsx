@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.207.0 sha256-DUYUzjUzZDB5q8l2gNDWPqQsMmwQK0GrzWIfablqfHw=
+// @vegastack data-grid@0.207.0 sha256-HFFQqDr9etFCE5P0fpAXkzAu5oCbD0ejklNaQq1CBmU=
 
 "use client";
 
@@ -3000,16 +3000,23 @@ interface GridBodyProps<T> {
 
 /** Rows past the screen's edges that still glide in and out over it. */
 const GLIDE_ROWS = 8;
+/** What a press is made of, on a mouse and under a finger. */
+const PRESSES = [
+  "pointerdown",
+  "mousedown",
+  "click",
+  "dblclick",
+  "contextmenu",
+];
 
 /**
  * Whether the list's rows changed: some left or came (a filter, a search, a group folded, a row
- * added). The same rows in another order, new values, or a page appended at the end don't count.
+ * added). The same rows in another order don't count.
  */
 function rowsChanged<T>(
   was: readonly GridItem<T>[],
   now: readonly GridItem<T>[],
 ): boolean {
-  if (was.every((item, index) => item.id === now[index]?.id)) return false;
   if (was.length !== now.length) return true;
   const ids = new Set(was.map((item) => item.id));
   return now.some((item) => !ids.has(item.id));
@@ -3026,8 +3033,7 @@ function fadeAway(
   table: HTMLTableElement,
   rows: readonly { row: HTMLElement; top: number }[],
   rowPx: number,
-  timing: KeyframeAnimationOptions,
-): () => void {
+): HTMLElement {
   const sheet = table.cloneNode(false) as HTMLTableElement;
   for (const name of sheet.getAttributeNames())
     if (!["class", "style", "data-layout", "data-page"].includes(name))
@@ -3045,18 +3051,21 @@ function fadeAway(
   for (const { row, top } of rows) {
     if (top > bottom) body.insertRow().style.height = `${top - bottom}px`;
     for (const el of [row, ...row.querySelectorAll<HTMLElement>("*")])
-      for (const name of ["id", "data-row-id", "data-grid-row"])
+      for (const name of [
+        "id",
+        "data-row-id",
+        "data-grid-row",
+        // A form sent meanwhile has no field of a row that left.
+        "name",
+        "form",
+      ])
         el.removeAttribute(name);
     row.dataset.slot = "data-grid-leaving-row";
     body.append(row);
     bottom = top + rowPx;
   }
   viewport.append(sheet);
-  sheet.animate([{ opacity: 1 }, { opacity: 0 }], {
-    ...timing,
-    fill: "forwards",
-  }).onfinish = () => sheet.remove();
-  return () => sheet.remove();
+  return sheet;
 }
 
 /**
@@ -3117,6 +3126,7 @@ function GridBody<T>({
   /** The rows drawn at the last commit, by id: their place in the list and their element. */
   const drawn = React.useRef<{
     items: readonly GridItem<T>[];
+    window: typeof virtualItems;
     rows: ReadonlyMap<string, { index: number; row: HTMLElement }>;
   } | null>(null);
   /** Ends what still moves: every row is where it belongs, and none that left is still drawn. */
@@ -3133,9 +3143,11 @@ function GridBody<T>({
   // drawn over another. Places are read from the list, never measured per row, so a scroll tick
   // costs no layout and a long list moves as fast as a short one.
   React.useLayoutEffect(() => {
+    // An open editor sits on its cell: nothing moves under it.
+    if (editing) settle.current();
     const was = drawn.current;
     const node = body.current;
-    if (!node) return;
+    if (!node || (was?.items === items && was.window === virtualItems)) return;
     const elements = node.querySelectorAll<HTMLElement>(
       ":scope > tr:not([data-slot=data-grid-virtual-pad])",
     );
@@ -3145,16 +3157,40 @@ function GridBody<T>({
         { index, row: elements[at]! },
       ]),
     );
-    drawn.current = { items, rows: now };
-    // An open editor sits on its cell: nothing moves under it.
-    if (editing) settle.current();
-    if (!was || was.items === items || !rowsChanged(was.items, items)) return;
+    drawn.current = { items, window: virtualItems, rows: now };
+    // New values, or a page appended at the end, move nothing.
+    if (!was || was.items.every(({ id }, index) => id === items[index]?.id))
+      return;
     settle.current();
+    if (!rowsChanged(was.items, items)) return;
     if (reducedMotion || editing || typeof node.animate !== "function") return;
     const table = node.closest("table");
     if (!viewport || !table) return;
 
     const px = rowPx ?? 40;
+    const out = motionToken(
+      node,
+      "--duration-state-exit",
+      "--motion-ease-exit",
+    );
+    const across = motionToken(
+      node,
+      "--duration-layout",
+      "--motion-ease-standard",
+    );
+    const running: Animation[] = [];
+    // A grid as tall as its rows keeps its height until they have moved, so the lowest are seen.
+    const tall = rowVirtualizer.scrollRect?.height ?? 0;
+    if (
+      tall > viewport.offsetHeight &&
+      Math.abs(viewport.clientHeight - table.offsetHeight) <= 1
+    )
+      running.push(
+        viewport.animate(
+          { minHeight: [`${tall}px`, `${tall}px`] },
+          Number(out.duration) + Number(across.duration),
+        ),
+      );
     // A list that got shorter may have pulled the scroll back with it.
     const scrollTop = viewport.scrollTop;
     const pulled = virtualItems
@@ -3168,13 +3204,8 @@ function GridBody<T>({
       : Math.ceil((window.innerHeight - top) / px) + GLIDE_ROWS;
     const near = (index: number) => index >= from && index <= to;
 
-    const running: Animation[] = [];
     let wait = 0;
-    let remove = () => {};
-    settle.current = () => {
-      for (const animation of running) animation.cancel();
-      remove();
-    };
+    let sheet: HTMLElement | undefined;
 
     // Still in the list but past the window's edge is moved, not gone.
     const gone = new Map([...was.rows].filter(([id]) => !now.has(id)));
@@ -3194,17 +3225,18 @@ function GridBody<T>({
                 top + rowPx <= scrollTop + viewport.clientHeight,
             );
     if (left.length > 0) {
-      const fade = motionToken(
-        node,
-        "--duration-state-exit",
-        "--motion-ease-exit",
-      );
-      wait = Number(fade.duration);
-      remove = fadeAway(viewport, table, left, rowPx!, fade);
+      wait = Number(out.duration);
+      const leaving = (sheet = fadeAway(viewport, table, left, rowPx!));
+      const away = leaving.animate([{ opacity: 1 }, { opacity: 0 }], {
+        ...out,
+        fill: "forwards",
+      });
+      away.onfinish = () => leaving.remove();
+      running.push(away);
     }
 
     const glide = {
-      ...motionToken(node, "--duration-layout", "--motion-ease-standard"),
+      ...across,
       delay: wait,
       fill: "backwards" as const,
     };
@@ -3218,6 +3250,7 @@ function GridBody<T>({
           glide,
         ),
       );
+    let moves = false;
     // Measured before anything moves: from where it was, or from the viewport's edge it sticks to.
     const foot = table.tFoot;
     if (foot && rowPx != null) {
@@ -3228,12 +3261,14 @@ function GridBody<T>({
           pulled,
         viewport.getBoundingClientRect().bottom - at.height,
       );
-      if (Math.abs(before - at.top) >= 1) move(foot, before - at.top);
+      if (Math.abs(before - at.top) >= 1) {
+        moves = true;
+        move(foot, before - at.top);
+      }
     }
 
     const come: HTMLElement[] = [];
-    let moves = false;
-    // One that changed its order would cross the others on its way: it fades in as well.
+    // One that changed its order would be crossed by the others: it fades in as well.
     let last = -1;
     for (const [id, { index, row }] of now) {
       if (!near(index)) continue;
@@ -3244,7 +3279,7 @@ function GridBody<T>({
         before < last ||
         !near(before)
       ) {
-        if (before !== index) come.push(row);
+        if (rowPx != null || before !== index) come.push(row);
         continue;
       }
       last = before;
@@ -3260,6 +3295,45 @@ function GridBody<T>({
     };
     for (const row of come)
       running.push(row.animate([{ opacity: 0 }, { opacity: 1 }], fade));
+
+    // The person goes first. A key, a paste or a scroll ends the movement before it is handled; a
+    // press where a row is still to appear is nobody's.
+    const moving = new AbortController();
+    const end = () => {
+      moving.abort();
+      for (const animation of running) animation.cancel();
+      sheet?.remove();
+    };
+    settle.current = end;
+    void Promise.allSettled(running.map(({ finished }) => finished)).then(end);
+    const on = { capture: true, signal: moving.signal };
+    for (const type of ["keydown", "paste"])
+      window.addEventListener(
+        type,
+        ({ target }) => {
+          if (viewport.contains(target as Node)) end();
+        },
+        on,
+      );
+    for (const type of PRESSES)
+      window.addEventListener(
+        type,
+        (event) => {
+          if (!come.some((row) => row.contains(event.target as Node))) return;
+          event.preventDefault();
+          event.stopPropagation();
+        },
+        on,
+      );
+    // The scroll a shorter list pulled back is told of late, and is already where it stands.
+    const at = viewport.scrollTop;
+    viewport.addEventListener(
+      "scroll",
+      () => {
+        if (Math.abs(viewport.scrollTop - at) >= 1) end();
+      },
+      on,
+    );
   });
   // Content-sized rows are measured; fixed rows never are (their size is exact).
   const measure =

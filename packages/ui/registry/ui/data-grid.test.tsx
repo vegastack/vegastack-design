@@ -3345,4 +3345,73 @@ test("rows that leave are out of the list at once and fade before the others mov
   await screen.rerender(grid(deals));
   expect(leaving()).toBeNull();
   expect(document.querySelectorAll('[data-row-id="d1"]')).toHaveLength(1);
+  await watch();
+
+  const deal = (id: string) => ({ id, name: id, stage: "Open", amount: 1 });
+  const list = (ids: string) => [...ids].map(deal);
+  const show = (data: Deal[]) => screen.rerender(grid(data));
+  const opacity = (id: string) =>
+    Number(getComputedStyle(cellAt(id, "name").closest("tr")!).opacity);
+
+  // A grid that gets shorter: its lowest rows fade too.
+  await show(deals);
+  await watch();
+  await show(deals.slice(0, 4));
+  const lowest = leaving()!.querySelector("tbody tr:last-child")!;
+  expect(lowest.textContent).toContain("Deal 11");
+  expect(lowest.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+    document.querySelector("[data-slot=grid-viewport]")!.getBoundingClientRect()
+      .bottom,
+  );
+  await watch();
+
+  // A press where a row is still to appear is nobody's; a key ends the movement first.
+  await show(list("AB"));
+  await watch();
+  // Slow, so that a real press falls in it.
+  sheet.textContent = sheet.textContent.replace("160ms", "4000ms");
+  const viewport = document.querySelector("[data-slot=grid-viewport]")!;
+  const at = cellAt("A", "stage").getBoundingClientRect();
+  await show(list("CB"));
+  await userEvent.click(viewport, {
+    force: true,
+    position: {
+      x: at.left + 20 - viewport.getBoundingClientRect().left,
+      y: at.top + 10 - viewport.getBoundingClientRect().top,
+    },
+  });
+  expect(cellAt("C", "stage").tabIndex).toBe(-1);
+  expect(opacity("C")).toBe(0);
+  cellAt("B", "name").dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Shift", bubbles: true }),
+  );
+  expect(leaving()).toBeNull();
+  expect(opacity("C")).toBe(1);
+
+  sheet.textContent = sheet.textContent.replace("4000ms", "160ms");
+
+  // One row crosses another that keeps its place.
+  await show(list("ABCD"));
+  await watch();
+  await show(list("DBX"));
+  expect(await watch()).toEqual([]);
+
+  // Sorted, or scrolled by the person, before the rows have settled.
+  await show(list("ABCD"));
+  await watch();
+  await show(list("ACD"));
+  await show(list("CAD"));
+  expect(await watch()).toEqual([]);
+  const many = Array.from({ length: 200 }, (_, i) => deal(`m${i}`));
+  await show(many);
+  await watch();
+  await show(many.filter((_, i) => i % 3));
+  document.querySelector("[data-slot=grid-viewport]")!.scrollTop = 1000;
+  expect(await watch()).toEqual([]);
+  await show(many);
+  document.querySelector("[data-slot=grid-viewport]")!.scrollTop = 1400;
+  await new Promise((next) =>
+    requestAnimationFrame(() => requestAnimationFrame(next)),
+  );
+  expect(leaving()).toBeNull();
 });

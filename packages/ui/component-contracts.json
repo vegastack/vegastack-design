@@ -20683,7 +20683,7 @@
         "Load-more fires once per page; a failed load keeps rows; readOnly never edits",
         "A group's totals stand under their columns, its long name is cut before them, and it adds rows only where the grid is edited",
         "Phone rows: a long press selects without opening, a tap toggles while selecting and opens otherwise",
-        "A row that leaves is out of the list, the keyboard and the accessibility tree at once; no row is drawn over another"
+        "A row that leaves is out of the list, the keyboard and the accessibility tree at once; no row is drawn over another, and none takes a press before it is drawn"
       ],
       "testFiles": ["packages/ui/registry/ui/data-grid.test.tsx"],
       "coverage": {
