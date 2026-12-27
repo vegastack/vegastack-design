@@ -49,7 +49,10 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useMediaQuery } from "@/components/ui/use-media-query";
-import { FoldHysteresisContext } from "@/components/ui/use-overflow";
+import {
+  FoldHysteresisContext,
+  TabsFoldContext,
+} from "@/components/ui/use-overflow";
 import { layoutTierQuery } from "@/lib/page-layout";
 import {
   ListToolbarContext,
@@ -483,6 +486,7 @@ export function ListToolbarButton({
 }: ListToolbarButtonProps) {
   const toolbar = React.useContext(ListToolbarContext);
   const compact = toolbar?.compact ?? false;
+  const phone = toolbar?.phone ?? false;
   const tooltip = toolbar?.tooltip;
   const counted = count != null && count > 0;
   const marked = counted || dot;
@@ -506,24 +510,27 @@ export function ListToolbarButton({
       render={
         <Button
           variant="ghost"
-          size={compact ? "icon-sm" : "icon"}
+          // A phone's tools are 36px, a button's large size.
+          size={phone ? "icon-lg" : compact ? "icon-sm" : "icon"}
           aria-label={name}
           data-dot={marked ? "" : undefined}
           data-count={counted ? count : undefined}
           className={cn(
             "relative shrink-0 text-muted-foreground hover:text-foreground aria-expanded:bg-state-selected aria-expanded:text-foreground",
-            marked && "text-foreground",
+            // Set: the icon in full ink, as on hover (the ghost button greys its icon otherwise).
+            marked && "text-foreground [&_svg]:text-foreground",
             className,
           )}
           {...props}
         >
           {icon}
           {marked ? (
-            // At the corner, clear of the icon's strokes by a ring of the page's ground.
+            // At the corner, clear of the icon's strokes: no ring, so nothing bites the icon or
+            // the hover and open fills.
             <span
               aria-hidden
               data-slot="list-toolbar-dot"
-              className="absolute end-0.75 top-0.75 size-1.5 rounded-full bg-ink ring-2 ring-background"
+              className="absolute end-0.5 top-0.5 size-1.5 rounded-full bg-ink"
             />
           ) : null}
         </Button>
@@ -1195,17 +1202,20 @@ const FOLD_STEPS = [
  */
 const INLINE_START_CLASS =
   "group/list-toolbar-start @container/list-toolbar-start relative flex min-w-[min(100%,8.5rem)] flex-1 items-center gap-2";
-/** The start box narrower than this (160 + 8 + 280px) has no room for tabs and a whole field. */
-const INLINE_FIELD_ROOM = 448;
 /**
- * An open search beside inline tabs: 280px next to the tools where the tabs keep their
- * `METRICS.tabs`; the tabs stay. In less, it covers the tabs edge to edge while it is used (it has
+ * The start box narrower than this (120 + 8 + 280px) has no room for a field and the current view
+ * with its "+N" beside it: only then does the field cover the views.
+ */
+const INLINE_FIELD_ROOM = 408;
+/**
+ * An open search beside inline tabs: 280px next to the tools; the views keep their places and fold
+ * only those without room into "+N". In less, it covers the tabs edge to edge while it is used (it has
  * the focus, or is still empty); a query left in it takes two fifths, so the tabs stay in reach.
  * The field's own state is CSS on the field itself; the tabs it covers follow it from the
  * toolbar's state (`covering`). The field's end never moves.
  */
 const INLINE_FIELD_CLASS =
-  "w-70 shrink-0 @max-[28rem]/list-toolbar-start:w-2/5 @max-[28rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:absolute @max-[28rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:inset-x-0 @max-[28rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:w-auto";
+  "w-70 shrink-0 @max-[25.5rem]/list-toolbar-start:w-2/5 @max-[25.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:absolute @max-[25.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:inset-x-0 @max-[25.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:w-auto";
 /** The room covered tabs keep: the one beside the search's icon, so they never fold behind it. */
 const COVERED_TABS_ROOM = {
   7: "me-7",
@@ -1271,7 +1281,7 @@ export function ListToolbar({
 }: ListToolbarProps) {
   const compact = size === "compact";
   const phone = useMediaQuery(layoutTierQuery(undefined, "tablet"));
-  const icon = compact ? 28 : 32;
+  const icon = phone ? 36 : compact ? 28 : 32;
 
   /* --- Filter row open state --------------------------------------------------------------- */
   const hasFilter = filter != null || filterRow != null;
@@ -1759,12 +1769,16 @@ export function ListToolbar({
   const [searchFocused, setSearchFocused] = React.useState(false);
   // Any focus in the field beside inline tabs: while it is used there, a narrow row's field covers them.
   const [searchHasFocus, setSearchHasFocus] = React.useState(false);
+  const searchInUse = searchOpen || searchValue !== "" || searchHasFocus;
+  // On a phone an open search is the whole row, 40px, the tools away until it closes.
+  const coversRow = inline && search != null && phone && searchInUse;
   const covering =
-    inline &&
-    search != null &&
-    startNarrow &&
-    (searchOpen || searchValue !== "" || searchHasFocus) &&
-    (searchHasFocus || searchValue === "");
+    coversRow ||
+    (inline &&
+      search != null &&
+      startNarrow &&
+      searchInUse &&
+      (searchHasFocus || searchValue === ""));
   const suggestionShown =
     suggestion != null &&
     searchUsed &&
@@ -1855,11 +1869,11 @@ export function ListToolbar({
             }
           : {})}
         className={cn(
-          compact ? "h-7" : "h-8",
+          coversRow ? "absolute inset-x-0 h-10 w-auto" : compact ? "h-7" : "h-8",
           // 320px (or the row, `fill`) when there is room, down to 144px; open from an icon, it takes the row's free
           // room and the tools stay in view.
           inline
-            ? INLINE_FIELD_CLASS
+            ? !coversRow && INLINE_FIELD_CLASS
             : iconSearch && level >= 3
               ? "w-auto flex-1"
               : alwaysIcon
@@ -2034,17 +2048,22 @@ export function ListToolbar({
           className={cn(
             "relative flex w-full min-w-0 items-center gap-2",
             // A compact row's search folded to its icon is a 28px tool like the rest.
-            compact
-              ? "[&_[data-slot=list-toolbar-search-toggle]]:size-7"
-              : undefined,
+            phone
+              ? "[&_[data-slot=list-toolbar-search-toggle]]:size-9"
+              : compact
+                ? "[&_[data-slot=list-toolbar-search-toggle]]:size-7"
+                : undefined,
+            // A phone's views row is 40px, with or without its search open, so nothing below moves.
+            phone && inline && "min-h-10",
             // Beside the tools it is one of them, a tool's gap from the next.
             searchWithTools &&
               cn(
                 "[&_[data-slot=list-toolbar-search-toggle]]:ms-auto",
                 !hasState &&
                   editCount === 0 &&
-                  (inline
-                    ? "[&_[data-slot=list-toolbar-search-toggle]]:-me-2"
+                  // The tools' own gap from Filter: 2px beside inline tabs, 4px on a phone.
+                  (inline && !phone
+                    ? "[&_[data-slot=list-toolbar-search-toggle]]:-me-1.5"
                     : "[&_[data-slot=list-toolbar-search-toggle]]:-me-1"),
               ),
             wrapped || !live || inline ? "flex-wrap" : compact ? "h-7" : "h-8",
@@ -2111,7 +2130,11 @@ export function ListToolbar({
                   {/* An open search takes room and gives it back: the tabs unfold as soon as they
                       fit again. Their room here never depends on their own fold. */}
                   <FoldHysteresisContext.Provider value={0}>
-                    {tabs}
+                    {/* The views keep their places and fold only those without room ("+2");
+                        a phone has one views menu with "New view" in it. */}
+                    <TabsFoldContext.Provider value={phone ? "menu" : "rest"}>
+                      {tabs}
+                    </TabsFoldContext.Provider>
                   </FoldHysteresisContext.Provider>
                 </div>
                 {searchField}
@@ -2158,8 +2181,9 @@ export function ListToolbar({
                   // Beside inline tabs the tools stand side by side, one button's width apart. On a
                   // phone they have 2px between them, and at the row's end their last icon ends
                   // nearer the edge of what stands under it.
-                  inline ? "gap-0.5" : "gap-1",
+                  inline && !phone ? "gap-0.5" : "gap-1",
                   inline && (floats || primary == null) && "max-sm:-me-1",
+                  coversRow && "hidden",
                   tight && "ms-auto max-w-full flex-wrap justify-end",
                 )}
               >

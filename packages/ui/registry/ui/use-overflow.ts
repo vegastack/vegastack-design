@@ -143,6 +143,15 @@ export interface UseOverflowFoldOptions {
  */
 export const FoldHysteresisContext = React.createContext(24);
 
+/**
+ * How a row of tabs folds inside a host that holds it (a toolbar's views): `rest` keeps the tabs
+ * that fit and folds only the others ("+2"); `menu` folds them all into one menu, with the `+`
+ * inside it (a phone). A row's own `overflow` wins. `null`: the row's own default.
+ */
+export const TabsFoldContext = React.createContext<"rest" | "menu" | null>(
+  null,
+);
+
 /** What `useOverflow({ fold: true })` returns. */
 export interface UseOverflowFoldResult<
   Root extends HTMLElement,

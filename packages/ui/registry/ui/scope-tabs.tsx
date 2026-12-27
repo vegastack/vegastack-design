@@ -38,7 +38,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useAnnouncer } from "@/components/ui/use-announcer";
-import { useOverflow } from "@/components/ui/use-overflow";
+import { TabsFoldContext, useOverflow } from "@/components/ui/use-overflow";
 
 /* ---
 `ScopeTabs` is the one switcher (API-50, DS-2.29): a list page's scope ("Mine · Created · Shared ·
@@ -187,7 +187,8 @@ export interface ScopeTabsProps<K extends string = string> {
   /**
    * `menu`: fold into one menu when the row does not fit the room it is given. `rest` (state mode):
    * the tabs that fit stay, the current one always among them, and the rest fold into a menu (+2).
-   * `none`: never fold.
+   * `none`: never fold. In a `ListToolbar`'s views: `rest`, and on a phone one menu with the `+`
+   * in it.
    * @default "menu"
    */
   overflow?: "menu" | "rest" | "none";
@@ -954,7 +955,7 @@ function useFoldFocus(
 export function ScopeTabs<K extends string = string>({
   items,
   mode: modeProp,
-  overflow = "menu",
+  overflow: overflowProp,
   value,
   defaultValue,
   onValueChange,
@@ -974,6 +975,10 @@ export function ScopeTabs<K extends string = string>({
   className,
 }: ScopeTabsProps<K>) {
   const labels = { ...DEFAULT_LABELS, ...labelOverrides };
+  // A toolbar's views keep what fits ("+2"); on a phone they are one menu with the `+` in it.
+  const hostFold = React.useContext(TabsFoldContext);
+  const overflow = overflowProp ?? hostFold ?? "menu";
+  const menuOnly = overflowProp == null && hostFold === "menu";
   const mode =
     modeProp ??
     (items.length > 0 && items.every((item) => item.href) ? "links" : "state");
@@ -1027,7 +1032,7 @@ export function ScopeTabs<K extends string = string>({
     },
     deps: [layoutKey, onCreate != null, hasActions],
   });
-  const folded = fold.folded;
+  const folded = fold.folded || menuOnly;
   /** Not measured yet: a phone gets the folded row, a wider page the tabs. */
   const foldedOnPhone =
     !fold.measured &&
@@ -1114,7 +1119,7 @@ export function ScopeTabs<K extends string = string>({
   const single = kinds.length === 1 ? kinds[0] : undefined;
 
   const createControl =
-    onCreate && !merged && !createInTab ? (
+    onCreate && !merged && !createInTab && !menuOnly ? (
       single ? (
         <Button
           variant="ghost"
@@ -1376,9 +1381,10 @@ export function ScopeTabs<K extends string = string>({
                 foldedOnPhone && !folded && "sm:hidden",
                 variant === "capsule"
                   ? "h-8 rounded-capsule px-3.5 text-sm"
-                  : // The current tab, filled as a current tab is; on a phone the view menu's
-                    // 36px (a button's large height).
-                    "h-7 rounded-segment bg-state-tile px-2.5 text-small max-sm:h-9 max-sm:rounded-control max-sm:ps-3 max-sm:pe-2 max-sm:text-sm",
+                  : menuOnly
+                    ? // A phone toolbar's views: the current one, filled, at a button's 36px.
+                      "h-9 rounded-control bg-state-tile ps-3 pe-2 text-sm"
+                    : "h-7 rounded-segment px-2.5 text-small",
               )}
             >
               {currentItem ? (
@@ -1441,6 +1447,12 @@ export function ScopeTabs<K extends string = string>({
             <>
               <DropdownMenuSeparator />
               {tabMenu}
+            </>
+          ) : null}
+          {menuOnly && createGroup && !createInTab && !merged ? (
+            <>
+              <DropdownMenuSeparator />
+              {createGroup}
             </>
           ) : null}
         </DropdownMenuContent>
