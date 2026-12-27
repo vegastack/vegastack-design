@@ -1,4 +1,4 @@
-// @vegastack display-menu@0.211.0 sha256-G8tm4UnRKzAT3eJOoFxgPooipcpTHnDukYiF3yKd5D8=
+// @vegastack display-menu@0.211.0 sha256-QyzZlGjpBtCjiLmac21K1qm+SqgdBuYdJoguTQYca3I=
 
 "use client";
 
@@ -925,7 +925,11 @@ function ColumnsList({ columns }: { columns: DisplayMenuColumns }) {
     <SortableList
       aria-label={columns.title ?? "Columns"}
       flush
-      className={panelRowListClasses}
+      // The fields stand 28px apart, as Group's rows do: no gap between them.
+      className={cn(
+        panelRowListClasses,
+        "[&>[data-slot=item-group]]:gap-0 [&>[data-slot=item-group]]:has-data-[size=sm]:gap-0 [&>[data-slot=item-group]]:has-data-[size=xs]:gap-0",
+      )}
       items={columns.items.map((column) => ({
         ...column,
         disabled: column.locked,

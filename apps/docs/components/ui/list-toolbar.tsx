@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.212.0 sha256-2ysLPBO+9LhiibSADgXVc1rWz7+WWAV3J/9pJHlCJJU=
+// @vegastack list-toolbar@0.212.0 sha256-fBJiAjBBoHb5vk+bWP2/oHQq9+QjMRZGE9vOxsGBM9k=
 
 "use client";
 
@@ -527,13 +527,18 @@ export function ListToolbarButton({
           data-count={counted ? count : undefined}
           className={cn(
             "relative shrink-0 text-muted-foreground hover:text-foreground aria-expanded:bg-state-selected aria-expanded:text-foreground",
-            // Set: the icon in full ink, as on hover (the ghost button greys its icon otherwise).
-            marked && "text-foreground [&_svg]:text-foreground",
+            marked && "text-foreground",
             className,
           )}
           {...props}
         >
-          {icon}
+          {marked && React.isValidElement<{ className?: string }>(icon)
+            ? // Set: the icon in full ink, as on hover. On the icon itself: the ghost button greys
+              // any svg without a colour of its own, and that rule is the more specific.
+              React.cloneElement(icon, {
+                className: cn(icon.props.className, "text-foreground"),
+              })
+            : icon}
           {marked ? (
             // At the corner, clear of the icon's strokes: no ring, so nothing bites the icon or
             // the hover and open fills.
@@ -942,6 +947,8 @@ export function ListToolbarAnswer({
       className={cn(
         // `text-lg` brings 600: the words are 400 and what they point at 500.
         "min-w-0 text-lg font-normal text-pretty text-muted-foreground [&_strong]:font-medium [&_strong]:text-foreground",
+        // No answer: the hint is all grey, its field names too.
+        "data-[state=none]:[&_strong]:text-muted-foreground",
         className,
       )}
       {...props}
@@ -999,7 +1006,7 @@ interface ToolbarParts {
  * server's HTML has it in place.
  */
 const FLOATING_PRIMARY_CLASS =
-  "max-sm:fixed max-sm:end-4 max-sm:bottom-[calc(env(safe-area-inset-bottom)+1rem)] max-sm:z-40 max-sm:data-selecting:hidden max-sm:in-data-has-bottombar:bottom-[calc(var(--shell-bottombar-height)+env(safe-area-inset-bottom)+1rem)] max-sm:[&>:is(a,button)]:rounded-capsule max-sm:[&>:is(a,button)]:px-3 max-sm:[&>:is(a,button)]:shadow-lg print:hidden";
+  "max-sm:fixed max-sm:end-4 max-sm:bottom-[calc(env(safe-area-inset-bottom)+1rem)] max-sm:z-40 max-sm:data-selecting:hidden max-sm:in-data-has-bottombar:bottom-[calc(var(--shell-bottombar-height)+env(safe-area-inset-bottom)+1rem)] max-sm:[&>:is(a,button)]:rounded-capsule max-sm:[&>:is(a,button)]:px-5 max-sm:[&>:is(a,button)]:shadow-lg print:hidden";
 
 /** A list's docked selection bar is showing (it takes the floating primary's place). */
 const SELECTION_BAR = '[data-slot$="selection-bar"][data-active="true"]';
@@ -2009,6 +2016,24 @@ export function ListToolbar({
       </div>
     ) : null;
 
+  // A view's own controls (a calendar's month, ‹ ›, Today). Beside inline views they lead the
+  // tools, before the search, as drawn.
+  const stateNode =
+    state != null && level < 4 ? (
+      <div
+        data-slot="list-toolbar-state"
+        className={cn(
+          "flex shrink-0 items-center",
+          // One line, one height: whatever button the host passes stands as tall as the
+          // search field and the tools.
+          compact ? "*:h-7" : "*:h-8",
+          cssFold(4)?.hide,
+        )}
+      >
+        {state}
+      </div>
+    ) : null;
+
   const editTools =
     editCount > 0 && !foldEdit ? (
       <div
@@ -2113,7 +2138,13 @@ export function ListToolbar({
                     ? "[&_[data-slot=list-toolbar-search-toggle]]:-me-1.5 max-sm:[&_[data-slot=list-toolbar-search-toggle]]:-me-1"
                     : "[&_[data-slot=list-toolbar-search-toggle]]:-me-1"),
               ),
-            wrapped || !live || inline ? "flex-wrap" : compact ? "h-7" : "h-8",
+            wrapped || !live || inline
+              ? "flex-wrap"
+              : cn(
+                  compact ? "h-7" : "h-8",
+                  // A phone's main button is 44px: the row is as tall, unless it floats.
+                  primary != null && !floats && "max-sm:h-11",
+                ),
           )}
         >
           <div
@@ -2185,6 +2216,7 @@ export function ListToolbar({
                     </TabsFoldContext.Provider>
                   </FoldHysteresisContext.Provider>
                 </div>
+                {stateNode}
                 {searchField}
                 {searchStandIn}
                 {suggestionRow}
@@ -2209,20 +2241,7 @@ export function ListToolbar({
                     )
               }
             >
-              {state != null && level < 4 ? (
-                <div
-                  data-slot="list-toolbar-state"
-                  className={cn(
-                    "flex shrink-0 items-center",
-                    // One line, one height: whatever button the host passes stands as tall as the
-                    // search field and the tools.
-                    compact ? "*:h-7" : "*:h-8",
-                    cssFold(4)?.hide,
-                  )}
-                >
-                  {state}
-                </div>
-              ) : null}
+              {inline ? null : stateNode}
               {editTools}
               <div
                 data-slot="list-toolbar-cluster"
@@ -2251,6 +2270,8 @@ export function ListToolbar({
               className={cn(
                 "flex shrink-0 items-center",
                 compact ? "*:h-7" : "*:h-8",
+                // On a phone the main button is a finger's 44px, its words at 16px.
+                "max-sm:*:h-11 max-sm:*:px-4 max-sm:*:text-base",
                 (wrapped || !live) && "ms-auto max-w-full",
                 floats && FLOATING_PRIMARY_CLASS,
               )}

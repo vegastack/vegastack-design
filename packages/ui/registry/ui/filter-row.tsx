@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.211.0 sha256-xIsKPIIJRn6LyoviifP5EKoC1ub8nrUgj0yL8B1WgAk=
+// @vegastack filter-row@0.211.0 sha256-s+uKKPMKiXRMHgW+XYJfPdyo510ayJMqz+KH90WrHF4=
 
 "use client";
 
@@ -580,7 +580,10 @@ export function FilterRow({
   ];
   const hiddenSet = new Set(hidden);
   const chipsEmpty =
-    facets == null && all.length === 0 && addFilter == null && !(phone && showClear);
+    facets == null &&
+    all.length === 0 &&
+    addFilter == null &&
+    !(phone && showClear);
 
   const clearButton = showClear ? (
     <Button

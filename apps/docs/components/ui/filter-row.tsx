@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.211.0 sha256-xIsKPIIJRn6LyoviifP5EKoC1ub8nrUgj0yL8B1WgAk=
+// @vegastack filter-row@0.211.0 sha256-s+uKKPMKiXRMHgW+XYJfPdyo510ayJMqz+KH90WrHF4=
 
 "use client";
 
@@ -10,7 +10,7 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
-  Link2,
+  Link,
   Plus,
   Sparkles,
   Undo2,
@@ -579,6 +579,11 @@ export function FilterRow({
     })),
   ];
   const hiddenSet = new Set(hidden);
+  const chipsEmpty =
+    facets == null &&
+    all.length === 0 &&
+    addFilter == null &&
+    !(phone && showClear);
 
   const clearButton = showClear ? (
     <Button
@@ -611,6 +616,9 @@ export function FilterRow({
               // slides sideways under a soft edge.
               className={cn(
                 "flex min-w-0 flex-nowrap items-center gap-1.5",
+                // Holding nothing (a changed view with no filter left), it takes no room and no
+                // gap: Save view starts on the views' edge.
+                chipsEmpty && "hidden",
                 phone
                   ? // A phone's chips are 32px, a finger's row.
                     "relative flex-1 overflow-x-auto overscroll-x-contain scroll-fade-x scrollbar-none *:data-[slot=filter-chip]:h-8"
@@ -642,7 +650,8 @@ export function FilterRow({
                         size="sm"
                         data-slot="filter-row-more"
                         aria-label={labels.moreLabel(hidden.length)}
-                        className="h-7 shrink-0 rounded-capsule bg-muted px-2.5 text-xs font-medium tabular-nums aria-expanded:bg-state-selected"
+                        // The chips' height, its fill to the edge as theirs is.
+                        className="h-7 shrink-0 rounded-capsule bg-muted bg-clip-border px-2.5 text-xs font-medium tabular-nums aria-expanded:bg-state-selected"
                       />
                     }
                   >
@@ -676,8 +685,8 @@ export function FilterRow({
               data-slot="filter-row-end"
               className={cn(
                 "flex shrink-0 items-center gap-1.5",
-                // On a phone Save view stands at the row's end.
-                phone && "ms-auto",
+                // On a phone Save view stands at the row's end, beside chips.
+                phone && !chipsEmpty && "ms-auto",
               )}
             >
               {phone ? null : clearButton}
@@ -757,7 +766,7 @@ function FilterRowSaveViewMenu({
           {
             id: "copy-link",
             label: labels.copyLink,
-            icon: <Link2 aria-hidden />,
+            icon: <Link aria-hidden />,
             onSelect: () => {
               setOpen(false);
               saveView.onCopyLink?.();
@@ -783,15 +792,15 @@ function FilterRowSaveViewMenu({
   ];
   const trigger = (
     <Button
-      variant="secondary"
+      // A ghost on the row's soft fill: open, it has an open tool's look (the selected fill, no
+      // hover on top), and its fill reaches its edge as the chips' does.
+      variant="ghost"
       size="sm"
       loading={busy}
       data-slot="filter-row-save-view"
       className={cn(
         ROW_ACTION,
-        // Open, the same grey as an open tool: the selected fill alone, without the secondary
-        // button's open layer on top of it.
-        "aria-expanded:bg-state-selected aria-expanded:[background-image:none]",
+        "bg-secondary bg-clip-border text-secondary-foreground",
         phone && "h-8",
       )}
     >

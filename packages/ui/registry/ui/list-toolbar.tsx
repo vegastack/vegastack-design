@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.212.0 sha256-2ysLPBO+9LhiibSADgXVc1rWz7+WWAV3J/9pJHlCJJU=
+// @vegastack list-toolbar@0.212.0 sha256-fBJiAjBBoHb5vk+bWP2/oHQq9+QjMRZGE9vOxsGBM9k=
 
 "use client";
 
@@ -2020,18 +2020,18 @@ export function ListToolbar({
   // tools, before the search, as drawn.
   const stateNode =
     state != null && level < 4 ? (
-                <div
-                  data-slot="list-toolbar-state"
-                  className={cn(
-                    "flex shrink-0 items-center",
-                    // One line, one height: whatever button the host passes stands as tall as the
-                    // search field and the tools.
-                    compact ? "*:h-7" : "*:h-8",
-                    cssFold(4)?.hide,
-                  )}
-                >
-                  {state}
-                </div>
+      <div
+        data-slot="list-toolbar-state"
+        className={cn(
+          "flex shrink-0 items-center",
+          // One line, one height: whatever button the host passes stands as tall as the
+          // search field and the tools.
+          compact ? "*:h-7" : "*:h-8",
+          cssFold(4)?.hide,
+        )}
+      >
+        {state}
+      </div>
     ) : null;
 
   const editTools =
