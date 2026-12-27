@@ -3376,10 +3376,10 @@
         }
       ],
       "meta": {
-        "version": "0.194.0",
+        "version": "0.208.0",
         "whenToUse": "Reading or writing the Markdown constructs TextEdit stores — mentions, callouts, toggles, media, image widths — on a server or in a light renderer.",
         "whenNotToUse": "Parsing a whole document — use text-edit-markdown.",
-        "integrity": "sha256-9P7krakauUQ2hbN3JZeVRqVHxiW6Gz8Wk2vDZ1KeCHU="
+        "integrity": "sha256-BrSgDKESH1difZRw+MGlD/da14XqhAQfZNThGPlVigc="
       }
     },
     {
@@ -4277,8 +4277,8 @@
       "meta": {
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
-        "version": "0.207.0",
-        "integrity": "sha256-F05/zVbraR3n6Z35wc9Ox08Ok+owhoBcGxHkxvLZID8="
+        "version": "0.207.2",
+        "integrity": "sha256-gBRZQFpBED0UUNlOVZ0+oQ2R0PZsQfb2E+4mwcOhPBw="
       }
     },
     {
@@ -20395,8 +20395,8 @@
       "meta": {
         "whenToUse": "The first thing on a record's Overview: the answer to where do we stand and what next, written from the record's activity.",
         "whenNotToUse": "A chat answer (Message), a long generated report (MarkdownView), or a summary of a list (a ListToolbar line).",
-        "version": "0.207.0",
-        "integrity": "sha256-TajJ3wb6Qb9Lxq8UtyXjb7GXGOaVDMTzSz0wwcH1qRQ="
+        "version": "0.208.0",
+        "integrity": "sha256-4D/psXyg1DPEAmC0H6pSv9C353c7/5DG6LmzkHohQ1U="
       }
     },
     {

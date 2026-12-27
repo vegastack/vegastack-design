@@ -35263,7 +35263,7 @@
           "source": "packages/ui/registry/ui/inline-chip.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "A function, not a component."
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         },
         {
@@ -35272,7 +35272,7 @@
           "source": "packages/ui/registry/ui/inline-chip.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         },
         {
@@ -35281,7 +35281,7 @@
           "source": "packages/ui/registry/ui/inline-chip.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "A function, not a component."
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],
@@ -62874,12 +62874,21 @@
           }
         },
         {
-          "name": "Gap",
-          "kind": "type",
+          "name": "changesOf",
+          "kind": "function",
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "Gap",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         },
         {
@@ -63027,6 +63036,15 @@
           }
         },
         {
+          "name": "suggestionsKeepingIn",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
           "name": "TextEditDrop",
           "kind": "interface",
           "source": "packages/ui/registry/ui/text-edit.tsx",
@@ -63068,7 +63086,7 @@
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         },
         {
@@ -63086,7 +63104,7 @@
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         },
         {
@@ -63095,7 +63113,7 @@
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         },
         {
@@ -63104,7 +63122,7 @@
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         },
         {
@@ -63149,7 +63167,7 @@
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         },
         {
@@ -63176,16 +63194,16 @@
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         },
         {
           "name": "TextEditSuggestionWords",
-          "kind": "interface",
+          "kind": "type",
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         },
         {
@@ -63203,7 +63221,7 @@
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         },
         {
@@ -63212,7 +63230,7 @@
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         },
         {
@@ -63236,24 +63254,6 @@
         {
           "name": "usePlacedUnder",
           "kind": "hook",
-          "source": "packages/ui/registry/ui/text-edit.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "changesOf",
-          "kind": "function",
-          "source": "packages/ui/registry/ui/text-edit.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "suggestionsKeepingIn",
-          "kind": "constant",
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
             "status": "not-applicable",
@@ -93526,6 +93526,24 @@
           }
         },
         {
+          "name": "MentionLink",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "replaceMentionLinks",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
           "name": "Gap",
           "kind": "interface",
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
@@ -93549,29 +93567,11 @@
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "A function, not a component."
-          }
-        },
-        {
-          "name": "readGap",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A function, not a component."
-          }
-        },
-        {
-          "name": "MentionLink",
-          "kind": "interface",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         },
         {
-          "name": "replaceMentionLinks",
+          "name": "readGap",
           "kind": "function",
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
           "ref": {
@@ -93734,7 +93734,7 @@
           "source": "packages/ui/registry/lib/text-edit-markdown.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "A function, not a component."
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],
@@ -94101,7 +94101,6 @@
         "Keyboard contracts: shortcuts, slash/mention menu navigation, Tab in tables, top-layer scoping; collaboration keeps edits"
       ],
       "testFiles": [
-        "packages/ui/registry/lib/text-edit-schema.test.ts",
         "packages/ui/registry/lib/text-edit-markdown.test.ts",
         "packages/ui/registry/ui/text-edit.test.tsx"
       ],

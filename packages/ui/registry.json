@@ -3010,7 +3010,7 @@
         }
       ],
       "meta": {
-        "version": "0.194.0",
+        "version": "0.208.0",
         "whenToUse": "Reading or writing the Markdown constructs TextEdit stores — mentions, callouts, toggles, media, image widths — on a server or in a light renderer.",
         "whenNotToUse": "Parsing a whole document — use text-edit-markdown."
       }
@@ -3793,7 +3793,7 @@
       "meta": {
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
-        "version": "0.207.0"
+        "version": "0.207.2"
       }
     },
     {
@@ -16786,7 +16786,7 @@
       "meta": {
         "whenToUse": "The first thing on a record's Overview: the answer to where do we stand and what next, written from the record's activity.",
         "whenNotToUse": "A chat answer (Message), a long generated report (MarkdownView), or a summary of a list (a ListToolbar line).",
-        "version": "0.207.0"
+        "version": "0.208.0"
       }
     },
     {

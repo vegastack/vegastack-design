@@ -9,6 +9,36 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.208.0] — December 27, 2026
+
+<!-- assembled from 1 changeset: 3de9c73d1fd6 -->
+
+### 🔧 Changed components
+
+- Changed components
+
+  - **`text-edit-grammar`**: `mentionLinksIn` and `replaceMentionLinks` find the mention links a global search with `MENTION_LINK_SOURCE` finds, and read a text once: a long one of unclosed `[@` no longer holds a page up. **`record-brief`** uses them. `MENTION_LINK_SOURCE` stays for a match at one place.
+    [`7bed29a`](https://github.com/VegaStack/vegastack-design/commit/7bed29a)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.207.2 → 0.208.0.
+
+## [0.207.2] — December 27, 2026
+
+<!-- assembled from 1 changeset: 3b1f595b1e17 -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.207.1 → 0.207.2.
+
+### 🐛 Fixed
+
+- Fixed
+
+  - **`field-cell`**: in a person cell that takes several, a pick is saved and closes the editor at once, as for one person, and the next Enter opens it again and adds nobody. A person taken off is saved through the new `onSave` with the editor open; with it, the people shown and the ones a pick adds to are always the cell's live `value`. In a multiple choice, Enter after a press on an option ends the edit and no longer takes it off again, and what was ticked is also saved when its row or the page goes, or another browser tab is opened.
+    [`69bbb10`](https://github.com/VegaStack/vegastack-design/commit/69bbb10)
+
 ## [0.207.1] — December 27, 2026
 
 <!-- assembled from 1 changeset: baa01776c50f -->

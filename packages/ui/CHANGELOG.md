@@ -1,5 +1,21 @@
 # @vegastack/ui
 
+## 0.208.0
+
+### Minor Changes
+
+- [#1327](https://github.com/vegastack/vegastack-design/pull/1327) [`7bed29a`](https://github.com/vegastack/vegastack-design/commit/7bed29a7dced930b280882f192142bcee3c99c31) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - **`text-edit-grammar`**: `mentionLinksIn` and `replaceMentionLinks` find the mention links a global search with `MENTION_LINK_SOURCE` finds, and read a text once: a long one of unclosed `[@` no longer holds a page up. **`record-brief`** uses them. `MENTION_LINK_SOURCE` stays for a match at one place.
+
+## 0.207.2
+
+### Patch Changes
+
+- [#1326](https://github.com/vegastack/vegastack-design/pull/1326) [`69bbb10`](https://github.com/vegastack/vegastack-design/commit/69bbb1092bd8fd1afd32bec80ecfd5597131b5aa) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Fixed
+
+  - **`field-cell`**: in a person cell that takes several, a pick is saved and closes the editor at once, as for one person, and the next Enter opens it again and adds nobody. A person taken off is saved through the new `onSave` with the editor open; with it, the people shown and the ones a pick adds to are always the cell's live `value`. In a multiple choice, Enter after a press on an option ends the edit and no longer takes it off again, and what was ticked is also saved when its row or the page goes, or another browser tab is opened.
+
 ## 0.207.1
 
 ### Patch Changes

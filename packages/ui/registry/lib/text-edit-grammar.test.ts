@@ -141,15 +141,18 @@ test("mentionLinksIn finds what the pattern finds, whatever is mixed, an escaped
     "\ud83d",
   ];
   let seed = 11;
+  // In whole 32-bit steps: a product past 2^53 loses digits, and the same few texts come round again.
   const random = (below: number) => {
-    seed = (seed * 1103515245 + 12345) % 2147483648;
-    return Math.floor((seed / 2147483648) * below);
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return Math.floor((seed / 4294967296) * below);
   };
+  const tried = new Set<string>();
   let links = 0;
   for (let round = 0; round < 100_000; round++) {
     let text = "";
     for (let left = 1 + random(14); left > 0; left--)
       text += pieces[random(pieces.length)]!;
+    tried.add(text);
     const found = [...mentionLinksIn(text)];
     links += found.length;
     const as = JSON.stringify(found);
@@ -161,6 +164,7 @@ test("mentionLinksIn finds what the pattern finds, whatever is mixed, an escaped
     if (out !== text.replace(new RegExp(MENTION_LINK_SOURCE, "g"), "<$3>"))
       expect.fail(JSON.stringify(text));
   }
+  expect(tried.size).toBeGreaterThan(80_000);
   expect(links).toBeGreaterThan(50_000);
 }, 60_000);
 
@@ -171,8 +175,8 @@ test("mentionParts leaves code as it is, however its backticks stand", () => {
   const pieces = ["`", "`", "``", "```", "\\", " ", "a", "\n", link];
   let seed = 7;
   const random = (below: number) => {
-    seed = (seed * 1103515245 + 12345) % 2147483648;
-    return Math.floor((seed / 2147483648) * below);
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return Math.floor((seed / 4294967296) * below);
   };
   for (let round = 0; round < 50_000; round++) {
     let text = "";
