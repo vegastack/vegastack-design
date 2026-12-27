@@ -2872,7 +2872,7 @@
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
         "version": "0.211.0",
-        "integrity": "sha256-koEWtX8nMH+xU22RijA68aPGNwa4IQnfNpqnfJ9U7bM="
+        "integrity": "sha256-vTkK7sbCAUf7Uk4TEWigz7yfeuW3SzPXt4M4STLawVk="
       }
     },
     {
@@ -20267,7 +20267,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), or free-text/async search (Combobox).",
         "version": "0.213.0",
-        "integrity": "sha256-8ah60noaiTQzus+OFmcE6fIaz26t+Qsd1lOShubjpD4="
+        "integrity": "sha256-Jg2NoxibsupDTzTxU2/Lf+hUo54LLiiuKQx5+tCuxfI="
       }
     },
     {

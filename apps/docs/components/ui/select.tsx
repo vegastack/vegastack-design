@@ -1,4 +1,4 @@
-// @vegastack select@0.213.0 sha256-8ah60noaiTQzus+OFmcE6fIaz26t+Qsd1lOShubjpD4=
+// @vegastack select@0.213.0 sha256-Jg2NoxibsupDTzTxU2/Lf+hUo54LLiiuKQx5+tCuxfI=
 
 "use client";
 
@@ -472,18 +472,20 @@ export function OptionSkeletons({
 }
 
 /** Whether a list holds no option, read from what it draws (a group, a wrapper and all). */
-function useNoOptions(list: React.RefObject<HTMLElement | null>) {
+function useNoOptions() {
+  const [node, setNode] = React.useState<HTMLElement | null>(null);
   const [none, setNone] = React.useState(false);
+  // The list mounts with the popup (a portal), later than the content's first render: the
+  // callback ref hands over the node whenever it arrives.
   React.useLayoutEffect(() => {
-    const node = list.current;
     if (!node) return;
     const read = () => setNone(!node.querySelector("[role=option]"));
     read();
     const observer = new MutationObserver(read);
     observer.observe(node, { childList: true, subtree: true });
     return () => observer.disconnect();
-  }, [list]);
-  return none;
+  }, [node]);
+  return [none, setNode] as const;
 }
 
 function SelectContent({
@@ -534,8 +536,8 @@ function SelectContent({
   }) {
   const themeScope = useInternalThemeScope();
   const positioner = React.useRef<HTMLDivElement>(null);
-  const list = React.useRef<HTMLDivElement>(null);
-  const noOptions = useNoOptions(list);
+
+  const [noOptions, list] = useNoOptions();
   // Mounted open, by a first click: measured as it enters the page.
   const setPositioner = React.useMemo(
     () => mergeRefs(positioner, measureLeastRoom),

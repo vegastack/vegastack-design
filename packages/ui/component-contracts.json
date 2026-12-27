@@ -2101,7 +2101,7 @@
         "filterBy": "Filter by…",
         "fields": "Fields",
         "working": "Working…",
-        "noMatch": "No field matches",
+        "noMatch": "No fields match",
         "nothingAdded": "No filters added.",
         "back": "Back",
         "advanced": "Advanced filter"
@@ -30198,11 +30198,22 @@
         "descending": "Descending",
         "groupBy": "Group by",
         "addLevel": "Add level",
-        "group": "Group"
+        "group": "Group",
+        "matchAllShort": "Match all",
+        "matchAnyShort": "Match any",
+        "duplicate": "Duplicate",
+        "turnIntoGroup": "Turn into group",
+        "ungroup": "Ungroup",
+        "conditionActions": "Condition actions",
+        "groupActions": "Group actions",
+        "condition": "Condition",
+        "value": "Value",
+        "remove": "Remove",
+        "back": "Back"
       },
       "registryType": "registry:ui",
       "title": "Filter Builder",
-      "summary": "The controlled nested and/or filter builder — host-injected field grammar (vocabulary + per-type value editors), depth and condition caps, focus-managed removal, and a removable FilterChip summary.",
+      "summary": "The controlled filter builder — one condition list (TBH-5 A): a Match all / Match any head, conditions in aligned columns, groups made from a row menu one level deep, saved deeper groups shown and edited whole, summaries with an edit page below 448px, host-injected field grammar and value editors, caps, focus-managed removal, and a removable FilterChip summary.",
       "status": "stable",
       "since": "0.4.0",
       "family": "data",
@@ -30721,7 +30732,9 @@
         "Field and operator changes reset or clear stale values; a same-shape switch keeps the value",
         "Value editors round-trip options, lists, numbers, ranges, dates, people, checkboxes and links",
         "Missing values are invalid once touched or on submit; min greater than max is an error; caps hold",
-        "Removing focuses the next sibling; keyboard-only building works; sort and group-by pickers keep fields unique"
+        "Removing focuses the next sibling; keyboard-only building works; sort and group-by pickers keep fields unique",
+        "A saved filter with groups inside groups opens with every group and condition, stays editable at every level, and reports nothing until a value changes; an edit changes only its own path",
+        "Turn into group wraps one root condition in a group that reads the other way; Ungroup puts it back as it was"
       ],
       "testFiles": ["packages/ui/registry/ui/filter-builder.test.tsx"]
     },

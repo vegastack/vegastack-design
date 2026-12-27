@@ -96,7 +96,7 @@
 #     no style rule asks a parent what it holds (`:has()` before another selector is retired).
 #   FRM-4 (TBH-7): on touch the default-size trigger's words are 16px, as Input's; `sm` stays 14px.
 diff --git a/select.tsx b/select.tsx
-index e8a22e1..350375c 100644
+index e8a22e1..459b4ed 100644
 --- a/select.tsx
 +++ b/select.tsx
 @@ -1,47 +1,380 @@
@@ -493,7 +493,7 @@ index e8a22e1..350375c 100644
        )}
        {...props}
      >
-@@ -52,7 +385,103 @@ function SelectTrigger({
+@@ -52,7 +385,105 @@ function SelectTrigger({
          }
        />
      </SelectPrimitive.Trigger>
@@ -583,22 +583,24 @@ index e8a22e1..350375c 100644
 +}
 +
 +/** Whether a list holds no option, read from what it draws (a group, a wrapper and all). */
-+function useNoOptions(list: React.RefObject<HTMLElement | null>) {
++function useNoOptions() {
++  const [node, setNode] = React.useState<HTMLElement | null>(null);
 +  const [none, setNone] = React.useState(false);
++  // The list mounts with the popup (a portal), later than the content's first render: the
++  // callback ref hands over the node whenever it arrives.
 +  React.useLayoutEffect(() => {
-+    const node = list.current;
 +    if (!node) return;
 +    const read = () => setNone(!node.querySelector("[role=option]"));
 +    read();
 +    const observer = new MutationObserver(read);
 +    observer.observe(node, { childList: true, subtree: true });
 +    return () => observer.disconnect();
-+  }, [list]);
-+  return none;
++  }, [node]);
++  return [none, setNode] as const;
  }
  
  function SelectContent({
-@@ -63,35 +492,152 @@ function SelectContent({
+@@ -63,35 +494,152 @@ function SelectContent({
    align = "center",
    alignOffset = 0,
    alignItemWithTrigger = true,
@@ -643,8 +645,8 @@ index e8a22e1..350375c 100644
 +  }) {
 +  const themeScope = useInternalThemeScope();
 +  const positioner = React.useRef<HTMLDivElement>(null);
-+  const list = React.useRef<HTMLDivElement>(null);
-+  const noOptions = useNoOptions(list);
++
++  const [noOptions, list] = useNoOptions();
 +  // Mounted open, by a first click: measured as it enters the page.
 +  const setPositioner = React.useMemo(
 +    () => mergeRefs(positioner, measureLeastRoom),
@@ -758,7 +760,7 @@ index e8a22e1..350375c 100644
  }
  
  function SelectLabel({
-@@ -101,10 +647,13 @@ function SelectLabel({
+@@ -101,10 +649,13 @@ function SelectLabel({
    return (
      <SelectPrimitive.GroupLabel
        data-slot="select-label"
@@ -774,7 +776,7 @@ index e8a22e1..350375c 100644
  }
  
  function SelectItem({
-@@ -112,27 +661,31 @@ function SelectItem({
+@@ -112,27 +663,31 @@ function SelectItem({
    children,
    ...props
  }: SelectPrimitive.Item.Props) {
@@ -825,7 +827,7 @@ index e8a22e1..350375c 100644
  }
  
  function SelectSeparator({
-@@ -142,10 +695,13 @@ function SelectSeparator({
+@@ -142,10 +697,13 @@ function SelectSeparator({
    return (
      <SelectPrimitive.Separator
        data-slot="select-separator"
@@ -841,7 +843,7 @@ index e8a22e1..350375c 100644
  }
  
  function SelectScrollUpButton({
-@@ -157,14 +713,13 @@ function SelectScrollUpButton({
+@@ -157,14 +715,13 @@ function SelectScrollUpButton({
        data-slot="select-scroll-up-button"
        className={cn(
          "top-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -859,7 +861,7 @@ index e8a22e1..350375c 100644
  }
  
  function SelectScrollDownButton({
-@@ -176,14 +731,13 @@ function SelectScrollDownButton({
+@@ -176,14 +733,13 @@ function SelectScrollDownButton({
        data-slot="select-scroll-down-button"
        className={cn(
          "bottom-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -877,7 +879,7 @@ index e8a22e1..350375c 100644
  }
  
  export {
-@@ -197,4 +751,72 @@ export {
+@@ -197,4 +753,72 @@ export {
    SelectSeparator,
    SelectTrigger,
    SelectValue,

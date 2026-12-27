@@ -48,22 +48,27 @@ const VOCABULARY: FilterField<string>[] = [
 function Controlled({
   initial,
   onChange,
+  width = 576,
   ...props
 }: Partial<React.ComponentProps<typeof FilterBuilder<string>>> & {
   initial: Group;
   onChange?: (v: Group) => void;
+  /** The panel's width: the Advanced filter panel's by default; below 448px it lists summaries. */
+  width?: number;
 }) {
   const [tree, setTree] = React.useState<Group>(initial);
   return (
-    <FilterBuilder<string>
-      vocabulary={VOCABULARY}
-      value={tree}
-      onValueChange={(next) => {
-        setTree(next);
-        onChange?.(next);
-      }}
-      {...props}
-    />
+    <div style={{ width }}>
+      <FilterBuilder<string>
+        vocabulary={VOCABULARY}
+        value={tree}
+        onValueChange={(next) => {
+          setTree(next);
+          onChange?.(next);
+        }}
+        {...props}
+      />
+    </div>
   );
 }
 
@@ -208,15 +213,17 @@ test('DS-28: switching "is" → "is any of" clears a scalar; a same-shape switch
       ],
     });
     return (
-      <FilterBuilder<string | string[]>
-        vocabulary={LIST_VOCABULARY}
-        editors={{ text: () => <span aria-label="Stage value" /> }}
-        value={tree}
-        onValueChange={(next) => {
-          setTree(next);
-          onChange(next);
-        }}
-      />
+      <div style={{ width: 576 }}>
+        <FilterBuilder<string | string[]>
+          vocabulary={LIST_VOCABULARY}
+          editors={{ text: () => <span aria-label="Stage value" /> }}
+          value={tree}
+          onValueChange={(next) => {
+            setTree(next);
+            onChange(next);
+          }}
+        />
+      </div>
     );
   }
   const screen = await render(<ListControlled />);
@@ -304,9 +311,7 @@ test("TBH-5: a saved filter with groups inside groups opens whole, stays editabl
   const original = structuredClone(saved);
   const onChange = vi.fn();
   const screen = await render(
-    <div style={{ width: 576 }}>
-      <Controlled initial={saved} onChange={onChange} />
-    </div>,
+    <Controlled initial={saved} onChange={onChange} />,
   );
   // Shown fully: every group and every condition, with its own value.
   expect(
@@ -341,9 +346,7 @@ test("TBH-5: a saved filter with groups inside groups opens whole, stays editabl
   expect(next).toEqual(expected);
   // The narrow form (a phone's sheet) lists every condition too.
   await screen.rerender(
-    <div style={{ width: 360 }}>
-      <Controlled initial={original} onChange={onChange} />
-    </div>,
+    <Controlled initial={original} onChange={onChange} width={360} />,
   );
   await expect
     .poll(
@@ -607,16 +610,18 @@ function RuleBuilder(
   const { initial = RULE, ...rest } = props;
   const [tree, setTree] = React.useState<AnyGroup>(initial);
   return (
-    <FilterBuilder<unknown>
-      vocabulary={RULES}
-      editors={{
-        option: OptionValueEditor,
-        number: NumberValueEditor,
-      }}
-      value={tree}
-      onValueChange={setTree}
-      {...rest}
-    />
+    <div style={{ width: 576 }}>
+      <FilterBuilder<unknown>
+        vocabulary={RULES}
+        editors={{
+          option: OptionValueEditor,
+          number: NumberValueEditor,
+        }}
+        value={tree}
+        onValueChange={setTree}
+        {...rest}
+      />
+    </div>
   );
 }
 
@@ -653,10 +658,7 @@ test("OptionsValueEditor round-trips a list value (DS-42)", async () => {
   );
   expect(screen.container.textContent).toContain("Non-dimmable");
   await screen.getByRole("combobox", { name: "Dimming values" }).click();
-  // A SearchableSelect multiple: the panel has a search field and stays open while picking.
-  await expect
-    .element(screen.getByRole("combobox", { name: "Search options" }))
-    .toBeInTheDocument();
+  // A SearchableSelect multiple: the panel stays open while picking (a search row only from 9 options).
   await screen.getByRole("option", { name: "DALI" }).click();
   expect(onValueChange).toHaveBeenLastCalledWith(["none", "dali"]);
 });
@@ -801,15 +803,17 @@ function R4Builder({
 }) {
   const [tree, setTree] = React.useState(initial);
   return (
-    <FilterBuilder<unknown>
-      vocabulary={R4_VOCABULARY}
-      editors={R4_EDITORS}
-      value={tree}
-      onValueChange={(next) => {
-        setTree(next);
-        onChange?.(next);
-      }}
-    />
+    <div style={{ width: 576 }}>
+      <FilterBuilder<unknown>
+        vocabulary={R4_VOCABULARY}
+        editors={R4_EDITORS}
+        value={tree}
+        onValueChange={(next) => {
+          setTree(next);
+          onChange?.(next);
+        }}
+      />
+    </div>
   );
 }
 
@@ -1078,6 +1082,7 @@ test.each([460, 576])(
     const screen = await render(
       <div style={{ width }} data-testid="panel">
         <Controlled
+          width={width}
           vocabulary={[{ ...VOCABULARY[0]!, key: "why", label }]}
           initial={{
             type: "group",

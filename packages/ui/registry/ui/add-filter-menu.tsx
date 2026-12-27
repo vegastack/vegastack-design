@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.211.0 sha256-koEWtX8nMH+xU22RijA68aPGNwa4IQnfNpqnfJ9U7bM=
+// @vegastack add-filter-menu@0.211.0 sha256-vTkK7sbCAUf7Uk4TEWigz7yfeuW3SzPXt4M4STLawVk=
 
 "use client";
 
@@ -187,7 +187,7 @@ const DEFAULT_LABELS: AddFilterMenuLabels = {
   fields: "Fields",
   withAi: (text) => `Filter with AI: “${text}”`,
   working: "Working…",
-  noMatch: "No field matches",
+  noMatch: "No fields match",
   allInUse: "Every filter is in use",
   nothingAdded: "No filters added.",
   unavailable: "AI filters aren't available right now; pick a field instead.",
@@ -682,7 +682,7 @@ export function AddFilterMenu({
               </React.Fragment>
             );
           })}
-          {/* "No field matches" answers a search; with nothing typed and only the advanced page
+          {/* "No fields match" answers a search; with nothing typed and only the advanced page
               left (every field already a facet), the menu just offers that page. */}
           {options.length === 0 && (text !== "" || advanced == null) ? (
             <p className="flex h-7 shrink-0 items-center px-2 text-sm text-muted-foreground pointer-coarse:h-11">

@@ -30,6 +30,8 @@ function Picker(props: Partial<SearchableSelectProps<Project>>) {
       searchPlaceholder="Search projects…"
       placeholder="Select project"
       emptyMessage="No project found."
+      // Three projects: below the standard's search threshold, so the search is asked for.
+      searchable
       {...(props as Record<string, unknown>)}
     />
   );
@@ -517,6 +519,7 @@ function SelectAllPicker({
       searchLabel="Search projects"
       placeholder="Select projects"
       aria-label="Projects"
+      searchable
       selectAll={{ label: (n) => `All ${n} projects` }}
       {...(props as Record<string, unknown>)}
     />

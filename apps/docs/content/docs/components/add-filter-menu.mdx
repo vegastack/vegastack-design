@@ -1,6 +1,6 @@
 ---
 title: Add Filter Menu
-description: + Filter — one "Filter by…" input that narrows the fields and, for a phrase, offers the page's AI filter; fields open their pickers in place.
+description: The table header's Filter — one search row over every field, each field's values in place and applied at once, Advanced filter at the foot, and the page's AI filter for a phrase where it is on.
 audience: public
 registry: add-filter-menu
 status: stable
@@ -45,8 +45,8 @@ import { AddFilterMenu } from "@/components/ui/add-filter-menu";
 />;
 ```
 
-The popover opens on one input, "Filter by…", that takes a field name and plain language alike —
-the people dropdown's quiet filled field, no divider under it. **Typing narrows the field list** (by label and `keywords`); ↑ ↓
+The popover opens on one search row, "Search fields" ("Filter by…" while the AI filter is on, as it
+takes plain language too) — the panel's own search row with a hairline under it. **Typing narrows the field list** (by label and `keywords`); ↑ ↓
 pick a field and Enter opens it. A field with an `editor` drills into it in the same popover, with a
 ‹ back header — never a second surface; a field without one calls `onPick` and closes (the host adds
 the chip, its editor open).
@@ -77,6 +77,29 @@ that added filters, the popover closes and `ai.onApplied(result, text)` fires: t
 
 <ComponentPreview
   name="addFilterMenu"
+  file="components/preview/add-filter-menu.tsx"
+/>
+
+### Every field kind
+
+The table header's Filter: a searchable list of every field, each opening its values. Date has
+presets with a check, "Choose a date…" and "No date"; Person has checkboxes with faces, "(you)" and
+"No owner"; Number and Text take a condition in the header ("is at least", "contains") and an
+input. Values apply as they are picked (`FilterValueList`, `FilterValueInput`). Advanced filter is
+at the foot.
+
+<ComponentPreview
+  name="addFilterMenuKinds"
+  file="components/preview/add-filter-menu.tsx"
+/>
+
+### Loading, failed, many fields
+
+A value list still loading keeps ten rows' height; a failed load says so with **Try again**. Fifty
+fields show ten whole rows and scroll.
+
+<ComponentPreview
+  name="addFilterMenuStates"
   file="components/preview/add-filter-menu.tsx"
 />
 
