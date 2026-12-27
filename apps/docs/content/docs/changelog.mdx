@@ -10,6 +10,19 @@ npm package versions are listed per entry. This page is generated from the repo'
 
 {/* CHANGELOG:START — generated from /CHANGELOG.md by tooling/sync-changelog.mjs. DO NOT EDIT. */}
 
+## [0.207.2] — December 27, 2026
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.207.1 → 0.207.2.
+
+### 🐛 Fixed
+
+- Fixed
+
+  - **`field-cell`**: in a person cell that takes several, a pick is saved and closes the editor at once, as for one person, and the next Enter opens it again and adds nobody. A person taken off is saved through the new `onSave` with the editor open; with it, the people shown and the ones a pick adds to are always the cell's live `value`. In a multiple choice, Enter after a press on an option ends the edit and no longer takes it off again, and what was ticked is also saved when its row or the page goes, or another browser tab is opened.
+    [`69bbb10`](https://github.com/VegaStack/vegastack-design/commit/69bbb10)
+
 ## [0.207.1] — December 27, 2026
 
 ### 🔧 Changed components
