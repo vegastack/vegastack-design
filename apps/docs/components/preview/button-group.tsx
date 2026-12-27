@@ -368,6 +368,13 @@ export function buttonGroupSplit(): ReactNode {
           <PlusIcon />
         </Button>
       </ButtonGroup>
+      <ButtonGroup aria-label="New page">
+        <Button>New page</Button>
+        <ButtonGroupSeparator on="primary" />
+        <Button size="icon" aria-label="More to make">
+          <PlusIcon />
+        </Button>
+      </ButtonGroup>
     </Wrapper>
   );
 }
