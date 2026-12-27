@@ -1,4 +1,4 @@
-// @vegastack select@0.213.0 sha256-K/02lM3ldbOB4IEHjCG+ogipU2iTKx1FpX5gM8RF12Y=
+// @vegastack select@0.213.0 sha256-VhnRvBxx4l+vt0LSIGBox8m971PwPH1rBGRZtUjMrus=
 
 "use client";
 
@@ -66,12 +66,23 @@ function SearchSelect({ ref, ...props }: PickerProps) {
   return (
     <React.Suspense
       fallback={
-        <SelectStandIn
-          {...props}
-          ref={setTrigger}
-          trigger={trigger}
-          intent={intent}
-        />
+        props.inline ? (
+          // An inline list (a phone's page) has no trigger to stand in for: its rows load.
+          <div
+            aria-busy
+            data-slot={`${props["data-slot"] ?? "searchable-select"}-loading`}
+            className="flex flex-col p-1.25"
+          >
+            <OptionSkeletons count={3} />
+          </div>
+        ) : (
+          <SelectStandIn
+            {...props}
+            ref={setTrigger}
+            trigger={trigger}
+            intent={intent}
+          />
+        )
       }
     >
       <LazySearchableSelect {...props} ref={setTrigger} />

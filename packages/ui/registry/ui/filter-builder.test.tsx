@@ -1162,3 +1162,29 @@ test("a chosen value the options no longer list stays chosen until it is removed
     "c",
   ]);
 });
+
+test("a list that changes while open drops no chosen value", async () => {
+  const onValueChange = vi.fn();
+  const field = (values: string[]): FilterField<string[]> => ({
+    key: "tags",
+    label: "Tags",
+    type: "options",
+    operators: [{ value: "in", label: "is any of" }],
+    options: values.map((v) => ({ value: v, label: v.toUpperCase() })),
+  });
+  const editor = (values: string[]) => (
+    <OptionsValueEditor
+      field={field(values)}
+      operator="in"
+      value={["a", "b"]}
+      onValueChange={onValueChange}
+      aria-label="Tags value"
+    />
+  );
+  const screen = await render(editor(["a", "b", "c"]));
+  await screen.getByRole("combobox", { name: "Tags value" }).click();
+  await expect.element(screen.getByRole("option", { name: "C" })).toBeVisible();
+  await screen.rerender(editor(["b", "c"]));
+  await new Promise((done) => setTimeout(done, 200));
+  expect(onValueChange).not.toHaveBeenCalled();
+});
