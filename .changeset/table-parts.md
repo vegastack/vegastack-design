@@ -2,7 +2,7 @@
 "@vegastack/ui": minor
 ---
 
-🔧 A table's header, foot and tools stand on the lines of its rows, and none of them moves while something loads.
+🔧 A table's header, cells and foot share their lines, nothing moves while something loads or a cell is edited, and a name opens one window.
 
 - **`DataGrid`, fixed layout:** a value, its column's name, a group's total and the summary row's result all start or end 10px from the column's edge. An editable value stood 18px in, so a column shows two or three letters more.
 - **`DataGrid` on a phone:** the summary line stands at the end of the cards or rows, where the table has its foot, and keeps its height while a result is counted.
@@ -17,3 +17,14 @@
 - **`RecordPanelSkeleton`:** its bars stand on the lines and in the columns of the panel's facts, with uneven lengths; five rows unless `rows` says otherwise (it was eight).
 - **`RecordHeaderSkeleton`:** `actions` names the header's buttons and keeps their place, beside the title or under it on a narrow header; `titleWidth` sets the title bar's width.
 - **`TopBarSearch`:** a page that marks itself `<html data-keys="ctrl">` before its first paint shows Ctrl+K and Ctrl+J from the first picture on, so nothing changes or moves on Windows and Linux.
+- **`FloatingCellEditor`:** the row keeps its colour while a cell is edited. A choice or a date keeps the cell's frame, text grows with its words up to 320px, and a taller editor ends on a row's line with a popover's shadow. `wide` is now 320px at least, and `picker` has no least width of its own.
+- **`FieldCellEditor`:** the text stands on the cell's 10px inset, and a refused value turns the frame red until it is changed.
+- **`FieldProperty`:** editing a value no longer changes the row's height. A number's − and + stand together at the box's end, so the number stays where it was, and their touch targets are 44px high.
+- **`ButtonGroupSeparator`:** `on="primary"` draws a fine grey line between two solid buttons, and no button beside a separator shows the page through its edge any more.
+- **`DataGrid` with `embedded`:** the first column, the empty state and the block's title start on the same 12px, every line is 1px, and an empty table has the rows' ground.
+- **`DocumentLayoutBlockHeader`:** a ghost button at its end stands on the block's 12px edge.
+- **`CardSkeleton`:** its bars never run past the card's edge.
+- **`FieldCellDisplay`:** a linked record's name tooltip stays shut when its chip opens a card.
+- **`InlineChip`:** `side` and `anchor` say where its card opens, so it can stand beside a whole panel. **`HoverCardContent`** takes `anchor`.
+- **`OptionListEditor` `page`:** every row is 40px, 44px on touch. The note and the number stand at the end, before the ⋯, no longer under the name; facts too long for a narrow row go under it. A grip shows where the order can change, and there is no dot in a list without colours. `StatusGroupEditor` follows.
+- **`PlaceIconPicker`:** six more icons in its catalogue: `chart-column`, `gauge`, `clipboard-check`, `circle-check`, `square-kanban` and `recycle`. The names that were there keep their icons.
