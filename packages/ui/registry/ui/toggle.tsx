@@ -1,4 +1,4 @@
-// @vegastack toggle@0.208.1 sha256-qWi1AMyVpHYmeC3bucZR9WiK3vXU210GrN4wSASzOkI=
+// @vegastack toggle@0.208.1 sha256-wNrYMNAR3kpBf23sz330t8/1VkQ2aH5mtPGIPwK+hMk=
 
 "use client";
 
@@ -30,7 +30,7 @@ const toggleVariants = cva(
         // track — panel fill, a hairline, a small shadow, the words in full ink — and the other
         // words stay muted. In dark the segment is a lighter step instead of a shadow (TBH-5).
         segmented:
-          "border border-transparent bg-transparent font-normal text-muted-foreground aria-pressed:border-border aria-pressed:bg-popover aria-pressed:text-foreground aria-pressed:shadow-xs data-[state=on]:border-border data-[state=on]:bg-popover data-[state=on]:text-foreground dark:aria-pressed:border-transparent dark:aria-pressed:bg-foreground/10 dark:aria-pressed:shadow-none",
+          "border border-transparent bg-transparent font-normal text-muted-foreground aria-pressed:border-border aria-pressed:bg-popover aria-pressed:text-foreground aria-pressed:shadow-xs dark:aria-pressed:border-transparent dark:aria-pressed:bg-foreground/10 dark:aria-pressed:shadow-none",
       },
       size: {
         default:

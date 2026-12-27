@@ -21832,7 +21832,7 @@
         "whenToUse": "A binary on/off control that persists — bold/italic, mute, pin.",
         "whenNotToUse": "One-shot action (Button) or mutually-exclusive options (ToggleGroup/RadioGroup).",
         "version": "0.208.1",
-        "integrity": "sha256-qWi1AMyVpHYmeC3bucZR9WiK3vXU210GrN4wSASzOkI="
+        "integrity": "sha256-wNrYMNAR3kpBf23sz330t8/1VkQ2aH5mtPGIPwK+hMk="
       }
     },
     {

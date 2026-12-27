@@ -1,7 +1,6 @@
 # component: combobox
-# decisions: A11Y-16, A11Y-2, A11Y-3, A11Y-4, A11Y-9, API-19, API-26, API-27, API-31, API-34, BRD-1, DOC-1, DOC-2, FOC-13, FOC-16, FOC-5, FOC-6, FRM-4, INT-1, OVL-13, FOC-14, API-38, COL-24, INT-4, BRD-12, MOT-16, FOC-17, OVL-29, LAY-28, COL-34, OVL-19, A11Y-24, OVL-16
+# decisions: A11Y-16, A11Y-2, A11Y-3, A11Y-4, A11Y-9, API-19, API-26, API-27, API-31, API-34, BRD-1, DOC-1, DOC-2, FOC-13, FOC-16, FOC-5, FOC-6, FRM-4, INT-1, OVL-13, FOC-14, API-38, COL-24, INT-4, BRD-12, MOT-16, FOC-17, OVL-29, LAY-28, COL-34, OVL-19, A11Y-24, OVL-16, OVL-32
 # hunks:
-#   OVL-16: the list keeps the picked option clear of its fade when it opens on it (`scroll-py-6`).
 #   BRD-12: a row keeps the check's room (`pe-8`) only while a row is checked, or in a list with several choices.
 #   A11Y-24 (rewritten 23-12-2026; the design file's `PMenu`; coordinator, 23-12-2026, not the operator's own words): on a coarse
 #     pointer every row wears `touch-row`; the ✓ and the label move in with it. A mouse's row is as it was.
@@ -18,8 +17,7 @@
 #   OVL-29 (operator 16-12-2026 (Round 3, via coordinator), "8px (Recommended)"): the Positioner keeps `FLOATING.collisionPadding` (8px,
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
-#   LAY-28 (operator 16-12-2026 (Round 3, via coordinator), "Build it in (Recommended)"): the list fades at the edges it runs past,
-#     `scroll-fade-y`, so no call site adds it.
+#   LAY-28 (16-12-2026; amended 28-12-2026, TBH-7): the list no longer fades — the ten-whole-rows rule below wins.
 #   FOC-17 (amended 2026-12-15, Regent coordinator, polish Phase A): a field's resting edge is the
 #     standard `border` in place of `input` — its fill, content and chevron identify it, and WCAG
 #     1.4.11 asks for a 3:1 boundary only where the boundary is the sole cue; hover steps up to
@@ -129,11 +127,12 @@
 #   FOC-16: text entry shows hover as `border-input-hover`, focus as the `input-focus` border alone
 #     (no ring or glow; invalid keeps only its destructive border), and read-only as the `readonly`
 #     fill on a transparent border.
-#   OVL-32 (TBH-7, the dropdown standard): the list shows exactly ten whole rows under its search
-#     (`max-h-72.5`; `max-h-112.5` on touch) and scrolls past them, never a cut row.
+#   OVL-32 (TBH-7, the dropdown standard, 28-12-2026): the list shows exactly ten whole rows under its search
+#     (`max-h-70`; `max-h-110` on touch), no fade and no scroll padding, its 5px inset outside the scroller
+#     (`my-1.25`), so it scrolls and opens on the picked option at a whole row.
 #   BRD-12 (TBH-7): the check's room is the `--item-end` property the popup sets, not a `:has()` rule on the row.
 diff --git a/combobox.tsx b/combobox.tsx
-index 39e776a..9c246dd 100644
+index 39e776a..cf11bf3 100644
 --- a/combobox.tsx
 +++ b/combobox.tsx
 @@ -1,52 +1,99 @@
@@ -423,7 +422,7 @@ index 39e776a..9c246dd 100644
        className={cn(
 -        "no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-1 data-empty:p-0",
 -        className
-+        "relative no-scrollbar scroll-fade-y max-h-[min(--spacing(72.5),calc(var(--available-height)---spacing(9)))] pointer-coarse:max-h-[min(--spacing(112.5),calc(var(--available-height)---spacing(11)))] scroll-py-6 overflow-y-auto overscroll-contain p-1.25 data-empty:p-0",
++        "relative my-1.25 max-h-[min(--spacing(70),calc(var(--available-height)---spacing(11.5)))] pointer-coarse:max-h-[min(--spacing(110),calc(var(--available-height)---spacing(13.5)))] overflow-y-auto overscroll-contain px-1.25 py-0 data-empty:my-0 data-empty:p-0",
 +        className,
        )}
        {...props}

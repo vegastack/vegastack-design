@@ -83,20 +83,21 @@
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 #   OVL-32 (operator, 16-12-2026 (via coordinator), MK item 15: "b, inner scroll with fade"): the
 #     popup is `flex flex-col overflow-hidden` and no longer renders the scroll-arrow bars; its
-#     `SelectPrimitive.List` (`data-slot="select-list"`) is the scroller, with `scroll-fade-y
-#     scroll-py-6`, so a long list fades where it runs past. The two arrow parts stay exported.
+#     `SelectPrimitive.List` (`data-slot="select-list"`) is the scroller. Its fade went on 28-12-2026
+#     (TBH-7, below). The two arrow parts stay exported.
 #   OVL-29 (operator 16-12-2026 (Round 3, via coordinator), "8px (Recommended)"): the Positioner keeps `FLOATING.collisionPadding` (8px,
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
-#   OVL-32 (TBH-7, the dropdown standard): the list shows exactly ten whole rows (`max-h-72.5`: 10 × 28px
-#     plus its padding; 10 × 44px on touch, `max-h-112.5`) and scrolls past them, never a cut row; a
+#   OVL-32 (TBH-7, the dropdown standard, 28-12-2026): the list shows exactly ten whole rows (`max-h-70`: 10 × 28px;
+#     10 × 44px on touch, `max-h-110`) with no fade, its 5px inset outside the scroller (`my-1.25`), also when it opens
+#     over its trigger, and scrolls past them, never a cut row; a
 #     loading list with no rows yet draws ten `OptionSkeletons` rows, so the panel opens at its final height.
 #   BRD-12 (TBH-7): the check's room is a custom property (`--item-end`) the popup sets while a row is
 #     checked or the list takes several; the empty line shows from a `noOptions` state the list reads, so
 #     no style rule asks a parent what it holds (`:has()` before another selector is retired).
 #   FRM-4 (TBH-7): on touch the default-size trigger's words are 16px, as Input's; `sm` stays 14px.
 diff --git a/select.tsx b/select.tsx
-index e8a22e1..459b4ed 100644
+index e8a22e1..44e2d73 100644
 --- a/select.tsx
 +++ b/select.tsx
 @@ -1,47 +1,380 @@
@@ -696,7 +697,7 @@ index e8a22e1..459b4ed 100644
 +          <SelectPrimitive.List
 +            ref={list}
 +            data-slot="select-list"
-+            className="relative max-h-[min(--spacing(72.5),var(--available-height))] min-h-0 scroll-my-1.25 overflow-x-hidden overflow-y-auto scroll-fade-y scroll-py-6 p-1.25 pointer-coarse:max-h-[min(--spacing(112.5),var(--available-height))] pointer-coarse:min-w-[calc(min(var(--available-width),var(--anchor-width))-2px)]"
++            className="relative my-1.25 max-h-[min(--spacing(70),calc(var(--available-height)---spacing(2.5)))] min-h-0 overflow-x-hidden overflow-y-auto px-1.25 py-0 pointer-coarse:max-h-[min(--spacing(110),calc(var(--available-height)---spacing(2.5)))] pointer-coarse:min-w-[calc(min(var(--available-width),var(--anchor-width))-2px)]"
 +          >
 +            {children}
 +          </SelectPrimitive.List>
