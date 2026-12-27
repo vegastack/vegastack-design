@@ -2791,7 +2791,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.212.0",
-        "integrity": "sha256-/uz+EbIRU3CRUQh8tC0ZWwP5SruQNh3HEbN8A1oUK8s="
+        "integrity": "sha256-KH1kB7gGHQERDTULuz01bpMCDseq6s9xrKvNTmwR8Ls="
       }
     },
     {
@@ -2821,7 +2821,8 @@
         "@vegastack/use-media-query",
         "@vegastack/select",
         "@vegastack/panel-row",
-        "@vegastack/dropdown-menu"
+        "@vegastack/dropdown-menu",
+        "@vegastack/toggle"
       ],
       "files": [
         {
@@ -2834,7 +2835,7 @@
         "whenToUse": "The filters a ListToolbar's Filter tool opens: facets, applied chips, the AI note.",
         "whenNotToUse": "A single search box, or a condition builder (FilterBuilder in a dialog).",
         "version": "0.211.0",
-        "integrity": "sha256-JlysIYUcBcXMqRnuQm19Ws6ojQt9fYqSLEULUHSxKZA="
+        "integrity": "sha256-n3J3DqRHd8ki0f62sYEQNZkSa0FHIYjdHC1JECSjaxU="
       }
     },
     {
@@ -20223,7 +20224,7 @@
         "whenToUse": "A reusable search field with a consistent token-colored clear action, and a settled (debounced, Enter-flushed) value for sending the query.",
         "whenNotToUse": "A general text field without search semantics, or a command palette with result navigation.",
         "version": "0.212.0",
-        "integrity": "sha256-cMQqoGLhd3YYxte8JX6kda93vTSu1XSD4SWsBtTq6cE="
+        "integrity": "sha256-GH0flBTb4t1icWqpqAVR+HTtoLLN9BG99LzSb4aem3c="
       }
     },
     {
@@ -28260,7 +28261,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.212.0",
-        "integrity": "sha256-GqYzr4ZK5HMewMRSU2s+XDao0pfeDi/MlUATofJVfr4="
+        "integrity": "sha256-nKKstTFJo9Jn9A/bfC3O4D2R8J8hy9LRhj8OWRCyicc="
       }
     },
     {

@@ -1013,8 +1013,7 @@ test("from 300 to 360px, with a short or a long primary, a dot, the second row, 
               React.cloneElement(
                 trigger as React.ReactElement<{ onClick?: () => void }>,
                 {
-                  onClick: () =>
-                    setChips((all) => [...all, `c${all.length}`]),
+                  onClick: () => setChips((all) => [...all, `c${all.length}`]),
                 },
               ),
           }}
@@ -1050,43 +1049,43 @@ test("from 300 to 360px, with a short or a long primary, a dot, the second row, 
     );
   }
   for (const primary of ["New task", "New purchase request"])
-  for (let width = 300; width <= 360; width += 6) {
-    const screen = await render(<Page width={width} primary={primary} />);
-    const host = screen.getByTestId("page").element() as HTMLElement;
-    // The tools by kind, wherever the row puts them: what is folded must never change.
-    const tools = () =>
-      [
-        ...host.querySelectorAll<HTMLElement>(
-          '[data-slot="list-toolbar-row"] [data-slot^="list-toolbar-"]:is(button,[role=button])',
-        ),
-      ]
-        .filter((node) => node.getClientRects().length > 0)
-        .map((node) => node.dataset.slot)
-        .filter((slot) => !slot?.startsWith("list-toolbar-search"));
-    const lineTop = () =>
-      host
-        .querySelector('[data-slot="list-toolbar-row"]')!
-        .getBoundingClientRect().top;
-    const first = tools();
-    const top = lineTop();
-    const filter = screen.getByRole("button", { name: /^Filter/ });
-    await filter.click();
-    await filter.click();
-    // Two chips: a dot, and the second row with Clear and Save view.
-    await expect
-      .poll(() => host.querySelector('[data-slot="filter-row-save-view"]'))
-      .not.toBeNull();
-    await expect.poll(tools, { timeout: 2000 }).toEqual(first);
-    expect(lineTop()).toBe(top);
-    await screen.getByRole("button", { name: "Search tasks" }).click();
-    await expect
-      .element(screen.getByRole("searchbox", { name: "Search tasks" }))
-      .toHaveFocus();
-    await userEvent.keyboard("orchid");
-    await expect.poll(tools, { timeout: 2000 }).toEqual(first);
-    expect(lineTop()).toBe(top);
-    await userEvent.keyboard("{Escape}{Escape}");
-    await expect.poll(tools, { timeout: 2000 }).toEqual(first);
-    await screen.unmount();
-  }
+    for (let width = 300; width <= 360; width += 6) {
+      const screen = await render(<Page width={width} primary={primary} />);
+      const host = screen.getByTestId("page").element() as HTMLElement;
+      // The tools by kind, wherever the row puts them: what is folded must never change.
+      const tools = () =>
+        [
+          ...host.querySelectorAll<HTMLElement>(
+            '[data-slot="list-toolbar-row"] [data-slot^="list-toolbar-"]:is(button,[role=button])',
+          ),
+        ]
+          .filter((node) => node.getClientRects().length > 0)
+          .map((node) => node.dataset.slot)
+          .filter((slot) => !slot?.startsWith("list-toolbar-search"));
+      const lineTop = () =>
+        host
+          .querySelector('[data-slot="list-toolbar-row"]')!
+          .getBoundingClientRect().top;
+      const first = tools();
+      const top = lineTop();
+      const filter = screen.getByRole("button", { name: /^Filter/ });
+      await filter.click();
+      await filter.click();
+      // Two chips: a dot, and the second row with Clear and Save view.
+      await expect
+        .poll(() => host.querySelector('[data-slot="filter-row-save-view"]'))
+        .not.toBeNull();
+      await expect.poll(tools, { timeout: 2000 }).toEqual(first);
+      expect(lineTop()).toBe(top);
+      await screen.getByRole("button", { name: "Search tasks" }).click();
+      await expect
+        .element(screen.getByRole("searchbox", { name: "Search tasks" }))
+        .toHaveFocus();
+      await userEvent.keyboard("orchid");
+      await expect.poll(tools, { timeout: 2000 }).toEqual(first);
+      expect(lineTop()).toBe(top);
+      await userEvent.keyboard("{Escape}{Escape}");
+      await expect.poll(tools, { timeout: 2000 }).toEqual(first);
+      await screen.unmount();
+    }
 });

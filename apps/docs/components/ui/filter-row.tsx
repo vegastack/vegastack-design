@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.211.0 sha256-JlysIYUcBcXMqRnuQm19Ws6ojQt9fYqSLEULUHSxKZA=
+// @vegastack filter-row@0.211.0 sha256-n3J3DqRHd8ki0f62sYEQNZkSa0FHIYjdHC1JECSjaxU=
 
 "use client";
 
@@ -20,6 +20,7 @@ import {
 import { cn, mergeRefs } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
+import { Toggle } from "@/components/ui/toggle";
 import {
   Popover,
   PopoverContent,
@@ -1177,6 +1178,61 @@ export function FilterChip({
         <FilterChipText label={label} value={value} operator={operator} />
       )}
     </Chip>
+  );
+}
+
+/** Props accepted by `FilterToggleChip`. */
+export interface FilterToggleChipProps extends Omit<
+  React.ComponentPropsWithRef<"button">,
+  "children" | "onChange" | "value" | "defaultValue"
+> {
+  /** What it includes while on ("Include deactivated"). */
+  label: string;
+  /** On: the filter applies. */
+  pressed: boolean;
+  /** Called with the new state when it is pressed. */
+  onPressedChange: (pressed: boolean) => void;
+}
+
+/**
+ * `FilterToggleChip` — a filter that is on or off ("Include deactivated", "Compare"), in a
+ * `FilterRow`'s `facets`: off, a dashed offer like an unset facet; on, the row's set chip with a ✓.
+ * One press turns it; it counts as set for the row and the toolbar's Filter dot while on.
+ *
+ * @example
+ * <FilterToggleChip label="Include deactivated" pressed={deactivated} onPressedChange={setDeactivated} />
+ */
+export function FilterToggleChip({
+  label,
+  pressed,
+  onPressedChange,
+  className,
+  ...props
+}: FilterToggleChipProps) {
+  const row = React.useContext(FilterFacetContext);
+  const id = React.useId();
+  React.useEffect(() => {
+    row?.report(id, label, pressed);
+  }, [row, id, label, pressed]);
+  React.useEffect(() => () => row?.report(id, label, null), [row, id, label]);
+  return (
+    <Toggle
+      size="sm"
+      pressed={pressed}
+      onPressedChange={(next) => onPressedChange(next)}
+      data-slot="filter-toggle-chip"
+      className={cn(
+        // The row's chip: its height, a pill, 12px medium type; on, the row's soft fill and a ✓.
+        "max-w-xs shrink-0 rounded-capsule border aria-pressed:border-transparent aria-pressed:bg-muted",
+        !pressed &&
+          "border-dashed border-border text-muted-foreground hover:border-transparent",
+        className,
+      )}
+      {...props}
+    >
+      {pressed ? <Check aria-hidden /> : null}
+      <span className="min-w-0 truncate">{label}</span>
+    </Toggle>
   );
 }
 

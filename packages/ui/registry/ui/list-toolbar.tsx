@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.212.0 sha256-/uz+EbIRU3CRUQh8tC0ZWwP5SruQNh3HEbN8A1oUK8s=
+// @vegastack list-toolbar@0.212.0 sha256-KH1kB7gGHQERDTULuz01bpMCDseq6s9xrKvNTmwR8Ls=
 
 "use client";
 
@@ -1470,7 +1470,8 @@ export function ListToolbar({
     // HTML folded them, on the whole line the primary left.
     if (!openIconSearch) arrivedOpen.current = false;
     else if (opensWide && !liveRef.current) arrivedOpen.current = true;
-    const lead = wraps || (opensWide && arrivedOpen.current) ? available : beside;
+    const lead =
+      wraps || (opensWide && arrivedOpen.current) ? available : beside;
     let next = MAX_LEVEL;
     for (let lvl = 0; lvl <= MAX_LEVEL; lvl++) {
       const need = neededWidth(lvl, measured);

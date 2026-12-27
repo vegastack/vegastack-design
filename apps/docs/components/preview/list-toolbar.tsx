@@ -1230,7 +1230,9 @@ export function listToolbarSecondRow(): ReactNode {
         toast.add({
           title: "Couldn't save the view",
           description: "Check your connection and try again.",
-          data: { actions: [{ label: "Try again", onClick: () => void attempt() }] },
+          data: {
+            actions: [{ label: "Try again", onClick: () => void attempt() }],
+          },
         });
         throw error;
       });
@@ -1245,7 +1247,9 @@ export function listToolbarSecondRow(): ReactNode {
         <div className="max-w-[34rem]">
           <FilterRow
             chips={chips(6)}
-            sorts={[{ id: "due", label: "Due", direction: "asc", onRemove: () => {} }]}
+            sorts={[
+              { id: "due", label: "Due", direction: "asc", onRemove: () => {} },
+            ]}
             onClear={() => {}}
             saveView={{ changed: true, onSave: () => {} }}
           />
@@ -1277,8 +1281,8 @@ export function listToolbarSecondRow(): ReactNode {
           A question the table holds no answer to
         </figcaption>
         <ListToolbarAnswer state="none">
-          No answer in this table. Try a field name, such as <strong>Due</strong> or{" "}
-          <strong>Status</strong>.
+          No answer in this table. Try a field name, such as{" "}
+          <strong>Due</strong> or <strong>Status</strong>.
         </ListToolbarAnswer>
       </figure>
     </Wrapper>

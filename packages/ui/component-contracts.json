@@ -30885,6 +30885,24 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "FilterToggleChip",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/filter-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FilterToggleChipProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/filter-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -30951,7 +30969,8 @@
         "@vegastack/use-media-query",
         "@vegastack/select",
         "@vegastack/panel-row",
-        "@vegastack/dropdown-menu"
+        "@vegastack/dropdown-menu",
+        "@vegastack/toggle"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -31025,6 +31044,15 @@
             {
               "name": "data-state",
               "values": ["unset"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "FilterToggleChip": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["filter-toggle-chip"]
             }
           ],
           "cssVariables": []
@@ -37304,6 +37332,24 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "ListToolbarSheetHead",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ListToolbarSheetHeadContext",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -37410,7 +37456,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["list-toolbar-sheet-body", "list-toolbar-sheet-header"]
+              "values": ["list-toolbar-sheet-body"]
             }
           ],
           "cssVariables": []
@@ -54082,6 +54128,10 @@
             {
               "name": "data-pending",
               "values": [""]
+            },
+            {
+              "name": "data-size",
+              "values": []
             },
             {
               "name": "data-slot",

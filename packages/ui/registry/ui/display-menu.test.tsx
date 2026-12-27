@@ -198,5 +198,7 @@ test("on a phone the sheet has one head: a page's ‹ and name take the ×'s and
   ).toBeNull();
   await page.getByRole("button", { name: "Back" }).click();
   await expect.element(page.getByText("2 of 3")).toBeVisible();
-  expect(document.querySelector('[data-slot="list-toolbar-sheet-back"]')).toBeNull();
+  expect(
+    document.querySelector('[data-slot="list-toolbar-sheet-back"]'),
+  ).toBeNull();
 });

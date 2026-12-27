@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.212.0 sha256-/uz+EbIRU3CRUQh8tC0ZWwP5SruQNh3HEbN8A1oUK8s=
+// @vegastack list-toolbar@0.212.0 sha256-KH1kB7gGHQERDTULuz01bpMCDseq6s9xrKvNTmwR8Ls=
 
 "use client";
 
@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/suggestion-menu";
 import {
   Drawer,
+  DrawerAction,
   DrawerBody,
   DrawerContent,
   DrawerHeader,
@@ -595,6 +596,76 @@ export interface ListToolbarPopoverProps {
  *   <SortMenu … />
  * </ListToolbarPopover>
  */
+/** What a page inside a phone's sheet puts in the sheet's one head. */
+export interface ListToolbarSheetHead {
+  /** The page's name, in place of the sheet's title. */
+  title: React.ReactNode;
+  /** Back to the page before: a 44px ‹ at the start, in place of the ×. */
+  onBack?: () => void;
+  /**
+   * The back control's accessible name.
+   * @default "Back"
+   */
+  backLabel?: string;
+  /** At the end: the page's Clear or Done, ghost text buttons with 44px targets. */
+  end?: React.ReactNode;
+}
+
+/**
+ * Inside a `ListToolbarPopover` on a phone: set the sheet's one head from the page shown (`null`
+ * gives the sheet's own × and title back). `null` on a wider screen, where pages draw their own
+ * `ListToolbarDrillHeader`. Set it from an effect, with a stable `onBack`.
+ */
+export const ListToolbarSheetHeadContext = React.createContext<
+  null | ((head: ListToolbarSheetHead | null) => void)
+>(null);
+
+/** The phone sheet's head: ‹ or ×, the title, and what the page puts at the end. */
+function ListToolbarSheetHeader({
+  title,
+  head,
+}: {
+  title: string;
+  head: ListToolbarSheetHead | null;
+}) {
+  return (
+    <DrawerHeader
+      data-slot="list-toolbar-sheet-header"
+      // The ‹ takes the ×'s place and room, so the title stays centred.
+      className={cn("pb-2", head?.onBack && "[--start:3.25rem]")}
+    >
+      {head?.onBack ? (
+        // In the ×'s column, across from the action, on the title's first line. The header
+        // keeps its title column for everything but an action, so this one is an action too.
+        <div
+          data-slot="drawer-action"
+          className="col-start-1 row-span-2 row-start-1 -my-3 flex h-13 items-center self-start justify-self-start ps-1"
+        >
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={head.backLabel ?? "Back"}
+            data-slot="list-toolbar-sheet-back"
+            onClick={head.onBack}
+            className="size-11 rounded-full"
+          >
+            <ChevronLeft aria-hidden />
+          </Button>
+        </div>
+      ) : null}
+      <DrawerTitle>{head?.title ?? title}</DrawerTitle>
+      {head?.end != null ? (
+        <DrawerAction
+          data-slot="list-toolbar-sheet-end"
+          className="[&_button]:h-11 [&_button]:px-2.5"
+        >
+          {head.end}
+        </DrawerAction>
+      ) : null}
+    </DrawerHeader>
+  );
+}
+
 export function ListToolbarPopover({
   trigger,
   title,
@@ -609,14 +680,14 @@ export function ListToolbarPopover({
   const toolbar = React.useContext(ListToolbarContext);
   const phoneWindow = useMediaQuery(layoutTierQuery(undefined, "tablet"));
   const phone = toolbar?.phone ?? phoneWindow;
+  // One head per sheet: a page inside sets it, never a second head in the body.
+  const [head, setHead] = React.useState<ListToolbarSheetHead | null>(null);
   if (phone)
     return (
       <Drawer showSwipeHandle open={open} onOpenChange={onOpenChange}>
         <DrawerTrigger render={trigger} />
-        <DrawerContent showCloseButton data-slot={dataSlot}>
-          <DrawerHeader data-slot="list-toolbar-sheet-header" className="pb-2">
-            <DrawerTitle>{title}</DrawerTitle>
-          </DrawerHeader>
+        <DrawerContent showCloseButton={!head?.onBack} data-slot={dataSlot}>
+          <ListToolbarSheetHeader title={title} head={head} />
           {/* 10px + a row's 6px inset puts every row's text on the title's 16px edge; hairlines
               reach the sheet's edges as they reach the popover's. */}
           <DrawerBody
@@ -628,7 +699,9 @@ export function ListToolbarPopover({
               className,
             )}
           >
-            {children}
+            <ListToolbarSheetHeadContext.Provider value={setHead}>
+              {children}
+            </ListToolbarSheetHeadContext.Provider>
           </DrawerBody>
         </DrawerContent>
       </Drawer>
@@ -686,6 +759,25 @@ export function ListToolbarDrillHeader({
   backLabel = "Back",
   action,
 }: ListToolbarDrillHeaderProps) {
+  // In a phone's sheet the page's name and ‹ go into the sheet's one head.
+  const setHead = React.useContext(ListToolbarSheetHeadContext);
+  const back = React.useRef(onBack);
+  const end = React.useRef(action);
+  React.useLayoutEffect(() => {
+    back.current = onBack;
+    end.current = action;
+  });
+  React.useLayoutEffect(() => {
+    if (!setHead) return;
+    setHead({
+      title,
+      backLabel,
+      onBack: () => back.current(),
+      end: end.current,
+    });
+    return () => setHead(null);
+  }, [setHead, title, backLabel]);
+  if (setHead) return null;
   return (
     <div
       data-slot="list-toolbar-drill-header"
@@ -913,6 +1005,11 @@ function useSelectionBarShown(watch: boolean) {
 const INLINE_TOOLS_ROOM = 640;
 
 /** The width those parts need at a collapse level. */
+/** The parts with an open icon search at its readable width. */
+function openSearchParts(parts: ToolbarParts): ToolbarParts {
+  return { ...parts, search: METRICS.search, foldedSearch: METRICS.search };
+}
+
 function neededWidth(level: number, parts: ToolbarParts): number {
   const own = partsWidth(level, parts);
   const outside = level < 1 && parts.hasLayout;
@@ -1264,6 +1361,8 @@ export function ListToolbar({
   const [level, setLevel] = React.useState(0);
   /** Folded, the tools still leave the primary no room: it takes the next line. */
   const [wrapped, setWrapped] = React.useState(false);
+  /** The page arrived with the icon search open and wide: it folds on the whole line until closed. */
+  const arrivedOpen = React.useRef(false);
   /** On the next line, and even the folded parts may not fit on the first: they wrap as well. */
   const [tight, setTight] = React.useState(false);
   /** An open field beside inline tabs starts the row, covering them. */
@@ -1293,6 +1392,8 @@ export function ListToolbar({
   /** An icon at every width, open or closed. */
   const alwaysIcon = search != null && (inline || search.variant === "icon");
   const searchIsIcon = alwaysIcon && !searchHeld;
+  /** An icon search that is open (or holds a query) on a row of its own tools. */
+  const openIconSearch = alwaysIcon && searchHeld && !inline;
 
   const parts = React.useMemo<ToolbarParts>(
     () => ({
@@ -1302,14 +1403,11 @@ export function ListToolbar({
       state: hasState ? stateWidth : 0,
       editCount,
       tabs: inline ? METRICS.tabs : 0,
-      // An icon search that is open takes a field's room at every step: the primary makes way.
-      // Beside inline tabs it takes theirs instead, so the row folds as with the icon.
-      search: !hasSearch ? 0 : searchIsIcon || inline ? icon : METRICS.search,
-      foldedSearch: !hasSearch
-        ? 0
-        : alwaysIcon && !searchIsIcon && !inline
-          ? METRICS.search
-          : icon,
+      // A search that is an icon at every width counts as its icon, open or closed: what is folded
+      // never changes when it opens. Open, it takes the room the primary leaves it (the primary
+      // takes the next line when it needs to). Beside inline tabs it takes theirs instead.
+      search: !hasSearch ? 0 : alwaysIcon || inline ? icon : METRICS.search,
+      foldedSearch: !hasSearch ? 0 : icon,
       hasLayout,
       hasDisplay,
       hasMore,
@@ -1326,7 +1424,6 @@ export function ListToolbar({
       hasState,
       icon,
       inline,
-      searchIsIcon,
       stateWidth,
     ],
   );
@@ -1362,7 +1459,19 @@ export function ListToolbar({
       primaryWidth > 0 ? available - primaryWidth - METRICS.gap : available;
     const wraps =
       primaryWidth > 0 && neededWidth(MAX_LEVEL, measured) > beside + 0.05;
-    const lead = wraps ? available : beside;
+    // An open icon search keeps the tools as they are and asks for the primary's line instead,
+    // when a readable field doesn't fit beside even the folded tools (the server's HTML asks the
+    // same through the lead's width, `--list-toolbar-lead`).
+    const opensWide =
+      openIconSearch &&
+      primaryWidth > 0 &&
+      neededWidth(MAX_LEVEL, openSearchParts(measured)) > beside + 0.05;
+    // A page that arrives with the field open has nothing to keep: its tools fold as the server's
+    // HTML folded them, on the whole line the primary left.
+    if (!openIconSearch) arrivedOpen.current = false;
+    else if (opensWide && !liveRef.current) arrivedOpen.current = true;
+    const lead =
+      wraps || (opensWide && arrivedOpen.current) ? available : beside;
     let next = MAX_LEVEL;
     for (let lvl = 0; lvl <= MAX_LEVEL; lvl++) {
       const need = neededWidth(lvl, measured);
@@ -1382,7 +1491,7 @@ export function ListToolbar({
         : null;
     liveRef.current = true;
     setLevel(next);
-    setWrapped(wraps);
+    setWrapped(wraps || opensWide);
     const start = row.querySelector<HTMLElement>(
       '[data-slot="list-toolbar-start"]',
     );
@@ -1403,7 +1512,7 @@ export function ListToolbar({
             available + 0.05),
     );
     setLive(true);
-  }, [hasPrimary, hasState, inline, parts]);
+  }, [hasPrimary, hasState, inline, openIconSearch, parts]);
   // Re-measured on a size change only (the row, or a measured slot's own width), never on a host
   // render: a host passes new `search`/`sort`/`state` objects every render, and measuring forces
   // layout, so a selection change in a long list paid for a toolbar layout pass each time.
@@ -1753,13 +1862,17 @@ export function ListToolbar({
             ? INLINE_FIELD_CLASS
             : iconSearch && level >= 3
               ? "w-auto flex-1"
-              : cn(
-                  "min-w-36",
-                  search.fill && !searchWithTools
-                    ? "w-auto flex-1"
-                    : "w-80 shrink",
-                  searchWithTools && "ms-auto",
-                ),
+              : alwaysIcon
+                ? // Open from its icon: the room the tools leave, up to 320px. Its opening never
+                  // folds a tool, so its narrowest is what is left beside them.
+                  cn("w-80 min-w-0 shrink", searchWithTools && "ms-auto")
+                : cn(
+                    "min-w-36",
+                    search.fill && !searchWithTools
+                      ? "w-auto flex-1"
+                      : "w-80 shrink",
+                    searchWithTools && "ms-auto",
+                  ),
           // Folded, its narrowest is a tool's width, as the collapse arithmetic counts it: a row
           // with less than that puts the primary on the next line instead of squeezing the query.
           !inline &&
@@ -1946,7 +2059,7 @@ export function ListToolbar({
               live
                 ? undefined
                 : ({
-                    "--list-toolbar-lead": `${neededWidth(MAX_LEVEL, parts) / 16}rem`,
+                    "--list-toolbar-lead": `${neededWidth(MAX_LEVEL, openIconSearch ? openSearchParts(parts) : parts) / 16}rem`,
                   } as React.CSSProperties)
             }
             className={
