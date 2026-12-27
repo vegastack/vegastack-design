@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.212.0 sha256-YHnU8qRFyg3ygv4TKWlaGz5NL5mjPkypXbANSjGY/cE=
+// @vegastack data-table-parts@0.212.0 sha256-ignkNGaQm42FK5b9oaXdV15YSglSERibvue35tzYQMA=
 
 "use client";
 
@@ -2421,7 +2421,7 @@ export function GridSummaryCell({
           <span
             data-slot="grid-summary-leading"
             // As wide as its content, and never wider than the cell: a long label can end in "…".
-            className="min-w-0 ps-2 text-xs text-muted-foreground"
+            className="min-w-0 overflow-x-clip ps-2 text-xs text-ellipsis whitespace-nowrap text-muted-foreground"
           >
             {leading}
           </span>

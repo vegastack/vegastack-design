@@ -2278,7 +2278,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.212.0",
-        "integrity": "sha256-p9+Fkr3ZUA7SeC4RHKM/c8tUz7v2S+i/L+fu7DBy4y4="
+        "integrity": "sha256-hp2FcKdb2ySwjBKAlv75T3B2/72DIceLUJoE3NWFeNw="
       }
     },
     {
@@ -2307,7 +2307,7 @@
         "whenToUse": "An editor too big for its cell (a long text, a picker, a date) that should open over the cell and keep the cell's own face visible; DataGrid uses it for `editing=\"floating\"`.",
         "whenNotToUse": "A pop-up that is not tied to a cell (Popover), or an editor that fits the cell (EditableCell inline).",
         "version": "0.212.0",
-        "integrity": "sha256-rbmt0o8tSuYIknO8mINUiIzb4o37tO+HRQwTsHm0jCM="
+        "integrity": "sha256-vKphBk5CJPg7Ov4lr8ivqahsheto+RJcVSR3ESuz/6U="
       }
     },
     {
@@ -2980,7 +2980,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.212.0",
-        "integrity": "sha256-YHnU8qRFyg3ygv4TKWlaGz5NL5mjPkypXbANSjGY/cE="
+        "integrity": "sha256-ignkNGaQm42FK5b9oaXdV15YSglSERibvue35tzYQMA="
       }
     },
     {
@@ -4291,7 +4291,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.213.0",
-        "integrity": "sha256-USF+XqiDSWJ4OByO29xJkBVbrY6+5l23UGJirkEyzF0="
+        "integrity": "sha256-auYN4AeQADx+NGid2SeSjJoQWxfqIByijRh85Gpw6MY="
       }
     },
     {

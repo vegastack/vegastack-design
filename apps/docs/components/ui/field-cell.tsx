@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.213.0 sha256-USF+XqiDSWJ4OByO29xJkBVbrY6+5l23UGJirkEyzF0=
+// @vegastack field-cell@0.213.0 sha256-auYN4AeQADx+NGid2SeSjJoQWxfqIByijRh85Gpw6MY=
 
 "use client";
 
@@ -897,9 +897,10 @@ function observeChoiceLine(node: Element, read: () => void) {
     choiceObserver = new ResizeObserver((entries) =>
       readAll(entries.map((entry) => choiceLines.get(entry.target))),
     );
-    // Badges measured in a fallback font are measured again in their own.
-    if (document.fonts?.status === "loading")
-      void document.fonts.ready.then(() => readAll(choiceLines.values()));
+    // Badges measured in a fallback font are measured again in their own, whenever it arrives.
+    document.fonts?.addEventListener("loadingdone", () =>
+      readAll(choiceLines.values()),
+    );
   }
   choiceLines.set(node, read);
   choiceObserver.observe(node);
@@ -971,6 +972,13 @@ function CellChoices({
         },
       );
       const next = fitChoices(widths, room);
+      // The count goes once everything fits: the focus on it goes to its cell, not to the page.
+      if (next.shown === widths.length && node.contains(document.activeElement))
+        node
+          .closest<HTMLElement>(
+            '[data-slot="data-grid-cell"], [role="gridcell"]',
+          )
+          ?.focus({ preventScroll: true });
       setFit((now) =>
         now.shown === next.shown && now.cut === next.cut ? now : next,
       );
@@ -983,8 +991,7 @@ function CellChoices({
       key={option.id}
       hue={option.hue}
       data-choice=""
-      aria-hidden={i >= shown || undefined}
-      className={cn("shrink-0", i >= shown && "invisible")}
+      className="shrink-0"
       style={i === 0 && fit.cut != null ? { maxWidth: fit.cut } : undefined}
     >
       {plain || i >= shown ? (
@@ -998,7 +1005,8 @@ function CellChoices({
     <span
       ref={line}
       data-slot="field-cell-choices"
-      className="flex min-w-0 flex-1 items-center gap-1 overflow-x-clip whitespace-nowrap [justify-content:inherit]"
+      // As high as the count, also without one: a height that changed with it would be measured again.
+      className="relative flex min-h-6 min-w-0 flex-1 items-center gap-1 overflow-x-clip whitespace-nowrap [justify-content:inherit]"
     >
       {chosen.slice(0, shown).map(badge)}
       {plain ? (
@@ -1015,8 +1023,12 @@ function CellChoices({
           tabIndex={tabIndex}
         />
       )}
-      {/* Kept on the line, past its end: a wider column knows at once how many more fit. */}
-      {rest.map((option, i) => badge(option, shown + i))}
+      {/* Kept at their own width, off the line: a wider column knows at once how many more fit. */}
+      {rest.length > 0 ? (
+        <span aria-hidden className="invisible absolute start-0 flex">
+          {rest.map((option, i) => badge(option, shown + i))}
+        </span>
+      ) : null}
     </span>
   );
 }

@@ -1,4 +1,4 @@
-// @vegastack floating-cell-editor@0.212.0 sha256-rbmt0o8tSuYIknO8mINUiIzb4o37tO+HRQwTsHm0jCM=
+// @vegastack floating-cell-editor@0.212.0 sha256-vKphBk5CJPg7Ov4lr8ivqahsheto+RJcVSR3ESuz/6U=
 
 "use client";
 
@@ -317,7 +317,8 @@ export function FloatingCellEditor({
             >
               <div
                 ref={measure}
-                className="flex min-h-(--editor-cell) min-w-0 shrink-0 flex-col"
+                // Opened upwards, what the box is taller by is above it: the last line stays on the cell.
+                className="flex min-h-(--editor-cell) min-w-0 shrink-0 flex-col group-data-[side=top]/cell-editor:mt-auto"
                 style={{ paddingInlineStart: anchor.inset }}
               >
                 {children}
