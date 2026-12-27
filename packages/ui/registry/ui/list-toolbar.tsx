@@ -1293,6 +1293,8 @@ export function ListToolbar({
   /** An icon at every width, open or closed. */
   const alwaysIcon = search != null && (inline || search.variant === "icon");
   const searchIsIcon = alwaysIcon && !searchHeld;
+  /** An icon search that is open (or holds a query) on a row of its own tools. */
+  const openIconSearch = alwaysIcon && searchHeld && !inline;
 
   const parts = React.useMemo<ToolbarParts>(
     () => ({
@@ -1302,14 +1304,11 @@ export function ListToolbar({
       state: hasState ? stateWidth : 0,
       editCount,
       tabs: inline ? METRICS.tabs : 0,
-      // An icon search that is open takes a field's room at every step: the primary makes way.
-      // Beside inline tabs it takes theirs instead, so the row folds as with the icon.
-      search: !hasSearch ? 0 : searchIsIcon || inline ? icon : METRICS.search,
-      foldedSearch: !hasSearch
-        ? 0
-        : alwaysIcon && !searchIsIcon && !inline
-          ? METRICS.search
-          : icon,
+      // A search that is an icon at every width counts as its icon, open or closed: what is folded
+      // never changes when it opens. Open, it takes the room the primary leaves it (the primary
+      // takes the next line when it needs to). Beside inline tabs it takes theirs instead.
+      search: !hasSearch ? 0 : alwaysIcon || inline ? icon : METRICS.search,
+      foldedSearch: !hasSearch ? 0 : icon,
       hasLayout,
       hasDisplay,
       hasMore,
@@ -1326,7 +1325,6 @@ export function ListToolbar({
       hasState,
       icon,
       inline,
-      searchIsIcon,
       stateWidth,
     ],
   );
@@ -1374,6 +1372,17 @@ export function ListToolbar({
     // While an icon search is open the level never drops below the icon step, so the field does
     // not flip back mid-edit; a narrowing row still collapses further.
     next = Math.max(next, frozen.current);
+    // An open icon search keeps the tools as they are and asks for the primary's line instead,
+    // when a readable field doesn't fit beside it.
+    const opensWide =
+      openIconSearch &&
+      primaryWidth > 0 &&
+      neededWidth(next, {
+        ...measured,
+        search: METRICS.search,
+        foldedSearch: METRICS.search,
+      }) >
+        beside + 0.05;
     const focused = document.activeElement;
     if (!liveRef.current && focused instanceof HTMLElement)
       early.current = row.contains(focused)
@@ -1382,7 +1391,7 @@ export function ListToolbar({
         : null;
     liveRef.current = true;
     setLevel(next);
-    setWrapped(wraps);
+    setWrapped(wraps || opensWide);
     const start = row.querySelector<HTMLElement>(
       '[data-slot="list-toolbar-start"]',
     );
@@ -1403,7 +1412,7 @@ export function ListToolbar({
             available + 0.05),
     );
     setLive(true);
-  }, [hasPrimary, hasState, inline, parts]);
+  }, [hasPrimary, hasState, inline, openIconSearch, parts]);
   // Re-measured on a size change only (the row, or a measured slot's own width), never on a host
   // render: a host passes new `search`/`sort`/`state` objects every render, and measuring forces
   // layout, so a selection change in a long list paid for a toolbar layout pass each time.
@@ -1753,13 +1762,17 @@ export function ListToolbar({
             ? INLINE_FIELD_CLASS
             : iconSearch && level >= 3
               ? "w-auto flex-1"
-              : cn(
-                  "min-w-36",
-                  search.fill && !searchWithTools
-                    ? "w-auto flex-1"
-                    : "w-80 shrink",
-                  searchWithTools && "ms-auto",
-                ),
+              : alwaysIcon
+                ? // Open from its icon: the room the tools leave, up to 320px. Its opening never
+                  // folds a tool, so its narrowest is what is left beside them.
+                  cn("w-80 min-w-0 shrink", searchWithTools && "ms-auto")
+                : cn(
+                    "min-w-36",
+                    search.fill && !searchWithTools
+                      ? "w-auto flex-1"
+                      : "w-80 shrink",
+                    searchWithTools && "ms-auto",
+                  ),
           // Folded, its narrowest is a tool's width, as the collapse arithmetic counts it: a row
           // with less than that puts the primary on the next line instead of squeezing the query.
           !inline &&

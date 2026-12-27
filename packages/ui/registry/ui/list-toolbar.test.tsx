@@ -1061,7 +1061,7 @@ test("from 300 to 360px, a dot, the second row, Save view and an open search nev
       ]
         .filter((node) => node.getClientRects().length > 0)
         .map((node) => node.dataset.slot)
-        .filter((slot) => slot !== "list-toolbar-search");
+        .filter((slot) => !slot?.startsWith("list-toolbar-search"));
     const lineTop = () =>
       host
         .querySelector('[data-slot="list-toolbar-row"]')!
