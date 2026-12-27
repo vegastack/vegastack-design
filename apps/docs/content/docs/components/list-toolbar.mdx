@@ -196,6 +196,17 @@ Group (`group.lead`), a calendar's Date and Colour (`pages`). A calendar has no 
   file="components/preview/list-toolbar.tsx"
 />
 
+### The second row's states
+
+Chips that don't fit fold into "+N" (its menu lists the rest). While `saveView.onSave`'s promise
+runs, Save view is busy; when it fails, Save view stays and the page says so in a toast with Try
+again. A question the table can't answer gets `ListToolbarAnswer state="none"` with a hint.
+
+<ComponentPreview
+  name="listToolbarSecondRow"
+  file="components/preview/list-toolbar.tsx"
+/>
+
 ### A list that isn't a table
 
 Members: a visible search field, Filter and Sort, and Invite. No views, no View options, no Save

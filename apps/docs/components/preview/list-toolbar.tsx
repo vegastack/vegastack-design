@@ -1208,3 +1208,79 @@ export function listToolbarCompact(): ReactNode {
     </Wrapper>
   );
 }
+
+/**
+ * The second row's states one under the other: chips that fold into "+N", a save under way, a
+ * save that fails (a toast with Try again), and an answer the table doesn't hold.
+ */
+export function listToolbarSecondRow(): ReactNode {
+  const chips = (count: number) =>
+    ["Ordered", "Quoted", "Delivered", "Alex Kim", "Sam Lee", "Jo Park"]
+      .slice(0, count)
+      .map((value, index) => ({
+        id: value,
+        label: index < 3 ? "Status" : "Owner",
+        operator: "is",
+        value,
+        onRemove: () => {},
+      }));
+  const failSave = () => {
+    const attempt = () =>
+      new Promise((_, reject) => setTimeout(reject, 600)).catch((error) => {
+        toast.add({
+          title: "Couldn't save the view",
+          description: "Check your connection and try again.",
+          data: { actions: [{ label: "Try again", onClick: () => void attempt() }] },
+        });
+        throw error;
+      });
+    return attempt();
+  };
+  return (
+    <Wrapper className="flex-col items-stretch gap-6 p-4">
+      <figure className="m-0 flex flex-col gap-2" data-state="overflow">
+        <figcaption className="text-xs text-muted-foreground">
+          Chips that don't fit fold into +N
+        </figcaption>
+        <div className="max-w-[34rem]">
+          <FilterRow
+            chips={chips(6)}
+            sorts={[{ id: "due", label: "Due", direction: "asc", onRemove: () => {} }]}
+            onClear={() => {}}
+            saveView={{ changed: true, onSave: () => {} }}
+          />
+        </div>
+      </figure>
+      <figure className="m-0 flex flex-col gap-2" data-state="saving">
+        <figcaption className="text-xs text-muted-foreground">
+          Saving: Save view is busy until the save settles
+        </figcaption>
+        <FilterRow
+          chips={chips(1)}
+          saveView={{
+            changed: true,
+            onSave: () => new Promise(() => {}),
+          }}
+        />
+      </figure>
+      <figure className="m-0 flex flex-col gap-2" data-state="save-failed">
+        <figcaption className="text-xs text-muted-foreground">
+          A failed save keeps Save view and says so, with Try again
+        </figcaption>
+        <FilterRow
+          chips={chips(1)}
+          saveView={{ changed: true, onSave: failSave }}
+        />
+      </figure>
+      <figure className="m-0 flex flex-col gap-2" data-state="no-answer">
+        <figcaption className="text-xs text-muted-foreground">
+          A question the table holds no answer to
+        </figcaption>
+        <ListToolbarAnswer state="none">
+          No answer in this table. Try a field name, such as <strong>Due</strong> or{" "}
+          <strong>Status</strong>.
+        </ListToolbarAnswer>
+      </figure>
+    </Wrapper>
+  );
+}
