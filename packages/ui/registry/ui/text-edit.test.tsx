@@ -9522,6 +9522,104 @@ test("arriving text: a table with words after it is one table, however much come
   );
 });
 
+const ARRIVING_WORDS =
+  "Aa ab **ac ad** ae af ag.\n\n- [x] Ba bb bc\n- [ ] Bd be bf\n\n- Ca cb\n  - Cc cd ce\n  - Cf cg\n- Ch ci\n\n3. Da db\n4. Dc dd\n\n| Ea | Eb |\n| -- | -- |\n| Ec | Ed |\n| Ee | Ef |\n\nFa fb fc.";
+
+const TYPED_MEANWHILE: [string, (editor: Editor, last: number) => void][] = [
+  ["at its end", (ed, last) => type(ed, "!", last)],
+  ["Enter and a line", (ed, last) => type(ed, "\nzz", last)],
+  [
+    "Enter in its middle",
+    (ed, last) => {
+      const $last = ed.state.doc.resolve(last);
+      const line = $last.parent.textBetween(0, $last.parentOffset, "", " ");
+      type(ed, "\n", $last.start() + line.lastIndexOf(" ") + 1);
+    },
+  ],
+  [
+    "at its beginning",
+    (ed, last) => type(ed, "zz ", ed.state.doc.resolve(last).start()),
+  ],
+  ["in the first line", (ed) => type(ed, "zz", 9)],
+];
+
+/** Types there as keys do. */
+function type(editor: Editor, keys: string, at: number) {
+  editor.commands.setTextSelection(at);
+  for (const key of keys) {
+    if (key === "\n") editor.commands.keyboardShortcut("Enter");
+    else editor.view.dispatch(editor.state.tr.insertText(key));
+  }
+}
+
+for (const shared of [false, true])
+  for (const [where, keys] of TYPED_MEANWHILE)
+    test(`arriving text: typing ${where} at any point of it, no word comes twice or is lost${shared ? " (shared)" : ""}`, async () => {
+      const count = ARRIVING_WORDS.match(/\b[A-F]?[a-i]{1,2}\b/gi)!.length;
+      const words = (text: string) =>
+        text
+          .replace(/\s+/g, " ")
+          .match(/\b[A-F][a-i]\b|\b[a-f][a-i]\b/g)
+          ?.join(" ");
+      const handleRef = React.createRef<TextEditHandle>();
+      const editor = shared
+        ? await twoEditors("Start.", { a: { handleRef } }).then(({ screen }) =>
+            suggestionEditor(
+              screen.getByRole("textbox", { name: "A" }).element(),
+            ),
+          )
+        : await (async () => {
+            const screen = await render(
+              <TextEdit
+                format="markdown"
+                aria-label="Doc"
+                defaultValue="Start."
+                handleRef={handleRef}
+              />,
+            );
+            await screen.getByRole("textbox").click();
+            return suggestionEditor(
+              await vi.waitFor(() => {
+                const pm = screen.container.querySelector(".ProseMirror");
+                expect(pm).not.toBeNull();
+                return pm!;
+              }),
+            );
+          })();
+      const now = performance.now.bind(performance);
+      let late = 0;
+      const clock = vi
+        .spyOn(performance, "now")
+        .mockImplementation(() => now() + late);
+      onTestFinished(() => clock.mockRestore());
+      const wrong: string[] = [];
+      for (let stop = 1; stop <= count; stop++) {
+        editor.commands.setContent("Start.", { contentType: "markdown" });
+        const writing = handleRef.current!.write({ at: "end" })!;
+        writing.add(ARRIVING_WORDS);
+        writing.end();
+        // As many words at once as it should have by now, then it goes on at its own pace.
+        late += 50 * stop;
+        await vi.waitFor(() => expect(editor.getText()).toContain("Aa"), {
+          interval: 1,
+        });
+        let last = 0;
+        editor.state.doc.descendants((node, pos) => {
+          if (node.isText) last = pos + node.nodeSize;
+        });
+        keys(editor, last);
+        await new Promise((next) => setTimeout(next, 120));
+        late += 10_000;
+        const how = await writing.done;
+        const got = words(
+          editor.getText({ blockSeparator: "\n" }).replace(/zz|!/g, ""),
+        );
+        if (how !== "done" || got !== words(ARRIVING_WORDS))
+          wrong.push(`${stop} ${how}: ${got}`);
+      }
+      expect(wrong).toEqual([]);
+    }, 120_000);
+
 test("arriving text settles whatever happens: only kinds the editor has, made read-only, two at once before it is in", async () => {
   const handleRef = React.createRef<TextEditHandle>();
   const props = {
