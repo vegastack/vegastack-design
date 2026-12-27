@@ -2,6 +2,6 @@
 "@vegastack/ui": patch
 ---
 
-✨ Improvements
+🔧 Changed components
 
 - **SortBuilder**: a field may bring `directions`, the words for its two orders ("A to Z", "Smallest first"). Without them the menu keeps "Ascending" and "Descending".
