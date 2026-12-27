@@ -368,8 +368,8 @@
       "meta": {
         "whenToUse": "The shell's top row (Shell's globalBar), in the browser and as the desktop app's title row.",
         "whenNotToUse": "A page's own header and actions (ShellTopBar), or a phone's top row.",
-        "version": "0.208.1",
-        "integrity": "sha256-H5/vHgQb8mgKhXDBa0TrvfqaB2BFVbE1EOEvj6mahVo="
+        "version": "0.212.0",
+        "integrity": "sha256-gYLHu4CU+MHTrqfWFhkm4G4ZLLej6FO+ZCpHaVrPARo="
       }
     },
     {
@@ -459,8 +459,8 @@
       "meta": {
         "whenToUse": "A page people read and write as a document (a wiki page, a spec, a public page, a version's full view): the text at a calm measure with a contents list and a comment margin when there is room, and its loading skeleton on the same grid.",
         "whenNotToUse": "A record page (RecordLayout), a form or settings page (ShellPage size=\"form\"), or a list.",
-        "version": "0.208.1",
-        "integrity": "sha256-3ck6NcErfBrRxjcMRaRKn25axtQWgTfzxUQP85jze4A="
+        "version": "0.212.0",
+        "integrity": "sha256-iGRhqEnZEmF/jGtkAxjYVFzTljDMmIuVnunrLiE2iQs="
       }
     },
     {
@@ -542,8 +542,8 @@
       "meta": {
         "whenToUse": "A record page (a task, a meeting, a page, a company): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
-        "version": "0.208.1",
-        "integrity": "sha256-LWfi0MRmDNqYKS8haQLVFpLBe9E4+kpeb6DDIonmXRs="
+        "version": "0.212.0",
+        "integrity": "sha256-b/bZxSItc1xT3W7LvQ5bW+4HDaTtADoCjJSqMYdnvwA="
       }
     },
     {
@@ -1751,8 +1751,8 @@
       "meta": {
         "whenToUse": "Join related controls into one unit — a split action, a segmented action bar, an input with a leading or trailing control.",
         "whenNotToUse": "A single selection among peers (ToggleGroup) or unrelated actions that only happen to sit together.",
-        "version": "0.208.1",
-        "integrity": "sha256-aAE1UyOvUFJRVa63cJV7cSAlkn8GLYOtYjDtGiJDC2M="
+        "version": "0.212.0",
+        "integrity": "sha256-9wrjeSaBb9DtP6p07caoQyPes/Hk2WCnsmowy4rsDyU="
       }
     },
     {
@@ -1812,8 +1812,8 @@
       "meta": {
         "whenToUse": "Group related content into a bordered surface — summaries, plan tiles, settings sections.",
         "whenNotToUse": "Single standalone values or page layout regions; never nest cards or add shadows.",
-        "version": "0.208.1",
-        "integrity": "sha256-c08iUmdJMrCT7wAZ3UAh7XZuhQJHE/1bYfYjntpmWM8="
+        "version": "0.212.0",
+        "integrity": "sha256-3iCgvg2U9vg6UANzfWsziQfcg8GdTh5+UyuRa4nKUcs="
       }
     },
     {
@@ -2276,8 +2276,8 @@
       "meta": {
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
-        "version": "0.210.0",
-        "integrity": "sha256-o096juFDzTD4GbeRSgYS+aBnd3qtN2uKj1hJKFxY5Qc="
+        "version": "0.212.0",
+        "integrity": "sha256-y41p/SQyCMbsSrdoPBZh3lp5PUlmb/t34L8lEyR+4T4="
       }
     },
     {
@@ -2305,8 +2305,8 @@
       "meta": {
         "whenToUse": "An editor too big for its cell (a long text, a picker, a date) that should open over the cell and keep the cell's own face visible; DataGrid uses it for `editing=\"floating\"`.",
         "whenNotToUse": "A pop-up that is not tied to a cell (Popover), or an editor that fits the cell (EditableCell inline).",
-        "version": "0.208.1",
-        "integrity": "sha256-b4SDf2kuY3MIAknuJ3U4gmrp/zBlddPjXEhtEq3WTIM="
+        "version": "0.212.0",
+        "integrity": "sha256-3iUOs+fwRpQhB4C8hvDfrHITeilGa/nJMwRW1y4LHz0="
       }
     },
     {
@@ -2378,8 +2378,8 @@
       "meta": {
         "whenToUse": "Editing the options of a choice field or a built-in list, in a panel, a menu or a settings page.",
         "whenNotToUse": "Choosing among existing options (Select search, ChipInput); statuses in groups (StatusGroupEditor).",
-        "version": "0.210.0",
-        "integrity": "sha256-7DJ7iwMxCjw9/mT2T8cbmX0LLDRGzOJIZkb9K6iC8Hs="
+        "version": "0.212.0",
+        "integrity": "sha256-cQv44AVxZ0npTV+yY6nbWMdZgoP37rKjbwRE1lDmosI="
       }
     },
     {
@@ -2415,8 +2415,8 @@
       "meta": {
         "whenToUse": "Editing a list's statuses and their default bindings (Settings › Fields).",
         "whenNotToUse": "A list with no groups (OptionListEditor), picking a status (a Status menu with WorkflowIcon).",
-        "version": "0.208.1",
-        "integrity": "sha256-IJYLP1RvWh8whaOOyiMRuP2qIP/yZ7gx8CaUdrZmrqA="
+        "version": "0.212.0",
+        "integrity": "sha256-0f+CSiW10UmVmX1/YhfNdyCnzZAfTR5ADsFi0zhQj84="
       }
     },
     {
@@ -2789,8 +2789,8 @@
       "meta": {
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
-        "version": "0.211.0",
-        "integrity": "sha256-Pf26kLUsenIbcomSdsYYxRilwNOHCy+dpFRabQ21VeY="
+        "version": "0.212.0",
+        "integrity": "sha256-hLaHzfDiOoGL0IT9otC7k6A7TU3prEzS+pmPGnUr72o="
       }
     },
     {
@@ -2978,8 +2978,8 @@
       "meta": {
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
-        "version": "0.211.0",
-        "integrity": "sha256-RbyjL9J970AyFRbMeWMBZM3ntjO/obHRnoVLH2tHup0="
+        "version": "0.212.0",
+        "integrity": "sha256-Y2uIvVN8UzCHDrXx09Jbd1T631gPOC8DgWAyRctgaSE="
       }
     },
     {
@@ -3209,8 +3209,8 @@
       "meta": {
         "whenToUse": "Any date, time, duration, due label or day grouping shown as text — on the server, in route handlers, emails or client code.",
         "whenNotToUse": "API/JSON output — keep ISO strings there.",
-        "version": "0.201.0",
-        "integrity": "sha256-zeXotSDfj76SDLLruUioL1Z/egklnHrArHm2ALAspgI="
+        "version": "0.212.0",
+        "integrity": "sha256-7CXzpb8yz0gasqgVoSB5CqsDMhKEQAwFg+xNQHbY58k="
       }
     },
     {
@@ -4282,8 +4282,8 @@
       "meta": {
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
-        "version": "0.210.0",
-        "integrity": "sha256-MRojx02Cb+5qHj5eUzP1s7mrLh1kFOf+2cWNvVNXars="
+        "version": "0.212.0",
+        "integrity": "sha256-274pajlQyxuX2qGxv1A7RAKm/vnTfEGwb0LMAm03aIo="
       }
     },
     {
@@ -4589,8 +4589,8 @@
       "meta": {
         "whenToUse": "A non-essential preview of what a link points at — a profile, a repository, a document card.",
         "whenNotToUse": "Essential content or anything a touch user must reach — hover is not available there.",
-        "version": "0.211.0",
-        "integrity": "sha256-kpi17KwZdwUTRBnLtu5GH1aoxotXIC73cGZUvZFJPXU="
+        "version": "0.212.0",
+        "integrity": "sha256-A1uouHJeSazi8Jq2Wpk8hjW523ADjhUWcE6SN639wro="
       }
     },
     {
@@ -18154,8 +18154,8 @@
       "meta": {
         "whenToUse": "A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target.",
         "whenNotToUse": "A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).",
-        "version": "0.209.0",
-        "integrity": "sha256-emkxkoGBHa61SJh8VQVIwqGfNbsD1qDnVglIxXMPz+A="
+        "version": "0.212.0",
+        "integrity": "sha256-1JyTJ/rCIhuYXZQFn0lo42vXoe8XZOnXEBdVvmckzqU="
       }
     },
     {
@@ -19725,8 +19725,8 @@
       "meta": {
         "whenToUse": "The top of every record page and every record peek: task, meeting, row, page, company, project.",
         "whenNotToUse": "A list page header with tabs and a primary action (PageHeader), or a section title inside a record (SectionHeading).",
-        "version": "0.208.1",
-        "integrity": "sha256-zayc8L0R7Vk/qGTZcJtzuj614m6TJ2EzhFWCtssoLqc="
+        "version": "0.212.0",
+        "integrity": "sha256-adsSNO3kA2WxbPAhrnSX9ofp6TpunuvsUy3R+YR0Bck="
       }
     },
     {
@@ -20156,8 +20156,8 @@
       "meta": {
         "whenToUse": "A reusable search field with a consistent token-colored clear action, and a settled (debounced, Enter-flushed) value for sending the query.",
         "whenNotToUse": "A general text field without search semantics, or a command palette with result navigation.",
-        "version": "0.208.1",
-        "integrity": "sha256-RtiEOeZqf3xcBgNLCCOFcPXAHDJVoGAGO1vTBZsqK34="
+        "version": "0.212.0",
+        "integrity": "sha256-jDN/6g0m/ylwWizvnlz99UUtjNEtZLIKPi89rEWA3wk="
       }
     },
     {
@@ -23805,8 +23805,8 @@
       "meta": {
         "whenToUse": "Deciding something only when content is ACTUALLY clipped — offering a reveal affordance for truncated text, or making a scroll viewport focusable only while it can scroll. Called with { fold: true }, it folds a row into one control when it does not fit (the switcher's fold).",
         "whenNotToUse": "Layout CSS can express on its own (line-clamp, overflow) with no JavaScript branch hanging off the measurement.",
-        "version": "0.205.14",
-        "integrity": "sha256-8A2O2eDl5pt7l0pbnUedJEV6Ymau86WuSRgeFB+f6+o="
+        "version": "0.212.0",
+        "integrity": "sha256-wdEs5WkVjcFrAQPFvL0e8IzyB4tn94BG+zdNTwDyJZc="
       }
     },
     {
@@ -26900,8 +26900,8 @@
       "meta": {
         "whenToUse": "Reusable identity glyphs and picker content.",
         "whenNotToUse": "Entity data or permission rules.",
-        "version": "0.26.4",
-        "integrity": "sha256-SDKV2MR9aglZNHNUHfZ+xyEGtYkSkH0x75aaQy5LFDw="
+        "version": "0.212.0",
+        "integrity": "sha256-VmFpD7QjYl536nbBd+B0zAaw4rkNLZrpY5vD48hzGio="
       }
     },
     {
@@ -26928,8 +26928,8 @@
       "meta": {
         "whenToUse": "Reusable identity glyphs and picker content.",
         "whenNotToUse": "Entity data or permission rules.",
-        "version": "0.26.4",
-        "integrity": "sha256-GKxfmUkV8f4X4AWXjgvxlItKayVbBmz2LLIEI85b1nw="
+        "version": "0.212.0",
+        "integrity": "sha256-JDodPAnnldrn2Z81cIAPp6cwOkI2TQ2816Qt+HkZRP8="
       }
     },
     {
@@ -28192,8 +28192,8 @@
       "meta": {
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
-        "version": "0.210.0",
-        "integrity": "sha256-wLTq1K3GL/iPTHBHls+ASgrSRBJtzQejl4sPhOvEHmI="
+        "version": "0.212.0",
+        "integrity": "sha256-GqYzr4ZK5HMewMRSU2s+XDao0pfeDi/MlUATofJVfr4="
       }
     },
     {
