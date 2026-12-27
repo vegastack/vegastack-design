@@ -704,7 +704,13 @@ function ToastActionButtons({
   return actions.map((action, index) => {
     // Its own identity: when Stop becomes Undo it is a new button, so a press begun on one can
     // never end on the other.
-    const key = `${index}:${typeof action.label === "string" ? action.label : ""}`;
+    // Keyed by its words, not its place, so it keeps its button when it moves; a label that is no
+    // string, or one that repeats, falls back to its place.
+    const label = typeof action.label === "string" ? action.label : null;
+    const repeated =
+      label !== null &&
+      actions.findIndex((other) => other.label === label) !== index;
+    const key = label !== null && !repeated ? `label:${label}` : `at:${index}`;
     const button = (
       <Button
         variant={index ? "ghost" : "secondary"}
@@ -928,7 +934,29 @@ function ToastList({
   Pick<ToastPrimitive.Root.Props, "swipeDirection">) {
   const { toasts, close } = ToastPrimitive.useToastManager();
 
-  return toasts.map((toastItem) => {
+  // API-29: work under way (a progress or loading toast, or one with no timeout) is never hidden
+  // past `limit`. Base UI marks it `limited` (invisible and inert) like any older toast, and counts
+  // the hidden toasts in front of it when it places the stack, which would leave its Stop out of
+  // reach or off the screen. So it stays, and stands where it would if the hidden ones weren't
+  // there: its index and offset count only the toasts that show.
+  const isPersistent = (item: (typeof toasts)[number]) =>
+    item.timeout === 0 ||
+    item.type === "loading" ||
+    Boolean((item.data as ToastData | undefined)?.progress);
+  let shown = 0;
+  let above = 0;
+  const places = toasts.map((item) => {
+    const ending = item.transitionStatus === "ending";
+    const hidden = Boolean(item.limited) && !isPersistent(item) && !ending;
+    const place = { index: shown, offset: above };
+    if (!hidden) {
+      above += item.height ?? 0;
+      if (!ending) shown += 1;
+    }
+    return place;
+  });
+
+  return toasts.map((toastItem, position) => {
     // OVL-15: a toast carrying `data.render` owns its own body; everything around it — the surface,
     // the stack, the swipe and the live region — is unchanged.
     const data = toastItem.data as ToastData | undefined;
@@ -938,20 +966,18 @@ function ToastList({
       if (!data?.keepOpen) close(toastItem.id);
     };
 
-    // API-29: work under way (a progress or loading toast, or one with no timeout) is never hidden
-    // past `limit`: Base UI marks it `limited` (invisible and inert) like any older toast, which
-    // would leave its Stop out of reach. It keeps its place in the stack instead.
-    const persistent =
-      toastItem.timeout === 0 ||
-      toastItem.type === "loading" ||
-      Boolean(data?.progress);
+    const kept = isPersistent(toastItem) && Boolean(toastItem.limited);
     return (
       <Toast
         key={toastItem.id}
-        toast={
-          persistent && toastItem.limited
-            ? { ...toastItem, limited: false }
-            : toastItem
+        toast={kept ? { ...toastItem, limited: false } : toastItem}
+        style={
+          kept
+            ? ({
+                "--toast-index": places[position]!.index,
+                "--toast-offset-y": `${places[position]!.offset}px`,
+              } as React.CSSProperties)
+            : undefined
         }
         anchor={anchor}
         swipeDirection={swipeDirection}
