@@ -1,4 +1,4 @@
-// @vegastack toast@0.208.1 sha256-HW5N8zEYizYHRLI2E3rJMSzO76fW4PpDGri+il0dYdA=
+// @vegastack toast@0.208.1 sha256-UhNQtt+EmfwBXjqPTNfoZGYq4KhMKa47VFGVvQNVox4=
 
 "use client";
 
@@ -833,7 +833,10 @@ function ToastList({
                   className="flex max-h-10 items-center empty:hidden"
                 >
                   {data?.actions?.length ? (
-                    <ToastActionButtons actions={data.actions} onTaken={taken} />
+                    <ToastActionButtons
+                      actions={data.actions}
+                      onTaken={taken}
+                    />
                   ) : (
                     <ToastAction
                       render={<Button variant="secondary" size="sm" />}
@@ -842,7 +845,8 @@ function ToastList({
                   )}
                 </div>
               )}
-              {data?.progress && (data.actions?.length || toastItem.actionProps) ? (
+              {data?.progress &&
+              (data.actions?.length || toastItem.actionProps) ? (
                 // Work under way ends with Stop, not with a close: a little air at the end instead.
                 <span className="w-1 shrink-0" aria-hidden="true" />
               ) : (

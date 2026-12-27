@@ -141,8 +141,13 @@ so it has no close; it stays (`timeout: 0`) until you update or close it. Update
 the count rises, and to the result when the work is done. Without `onStop` it keeps its close.
 
 ```tsx
-const id = toast.add(ProgressToast({ label: "Filling", value: 0, max: 14, onStop: stop }));
-toast.update(id, ProgressToast({ label: "Filling", value: 3, max: 14, onStop: stop }));
+const id = toast.add(
+  ProgressToast({ label: "Filling", value: 0, max: 14, onStop: stop }),
+);
+toast.update(
+  id,
+  ProgressToast({ label: "Filling", value: 3, max: 14, onStop: stop }),
+);
 // Done:
 toast.update(id, {
   type: "success",

@@ -816,14 +816,25 @@ function ToastList({
                 <ToastTitle />
                 <ToastDescription />
               </div>
-              {/* API-29: one action stands in the row, at the end; two go under the text. */}
-              {data?.actions?.length === 2 ? null : (
+              {/* API-29: one action stands in the row, before the close; two go under the text, still
+                  before the close in the reading and tab order. */}
+              {data?.actions?.length === 2 ? (
+                <div
+                  data-slot="toast-actions"
+                  className="order-last flex basis-full items-center gap-1.5 ps-7 pb-0.5"
+                >
+                  <ToastActionButtons actions={data.actions} onTaken={taken} />
+                </div>
+              ) : (
                 <div
                   data-slot="toast-actions"
                   className="flex max-h-10 items-center empty:hidden"
                 >
                   {data?.actions?.length ? (
-                    <ToastActionButtons actions={data.actions} onTaken={taken} />
+                    <ToastActionButtons
+                      actions={data.actions}
+                      onTaken={taken}
+                    />
                   ) : (
                     <ToastAction
                       render={<Button variant="secondary" size="sm" />}
@@ -832,7 +843,8 @@ function ToastList({
                   )}
                 </div>
               )}
-              {data?.progress && (data.actions?.length || toastItem.actionProps) ? (
+              {data?.progress &&
+              (data.actions?.length || toastItem.actionProps) ? (
                 // Work under way ends with Stop, not with a close: a little air at the end instead.
                 <span className="w-1 shrink-0" aria-hidden="true" />
               ) : (
@@ -840,14 +852,6 @@ function ToastList({
                   <ToastClose className="my-0 me-0" />
                 </span>
               )}
-              {data?.actions?.length === 2 ? (
-                <div
-                  data-slot="toast-actions"
-                  className="order-last flex basis-full items-center gap-1.5 ps-7 pb-0.5"
-                >
-                  <ToastActionButtons actions={data.actions} onTaken={taken} />
-                </div>
-              ) : null}
             </>
           )}
         </ToastContent>
