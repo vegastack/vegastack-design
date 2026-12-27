@@ -119,10 +119,11 @@ and the option list opens under it at once — the search field first, each opti
 check on the chosen ones, and "Add “…”" at the end when `config.onCreateOption` is given. A single
 choice commits on the pick. A multiple choice toggles with the list open and commits on
 
-<kbd>Tab</kbd>, on <kbd>Enter</kbd> with no option highlighted, or when the list
-closes (a click away, <kbd>Escape</kbd>). As a form control (`FieldInput`, a
-record's property row) a choice is a `SearchableSelect` field with the same
-badges in its list.
+<kbd>Tab</kbd>, on <kbd>Enter</kbd> with no option highlighted or right after a
+press on one, when the list closes (a click away, <kbd>Escape</kbd>), and when
+the editor goes any other way (its row leaves the list, the reader turns to
+another browser tab). As a form control (`FieldInput`, a record's property row)
+a choice is a `SearchableSelect` field with the same badges in its list.
 
 ### Editors as form controls
 
@@ -184,11 +185,15 @@ committed as the fraction it is stored as (0.42). The commit keys are the grid's
 
 Long text edits where the floating editor is, on its own surface (no second popover from it), and
 grows to 15rem before it scrolls. A person is the chosen people as removable chips over the
-`PeoplePicker` list, which leaves them out; a multiple field toggles with the editor open and
-commits when focus leaves it, a single field commits on the pick. A date, a date-time and a link
-take their picker's `flat` trigger (a date and a date-time also its inline `ghost` tier): no
-border, fill or open tint inside the cell, which is already the box. A date's calendar is open from the first render, like a
-choice's list, and a day is the commit: closing the calendar with no day (a press outside,
+`PeoplePicker` list, which leaves them out; a pick commits and closes, in a multiple field too, and
+
+<kbd>Enter</kbd> on the cell opens it for the next person. A chip taken off is
+saved through `onSave` with the editor open (without `onSave`, when the edit
+ends). A date, a date-time and a link take their picker's `flat` trigger (a date
+and a date-time also its inline `ghost` tier): no border, fill or open tint
+inside the cell, which is already the box. A date's calendar is open from the
+first render, like a choice's list, and a day is the commit: closing the
+calendar with no day (a press outside,
 
 <kbd>Esc</kbd>, the trigger pressed again) cancels the edit, so the floating
 editor and the page lock behind it go with it; pressing the chosen day again
