@@ -13,3 +13,4 @@
 - An editor that has to open upwards stays there when its list gets shorter, and the people chosen in a person cell stay on the cell with the list above them.
 - Closing a calendar gives the focus back to its own cell, never to one edited before (`DateTimePicker` takes `finalFocus`, as `DatePicker` does). A date keeps its text's width while it is edited.
 - A long label in a grid's summary row ends in "…" at its column's edge instead of running past it.
+- A people list highlights nobody from the earlier list while it searches, and Enter waits for who it finds, also after an arrow key.
