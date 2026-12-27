@@ -1,4 +1,4 @@
-// @vegastack icon-data@0.26.4 sha256-SOEidENgSEeAxOt102cSJX0qb6wsCtfCuDsqqywlZkk=
+// @vegastack icon-data@0.26.4 sha256-KwGNIM4QJFJ1y0IIYscvHZTghKL/w1aEo16fgPmL21g=
 
 /** Curated catalogue metadata. Upstream tags pinned to Lucide revision 3b9ea6d08707edc439f25a4c354cb0d6b8bee973. */
 export const ICON_CATEGORIES = [
@@ -13,7 +13,7 @@ export const ICON_CATEGORIES = [
 ] as const;
 /** A browsing category in the icon picker. */
 export type IconCategory = (typeof ICON_CATEGORIES)[number];
-/** The 160 reviewed outline icon entries; data only, safe for server validation. */
+/** The 166 reviewed outline icon entries; data only, safe for server validation. */
 export const ICON_CATALOGUE = [
   {
     name: "briefcase-business",
@@ -263,6 +263,48 @@ export const ICON_CATALOGUE = [
       "sector",
     ],
     aliases: ["businesses"],
+  },
+  {
+    name: "chart-column",
+    label: "Chart Column",
+    category: "Work",
+    tags: ["statistics", "analytics", "diagram", "graph", "bars"],
+    aliases: ["reports", "report", "output", "production"],
+  },
+  {
+    name: "gauge",
+    label: "Gauge",
+    category: "Work",
+    tags: ["dashboard", "speed", "meter", "measure", "pressure"],
+    aliases: ["performance", "machine", "machines", "downtime"],
+  },
+  {
+    name: "clipboard-check",
+    label: "Clipboard Check",
+    category: "Work",
+    tags: ["copied", "checklist", "inspection", "done", "approved"],
+    aliases: ["inspections", "audit", "quality"],
+  },
+  {
+    name: "circle-check",
+    label: "Circle Check",
+    category: "Work",
+    tags: ["done", "complete", "passed", "success", "tick"],
+    aliases: ["approved", "quality"],
+  },
+  {
+    name: "square-kanban",
+    label: "Square Kanban",
+    category: "Work",
+    tags: ["board", "projects", "jira", "agile", "columns"],
+    aliases: ["jobs", "job cards", "workflow"],
+  },
+  {
+    name: "recycle",
+    label: "Recycle",
+    category: "Work",
+    tags: ["sustainability", "salvage", "arrows", "reuse", "waste"],
+    aliases: ["rework", "rejects", "scrap"],
   },
   {
     name: "users-round",
