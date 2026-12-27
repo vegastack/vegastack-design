@@ -637,6 +637,15 @@ export function listToolbarTable(): ReactNode {
   const [height, setHeight] = React.useState("medium");
   const [asking, setAsking] = React.useState(false);
   const ask = React.useRef(0);
+  // Every change of the words, typed or cleared: an answer belongs to the words it answered, and
+  // one still on its way is dropped.
+  const changeQuery = (next: string) => {
+    setQuery(next);
+    ask.current += 1;
+    setAsking(false);
+    setAnswer(null);
+    setNoAnswer(false);
+  };
   const [answer, setAnswer] = React.useState<React.ReactNode>(null);
   const [noAnswer, setNoAnswer] = React.useState(false);
 
@@ -727,14 +736,7 @@ export function listToolbarTable(): ReactNode {
           }
           search={{
             value: query,
-            onValueChange: (next) => {
-              setQuery(next);
-              // An answer belongs to the words it answered: one still on its way is dropped.
-              ask.current += 1;
-              setAsking(false);
-              setAnswer(null);
-              setNoAnswer(false);
-            },
+            onValueChange: changeQuery,
             placeholder: "Search or ask",
             variant: "icon",
             pending: asking,
@@ -898,7 +900,7 @@ export function listToolbarTable(): ReactNode {
                 <Button
                   variant="secondary"
                   size="sm"
-                  onClick={() => setQuery("")}
+                  onClick={() => changeQuery("")}
                 >
                   Clear search
                 </Button>
