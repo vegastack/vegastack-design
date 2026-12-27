@@ -1,4 +1,4 @@
-// @vegastack truncated-text@0.208.1 sha256-pK8hfeZZDHGWAWnSvQaCt7JMXQdd1oDRxm/zWBfJJL8=
+// @vegastack truncated-text@0.208.1 sha256-f2bS5blZvfDSkv34Ko5xlHpkSnwzjcTK1iW83aazmcU=
 
 "use client";
 
@@ -29,6 +29,15 @@ const LINE_CLAMP: Record<number, string> = {
   5: "line-clamp-5",
   6: "line-clamp-6",
 };
+
+/**
+ * Heading type is set tighter the larger it is (to -0.06em), and that comes off the last letter's
+ * width too: the box ends before its ink does, and the clip cuts it. In a heading the clip box
+ * reaches a little further, and the margin gives the same width back, so the text's start, the
+ * room it takes and where the ellipsis falls stay as they were. Running text is not tightened.
+ */
+const HEADING_ROOM =
+  "in-[:is(h1,h2,h3,h4,h5,h6)]:-me-[0.125em] in-[:is(h1,h2,h3,h4,h5,h6)]:pe-[0.125em]";
 
 /**
  * The ambient default for `focusable`, set by a host that owns its own keyboard
@@ -387,6 +396,7 @@ export function TruncatedText({
               cutInMiddle
               ? "inline-flex max-w-full min-w-0 items-center"
               : "block truncate py-[max(0px,calc((1.5rem-1lh)/2))] in-data-[slot=property-value]:wrap-break-word in-data-[slot=property-value]:whitespace-normal",
+        !expanded && !cutInMiddle && HEADING_ROOM,
         // A pseudo-element cannot extend beyond the `overflow-hidden` required
         // by `truncate`, so the focusable single-line box itself owns the 24px
         // target floor. Multiline clamps naturally exceed this minimum.
@@ -409,11 +419,20 @@ export function TruncatedText({
           <span
             ref={setNode as React.Ref<never>}
             aria-hidden
-            className="min-w-[3ch] shrink-9999 truncate whitespace-pre"
+            className={cn(
+              "min-w-[3ch] shrink-9999 truncate whitespace-pre",
+              HEADING_ROOM,
+            )}
           >
             {children.slice(0, middle)}
           </span>
-          <span aria-hidden className="min-w-0 shrink truncate whitespace-pre">
+          <span
+            aria-hidden
+            className={cn(
+              "min-w-0 shrink truncate whitespace-pre",
+              HEADING_ROOM,
+            )}
+          >
             {children.slice(middle)}
           </span>
         </>
