@@ -79,8 +79,18 @@ test("an editor that had to open upwards stays there when its content gets short
   await expect
     .poll(() => Math.abs(box()!.bottom - cell.bottom))
     .toBeLessThan(2);
+  // Nor in between: no frame is drawn with the box beside its cell.
+  let off = 0;
+  let watching = true;
+  const after = new MessageChannel();
+  after.port1.onmessage = () => {
+    off = Math.max(off, Math.abs(box()!.bottom - cell.bottom));
+    if (watching) requestAnimationFrame(() => after.port2.postMessage(0));
+  };
+  after.port2.postMessage(0);
   shrink();
   await expect.poll(() => box()?.height).toBeLessThan(100);
   await new Promise((resolve) => setTimeout(resolve, 200));
-  expect(Math.abs(box()!.bottom - cell.bottom)).toBeLessThan(2);
+  watching = false;
+  expect(off).toBeLessThan(2);
 });

@@ -1,4 +1,4 @@
-// @vegastack popover@0.213.0 sha256-mo3Rk154EyhZyDEp4PWpW4eHAhlK+BxryuJ8F3EK0uI=
+// @vegastack popover@0.213.0 sha256-jv9dTwVc9NRLNOpzhRYDNvMV3whXkGm1UmrGYocSDs8=
 
 "use client";
 
@@ -78,7 +78,12 @@ function PopoverContent({
         collisionAvoidance={collisionAvoidance}
         collisionBoundary={collisionBoundary}
         collisionPadding={collisionPadding}
-        className={cn("isolate z-50", themeScope)}
+        // A panel that holds more room than it fills (`data-held`, a cell's editor) lets presses on the
+        // rest through.
+        className={cn(
+          "isolate z-50 has-[>[data-held]]:pointer-events-none",
+          themeScope,
+        )}
       >
         <PopoverPrimitive.Popup
           data-slot="popover-content"
