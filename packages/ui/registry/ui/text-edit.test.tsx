@@ -3486,11 +3486,37 @@ test("dictation: ✕ takes back only what was said; words typed among them, or i
   await vi.waitFor(() => expect(text()).toMatch(/^Hi at .* Jonas$/));
 });
 
+test("dictation before a word keeps a space to it, and ✕ or one undo takes that space back too", async () => {
+  const handleRef = React.createRef<TextEditHandle>();
+  const screen = await markdownEditor({
+    defaultValue: "Buy milk today",
+    handleRef,
+  });
+  const box = screen.getByRole("textbox", { name: "Notes" });
+  const reads = (text: string) =>
+    vi.waitFor(() => expect(box.element().textContent).toBe(text));
+  await box.click();
+  await userEvent.keyboard(`${END}{ArrowLeft>5/}`);
+  handleRef.current!.beginDictation();
+  handleRef.current!.setInterim("and bread");
+  await reads("Buy milk and bread today");
+  handleRef.current!.commitInterim("and bread");
+  await reads("Buy milk and bread today");
+  await userEvent.keyboard("{ControlOrMeta>}z{/ControlOrMeta}");
+  await reads("Buy milk today");
+  handleRef.current!.commitInterim("and bread.");
+  handleRef.current!.commitInterim("Not rolls");
+  await reads("Buy milk and bread. Not rolls today");
+  handleRef.current!.discardDictation();
+  await reads("Buy milk today");
+});
+
 for (const [typed, caretBack, said, then, left] of [
   // Next to typed text or a full stop.
   ["Call Bob.", 1, "tomorrow", "", "Call Bob."],
   ["Call Bob", 3, "please", "", "Call Bob"],
   ["Call Bob", 3, "my friend", "", "Call Bob"],
+  ["Call Bob", 3, "please", ".", "Call . Bob"],
   // Something typed straight after it.
   ["", 0, "meet Jon tomorrow", ".", "."],
   ["Hi", 0, "meet Jon tomorrow", ", not before nine", "Hi, not before nine"],

@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-Bs5tul8G3Rj/9b0SV6ssN/kRrwCWTmtpgeX4Zu2Jhfk=
+// @vegastack text-edit@0.205.10 sha256-KQjbfuzd7OA+FXWHzdmaDeT21+xyjqF1VhE3J0Ng3rc=
 
 "use client";
 
@@ -3691,6 +3691,16 @@ function gapBefore(doc: PMNode, pos: number, text: string): string {
   return before && !/\s$/.test(before) && !/^\s/.test(text) ? " " : "";
 }
 
+/** The space dictated words need when a word, of any script, follows `pos` at once. */
+function gapAfter(doc: PMNode, pos: number, text: string): string {
+  const $pos = doc.resolve(pos);
+  // Two units: a letter outside the first plane is a pair.
+  const after = $pos.parent.inlineContent
+    ? doc.textBetween(pos, Math.min(pos + 2, $pos.end()), undefined, "\uFFFC")
+    : "";
+  return /^[\p{L}\p{N}]/u.test(after) && !/\s$/.test(text) ? " " : "";
+}
+
 /** What dictation has written since it began (`TextEditHandle.beginDictation`), to take back whole. */
 type Said = readonly {
   from: number;
@@ -3698,17 +3708,22 @@ type Said = readonly {
   /** Something was put in among the said words here, so a word at this edge may be one typed into. */
   cutStart?: boolean;
   cutEnd?: boolean;
+  /** The space after the said words (`gapAfter`). The caret stands before it, so typing there goes between. */
+  gap?: boolean;
 }[];
-type SaidMeta = { begin: true } | { add: { from: number; to: number } };
+type SaidMeta = { begin: true } | { add: Said };
 
 const SAID_KEY = new PluginKey<Said>("textEditSaid");
 
-/** Said ranges that touch or overlap as one: where two settled chunks meet is not an edge. */
-function joined(said: Said): Said {
+/**
+ * Said ranges that touch or overlap as one: where two settled chunks meet is not an edge. A `gap` stays
+ * a range of its own, or typing before it would count as typing into the said words, until `gaps`.
+ */
+function joined(said: Said, gaps = false): Said {
   const runs: { -readonly [K in keyof Said[number]]: Said[number][K] }[] = [];
   for (const part of [...said].sort((a, b) => a.from - b.from)) {
     const last = runs.at(-1);
-    if (last && part.from <= last.to) {
+    if (last && part.from <= last.to && (gaps || (!part.gap && !last.gap))) {
       if (part.to < last.to) continue;
       last.to = part.to;
       last.cutEnd = part.cutEnd;
@@ -3722,17 +3737,20 @@ function saidAfter(said: Said, tr: Transaction): Said {
   let next = said;
   for (const map of tr.mapping.maps)
     next = next.flatMap((range) => {
-      const { from, to } = range;
+      const { from, to, gap } = range;
       const parts: Said[number][] = [];
       let start = from;
       let cutStart = range.cutStart;
       map.forEach((oldStart, oldEnd, newStart, newEnd) => {
         if (newStart === newEnd || oldStart >= to || oldEnd <= from) return;
-        parts.push({ from: start, to: oldStart, cutStart, cutEnd: true });
+        parts.push({ from: start, to: oldStart, cutStart, cutEnd: true, gap });
         start = oldEnd;
         cutStart = true;
       });
-      return [...parts, { from: start, to, cutStart, cutEnd: range.cutEnd }]
+      return [
+        ...parts,
+        { from: start, to, cutStart, cutEnd: range.cutEnd, gap },
+      ]
         .filter((part) => part.from < part.to)
         .map((part) => ({
           ...part,
@@ -3747,11 +3765,13 @@ function saidAfter(said: Said, tr: Transaction): Said {
 /**
  * What ✕ deletes: the said words, whole. A word someone typed into is theirs and stays, and what is
  * left on either side of it keeps one space between. Said words that only stand next to typed ones,
- * a full stop, a line break or a chip all go.
+ * a full stop, a line break or a chip all go. So does the space after them, unless something typed
+ * stands before it and needs it.
  */
 function saidToDelete(doc: PMNode, said: Said): Said {
-  return joined(said)
-    .map(({ from, to, cutStart, cutEnd }) => {
+  return joined(said, true)
+    .map(({ from, to, cutStart: cut, cutEnd, gap }) => {
+      const cutStart = cut || gap;
       const $from = doc.resolve(from);
       const { parent } = $from;
       if (!parent.inlineContent || to > $from.end()) return { from, to };
@@ -3797,7 +3817,7 @@ const Interim = Extension.create({
             const meta = tr.getMeta(SAID_KEY) as SaidMeta | undefined;
             if (meta && "begin" in meta) return [];
             const kept = tr.docChanged ? saidAfter(value, tr) : value;
-            return meta ? joined([...kept, meta.add]) : kept;
+            return meta ? joined([...kept, ...meta.add]) : kept;
           },
         },
       }),
@@ -3834,19 +3854,21 @@ const Interim = Extension.create({
           decorations(state) {
             const interim = INTERIM_KEY.getState(state);
             if (!interim) return null;
+            const { pos, text } = interim;
+            const words = `${gapBefore(state.doc, pos, text)}${text}${gapAfter(state.doc, pos, text)}`;
             return DecorationSet.create(state.doc, [
               PMDecoration.widget(
-                interim.pos,
+                pos,
                 () => {
                   const span = document.createElement("span");
                   span.className = "text-muted-foreground";
                   span.dataset.slot = "text-edit-interim";
-                  span.textContent = `${gapBefore(state.doc, interim.pos, interim.text)}${interim.text}`;
+                  span.textContent = words;
                   return span;
                 },
                 {
                   // Drawn again when the words change; the caret sits after them.
-                  key: `interim:${gapBefore(state.doc, interim.pos, interim.text)}${interim.text}`,
+                  key: `interim:${words}`,
                   side: -1,
                   marks: [],
                   ignoreSelection: true,
@@ -3871,8 +3893,9 @@ function setInterimIn(editor: Editor, text: string | null) {
 
 /**
  * Settle dictation's words: insert `text` where the unsettled words stood (else at the caret), with
- * a space before it when the text there doesn't end in one, as one undo step; the unsettled words
- * go and the caret lands after the text.
+ * a space before it when the text there doesn't end in one and a space after it when a word follows,
+ * as one undo step; the unsettled words go and the caret lands after the text, before that space, so
+ * what is said next brings its own.
  */
 function commitInterimIn(editor: Editor, text: string) {
   const { state } = editor;
@@ -3883,10 +3906,13 @@ function commitInterimIn(editor: Editor, text: string) {
   } satisfies InterimMeta);
   if (text) {
     const words = `${gapBefore(state.doc, pos, text)}${text}`;
-    tr.insertText(words, pos);
-    tr.setSelection(TextSelection.create(tr.doc, pos + words.length));
+    const gap = gapAfter(state.doc, pos, text);
+    const end = pos + words.length;
+    tr.insertText(`${words}${gap}`, pos);
+    tr.setSelection(TextSelection.create(tr.doc, end));
+    const add: Said = [{ from: pos, to: end }];
     tr.setMeta(SAID_KEY, {
-      add: { from: pos, to: pos + words.length },
+      add: gap ? [...add, { from: end, to: end + 1, gap: true }] : add,
     } satisfies SaidMeta);
   }
   // Its own undo step (ProseMirror's and a shared document's), never merged with what was typed
