@@ -347,7 +347,8 @@ key (`use-grid-selection`), so it survives a refetch and windowing; it covers lo
   the author in its corner for 1.5s; only the focused cell's `announcement` is spoken.
 - **Rows that come and go**: when a filter, a search or a folded group changes the rows, those that
   leave fade where they stood, those that stay then glide to their place with the summary row, and
-  those that come fade in last, so no row is drawn over another. It needs a `rowHeight`; without
+  those that come fade in last, so no row is drawn over another. Where most of the rows on screen
+  are others, the new ones are there in one step. It needs a `rowHeight`; without
   one, rows that come fade in. The list itself changes at once: a screen reader and the keyboard
   never meet a row that left. A key, a paste, a sort or a scroll ends the movement first, and a press
   on a row that is still to appear does nothing. Under reduced motion, and under an open editor,

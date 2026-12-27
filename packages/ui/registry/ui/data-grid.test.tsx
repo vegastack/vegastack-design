@@ -3422,31 +3422,28 @@ test("rows that leave are out of the list at once and fade before the others mov
   await show(many.filter((_, i) => i % 3));
   document.querySelector("[data-slot=grid-viewport]")!.scrollTop = 1000;
   expect(await watch()).toEqual([]);
-  // Few of the rows on screen stay: the old ones all fade over the new ones, which are there at
-  // once, so the grid is never empty in between.
+  // Few of the rows on screen stay: the new ones are there in one step.
+  /** What moves rows: a leaving sheet or a script's own animation, not one from the stylesheet. */
+  const moving = () => [
+    leaving(),
+    document
+      .querySelector("[data-slot=grid-viewport]")!
+      .getAnimations({ subtree: true })
+      .filter((a) => a.constructor === Animation).length,
+  ];
+  const still = [null, 0];
   document.querySelector("[data-slot=grid-viewport]")!.scrollTop = 0;
   await show(many);
   await watch();
   await show(many.filter((_, i) => i % 8 === 1));
-  expect(leaving()!.textContent).toContain("m0Open");
-  expect(leaving()!.textContent).toContain("m1Open");
-  expect(leaving()!.style.background).toBe("var(--data-grid-bg)");
-  expect([opacity("m1"), opacity("m9")]).toEqual([1, 1]);
-  // Nobody sees the row under a fading one yet: a press there is not for it.
+  expect(moving()).toEqual(still);
   expect(
     cellAt("m9", "stage").dispatchEvent(new MouseEvent("mousedown", press)),
-  ).toBe(false);
-  await watch();
-  expect(leaving()).toBeNull();
+  ).toBe(true);
   await show(many);
-  expect(leaving()!.textContent).toContain("m9Open");
-  document.querySelector("[data-slot=grid-viewport]")!.scrollTop = 1400;
-  await new Promise((next) =>
-    requestAnimationFrame(() => requestAnimationFrame(next)),
-  );
-  expect(leaving()).toBeNull();
+  expect(moving()).toEqual(still);
 
-  // Grouped, with a group's own "more" row (no place can be read from the list): never empty.
+  // Grouped, with a group's own "more" row (no place can be read from the list): the same.
   document.querySelector("[data-slot=grid-viewport]")!.scrollTop = 0;
   await show(many);
   await watch();
@@ -3461,9 +3458,7 @@ test("rows that leave are out of the list at once and fade before the others mov
     },
   ];
   await screen.rerender(grid(many, { sections }));
-  expect(leaving()!.textContent).toContain("m0Open");
-  expect(opacity("m100")).toBe(1);
-  await watch();
+  expect([...moving(), opacity("m100")]).toEqual([...still, 1]);
   await show(many);
-  expect([leaving(), opacity("m0")]).toEqual([null, 1]);
+  expect([...moving(), opacity("m0")]).toEqual([...still, 1]);
 });
