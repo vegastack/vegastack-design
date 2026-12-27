@@ -434,7 +434,7 @@ test("API-29: a one-line toast behind a long one keeps its layout, collapsed and
   expect(row().hasAttribute("data-tall")).toBe(false);
   const collapsed = places();
   await userEvent.hover(toastEl("Fixture schedule")!);
-  await expect.poll(() => viewport()!.hasAttribute("data-expanded")).toBe(true);
+  await expect.poll(() => short.hasAttribute("data-expanded")).toBe(true);
   expect(row().hasAttribute("data-tall")).toBe(false);
   await expect.poll(places).toEqual(collapsed);
 });
