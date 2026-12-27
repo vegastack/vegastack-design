@@ -271,6 +271,11 @@ test.each<[string, React.ComponentProps<typeof PageToolbar>]>([
 ])(
   "the server's HTML is already the measured row, at every width: %s",
   async (_name, props) => {
+    // A phone's open search is the whole row at every width (see the phone test below).
+    if (props.inline && props.value) {
+      await page.viewport(1440, 900);
+      onTestFinished(() => page.viewport(414, 896));
+    }
     const seen = new Set<number>();
     const moved: Record<string, [string[], string[]]> = {};
     for (let width = 180; width <= 860; width += 10) {
@@ -339,6 +344,9 @@ test.each([
 ])(
   "inline tabs share the row with the tools; an open search %s",
   async (_name, width, tabsWhileOpen, value) => {
+    // A wide screen's row at this width; a phone's is the test after the next.
+    await page.viewport(1440, 900);
+    onTestFinished(() => page.viewport(414, 896));
     function Page() {
       const [query, setQuery] = React.useState(value);
       return (
@@ -419,8 +427,10 @@ test.each([
   },
 );
 
-test("inline tabs that only just fit unfold again when the search closes", async () => {
-  const page = (width: number) => (
+test("inline views keep their places when the search opens: only those without room go into +N, and come back", async () => {
+  await page.viewport(1440, 900);
+  onTestFinished(() => page.viewport(414, 896));
+  const page_ = (width: number) => (
     <div style={{ width }}>
       <ListToolbar
         tabsPlacement="inline"
@@ -436,6 +446,7 @@ test("inline tabs that only just fit unfold again when the search closes", async
               "Installed",
               "Snags",
             ].map((label) => ({ value: label, label }))}
+            onCreate={() => {}}
           />
         }
         search={{
@@ -447,25 +458,102 @@ test("inline tabs that only just fit unfold again when the search closes", async
       />
     </div>
   );
-  const screen = await render(page(1400));
-  const node = (slot: string) =>
-    screen.container.querySelector<HTMLElement>(`[data-slot="${slot}"]`)!;
-  const folded = () => node("scope-tabs").hasAttribute("data-folded");
-  // 8px more than the tabs need beside the icon.
-  const spare = node("scope-tabs").clientWidth - node("tabs-list").scrollWidth;
-  await screen.rerender(page(1400 - spare + 8));
-  await expect.poll(folded).toBe(false);
+  const screen = await render(page_(1000));
+  const all = () => [
+    ...screen.container.querySelectorAll<HTMLElement>(
+      '[data-slot="scope-tabs-tab"]:not([data-no-room])',
+    ),
+  ];
+  const left = (label: string) =>
+    all()
+      .find((tab) => tab.textContent?.includes(label))
+      ?.getBoundingClientRect().left;
+  const rest = () =>
+    screen.container.querySelector('[data-slot="scope-tabs-rest"]');
+  await expect.poll(() => all().length).toBeGreaterThan(2);
+  const before = { first: left("All fixtures"), second: left("By status") };
+  expect(
+    screen.container.querySelector('[data-slot="scope-tabs"]')!.hasAttribute(
+      "data-folded",
+    ),
+  ).toBe(false);
   await screen.getByRole("button", { name: "Search rows" }).click();
   await expect
     .element(screen.getByRole("searchbox", { name: "Search rows" }))
     .toHaveFocus();
-  // The field takes 320px of their room, so they fold beside it.
-  await expect.poll(folded).toBe(true);
+  // The field takes 280px of their room: the last views go into +N, the first stay put.
+  await expect.poll(rest).not.toBeNull();
+  expect(left("All fixtures")).toBe(before.first);
+  expect(left("By status")).toBe(before.second);
+  expect(
+    screen.container.querySelector('[data-slot="scope-tabs-fold-trigger"]'),
+  ).toBeNull();
+  // The + stands after the last view in sight.
+  const plus = screen.container
+    .querySelector('[data-slot="scope-tabs-create"]')!
+    .getBoundingClientRect();
+  expect(plus.left).toBeGreaterThan(rest()!.getBoundingClientRect().left);
   await userEvent.keyboard("{Escape}");
   await expect
     .element(screen.getByRole("searchbox", { name: "Search rows" }))
     .not.toBeInTheDocument();
-  await expect.poll(folded).toBe(false);
+  await expect.poll(rest).toBeNull();
+});
+
+test("on a phone the views are one filled menu with New view in it, the tools 36px, and an open search is the whole row", async () => {
+  await page.viewport(390, 800);
+  onTestFinished(() => page.viewport(414, 896));
+  const onCreate = vi.fn();
+  const screen = await render(
+    <div style={{ width: 358 }}>
+      <ListToolbar
+        tabsPlacement="inline"
+        tabs={
+          <ScopeTabs
+            label="Views"
+            items={[
+              { value: "all", label: "All items" },
+              { value: "status", label: "By status" },
+            ]}
+            onCreate={onCreate}
+          />
+        }
+        search={{
+          value: "",
+          onValueChange: () => {},
+          placeholder: "Search rows",
+        }}
+        filter={{}}
+        sort={{ content: <span /> }}
+      />
+    </div>,
+  );
+  const node = (slot: string) =>
+    screen.container.querySelector<HTMLElement>(`[data-slot="${slot}"]`);
+  const trigger = node("scope-tabs-fold-trigger")!;
+  expect(trigger.getBoundingClientRect().height).toBe(36);
+  expect(getComputedStyle(trigger).backgroundColor).not.toBe(
+    "rgba(0, 0, 0, 0)",
+  );
+  expect(node("list-toolbar-filter")!.getBoundingClientRect().width).toBe(36);
+  // No + beside the views: it is New view in their menu.
+  expect(
+    [...screen.container.querySelectorAll('[data-slot="scope-tabs-create"]')].some(
+      (el) => (el as HTMLElement).offsetParent != null,
+    ),
+  ).toBe(false);
+  const rowHeight = node("list-toolbar-row")!.getBoundingClientRect().height;
+  await trigger.click();
+  await page.getByRole("menuitem", { name: "New view" }).click();
+  expect(onCreate).toHaveBeenCalled();
+  await screen.getByRole("button", { name: "Search rows" }).click();
+  const field = node("list-toolbar-search")!;
+  await expect.poll(() => field.getBoundingClientRect().width).toBe(358);
+  expect(field.getBoundingClientRect().height).toBe(40);
+  expect(node("list-toolbar-cluster")!.offsetParent).toBeNull();
+  expect(node("list-toolbar-row")!.getBoundingClientRect().height).toBe(
+    rowHeight,
+  );
 });
 
 test("the edit group folds into ⋯ last", async () => {
