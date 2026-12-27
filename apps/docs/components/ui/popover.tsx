@@ -1,4 +1,4 @@
-// @vegastack popover@0.213.0 sha256-NarAA9yVoeuMFUjM5XXGIAS/3TabxBp3EwTi6NTV5rQ=
+// @vegastack popover@0.213.0 sha256-mo3Rk154EyhZyDEp4PWpW4eHAhlK+BxryuJ8F3EK0uI=
 
 "use client";
 
@@ -84,6 +84,10 @@ function PopoverContent({
           data-slot="popover-content"
           className={cn(
             POPOVER_SIZES[size],
+            // It moves by its opening and closing animation alone. Their duration would otherwise run
+            // every other change too: a box given a height grew into it, and a panel whose content
+            // comes a moment later (`empty:invisible`) was still hidden as that content took focus.
+            "transition-none",
             // Never taller than the part of the screen that is in sight: above a phone's keyboard a
             // list in it scrolls and its search field stays, and a panel without a list of its own
             // scrolls whole. With more room on the trigger's other side it opens there.

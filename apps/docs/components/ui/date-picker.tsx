@@ -1,4 +1,4 @@
-// @vegastack date-picker@0.213.0 sha256-KA9U8enbqzvnVERf6PFAE/y3n0wRcUj+Nxuguafozu8=
+// @vegastack date-picker@0.213.0 sha256-h4qF9+GXdq8s2zpuJHxClooBNN/iHzW1IrehSXzxuk4=
 
 "use client";
 
@@ -577,7 +577,7 @@ const GHOST_TRIGGER =
  * removed under `data-flat` too, so it outranks Button's own `aria-expanded:layer-selected`.
  */
 const FLAT_TRIGGER =
-  "border-transparent bg-transparent shadow-none hover:border-transparent data-flat:aria-expanded:bg-none dark:border-transparent dark:bg-transparent";
+  "border-transparent bg-transparent shadow-none hover:border-transparent data-flat:aria-expanded:bg-none dark:border-transparent dark:bg-transparent dark:hover:border-transparent";
 
 /**
  * `DatePicker` — pick a single date. Renders an outline `Button` showing the formatted date (or the
@@ -980,6 +980,12 @@ export interface DateTimePickerProps {
    * @default "Clear date and time"
    */
   clearLabel?: string;
+  /**
+   * Renders the selected moment on the trigger in place of the formatted one, as `DatePicker`'s
+   * does: a cell that keeps the text it shows at rest.
+   * @default undefined
+   */
+  renderValue?: (date: Date) => React.ReactNode;
   /** Replace the time column's strings (`DateTimePickerLabels`).
    * @default undefined
    */
@@ -1045,6 +1051,7 @@ export function DateTimePicker({
   flat = false,
   clearable = false,
   clearLabel = "Clear date and time",
+  renderValue,
   labels: labelsProp,
   ref,
 }: DateTimePickerProps) {
@@ -1191,7 +1198,9 @@ export function DateTimePicker({
                   className="size-4 text-muted-foreground"
                   aria-hidden
                 />
-                <span className="min-w-0 truncate">{face}</span>
+                <span className="min-w-0 truncate">
+                  {(valid && renderValue?.(valid)) ?? face}
+                </span>
               </Button>
             }
           />

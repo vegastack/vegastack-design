@@ -2278,7 +2278,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.212.0",
-        "integrity": "sha256-y41p/SQyCMbsSrdoPBZh3lp5PUlmb/t34L8lEyR+4T4="
+        "integrity": "sha256-LUUiMCpFZ7cvyWE5SQ3lZLpbq1I/2M5DWXwfQu7ITE8="
       }
     },
     {
@@ -3024,7 +3024,7 @@
         "whenToUse": "Selecting a single date, a date with a time of day (DateTimePicker: the calendar and the time in one popup, on the reader's clock), or a range (with optional Today/Last-7-days presets) from a popover. size=\"sm\" + variant=\"ghost\" is the inline row tier; clearable adds a clear control that returns focus to the trigger.",
         "whenNotToUse": "Free-form/partial dates (masked Input) or inline-only calendars (use Calendar directly).",
         "version": "0.213.0",
-        "integrity": "sha256-KA9U8enbqzvnVERf6PFAE/y3n0wRcUj+Nxuguafozu8="
+        "integrity": "sha256-h4qF9+GXdq8s2zpuJHxClooBNN/iHzW1IrehSXzxuk4="
       }
     },
     {
@@ -4286,7 +4286,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.213.0",
-        "integrity": "sha256-1yufO9YDSlrFNeas+d1H11cx47vZMeEGlFnHMeqVwnk="
+        "integrity": "sha256-bn8C/GAZSpgBeIWWygxUOyj2kelVZaACvT5TbTJHwj8="
       }
     },
     {
@@ -19121,7 +19121,7 @@
         "whenToUse": "Rich, interactive content anchored to a control — a small form, a picker, a details card.",
         "whenNotToUse": "A short label (Tooltip), a list of actions (DropdownMenu), or anything that must block the page (Dialog).",
         "version": "0.213.0",
-        "integrity": "sha256-NarAA9yVoeuMFUjM5XXGIAS/3TabxBp3EwTi6NTV5rQ="
+        "integrity": "sha256-mo3Rk154EyhZyDEp4PWpW4eHAhlK+BxryuJ8F3EK0uI="
       }
     },
     {
