@@ -786,7 +786,9 @@ function FilterRowSaveViewMenu({
       data-slot="filter-row-save-view"
       className={cn(
         ROW_ACTION,
-        "aria-expanded:bg-state-selected",
+        // Open, the same grey as an open tool: the selected fill alone, without the secondary
+        // button's open layer on top of it.
+        "aria-expanded:bg-state-selected aria-expanded:[background-image:none]",
         phone && "h-8",
       )}
     >
@@ -832,6 +834,8 @@ function FilterRowSaveViewMenu({
       <DropdownMenuContent
         align="start"
         data-slot="filter-row-save-view-content"
+        // As wide as View options' pages beside it in the header.
+        className="w-59.5"
       >
         {entries.map((entry, index) => (
           <React.Fragment key={entry.id}>
@@ -1067,24 +1071,18 @@ function FilterChipText({
   value?: React.ReactNode;
   operator?: React.ReactNode;
 }) {
+  if (value == null)
+    return <span className="shrink-0 text-muted-foreground">{label}</span>;
+  // "Status is Ordered" (or "Status: Open"): one run of text with one normal space before the value,
+  // the name and operator muted at 400, the value in ink at 500; a long one ends in "…".
   return (
-    <>
-      {value != null && operator != null ? (
-        // "Status is Ordered": name and operator muted, the value in the foreground ink.
-        <span className="shrink-0 text-muted-foreground">
-          {label} {operator}{" "}
-        </span>
-      ) : value != null ? (
-        // "Label: value" — the colon joins the pair in the accessible name, and the trailing
-        // space (collapsed at the end of the flex item) keeps the text reading "Status: Open".
-        <span className="shrink-0 text-muted-foreground">
-          <span className="text-muted-foreground">{label}</span>:{" "}
-        </span>
-      ) : (
-        <span className="shrink-0 text-muted-foreground">{label}</span>
-      )}
-      {value != null ? <span className="min-w-0 truncate">{value}</span> : null}
-    </>
+    <span className="min-w-0 truncate">
+      <span className="font-normal text-muted-foreground">
+        {label}
+        {operator != null ? <> {operator}</> : ":"}
+      </span>{" "}
+      <span className="font-medium text-foreground">{value}</span>
+    </span>
   );
 }
 

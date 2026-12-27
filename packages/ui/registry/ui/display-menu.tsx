@@ -784,8 +784,8 @@ export function DisplayMenu({
     <ListToolbarPopover
       title={labels.display}
       size="md"
-      // As wide as its words: one switch or one row is no 320px panel.
-      className="not-has-[[data-slot=sort-builder]]:in-data-[slot=popover-positioner]:w-max not-has-[[data-slot=sort-builder]]:in-data-[slot=popover-positioner]:max-w-80 in-data-[slot=popover-positioner]:min-w-60"
+      // One width for every page (286px), so the menu never jumps when a page opens.
+      className="not-has-[[data-slot=sort-builder]]:in-data-[slot=popover-positioner]:w-71.5 in-data-[slot=popover-positioner]:min-w-60"
       data-slot="display-menu-content"
       open={open}
       onOpenChange={(next) => {
@@ -896,8 +896,8 @@ function ColumnsList({ columns }: { columns: DisplayMenuColumns }) {
       ) : null}
       <span
         className={cn(
+          // A hidden field keeps its name in ink: the switch says it is off.
           "min-w-0 flex-1 truncate text-start",
-          !column.visible && "text-muted-foreground",
         )}
       >
         {column.label}

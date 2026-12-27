@@ -436,7 +436,12 @@ const createTooltipHandle = TooltipPrimitive.createHandle;
 
 /** The one tooltip a tool shows — in the toolbar's shared tooltip or a tool's own. */
 function ListToolbarTipContent({ label, shortcut }: ListToolbarTip) {
-  return <TooltipContent shortcut={shortcut}>{label}</TooltipContent>;
+  // Below the tool, clear of the page's title above the header.
+  return (
+    <TooltipContent side="bottom" shortcut={shortcut}>
+      {label}
+    </TooltipContent>
+  );
 }
 
 /* ------------------------------------------------------------------------------------------------
@@ -794,7 +799,8 @@ export function ListToolbarDrillHeader({
   return (
     <div
       data-slot="list-toolbar-drill-header"
-      className="flex h-7 min-w-0 items-center gap-1"
+      // 36px with a line under it from edge to edge (the popover's 5px padding taken back).
+      className="-mx-1.25 -mt-1.25 mb-1.25 flex h-9 min-w-0 items-center gap-1 border-b border-border px-1.25"
     >
       <Button
         variant="ghost"
