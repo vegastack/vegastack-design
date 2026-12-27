@@ -1,4 +1,4 @@
-// @vegastack panel-row@0.213.0 sha256-FxNXhPQFIXEg4+wbwjokAxEHXYJaqwmHSihor7tRdxU=
+// @vegastack panel-row@0.213.0 sha256-7KgrkM//M8oewL/vS8B7r4iBXaK6EPcX9I3WvDdQnS8=
 
 /**
  * panel-row — the ONE row of a panel that is made of rows: a menu's 28px line, for a popover whose
@@ -12,9 +12,9 @@
  * Every class is a literal so a consumer's Tailwind scanner sees it.
  */
 
-/** A row, 44px on a touch screen. `ps`/`pe`, not `px`: a `SelectTrigger` states its own padding so, and `px` would lose to it. */
+/** A row, 44px with 16px words on a touch screen. `ps`/`pe`, not `px`: a `SelectTrigger` states its own padding so, and `px` would lose to it. */
 export const panelRowClasses =
-  "h-7 pointer-coarse:h-11 min-w-0 rounded-item border-0 ps-2 pe-2 text-sm font-normal [&_svg:not([class*='size-'])]:size-4";
+  "h-7 pointer-coarse:h-11 min-w-0 rounded-item border-0 ps-2 pe-2 text-sm pointer-coarse:text-base font-normal [&_svg:not([class*='size-'])]:size-4";
 
 /** A flush `SortableList` of rows: they stand one under the other, 28px apart (TBH-6), 44px each on a touch
  *  screen (a `SelectTrigger` in one keeps its own height). The gap rule names the group twice, so it

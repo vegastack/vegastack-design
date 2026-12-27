@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.211.0 sha256-hOjYwVx1d2DW9jHEznnwkrYEqlrOXAW5ggl/fp/BlbI=
+// @vegastack add-filter-menu@0.211.0 sha256-1YU8IRGVjRpZL90hTrEnq36cIAcfonXfvbJAxXDbOaQ=
 
 "use client";
 
@@ -17,7 +17,7 @@ import { PanelSearch, PanelSearchField } from "@/components/ui/panel-search";
 import { FilterBuilderHeadContext } from "@/components/ui/filter-builder";
 import {
   LIST_SEARCH_FROM,
-  LIST_VISIBLE_ROWS,
+  OptionSkeletons,
   Select,
   SelectContent,
   SelectItem,
@@ -25,7 +25,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   ListToolbarDrillHeader,
   ListToolbarPopover,
@@ -944,20 +943,6 @@ function CheckMark({ checked }: { checked: boolean }) {
  *   onValueChange={setChosen}
  * />
  */
-/** The loading rows' lengths: varied, never a striped pattern. */
-const SKELETON_WIDTHS = [
-  "w-2/5",
-  "w-3/5",
-  "w-1/3",
-  "w-1/2",
-  "w-2/5",
-  "w-1/4",
-  "w-1/2",
-  "w-1/3",
-  "w-3/5",
-  "w-2/5",
-];
-
 export function FilterValueList({
   options,
   extra = [],
@@ -1002,10 +987,13 @@ export function FilterValueList({
     0,
     rows.findIndex((o) => value.includes(o.value)),
   );
-  const opened = React.useRef(false);
+  const searched = React.useRef(query);
   React.useEffect(() => {
-    setActive(opened.current ? 0 : firstChosen);
-    opened.current = true;
+    if (searched.current === query) setActive(firstChosen);
+    else {
+      searched.current = query;
+      setActive(0);
+    }
   }, [query]); // eslint-disable-line react-hooks/exhaustive-deps
   const activeId = rows[active] ? `${listId}-${rows[active].value}` : undefined;
   React.useEffect(() => {
@@ -1127,26 +1115,10 @@ export function FilterValueList({
           className="flex flex-col"
         >
           <span className="sr-only">{labels.loading}</span>
-          {Array.from({ length: LIST_VISIBLE_ROWS }, (_, i) => (
-            <div
-              key={i}
-              aria-hidden
-              // The rows fade downwards, each its own length, as the drawing's loading list.
-              style={{ opacity: 1 - i * 0.07 }}
-              className="flex h-7 items-center gap-2 px-2 pointer-coarse:h-11"
-            >
-              {multiple ? <CheckMark checked={false} /> : null}
-              {skeleton === "people" ? (
-                <Skeleton className="size-5 shrink-0 rounded-full" />
-              ) : null}
-              <Skeleton
-                className={cn(
-                  "h-3",
-                  SKELETON_WIDTHS[i % SKELETON_WIDTHS.length],
-                )}
-              />
-            </div>
-          ))}
+          <OptionSkeletons
+            leading={multiple ? <CheckMark checked={false} /> : null}
+            face={skeleton === "people"}
+          />
         </div>
       ) : (
         <div
@@ -1172,6 +1144,7 @@ export function FilterValueList({
             <>
               <div
                 aria-hidden
+                data-slot="filter-value-divider"
                 className="-mx-1.25 my-1.25 h-px shrink-0 bg-border"
               />
               {tail.map((option, index) => row(option, shown.length + index))}

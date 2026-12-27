@@ -2858,7 +2858,6 @@
         "@vegastack/filter-builder",
         "@vegastack/select",
         "@vegastack/input",
-        "@vegastack/skeleton",
         "@vegastack/panel-search"
       ],
       "files": [
@@ -2872,7 +2871,7 @@
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
         "version": "0.211.0",
-        "integrity": "sha256-hOjYwVx1d2DW9jHEznnwkrYEqlrOXAW5ggl/fp/BlbI="
+        "integrity": "sha256-1YU8IRGVjRpZL90hTrEnq36cIAcfonXfvbJAxXDbOaQ="
       }
     },
     {
@@ -4353,7 +4352,7 @@
         "whenToUse": "A popover whose lines are buttons, borderless selects or switches: pad the panel p-1.25 and give each line panelRowClasses, so it reads as a menu.",
         "whenNotToUse": "A list of actions or choices — DropdownMenu, Select and Combobox bring their own rows; a popover of text or a form — PopoverContent's own padding.",
         "version": "0.213.0",
-        "integrity": "sha256-FxNXhPQFIXEg4+wbwjokAxEHXYJaqwmHSihor7tRdxU="
+        "integrity": "sha256-7KgrkM//M8oewL/vS8B7r4iBXaK6EPcX9I3WvDdQnS8="
       }
     },
     {
@@ -4603,7 +4602,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.211.0",
-        "integrity": "sha256-uO/7f25MkYkcOBU5xm38gHNJuWQmUyu1GCSDLd7866k="
+        "integrity": "sha256-tiHdaHWsDAitwxyiSmy5mPSqYSj3qM0LdKD61sRF4gQ="
       }
     },
     {
@@ -20167,7 +20166,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.213.0",
-        "integrity": "sha256-aagpTqpGD/G09EXnN+1KAER4R0anxR2gv94egYyCSmQ="
+        "integrity": "sha256-hgtSw4e1CPjd3h31hHiJrTwKknX94w9w3iLcOHUEwOc="
       }
     },
     {
@@ -20267,7 +20266,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), or free-text/async search (Combobox).",
         "version": "0.213.0",
-        "integrity": "sha256-p05w54ks47nHXUPQiMjhK8DWoF+y1dIKThbWk8AAqck="
+        "integrity": "sha256-blQEC2nr6QNv8OdG6OEfL+a/Swmrvir4QS4VL7jP1L0="
       }
     },
     {

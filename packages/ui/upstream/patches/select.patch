@@ -1,6 +1,10 @@
 # component: select
 # decisions: API-19, API-24, API-26, BRD-1, DOC-1, DOC-2, FOC-13, FOC-16, FOC-14, FOC-5, FOC-6, FRM-4, INT-1, OVL-13, API-35, API-38, COL-24, INT-4, BRD-12, MOT-16, FOC-17, LAY-31, OVL-29, OVL-32, A11Y-24
 # hunks:
+#   OVL-32 (TBH-7, 28-12-2026): a popup holding more than ten `SelectItem`s opens beside its trigger, not over it
+#     (`alignItemWithTrigger` is honoured up to ten), so the ten-row limit holds when it opens on a chosen value.
+#   BRD-12 (TBH-7): `OptionSkeletons` rows vary in length and fade downwards; `face` and `leading` draw a person's
+#     circle and a list's empty checkbox, so Filter's value list and SearchableSelect load the same way.
 #   API-38: `emptyLabel`: a list with no options says so, in place of an empty strip.
 #   BRD-12: a row keeps the check's room (`pe-8`) only while a row is checked, or in a list with several choices.
 #   A11Y-24 (rewritten 23-12-2026; the design file's `PMenu`; coordinator, 23-12-2026, not the operator's own words): on a coarse
@@ -97,7 +101,7 @@
 #     no style rule asks a parent what it holds (`:has()` before another selector is retired).
 #   FRM-4 (TBH-7): on touch the default-size trigger's words are 16px, as Input's; `sm` stays 14px.
 diff --git a/select.tsx b/select.tsx
-index e8a22e1..44e2d73 100644
+index e8a22e1..0872bb4 100644
 --- a/select.tsx
 +++ b/select.tsx
 @@ -1,47 +1,380 @@
@@ -494,7 +498,7 @@ index e8a22e1..44e2d73 100644
        )}
        {...props}
      >
-@@ -52,7 +385,105 @@ function SelectTrigger({
+@@ -52,7 +385,149 @@ function SelectTrigger({
          }
        />
      </SelectPrimitive.Trigger>
@@ -548,15 +552,35 @@ index e8a22e1..44e2d73 100644
 + * @example
 + * <OptionSkeletons />
 + */
++/** The loading rows' lengths: varied, never a striped pattern. */
++const SKELETON_WIDTHS = [
++  "w-2/5",
++  "w-3/5",
++  "w-1/3",
++  "w-1/2",
++  "w-2/5",
++  "w-1/4",
++  "w-1/2",
++  "w-1/3",
++  "w-3/5",
++  "w-2/5",
++];
++
 +export function OptionSkeletons({
 +  count = LIST_VISIBLE_ROWS,
 +  twoLine = false,
++  face = false,
++  leading,
 +  className,
 +}: {
 +  /** How many rows. @default 10 */
 +  count?: number;
 +  /** Two lines per row (name over email). @default false */
 +  twoLine?: boolean;
++  /** A face circle before the words, for a list of people. @default false */
++  face?: boolean;
++  /** What stands before each row's words (a list's empty checkbox). @default undefined */
++  leading?: React.ReactNode;
 +  /** Extra classes for each row. @default undefined */
 +  className?: string;
 +}) {
@@ -567,16 +591,29 @@ index e8a22e1..44e2d73 100644
 +          key={i}
 +          aria-hidden
 +          data-slot="option-skeleton"
++          // Each row its own length, and the rows fade downwards (TBH-7's loading list).
++          style={{ opacity: 1 - (i / Math.max(count, 1)) * 0.7 }}
 +          className={cn(
-+            "flex flex-col justify-center gap-1.5 px-2 pointer-coarse:px-3",
++            "flex shrink-0 items-center gap-2 px-2 pointer-coarse:px-3",
 +            twoLine ? "h-11 pointer-coarse:h-12.5" : "h-7 pointer-coarse:h-11",
 +            className,
 +          )}
 +        >
-+          <Skeleton className={cn("h-3", i % 2 === 0 ? "w-3/5" : "w-2/5")} />
-+          {twoLine ? (
-+            <Skeleton className={cn("h-3", i % 2 === 0 ? "w-2/5" : "w-1/2")} />
-+          ) : null}
++          {leading}
++          {face ? <Skeleton className="size-5 shrink-0 rounded-full" /> : null}
++          <span className="flex min-w-0 flex-1 flex-col justify-center gap-1.5">
++            <Skeleton
++              className={cn("h-3", SKELETON_WIDTHS[i % SKELETON_WIDTHS.length])}
++            />
++            {twoLine ? (
++              <Skeleton
++                className={cn(
++                  "h-3",
++                  SKELETON_WIDTHS[(i + 3) % SKELETON_WIDTHS.length],
++                )}
++              />
++            ) : null}
++          </span>
 +        </div>
 +      ))}
 +    </>
@@ -598,10 +635,21 @@ index e8a22e1..44e2d73 100644
 +    return () => observer.disconnect();
 +  }, [node]);
 +  return [none, setNode] as const;
++}
++
++/** How many `SelectItem`s a popup's children hold, through groups and fragments. */
++function countItems(children: React.ReactNode): number {
++  let count = 0;
++  React.Children.forEach(children, (child) => {
++    if (!React.isValidElement<{ children?: React.ReactNode }>(child)) return;
++    if (child.type === SelectItem) count += 1;
++    else count += countItems(child.props.children);
++  });
++  return count;
  }
  
  function SelectContent({
-@@ -63,35 +494,152 @@ function SelectContent({
+@@ -63,35 +538,156 @@ function SelectContent({
    align = "center",
    alignOffset = 0,
    alignItemWithTrigger = true,
@@ -648,6 +696,10 @@ index e8a22e1..44e2d73 100644
 +  const positioner = React.useRef<HTMLDivElement>(null);
 +
 +  const [noOptions, list] = useNoOptions();
++  // TBH-7: a list longer than ten rows opens under its trigger, not over it — over it, Base UI
++  // sizes the list to the room around the trigger and the ten-row limit can't hold.
++  const aligned =
++    alignItemWithTrigger && countItems(children) <= LIST_VISIBLE_ROWS;
 +  // Mounted open, by a first click: measured as it enters the page.
 +  const setPositioner = React.useMemo(
 +    () => mergeRefs(positioner, measureLeastRoom),
@@ -669,8 +721,9 @@ index e8a22e1..44e2d73 100644
          sideOffset={sideOffset}
          align={align}
          alignOffset={alignOffset}
-         alignItemWithTrigger={alignItemWithTrigger}
+-        alignItemWithTrigger={alignItemWithTrigger}
 -        className="isolate z-50"
++        alignItemWithTrigger={aligned}
 +        collisionPadding={FLOATING.collisionPadding}
 +        className={cn(
 +          "isolate z-50 data-[side=none]:min-h-(--select-least-room)",
@@ -679,8 +732,9 @@ index e8a22e1..44e2d73 100644
        >
          <SelectPrimitive.Popup
            data-slot="select-content"
-           data-align-trigger={alignItemWithTrigger}
+-          data-align-trigger={alignItemWithTrigger}
 -          className={cn("relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
++          data-align-trigger={aligned}
 +          data-wrap={wrap ? "" : undefined}
 +          className={cn(
 +            "group/select-content relative has-[[data-selected],[aria-multiselectable=true]]:[--item-end:--spacing(8)] isolate z-50 max-h-(--available-height) w-max min-w-[min(var(--available-width),max(--spacing(32),var(--anchor-width)))] max-w-[min(var(--available-width),max(--spacing(96),var(--anchor-width)))] not-pointer-coarse:data-wrap:w-(--anchor-width) origin-(--transform-origin) flex flex-col overflow-hidden rounded-card bg-popover text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-instant data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[align-trigger=true]:min-w-[min(var(--available-width),calc(var(--anchor-width)+--spacing(1.5)))] data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
@@ -761,7 +815,7 @@ index e8a22e1..44e2d73 100644
  }
  
  function SelectLabel({
-@@ -101,10 +649,13 @@ function SelectLabel({
+@@ -101,10 +697,13 @@ function SelectLabel({
    return (
      <SelectPrimitive.GroupLabel
        data-slot="select-label"
@@ -777,7 +831,7 @@ index e8a22e1..44e2d73 100644
  }
  
  function SelectItem({
-@@ -112,27 +663,31 @@ function SelectItem({
+@@ -112,27 +711,31 @@ function SelectItem({
    children,
    ...props
  }: SelectPrimitive.Item.Props) {
@@ -828,7 +882,7 @@ index e8a22e1..44e2d73 100644
  }
  
  function SelectSeparator({
-@@ -142,10 +697,13 @@ function SelectSeparator({
+@@ -142,10 +745,13 @@ function SelectSeparator({
    return (
      <SelectPrimitive.Separator
        data-slot="select-separator"
@@ -844,7 +898,7 @@ index e8a22e1..44e2d73 100644
  }
  
  function SelectScrollUpButton({
-@@ -157,14 +715,13 @@ function SelectScrollUpButton({
+@@ -157,14 +763,13 @@ function SelectScrollUpButton({
        data-slot="select-scroll-up-button"
        className={cn(
          "top-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -862,7 +916,7 @@ index e8a22e1..44e2d73 100644
  }
  
  function SelectScrollDownButton({
-@@ -176,14 +733,13 @@ function SelectScrollDownButton({
+@@ -176,14 +781,13 @@ function SelectScrollDownButton({
        data-slot="select-scroll-down-button"
        className={cn(
          "bottom-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -880,7 +934,7 @@ index e8a22e1..44e2d73 100644
  }
  
  export {
-@@ -197,4 +753,72 @@ export {
+@@ -197,4 +801,72 @@ export {
    SelectSeparator,
    SelectTrigger,
    SelectValue,

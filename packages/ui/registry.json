@@ -2551,7 +2551,6 @@
         "@vegastack/filter-builder",
         "@vegastack/select",
         "@vegastack/input",
-        "@vegastack/skeleton",
         "@vegastack/panel-search"
       ],
       "files": [

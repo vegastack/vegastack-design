@@ -61,7 +61,7 @@ const STATUSES: (Pick<StatusOption, "group" | "hue" | "label"> & {
 })[] = [
   { id: "ordered", group: "new", hue: "blue", label: "Ordered" },
   { id: "on-the-way", group: "active", hue: "purple", label: "On the way" },
-  { id: "delivered", group: "done", hue: "green", label: "Delivered" },
+  { id: "delivered", group: "completed", hue: "green", label: "Delivered" },
   { id: "damaged", group: "inactive", hue: "red", label: "Damaged" },
 ];
 

@@ -1,4 +1,4 @@
-// @vegastack select@0.213.0 sha256-p05w54ks47nHXUPQiMjhK8DWoF+y1dIKThbWk8AAqck=
+// @vegastack select@0.213.0 sha256-blQEC2nr6QNv8OdG6OEfL+a/Swmrvir4QS4VL7jP1L0=
 
 "use client";
 
@@ -436,15 +436,35 @@ export const LIST_SEARCH_FROM = 9;
  * @example
  * <OptionSkeletons />
  */
+/** The loading rows' lengths: varied, never a striped pattern. */
+const SKELETON_WIDTHS = [
+  "w-2/5",
+  "w-3/5",
+  "w-1/3",
+  "w-1/2",
+  "w-2/5",
+  "w-1/4",
+  "w-1/2",
+  "w-1/3",
+  "w-3/5",
+  "w-2/5",
+];
+
 export function OptionSkeletons({
   count = LIST_VISIBLE_ROWS,
   twoLine = false,
+  face = false,
+  leading,
   className,
 }: {
   /** How many rows. @default 10 */
   count?: number;
   /** Two lines per row (name over email). @default false */
   twoLine?: boolean;
+  /** A face circle before the words, for a list of people. @default false */
+  face?: boolean;
+  /** What stands before each row's words (a list's empty checkbox). @default undefined */
+  leading?: React.ReactNode;
   /** Extra classes for each row. @default undefined */
   className?: string;
 }) {
@@ -455,16 +475,29 @@ export function OptionSkeletons({
           key={i}
           aria-hidden
           data-slot="option-skeleton"
+          // Each row its own length, and the rows fade downwards (TBH-7's loading list).
+          style={{ opacity: 1 - (i / Math.max(count, 1)) * 0.7 }}
           className={cn(
-            "flex flex-col justify-center gap-1.5 px-2 pointer-coarse:px-3",
+            "flex shrink-0 items-center gap-2 px-2 pointer-coarse:px-3",
             twoLine ? "h-11 pointer-coarse:h-12.5" : "h-7 pointer-coarse:h-11",
             className,
           )}
         >
-          <Skeleton className={cn("h-3", i % 2 === 0 ? "w-3/5" : "w-2/5")} />
-          {twoLine ? (
-            <Skeleton className={cn("h-3", i % 2 === 0 ? "w-2/5" : "w-1/2")} />
-          ) : null}
+          {leading}
+          {face ? <Skeleton className="size-5 shrink-0 rounded-full" /> : null}
+          <span className="flex min-w-0 flex-1 flex-col justify-center gap-1.5">
+            <Skeleton
+              className={cn("h-3", SKELETON_WIDTHS[i % SKELETON_WIDTHS.length])}
+            />
+            {twoLine ? (
+              <Skeleton
+                className={cn(
+                  "h-3",
+                  SKELETON_WIDTHS[(i + 3) % SKELETON_WIDTHS.length],
+                )}
+              />
+            ) : null}
+          </span>
         </div>
       ))}
     </>
@@ -486,6 +519,17 @@ function useNoOptions() {
     return () => observer.disconnect();
   }, [node]);
   return [none, setNode] as const;
+}
+
+/** How many `SelectItem`s a popup's children hold, through groups and fragments. */
+function countItems(children: React.ReactNode): number {
+  let count = 0;
+  React.Children.forEach(children, (child) => {
+    if (!React.isValidElement<{ children?: React.ReactNode }>(child)) return;
+    if (child.type === SelectItem) count += 1;
+    else count += countItems(child.props.children);
+  });
+  return count;
 }
 
 function SelectContent({
@@ -538,6 +582,10 @@ function SelectContent({
   const positioner = React.useRef<HTMLDivElement>(null);
 
   const [noOptions, list] = useNoOptions();
+  // TBH-7: a list longer than ten rows opens under its trigger, not over it — over it, Base UI
+  // sizes the list to the room around the trigger and the ten-row limit can't hold.
+  const aligned =
+    alignItemWithTrigger && countItems(children) <= LIST_VISIBLE_ROWS;
   // Mounted open, by a first click: measured as it enters the page.
   const setPositioner = React.useMemo(
     () => mergeRefs(positioner, measureLeastRoom),
@@ -559,7 +607,7 @@ function SelectContent({
         sideOffset={sideOffset}
         align={align}
         alignOffset={alignOffset}
-        alignItemWithTrigger={alignItemWithTrigger}
+        alignItemWithTrigger={aligned}
         collisionPadding={FLOATING.collisionPadding}
         className={cn(
           "isolate z-50 data-[side=none]:min-h-(--select-least-room)",
@@ -568,7 +616,7 @@ function SelectContent({
       >
         <SelectPrimitive.Popup
           data-slot="select-content"
-          data-align-trigger={alignItemWithTrigger}
+          data-align-trigger={aligned}
           data-wrap={wrap ? "" : undefined}
           className={cn(
             "group/select-content relative has-[[data-selected],[aria-multiselectable=true]]:[--item-end:--spacing(8)] isolate z-50 max-h-(--available-height) w-max min-w-[min(var(--available-width),max(--spacing(32),var(--anchor-width)))] max-w-[min(var(--available-width),max(--spacing(96),var(--anchor-width)))] not-pointer-coarse:data-wrap:w-(--anchor-width) origin-(--transform-origin) flex flex-col overflow-hidden rounded-card bg-popover text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-instant data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[align-trigger=true]:min-w-[min(var(--available-width),calc(var(--anchor-width)+--spacing(1.5)))] data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",

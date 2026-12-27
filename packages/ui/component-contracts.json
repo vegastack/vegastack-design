@@ -2283,7 +2283,6 @@
         "@vegastack/filter-builder",
         "@vegastack/select",
         "@vegastack/input",
-        "@vegastack/skeleton",
         "@vegastack/panel-search"
       ],
       "npmDependencies": [
@@ -2358,6 +2357,7 @@
             {
               "name": "data-slot",
               "values": [
+                "filter-value-divider",
                 "filter-value-error",
                 "filter-value-list",
                 "filter-value-loading",

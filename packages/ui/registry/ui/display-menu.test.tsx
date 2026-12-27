@@ -152,7 +152,10 @@ test("under a finger a row's words are the row's own: the grip's 44px end before
   const sort = sorts.container.querySelectorAll<HTMLElement>(
     '[data-slot="sortable-list-item"]',
   )[1]!;
-  const field = sorts.getByRole("combobox", { name: "Sort field 2" });
-  await expect.element(field.getByText("Owner")).toBeVisible();
-  meets(sort, field.element(), field.getByText("Owner").element());
+  // A sort row names its field in words (TBH-6); the direction is the row's one picker.
+  const field = sort.querySelector<HTMLElement>(
+    '[data-slot="sort-builder-field"]',
+  )!;
+  await expect.element(sorts.getByText("Owner")).toBeVisible();
+  meets(sort, field, field.querySelector("span")!);
 });

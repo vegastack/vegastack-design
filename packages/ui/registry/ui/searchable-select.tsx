@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.213.0 sha256-aagpTqpGD/G09EXnN+1KAER4R0anxR2gv94egYyCSmQ=
+// @vegastack searchable-select@0.213.0 sha256-hgtSw4e1CPjd3h31hHiJrTwKknX94w9w3iLcOHUEwOc=
 
 "use client";
 
@@ -1387,8 +1387,9 @@ export function SearchableSelect<
               aria-hidden
               data-slot={`${slot}-loading`}
               className={cn(
-                "flex flex-col px-1 pb-1",
-                !leadingItems?.length && "pt-1",
+                // The list's own 5px inset, so the loading panel is the loaded one's height.
+                "flex flex-col px-1.25 pb-1.25",
+                !leadingItems?.length && "pt-1.25",
               )}
             >
               <OptionSkeletons twoLine={Boolean(itemToSecondaryLabel)} />

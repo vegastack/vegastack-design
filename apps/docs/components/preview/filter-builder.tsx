@@ -4,6 +4,7 @@ import { type ReactNode, useState } from "react";
 import { CircleDot, Hash, UserRound } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import { Button } from "@/components/ui/button";
+import { StatusChip, type StatusOption } from "@/components/ui/status-chip";
 // Copied INTO apps/docs via `shadcn add @vegastack/filter-bar-managed` (dogfoods the registry) → auto-scanned.
 import {
   CheckboxValueEditor,
@@ -24,12 +25,24 @@ import {
 
 type Group = Extract<FilterNode<string>, { type: "group" }>;
 
+const STAGES: Pick<StatusOption, "group" | "hue" | "label">[] = [
+  { group: "new", hue: "blue", label: "Lead" },
+  { group: "qualified", hue: "purple", label: "Qualified" },
+  { group: "won", hue: "green", label: "Won" },
+  { group: "lost", hue: "red", label: "Lost" },
+];
+
 const VOCABULARY: FilterField<string>[] = [
   {
     key: "stage",
     label: "Stage",
     icon: <CircleDot />,
-    type: "text",
+    type: "option",
+    options: STAGES.map((stage) => ({
+      value: stage.label,
+      label: stage.label,
+      render: <StatusChip status={stage} />,
+    })),
     operators: [
       { value: "is", label: "is" },
       { value: "is-not", label: "is not" },
@@ -39,7 +52,11 @@ const VOCABULARY: FilterField<string>[] = [
     key: "owner",
     label: "Owner",
     icon: <UserRound />,
-    type: "text",
+    type: "option",
+    options: ["Alex", "Ben", "Chris"].map((name) => ({
+      value: name,
+      label: name,
+    })),
     operators: [
       { value: "is", label: "is" },
       { value: "is-empty", label: "is empty", requiresValue: false },
@@ -51,8 +68,8 @@ const VOCABULARY: FilterField<string>[] = [
     icon: <Hash />,
     type: "text",
     operators: [
-      { value: "gt", label: "greater than" },
-      { value: "lt", label: "less than" },
+      { value: "gt", label: "is more than" },
+      { value: "lt", label: "is less than" },
     ],
   },
 ];
@@ -495,7 +512,7 @@ function Panel({
 }) {
   return (
     <div
-      className={`${width} max-w-full rounded-card border border-popover-border bg-popover shadow-md`}
+      className={`${width} max-w-full overflow-hidden rounded-card border border-popover-border bg-popover shadow-md`}
     >
       {children}
     </div>
@@ -634,7 +651,7 @@ export function sortBuilderStates(): ReactNode {
       ].map(([value, set], i) => (
         <div
           key={i}
-          className="w-80 rounded-card border border-popover-border bg-popover p-1.25 shadow-md"
+          className="w-80 overflow-hidden rounded-card border border-popover-border bg-popover p-1.25 shadow-md"
         >
           <SortBuilder
             vocabulary={SORT_FIELDS}

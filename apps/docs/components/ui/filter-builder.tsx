@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.211.0 sha256-uO/7f25MkYkcOBU5xm38gHNJuWQmUyu1GCSDLd7866k=
+// @vegastack filter-builder@0.211.0 sha256-tiHdaHWsDAitwxyiSmy5mPSqYSj3qM0LdKD61sRF4gQ=
 
 "use client";
 
@@ -1844,7 +1844,7 @@ export function FilterBuilder<V = unknown>({
               removeAt(parent, parentPath, path[path.length - 1]!);
           }}
         >
-          <Trash2 aria-hidden />
+          <Trash2 aria-hidden className="text-destructive-text" />
           {labels.removeCondition}
         </Button>
       </div>
@@ -1897,7 +1897,10 @@ export function FilterBuilder<V = unknown>({
           data-depth={1}
           data-op={value.op}
           disabled={disabled}
-          className="flex min-h-0 min-w-0 flex-col"
+          // `contents`: a fieldset's own box never lets its rows shrink inside a capped panel, so
+          // the root's flex column lays out the head, the scrolling rows and the foot directly.
+          // The fieldset keeps its group, name and `disabled` (TBH-5).
+          className="contents"
         >
           <legend className="sr-only">{rootName}</legend>
           {head}
@@ -2699,7 +2702,7 @@ export function SortBuilder({
             aria-label={labels.back}
             data-slot="sort-builder-back"
             onClick={() => setPicking(false)}
-            className="h-7 w-full min-w-0 justify-start gap-1.5 rounded-item px-2 text-sm font-medium pointer-coarse:h-11 [&_svg]:text-muted-foreground"
+            className="h-7 w-full min-w-0 justify-start gap-1.5 rounded-item px-2 text-sm font-medium pointer-coarse:h-11 pointer-coarse:text-base [&_svg]:text-muted-foreground"
           >
             <ChevronLeft aria-hidden />
             <span className="min-w-0 truncate">{labels.addSort}</span>
@@ -2752,12 +2755,14 @@ export function SortBuilder({
                 data-slot="sort-builder-field"
                 className={cn(
                   "flex h-7 min-w-0 flex-1 items-center gap-2 pointer-coarse:h-11",
-                  items.length > 1 ? "ps-0.5" : "ps-2",
-                  "[&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground",
+                  items.length > 1 ? "ps-0.5 pointer-coarse:ps-0" : "ps-2",
+                  "[&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground pointer-coarse:[&>svg]:size-5",
                 )}
               >
                 {field?.icon}
-                <span className="min-w-0 truncate text-sm">{item.label}</span>
+                <span className="min-w-0 truncate text-sm pointer-coarse:text-base">
+                  {item.label}
+                </span>
               </span>
               <Select
                 items={{
@@ -2804,13 +2809,13 @@ export function SortBuilder({
                 data-slot="sort-builder-remove"
                 aria-label={`Remove sort by ${item.label}`}
                 disabled={disabled}
-                className="shrink-0 text-muted-foreground [&_svg]:size-3.75 pointer-coarse:size-11 pointer-coarse:[&_svg]:size-4.5"
+                className="shrink-0 text-muted-foreground pointer-coarse:size-11"
                 onClick={() => {
                   rows.remove(item.index);
                   onChange(value.filter((_, i) => i !== item.index));
                 }}
               >
-                <X aria-hidden />
+                <X aria-hidden className="size-3.75 pointer-coarse:size-4.5" />
               </Button>
             </span>
           );
@@ -2825,11 +2830,13 @@ export function SortBuilder({
             <Button
               variant="ghost"
               size="sm"
-              className="h-7 w-fit gap-1.5 px-2 font-normal pointer-coarse:h-11"
+              // Phone: a 44px row of 16px words with an 18px plus (sort390).
+              className="h-7 w-fit gap-1.5 px-2 text-sm font-normal pointer-coarse:h-11 pointer-coarse:w-full pointer-coarse:justify-start pointer-coarse:gap-3 pointer-coarse:text-base"
               data-slot="sort-builder-add"
               onClick={() => setPicking(true)}
             >
-              <Plus aria-hidden /> {labels.addSort}
+              <Plus aria-hidden className="size-4 pointer-coarse:size-4.5" />{" "}
+              {labels.addSort}
             </Button>
           ) : value.length >= max ? (
             <span
