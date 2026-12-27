@@ -74108,7 +74108,8 @@
         "The current view's actions sit in a ⋯; folded, the + and the ⋯ become one ⋯",
         "actionsIn tab: a second press or ↓ opens the open tab's menu, the first press only opens the view",
         "actionsIn tab: the + goes into the open tab's menu before the tabs fold",
-        "onReorder: Alt+Shift+arrow moves a tab one place in its own section, and never past it"
+        "onReorder: Alt+Shift+arrow moves a tab one place in its own section, and never past it",
+        "overflow rest: the focus of a tab without room goes to the menu, and back once it has room"
       ],
       "testFiles": ["packages/ui/registry/ui/scope-tabs.test.tsx"]
     },
