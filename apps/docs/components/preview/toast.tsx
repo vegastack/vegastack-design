@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CalendarPlus } from "lucide-react";
+import { CalendarPlus, UserRound } from "lucide-react";
 import { ContextRow, Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/toast` (dogfoods the registry) → auto-scanned.
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,7 @@ import {
   ToastTitle,
   ToastViewport,
   Toaster,
+  ProgressToast,
   UndoToast,
   createToastManager,
   useToastManager,
@@ -39,6 +40,8 @@ const customToast = createToastManager();
 const updateToast = createToastManager();
 const undoToast = createToastManager();
 const undoKeyToast = createToastManager();
+const progressToast = createToastManager();
+const kindsToast = createToastManager();
 
 export function toast(): ReactNode {
   function showToast() {
@@ -466,6 +469,115 @@ export function toastUndoShortcut(): ReactNode {
       <p className="text-xs text-muted-foreground" aria-live="polite">
         {done ? "Done. Press Z to undo." : "Not done."}
       </p>
+    </Wrapper>
+  );
+}
+
+/**
+ * `ProgressToast`: work under way. The ring fills and the title counts ("Filling 3 of 14"); Stop is
+ * how it ends, so there is no close. When the work is done, update the same toast to the result.
+ */
+export function toastProgress(): ReactNode {
+  const timer = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      if (timer.current) window.clearInterval(timer.current);
+    },
+    [],
+  );
+  function start() {
+    if (timer.current) return;
+    let value = 0;
+    const max = 14;
+    const stop = () => {
+      if (timer.current) window.clearInterval(timer.current);
+      timer.current = null;
+    };
+    const id = progressToast.add(
+      ProgressToast({ label: "Filling", value, max, onStop: stop }),
+    );
+    timer.current = window.setInterval(() => {
+      value += 1;
+      if (value < max) {
+        progressToast.update(
+          id,
+          ProgressToast({ label: "Filling", value, max, onStop: stop }),
+        );
+        return;
+      }
+      stop();
+      progressToast.update(id, {
+        type: "success",
+        title: `${max} rows filled`,
+        timeout: 5000,
+        data: { actions: [{ label: "Undo", onClick() {} }] },
+      });
+    }, 450);
+  }
+
+  return (
+    <Wrapper>
+      <Toaster toastManager={progressToast}>
+        <Button variant="outline" onClick={start}>
+          Fill 14 rows
+        </Button>
+      </Toaster>
+    </Wrapper>
+  );
+}
+
+/** Every layout a toast takes, one at a time: one action in the row, two under the text. */
+const KINDS: Record<string, () => Parameters<typeof kindsToast.add>[0]> = {
+  Progress: () =>
+    ProgressToast({ label: "Filling", value: 5, max: 14, onStop() {} }),
+  Done: () => ({
+    type: "success",
+    title: "14 rows filled",
+    data: { actions: [{ label: "Undo", onClick() {} }] },
+  }),
+  Failed: () => ({
+    type: "error",
+    title: "Couldn't fill 2 rows",
+    description: "Autofill isn't available right now.",
+    data: { actions: [{ label: "Try again", onClick() {} }] },
+  }),
+  "Two actions": () => ({
+    title: "Dev Patel changed this cell",
+    description: "Your text wasn't saved.",
+    data: {
+      icon: <UserRound aria-hidden="true" />,
+      actions: [
+        { label: "Use mine", onClick() {} },
+        { label: "Keep theirs", onClick() {} },
+      ],
+    },
+  }),
+  "Long text": () => ({
+    type: "error",
+    title: "Couldn't import “Fixture schedule, level 4”",
+    description:
+      "Three dates don't fit the Due field. Correct them in the file, then import it again.",
+  }),
+  "Text only": () => ({ type: "success", title: "Link copied" }),
+};
+
+export function toastKinds(): ReactNode {
+  return (
+    <Wrapper>
+      <Toaster toastManager={kindsToast}>
+        {Object.entries(KINDS).map(([name, make]) => (
+          <Button
+            key={name}
+            variant="outline"
+            onClick={() => {
+              kindsToast.close();
+              kindsToast.add({ ...make(), timeout: 0 });
+            }}
+          >
+            {name}
+          </Button>
+        ))}
+      </Toaster>
     </Wrapper>
   );
 }

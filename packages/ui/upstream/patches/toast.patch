@@ -22,13 +22,18 @@
 #     `surface-popup` (fill `popover-raised`), so it reads as raised over a dialog in dark; light is unchanged.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
-#     The toast's content row pads 12/16 (`py-3 px-4`), the alert's padding (Regent operator 2026-12-15, polish L28:
-#     one anatomy in inline, banner and toast), not upstream's 16px all round; it is top-aligned (`items-start`): the
-#     glyph sits in a 20px box on the first line, and the close is centred on that line (`-my-1` on a 28px button), the close's glyph on the padding edge (`-me-1.5`).
-#   API-29 (amended, L28): actions are ghost buttons (`ToastAction`'s default and every `data.actions` item, wrapped in
-#     one `toast-actions` row under the text, on the text column: a toast is always narrower than the
-#     28rem at which an Alert's actions move beside the text, so it takes the alert's narrow anatomy). They stay in the neutral ink and hover (R10): only the
-#     glyph carries the type's colour.
+#     The default body's row (amended, table header review TBH-13, 2026-12-28) is 48px high, 60 with two lines
+#     (`min-h-12 py-2.5`), 16px in at the start and 8px at the end (`ps-4 pe-2`), its parts 12px apart (`gap-x-3`), not
+#     upstream's 16px all round. The glyph, the one action and the close each sit in a box at most 40px high (two lines),
+#     so they are centred on one or two lines and stay at the top of longer text. `ToastContent` itself keeps 12/16 for compositions.
+#   API-29 (amended, L28; amended again, table header review TBH-13, 2026-12-28): ONE action (`actionProps` or a
+#     one-item `data.actions`) is a small `secondary` button in the toast's row, before the close, so a short message
+#     stays one line high; TWO actions go in a `toast-actions` row under the text, on the text column, `secondary`
+#     then `ghost`, both `sm`. `ToastAction`'s own default stays `ghost` for compositions. They stay in the neutral ink
+#     and hover (R10): only the glyph carries the type's colour. `data.progress` ({ value, max }) draws a 16px ring in
+#     the glyph's place (track `border`, done part the body ink, hidden from assistive technology: the title says
+#     the count), and a progress toast with an action has no close: Stop is how it ends. `ProgressToast({ label,
+#     value, max, onStop })` returns the add options: "<label> <value> of <max>", the ring, Stop, `timeout: 0`.
 #   COL-32 (L28, R14): an `agent` type draws a small presence dot (`bg-presence`), never a tinted glyph; `data.icon` (OVL-15) draws in place of the
 #     type's glyph, so an agent toast can carry the agent's face.
 #   COL-25 (amended for toasts, Regent coordinator 2026-12-15, polish L28 "one icon rule"): the success toast's check stays

@@ -46,9 +46,11 @@ toast.add({
 
 Set `type` to render a status icon. The built-in renderer recognises `success`, `info`, `warning`,
 `error`, `agent` and `loading`. A toast has the [Alert](/docs/components/alert)'s anatomy on the
-raised surface: the glyph on the first line, the title and one line, the close centred on the
-first line, and the ghost actions in a row under the text, as in a narrow alert (a toast is at most
-24rem wide, under the alert's 28rem break). Padding is 12/16 (L28); write the copy to fit two lines. Its actions are neutral, ink and neutral hover, for every type; only the glyph carries the type's colour (R10). A toast with no type shows the neutral `Info` glyph, so every toast carries its icon. An `agent` toast draws a small presence dot;
+raised surface: the glyph, the title and one line, and the close in one row, 48px high with one
+line and 60px with two, 16px in at the start and 8px at the end. The glyph, the action and the close
+are centred on one or two lines of text and stay at the top of longer text. One action stands in the
+row, before the close; two actions go in a row under the text (API-29). A toast is at most 24rem
+wide, and at phone width it fills the window inside a 16px edge; write the copy to fit two lines. Its actions are neutral, ink and neutral hover, for every type; only the glyph carries the type's colour (R10). A toast with no type shows the neutral `Info` glyph, so every toast carries its icon. An `agent` toast draws a small presence dot;
 pass the agent's face as `data.icon` to draw it instead (COL-32). Each type is a distinct glyph as well as a distinct ink, so the type is never
 signalled by colour alone (A11Y-8), and each ink is the family's `-text` role, which is the one that
 passes AA on the popover surface (COL-12). Pass `priority: "high"` to have a toast announced
@@ -58,7 +60,8 @@ urgently instead of politely.
 
 ### Action
 
-`actionProps` are button props. Clicking the action runs its handler and closes the toast — the
+`actionProps` are button props, drawn as a small `secondary` button in the toast's row, before the
+close. Clicking the action runs its handler and closes the toast — the
 action has been taken, so there is no need to call `toast.close` yourself. Pass `data: { keepOpen:
 true }` for the rare action that should leave its toast up.
 
@@ -73,8 +76,8 @@ toast.add({
 
 **Two actions.** For a second action — "View" and "Move" after a create — pass `data.actions`, a
 one- or two-item array of `{ label, onClick }` — the `toast` manager's `data` is typed as
-`ToastData`, so a third item is a type error. The buttons follow the text,
-the type's icon stays, and each closes the toast once taken (`data.keepOpen` opts out). Never more
+`ToastData`, so a third item is a type error. One item stands in the row like `actionProps`; two go
+in a row under the text, the first `secondary` and the second `ghost`. The type's icon stays, and each closes the toast once taken (`data.keepOpen` opts out). Never more
 than two: a third choice belongs in the page, not in a notification. It replaces `actionProps`
 when both are given.
 
@@ -131,6 +134,30 @@ toast.add(UndoToast({ title: "Marked done", onUndo: restore, shortcut: "Z" }));
   name="toastUndoShortcut"
   file="components/preview/toast.tsx"
 />
+
+**Progress.** Work under way that the user can stop gets `ProgressToast`: a ring that fills in place
+of the glyph, the count in the title ("Filling 3 of 14") and Stop in the row. Stop is how it ends,
+so it has no close; it stays (`timeout: 0`) until you update or close it. Update the same toast as
+the count rises, and to the result when the work is done. Without `onStop` it keeps its close.
+
+```tsx
+const id = toast.add(ProgressToast({ label: "Filling", value: 0, max: 14, onStop: stop }));
+toast.update(id, ProgressToast({ label: "Filling", value: 3, max: 14, onStop: stop }));
+// Done:
+toast.update(id, {
+  type: "success",
+  title: "14 rows filled",
+  timeout: 5000,
+  data: { actions: [{ label: "Undo", onClick: undo }] },
+});
+```
+
+<ComponentPreview name="toastProgress" file="components/preview/toast.tsx" />
+
+**Every layout.** Progress, Done with Undo, Failed with Try again, two actions, long text and text
+only, one at a time.
+
+<ComponentPreview name="toastKinds" file="components/preview/toast.tsx" />
 
 ### Promise
 
@@ -269,9 +296,12 @@ Upstream's file plus `packages/ui/upstream/patches/toast.patch`. Every hunk:
 - **FOC-1, FOC-6** — the toast root's `outline-none focus-visible:border-ring
 focus-visible:ring-[3px] focus-visible:ring-ring/50` halo goes; dropping `outline-none` lets the
   single 2px `:focus-visible` outline `base.css` owns through.
-- **BRD-12** — the content row pads 12/16 and is top-aligned: the glyph sits on the first line, and
-  the close is centred on it, its glyph on the padding edge; the actions sit in a row under the text.
-- **API-29** — actions are neutral ghost buttons in one `toast-actions` row under the text (R10).
+- **BRD-12** — the content row is 48px high (60 with two lines), 16px in at the start and 8px at the
+  end, its parts 12px apart; the glyph, the action and the close are centred on the first two lines
+  of text.
+- **API-29** — one action is a small `secondary` button in the row, before the close; two go in a row
+  under the text, `secondary` then `ghost`, all in the neutral ink (R10). `data.progress` draws a
+  ring in the glyph's place, and a progress toast with Stop has no close (`ProgressToast`).
 - **COL-32** — an `agent` type draws a small presence dot; `data.icon` draws in place of
   the type's glyph.
 - **COL-12** — `ToastIcon` paints each type in its own status family: `success`, `info` and
