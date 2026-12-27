@@ -1216,28 +1216,33 @@ export function FilterToggleChip({
   }, [row, id, label, pressed]);
   React.useEffect(() => () => row?.report(id, label, null), [row, id, label]);
   return (
-    <button
-      type="button"
-      aria-pressed={pressed}
+    <Chip
+      size="sm"
       data-slot="filter-toggle-chip"
       data-state={pressed ? "on" : "off"}
+      render={
+        <button
+          type="button"
+          aria-pressed={pressed}
+          onClick={(event) => {
+            onClick?.(event);
+            if (!event.defaultPrevented) onPressedChange(!pressed);
+          }}
+          {...props}
+        />
+      }
       className={cn(
-        // The row's chip: 28px, a pill, 12px medium type, 4px between the ✓ and the words.
-        "inline-flex h-7 max-w-xs shrink-0 items-center gap-1 rounded-capsule border px-2.5 text-xs font-medium whitespace-nowrap state-layer [&_svg]:size-3.5 [&_svg]:shrink-0",
+        // The row's chip: its height, a pill, the ✓ before the words while on.
+        "max-w-xs shrink-0 cursor-pointer rounded-capsule state-layer",
         pressed
-          ? "border-transparent bg-muted text-foreground"
-          : "border-dashed border-border bg-transparent text-muted-foreground hover:border-transparent",
+          ? "border-transparent"
+          : "border border-dashed border-border bg-transparent text-muted-foreground hover:border-transparent",
         className,
       )}
-      onClick={(event) => {
-        onClick?.(event);
-        if (!event.defaultPrevented) onPressedChange(!pressed);
-      }}
-      {...props}
     >
-      {pressed ? <Check aria-hidden /> : null}
+      {pressed ? <Check aria-hidden className="size-3.5 shrink-0" /> : null}
       <span className="min-w-0 truncate">{label}</span>
-    </button>
+    </Chip>
   );
 }
 
