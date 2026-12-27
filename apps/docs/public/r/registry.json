@@ -1752,7 +1752,7 @@
         "whenToUse": "Join related controls into one unit — a split action, a segmented action bar, an input with a leading or trailing control.",
         "whenNotToUse": "A single selection among peers (ToggleGroup) or unrelated actions that only happen to sit together.",
         "version": "0.212.0",
-        "integrity": "sha256-9wrjeSaBb9DtP6p07caoQyPes/Hk2WCnsmowy4rsDyU="
+        "integrity": "sha256-wTS54BgwByNTuDNYvToK1NDPsnyMkf3bkONp54beL0w="
       }
     },
     {
@@ -4529,7 +4529,7 @@
         "whenToUse": "Wrap any form control to give it a label, description and error message: inside a Field the control gets its label, aria-describedby ids and aria-invalid from Base UI Field with no ids to wire.",
         "whenNotToUse": "A bare control with its own label already wired — Field is for the label+message+a11y scaffold.",
         "version": "0.208.1",
-        "integrity": "sha256-8BfhMejnxo4TPVf76lPOtMx3Fkamqv9C7/w2rO2FWFk="
+        "integrity": "sha256-gn+OPat6DH3LNIeso3dgYn/QL89v5SN+uemVyoN4yHk="
       }
     },
     {

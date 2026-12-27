@@ -1,4 +1,4 @@
-// @vegastack field@0.208.1 sha256-8BfhMejnxo4TPVf76lPOtMx3Fkamqv9C7/w2rO2FWFk=
+// @vegastack field@0.208.1 sha256-gn+OPat6DH3LNIeso3dgYn/QL89v5SN+uemVyoN4yHk=
 
 "use client";
 
@@ -99,11 +99,11 @@ const fieldVariants = cva("group/field flex w-full gap-2", {
       // A `FieldAction` put after the control (tab order: field, then its link) keeps its place at
       // the end of the label's row.
       vertical:
-        "flex-col *:w-full [&>.sr-only]:w-auto has-[>[data-slot=field-action]]:grid has-[>[data-slot=field-action]]:grid-cols-[minmax(min-content,1fr)_auto] has-[>[data-slot=field-action]]:items-baseline has-[>[data-slot=field-action]]:gap-x-4 has-[>[data-slot=field-action]]:[&>:not([data-slot=field-label],[data-slot=field-action])]:col-span-full",
+        "flex-col *:w-full [&>.sr-only]:w-auto has-[>[data-slot=field-action]]:grid has-[>[data-slot=field-action]]:grid-cols-[minmax(min-content,1fr)_auto] has-[>[data-slot=field-action]]:items-baseline has-[>[data-slot=field-action]]:gap-x-4 [&>:not([data-slot=field-label],[data-slot=field-action]):is(:has(~[data-slot=field-action]),[data-slot=field-action]~*)]:col-span-full",
       horizontal:
-        "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
+        "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto [&>:is([role=checkbox],[role=radio]):is(:has(~[data-slot=field-content]),[data-slot=field-content]~*)]:mt-px [&>[data-slot=field-content]_[role=radio],&>[data-slot=field-content]~*_[role=radio]]:mt-px",
       responsive:
-        "flex-col *:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
+        "flex-col *:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:[&>:is([role=checkbox],[role=radio]):is(:has(~[data-slot=field-content]),[data-slot=field-content]~*)]:mt-px @md/field-group:[&>[data-slot=field-content]_[role=radio],&>[data-slot=field-content]~*_[role=radio]]:mt-px",
     },
   },
   defaultVariants: {

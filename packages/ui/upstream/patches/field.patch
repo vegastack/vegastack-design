@@ -1,6 +1,8 @@
 # component: field
-# decisions: A11Y-13, A11Y-8, API-26, COL-12, DOC-1, DOC-2, FOC-13, FOC-12, FOC-16, FOC-6, COL-24, INT-4, BRD-12, COL-27, FOC-17, FRM-18, LAY-34, A11Y-16, LAY-11
+# decisions: A11Y-13, A11Y-8, API-26, COL-12, DOC-1, DOC-2, FOC-13, FOC-12, FOC-16, FOC-6, COL-24, INT-4, BRD-12, COL-27, FOC-17, FRM-18, LAY-34, A11Y-16, LAY-11, API-71
 # hunks:
+#   API-71: the 1px over a checkbox or radio beside a `FieldContent` is written on the control, not with
+#     `:has()` on the field in front of it, so a press doesn't restyle the page. Same place.
 #   LAY-11: `FieldSet` takes `min-w-0`. A browser gives a `fieldset` a minimum width of its content, so a long
 #     row inside one ran past a phone's dialog.
 #   A11Y-16 (widened 22-12-2026, R2 S2: names before hydration): each Field's label id is known at render
@@ -60,7 +62,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/field.tsx b/field.tsx
-index 8bb6199..78f3ada 100644
+index 8bb6199..c06a880 100644
 --- a/field.tsx
 +++ b/field.tsx
 @@ -1,23 +1,63 @@
@@ -187,11 +189,11 @@ index 8bb6199..78f3ada 100644
 +      // A `FieldAction` put after the control (tab order: field, then its link) keeps its place at
 +      // the end of the label's row.
 +      vertical:
-+        "flex-col *:w-full [&>.sr-only]:w-auto has-[>[data-slot=field-action]]:grid has-[>[data-slot=field-action]]:grid-cols-[minmax(min-content,1fr)_auto] has-[>[data-slot=field-action]]:items-baseline has-[>[data-slot=field-action]]:gap-x-4 has-[>[data-slot=field-action]]:[&>:not([data-slot=field-label],[data-slot=field-action])]:col-span-full",
++        "flex-col *:w-full [&>.sr-only]:w-auto has-[>[data-slot=field-action]]:grid has-[>[data-slot=field-action]]:grid-cols-[minmax(min-content,1fr)_auto] has-[>[data-slot=field-action]]:items-baseline has-[>[data-slot=field-action]]:gap-x-4 [&>:not([data-slot=field-label],[data-slot=field-action]):is(:has(~[data-slot=field-action]),[data-slot=field-action]~*)]:col-span-full",
 +      horizontal:
-+        "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
++        "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto [&>:is([role=checkbox],[role=radio]):is(:has(~[data-slot=field-content]),[data-slot=field-content]~*)]:mt-px [&>[data-slot=field-content]_[role=radio],&>[data-slot=field-content]~*_[role=radio]]:mt-px",
 +      responsive:
-+        "flex-col *:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
++        "flex-col *:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:[&>:is([role=checkbox],[role=radio]):is(:has(~[data-slot=field-content]),[data-slot=field-content]~*)]:mt-px @md/field-group:[&>[data-slot=field-content]_[role=radio],&>[data-slot=field-content]~*_[role=radio]]:mt-px",
      },
 -  }
 -)
