@@ -50634,7 +50634,10 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["record-header-skeleton"]
+              "values": [
+                "record-header-skeleton",
+                "record-header-skeleton-actions"
+              ]
             }
           ],
           "cssVariables": []

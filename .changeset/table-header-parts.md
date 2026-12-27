@@ -15,3 +15,5 @@
 - **`FieldCellDisplay` dates:** a day in the current year leaves the year out, as a date with a time already does (`formatCalendarDate` takes `year: "other"`).
 - **`ScopeTabs` before it is measured:** the current tab has its tile from the first picture on; on a phone a row that will fold is drawn folded from the start, and with `overflow="rest"` no tab shows that then leaves (`useOverflow({ fold: true })` also says whether it has `measured`).
 - **`RecordPanelSkeleton`:** its bars stand on the lines and in the columns of the panel's facts, with uneven lengths; five rows unless `rows` says otherwise (it was eight).
+- **`RecordHeaderSkeleton`:** `actions` names the header's buttons and keeps their place, beside the title or under it on a narrow header; `titleWidth` sets the title bar's width.
+- **`TopBarSearch`:** a page that marks itself `<html data-keys="ctrl">` before its first paint shows Ctrl+K and Ctrl+J from the first picture on, so nothing changes or moves on Windows and Linux.
