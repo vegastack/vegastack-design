@@ -15,7 +15,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "./drawer";
-import { Toaster, UndoToast, createToastManager } from "./toast";
+import { ProgressToast, Toaster, UndoToast, createToastManager } from "./toast";
 
 /*
  * Every test makes its OWN manager. `toast` is a module-scope singleton, so a shared one would leak
@@ -316,6 +316,187 @@ test("data.actions renders two actions after the text with the type icon kept; e
   expect(move).toHaveBeenCalledTimes(1);
   expect(view).not.toHaveBeenCalled();
   await expect.poll(() => toastEl("Created in General")).toBeUndefined();
+});
+
+// --- Progress (API-29) ---------------------------------------------------------------------------
+
+test("API-29: work under way keeps its place and its Stop past the limit of three", async () => {
+  const { manager, ui } = host();
+  await render(ui);
+  const onStop = vi.fn();
+  manager.add(ProgressToast({ label: "Filling", value: 3, max: 14, onStop }));
+  await waitForToast("Filling 3 of 14");
+  manager.add(ProgressToast({ label: "Importing", value: 1, max: 9 }));
+  // Many newer ones: those past the limit are hidden and must leave no gap above the work.
+  for (let n = 1; n <= 14; n++)
+    manager.add({ title: `Newer ${n}`, timeout: 60_000 });
+  await waitForToast("Newer 14");
+  // Four newer ones stand; the oldest ordinary one is past the limit, as before.
+  await expect
+    .poll(() => toastEl("Newer 2")!.hasAttribute("data-limited"))
+    .toBe(true);
+  // Both pieces of work stay in reach.
+  expect(toastEl("Importing 1 of 9")!.hasAttribute("data-limited")).toBe(false);
+  const work = toastEl("Filling 3 of 14")!;
+  expect(work.hasAttribute("data-limited")).toBe(false);
+  expect(work.closest("[inert]")).toBeNull();
+  const stop = work.querySelector<HTMLElement>('[data-slot="toast-action"]')!;
+  expect(stop.textContent).toBe("Stop");
+  // Open the stack and press Stop where it is drawn: it must be on screen and on top.
+  await userEvent.hover(toastEl("Newer 14")!);
+  await expect.poll(() => work.hasAttribute("data-expanded")).toBe(true);
+  await expect
+    .poll(() => {
+      const box = stop.getBoundingClientRect();
+      const hit = document.elementFromPoint(
+        box.left + box.width / 2,
+        box.top + box.height / 2,
+      );
+      return (
+        box.top >= 0 && box.bottom <= window.innerHeight && stop.contains(hit)
+      );
+    })
+    .toBe(true);
+  await userEvent.click(stop);
+  expect(onStop).toHaveBeenCalledOnce();
+});
+
+test("API-29: an action that changes is a new button, and focus goes to it; one that stays keeps focus", async () => {
+  const { manager, ui } = host();
+  await render(ui);
+  const id = manager.add(
+    ProgressToast({ label: "Filling", value: 13, max: 14, onStop() {} }),
+  );
+  await waitForToast("Filling 13 of 14");
+  const stop = toastEl("Filling 13 of 14")!.querySelector<HTMLElement>(
+    '[data-slot="toast-action"]',
+  )!;
+  stop.focus();
+  manager.update(id, {
+    type: "success",
+    title: "14 rows filled",
+    timeout: 0,
+    data: { actions: [{ label: "Undo", onClick() {} }] },
+  });
+  await waitForToast("14 rows filled");
+  const undo = toastEl("14 rows filled")!.querySelector<HTMLElement>(
+    '[data-slot="toast-action"]',
+  )!;
+  // Never Stop's button with Undo's words: a press begun on Stop can't end on Undo.
+  expect(undo).not.toBe(stop);
+  expect(stop.isConnected).toBe(false);
+  await expect.poll(() => document.activeElement).toBe(undo);
+  // From one action to two and back, the action that stays keeps its button and focus.
+  manager.update(id, {
+    data: {
+      actions: [
+        { label: "Undo", onClick() {} },
+        { label: "View", onClick() {} },
+      ],
+    },
+  });
+  await expect
+    .poll(
+      () =>
+        toastEl("14 rows filled")!.querySelectorAll(
+          '[data-slot="toast-action"]',
+        ).length,
+    )
+    .toBe(2);
+  expect(undo.isConnected).toBe(true);
+  expect(document.activeElement).toBe(undo);
+  manager.update(id, { data: { actions: [{ label: "Undo", onClick() {} }] } });
+  await expect
+    .poll(
+      () =>
+        toastEl("14 rows filled")!.querySelectorAll(
+          '[data-slot="toast-action"]',
+        ).length,
+    )
+    .toBe(1);
+  expect(undo.isConnected).toBe(true);
+  expect(document.activeElement).toBe(undo);
+  // Its place may change too: second of two, then alone again.
+  const count = () =>
+    toastEl("14 rows filled")!.querySelectorAll('[data-slot="toast-action"]')
+      .length;
+  manager.update(id, {
+    data: {
+      actions: [
+        { label: "View", onClick() {} },
+        { label: "Undo", onClick() {} },
+      ],
+    },
+  });
+  await expect.poll(count).toBe(2);
+  expect(undo.isConnected).toBe(true);
+  expect(document.activeElement).toBe(undo);
+  manager.update(id, { data: { actions: [{ label: "Undo", onClick() {} }] } });
+  await expect.poll(count).toBe(1);
+  expect(undo.isConnected).toBe(true);
+  expect(document.activeElement).toBe(undo);
+  // A long action goes under long text, and back, as the same focused button.
+  const layout = () =>
+    toastEl("14 rows filled")!
+      .querySelector<HTMLElement>('[data-slot="toast-actions"]')!
+      .getAttribute("data-layout");
+  const report = { label: "Open import report", onClick() {} };
+  manager.update(id, { data: { actions: [report] } });
+  await expect.poll(count).toBe(1);
+  const open = toastEl("14 rows filled")!.querySelector<HTMLElement>(
+    '[data-slot="toast-action"]',
+  )!;
+  open.focus();
+  expect(layout()).toBe("row");
+  manager.update(id, {
+    description:
+      "Three dates don't fit the Due field. Correct them in the file, then import it again.",
+    data: { actions: [report] },
+  });
+  await expect.poll(layout).toBe("below");
+  expect(open.isConnected).toBe(true);
+  expect(document.activeElement).toBe(open);
+  manager.update(id, { description: undefined, data: { actions: [report] } });
+  await expect.poll(layout).toBe("row");
+  expect(open.isConnected).toBe(true);
+  expect(document.activeElement).toBe(open);
+});
+
+test("API-29: a one-line toast behind a long one keeps its layout, collapsed and open", async () => {
+  const { manager, ui } = host();
+  await render(ui);
+  manager.add({ type: "success", title: "Link copied", timeout: 0 });
+  manager.add({
+    type: "error",
+    title: "Couldn't import “Fixture schedule, level 4”",
+    description:
+      "Three dates don't fit the Due field. Correct them in the file, then import it again.",
+    timeout: 0,
+  });
+  await waitForToast("Fixture schedule");
+  const short = toastEl("Link copied")!;
+  const row = () =>
+    short.querySelector<HTMLElement>('[data-slot="toast-content"]')!;
+  // Where the icon and the close stand inside the short toast's own row.
+  const places = () => {
+    const top = row().getBoundingClientRect().top;
+    return ["toast-icon", "toast-close"].map((slot) =>
+      Math.round(
+        short.querySelector(`[data-slot="${slot}"]`)!.getBoundingClientRect()
+          .top - top,
+      ),
+    );
+  };
+  await expect
+    .poll(() => toastEl("Fixture schedule")!.querySelector("[data-tall]"))
+    .not.toBeNull();
+  // Behind the long toast its box is stretched to that toast's height; its text is one line.
+  expect(row().hasAttribute("data-tall")).toBe(false);
+  const collapsed = places();
+  await userEvent.hover(toastEl("Fixture schedule")!);
+  await expect.poll(() => short.hasAttribute("data-expanded")).toBe(true);
+  expect(row().hasAttribute("data-tall")).toBe(false);
+  await expect.poll(places).toEqual(collapsed);
 });
 
 // --- Undo (OVL-28) ------------------------------------------------------------------------------

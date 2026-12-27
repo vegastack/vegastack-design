@@ -1,4 +1,4 @@
-// @vegastack toast@0.208.1 sha256-BrqiZFtyuIC81RMMhbadrHpv1RbFnFUavFUl9Tgp/HQ=
+// @vegastack toast@0.208.1 sha256-VantsLhW/NWYN7ZM/dlLGquqyb1v2Lef6EhAk++xclw=
 
 "use client";
 
@@ -126,7 +126,7 @@ const TOAST_STACK = [
 ];
 
 const toastVariants = cva(
-  "group/toast pointer-events-auto w-full rounded-card border border-popover-border surface-popup bg-popover text-popover-foreground shadow-lg select-none",
+  "group/toast pointer-events-auto w-full rounded-card border border-popover-border surface-popup bg-popover text-popover-foreground shadow-toast select-none",
   {
     variants: {
       // Which edge the stack grows from — sets `origin` so the collapsed scale reads right, and
@@ -166,6 +166,13 @@ type ToastData = {
    * @default undefined
    */
   icon?: React.ReactNode;
+  /**
+   * Work under way, drawn as a ring in place of the glyph that fills from `value` of `max`. The
+   * title carries the count in words ("Filling 3 of 14"); `ProgressToast` writes both. With an
+   * action (Stop) the toast has no close button: Stop is how it ends.
+   * @default undefined
+   */
+  progress?: { value: number; max: number };
 };
 
 /** One button of a toast's `data.actions`. */
@@ -174,6 +181,12 @@ type ToastActionItem = {
   label: React.ReactNode;
   /** Runs when the button is pressed; the toast then closes unless `data.keepOpen`. */
   onClick: () => void;
+  /**
+   * API-29: which action this is, so it keeps its button as its place changes and a different
+   * action gets a new one. A string label is its own id; give one when the label is not a string.
+   * @default the label, when it is a string
+   */
+  id?: string;
   /**
    * OVL-28: the key that takes the action ("Z"), shown in the button's tooltip; the caller binds
    * the key itself.
@@ -468,7 +481,7 @@ function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
   return (
     <ToastPrimitive.Title
       data-slot="toast-title"
-      className={cn("text-sm font-medium", className)}
+      className={cn("text-sm font-medium tabular-nums", className)}
       {...props}
     />
   );
@@ -485,7 +498,7 @@ function ToastDescription({
       // description-only toast's ONLY line is this one — its primary message. `first:` gives it the
       // default ink exactly then; a description that follows a title stays the secondary ink.
       className={cn(
-        "text-sm text-muted-foreground first:text-popover-foreground",
+        "text-sm text-muted-foreground tabular-nums first:font-medium first:text-popover-foreground",
         className,
       )}
       {...props}
@@ -493,9 +506,16 @@ function ToastDescription({
   );
 }
 
+/**
+ * API-29: a toast's action is a small `secondary` button whose face fills its whole 28px box
+ * (`bg-clip-border`), so its edge lines up with the text above it. On touch its area reaches 6px
+ * to the end: halfway to the close, which reaches 6px back, so a tap beside it never closes.
+ */
+const TOAST_ACTION = "shrink-0 bg-clip-border pointer-coarse:after:-end-1.5";
+
 function ToastAction({
   className,
-  render = <Button variant="ghost" />,
+  render = <Button variant="secondary" size="sm" />,
   ...props
 }: ToastPrimitive.Action.Props) {
   const hiddenFromAt = React.useContext(ToastHiddenFromAtContext);
@@ -506,7 +526,7 @@ function ToastAction({
       render={render}
       // A11Y-9: out of the tab order while the toast around it is `aria-hidden`.
       tabIndex={hiddenFromAt ? -1 : 0}
-      className={cn("shrink-0", className)}
+      className={cn(TOAST_ACTION, className)}
       {...props}
     />
   );
@@ -528,12 +548,14 @@ function ToastClose({
       // A11Y-9: out of the tab order while the toast around it is `aria-hidden`.
       tabIndex={hiddenFromAt ? -1 : 0}
       className={cn(
-        "relative -my-1 -me-1.5 shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground",
+        "relative -my-1 -me-1.5 shrink-0 bg-clip-border text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground",
         className,
       )}
       {...props}
     >
-      {children ?? <XIcon aria-hidden="true" />}
+      {children ?? (
+        <XIcon className="size-3.75" strokeWidth={1.75} aria-hidden="true" />
+      )}
     </ToastPrimitive.Close>
   );
 }
@@ -548,22 +570,42 @@ function ToastIcon({
   let icon: React.ReactNode = override ?? null;
 
   if (!icon && type === "success") {
-    icon = <CircleCheckIcon className="text-check" aria-hidden="true" />;
+    icon = (
+      <CircleCheckIcon
+        strokeWidth={1.75}
+        className="text-check"
+        aria-hidden="true"
+      />
+    );
   }
 
   if (!icon && type === "info") {
-    icon = <InfoIcon className="text-info-text" aria-hidden="true" />;
+    icon = (
+      <InfoIcon
+        strokeWidth={1.75}
+        className="text-info-text"
+        aria-hidden="true"
+      />
+    );
   }
 
   if (!icon && type === "warning") {
     icon = (
-      <TriangleAlertIcon className="text-warning-text" aria-hidden="true" />
+      <TriangleAlertIcon
+        strokeWidth={1.75}
+        className="text-warning-text"
+        aria-hidden="true"
+      />
     );
   }
 
   if (!icon && type === "error") {
     icon = (
-      <OctagonXIcon className="text-destructive-text" aria-hidden="true" />
+      <OctagonXIcon
+        strokeWidth={1.75}
+        className="text-destructive-text"
+        aria-hidden="true"
+      />
     );
   }
 
@@ -579,12 +621,24 @@ function ToastIcon({
   }
 
   if (!icon && type === "loading") {
-    icon = <LoaderIcon className="animate-spin" aria-hidden="true" />;
+    icon = (
+      <LoaderIcon
+        strokeWidth={1.75}
+        className="animate-spin"
+        aria-hidden="true"
+      />
+    );
   }
 
   // L28: every toast shows its glyph; one with no type is the neutral notice.
   if (!icon && (type === undefined || type === "" || type === "default")) {
-    icon = <InfoIcon className="text-muted-foreground" aria-hidden="true" />;
+    icon = (
+      <InfoIcon
+        strokeWidth={1.75}
+        className="text-muted-foreground"
+        aria-hidden="true"
+      />
+    );
   }
 
   if (!icon) {
@@ -594,14 +648,57 @@ function ToastIcon({
   return (
     <span
       data-slot="toast-icon"
-      className="flex h-5 shrink-0 items-center [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4"
+      // A box at least 16 wide, so the text starts in the same place after a dot (`agent`) too.
+      className="flex h-5 min-w-4 shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4"
     >
       {icon}
     </span>
   );
 }
 
-/** OVL-15: the buttons of `data.actions`, in order, each closing its toast once taken. */
+/**
+ * API-29: `data.progress` as a 16px ring in the glyph's place: the track in `strength-track` (the
+ * system's track ink, one step over `border`, so it holds in dark), the done part
+ * in the body ink, moving on `state` as the count rises. The title says the count, so the ring is
+ * hidden from assistive technology.
+ */
+function ToastProgressRing({ value, max }: { value: number; max: number }) {
+  const done = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
+  return (
+    <span
+      data-slot="toast-icon"
+      className="flex h-5 shrink-0 items-center"
+      aria-hidden="true"
+    >
+      <svg
+        data-slot="toast-progress"
+        viewBox="0 0 16 16"
+        className="size-4 -rotate-90"
+        fill="none"
+        strokeWidth={2}
+      >
+        <circle cx="8" cy="8" r="6" className="stroke-strength-track" />
+        {/* Nothing done yet: the track alone, not a dot from the round end. */}
+        {done > 0 && (
+          <circle
+            cx="8"
+            cy="8"
+            r="6"
+            pathLength={100}
+            strokeLinecap="round"
+            strokeDasharray={`${done * 100} 100`}
+            className="stroke-current transition-[stroke-dasharray] duration-state ease-standard"
+          />
+        )}
+      </svg>
+    </span>
+  );
+}
+
+/**
+ * OVL-15: the buttons of `data.actions`, in order, each closing its toast once taken. API-29: the
+ * first is `secondary`, a second one `ghost` in the muted ink, both `sm`.
+ */
 function ToastActionButtons({
   actions,
   onTaken,
@@ -611,14 +708,26 @@ function ToastActionButtons({
 }) {
   const hiddenFromAt = React.useContext(ToastHiddenFromAtContext);
   return actions.map((action, index) => {
+    // Its own identity: when Stop becomes Undo it is a new button, so a press begun on one can
+    // never end on the other.
+    // Keyed by its id (or string label), not its place, so it keeps its button when it moves. With
+    // neither, or one that repeats, it falls back to its place.
+    const idOf = (item: ToastActionItem) =>
+      item.id ?? (typeof item.label === "string" ? item.label : null);
+    const id = idOf(action);
+    const repeated =
+      id !== null && actions.findIndex((other) => idOf(other) === id) !== index;
+    const key = id !== null && !repeated ? `id:${id}` : `at:${index}`;
     const button = (
       <Button
-        variant="ghost"
+        variant={index ? "ghost" : "secondary"}
+        size="sm"
         data-slot="toast-action"
         // A11Y-9: out of the tab order while the toast around it is `aria-hidden`.
         tabIndex={hiddenFromAt ? -1 : 0}
         aria-keyshortcuts={action.shortcut}
-        className="shrink-0"
+        // The second is the quieter choice: muted until the pointer is on it.
+        className={cn(TOAST_ACTION, index && "text-muted-foreground")}
         onClick={() => {
           action.onClick();
           onTaken();
@@ -629,14 +738,14 @@ function ToastActionButtons({
     );
     // OVL-28: a key that takes the action shows where the action is, in its tooltip.
     return action.shortcut ? (
-      <Tooltip key={index}>
+      <Tooltip key={key}>
         <TooltipTrigger render={button} />
         <TooltipContent shortcut={action.shortcut}>
           {action.label}
         </TooltipContent>
       </Tooltip>
     ) : (
-      <React.Fragment key={index}>{button}</React.Fragment>
+      <React.Fragment key={key}>{button}</React.Fragment>
     );
   });
 }
@@ -686,6 +795,170 @@ function UndoToast({
   };
 }
 
+/** Options for {@link ProgressToast}. */
+interface ProgressToastOptions {
+  /** What is under way, as a verb ("Filling"). The count follows it: "Filling 3 of 14". */
+  label: string;
+  /** How many are done. */
+  value: number;
+  /** How many there are in all. */
+  max: number;
+  /** Stops the work. Without it the toast keeps its close button. @default undefined */
+  onStop?: () => void;
+}
+
+/**
+ * API-29: the toast for work under way: a ring that fills, the count in the title ("Filling 3 of
+ * 14") and Stop beside it. It stays until it is updated or closed (`timeout: 0`); call
+ * `toast.update(id, ProgressToast(…))` as the count rises, then update it to the result.
+ *
+ * @example
+ * const id = toast.add(ProgressToast({ label: "Filling", value: 0, max: 14, onStop: stop }));
+ * toast.update(id, ProgressToast({ label: "Filling", value: 3, max: 14, onStop: stop }));
+ */
+function ProgressToast({
+  label,
+  value,
+  max,
+  onStop,
+}: ProgressToastOptions): Parameters<typeof toast.add>[0] {
+  return {
+    title: `${label} ${value} of ${max}`,
+    timeout: 0,
+    data: {
+      progress: { value, max },
+      actions: onStop ? [{ label: "Stop", onClick: onStop }] : undefined,
+    },
+  };
+}
+
+/**
+ * API-29, BRD-12: the default body. The row is 48 high (60 with a second line), 16 in and 8 at the
+ * end, its parts 12 apart; the glyph, the one action and the close each sit in a box as high as
+ * the first two lines, so they are centred on one or two lines. Longer text (measured: over two
+ * lines) pads 12 and puts all three on the centre of the first line, beside the title. The row keeps
+ * its own height (`h-auto`), so while a stack opens and its toasts change height nothing in it moves.
+ */
+function ToastBody({
+  toastItem,
+  data,
+  onTaken,
+}: {
+  toastItem: ToastPrimitive.Root.ToastObject;
+  data: ToastData | undefined;
+  onTaken: () => void;
+}) {
+  const textRef = React.useRef<HTMLDivElement | null>(null);
+  const rowRef = React.useRef<HTMLDivElement | null>(null);
+  // An action that changes or goes takes focus with it; hand it on to the action that now stands
+  // there (or the close), so it never falls out of the toast.
+  const focusedRef = React.useRef<HTMLElement | null>(null);
+  React.useLayoutEffect(() => {
+    const lost = focusedRef.current;
+    if (!lost || lost.isConnected) return;
+    focusedRef.current = null;
+    const row = rowRef.current;
+    if (
+      !row ||
+      (document.activeElement && document.activeElement !== document.body)
+    )
+      return;
+    row
+      .querySelector<HTMLElement>(
+        '[data-slot="toast-action"], [data-slot="toast-close"]',
+      )
+      ?.focus();
+  });
+  const actionsRef = React.useRef<HTMLDivElement | null>(null);
+  const [tall, setTall] = React.useState(false);
+  const [squeezed, setSqueezed] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const text = textRef.current;
+    const actions = actionsRef.current;
+    if (!text || !actions) return;
+    const measure = () => {
+      // Two lines of `text-sm` are 40px; a third makes it tall.
+      const height = text.offsetHeight;
+      setTall(height > 44);
+      // API-29: one action goes under the text, as two do, when it would squeeze the text beside it
+      // into more than two lines while being wider than two thirds of it (a long label at a narrow
+      // width). A short one (Undo, Try again) stays in the row. Judged by the width the text has
+      // in the row, worked out from the other layout when the action is under, so it never flips.
+      const buttons = actions.querySelectorAll<HTMLElement>(
+        '[data-slot="toast-action"]',
+      );
+      if (buttons.length !== 1) return setSqueezed(false);
+      const action = buttons[0]!.offsetWidth;
+      const width = text.offsetWidth;
+      const under = actions.dataset.layout === "below";
+      const inRow = under ? width - action - 12 : width;
+      const heightInRow = under
+        ? (height * width) / Math.max(inRow, 1)
+        : height;
+      setSqueezed(heightInRow > 44 && action * 3 > inRow * 2);
+    };
+    measure();
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(text);
+    sizes.observe(actions);
+    return () => sizes.disconnect();
+  }, []);
+  const box = "flex max-h-10 items-center group-data-tall/toast-row:max-h-5";
+  const below = data?.actions?.length === 2 || squeezed;
+  return (
+    <ToastContent
+      ref={rowRef}
+      onFocus={(event) => {
+        focusedRef.current = event.target as HTMLElement;
+      }}
+      data-tall={tall ? "" : undefined}
+      className="group/toast-row h-auto min-h-12 items-stretch gap-x-3 gap-y-2.5 py-2.5 ps-4 pe-2 data-tall:py-3"
+    >
+      <span className={box}>
+        {data?.progress ? (
+          <ToastProgressRing {...data.progress} />
+        ) : (
+          <ToastIcon type={toastItem.type} override={data?.icon} />
+        )}
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col justify-center">
+        {/* Measured, not the column around it: that one stretches with the toast in a stack. */}
+        <div ref={textRef}>
+          <ToastTitle />
+          <ToastDescription />
+        </div>
+      </div>
+      {/* API-29: one action stands in the row, before the close; two (or one that would squeeze
+          the text) go under the text, still before the close in the reading and tab order. */}
+      {/* One container in both layouts, so an action that stays keeps its button and focus. */}
+      <div
+        ref={actionsRef}
+        data-slot="toast-actions"
+        data-layout={below ? "below" : "row"}
+        className={
+          below
+            ? "order-last flex basis-full items-center gap-1.5 ps-7 pb-0.5 group-data-tall/toast-row:pb-0"
+            : cn(box, "empty:hidden")
+        }
+      >
+        {data?.actions?.length ? (
+          <ToastActionButtons actions={data.actions} onTaken={onTaken} />
+        ) : (
+          <ToastAction onClick={onTaken} />
+        )}
+      </div>
+      {data?.progress && (data.actions?.length || toastItem.actionProps) ? (
+        // Work under way ends with Stop, not with a close: a little air at the end instead.
+        <span className="w-1 shrink-0" aria-hidden="true" />
+      ) : (
+        <span className={box}>
+          <ToastClose className="my-0 me-0 after:-start-1.5 pointer-coarse:after:-start-1.5" />
+        </span>
+      )}
+    </ToastContent>
+  );
+}
+
 function ToastList({
   anchor,
   swipeDirection,
@@ -693,7 +966,29 @@ function ToastList({
   Pick<ToastPrimitive.Root.Props, "swipeDirection">) {
   const { toasts, close } = ToastPrimitive.useToastManager();
 
-  return toasts.map((toastItem) => {
+  // API-29: work under way (a progress or loading toast, or one with no timeout) is never hidden
+  // past `limit`. Base UI marks it `limited` (invisible and inert) like any older toast, and counts
+  // the hidden toasts in front of it when it places the stack, which would leave its Stop out of
+  // reach or off the screen. So it stays, and stands where it would if the hidden ones weren't
+  // there: its index and offset count only the toasts that show.
+  const isPersistent = (item: (typeof toasts)[number]) =>
+    item.timeout === 0 ||
+    item.type === "loading" ||
+    Boolean((item.data as ToastData | undefined)?.progress);
+  let shown = 0;
+  let above = 0;
+  const places = toasts.map((item) => {
+    const ending = item.transitionStatus === "ending";
+    const hidden = Boolean(item.limited) && !isPersistent(item) && !ending;
+    const place = { index: shown, offset: above };
+    if (!hidden) {
+      above += item.height ?? 0;
+      if (!ending) shown += 1;
+    }
+    return place;
+  });
+
+  return toasts.map((toastItem, position) => {
     // OVL-15: a toast carrying `data.render` owns its own body; everything around it — the surface,
     // the stack, the swipe and the live region — is unchanged.
     const data = toastItem.data as ToastData | undefined;
@@ -703,42 +998,27 @@ function ToastList({
       if (!data?.keepOpen) close(toastItem.id);
     };
 
+    const kept = isPersistent(toastItem) && Boolean(toastItem.limited);
     return (
       <Toast
         key={toastItem.id}
-        toast={toastItem}
+        toast={kept ? { ...toastItem, limited: false } : toastItem}
+        style={
+          kept
+            ? ({
+                "--toast-index": places[position]!.index,
+                "--toast-offset-y": `${places[position]!.offset}px`,
+              } as React.CSSProperties)
+            : undefined
+        }
         anchor={anchor}
         swipeDirection={swipeDirection}
       >
-        <ToastContent>
-          {custom ? (
-            custom(toastItem)
-          ) : (
-            <>
-              <ToastIcon type={toastItem.type} override={data?.icon} />
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <ToastTitle />
-                <ToastDescription />
-              </div>
-              {data?.actions?.length ? (
-                <div
-                  data-slot="toast-actions"
-                  className="order-last -mt-1 -mb-1.5 flex basis-full items-center gap-1 -ms-2.5 empty:hidden [[data-slot=toast-icon]~&]:ms-4"
-                >
-                  <ToastActionButtons actions={data.actions} onTaken={taken} />
-                </div>
-              ) : (
-                <div
-                  data-slot="toast-actions"
-                  className="order-last -mt-1 -mb-1.5 flex basis-full items-center gap-1 -ms-2.5 empty:hidden [[data-slot=toast-icon]~&]:ms-4"
-                >
-                  <ToastAction onClick={taken} />
-                </div>
-              )}
-              <ToastClose />
-            </>
-          )}
-        </ToastContent>
+        {custom ? (
+          <ToastContent>{custom(toastItem)}</ToastContent>
+        ) : (
+          <ToastBody toastItem={toastItem} data={data} onTaken={taken} />
+        )}
       </Toast>
     );
   });
@@ -811,6 +1091,7 @@ export {
   ToastProvider,
   ToastTitle,
   ToastViewport,
+  ProgressToast,
   UndoToast,
   createToastManager,
   toast,
@@ -818,5 +1099,6 @@ export {
   type ToastActionItem,
   type ToastData,
   type ToastPosition,
+  type ProgressToastOptions,
   type UndoToastOptions,
 };

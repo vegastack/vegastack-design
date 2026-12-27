@@ -65880,6 +65880,24 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "ProgressToast",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/toast.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "ProgressToast returns the options for toast.add; it renders nothing itself."
+          }
+        },
+        {
+          "name": "ProgressToastOptions",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/toast.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
