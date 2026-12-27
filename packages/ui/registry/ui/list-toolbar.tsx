@@ -642,7 +642,7 @@ export function ListToolbarPopover({
         aria-label={title}
         data-slot={dataSlot}
         className={cn(
-          "max-w-[calc(100vw-2rem)] gap-0 p-1.25",
+          "max-w-[min(calc(100vw-2rem),var(--available-width))] gap-0 p-1.25",
           // A condition's three boxes on one line. The builders inside size themselves otherwise.
           size === "lg" && "w-144",
           className,
