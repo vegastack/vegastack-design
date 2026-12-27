@@ -3365,30 +3365,40 @@ test("rows that leave are out of the list at once and fade before the others mov
   );
   await watch();
 
-  // A press where a row is still to appear is nobody's; a key ends the movement first.
+  // A press where a row is still to appear is nobody's. A key, a drag onto it or focus in it ends
+  // the movement first.
   await show(list("AB"));
   await watch();
-  // Slow, so that a real press falls in it.
-  sheet.textContent = sheet.textContent.replace("160ms", "4000ms");
-  const viewport = document.querySelector("[data-slot=grid-viewport]")!;
+  cellAt("B", "name").focus();
   const at = cellAt("A", "stage").getBoundingClientRect();
   await show(list("CB"));
-  await userEvent.click(viewport, {
-    force: true,
-    position: {
-      x: at.left + 20 - viewport.getBoundingClientRect().left,
-      y: at.top + 10 - viewport.getBoundingClientRect().top,
-    },
-  });
-  expect(cellAt("C", "stage").tabIndex).toBe(-1);
+  const under = document.elementFromPoint(at.left + 20, at.top + 10)!;
+  expect(cellAt("C", "stage").contains(under)).toBe(true);
+  const press = { bubbles: true, cancelable: true };
+  // Refused, so it moves no focus either.
+  expect(under.dispatchEvent(new MouseEvent("mousedown", press))).toBe(false);
   expect(opacity("C")).toBe(0);
-  cellAt("B", "name").dispatchEvent(
-    new KeyboardEvent("keydown", { key: "Shift", bubbles: true }),
-  );
-  expect(leaving()).toBeNull();
-  expect(opacity("C")).toBe(1);
-
-  sheet.textContent = sheet.textContent.replace("4000ms", "160ms");
+  const ends = {
+    key: () =>
+      cellAt("B", "name").dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Shift", bubbles: true }),
+      ),
+    drag: () =>
+      cellAt("C", "name").dispatchEvent(
+        new PointerEvent("pointerover", { buttons: 1, bubbles: true }),
+      ),
+    focus: () => cellAt("C", "name").focus(),
+  };
+  for (const [what, act] of Object.entries(ends)) {
+    await show(list("AB"));
+    // In a row that stays, or the grid would hand the focus on to the one that comes.
+    cellAt("B", "name").focus();
+    await show(list("CB"));
+    expect(opacity("C"), what).toBe(0);
+    act();
+    expect(opacity("C"), what).toBe(1);
+    expect(leaving(), what).toBeNull();
+  }
 
   // One row crosses another that keeps its place.
   await show(list("ABCD"));
@@ -3408,7 +3418,16 @@ test("rows that leave are out of the list at once and fade before the others mov
   await show(many.filter((_, i) => i % 3));
   document.querySelector("[data-slot=grid-viewport]")!.scrollTop = 1000;
   expect(await watch()).toEqual([]);
+  // Few of the rows on screen stay: the old ones all fade together, none crosses an empty grid.
+  document.querySelector("[data-slot=grid-viewport]")!.scrollTop = 0;
   await show(many);
+  await watch();
+  await show(many.filter((_, i) => i % 8 === 1));
+  expect(leaving()!.textContent).toContain("m0Open");
+  expect(leaving()!.textContent).toContain("m1Open");
+  expect(await watch()).toEqual([]);
+  await show(many);
+  expect(leaving()!.textContent).toContain("m9Open");
   document.querySelector("[data-slot=grid-viewport]")!.scrollTop = 1400;
   await new Promise((next) =>
     requestAnimationFrame(() => requestAnimationFrame(next)),

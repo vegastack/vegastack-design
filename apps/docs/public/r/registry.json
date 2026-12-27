@@ -2193,7 +2193,7 @@
         "whenToUse": "Secondary actions on an object the user has already found — a file row, a canvas node, a board card. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "The only way to reach an action — right-click is discoverable by almost nobody; pair it with a visible menu.",
         "version": "0.207.0",
-        "integrity": "sha256-peNggCxNmN52G/5ahUhIzjM7aF80oC46xW9Ms35yFMI="
+        "integrity": "sha256-77AvAIQAeYmedg/CJbgKSAqPkPn/figs35zKLLu0Tkw="
       }
     },
     {
@@ -2276,7 +2276,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.207.0",
-        "integrity": "sha256-HFFQqDr9etFCE5P0fpAXkzAu5oCbD0ejklNaQq1CBmU="
+        "integrity": "sha256-RlipH3DoGEIN9r+5FGYZ/golG+gw5RJDS4VxLR6lEHw="
       }
     },
     {
@@ -4098,7 +4098,7 @@
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
         "version": "0.207.0",
-        "integrity": "sha256-md7K+4z56ny8LG/VvePrDQvWzKZXfPoB4pMzEd8fxyQ="
+        "integrity": "sha256-qNbAH6Z5usLiLvohvIljdUExSBvuPlsh9rt7Y8C3+ok="
       }
     },
     {

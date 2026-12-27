@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.207.0 sha256-HFFQqDr9etFCE5P0fpAXkzAu5oCbD0ejklNaQq1CBmU=
+// @vegastack data-grid@0.207.0 sha256-RlipH3DoGEIN9r+5FGYZ/golG+gw5RJDS4VxLR6lEHw=
 
 "use client";
 
@@ -3207,14 +3207,32 @@ function GridBody<T>({
     let wait = 0;
     let sheet: HTMLElement | undefined;
 
+    // Mostly other rows on screen: a few of them crossing an empty grid would show nothing for a
+    // while, so all the old ones fade where they stood and the new ones come in their place.
+    const seen = (rows: NonNullable<typeof was>["rows"]) =>
+      [...rows].filter(([, { index }]) => near(index));
+    const before = seen(was.rows);
+    const replaced =
+      rowPx != null &&
+      before.filter(([id]) => now.has(id)).length * 2 <
+        Math.min(before.length, seen(now).length);
     // Still in the list but past the window's edge is moved, not gone.
-    const gone = new Map([...was.rows].filter(([id]) => !now.has(id)));
-    if (gone.size > 0) for (const { id } of items) gone.delete(id);
+    const gone = new Map(
+      replaced
+        ? before.map(([id, { index, row }]) => [
+            id,
+            {
+              index,
+              row: now.has(id) ? (row.cloneNode(true) as HTMLElement) : row,
+            },
+          ])
+        : before.filter(([id]) => !now.has(id)),
+    );
+    if (gone.size > 0 && !replaced) for (const { id } of items) gone.delete(id);
     const left =
       rowPx == null
         ? []
         : [...gone.values()]
-            .filter(({ index }) => near(index))
             .map(({ index, row }) => ({
               row,
               top: headerPx + index * rowPx - pulled,
@@ -3262,7 +3280,8 @@ function GridBody<T>({
         viewport.getBoundingClientRect().bottom - at.height,
       );
       if (Math.abs(before - at.top) >= 1) {
-        moves = true;
+        // On its way down it passes the places of the rows that come; on its way up it doesn't.
+        moves = before < at.top;
         move(foot, before - at.top);
       }
     }
@@ -3274,6 +3293,7 @@ function GridBody<T>({
       if (!near(index)) continue;
       const before = was.rows.get(id)?.index;
       if (
+        replaced ||
         rowPx == null ||
         before === undefined ||
         before < last ||
@@ -3296,8 +3316,8 @@ function GridBody<T>({
     for (const row of come)
       running.push(row.animate([{ opacity: 0 }, { opacity: 1 }], fade));
 
-    // The person goes first. A key, a paste or a scroll ends the movement before it is handled; a
-    // press where a row is still to appear is nobody's.
+    // The person goes first. A key, a paste or a scroll ends the movement before it is handled, and
+    // so does focus or a drag that reaches a row still to appear. A press on such a row is nobody's.
     const moving = new AbortController();
     const end = () => {
       moving.abort();
@@ -3307,6 +3327,8 @@ function GridBody<T>({
     settle.current = end;
     void Promise.allSettled(running.map(({ finished }) => finished)).then(end);
     const on = { capture: true, signal: moving.signal };
+    const unseen = (at: EventTarget | null) =>
+      come.some((row) => row.contains(at as Node | null));
     for (const type of ["keydown", "paste"])
       window.addEventListener(
         type,
@@ -3315,11 +3337,26 @@ function GridBody<T>({
         },
         on,
       );
+    window.addEventListener(
+      "focusin",
+      ({ target }) => {
+        if (unseen(target)) end();
+      },
+      on,
+    );
+    for (const type of ["pointerover", "pointerout"] as const)
+      window.addEventListener(
+        type,
+        ({ buttons, target, relatedTarget }) => {
+          if (buttons !== 0 && (unseen(target) || unseen(relatedTarget))) end();
+        },
+        on,
+      );
     for (const type of PRESSES)
       window.addEventListener(
         type,
         (event) => {
-          if (!come.some((row) => row.contains(event.target as Node))) return;
+          if (!unseen(event.target)) return;
           event.preventDefault();
           event.stopPropagation();
         },
