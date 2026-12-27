@@ -851,7 +851,7 @@ function ToastBody({
         <span className="w-1 shrink-0" aria-hidden="true" />
       ) : (
         <span className={box}>
-          <ToastClose className="my-0 me-0 after:-start-1.5" />
+          <ToastClose className="my-0 me-0 after:-start-1.5 pointer-coarse:after:-start-1.5" />
         </span>
       )}
     </ToastContent>
