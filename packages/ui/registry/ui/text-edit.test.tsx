@@ -9123,8 +9123,8 @@ test("a gap round-trips, and what is only written like one stays text", async ()
   const titled =
     '[external](https://a.test "[x](gap://a)") [x](gap://a) [y](<gap://b>)';
   expect(gapsIn(titled).map(({ from, to }) => [from, to])).toEqual([
-    [43, 55],
-    [56, 70],
+    [42, 54],
+    [55, 69],
   ]);
   expect(normalizeMarkdown("Wow\\![x](gap://k)")).toBe("Wow\\![x](gap://k)");
   const screen = await render(<MarkdownView>{stored}</MarkdownView>);
@@ -9650,6 +9650,8 @@ test("a drag takes only the blocks that were selected, and none a colleague is w
   const { screen, shared } = await twoEditors(
     "One\n\nTwo\n\nThree\n\nFour\n\nLast",
   );
+  // Room for the grip.
+  screen.container.style.padding = "0 80px";
   const root = screen.getByRole("textbox", { name: "A" }).element();
   const editor = suggestionEditor(root);
   const line = (words: string) =>
@@ -9657,12 +9659,16 @@ test("a drag takes only the blocks that were selected, and none a colleague is w
       (each) => visibleText(each).replace(/\u2060/g, "") === words,
     )!;
   const drag = async (words: string, meanwhile?: () => void) => {
-    await userEvent.hover(line(words));
+    line(words).dispatchEvent(new MouseEvent("mousemove", { bubbles: true }));
     const grip = await vi.waitFor(() => {
       const found = document.querySelector<HTMLElement>(
         '[data-slot="text-edit-block-handle"]',
       );
       expect(found).not.toBeNull();
+      const top = Number.parseFloat(found!.style.top);
+      expect(
+        Math.abs(top - line(words).getBoundingClientRect().top),
+      ).toBeLessThan(16);
       return found!;
     });
     const from = grip.getBoundingClientRect();
