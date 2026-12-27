@@ -10,3 +10,5 @@
 - **A list is as wide as its field**, not 28px wider.
 - **No blue after a mouse pick:** a field that gets its focus back after a click has no keyboard tint until the next key (`quiet-focus`); the same for `Dropzone` after its file window.
 - **`IllustrationPicker` (new):** choose one of our drawings for a page a person writes. The drawing is the trigger, tiles offer the ones that suit, and none is a choice.
+
+A date, a date and time, and a linked record in `FieldInput` are as tall as every other field; in a table cell they keep the small size.
