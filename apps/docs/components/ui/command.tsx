@@ -1,4 +1,4 @@
-// @vegastack command@0.210.0 sha256-IA5Qp/z4h2zHhoEvk1xHsfTyLQNhiqNYPNPZFo3RFOk=
+// @vegastack command@0.210.0 sha256-ue9VANEJHVpoA0WKwUmTVqw+mbfpPUlaLTqB2Oz3N1E=
 
 "use client";
 
@@ -40,10 +40,16 @@ const defaultResultsLabel = (count: number) =>
  * force-mounted item — so they are never filtered, ranked or counted, and `filtered.count` is the
  * result count as it stands. The registry only tells `CommandEmpty` that the list holds actions.
  */
-type CommandActionsRegistry = { count: number; add: () => () => void };
+type CommandActionsRegistry = {
+  count: number;
+  add: () => () => void;
+  /** What a `CommandLoading` among results can't say itself, since a list may hold no status. */
+  say: (loading: string | null) => void;
+};
 const CommandRegistryContext = React.createContext<CommandActionsRegistry>({
   count: 0,
   add: () => () => {},
+  say: () => {},
 });
 /** A highlight value no row carries (OVL-20). */
 const NO_HIGHLIGHT = "\u0000command-none";
@@ -115,17 +121,19 @@ function useResultCount() {
 
 function CommandResultAnnouncer({
   resultsLabel,
+  loading,
 }: {
   resultsLabel: (count: number) => string;
+  loading: string | null;
 }) {
   const { announce, Announcer } = useAnnouncer();
   const search = useCommandState((state) => state.search);
   const count = useResultCount();
 
   React.useEffect(() => {
-    if (!search) return;
-    announce(resultsLabel(count));
-  }, [announce, count, search, resultsLabel]);
+    if (loading) announce(loading);
+    else if (search) announce(resultsLabel(count));
+  }, [announce, count, search, resultsLabel, loading]);
 
   return <Announcer />;
 }
@@ -209,8 +217,9 @@ function Command({
     setActions((n) => n + 1);
     return () => setActions((n) => n - 1);
   }, []);
+  const [loading, setLoading] = React.useState<string | null>(null);
   const registry = React.useMemo<CommandActionsRegistry>(
-    () => ({ count: actions, add }),
+    () => ({ count: actions, add, say: setLoading }),
     [actions, add],
   );
   return (
@@ -253,7 +262,7 @@ function Command({
         {actions > 0 ? (
           <ActionHighlightGuard rootRef={rootRef} highlight={highlight} />
         ) : null}
-        <CommandResultAnnouncer resultsLabel={resultsLabel} />
+        <CommandResultAnnouncer resultsLabel={resultsLabel} loading={loading} />
       </CommandPrimitive>
     </CommandRegistryContext.Provider>
   );
@@ -509,7 +518,7 @@ function CommandLoadingRows() {
  * announcement (A11Y-3); with `progress` (0–100) it stays cmdk's labelled `progressbar`, so the
  * value still reaches assistive technology. Render it OUTSIDE `CommandList` (above it) or while
  * the list has no results: a status inside a listbox with options is an
- * `aria-required-children` violation, so there it is plain text.
+ * `aria-required-children` violation, so there it is plain text and `Command` announces it.
  *
  * In a popover, without `children`, it draws rows as high as a full list, and nothing over rows that
  * are still listed.
@@ -526,6 +535,7 @@ function CommandLoading({
   // Your own words or controls are always shown; without them a popover draws rows.
   const drawn = !determinate && children == null;
   const count = useResultCount();
+  const { say } = React.useContext(CommandRegistryContext);
   const nodeRef = React.useRef<HTMLDivElement | null>(null);
   const setRef = React.useMemo(
     () => mergeRefs<HTMLDivElement>(nodeRef, ref),
@@ -537,10 +547,15 @@ function CommandLoading({
   React.useLayoutEffect(() => {
     const node = nodeRef.current;
     if (!node || determinate) return;
-    // A status may not sit in a listbox with options (footer actions are options too).
-    if (node.closest("[cmdk-list]")?.querySelector("[cmdk-item]"))
+    // A status may not sit in a listbox with options (footer actions are options too): there
+    // `Command`'s own announcer says the words.
+    if (node.closest("[cmdk-list]")?.querySelector("[cmdk-item]")) {
       node.removeAttribute("role");
-    else node.setAttribute("role", "status");
+      say(node.textContent);
+    } else {
+      node.setAttribute("role", "status");
+      say(null);
+    }
     for (const name of [
       "aria-valuenow",
       "aria-valuemin",
@@ -551,6 +566,8 @@ function CommandLoading({
     }
     node.firstElementChild?.removeAttribute("aria-hidden");
   });
+
+  React.useEffect(() => () => say(null), [say, determinate]);
 
   return (
     <CommandPrimitive.Loading

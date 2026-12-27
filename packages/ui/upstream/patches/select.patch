@@ -89,7 +89,7 @@
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
 diff --git a/select.tsx b/select.tsx
-index e8a22e1..f59d33a 100644
+index e8a22e1..1111a04 100644
 --- a/select.tsx
 +++ b/select.tsx
 @@ -1,47 +1,342 @@
@@ -487,7 +487,7 @@ index e8a22e1..f59d33a 100644
  }
  
  function SelectContent({
-@@ -63,35 +388,137 @@ function SelectContent({
+@@ -63,35 +388,138 @@ function SelectContent({
    align = "center",
    alignOffset = 0,
    alignItemWithTrigger = true,
@@ -619,6 +619,7 @@ index e8a22e1..f59d33a 100644
 +            // Shown by what is drawn, not by counting children: only while no option is there.
 +            <div
 +              data-slot="select-empty"
++              role="status"
 +              className="hidden px-3.25 pb-2.5 text-sm text-muted-foreground in-[[data-slot=select-content]:not(:has([role=option]))]:block"
 +            >
 +              {emptyLabel}
@@ -632,7 +633,7 @@ index e8a22e1..f59d33a 100644
  }
  
  function SelectLabel({
-@@ -101,10 +528,13 @@ function SelectLabel({
+@@ -101,10 +529,13 @@ function SelectLabel({
    return (
      <SelectPrimitive.GroupLabel
        data-slot="select-label"
@@ -648,7 +649,7 @@ index e8a22e1..f59d33a 100644
  }
  
  function SelectItem({
-@@ -112,27 +542,31 @@ function SelectItem({
+@@ -112,27 +543,31 @@ function SelectItem({
    children,
    ...props
  }: SelectPrimitive.Item.Props) {
@@ -699,7 +700,7 @@ index e8a22e1..f59d33a 100644
  }
  
  function SelectSeparator({
-@@ -142,10 +576,13 @@ function SelectSeparator({
+@@ -142,10 +577,13 @@ function SelectSeparator({
    return (
      <SelectPrimitive.Separator
        data-slot="select-separator"
@@ -715,7 +716,7 @@ index e8a22e1..f59d33a 100644
  }
  
  function SelectScrollUpButton({
-@@ -157,14 +594,13 @@ function SelectScrollUpButton({
+@@ -157,14 +595,13 @@ function SelectScrollUpButton({
        data-slot="select-scroll-up-button"
        className={cn(
          "top-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -733,7 +734,7 @@ index e8a22e1..f59d33a 100644
  }
  
  function SelectScrollDownButton({
-@@ -176,14 +612,13 @@ function SelectScrollDownButton({
+@@ -176,14 +613,13 @@ function SelectScrollDownButton({
        data-slot="select-scroll-down-button"
        className={cn(
          "bottom-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -751,7 +752,7 @@ index e8a22e1..f59d33a 100644
  }
  
  export {
-@@ -197,4 +632,72 @@ export {
+@@ -197,4 +633,72 @@ export {
    SelectSeparator,
    SelectTrigger,
    SelectValue,

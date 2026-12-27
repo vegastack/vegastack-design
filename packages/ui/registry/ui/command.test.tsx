@@ -642,8 +642,11 @@ test("in a popover a list being fetched is as high as a full one, and a new sear
   const row = () => first.element().closest<HTMLElement>("[cmdk-item]")!;
   const top = row().offsetTop;
   await screen.rerender(list("again"));
-  await expect.element(screen.getByText("Searching…")).toBeInTheDocument();
-  // A status may not sit in a listbox with options.
+  // A status may not sit in a listbox with options, so the announcer outside it says the words.
+  await expect
+    .poll(() => announcer(document.body)?.textContent)
+    .toBe("Searching…");
+  expect(box().querySelector('[data-slot="announcer"]')).toBeNull();
   expect(box().querySelector('[role="status"]')).toBeNull();
   expect(row().offsetTop).toBe(top);
 });

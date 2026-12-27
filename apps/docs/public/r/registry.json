@@ -2161,7 +2161,7 @@
         "whenToUse": "A keyboard-first command palette — global ⌘K, action launchers, a filtered list of things to do or go to — including a large palette over server results, with a loading status, two-line results and a footer of key hints.",
         "whenNotToUse": "Picking a form value, and never a multi-select — Command's check mark is visual only (Select, with search for a long list, or Combobox) — or a small static action menu (DropdownMenu).",
         "version": "0.210.0",
-        "integrity": "sha256-IA5Qp/z4h2zHhoEvk1xHsfTyLQNhiqNYPNPZFo3RFOk="
+        "integrity": "sha256-ue9VANEJHVpoA0WKwUmTVqw+mbfpPUlaLTqB2Oz3N1E="
       }
     },
     {
@@ -2867,7 +2867,7 @@
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
         "version": "0.210.0",
-        "integrity": "sha256-jMsXoiz03JXwiiMKfr2uSLb6860n8YQ1e8KEnJRaE2w="
+        "integrity": "sha256-oK3lxq+yfs1tF2ZMxPu5CMg6bOWnLgx8jybsuehk3nM="
       }
     },
     {
@@ -20194,7 +20194,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), or free-text/async search (Combobox).",
         "version": "0.210.0",
-        "integrity": "sha256-dJGkJkVVJKe6UKm4nfpnl8n0eJ+Mj4ftKLVE2Q32ldw="
+        "integrity": "sha256-DsyprNA7tAHJhjx0bd0MOklMAs0VMOBQ1lZDX0v5gFw="
       }
     },
     {

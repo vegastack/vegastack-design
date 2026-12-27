@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.210.0 sha256-jMsXoiz03JXwiiMKfr2uSLb6860n8YQ1e8KEnJRaE2w=
+// @vegastack add-filter-menu@0.210.0 sha256-oK3lxq+yfs1tF2ZMxPu5CMg6bOWnLgx8jybsuehk3nM=
 
 "use client";
 
@@ -313,28 +313,14 @@ export function AddFilterMenu({
     setMessage(null);
   }, [query]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Keep the highlighted option in sight in what scrolls: the list, or the phone's sheet round it.
+  // Keep the highlighted option in sight in everything that scrolls round it: the list, clear of
+  // its fade (`scroll-py`), and a phone's sheet.
   const listRef = React.useRef<HTMLDivElement | null>(null);
   const activeId = options[active]?.id;
   React.useEffect(() => {
-    const list = listRef.current;
     const option = activeId ? document.getElementById(activeId) : null;
-    if (!list || !option || !list.contains(option)) return;
-    let box: HTMLElement = list;
-    while (
-      box.scrollHeight <= box.clientHeight ||
-      !/auto|scroll/.test(getComputedStyle(box).overflowY)
-    ) {
-      if (!box.parentElement || box.parentElement === document.body) return;
-      box = box.parentElement;
-    }
-    const row = option.getBoundingClientRect();
-    const view = box.getBoundingClientRect();
-    // Clear of the fade at an edge the list runs past.
-    const fade = 24;
-    if (row.top < view.top + fade) box.scrollTop -= view.top + fade - row.top;
-    else if (row.bottom > view.bottom - fade)
-      box.scrollTop += row.bottom - view.bottom + fade;
+    if (!option || !listRef.current?.contains(option)) return;
+    option.scrollIntoView({ block: "nearest" });
     // Back from a field's editor remounts the list at the top: reveal the option again.
   }, [activeId, page]);
 
@@ -530,7 +516,7 @@ export function AddFilterMenu({
           // The field keeps the focus and moves the highlight, so the scroller is no Tab stop. The
           // rows scroll under it, in a phone's sheet too.
           tabIndex={-1}
-          className="relative flex max-h-72 min-w-0 flex-col overflow-y-auto overscroll-contain scroll-fade-y"
+          className="relative flex max-h-72 min-w-0 flex-col overflow-y-auto overscroll-contain scroll-fade-y scroll-py-6"
         >
           {options.map((option, index) =>
             option.kind === "ai" ? (

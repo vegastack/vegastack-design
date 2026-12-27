@@ -104,7 +104,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/command.tsx b/command.tsx
-index 5cb64c9..1eabe9f 100644
+index 5cb64c9..ced77d1 100644
 --- a/command.tsx
 +++ b/command.tsx
 @@ -1,8 +1,9 @@
@@ -121,7 +121,7 @@ index 5cb64c9..1eabe9f 100644
  
  import {
    Dialog,
-@@ -10,42 +11,277 @@ import {
+@@ -10,42 +11,286 @@ import {
    DialogDescription,
    DialogHeader,
    DialogTitle,
@@ -157,10 +157,16 @@ index 5cb64c9..1eabe9f 100644
 + * force-mounted item — so they are never filtered, ranked or counted, and `filtered.count` is the
 + * result count as it stands. The registry only tells `CommandEmpty` that the list holds actions.
 + */
-+type CommandActionsRegistry = { count: number; add: () => () => void };
++type CommandActionsRegistry = {
++  count: number;
++  add: () => () => void;
++  /** What a `CommandLoading` among results can't say itself, since a list may hold no status. */
++  say: (loading: string | null) => void;
++};
 +const CommandRegistryContext = React.createContext<CommandActionsRegistry>({
 +  count: 0,
 +  add: () => () => {},
++  say: () => {},
 +});
 +/** A highlight value no row carries (OVL-20). */
 +const NO_HIGHLIGHT = "\u0000command-none";
@@ -232,17 +238,19 @@ index 5cb64c9..1eabe9f 100644
 +
 +function CommandResultAnnouncer({
 +  resultsLabel,
++  loading,
 +}: {
 +  resultsLabel: (count: number) => string;
++  loading: string | null;
 +}) {
 +  const { announce, Announcer } = useAnnouncer();
 +  const search = useCommandState((state) => state.search);
 +  const count = useResultCount();
 +
 +  React.useEffect(() => {
-+    if (!search) return;
-+    announce(resultsLabel(count));
-+  }, [announce, count, search, resultsLabel]);
++    if (loading) announce(loading);
++    else if (search) announce(resultsLabel(count));
++  }, [announce, count, search, resultsLabel, loading]);
 +
 +  return <Announcer />;
 +}
@@ -327,8 +335,9 @@ index 5cb64c9..1eabe9f 100644
 +    setActions((n) => n + 1);
 +    return () => setActions((n) => n - 1);
 +  }, []);
++  const [loading, setLoading] = React.useState<string | null>(null);
 +  const registry = React.useMemo<CommandActionsRegistry>(
-+    () => ({ count: actions, add }),
++    () => ({ count: actions, add, say: setLoading }),
 +    [actions, add],
 +  );
    return (
@@ -380,7 +389,7 @@ index 5cb64c9..1eabe9f 100644
 +        {actions > 0 ? (
 +          <ActionHighlightGuard rootRef={rootRef} highlight={highlight} />
 +        ) : null}
-+        <CommandResultAnnouncer resultsLabel={resultsLabel} />
++        <CommandResultAnnouncer resultsLabel={resultsLabel} loading={loading} />
 +      </CommandPrimitive>
 +    </CommandRegistryContext.Provider>
 +  );
@@ -421,7 +430,7 @@ index 5cb64c9..1eabe9f 100644
  }) {
    return (
      <Dialog {...props}>
-@@ -55,29 +291,60 @@ function CommandDialog({
+@@ -55,29 +300,60 @@ function CommandDialog({
        </DialogHeader>
        <DialogContent
          className={cn(
@@ -491,7 +500,7 @@ index 5cb64c9..1eabe9f 100644
            )}
            {...props}
          />
-@@ -86,36 +353,343 @@ function CommandInput({
+@@ -86,36 +362,351 @@ function CommandInput({
          </InputGroupAddon>
        </InputGroup>
      </div>
@@ -657,7 +666,7 @@ index 5cb64c9..1eabe9f 100644
 + * announcement (A11Y-3); with `progress` (0–100) it stays cmdk's labelled `progressbar`, so the
 + * value still reaches assistive technology. Render it OUTSIDE `CommandList` (above it) or while
 + * the list has no results: a status inside a listbox with options is an
-+ * `aria-required-children` violation, so there it is plain text.
++ * `aria-required-children` violation, so there it is plain text and `Command` announces it.
 + *
 + * In a popover, without `children`, it draws rows as high as a full list, and nothing over rows that
 + * are still listed.
@@ -674,6 +683,7 @@ index 5cb64c9..1eabe9f 100644
 +  // Your own words or controls are always shown; without them a popover draws rows.
 +  const drawn = !determinate && children == null;
 +  const count = useResultCount();
++  const { say } = React.useContext(CommandRegistryContext);
 +  const nodeRef = React.useRef<HTMLDivElement | null>(null);
 +  const setRef = React.useMemo(
 +    () => mergeRefs<HTMLDivElement>(nodeRef, ref),
@@ -685,10 +695,15 @@ index 5cb64c9..1eabe9f 100644
 +  React.useLayoutEffect(() => {
 +    const node = nodeRef.current;
 +    if (!node || determinate) return;
-+    // A status may not sit in a listbox with options (footer actions are options too).
-+    if (node.closest("[cmdk-list]")?.querySelector("[cmdk-item]"))
++    // A status may not sit in a listbox with options (footer actions are options too): there
++    // `Command`'s own announcer says the words.
++    if (node.closest("[cmdk-list]")?.querySelector("[cmdk-item]")) {
 +      node.removeAttribute("role");
-+    else node.setAttribute("role", "status");
++      say(node.textContent);
++    } else {
++      node.setAttribute("role", "status");
++      say(null);
++    }
 +    for (const name of [
 +      "aria-valuenow",
 +      "aria-valuemin",
@@ -699,6 +714,8 @@ index 5cb64c9..1eabe9f 100644
 +    }
 +    node.firstElementChild?.removeAttribute("aria-hidden");
 +  });
++
++  React.useEffect(() => () => say(null), [say, determinate]);
 +
 +  return (
 +    <CommandPrimitive.Loading
@@ -843,7 +860,7 @@ index 5cb64c9..1eabe9f 100644
  }
  
  function CommandGroup({
-@@ -126,45 +700,81 @@ function CommandGroup({
+@@ -126,45 +717,81 @@ function CommandGroup({
      <CommandPrimitive.Group
        data-slot="command-group"
        className={cn(
@@ -934,7 +951,7 @@ index 5cb64c9..1eabe9f 100644
  }
  
  function CommandShortcut({
-@@ -176,21 +786,70 @@ function CommandShortcut({
+@@ -176,21 +803,70 @@ function CommandShortcut({
        data-slot="command-shortcut"
        className={cn(
          "ms-auto text-xs tracking-widest text-muted-foreground group-data-selected/command-item:text-foreground",

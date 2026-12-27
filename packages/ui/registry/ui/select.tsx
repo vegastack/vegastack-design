@@ -1,4 +1,4 @@
-// @vegastack select@0.210.0 sha256-dJGkJkVVJKe6UKm4nfpnl8n0eJ+Mj4ftKLVE2Q32ldw=
+// @vegastack select@0.210.0 sha256-DsyprNA7tAHJhjx0bd0MOklMAs0VMOBQ1lZDX0v5gFw=
 
 "use client";
 
@@ -512,6 +512,7 @@ function SelectContent({
             // Shown by what is drawn, not by counting children: only while no option is there.
             <div
               data-slot="select-empty"
+              role="status"
               className="hidden px-3.25 pb-2.5 text-sm text-muted-foreground in-[[data-slot=select-content]:not(:has([role=option]))]:block"
             >
               {emptyLabel}
