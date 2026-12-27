@@ -843,6 +843,29 @@ function offsetOf(parent: PMNode, index: number): number {
   return offset;
 }
 
+/**
+ * Where words are in a document put in another one's place as a whole (a new `value`): all before or
+ * all after the stretch that differs. In it, or where either could be meant, they are gone (null);
+ * undefined for any other change.
+ */
+function throughNewDocument(
+  { before, doc, steps }: Transaction,
+  { from, to }: Words,
+): Words | null | undefined {
+  let whole = false;
+  steps[0]?.getMap().forEach((start, end) => {
+    if (start === 0 && end === before.content.size) whole = true;
+  });
+  if (!whole || steps.length > 1) return undefined;
+  const start = before.content.findDiffStart(doc.content);
+  const end = before.content.findDiffEnd(doc.content);
+  if (start === null || !end) return { from, to };
+  const moved = end.b - end.a;
+  const [first, last] = [to <= start, from >= end.a];
+  if (first && (!last || moved === 0)) return { from, to };
+  return last && !first ? { from: from + moved, to: to + moved } : null;
+}
+
 /* --- the plugin ------------------------------------------------------------------------------- */
 
 /**
@@ -925,6 +948,8 @@ export function textEditSuggestions(runtime: TextEditSuggestionRuntime) {
             words: back(state.doc, tracked, runtime.read(state, refs)),
           };
         if (!words) return tracked;
+        const put = throughNewDocument(tr, words);
+        if (put) return { ...tracked, words: put };
         // Words that read differently take in what comes to their edges: an undo puts it there.
         const lost = tracked.spot === null;
         const a = tr.mapping.map(words.from, lost ? -1 : 1);

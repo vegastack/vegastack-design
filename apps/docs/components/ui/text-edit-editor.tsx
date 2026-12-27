@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.207.0 sha256-+TBVZhmrmPBmbBKYX5/qzeErvOlAj373ImlQT5n9HKk=
+// @vegastack text-edit@0.207.0 sha256-gJLSSMs9D1non2S35l2aaYk6rSiLhdYAitJEcoVyvv4=
 
 "use client";
 
@@ -3057,7 +3057,8 @@ function someoneIn(editor: Editor, from: number, to: number): boolean {
   )?.options.provider?.awareness as
     TextEditCollaboration["provider"]["awareness"] | undefined;
   if (!y || !awareness) return false;
-  for (const [client, { cursor }] of awareness.getStates()) {
+  for (const [client, state] of awareness.getStates()) {
+    const cursor = state?.cursor;
     if (client === awareness.clientID || !cursor) continue;
     const [anchor = null, head = null] = [cursor.anchor, cursor.head].map(
       (end) => resolveRelative(y, Y.createRelativePositionFromJSON(end)),

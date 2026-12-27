@@ -9094,6 +9094,35 @@ test("onSuggestionsKeep: asked instead of writing, the text stays as it is and n
     screen.getByRole("button", { name: "Undo", exact: true }),
   );
   expect(onSuggestionsAnswer).toHaveBeenCalledExactlyOnceWith(["noon"], "undo");
+  // The host's answer is a new text: what it left alone stays where it was, never on other such words.
+  const lines = (value: string) => (
+    <TextEdit
+      format="markdown"
+      aria-label="Lines"
+      value={value}
+      suggestions={[
+        {
+          id: "second",
+          place: { quote: "Friday", prefix: "b " },
+          to: "Monday",
+        },
+      ]}
+    />
+  );
+  await screen.rerender(lines("- a Friday\n- b Friday\n- c Friday"));
+  const struck = () =>
+    [...screen.container.querySelectorAll("li")].map(
+      (line) => line.querySelectorAll("del").length,
+    );
+  await vi.waitFor(() => expect(struck()).toEqual([0, 1, 0]));
+  await screen.rerender(lines("- a Saturday, all day\n- b Friday\n- c Friday"));
+  await vi.waitFor(() =>
+    expect(screen.container.textContent).toContain("a Saturday, all day"),
+  );
+  expect(struck()).toEqual([0, 1, 0]);
+  await screen.rerender(lines("- a Saturday, all day\n- c Friday"));
+  await vi.waitFor(() => expect(struck()).toHaveLength(2));
+  expect(struck()).toEqual([0, 0]);
 });
 
 /* --- gaps ------------------------------------------------------------------------------------- */
@@ -9740,11 +9769,16 @@ test("a drag takes only the blocks that were selected, and none a colleague is w
       line("Four")?.querySelector('[data-slot="text-edit-caret"]'),
     ).toBeTruthy(),
   );
-  await drag("Four");
+  // The drag takes this browser's focus; the caret in theirs stays where it is.
+  const { b: theirs } = shared.awareness;
+  const { cursor } = theirs.getLocalState()!;
+  const stay = () => theirs.setLocalStateField("cursor", cursor);
+  await drag("Four", stay);
   expect(blocks()).toEqual(["One", "Between", "Two", "Three", "Four", "Last"]);
   // Also right after a change here, before their caret is drawn again.
   await drag("Four", () => {
     editor.commands.insertContentAt(0, { type: "paragraph" });
+    stay();
   });
   expect(blocks().slice(-2)).toEqual(["Four", "Last"]);
   await drag("Three");

@@ -3057,7 +3057,8 @@ function someoneIn(editor: Editor, from: number, to: number): boolean {
   )?.options.provider?.awareness as
     TextEditCollaboration["provider"]["awareness"] | undefined;
   if (!y || !awareness) return false;
-  for (const [client, { cursor }] of awareness.getStates()) {
+  for (const [client, state] of awareness.getStates()) {
+    const cursor = state?.cursor;
     if (client === awareness.clientID || !cursor) continue;
     const [anchor = null, head = null] = [cursor.anchor, cursor.head].map(
       (end) => resolveRelative(y, Y.createRelativePositionFromJSON(end)),
