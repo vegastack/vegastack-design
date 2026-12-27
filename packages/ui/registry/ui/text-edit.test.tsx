@@ -9186,7 +9186,9 @@ test("Tab right after a gap was typed over goes on to the next one, and the word
     <TextEdit
       format="markdown"
       aria-label="Doc"
-      defaultValue="Report for [company](gap://c)\n\nOn [when?](gap://) by [who?](gap://)"
+      defaultValue={
+        "Report for [company](gap://c)\n\nOn [when?](gap://) by [who?](gap://)"
+      }
     />,
   );
   await screen.getByRole("textbox").click();
