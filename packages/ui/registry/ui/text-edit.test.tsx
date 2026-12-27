@@ -9716,9 +9716,9 @@ test("a drag takes only the blocks that were selected, and none a colleague is w
     [...root.querySelectorAll("p")].find(
       (each) => visibleText(each).replace(/\u2060/g, "") === words,
     )!;
-  const drag = async (words: string, meanwhile?: () => void) => {
+  const hover = (words: string) => {
     line(words).dispatchEvent(new MouseEvent("mousemove", { bubbles: true }));
-    const grip = await vi.waitFor(() => {
+    return vi.waitFor(() => {
       const found = document.querySelector<HTMLElement>(
         '[data-slot="text-edit-block-handle"]',
       );
@@ -9729,6 +9729,9 @@ test("a drag takes only the blocks that were selected, and none a colleague is w
       ).toBeLessThan(16);
       return found!;
     });
+  };
+  const drag = async (words: string, meanwhile?: () => void) => {
+    const grip = await hover(words);
     const from = grip.getBoundingClientRect();
     const send = (type: string, target: EventTarget, x: number, y: number) =>
       target.dispatchEvent(
@@ -9781,6 +9784,8 @@ test("a drag takes only the blocks that were selected, and none a colleague is w
     stay();
   });
   expect(blocks().slice(-2)).toEqual(["Four", "Last"]);
+  // The new line put "Three" where the grip still stands for "Four".
+  await hover("One");
   await drag("Three");
   expect(blocks().slice(-3)).toEqual(["Four", "Last", "Three"]);
 });
