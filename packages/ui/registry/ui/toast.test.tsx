@@ -435,6 +435,31 @@ test("API-29: an action that changes is a new button, and focus goes to it; one 
   await expect.poll(count).toBe(1);
   expect(undo.isConnected).toBe(true);
   expect(document.activeElement).toBe(undo);
+  // A long action goes under long text, and back, as the same focused button.
+  const layout = () =>
+    toastEl("14 rows filled")!
+      .querySelector<HTMLElement>('[data-slot="toast-actions"]')!
+      .getAttribute("data-layout");
+  const report = { label: "Open import report", onClick() {} };
+  manager.update(id, { data: { actions: [report] } });
+  await expect.poll(count).toBe(1);
+  const open = toastEl("14 rows filled")!.querySelector<HTMLElement>(
+    '[data-slot="toast-action"]',
+  )!;
+  open.focus();
+  expect(layout()).toBe("row");
+  manager.update(id, {
+    description:
+      "Three dates don't fit the Due field. Correct them in the file, then import it again.",
+    data: { actions: [report] },
+  });
+  await expect.poll(layout).toBe("below");
+  expect(open.isConnected).toBe(true);
+  expect(document.activeElement).toBe(open);
+  manager.update(id, { description: undefined, data: { actions: [report] } });
+  await expect.poll(layout).toBe("row");
+  expect(open.isConnected).toBe(true);
+  expect(document.activeElement).toBe(open);
 });
 
 test("API-29: a one-line toast behind a long one keeps its layout, collapsed and open", async () => {
