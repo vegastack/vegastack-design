@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.212.0 sha256-hLaHzfDiOoGL0IT9otC7k6A7TU3prEzS+pmPGnUr72o=
+// @vegastack list-toolbar@0.212.0 sha256-gp0Xk1MNOnT6MxPk4RhYs+CJLQuUmYorhjWslzl6ecY=
 
 "use client";
 
@@ -518,8 +518,15 @@ export function ListToolbarButton({
 
 /** Props accepted by `ListToolbarPopover`. */
 export interface ListToolbarPopoverProps {
-  /** The trigger — usually a `ListToolbarButton`. */
-  trigger: React.ReactElement;
+  /** The trigger — usually a `ListToolbarButton`. Leave it out with `anchor`. */
+  trigger?: React.ReactElement;
+  /**
+   * Open beside this element instead of a trigger of its own — a table column's menu opening
+   * Filter or Sort for that column. Pair it with `open` and `onOpenChange`; on a phone the sheet
+   * needs no anchor.
+   * @default undefined
+   */
+  anchor?: React.ComponentProps<typeof PopoverContent>["anchor"];
   /** The surface's name: the sheet's title on a phone, the popover's accessible name. */
   title: string;
   /** The body. */
@@ -570,6 +577,7 @@ export interface ListToolbarPopoverProps {
  */
 export function ListToolbarPopover({
   trigger,
+  anchor,
   title,
   children,
   size = "default",
@@ -585,7 +593,7 @@ export function ListToolbarPopover({
   if (phone)
     return (
       <Drawer showSwipeHandle open={open} onOpenChange={onOpenChange}>
-        <DrawerTrigger render={trigger} />
+        {trigger ? <DrawerTrigger render={trigger} /> : null}
         <DrawerContent showCloseButton data-slot={dataSlot}>
           <DrawerHeader data-slot="list-toolbar-sheet-header" className="pb-2">
             <DrawerTitle>{title}</DrawerTitle>
@@ -608,9 +616,10 @@ export function ListToolbarPopover({
     );
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger render={trigger} />
+      {trigger ? <PopoverTrigger render={trigger} /> : null}
       <PopoverContent
         align={align}
+        anchor={anchor}
         size={size === "lg" ? "default" : size}
         aria-label={title}
         data-slot={dataSlot}

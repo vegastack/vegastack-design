@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.211.0 sha256-slDSlKyGqnmfyfgOHJ5Sjr7A7m60dUfXLZyRpkDzIXU=
+// @vegastack filter-builder@0.211.0 sha256-jbe8pbs6oRnzz+PXT8Yuw05nEHsldSaX2vqO2OpYPkQ=
 
 "use client";
 
@@ -1612,7 +1612,7 @@ export function FilterBuilder<V = unknown>({
             data-op={child.op}
             disabled={disabled}
             className={cn(
-              "flex min-w-0 flex-col gap-1.5 rounded-block p-1.5",
+              "flex min-w-0 flex-col gap-1 rounded-block p-1.5",
               // A saved group inside a group (deeper than new ones go) is outlined, not a second
               // tile: two stacked fills would sink the fields' edges into the grey.
               // Light: half the tile's step (#f8), so the fields' edges stay; dark keeps the tile.

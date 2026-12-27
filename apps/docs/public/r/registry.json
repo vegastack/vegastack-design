@@ -2791,7 +2791,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.212.0",
-        "integrity": "sha256-hLaHzfDiOoGL0IT9otC7k6A7TU3prEzS+pmPGnUr72o="
+        "integrity": "sha256-gp0Xk1MNOnT6MxPk4RhYs+CJLQuUmYorhjWslzl6ecY="
       }
     },
     {
@@ -2871,7 +2871,7 @@
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
         "version": "0.211.0",
-        "integrity": "sha256-tsweL75scwUToYbz395AknguMKC0rkxp+PeP12tIhTE="
+        "integrity": "sha256-sneM8q15Pyx+ZC6rYBK4yA3oA0wzxmm+NkndrAwgVgs="
       }
     },
     {
@@ -4602,7 +4602,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.211.0",
-        "integrity": "sha256-slDSlKyGqnmfyfgOHJ5Sjr7A7m60dUfXLZyRpkDzIXU="
+        "integrity": "sha256-jbe8pbs6oRnzz+PXT8Yuw05nEHsldSaX2vqO2OpYPkQ="
       }
     },
     {

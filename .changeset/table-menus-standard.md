@@ -13,3 +13,4 @@
 - `PanelList` scrolls after ten whole rows.
 - New utility `scrollbar-shown`: a list past ten rows shows its thin bar at rest, also with macOS overlay bars.
 - `FilterBuilderLabels`, `SortBuilderLabels` and `AddFilterMenuLabels` members added in this release are optional.
+- `ListToolbarPopover` takes `anchor` (its `trigger` is optional), and so does `AddFilterMenu`: a table column's own menu opens Filter or Sort beside it with `open` and `onOpenChange`.
