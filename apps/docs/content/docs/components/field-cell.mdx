@@ -280,7 +280,8 @@ double-click anywhere in it opens. `FieldCellDisplay` shows a value and has noth
 
 ### Type icon and labels
 
-`FieldTypeIcon` draws the icon of a field type, and `FIELD_TYPE_LABELS` and `FIELD_TYPE_ICONS` are the
+`FieldTypeIcon` draws the icon of a field type; a currency field's is the sign of its `currency` (₹, €,
+$), or a coin without one. `FIELD_TYPE_LABELS` and `FIELD_TYPE_ICONS` are the
 words and icons for every `FieldType`, so a column header, a type picker and a field menu show a type the
 same way. The icon is decorative (`aria-hidden`); the label is what a screen reader reads.
 

@@ -1,4 +1,4 @@
-// @vegastack use-overflow@0.205.14 sha256-pEFFiE//1FGC9CxBhs0//l4ZwS1rMi/VHBIbgrLXb/Q=
+// @vegastack use-overflow@0.205.14 sha256-8A2O2eDl5pt7l0pbnUedJEV6Ymau86WuSRgeFB+f6+o=
 
 "use client";
 
@@ -157,6 +157,11 @@ export interface UseOverflowFoldResult<
   contentRef: React.RefCallback<Content>;
   /** Whether the row is folded (the content does not fit the room). `false` until measured. */
   folded: boolean;
+  /**
+   * Whether `folded` is known: `false` in server markup and until the first measurement, so a host
+   * can hold the row's place instead of showing what may fold a moment later.
+   */
+  measured: boolean;
 }
 
 /**
@@ -216,7 +221,7 @@ function isFold(
  * cell's full-text tooltip) should call `measureOverflow` from the event instead.
  *
  * Fold mode (`{ fold: true, reserve?, hysteresis?, disabled?, deps? }`) returns
- * `{ rootRef, contentRef, folded }`: the row stays mounted while folded so its natural width is
+ * `{ rootRef, contentRef, folded, measured }`: the row stays mounted while folded so its natural width is
  * always known, and the root's own width is the room. It is how `ScopeTabs` folds into its menu.
  * Keep one call site in one mode: the first argument's kind must not change between renders.
  *
@@ -290,6 +295,7 @@ function useFold(
   const [root, setRoot] = React.useState<HTMLElement | null>(null);
   const [content, setContent] = React.useState<HTMLElement | null>(null);
   const [folded, setFolded] = React.useState(false);
+  const [measured, setMeasured] = React.useState(false);
   const reserveRef = React.useRef(reserve);
   React.useEffect(() => {
     reserveRef.current = reserve;
@@ -314,6 +320,7 @@ function useFold(
           hysteresis,
         }),
       );
+      setMeasured(true);
     };
     measure();
     if (typeof ResizeObserver === "undefined") return;
@@ -328,6 +335,7 @@ function useFold(
     rootRef: setRoot as React.RefCallback<HTMLElement>,
     contentRef: setContent as React.RefCallback<HTMLElement>,
     folded: off ? false : folded,
+    measured: off || measured,
   };
 }
 

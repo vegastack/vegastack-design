@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.208.1 sha256-+8dVGXEqU4a5qJnZHe87aUWpuBvDdC4vs8KY4KBABQ4=
+// @vegastack record-layout@0.208.1 sha256-LWfi0MRmDNqYKS8haQLVFpLBe9E4+kpeb6DDIonmXRs=
 
 "use client";
 
@@ -932,20 +932,21 @@ export interface RecordPanelSkeletonProps extends Omit<
   React.ComponentPropsWithRef<"div">,
   "children"
 > {
-  /** How many fact rows. @default 8 */
+  /** How many fact rows. @default 5 */
   rows?: number;
 }
 
 /**
  * `RecordPanelSkeleton` — the record panel's facts while they load (API-67, DS-2.31): `rows`
- * label-and-value bars 12px apart, the panel's own rhythm, hidden from assistive technology. Put
+ * label-and-value bars on the lines and in the columns of the panel's facts (30px apart, the values
+ * 128px in), as uneven as real ones, hidden from assistive technology. Put
  * it where the facts go, usually inside `RecordPanelDetails`.
  *
  * @example
  * <RecordPanelDetails><RecordPanelSkeleton /></RecordPanelDetails>
  */
 export function RecordPanelSkeleton({
-  rows = 8,
+  rows = 5,
   className,
   ...props
 }: RecordPanelSkeletonProps) {
@@ -953,13 +954,23 @@ export function RecordPanelSkeleton({
     <div
       aria-hidden
       data-slot="record-panel-skeleton"
-      className={cn("grid gap-3 py-1", className)}
+      className={cn("grid", className)}
       {...props}
     >
       {Array.from({ length: Math.max(0, rows) }, (_, i) => (
-        <div key={i} className="flex gap-3">
-          <Skeleton className="h-3.5 w-20 shrink-0" />
-          <Skeleton className="h-3.5 flex-1" />
+        <div
+          key={i}
+          className="grid h-7.5 grid-cols-[--spacing(28)_minmax(0,1fr)] items-center gap-x-4"
+        >
+          <Skeleton
+            className={cn("h-3.5", ["w-14", "w-20", "w-10", "w-24"][i % 4])}
+          />
+          <Skeleton
+            className={cn(
+              "h-3.5",
+              ["w-3/5", "w-2/5", "w-4/5", "w-1/2", "w-1/3"][i % 5],
+            )}
+          />
         </div>
       ))}
     </div>

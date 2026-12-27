@@ -35,7 +35,7 @@ root; the forwarded ref and native input attributes target the inner `HTMLInputE
 ### States
 
 The clear button appears only while a mutable field has a value. Empty, disabled, and read-only
-fields expose no clear action; invalid styling comes from the shared InputGroup contract.
+fields expose no clear action (an open, empty `collapsible` field has a × that closes it); invalid styling comes from the shared InputGroup contract.
 
 <ComponentPreview
   name="searchInputStates"
@@ -57,7 +57,8 @@ at once on <kbd>Enter</kbd> and on clear. Send the query from it, so one word is
 
 `collapsible` folds the field to a Search icon button while it is empty and unfocused. Pressing the
 button opens the field with focus in it; it stays open while it holds a query and folds back once it
-is empty and focus leaves it, or on <kbd>Esc</kbd> (focus returns to the button).
+is empty and focus leaves it, on <kbd>Esc</kbd> or with the × in the empty field (focus returns to the
+button). `closeLabel` names that ×.
 `onExpandedChange` reports both, so a toolbar can lay the open field over its neighbours — the
 `ListToolbar` does this as its search's last collapse step.
 

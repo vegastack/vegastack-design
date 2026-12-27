@@ -1,4 +1,4 @@
-// @vegastack floating-cell-editor@0.208.1 sha256-3OFXpe3SNf/RC2UcD8LZ8kkD0046onjJei5eKkW+1cw=
+// @vegastack floating-cell-editor@0.208.1 sha256-b4SDf2kuY3MIAknuJ3U4gmrp/zBlddPjXEhtEq3WTIM=
 
 "use client";
 
@@ -6,11 +6,7 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
-import {
-  Popover,
-  PopoverAnchor,
-  PopoverContent,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent } from "@/components/ui/popover";
 
 /* ---
 `FloatingCellEditor` is a grid cell's editor as its own floating surface, spawned at the cell: the
@@ -26,10 +22,10 @@ Deliberately NOT done here:
 --- */
 
 /**
- * How wide the floating editor is at least. `cell` is the cell's own width; `text` and `picker` keep
- * to the cell unless its column is too narrow to type or read in (184px): text wraps and grows down;
- * `people` holds names and their list (280px); `wide` a long text, a date-time or a file list
- * (340px). Never wider than 480px.
+ * How wide the floating editor is. `cell` and `picker` (a choice, a date, whose list or calendar
+ * hangs under it) keep the cell's own width; `text` starts at the cell's (184px at least), grows
+ * with its words up to 320px, then wraps and grows down; `people` holds names and their list (280px
+ * at least); `wide` a long text, a date-time or a file list (320px at least).
  */
 export type FloatingCellEditorSize =
   "cell" | "text" | "people" | "wide" | "picker";
@@ -38,12 +34,12 @@ const MIN_WIDTH: Record<FloatingCellEditorSize, number> = {
   cell: 0,
   text: 184,
   people: 280,
-  wide: 340,
-  picker: 184,
+  wide: 320,
+  picker: 0,
 };
 
-/** The widest a floating editor grows. */
-const MAX_WIDTH = 480;
+/** The selection line, both sides. */
+const FRAME_PX = 4;
 /** How long after it opens a press on the lock is taken for the end of a double-click. */
 const SETTLE_MS = 350;
 
@@ -79,10 +75,15 @@ export function floatingCellEditorSize(type: string): FloatingCellEditorSize {
 type Anchor = {
   left: number;
   top: number;
+  /** Inside the cell's lines, where its selection line runs. */
   width: number;
   height: number;
+  /** From one row's line to the next. */
+  row: number;
   /** The cell's own weight (a page's names are medium): typed text keeps it. */
   weight: string;
+  /** What the cell stands further in than others (the first one of a grid in a page). */
+  inset: string | undefined;
 };
 
 /**
@@ -174,8 +175,9 @@ export interface FloatingCellEditorProps {
 
 /**
  * `FloatingCellEditor` — a grid cell's editor floating over the cell: it takes the cell's
- * rectangle and its selection line, at least as tall as the cell and as wide as `size` says (never
- * over 480px), with the page locked behind it. Place it inside the cell: the
+ * rectangle and its selection line, as wide as `size` says, with the page locked behind it. One
+ * taller than the cell ends on a row's line, so no row shows through in half, and one that reaches
+ * past the cell stands out by its shadow. Place it inside the cell: the
  * cell it anchors to is the nearest `data-slot="data-grid-cell"`, `td` or `role="gridcell"`
  * around it. A `DataGrid` with `editing="floating"` does this for its `custom` editors.
  *
@@ -205,12 +207,19 @@ export function FloatingCellEditor({
       motion.finish();
     const place = () => {
       const r = cell.getBoundingClientRect();
+      const style = getComputedStyle(cell);
+      const line = (side: string) => parseFloat(side) || 0;
+      const startLine = line(style.borderLeftWidth);
       setAnchor({
-        left: r.left,
+        left: r.left + startLine,
         top: r.top,
-        width: r.width,
-        height: r.height,
-        weight: getComputedStyle(cell).fontWeight,
+        width: r.width - startLine - line(style.borderRightWidth),
+        height: r.height - line(style.borderBottomWidth),
+        row: r.height,
+        weight: style.fontWeight,
+        inset: cell.closest("[data-embedded]")
+          ? style.paddingInlineStart
+          : undefined,
       });
     };
     place();
@@ -218,9 +227,37 @@ export function FloatingCellEditor({
     window.addEventListener("resize", place);
     return () => window.removeEventListener("resize", place);
   }, []);
-  const width = anchor
-    ? Math.min(MAX_WIDTH, Math.max(anchor.width, MIN_WIDTH[size]))
-    : undefined;
+  // What the editor asks for, measured as it opens and as it grows.
+  const [content, setContent] = React.useState({ width: 0, height: 0 });
+  const measure = React.useCallback((node: HTMLDivElement) => {
+    const read = () =>
+      setContent((now) => {
+        const { offsetWidth: width, offsetHeight: height } = node;
+        return now.width === width && now.height === height
+          ? now
+          : { width, height };
+      });
+    read();
+    const observer = new ResizeObserver(read);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  // A place, not an element in the cell: a row that holds an open popup's trigger reads as selected.
+  const at = React.useMemo(
+    () =>
+      anchor && {
+        getBoundingClientRect: () =>
+          new DOMRect(anchor.left, anchor.top, anchor.width, anchor.height),
+      },
+    [anchor],
+  );
+  const width = anchor ? Math.max(anchor.width, MIN_WIDTH[size]) : undefined;
+  // The row's lines the editor reaches over (a pixel of its own padding never counts as one).
+  const rows = anchor
+    ? Math.max(1, Math.ceil((content.height + FRAME_PX - 2) / anchor.row))
+    : 1;
+  const over =
+    !!anchor && (rows > 1 || content.width + FRAME_PX > anchor.width + 1);
   return (
     <>
       <span
@@ -230,27 +267,13 @@ export function FloatingCellEditor({
       >
         {face}
       </span>
-      {anchor ? (
+      {anchor && at ? (
         <>
           <CellLock onDismiss={onDismiss} />
           {/* Open for as long as the editor is mounted: the editor itself decides when it is done. */}
           <Popover open>
-            <PopoverAnchor
-              render={
-                <span
-                  className="pointer-events-none fixed top-(--anchor-top) left-(--anchor-left) h-(--anchor-height) w-(--anchor-width)"
-                  style={
-                    {
-                      "--anchor-top": `${anchor.top}px`,
-                      "--anchor-left": `${anchor.left}px`,
-                      "--anchor-width": `${anchor.width}px`,
-                      "--anchor-height": `${anchor.height}px`,
-                    } as React.CSSProperties
-                  }
-                />
-              }
-            />
             <PopoverContent
+              anchor={at}
               align="start"
               side="bottom"
               sideOffset={-anchor.height}
@@ -259,13 +282,18 @@ export function FloatingCellEditor({
               className={cn(
                 // The cell itself, being typed in: its selection line, its place, its square corners.
                 // At once: faded in or out, the value would show twice.
-                "z-50 min-h-(--editor-min-height) w-(--editor-width) gap-0 rounded-none border-2 border-info bg-popover bg-none p-0 shadow-none data-open:animate-none data-closed:animate-none",
+                "z-50 h-(--editor-height) gap-0 rounded-none border-2 border-info bg-popover bg-none p-0 has-data-refused:border-destructive data-open:animate-none data-closed:animate-none",
+                size === "text"
+                  ? "w-fit max-w-80 min-w-(--editor-width)"
+                  : "w-(--editor-width)",
+                !over && "shadow-none",
                 className,
               )}
               style={
                 {
                   "--editor-width": `${width}px`,
-                  "--editor-min-height": `${anchor.height}px`,
+                  "--editor-cell": `${anchor.height - FRAME_PX}px`,
+                  "--editor-height": `${anchor.height + (rows - 1) * anchor.row}px`,
                   fontWeight:
                     size === "cell" || size === "text"
                       ? anchor.weight
@@ -273,7 +301,13 @@ export function FloatingCellEditor({
                 } as React.CSSProperties
               }
             >
-              {children}
+              <div
+                ref={measure}
+                className="flex min-h-(--editor-cell) min-w-0 shrink-0 flex-col"
+                style={{ paddingInlineStart: anchor.inset }}
+              >
+                {children}
+              </div>
             </PopoverContent>
           </Popover>
         </>

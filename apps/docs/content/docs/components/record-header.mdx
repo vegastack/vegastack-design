@@ -154,7 +154,10 @@ order and is centred on the title's first line.
 
 ### Loading
 
-`RecordHeaderSkeleton` draws the same heights, so nothing moves when the record arrives.
+`RecordHeaderSkeleton` draws the same heights, so nothing moves when the record arrives. Name the
+header's buttons in `actions` when it will have some (their place is kept beside the title, or under
+it on a narrow header), and set the title bar's width with `titleWidth` where the title's length is
+known.
 
 <ComponentPreview
   name="recordHeaderSkeleton"

@@ -249,3 +249,107 @@ test("onReorder: Alt+Shift+arrow moves a tab one place in its own section, and n
   await userEvent.keyboard("{Alt>}{Shift>}{ArrowRight}{/Shift}{/Alt}");
   expect(onReorder).not.toHaveBeenCalled();
 });
+
+test("overflow rest: the tabs that fit stay with the current one, the others are in a menu", async () => {
+  function Row() {
+    const [view, setView] = React.useState("a");
+    return (
+      <div style={{ width: 260 }}>
+        <ScopeTabs
+          label="Views"
+          overflow="rest"
+          value={view}
+          onValueChange={setView}
+          items={["a", "b", "c", "d"].map((value) => ({
+            value,
+            label: `View number ${value}`,
+          }))}
+        />
+      </div>
+    );
+  }
+  const screen = await render(<Row />);
+  const inRow = () =>
+    [
+      ...screen.container.querySelectorAll<HTMLElement>(
+        "[data-slot=scope-tabs-tab]:not([data-no-room])",
+      ),
+    ].map((tab) => tab.textContent);
+  const menu = screen.container.querySelector("[data-slot=scope-tabs-rest]");
+  expect(menu).not.toBeNull();
+  expect(inRow()[0]).toBe("View number a");
+  expect(inRow().length).toBeLessThan(4);
+
+  await userEvent.click(menu!);
+  await screen.getByRole("menuitemradio", { name: "View number d" }).click();
+  await expect.poll(inRow).toContain("View number d");
+  const row = screen.container.querySelector("[data-slot=scope-tabs]")!;
+  expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth);
+});
+
+test("overflow rest: more room shows its tabs in the same picture", async () => {
+  const screen = await render(
+    <div data-testid="room" style={{ width: 170 }}>
+      <ScopeTabs
+        label="Views"
+        overflow="rest"
+        value="a"
+        onValueChange={() => {}}
+        items={["a", "b", "c"].map((value) => ({
+          value,
+          label: `View number ${value}`,
+        }))}
+      />
+    </div>,
+  );
+  const room = screen.getByTestId("room").element() as HTMLElement;
+  const menu = () =>
+    screen.container.querySelector("[data-slot=scope-tabs-rest]");
+  expect(menu()).not.toBeNull();
+  // Runs after the row's own observer, before the browser paints.
+  const painted = await new Promise((resolve) => {
+    const observer = new ResizeObserver(() => {
+      if (room.clientWidth !== 600) return;
+      observer.disconnect();
+      resolve(menu());
+    });
+    observer.observe(screen.container.querySelector("[data-slot=scope-tabs]")!);
+    room.style.width = "600px";
+  });
+  expect(painted).toBeNull();
+});
+
+test("overflow rest: the focus of a tab without room goes to the menu, and back once it has room", async () => {
+  const items = ["a", "b", "c"].map((value) => ({
+    value,
+    label: `View number ${value}`,
+  }));
+  const screen = await render(
+    <div data-testid="room" style={{ width: 600 }}>
+      <ScopeTabs
+        label="Views"
+        overflow="rest"
+        value="a"
+        onValueChange={() => {}}
+        items={items}
+      />
+    </div>,
+  );
+  const room = screen.getByTestId("room").element() as HTMLElement;
+  const menu = () =>
+    screen.container.querySelector("[data-slot=scope-tabs-rest]");
+  await expect.poll(menu).toBeNull();
+  const tab = (name: string) =>
+    screen.container.querySelector<HTMLElement>(
+      `[data-slot=scope-tabs-tab]:nth-of-type(${name === "a" ? 1 : 3})`,
+    )!;
+  tab("a").focus();
+  await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+  await expect.poll(() => document.activeElement).toBe(tab("c"));
+  room.style.width = "170px";
+  await expect.poll(() => menu() !== null).toBe(true);
+  await expect.poll(() => document.activeElement).toBe(menu());
+  room.style.width = "600px";
+  await expect.poll(menu).toBeNull();
+  await expect.poll(() => document.activeElement).toBe(tab("a"));
+});

@@ -1,10 +1,10 @@
-// @vegastack option-list-editor@0.210.0 sha256-DLESO2xf3BUqGtALdV3iKtOAKr0L6gJADsIg+NygET0=
+// @vegastack option-list-editor@0.210.0 sha256-7DJ7iwMxCjw9/mT2T8cbmX0LLDRGzOJIZkb9K6iC8Hs=
 
 "use client";
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
-import { ChevronDown, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, GripVertical, Plus, Trash2 } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { addRowButtonProps, addRowHangClasses } from "@/lib/add-row";
 import { Button } from "@/components/ui/button";
@@ -31,11 +31,13 @@ done (a name left, a hue picked, an option moved or removed), which is when a ho
 Two layouts of the same part:
 - `compact` (the default) — a field panel's list: rows of hue swatch, name field and the usage
   text, with a trash button, or the ⋯ menu when the host handles option actions.
-- `page` — a settings page's list: one `SettingsCard` whose rows are `SettingsRow`s. A row is its
-  colour dot, its name (Rename turns it into a field) over one quiet line (its usage, then its hint:
-  the semantic-key word and the note; never a pill), and the ⋯ menu. Add is the card's last row. With
-  `colourAt="end"` the row starts with its `marker` (a status glyph) and the colour button is a small
-  outlined swatch before the ⋯.
+- `page` — a settings page's list: one `SettingsCard` whose rows are `SettingsRow`s of one height
+  (40px, 44px on touch). A row is its grip where the order can change, its colour dot where the list
+  has colours, its name (Rename turns it into a field), and at its end, muted, its hint (the
+  semantic-key word and the note; never a pill), its usage and the ⋯ menu. The grip is a sign, not a
+  control: the whole row drags. Facts too long to stand beside the name go under it. Add is the
+  card's last row. With `colourAt="end"` the row starts with its `marker` (a status glyph) and the
+  colour button is a small outlined swatch before the ⋯.
 
 An option is `selectable` (the default), `inactive` (kept on records, not offered) or `retired`
 (history only). Inactive options sit after the selectable ones under "Inactive"; retired ones are
@@ -87,8 +89,7 @@ export interface OptionListOption {
    */
   state?: OptionListOptionState;
   /**
-   * What uses it, as the host words it ("62 companies · 104 contacts"): at a compact row's end,
-   * under the name on a `page` row.
+   * What uses it, as the host words it ("On 38 deals"): at the row's end, before its ⋯.
    * @default undefined
    */
   usage?: React.ReactNode;
@@ -99,8 +100,8 @@ export interface OptionListOption {
    */
   semanticKey?: string;
   /**
-   * A short muted tag the host words ("Default on create", "Reserved", "Offers Open project"), after
-   * its semantic-key word: before a compact row's usage, after a `page` row's.
+   * A short muted note the host words ("New deals start here", "Reserved"), after its semantic-key
+   * word and before the row's usage.
    * @default undefined
    */
   note?: React.ReactNode;
@@ -293,6 +294,13 @@ export interface OptionListEditorProps {
 const staticMarkerClasses =
   "flex h-5 w-4.5 shrink-0 items-center justify-center";
 
+/**
+ * A `page` row's height: 40px, 44px on touch, whatever it holds; only a wrapped name, facts under
+ * it or an error make it taller. Its lead stays on the name's line.
+ */
+const pageRowClasses =
+  "[&>[data-slot=settings-row-body]]:min-h-10 [&>[data-slot=settings-row-body]]:flex-row [&>[data-slot=settings-row-body]]:items-center [&>[data-slot=settings-row-body]]:gap-3 [&>[data-slot=settings-row-body]]:py-1.5 pointer-coarse:[&>[data-slot=settings-row-body]]:min-h-11";
+
 const isInactive = (o: OptionListOption) => o.state === "inactive";
 const isRetired = (o: OptionListOption) => o.state === "retired";
 const isSelectable = (o: OptionListOption) => !isInactive(o) && !isRetired(o);
@@ -400,7 +408,7 @@ export function OptionListEditor({
       return next;
     });
   };
-  /** After a page row's field closes, focus its colour button so the keyboard keeps its place. */
+  /** After a page row's field closes, focus its colour button or ⋯ so the keyboard keeps its place. */
   const refocusRow = (from: HTMLElement) => {
     const row = from.closest<HTMLElement>(
       '[data-slot="option-list-editor-row"], [data-slot="sortable-list-item"]',
@@ -409,12 +417,14 @@ export function OptionListEditor({
       row
         ?.querySelector<HTMLElement>(
           // The row's colour button: its marker, or with `colourAt="end"` its swatch.
-          'button[data-slot="option-list-editor-marker"], button[data-slot="option-list-editor-swatch"]',
+          // A list without colours has neither: its ⋯.
+          'button[data-slot="option-list-editor-marker"], button[data-slot="option-list-editor-swatch"], [data-slot="row-actions-menu-trigger"]',
         )
         ?.focus(),
     );
   };
 
+  const offeredColour = menuItems.includes("colour");
   const nameOf = (option: OptionListOption) =>
     option.label || labels.option(list.indexOf(option) + 1);
 
@@ -545,7 +555,7 @@ export function OptionListEditor({
     );
   };
 
-  /** The row's hint: beside a compact row's name, on a page row's second line. */
+  /** The row's hint, before its usage. */
   const noteOf = (option: OptionListOption) =>
     hintOf(option) == null ? null : (
       <span
@@ -617,6 +627,26 @@ export function OptionListEditor({
     ) : null;
 
   const colourAtEnd = page && colourAt === "end";
+  // A page row shows a dot only in a list that has colours, and a grip only while rows can move.
+  const marked =
+    marker != null || offeredColour || list.some((o) => o.hue !== undefined);
+  const grips = page && reorderable && !disabled && selectable.length > 1;
+
+  /** A page row's lead: its grip's column, then its marker's. Names start at one place. */
+  const pageLead = (mark: React.ReactNode, grip?: React.ReactNode) =>
+    grips || mark != null ? (
+      <span className="flex items-center gap-2">
+        {grips ? (
+          <span
+            aria-hidden
+            className="flex h-5 w-4 shrink-0 items-center justify-center [&>svg]:size-4"
+          >
+            {grip}
+          </span>
+        ) : null}
+        {mark}
+      </span>
+    ) : undefined;
 
   /** `colourAt="end"`: the row's leading marker, static. */
   const leadingMarker = (option: OptionListOption) => (
@@ -664,6 +694,7 @@ export function OptionListEditor({
 
   const colourControl = (option: OptionListOption, readOnly: boolean) => {
     const name = nameOf(option);
+    if (page && !marked) return null;
     if (!page && disabled)
       return (
         <span
@@ -692,7 +723,7 @@ export function OptionListEditor({
     ) : (
       <StageDot hue={option.hue ?? "neutral"} />
     );
-    if (readOnly || disabled)
+    if (readOnly || disabled || !offeredColour)
       return (
         <span
           data-slot="option-list-editor-marker"
@@ -777,7 +808,7 @@ export function OptionListEditor({
     );
   };
 
-  /** A page row: its marker, the name over its usage and hint, then its actions. */
+  /** A page row: its grip and marker, its name, its hint and usage at the end, then its actions. */
   const pageRow = (
     option: OptionListOption,
     actions: React.ReactNode,
@@ -789,36 +820,48 @@ export function OptionListEditor({
       (renaming?.id === option.id ||
         option.label === "" ||
         drafts.has(option.id));
-    const second = [usageOf(option), noteOf(option)].filter(Boolean);
+    const facts = [noteOf(option), usageOf(option)].filter(Boolean);
     const swatch = colourAtEnd ? endSwatch(option, readOnly) : null;
     return (
       <SettingsRow
         data-state={option.state ?? "selectable"}
-        lead={
-          colourAtEnd ? leadingMarker(option) : colourControl(option, readOnly)
-        }
+        className={pageRowClasses}
+        lead={pageLead(
+          colourAtEnd ? leadingMarker(option) : colourControl(option, readOnly),
+          isSelectable(option) ? (
+            <GripVertical data-slot="option-list-editor-grip" />
+          ) : undefined,
+        )}
         label={
-          editing ? (
-            nameField(option, list.indexOf(option))
-          ) : (
-            <span
-              data-slot="option-list-editor-name"
-              className={cn(readOnly && "text-muted-foreground")}
-            >
-              {option.label}
-            </span>
-          )
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+            {editing ? (
+              <span className="min-w-0 flex-[1_1_8rem]">
+                {nameField(option, list.indexOf(option))}
+              </span>
+            ) : (
+              <span
+                data-slot="option-list-editor-name"
+                className={cn(
+                  "min-w-0 flex-[1_1_6rem]",
+                  readOnly && "text-muted-foreground",
+                )}
+              >
+                {option.label}
+              </span>
+            )}
+            {facts.length > 0 ? (
+              <span
+                data-slot="option-list-editor-facts"
+                className="max-w-full text-small font-normal text-muted-foreground"
+              >
+                {facts[0]}
+                {facts.length > 1 ? " · " : null}
+                {facts[1]}
+              </span>
+            ) : null}
+          </span>
         }
-        description={
-          second.length > 0 || option.error ? (
-            <>
-              {second[0]}
-              {second.length > 1 ? " · " : null}
-              {second[1]}
-              {errorOf(option)}
-            </>
-          ) : undefined
-        }
+        description={errorOf(option) ?? undefined}
         controlSize="auto"
       >
         {swatch || actions ? (
@@ -869,7 +912,21 @@ export function OptionListEditor({
     page && addable && !disabled ? (
       <SettingsRow
         data-add-row=""
-        lead={<Plus aria-hidden />}
+        className={pageRowClasses}
+        // The + stands in the last of the rows' columns, so "Add" starts where the names do.
+        lead={
+          grips && marked ? (
+            pageLead(
+              <span className={staticMarkerClasses}>
+                <Plus aria-hidden className="size-4.5" />
+              </span>,
+            )
+          ) : grips ? (
+            pageLead(null, <Plus />)
+          ) : (
+            <Plus aria-hidden />
+          )
+        }
         label={labels.add}
         render={
           <ButtonPrimitive
@@ -891,9 +948,9 @@ export function OptionListEditor({
         {Array.from({ length: Math.max(list.length, 1) }, (_, i) => (
           <SettingsRow
             key={i}
+            className={pageRowClasses}
             lead={<Skeleton className="size-4 rounded-full" />}
             label={<Skeleton className="my-0.5 h-4 w-32 max-w-full" />}
-            description={<Skeleton className="my-1 h-3 w-20 max-w-full" />}
           />
         ))}
       </div>

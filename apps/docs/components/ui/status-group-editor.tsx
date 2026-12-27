@@ -1,4 +1,4 @@
-// @vegastack status-group-editor@0.208.1 sha256-TsSTIY2rrBra03KH31XNlQt03IRqKI1kRCLh3ctR5wA=
+// @vegastack status-group-editor@0.208.1 sha256-IJYLP1RvWh8whaOOyiMRuP2qIP/yZ7gx8CaUdrZmrqA=
 
 "use client";
 
@@ -41,11 +41,12 @@ import {
 
 /* ---
 `StatusGroupEditor` edits a record kind's statuses in their fixed groups. Each group is a settings
-section: its name over an `OptionListEditor` page card, whose rows are the statuses (glyph, name, one
-quiet line, ⋯) and whose last row is "Add status". A row drags whole, with Move up and Move down in
-its ⋯. The quiet line holds the usage ("22 tasks") and then says once what the status is for: "Default on create" for each binding that points at it,
-"Reserved" in a `single` group, the semantic key's role when nothing else says it (its word, or
-"System" when the name already says it), then the host's own `note`; never a pill beside the name.
+section: its name over an `OptionListEditor` page card, whose rows are the statuses (grip, glyph, name,
+its facts at the end, ⋯) and whose last row is "Add status". A row drags whole, with Move up and Move
+down in its ⋯. The facts say once what the status is for: "Default on create" for each binding that
+points at it, "Reserved" in a `single` group, the semantic key's role when nothing else says it (its
+word, or "System" when the name already says it), then the host's own `note`; then the usage ("22
+tasks"). Never a pill beside the name.
 Statuses are renamed, recoloured, moved within their group and deleted; they are never deactivated or
 merged. A group keeps at least one status (its last one's Delete is disabled); a `single` group
 (Triage) holds exactly one: no Add, no Delete. "Defaults" is the last section, a card binding the

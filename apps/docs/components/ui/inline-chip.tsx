@@ -1,4 +1,4 @@
-// @vegastack inline-chip@0.209.0 sha256-4xlcXu8d7R1boOyiHQ/oQYV6PSrtQhAz63vsZWkeyFg=
+// @vegastack inline-chip@0.209.0 sha256-emkxkoGBHa61SJh8VQVIwqGfNbsD1qDnVglIxXMPz+A=
 
 "use client";
 
@@ -688,6 +688,18 @@ export interface InlineChipProps extends Omit<
    */
   preview?: React.ReactNode;
   /**
+   * The side its hover card opens on: the one where the card covers least ("left" of a details
+   * panel). It flips where there is no room.
+   * @default "bottom"
+   */
+  side?: React.ComponentProps<typeof HoverCardContent>["side"];
+  /**
+   * What its hover card stands beside when that is not the chip: the whole details panel, so the
+   * card covers none of it.
+   * @default the chip
+   */
+  anchor?: React.ComponentProps<typeof HoverCardContent>["anchor"];
+  /**
    * Puts plain words in the chip's place (`InlineChipPreviewOptions.replace`): an editor passes it.
    * @default undefined
    */
@@ -810,6 +822,8 @@ export function InlineChip({
   avatar: avatarProp,
   contentType,
   preview: previewProp,
+  side,
+  anchor,
   onReplace,
   restricted: restrictedProp,
   openOn = "click",
@@ -1297,9 +1311,17 @@ export function InlineChip({
   if (!card) return chip;
   return (
     <HoverCard open={cardOpen} onOpenChange={setCardOpen}>
-      <HoverCardTrigger delay={300} closeDelay={100} render={chip} />
+      <HoverCardTrigger
+        delay={300}
+        closeDelay={100}
+        // A part around the chip that names it (a table cell's tooltip) stays shut: the card does.
+        data-inline-chip-has-card=""
+        render={chip}
+      />
       <HoverCardContent
         align="start"
+        side={side}
+        anchor={anchor}
         data-inline-chip-card=""
         className={value ? "w-72 p-3" : "w-60 p-2"}
       >

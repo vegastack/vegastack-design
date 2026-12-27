@@ -36,9 +36,12 @@ import { FloatingCellEditor } from "@/components/ui/floating-cell-editor";
 ```
 
 An editor that fits its cell stays inline. One that needs more room — a long text, a picker, a date —
-opens over the cell instead: it takes the cell's rectangle and its selection line, at
-least as tall as the cell and as wide as `size` says (never over 480px). The cell keeps drawing its
-resting `face` underneath, so the grid does not jump.
+opens over the cell instead: it takes the cell's rectangle and its selection line, as wide as `size`
+says. A choice or a date keeps the cell's own width; a text grows with its words up to 320px, then
+wraps. An editor taller than its cell ends on a row's line, so no row under it is cut in half, and one
+that reaches past the cell has a popover's shadow. A refused value turns its line red
+(`FieldCellEditor` does this). The cell keeps drawing its resting `face` underneath, so the grid does
+not jump.
 
 A `DataGrid` with `editing="floating"` does this for its `custom` editors; use the component alone
 for an editor that lives outside a grid's slots (a file dialog opened from a cell).

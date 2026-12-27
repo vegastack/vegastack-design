@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.211.0 sha256-5S+TpAnLKZwEN2U2jowtt/+dPI2eQiqQjKhEHIFzYX4=
+// @vegastack data-table-parts@0.211.0 sha256-RbyjL9J970AyFRbMeWMBZM3ntjO/obHRnoVLH2tHup0=
 
 "use client";
 
@@ -2296,7 +2296,8 @@ export interface GridSummaryCellProps extends Omit<
    */
   result?: React.ReactNode;
   /**
-   * The result is being computed: a small skeleton stands in for it.
+   * The result is being computed: a skeleton lies over the last one, in its room, so nothing in the
+   * cell moves. Without a last one it stands for the name and the result.
    * @default false
    */
   loading?: boolean;
@@ -2333,8 +2334,16 @@ export interface GridSummaryCellProps extends Omit<
 const SUMMARY_NONE = "\u0000none";
 
 /**
+ * A chosen function's chevron lies over the cell and takes no room: at the start of an end-aligned
+ * cell, else at its end. At rest it is out of sight; a touch screen always shows it, in the row.
+ * Its ground is the cell's (`--summary-bg`: the page's, or what a grid paints its cells with).
+ */
+const SUMMARY_CHEVRON =
+  "relative [&>svg]:pointer-fine:absolute [&>svg]:pointer-fine:inset-y-0 [&>svg]:pointer-fine:end-0.5 [&>svg]:pointer-fine:my-auto [&>svg]:pointer-fine:rounded-mark [&>svg]:pointer-fine:bg-(--summary-bg) [&>svg]:pointer-fine:bg-linear-to-r [&>svg]:pointer-fine:from-(--state-hover) [&>svg]:pointer-fine:to-(--state-hover) [&>svg]:pointer-fine:opacity-0 pointer-fine:hover:[&>svg]:opacity-100 pointer-fine:focus-visible:[&>svg]:opacity-100 pointer-fine:[[data-slot=grid-summary-cell]:focus-visible_&>svg]:opacity-100 pointer-fine:data-popup-open:[&>svg]:opacity-100 [.text-end>*>&>svg]:order-first [.text-end>*>&>svg]:pointer-fine:start-0.5 [.text-end>*>&>svg]:pointer-fine:end-auto";
+
+/**
  * A chosen function follows its column's alignment (the cell's `text-end`/`text-center`), so a
- * numeric column's total sits at its end, the chevron last; the Σ of a cell without one always starts the cell, as a
+ * numeric column's total ends where its numbers end; the Σ of a cell without one always starts the cell, as a
  * header does. `safe`: in a column too narrow for it, the content overflows at the end, never into
  * the column before.
  */
@@ -2344,8 +2353,8 @@ const SUMMARY_JUSTIFY =
 /**
  * `GridSummaryCell` — one footer cell of a grid's summary row: a `Select` of the column's
  * summary functions (None, Count, Sum, …) that fills the cell edge to edge, so hovering anywhere
- * in it washes the whole cell. A chosen function reads name, the host's result, chevron ("Max
- * 5,400 ⌄"), aligned with the column; a cell without one is blank until it is hovered or focused, then
+ * in it washes the whole cell. A chosen function reads name, then the host's result ("Max 5,400"),
+ * aligned with the column, and its chevron shows over the cell on hover; a cell without one is blank until it is hovered or focused, then
  * offers "Σ Summarize ⌄" (always on a touch screen). The value
  * is a prop; the cell computes nothing. The trigger is named "Sum of Qty" (or "Summarize
  * Qty" while none is chosen).
@@ -2388,7 +2397,7 @@ export function GridSummaryCell({
   return (
     <TableCell
       data-slot="grid-summary-cell"
-      className={cn("p-0.5", className)}
+      className={cn("p-0.5 [--summary-bg:var(--background)]", className)}
       onFocus={(event) => {
         setArmed(true);
         onFocus?.(event);
@@ -2454,6 +2463,7 @@ export function GridSummaryCell({
                 // edges (the cell's `p-0.5`), with the state layer's wash and no border (not a chip).
                 "h-8 w-full min-w-0 flex-1 gap-1 rounded-item border-0 ps-2 pe-2 text-xs text-muted-foreground data-[size=sm]:h-8 data-[size=sm]:rounded-item",
                 SUMMARY_JUSTIFY,
+                chosen && SUMMARY_CHEVRON,
                 // Unsummarised, on a fine pointer, while the cell is neither hovered, keyboard-focused
                 // nor open: nothing shows. Focus handed back to the cell after a pick is not
                 // `:focus-visible`, so choosing None leaves the cell quiet. A touch screen cannot
@@ -2469,24 +2479,37 @@ export function GridSummaryCell({
                 />
               )}
               {/* In a narrow column the name gives way first, then the result ends in "…". */}
-              <span className="min-w-0 shrink-[100] truncate">
-                {chosen ? chosen.label : placeholder}
-              </span>
-              {chosen ? (
-                loading ? (
-                  <Skeleton
-                    data-slot="grid-summary-loading"
-                    className="h-3 w-8"
-                  />
-                ) : (
-                  <span
-                    data-slot="grid-summary-result"
-                    className="min-w-0 truncate font-medium text-foreground tabular-nums"
-                  >
-                    {result}
+              {chosen && loading && result == null ? (
+                <Skeleton
+                  data-slot="grid-summary-loading"
+                  className="h-3 w-12"
+                />
+              ) : (
+                <>
+                  <span className="min-w-0 shrink-[100] truncate">
+                    {chosen ? chosen.label : placeholder}
                   </span>
-                )
-              ) : null}
+                  {chosen ? (
+                    <span className="relative flex min-w-0">
+                      <span
+                        data-slot="grid-summary-result"
+                        className={cn(
+                          "min-w-0 truncate font-medium text-foreground tabular-nums",
+                          loading && "invisible",
+                        )}
+                      >
+                        {result}
+                      </span>
+                      {loading ? (
+                        <Skeleton
+                          data-slot="grid-summary-loading"
+                          className="absolute inset-0 my-auto h-3"
+                        />
+                      ) : null}
+                    </span>
+                  ) : null}
+                </>
+              )}
             </SelectTrigger>
             <SelectContent
               alignItemWithTrigger={false}

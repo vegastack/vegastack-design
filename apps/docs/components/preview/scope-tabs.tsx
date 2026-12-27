@@ -127,6 +127,29 @@ export function scopeTabsFolded(): ReactNode {
   );
 }
 
+/** Narrow room, `overflow="rest"`: the tabs that fit stay, the rest are in a menu. */
+export function scopeTabsRest(): ReactNode {
+  const [view, setView] = useState("all");
+  return (
+    <Wrapper className="justify-start">
+      <div className="w-72">
+        <ScopeTabs
+          label="Views"
+          overflow="rest"
+          value={view}
+          onValueChange={setView}
+          items={[
+            { value: "all", label: "All orders", icon: <Table2 /> },
+            { value: "status", label: "By status", icon: <SquareKanban /> },
+            { value: "late", label: "Late this month", icon: <Table2 /> },
+            { value: "large", label: "Large orders", icon: <Table2 /> },
+          ]}
+        />
+      </div>
+    </Wrapper>
+  );
+}
+
 /** Saved views: locked and changed marks, a "Mine" section, a + menu and the current view's ⋯. */
 export function scopeTabsViews(): ReactNode {
   const [view, setView] = useState("all");

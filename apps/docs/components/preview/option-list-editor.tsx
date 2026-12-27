@@ -114,6 +114,37 @@ export function optionListEditorPage(): ReactNode {
   );
 }
 
+/** On a settings page, a list without colours: no dot, the note and the number at the end. */
+export function optionListEditorPlain(): ReactNode {
+  return (
+    <Wrapper className="block bg-background">
+      <div className="mx-auto w-full max-w-xl">
+        <Editor
+          variant="page"
+          reorderable
+          menuItems={["rename", "deactivate", "merge", "delete"]}
+          labels={{ add: "Add role", list: "Contact roles" }}
+          initial={[
+            { id: "decides", label: "Decision maker", usage: "On 38 deals" },
+            {
+              id: "champion",
+              label: "Champion",
+              note: "Set on new contacts",
+              usage: "On 21 deals",
+            },
+            {
+              id: "evaluator",
+              label: "Technical evaluator",
+              usage: "On 9 deals",
+            },
+            { id: "user", label: "End user" },
+          ]}
+        />
+      </div>
+    </Wrapper>
+  );
+}
+
 /** Loading, empty and read only. */
 export function optionListEditorStates(): ReactNode {
   return (

@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.210.0 sha256-yOOYHRdkzd5ytIhaIaj1Kq5G5MUgTG4b58Mgthl5YuY=
+// @vegastack field-cell@0.210.0 sha256-MRojx02Cb+5qHj5eUzP1s7mrLh1kFOf+2cWNvVNXars=
 
 "use client";
 
@@ -14,9 +14,10 @@ import {
   CircleDot,
   CircleUser,
   Clock,
-  DollarSign,
+  Coins,
   Globe,
   Hash,
+  Icon,
   Link2,
   ListChecks,
   MapPin,
@@ -193,12 +194,15 @@ export const FIELD_TYPE_LABELS: Readonly<Record<FieldType, string>> = {
   updated_by: "Updated by",
 };
 
-/** Each field type's glyph (a lucide icon): a column header's leading icon, a type picker's. */
+/**
+ * Each field type's glyph (a lucide icon): a column header's leading icon, a type picker's. A
+ * currency's is a neutral coin; `FieldTypeIcon` draws the sign of the currency it is given.
+ */
 export const FIELD_TYPE_ICONS: Readonly<Record<FieldType, LucideIcon>> = {
   text: Text,
   long_text: TextQuote,
   number: Hash,
-  currency: DollarSign,
+  currency: Coins,
   percent: Percent,
   date: Calendar,
   datetime: CalendarClock,
@@ -227,6 +231,28 @@ export interface FieldTypeIconProps extends Omit<
 > {
   /** The field's type. */
   type: FieldType;
+  /**
+   * A currency field's ISO code, or the one a new field would take: its sign (₹, €, $) is the icon.
+   * Without one, or for a currency with no short sign, the icon is a coin.
+   * @default undefined
+   */
+  currency?: string;
+}
+
+/** A currency's short sign ("₹", "R$"), or `null` where it has only its code ("CHF"). */
+function currencySign(code: string): string | null {
+  try {
+    const sign = new Intl.NumberFormat("en", {
+      style: "currency",
+      currency: code,
+      currencyDisplay: "narrowSymbol",
+    })
+      .formatToParts(0)
+      .find((part) => part.type === "currency")?.value;
+    return sign && [...sign].length <= 2 ? sign : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -234,12 +260,45 @@ export interface FieldTypeIconProps extends Omit<
  * (`FIELD_TYPE_LABELS`). Sized by its slot (a header's icon, a picker row's).
  *
  * @example
- * <FieldTypeIcon type="currency" />
+ * <FieldTypeIcon type="currency" currency="INR" />
  */
-export function FieldTypeIcon({ type, ...props }: FieldTypeIconProps) {
-  const Icon = FIELD_TYPE_ICONS[type];
+export function FieldTypeIcon({
+  type,
+  currency,
+  ...props
+}: FieldTypeIconProps) {
+  const sign = type === "currency" && currency ? currencySign(currency) : null;
+  if (sign)
+    return (
+      <Icon
+        iconNode={[]}
+        aria-hidden
+        data-slot="field-type-icon"
+        data-type={type}
+        {...props}
+        fill="currentColor"
+        stroke="none"
+      >
+        <text
+          x="12"
+          y="12"
+          textAnchor="middle"
+          dominantBaseline="central"
+          fontSize={[...sign].length > 1 ? 16 : 22}
+          fontWeight="500"
+        >
+          {sign}
+        </text>
+      </Icon>
+    );
+  const TypeIcon = FIELD_TYPE_ICONS[type];
   return (
-    <Icon aria-hidden data-slot="field-type-icon" data-type={type} {...props} />
+    <TypeIcon
+      aria-hidden
+      data-slot="field-type-icon"
+      data-type={type}
+      {...props}
+    />
   );
 }
 
@@ -371,7 +430,7 @@ export interface FieldConfig {
    * @default undefined
    */
   onCreateOption?: (label: string) => Promise<FieldChoiceOption>;
-  /** A currency field's ISO code. @default "USD" */
+  /** A currency field's ISO code. Without one an amount shows no sign. @default undefined */
   currency?: string;
   /** Decimal places a number, currency or percent shows. @default the value's own */
   decimals?: number;
@@ -560,8 +619,8 @@ function localeOf(
   config: FieldConfig,
   numbers: NumberFormat | undefined,
 ): string | undefined {
-  if (type !== "currency") return numbers && numberLocale(numbers);
-  const currency = config.currency ?? "USD";
+  const { currency } = config;
+  if (type !== "currency" || !currency) return numbers && numberLocale(numbers);
   if (numbers) return amountLocale(currency, numbers);
   return currency.toUpperCase() === "INR"
     ? amountLocale(currency, { style: null, language: null })
@@ -582,9 +641,9 @@ function formatNumber(
           minimumFractionDigits: config.decimals,
           maximumFractionDigits: config.decimals,
         };
-  const currency = config.currency ?? "USD";
+  const { currency } = config;
   const options: Intl.NumberFormatOptions =
-    type === "currency"
+    type === "currency" && currency
       ? { style: "currency", currency, ...digits }
       : type === "percent"
         ? { style: "percent", maximumFractionDigits: 2, ...digits }
@@ -877,6 +936,8 @@ function LinkNameDisclosure({
 }) {
   const ref = React.useRef<HTMLSpanElement | null>(null);
   const [chipFocusable, setChipFocusable] = React.useState(false);
+  // A chip that opens a card names itself there: one name, one window.
+  const [chipCard, setChipCard] = React.useState(false);
   // The host's chip provider decides what the chip renders: reading it re-renders this wrapper
   // with the chip, so the check below runs again whenever the provider changes.
   const resolver = useInlineChipResolver();
@@ -885,9 +946,12 @@ function LinkNameDisclosure({
       ref.current?.querySelector("a[href], [tabindex]:not([tabindex='-1'])") !=
         null,
     );
+    setChipCard(
+      ref.current?.querySelector("[data-inline-chip-has-card]") != null,
+    );
   }, [resolver, children]);
   return (
-    <Tooltip>
+    <Tooltip disabled={chipCard}>
       <TooltipTrigger
         render={
           <span
@@ -1266,7 +1330,7 @@ export function FieldCellDisplay({
       if (typeof value !== "string" || !value) return empty;
       const text =
         type === "date"
-          ? formatCalendarDate(value, { dateFormat })
+          ? formatCalendarDate(value, { dateFormat, timeZone, year: "other" })
           : formatDateTime(value, { timeZone, dateFormat });
       return root(
         cell ? (
@@ -1739,11 +1803,11 @@ function NumberInput({
   const [round, setRound] = React.useState(0);
   const focused = React.useRef(false);
   const format: Intl.NumberFormatOptions =
-    type === "currency"
-      ? { style: "currency", currency: config.currency ?? "USD" }
+    type === "currency" && config.currency
+      ? { style: "currency", currency: config.currency }
       : type === "percent"
         ? { style: "percent" }
-        : { useGrouping: false };
+        : { useGrouping: type === "currency" };
   const read = (text: string) => {
     const mark = decimalMark(locale);
     const parts = new Intl.NumberFormat(locale, format).formatToParts(1.5);
@@ -2255,7 +2319,7 @@ function ChoiceCellEditor({
         variant="ghost"
         data-slot="field-cell-choice-trigger"
         // No wash: the cell is what is being edited, not a button on it.
-        className="h-auto min-h-8 w-full min-w-0 shrink justify-start gap-1 px-3.75 py-0.5 text-start font-normal hover:not-focus-visible:bg-none aria-expanded:bg-transparent"
+        className="h-auto min-h-8 w-full min-w-0 shrink justify-start gap-1 px-1.75 py-0.5 text-start font-normal hover:not-focus-visible:bg-none aria-expanded:bg-transparent"
       >
         {chosen.slice(0, CHOICES_SHOWN).map((option) => (
           <FieldChoiceBadge key={option.id} hue={option.hue}>
@@ -2538,11 +2602,11 @@ const SETTLE_MS = 350;
 
 /**
  * Strips the box the DS draws around an input and a number field: the cell editor's host is it. The
- * text stands exactly where the resting cell has it (its padding and the display's, less the host's
+ * text stands exactly where the resting cell has it (the display's 10px, less the host's
  * line), so opening the editor moves nothing.
  */
 const CELL_BARE =
-  "[&_[data-slot=input]]:px-4 [&_[data-slot$=picker-trigger]]:ps-3.75 [&_[data-slot$=picker-trigger]>svg]:hidden " +
+  "[&_[data-slot=input]]:px-2 [&_[data-slot$=picker-trigger]]:ps-1.75 [&_[data-slot$=picker-trigger]>svg]:hidden " +
   "[&_[data-slot=input]]:border-0 [&_[data-slot=input]]:bg-transparent [&_[data-slot=input]]:shadow-none dark:[&_[data-slot=input]]:bg-transparent " +
   "[&_[data-slot=input-group]]:border-0 [&_[data-slot=input-group]]:bg-transparent [&_[data-slot=input-group]]:shadow-none dark:[&_[data-slot=input-group]]:bg-transparent " +
   "[&_[data-slot=input]]:aria-invalid:text-destructive [&_[data-slot=input-group-control]]:aria-invalid:text-destructive " +
@@ -2657,7 +2721,7 @@ function CellTextBox({
       placeholder={placeholder}
       aria-invalid={invalid || undefined}
       value={value}
-      className="relative block max-h-60 min-h-8 w-full overflow-y-auto px-4 py-1.5 leading-5"
+      className="relative block max-h-60 min-h-8 w-full overflow-y-auto px-2 py-1.5 leading-5"
       onChange={(event) => onChange(event.target.value.replace(/\r?\n/g, " "))}
     />
   );
@@ -3227,6 +3291,8 @@ function FieldCellEditorBody({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const drafted = DRAFT_TYPES.has(type) || typedDate;
+  // The text a save was refused for: the cell's line is red until it is changed.
+  const [refusedDraft, setRefusedDraft] = React.useState<FieldValue>(null);
   // The move a picker's choice carries: Enter (down, Shift+Enter up) chose it, a click didn't.
   const pickMove = React.useRef<EditableCellMove | undefined>(undefined);
   const typedText = typedDate && typeof draft === "string" ? draft.trim() : "";
@@ -3284,7 +3350,9 @@ function FieldCellEditorBody({
   const refuse = () => {
     if (done.current) return;
     const typed = typeof draft === "string" ? draft.trim() : "";
-    if (typed) onRefuse?.(typed);
+    if (!typed) return;
+    setRefusedDraft(draft);
+    onRefuse?.(typed);
   };
 
   if (cellLong)
@@ -3307,7 +3375,7 @@ function FieldCellEditorBody({
           seed={seed}
           config={config}
           maxHeight="15rem"
-          className="px-4 py-1.5"
+          className="px-2 py-1.5"
           onCommit={(next) => commit(next)}
           onCancel={cancel}
         />
@@ -3462,6 +3530,11 @@ function FieldCellEditorBody({
       data-slot="field-cell-editor"
       data-type={type}
       data-variant={variant}
+      data-refused={
+        drafted && refusedDraft !== null && refusedDraft === draft
+          ? ""
+          : undefined
+      }
       className={cn("flex min-w-0 flex-1 items-center", cell && CELL_BARE)}
       onKeyDownCapture={(event) => {
         // IME composition never commits, chooses or moves: the key stops here, before any control
@@ -4190,6 +4263,17 @@ function LongTextPropertyEditor({
 }
 
 /**
+ * A number edited in its property row: − and + stand together at the box's end, so the number stays
+ * where it was. On a touch screen they keep their size; the target of each is 44px high, and that of
+ * the + reaches past the box's end to 44px wide (the − stands between the number and the +).
+ */
+const PROPERTY_NUMBER_CLASS =
+  "[&_[data-slot=number-field]>[data-slot=input-group-control]]:ps-2.5 [&_[data-slot=input-group-addon]:has(>[data-slot=number-field-decrement])]:order-last " +
+  "[&_[data-slot=number-field-decrement]]:rounded-none [&_[data-slot=number-field-decrement]]:border-s [&_[data-slot=number-field-decrement]]:border-e-0 [&_[data-slot=number-field-decrement]]:border-s-input " +
+  "pointer-coarse:[&_[data-slot=number-field]]:overflow-visible pointer-coarse:[&_[data-slot=number-field]_button]:after:-inset-y-1.75 pointer-coarse:[&_[data-slot=number-field]_button]:after:start-0 " +
+  "pointer-coarse:[&_[data-slot=number-field-decrement]]:after:end-0 pointer-coarse:[&_[data-slot=number-field-increment]]:after:-end-4";
+
+/**
  * `FieldProperty` — one field as a record's property row, inside a `PropertyList`: its name on
  * the left and its value on the right, drawn exactly as the grid draws it (`FieldCellDisplay` —
  * choice badges, avatars, link chips, files), with no box at rest and a quiet wash on hover. A
@@ -4431,11 +4515,12 @@ export function FieldProperty({
           // stays where the resting value's text was and the row keeps its height.
           "[&>[data-slot=editable-cell]:has(>[data-slot=field-cell-editor])]:w-full [&>[data-slot=editable-cell]:has(>[data-slot=field-property-long-text])]:w-full",
           "[&>[data-slot=editable-cell]>[data-slot=field-cell-editor]]:-ms-[calc(var(--spacing)*2.5+1px)]",
+          PROPERTY_NUMBER_CLASS,
           // A one-character value ("2") is still a 24px target.
           "[&>[data-slot=editable-cell]_[data-slot=editable-cell-display]]:min-w-6",
           type === "single_choice" || type === "multi_choice"
-            ? "[&>[data-slot=editable-cell]>[data-slot=field-cell-editor]]:-mt-2 [&>[data-slot=editable-cell]>[data-slot=field-cell-editor]]:-mb-1"
-            : "[&>[data-slot=editable-cell]>[data-slot=field-cell-editor]]:-mt-1.5 [&>[data-slot=editable-cell]>[data-slot=field-cell-editor]]:-mb-0.5",
+            ? "[&>[data-slot=editable-cell]>[data-slot=field-cell-editor]]:-mt-2 [&>[data-slot=editable-cell]>[data-slot=field-cell-editor]]:-mb-2"
+            : "[&>[data-slot=editable-cell]>[data-slot=field-cell-editor]]:-mt-1.5 [&>[data-slot=editable-cell]>[data-slot=field-cell-editor]]:-mb-1.5",
         )}
         onKeyDown={
           still ||

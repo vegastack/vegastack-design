@@ -2,6 +2,8 @@
 # decisions: BRD-1, DOC-1, DOC-2, OVL-13, BRD-12, MOT-16, OVL-29
 # hunks:
 #   OVL-13: one card is open at a time (`OneCardOpen` closes the others, never a card this one stands in).
+#   OVL-13: `anchor` passes through to the Positioner, so a card can stand beside a whole panel
+#     instead of its trigger; upstream always anchors to the trigger.
 #   OVL-29 (operator 16-12-2026 (Round 3, via coordinator), "8px (Recommended)"): the Positioner keeps `FLOATING.collisionPadding` (8px,
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
@@ -25,7 +27,7 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/hover-card.tsx b/hover-card.tsx
-index 1856809..d37864f 100644
+index 1856809..c3779a6 100644
 --- a/hover-card.tsx
 +++ b/hover-card.tsx
 @@ -1,16 +1,64 @@
@@ -99,9 +101,17 @@ index 1856809..d37864f 100644
  }
  
  function HoverCardContent({
-@@ -25,26 +73,35 @@ function HoverCardContent({
+@@ -19,32 +67,43 @@ function HoverCardContent({
+   sideOffset = 4,
+   align = "center",
+   alignOffset = 4,
++  anchor,
+   ...props
+ }: PreviewCardPrimitive.Popup.Props &
+   Pick<
      PreviewCardPrimitive.Positioner.Props,
-     "align" | "alignOffset" | "side" | "sideOffset"
+-    "align" | "alignOffset" | "side" | "sideOffset"
++    "align" | "alignOffset" | "anchor" | "side" | "sideOffset"
    >) {
 +  const themeScope = useInternalThemeScope();
 +
@@ -116,6 +126,7 @@ index 1856809..d37864f 100644
 +        )}
          align={align}
          alignOffset={alignOffset}
++        anchor={anchor}
          side={side}
          sideOffset={sideOffset}
 -        className="isolate z-50"

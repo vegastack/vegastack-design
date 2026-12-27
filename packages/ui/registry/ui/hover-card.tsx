@@ -1,4 +1,4 @@
-// @vegastack hover-card@0.211.0 sha256-P4LKou7VBCNqkMDUeoabQFVSd6mwpfnjuDC9gDbqZ3o=
+// @vegastack hover-card@0.211.0 sha256-kpi17KwZdwUTRBnLtu5GH1aoxotXIC73cGZUvZFJPXU=
 
 "use client";
 
@@ -69,11 +69,12 @@ function HoverCardContent({
   sideOffset = 4,
   align = "center",
   alignOffset = 4,
+  anchor,
   ...props
 }: PreviewCardPrimitive.Popup.Props &
   Pick<
     PreviewCardPrimitive.Positioner.Props,
-    "align" | "alignOffset" | "side" | "sideOffset"
+    "align" | "alignOffset" | "anchor" | "side" | "sideOffset"
   >) {
   const themeScope = useInternalThemeScope();
 
@@ -88,6 +89,7 @@ function HoverCardContent({
         )}
         align={align}
         alignOffset={alignOffset}
+        anchor={anchor}
         side={side}
         sideOffset={sideOffset}
         collisionPadding={FLOATING.collisionPadding}
