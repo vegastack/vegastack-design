@@ -978,7 +978,8 @@ export function ScopeTabs<K extends string = string>({
   // A toolbar's views keep what fits ("+2"); on a phone they are one menu with the `+` in it.
   const hostFold = React.useContext(TabsFoldContext);
   const overflow = overflowProp ?? hostFold ?? "menu";
-  const menuOnly = overflowProp == null && hostFold === "menu";
+  /** A toolbar's views on a phone (CSS, so the server's HTML already has it): one filled menu. */
+  const phoneMenu = overflowProp == null && hostFold === "rest" && !links;
   const mode =
     modeProp ??
     (items.length > 0 && items.every((item) => item.href) ? "links" : "state");
@@ -1032,11 +1033,12 @@ export function ScopeTabs<K extends string = string>({
     },
     deps: [layoutKey, onCreate != null, hasActions],
   });
-  const folded = fold.folded || menuOnly;
+  const folded = fold.folded;
   /** Not measured yet: a phone gets the folded row, a wider page the tabs. */
   const foldedOnPhone =
-    !fold.measured &&
-    foldsOnPhone(items, variant === "default" || variant === "track");
+    phoneMenu ||
+    (!fold.measured &&
+      foldsOnPhone(items, variant === "default" || variant === "track"));
   const strip = React.useRef<HTMLDivElement>(null);
   const restTabs = useRestTabs(
     strip,
@@ -1119,7 +1121,7 @@ export function ScopeTabs<K extends string = string>({
   const single = kinds.length === 1 ? kinds[0] : undefined;
 
   const createControl =
-    onCreate && !merged && !createInTab && !menuOnly ? (
+    onCreate && !merged && !createInTab ? (
       single ? (
         <Button
           variant="ghost"
@@ -1127,6 +1129,8 @@ export function ScopeTabs<K extends string = string>({
           aria-label={single.label}
           data-slot="scope-tabs-create"
           data-fold-reserve=""
+          // On a phone in a toolbar the + is "New view" in the views menu.
+          className={phoneMenu ? "max-sm:hidden" : undefined}
           onClick={() => onCreate(single.value)}
         >
           <Plus />
@@ -1141,6 +1145,7 @@ export function ScopeTabs<K extends string = string>({
                 aria-label={labels.create}
                 data-slot="scope-tabs-create"
                 data-fold-reserve=""
+                className={phoneMenu ? "max-sm:hidden" : undefined}
               >
                 <Plus />
               </Button>
@@ -1338,6 +1343,7 @@ export function ScopeTabs<K extends string = string>({
               aria-label={labels.rest(rest.length)}
               className={cn(
                 "shrink-0 font-normal text-muted-foreground tabular-nums",
+                phoneMenu && "max-sm:hidden",
                 variant === "capsule"
                   ? "h-8 rounded-capsule px-3.5 text-sm"
                   : "h-7 rounded-segment px-2.5 text-small",
@@ -1381,7 +1387,7 @@ export function ScopeTabs<K extends string = string>({
                 foldedOnPhone && !folded && "sm:hidden",
                 variant === "capsule"
                   ? "h-8 rounded-capsule px-3.5 text-sm"
-                  : menuOnly
+                  : phoneMenu
                     ? // A phone toolbar's views: the current one, filled, at a button's 36px.
                       "h-9 rounded-control bg-state-tile ps-3 pe-2 text-sm"
                     : "h-7 rounded-segment px-2.5 text-small",
@@ -1449,7 +1455,7 @@ export function ScopeTabs<K extends string = string>({
               {tabMenu}
             </>
           ) : null}
-          {menuOnly && createGroup && !createInTab && !merged ? (
+          {phoneMenu && createGroup && !createInTab && !merged ? (
             <>
               <DropdownMenuSeparator />
               {createGroup}
