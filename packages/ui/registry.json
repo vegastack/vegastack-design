@@ -2515,9 +2515,9 @@
         "@vegastack/relative-time",
         "@vegastack/toast",
         "@vegastack/use-media-query",
-        "@vegastack/add-filter-menu",
         "@vegastack/select",
-        "@vegastack/panel-row"
+        "@vegastack/panel-row",
+        "@vegastack/dropdown-menu"
       ],
       "files": [
         {
@@ -16619,7 +16619,11 @@
         "@vegastack/design@^0.57.0",
         "@vegastack/design-tokens@^0.57.0"
       ],
-      "registryDependencies": ["@vegastack/input-group", "@vegastack/button"],
+      "registryDependencies": [
+        "@vegastack/input-group",
+        "@vegastack/button",
+        "@vegastack/spinner"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/search-input.tsx",

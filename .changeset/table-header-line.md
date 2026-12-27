@@ -1,0 +1,11 @@
+---
+"@vegastack/ui": minor
+---
+
+🧭 **One header for every list and table.** The views lead the row, and Search, Filter, Sort and View options follow as quiet icons before the page's primary. A set tool carries a dot, and its count is in its tooltip ("Filter (2)") and its accessible name; the number no longer shows on the button.
+
+- `ListToolbar` `filter.menu`: Filter opens the page's filter menu (it receives the Filter button as its trigger). The filter row then shows only while a filter or sort is set and goes with the last chip; the first row never moves.
+- `FilterRow`: chips read "Status is Ordered" (`operator`) and carry their ×; the focus moves to the next ×, and back to Filter after the last one. New `sorts` ("↑ Due ×") and `saveView` (Save view with Save for everyone, Save as personal view, Copy link and Reset, shown while the view is changed; `canSaveForEveryone: false` offers only a personal view). Chips that don't fit fold into "+2" on a wide screen; on a phone they scroll and Save view stays at the end. Clear is a text button, shown from two items.
+- `ListToolbar` `answer` and the new `ListToolbarAnswer`: the answer to a question asked in the search, one line above the rows. `search.pending` shows a spinner in the field (`SearchInput` `pending`).
+- An open inline search is 280px wide and stays beside the views where both fit.
+- `DisplayMenu` is "View options" by default. Fields are rows with the field's icon and a switch, with `columns.onAdd` for New field; new `group` (Group as its own page, `lead` for a board) and `pages` (what a view adds, such as a calendar's Date and Colour). Row height is a segmented choice.

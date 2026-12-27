@@ -47,7 +47,15 @@ export interface ListToolbarContextValue {
   foldedEdit: readonly ListToolbarMenuItem[] | null;
   /** A FilterRow reports how many filters are applied. */
   reportFilterCount: (count: number | null) => void;
-  /** Close the filter row and hand focus back to the Filter tool — `FilterRow`'s Clear. */
+  /**
+   * A FilterRow reports everything it holds (filters, sorts, set facets): with a filter menu the
+   * row shows while that is above 0.
+   */
+  reportRowItems: (count: number | null) => void;
+  /**
+   * Close the filter row and hand focus back to the Filter tool — `FilterRow`'s Clear. With a filter
+   * menu the row goes by itself once it is empty; only the focus moves.
+   */
   closeFilterRow: () => void;
 }
 

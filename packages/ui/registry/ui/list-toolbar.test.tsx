@@ -912,3 +912,82 @@ test("phonePrimary float: on a phone the main button shows, and makes way for th
   await screen.getByText("Unpick", { exact: true }).click();
   await expect.element(add).toBeVisible();
 });
+
+test("a set tool shows a dot, never a number: its count is in its tooltip and its name", async () => {
+  const screen = await render(
+    <div style={{ width: 900 }}>
+      <ListToolbar
+        search={{ value: "", onValueChange: () => {}, placeholder: "Search" }}
+        filter={{ count: 2 }}
+        filterRow={<FilterRow chips={[]} />}
+        sort={{ content: null }}
+      />
+    </div>,
+  );
+  const filter = screen.getByRole("button", { name: /^Filter/ });
+  const node = filter.element() as HTMLElement;
+  expect(node.hasAttribute("data-dot")).toBe(true);
+  expect(node.textContent).not.toMatch(/\d/);
+  expect(node.getAttribute("aria-label")).toContain("2 active");
+  await filter.hover();
+  await vi.waitFor(() =>
+    expect(
+      document.querySelector('[data-slot="tooltip-content"]')?.textContent,
+    ).toBe("Filter (2)"),
+  );
+  // A tool at its default has no dot.
+  const sort = screen.getByRole("button", { name: /^Sort/ });
+  expect((sort.element() as HTMLElement).hasAttribute("data-dot")).toBe(false);
+});
+
+test("with a filter menu, the second row shows only while it holds something, and the first row never moves", async () => {
+  function Page() {
+    const [chips, setChips] = React.useState<string[]>([]);
+    return (
+      <div style={{ width: 900 }}>
+        <ListToolbar
+          search={{ value: "", onValueChange: () => {}, placeholder: "Search" }}
+          filter={{
+            count: chips.length,
+            menu: (trigger) =>
+              React.cloneElement(
+                trigger as React.ReactElement<{ onClick?: () => void }>,
+                { onClick: () => setChips(["s"]) },
+              ),
+          }}
+          filterRow={
+            <FilterRow
+              chips={chips.map((id) => ({
+                id,
+                label: "Status",
+                operator: "is",
+                value: "Ordered",
+                onRemove: () => setChips([]),
+              }))}
+            />
+          }
+        />
+      </div>
+    );
+  }
+  const screen = await render(<Page />);
+  const row = () =>
+    document.querySelector<HTMLElement>('[data-slot="list-toolbar-filter-row"]');
+  const shown = () => row() != null && !row()!.inert;
+  const top = () =>
+    document
+      .querySelector('[data-slot="list-toolbar-row"]')!
+      .getBoundingClientRect().top;
+  const before = top();
+  expect(shown()).toBe(false);
+  await screen.getByRole("button", { name: /^Filter/ }).click();
+  await vi.waitFor(() => expect(shown()).toBe(true));
+  expect(top()).toBe(before);
+  // The last chip's × takes the row away and hands focus back to Filter.
+  await screen.getByRole("button", { name: "Clear Status" }).click();
+  await vi.waitFor(() => expect(shown()).toBe(false));
+  expect(top()).toBe(before);
+  await expect
+    .element(screen.getByRole("button", { name: /^Filter/ }))
+    .toHaveFocus();
+});

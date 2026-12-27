@@ -3,15 +3,20 @@
 import * as React from "react";
 import type { ReactNode } from "react";
 import {
+  CalendarDays,
+  Check,
+  ChevronRight,
   CircleDot,
   Download,
   Flag,
+  Hash,
   Link2,
+  Palette,
   Plus,
-  Redo2,
   RotateCcw,
   Sparkles,
-  Undo2,
+  Type,
+  UserPlus,
   UserRound,
 } from "lucide-react";
 import { Wrapper } from "./wrapper";
@@ -26,14 +31,17 @@ import {
 } from "@/components/ui/filter-row";
 import {
   ListToolbar,
+  ListToolbarAnswer,
+  ListToolbarDrillHeader,
   ListToolbarMenu,
+  ListToolbarPopover,
   type ListToolbarLayoutValue,
 } from "@/components/ui/list-toolbar";
+import { toast } from "@/components/ui/toast";
+import { cn } from "@/lib/cn";
+import { panelRowClasses } from "@/lib/panel-row";
 import {
-  FilterBuilder,
   SortBuilder,
-  type FilterField,
-  type FilterNode,
   type SortBuilderEntry,
 } from "@/components/ui/filter-builder";
 import {
@@ -83,46 +91,6 @@ function PageFrame({
       <h2 className="m-0 text-xl font-semibold">{title}</h2>
       {children}
     </div>
-  );
-}
-
-type AdvancedGroup = Extract<FilterNode<string>, { type: "group" }>;
-const ADVANCED_FIELDS: FilterField<string>[] = [
-  {
-    key: "stage",
-    label: "Stage",
-    type: "text",
-    operators: [
-      { value: "is", label: "is" },
-      { value: "is-not", label: "is not" },
-    ],
-  },
-  {
-    key: "owner",
-    label: "Owner",
-    type: "text",
-    operators: [
-      { value: "is", label: "is" },
-      { value: "is-empty", label: "is empty", requiresValue: false },
-    ],
-  },
-];
-
-/** "Advanced filter": the condition builder, drilled into inside + Filter's popover. */
-function AdvancedFilter() {
-  const [tree, setTree] = React.useState<AdvancedGroup>({
-    type: "group",
-    op: "and",
-    children: [
-      { type: "condition", field: "stage", operator: "is", value: "Qualified" },
-    ],
-  });
-  return (
-    <FilterBuilder<string>
-      vocabulary={ADVANCED_FIELDS}
-      value={tree}
-      onValueChange={setTree}
-    />
   );
 }
 
@@ -431,13 +399,220 @@ export function listToolbarWidths(): ReactNode {
   );
 }
 
+/* --- The table header: views, the quiet tools, the second row, the answer -------------------- */
+
+type RequestRow = {
+  id: string;
+  name: string;
+  status: string;
+  due: string;
+  owner: string;
+  qty: number;
+};
+const REQUESTS: RequestRow[] = [
+  { id: "r1", name: "Oak flooring", status: "Ordered", due: "2027-01-08", owner: "Alex Kim", qty: 40 },
+  { id: "r2", name: "Marble tiles", status: "Quoted", due: "2027-01-12", owner: "Sam Lee", qty: 120 },
+  { id: "r3", name: "Brass fittings", status: "Ordered", due: "2027-01-05", owner: "Sam Lee", qty: 18 },
+  { id: "r4", name: "Wall paint", status: "Delivered", due: "2026-12-30", owner: "Jo Park", qty: 25 },
+  { id: "r5", name: "Glass panels", status: "Quoted", due: "2027-01-20", owner: "Alex Kim", qty: 6 },
+  { id: "r6", name: "Light fixtures", status: "Ordered", due: "2027-01-15", owner: "Jo Park", qty: 32 },
+];
+const REQUEST_STATUSES = ["Quoted", "Ordered", "Delivered"];
+const REQUEST_OWNERS = ["Alex Kim", "Jo Park", "Sam Lee"];
+const REQUEST_FIELDS = [
+  { key: "name", label: "Name", icon: <Type aria-hidden /> },
+  { key: "status", label: "Status", icon: <CircleDot aria-hidden /> },
+  { key: "due", label: "Due", icon: <CalendarDays aria-hidden /> },
+  { key: "owner", label: "Owner", icon: <UserRound aria-hidden /> },
+  { key: "qty", label: "Qty", icon: <Hash aria-hidden /> },
+] as const;
+type RequestKey = (typeof REQUEST_FIELDS)[number]["key"];
+type RequestFilter = { key: "status" | "owner"; value: string };
+
+/**
+ * Filter's menu: the fields, then one field's values. Picking a value adds its chip and closes the
+ * menu, so the second row arrives and the rows move down under it.
+ */
+function RequestFilterMenu({
+  trigger,
+  filters,
+  onPick,
+}: {
+  trigger: React.ReactElement;
+  filters: readonly RequestFilter[];
+  onPick: (filter: RequestFilter) => void;
+}) {
+  const [open, setOpen] = React.useState(false);
+  const [field, setField] = React.useState<"status" | "owner" | null>(null);
+  const values = field === "status" ? REQUEST_STATUSES : REQUEST_OWNERS;
+  return (
+    <ListToolbarPopover
+      title="Filter"
+      trigger={trigger}
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) setField(null);
+      }}
+    >
+      {field == null ? (
+        REQUEST_FIELDS.filter(
+          (option) => option.key === "status" || option.key === "owner",
+        ).map((option) => (
+          <Button
+            key={option.key}
+            variant="ghost"
+            className={cn(panelRowClasses, "w-full justify-start gap-2")}
+            onClick={() => setField(option.key as "status" | "owner")}
+          >
+            <span className="flex text-muted-foreground">{option.icon}</span>
+            <span className="flex-1 text-start">{option.label}</span>
+            <ChevronRight aria-hidden className="text-muted-foreground" />
+          </Button>
+        ))
+      ) : (
+        <>
+          <ListToolbarDrillHeader
+            title={field === "status" ? "Status" : "Owner"}
+            onBack={() => setField(null)}
+          />
+          {values.map((value) => {
+            const on = filters.some(
+              (filter) => filter.key === field && filter.value === value,
+            );
+            return (
+              <Button
+                key={value}
+                variant="ghost"
+                className={cn(panelRowClasses, "w-full justify-start gap-2")}
+                onClick={() => {
+                  onPick({ key: field, value });
+                  setOpen(false);
+                  setField(null);
+                }}
+              >
+                <span className="flex-1 text-start">{value}</span>
+                {on ? <Check aria-hidden /> : null}
+              </Button>
+            );
+          })}
+        </>
+      )}
+    </ListToolbarPopover>
+  );
+}
+
+/** The rows under the header, so the second row's arrival is seen to move them, never the header. */
+function RequestRows({
+  rows,
+  height,
+  dimmed,
+  empty,
+}: {
+  rows: readonly RequestRow[];
+  height: string;
+  dimmed: boolean;
+  empty: React.ReactNode;
+}) {
+  const rowHeight = height === "short" ? "h-8" : height === "tall" ? "h-14" : "h-10";
+  if (rows.length === 0)
+    return (
+      <div className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-block border border-border text-sm text-muted-foreground">
+        {empty}
+      </div>
+    );
+  return (
+    <div
+      role="table"
+      aria-label="Requests"
+      className={cn(
+        "overflow-hidden rounded-block border border-border text-sm transition-opacity duration-fast ease-standard",
+        dimmed && "opacity-50",
+      )}
+    >
+      {rows.map((row) => (
+        <div
+          key={row.id}
+          role="row"
+          className={cn(
+            "grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-3 border-b border-border px-3 last:border-b-0 sm:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]",
+            rowHeight,
+          )}
+        >
+          <span role="cell" className="truncate font-medium">{row.name}</span>
+          <span role="cell" className="truncate text-muted-foreground">{row.status}</span>
+          <span role="cell" className="truncate tabular-nums text-muted-foreground">{row.due}</span>
+          <span role="cell" className="truncate text-muted-foreground max-sm:hidden">{row.owner}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** A question rather than words to find: ends in "?" or starts as one. */
+const isQuestion = (text: string) =>
+  /\?\s*$/.test(text) ||
+  /^(which|what|who|how|when|where|show|list)\b/i.test(text.trim());
+
 export function listToolbarTable(): ReactNode {
   const [view, setView] = React.useState("all");
   const [query, setQuery] = React.useState("");
-  const [sorts, setSorts] = React.useState<SortBuilderEntry[]>([
-    { key: "status", dir: "asc" },
-  ]);
-  const [dirty, setDirty] = React.useState(true);
+  const [filters, setFilters] = React.useState<RequestFilter[]>([]);
+  const [sorts, setSorts] = React.useState<SortBuilderEntry[]>([]);
+  const [saved, setSaved] = React.useState<{
+    filters: RequestFilter[];
+    sorts: SortBuilderEntry[];
+  }>({ filters: [], sorts: [] });
+  const [fields, setFields] = React.useState<Record<RequestKey, boolean>>({
+    name: true,
+    status: true,
+    due: true,
+    owner: true,
+    qty: false,
+  });
+  const [group, setGroup] = React.useState<string | null>(null);
+  const [height, setHeight] = React.useState("medium");
+  const [asking, setAsking] = React.useState(false);
+  const [answer, setAnswer] = React.useState<React.ReactNode>(null);
+  const [noAnswer, setNoAnswer] = React.useState(false);
+
+  const changed =
+    JSON.stringify({ filters, sorts }) !== JSON.stringify(saved);
+  const removeFilter = (target: RequestFilter) =>
+    setFilters((all) =>
+      all.filter(
+        (filter) => !(filter.key === target.key && filter.value === target.value),
+      ),
+    );
+  const addFilter = (next: RequestFilter) =>
+    setFilters((all) =>
+      all.some((filter) => filter.key === next.key && filter.value === next.value)
+        ? all
+        : [...all, next],
+    );
+
+  const words = isQuestion(query) ? "" : query.trim().toLowerCase();
+  let rows = REQUESTS.filter((row) =>
+    (["status", "owner"] as const).every((key) => {
+      const set = filters.filter((filter) => filter.key === key);
+      return set.length === 0 || set.some((filter) => filter.value === row[key]);
+    }),
+  ).filter((row) => words === "" || row.name.toLowerCase().includes(words));
+  for (const sort of [...sorts].reverse())
+    rows = [...rows].sort((a, b) => {
+      const x = String(a[sort.key as keyof RequestRow]);
+      const y = String(b[sort.key as keyof RequestRow]);
+      return sort.dir === "asc" ? x.localeCompare(y) : y.localeCompare(x);
+    });
+
+  const clearAll = () => {
+    setFilters([]);
+    setSorts([]);
+    setAnswer(null);
+    setNoAnswer(false);
+  };
+  const shown = REQUEST_FIELDS.filter((field) => fields[field.key]).length;
+
   return (
     <Wrapper className="block p-4">
       <PageFrame title="Requests">
@@ -454,56 +629,105 @@ export function listToolbarTable(): ReactNode {
               label="Views"
               value={view}
               onValueChange={setView}
+              overflow="rest"
               items={[
-                { value: "all", label: "All requests", changed: dirty },
-                { value: "status", label: "By status", locked: true },
+                { value: "all", label: "All requests" },
+                { value: "open", label: "Open" },
+                { value: "status", label: "By status" },
                 { value: "mine", label: "My requests", section: "Mine" },
               ]}
               onCreate={() => {}}
             />
           }
-          state={
-            dirty ? (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setDirty(false)}
-              >
-                Save view
-              </Button>
-            ) : null
-          }
-          edit={[
-            {
-              id: "undo",
-              label: "Undo",
-              icon: <Undo2 />,
-              shortcut: "⌘Z",
-              onSelect: () => {},
-            },
-            {
-              id: "redo",
-              label: "Redo",
-              icon: <Redo2 />,
-              shortcut: "⇧⌘Z",
-              onSelect: () => {},
-              disabled: true,
-            },
-          ]}
           search={{
             value: query,
-            onValueChange: setQuery,
-            placeholder: "Search rows",
+            onValueChange: (next) => {
+              setQuery(next);
+              if (next === "") {
+                setAnswer(null);
+                setNoAnswer(false);
+              }
+            },
+            placeholder: "Search or ask",
+            variant: "icon",
+            pending: asking,
+            suggestion: {
+              label: "Ask about this table",
+              icon: <Sparkles aria-hidden />,
+              minWords: 2,
+              onSelect: async (question) => {
+                setAsking(true);
+                setAnswer(null);
+                setNoAnswer(false);
+                await new Promise((resolve) => setTimeout(resolve, 900));
+                setAsking(false);
+                if (/marble|weather/i.test(question)) {
+                  setNoAnswer(true);
+                  return false;
+                }
+                addFilter({ key: "status", value: "Ordered" });
+                setSorts([{ key: "due", dir: "asc" }]);
+                setAnswer(
+                  <>
+                    <strong>3 requests</strong> are ordered and not yet delivered; the
+                    first is due <strong>5 Jan</strong>.
+                  </>,
+                );
+              },
+            },
           }}
-          filter={{}}
+          answer={
+            answer != null ? (
+              <ListToolbarAnswer>{answer}</ListToolbarAnswer>
+            ) : noAnswer ? (
+              <ListToolbarAnswer state="none">
+                No answer in this table. Try a field name, such as{" "}
+                <strong>Due</strong> or <strong>Status</strong>.
+              </ListToolbarAnswer>
+            ) : null
+          }
+          filter={{
+            count: filters.length,
+            menu: (trigger) => (
+              <RequestFilterMenu
+                trigger={trigger}
+                filters={filters}
+                onPick={addFilter}
+              />
+            ),
+          }}
           filterRow={
             <FilterRow
-              addFilter={
-                <AddFilterMenu
-                  fields={[{ key: "owner", label: "Owner" }]}
-                  advanced={<AdvancedFilter />}
-                />
-              }
+              chips={filters.map((filter) => ({
+                id: `${filter.key}-${filter.value}`,
+                label: filter.key === "status" ? "Status" : "Owner",
+                operator: "is",
+                value: filter.value,
+                onRemove: () => removeFilter(filter),
+              }))}
+              sorts={sorts.map((sort) => ({
+                id: sort.key,
+                label:
+                  REQUEST_FIELDS.find((field) => field.key === sort.key)?.label ??
+                  sort.key,
+                direction: sort.dir,
+                onRemove: () =>
+                  setSorts((all) => all.filter((entry) => entry.key !== sort.key)),
+              }))}
+              onClear={clearAll}
+              saveView={{
+                changed,
+                onSave: async () => {
+                  await new Promise((resolve) => setTimeout(resolve, 500));
+                  setSaved({ filters, sorts });
+                  toast.add({ title: "View saved" });
+                },
+                onCopyLink: () => toast.add({ title: "Link copied" }),
+                onReset: () => {
+                  setFilters(saved.filters);
+                  setSorts(saved.sorts);
+                },
+              }}
             />
           }
           sort={{
@@ -511,11 +735,7 @@ export function listToolbarTable(): ReactNode {
             count: sorts.length,
             content: (
               <SortBuilder
-                vocabulary={[
-                  { key: "status", label: "Status" },
-                  { key: "due", label: "Due" },
-                  { key: "qty", label: "Qty" },
-                ]}
+                vocabulary={REQUEST_FIELDS.map(({ key, label }) => ({ key, label }))}
                 value={sorts}
                 onChange={setSorts}
               />
@@ -525,47 +745,276 @@ export function listToolbarTable(): ReactNode {
             <DisplayMenu
               columns={{
                 title: "Fields",
-                items: [
-                  { id: "name", label: "Name", visible: true, locked: true },
-                  { id: "company", label: "Company", visible: true },
-                  { id: "qty", label: "Qty", visible: false },
-                ],
-                onToggle: () => {},
+                items: REQUEST_FIELDS.map((field) => ({
+                  id: field.key,
+                  label: field.label,
+                  icon: field.icon,
+                  visible: fields[field.key],
+                  locked: field.key === "name",
+                })),
+                onToggle: (id, visible) =>
+                  setFields((all) => ({ ...all, [id]: visible })),
+                onAdd: () => {},
               }}
-              toggles={[
-                {
-                  id: "empty",
-                  label: "Show empty groups",
-                  checked: false,
-                  onCheckedChange: () => {},
-                },
-              ]}
-              resetLabel="Reset to saved view"
+              group={{
+                value: group,
+                options: REQUEST_FIELDS.filter(
+                  (field) => field.key === "status" || field.key === "owner",
+                ).map(({ key, label, icon }) => ({ value: key, label, icon })),
+                onValueChange: setGroup,
+              }}
+              rowHeight={{
+                value: height,
+                options: [
+                  { value: "short", label: "Short" },
+                  { value: "medium", label: "Medium" },
+                  { value: "tall", label: "Tall" },
+                ],
+                onValueChange: setHeight,
+              }}
+              isDefault={height === "medium" && group == null && shown === 4}
+              onReset={() => {
+                setHeight("medium");
+                setGroup(null);
+              }}
             />
           }
-          more={
-            <ListToolbarMenu
+        />
+        <RequestRows
+          rows={rows}
+          height={height}
+          dimmed={asking}
+          empty={
+            words !== "" ? (
+              <>
+                <span>No rows match “{query.trim()}”</span>
+                <Button variant="outline" size="sm" onClick={() => setQuery("")}>
+                  Clear search
+                </Button>
+              </>
+            ) : (
+              <>
+                <span>No rows match</span>
+                <Button variant="outline" size="sm" onClick={clearAll}>
+                  Clear filters
+                </Button>
+              </>
+            )
+          }
+        />
+      </PageFrame>
+    </Wrapper>
+  );
+}
+
+/** The views of a table in one header row, each view adding its own page to View options. */
+export function listToolbarViews(): ReactNode {
+  const [view, setView] = React.useState<"grid" | "board" | "calendar">("board");
+  const [group, setGroup] = React.useState<string | null>("status");
+  const [colour, setColour] = React.useState("status");
+  return (
+    <Wrapper className="block p-4">
+      <PageFrame title="Requests">
+        <ListToolbar
+          primary={
+            <Button>
+              <Plus aria-hidden />
+              New row
+            </Button>
+          }
+          tabsPlacement="inline"
+          tabs={
+            <ScopeTabs
+              label="Views"
+              value={view}
+              onValueChange={(next) => setView(next as typeof view)}
               items={[
-                {
-                  id: "save",
-                  label: "Save view",
-                  onSelect: () => setDirty(false),
-                },
-                {
-                  id: "save-as",
-                  label: "Save as new view…",
-                  onSelect: () => {},
-                },
-                "separator",
-                {
-                  id: "export",
-                  label: "Export CSV",
-                  icon: <Download />,
-                  onSelect: () => {},
-                },
+                { value: "grid", label: "Grid" },
+                { value: "board", label: "Board" },
+                { value: "calendar", label: "Calendar" },
               ]}
+              onCreate={() => {}}
             />
           }
+          search={{
+            value: "",
+            onValueChange: () => {},
+            placeholder: "Search or ask",
+            variant: "icon",
+          }}
+          filter={{
+            menu: (trigger) => (
+              <RequestFilterMenu trigger={trigger} filters={[]} onPick={() => {}} />
+            ),
+          }}
+          // A calendar is ordered by its dates: no Sort.
+          sort={
+            view === "calendar"
+              ? undefined
+              : {
+                  content: (
+                    <SortMenu
+                      fields={SORT_FIELDS}
+                      value={DEFAULT_SORT}
+                      defaultValue={DEFAULT_SORT}
+                      onValueChange={() => {}}
+                    />
+                  ),
+                }
+          }
+          display={
+            <DisplayMenu
+              pages={
+                view === "calendar"
+                  ? [
+                      {
+                        id: "date",
+                        label: "Date",
+                        icon: <CalendarDays aria-hidden />,
+                        summary: "Due",
+                        content: (
+                          <Button
+                            variant="ghost"
+                            className={cn(panelRowClasses, "w-full justify-between")}
+                          >
+                            Due
+                            <Check aria-hidden />
+                          </Button>
+                        ),
+                      },
+                      {
+                        id: "colour",
+                        label: "Colour",
+                        icon: <Palette aria-hidden />,
+                        summary: colour === "status" ? "Status" : "Owner",
+                        content: ["status", "owner"].map((value) => (
+                          <Button
+                            key={value}
+                            variant="ghost"
+                            className={cn(panelRowClasses, "w-full justify-between")}
+                            onClick={() => setColour(value)}
+                          >
+                            {value === "status" ? "Status" : "Owner"}
+                            {colour === value ? <Check aria-hidden /> : null}
+                          </Button>
+                        )),
+                      },
+                    ]
+                  : undefined
+              }
+              group={
+                view === "calendar"
+                  ? undefined
+                  : {
+                      value: group,
+                      lead: view === "board",
+                      allowNone: view !== "board",
+                      options: REQUEST_FIELDS.filter(
+                        (field) => field.key === "status" || field.key === "owner",
+                      ).map(({ key, label, icon }) => ({ value: key, label, icon })),
+                      onValueChange: setGroup,
+                    }
+              }
+              columns={{
+                title: "Fields",
+                items: REQUEST_FIELDS.map((field) => ({
+                  id: field.key,
+                  label: field.label,
+                  icon: field.icon,
+                  visible: field.key !== "qty",
+                  locked: field.key === "name",
+                })),
+                onToggle: () => {},
+                onAdd: () => {},
+              }}
+            />
+          }
+        />
+      </PageFrame>
+    </Wrapper>
+  );
+}
+
+/**
+ * A list that isn't a table: Members. A visible search field, Filter and Sort, the page's own
+ * primary — no views, no View options, no Save view. The same parts carry Tasks, Sales, Products,
+ * Library and Recordings through the same props.
+ */
+export function listToolbarMembers(): ReactNode {
+  const [query, setQuery] = React.useState("");
+  const [roles, setRoles] = React.useState<string[]>([]);
+  const [sort, setSort] = React.useState<SortMenuValue>({
+    key: "name",
+    direction: "asc",
+  });
+  const fields = [
+    { key: "name", label: "Name", type: "text" as const },
+    { key: "joined", label: "Joined", type: "date" as const },
+  ];
+  return (
+    <Wrapper className="block p-4">
+      <PageFrame title="Members">
+        <ListToolbar
+          primary={
+            <Button>
+              <UserPlus aria-hidden />
+              Invite
+            </Button>
+          }
+          search={{
+            value: query,
+            onValueChange: setQuery,
+            placeholder: "Search members",
+          }}
+          filter={{
+            count: roles.length,
+            menu: (trigger) => (
+              <ListToolbarPopover title="Filter" trigger={trigger}>
+                {["Admin", "Member", "Guest"].map((role) => {
+                  const on = roles.includes(role);
+                  return (
+                    <Button
+                      key={role}
+                      variant="ghost"
+                      className={cn(panelRowClasses, "w-full justify-between")}
+                      onClick={() =>
+                        setRoles((all) =>
+                          on ? all.filter((r) => r !== role) : [...all, role],
+                        )
+                      }
+                    >
+                      {role}
+                      {on ? <Check aria-hidden /> : null}
+                    </Button>
+                  );
+                })}
+              </ListToolbarPopover>
+            ),
+          }}
+          filterRow={
+            <FilterRow
+              chips={roles.map((role) => ({
+                id: role,
+                label: "Role",
+                operator: "is",
+                value: role,
+                onRemove: () => setRoles((all) => all.filter((r) => r !== role)),
+              }))}
+              onClear={() => setRoles([])}
+            />
+          }
+          sort={{
+            content: (
+              <SortMenu
+                fields={fields}
+                value={sort}
+                defaultValue={{ key: "name", direction: "asc" }}
+                onValueChange={setSort}
+              />
+            ),
+            isDefault: sort.key === "name" && sort.direction === "asc",
+            summary: sortSummary(fields, sort),
+          }}
         />
       </PageFrame>
     </Wrapper>

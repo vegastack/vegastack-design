@@ -24003,8 +24003,8 @@
         "@vegastack/design-tokens@^0.57.0"
       ],
       "invariants": [
-        "A column row toggles its column by pointer on the label and by Enter/Space",
-        "Columns drill-in toggles, shows the count change and returns with Back"
+        "A field's whole row is its switch, by pointer and by Enter/Space; a locked field can't turn off; the Fields count follows and Back returns",
+        "Group reports the field picked, and None"
       ],
       "testFiles": ["packages/ui/registry/ui/display-menu.test.tsx"],
       "coverage": {
@@ -30907,6 +30907,9 @@
       ],
       "invariants": [
         "Clear hands focus to + Filter, and a chip editor returns focus to its trigger on Escape",
+        "A chip's × removes it and moves the focus to the next ×",
+        "Clear shows from two items, sorts counted, and with a saved view only while it is changed; Save view shows only while changed",
+        "Save view reports Save for everyone, Save as personal view, Copy link and Reset; without the right, only a personal view is offered",
         "AI-applied filters offer Undo; Clear clears and closes the toolbar's filter row",
         "Date presets resolve to the right ranges (overdue open-ended, week start honoured) and commit on pick",
         "Facets toggle values without reordering rows, clear from their own dropdown, report AI facet edits"
@@ -37283,7 +37286,9 @@
         "An icon search opens with focus, stays while it holds text, and closes on Escape or when left empty, focus never lost; a press beside it is heard before it closes",
         "Search suggestion: Enter searches unless reached, Escape hides then clears, leaving forgets the row",
         "Tabbing through tools shows one tooltip at a time and leaving closes it",
-        "phonePrimary float: on a phone the main button shows, and makes way for the bar of picked rows"
+        "phonePrimary float: on a phone the main button shows, and makes way for the bar of picked rows",
+        "A set tool shows a dot, never a number: its count is in its tooltip and its name",
+        "With a filter menu the second row shows only while it holds something, the first row never moves, and the last chip's × hands focus back to Filter"
       ],
       "testFiles": ["packages/ui/registry/ui/list-toolbar.test.tsx"],
       "coverage": {

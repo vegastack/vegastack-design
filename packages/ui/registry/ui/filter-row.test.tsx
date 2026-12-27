@@ -27,6 +27,7 @@ test("Clear hands focus to + Filter when the chips it removes held the first pla
   function Harness() {
     const [chips, setChips] = React.useState<FilterRowChip[]>([
       { id: "s", label: "Status", value: "Open", onRemove: () => {} },
+      { id: "o", label: "Owner", value: "Sam", onRemove: () => {} },
     ]);
     return (
       <FilterRow
@@ -324,47 +325,133 @@ test("a chip with an editor opens it in place and returns focus on Escape (DS-36
   expect(onEditorOpenChange).toHaveBeenLastCalledWith(false);
 });
 
-test("a row chip mounts closed, has no ×, and clears from its own dropdown (DS-36)", async () => {
-  const onRemove = vi.fn();
-  const screen = await render(
-    <FilterRow
-      chips={[
-        {
-          id: "status",
-          label: "Status",
+test("a row chip mounts closed; its × removes it and the focus goes to the next ×", async () => {
+  function Harness() {
+    const [ids, setIds] = React.useState(["status", "owner"]);
+    return (
+      <FilterRow
+        chips={ids.map((id) => ({
+          id,
+          label: id === "status" ? "Status" : "Owner",
+          operator: "is",
           value: "Open",
-          editor: <p>Status editor</p>,
-          onRemove,
-        },
-      ]}
+          editor: <p>{id} editor</p>,
+          onRemove: () => setIds((all) => all.filter((other) => other !== id)),
+        }))}
+      />
+    );
+  }
+  const screen = await render(<Harness />);
+  // Nothing opens by itself; the chip reads "Status is Open".
+  await expect
+    .element(screen.getByRole("button", { name: "Status is Open" }))
+    .toHaveAttribute("aria-expanded", "false");
+  await screen.getByRole("button", { name: "Clear Status" }).click();
+  await expect
+    .poll(() => document.activeElement?.getAttribute("aria-label"))
+    .toBe("Clear Owner");
+  expect(screen.container.textContent).not.toContain("Status");
+});
+
+test("Clear shows from two items, sorts counted; with a saved view, only while it's changed", async () => {
+  const sort = { id: "due", label: "Due", direction: "asc" as const, onRemove() {} };
+  const chip = { id: "s", label: "Status", value: "Open", onRemove() {} };
+  const clear = () =>
+    document.querySelector('[data-slot="filter-row-clear"]') != null;
+  const view = { onSave() {} };
+  const screen = await render(<FilterRow chips={[chip]} onClear={() => {}} />);
+  expect(clear()).toBe(false);
+  await screen.rerender(
+    <FilterRow chips={[chip]} sorts={[sort]} onClear={() => {}} />,
+  );
+  expect(clear()).toBe(true);
+  await screen.rerender(
+    <FilterRow
+      chips={[chip]}
+      sorts={[sort]}
+      onClear={() => {}}
+      saveView={{ ...view, changed: false }}
     />,
   );
-  // Nothing opens by itself.
-  await expect
-    .element(screen.getByRole("button", { name: "Status: Open" }))
-    .toHaveAttribute("aria-expanded", "false");
+  // Saved: the chips alone, no Clear and no Save view.
+  expect(clear()).toBe(false);
+  expect(document.querySelector('[data-slot="filter-row-save-view"]')).toBeNull();
+  await screen.rerender(
+    <FilterRow
+      chips={[chip]}
+      sorts={[sort]}
+      onClear={() => {}}
+      saveView={{ ...view, changed: true }}
+    />,
+  );
+  expect(clear()).toBe(true);
   expect(
-    screen.container.querySelector('[data-slot="chip-remove"]'),
+    document.querySelector('[data-slot="filter-row-save-view"]'),
+  ).not.toBeNull();
+});
+
+test("Save view reports what was chosen: for everyone, personal, copy link, reset", async () => {
+  const seen: string[] = [];
+  const screen = await render(
+    <FilterRow
+      chips={[{ id: "s", label: "Status", value: "Open", onRemove() {} }]}
+      saveView={{
+        changed: true,
+        onSave: (audience) => {
+          seen.push(audience);
+        },
+        onCopyLink: () => seen.push("copy-link"),
+        onReset: () => seen.push("reset"),
+      }}
+    />,
+  );
+  for (const [item, expected] of [
+    ["Save for everyone", "everyone"],
+    ["Save as personal view", "personal"],
+    ["Copy link", "copy-link"],
+    ["Reset", "reset"],
+  ] as const) {
+    await screen.getByRole("button", { name: "Save view" }).click();
+    await page.getByRole("menuitem", { name: item }).click();
+    expect(seen.at(-1)).toBe(expected);
+  }
+  expect(seen).toEqual(["everyone", "personal", "copy-link", "reset"]);
+});
+
+test("without the right to change the view for everyone, Save view offers only a personal view", async () => {
+  const screen = await render(
+    <FilterRow
+      chips={[{ id: "s", label: "Status", value: "Open", onRemove() {} }]}
+      saveView={{ changed: true, canSaveForEveryone: false, onSave() {} }}
+    />,
+  );
+  await screen.getByRole("button", { name: "Save view" }).click();
+  await expect
+    .element(page.getByRole("menuitem", { name: "Save as personal view" }))
+    .toBeVisible();
+  expect(
+    document.querySelector('[data-action="everyone"]'),
   ).toBeNull();
-  await screen.getByRole("button", { name: "Status: Open" }).click();
-  await expect.element(screen.getByText("Status editor")).toBeVisible();
-  await page.getByRole("button", { name: "Clear Status" }).click();
-  expect(onRemove).toHaveBeenCalledOnce();
 });
 
 test("opening the toolbar's filter row opens nothing; Clear clears and closes the row", async () => {
   const onClear = vi.fn();
   function Harness() {
     const [status, setStatus] = React.useState<Status | null>(STATUSES[0]!);
+    const [chips, setChips] = React.useState<FilterRowChip[]>([
+      { id: "o", label: "Owner", value: "Sam", onRemove() {} },
+    ]);
     return (
       <ListToolbar
         aria-label="Controls"
         filterRow={
           <FilterRow
             addFilter={<button type="button">More</button>}
+            chips={chips}
             onClear={() => {
               onClear();
               setStatus(null);
+              setChips([]);
             }}
             facets={
               <ListFacet<Status>
@@ -396,11 +483,9 @@ test("opening the toolbar's filter row opens nothing; Clear clears and closes th
   expect(
     document.querySelector('[role="listbox"], [role="dialog"]'),
   ).toBeNull();
-  // Clear: the twin of + Filter, icon included.
   const clear = document.querySelector<HTMLElement>(
     '[data-slot="filter-row-clear"]',
   )!;
-  expect(clear.querySelector("svg")).not.toBeNull();
   clear.click();
   expect(onClear).toHaveBeenCalledOnce();
   await vi.waitFor(() => expect(row().inert).toBe(true));
