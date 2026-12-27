@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.214.0 sha256-6wzB7l8AOjuHkMBheb/D908oBOqxVAOExL/Ail6GE0c=
+// @vegastack text-edit@0.214.0 sha256-cMFq4FJj+PQC6ySIUMza+dejIE0ZAiEzYal+mdMk1mA=
 
 "use client";
 
@@ -1418,25 +1418,30 @@ const LazyEditor = loadPart<
   React.ComponentProps<EditorModule["TextEditEditor"]> & {
     /** What was typed on the read view so far: it goes in with the editor. */
     typed: React.RefObject<ReadInput[]>;
+    /** The reader edits this one, or misses what only the editor shows. */
+    asked: boolean;
   }
 >(() => loadEditor().then((module) => module.TextEditEditor), {
-  failed: (miss, { rootRef, typed }) => (
-    <EditorMissed {...miss} rootRef={rootRef} typed={typed} />
+  failed: (miss, { rootRef, typed, asked }) => (
+    <EditorMissed {...miss} rootRef={rootRef} typed={typed} asked={asked} />
   ),
 });
 
 /**
  * Under the read view when the editor couldn't load: Try again, and what was typed meanwhile, which
- * the read view can't show. Back online, it tries by itself.
+ * the read view can't show. Back online, it tries by itself. A message box nobody has touched
+ * says nothing.
  */
 function EditorMissed({
   again,
   busy,
   rootRef,
   typed,
+  asked,
 }: LoadPartMiss & {
   rootRef: React.RefObject<HTMLElement | null>;
   typed: React.RefObject<ReadInput[]>;
+  asked: boolean;
 }) {
   const [words, setWords] = React.useState("");
   React.useEffect(() => {
@@ -1460,6 +1465,13 @@ function EditorMissed({
     window.addEventListener("online", online);
     return () => window.removeEventListener("online", online);
   }, []);
+  // Asked for only now: it may have failed long ago. A new miss mounts anew, asked from the start.
+  const before = React.useRef(asked);
+  React.useEffect(() => {
+    if (asked && !before.current) retry();
+    before.current = asked;
+  }, [asked]);
+  if (!asked) return null;
   return (
     <div className="col-span-full pt-1">
       <ListError
@@ -3610,6 +3622,8 @@ function TextEditRecord(props: TextEditProps) {
       {active ? (
         <LazyEditor
           typed={inputRef}
+          // Comments, suggestions or a diff show in the editor alone: their absence is said at once.
+          asked={engaged || (eager && !composer)}
           {...editorProps}
           format={format}
           value={value}

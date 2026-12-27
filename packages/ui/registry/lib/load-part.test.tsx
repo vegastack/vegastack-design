@@ -24,6 +24,7 @@ test("a part that couldn't load leaves the page and what was typed, and loads on
       <input aria-label="Name" />
       <DatePicker aria-label="Due" />
       <TextEdit format="markdown" aria-label="Notes" defaultValue="The lamps" />
+      <TextEdit format="markdown" aria-label="Message" variant="composer" />
     </>,
   );
   await userEvent.type(parts.getByLabelText("Name"), "Half a name");
@@ -32,6 +33,10 @@ test("a part that couldn't load leaves the page and what was typed, and loads on
     .element(parts.getByText("Couldn’t load the calendar"))
     .toBeVisible();
   await userEvent.keyboard("{Escape}");
+  // A message box nobody has touched says nothing about it.
+  await expect
+    .element(parts.getByText("Couldn’t load the editor"))
+    .not.toBeInTheDocument();
   // The read text stands in for the editor and can't show new letters: they stand under it.
   await parts.getByRole("textbox", { name: "Notes" }).click();
   await expect
