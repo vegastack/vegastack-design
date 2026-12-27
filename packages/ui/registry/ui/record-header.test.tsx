@@ -1,7 +1,9 @@
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
-import { expect, test, vi } from "vitest";
-import { RecordHeader } from "./record-header";
+import { expect, onTestFinished, test, vi } from "vitest";
+import geometryCss from "../../test/geometry.css?inline";
+import { Button } from "@/components/ui/button";
+import { RecordHeader, RecordHeaderSkeleton } from "./record-header";
 
 test("onRename makes the title editable in place and saves on Enter", async () => {
   const onRename = vi.fn();
@@ -49,4 +51,44 @@ test("titleMaxLength: nothing is cut; past the limit the count and the host's me
   await expect.element(field).toHaveAttribute("aria-invalid", "true");
   await userEvent.keyboard("{Backspace}{Backspace}{Enter}");
   expect(onRename).toHaveBeenCalledWith("abcdefghij");
+});
+
+test("a header is as high while it loads as when it is there, with and without buttons, wide and on a phone", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const words = ["Contact", "New quotation", "Log activity"];
+  const screen = await render(
+    <>
+      {[358, 900].flatMap((width) =>
+        [[], words].map((actions) => (
+          <div key={`${width}-${actions.length}`} style={{ width }}>
+            <RecordHeaderSkeleton eyebrow={false} actions={actions} />
+            <RecordHeader
+              title="Halo Hotels"
+              description="Bengaluru"
+              actions={
+                actions.length
+                  ? actions.map((label) => (
+                      <Button key={label} variant="outline">
+                        <svg aria-hidden />
+                        {label}
+                      </Button>
+                    ))
+                  : undefined
+              }
+            />
+          </div>
+        )),
+      )}
+    </>,
+  );
+  const heights = [...screen.container.children].map((pair) =>
+    [...pair.children].map((el) => el.getBoundingClientRect().height),
+  );
+  for (const [loading, loaded] of heights) expect(loading).toBe(loaded);
+  // Under the title on a phone, beside it on a wide page.
+  expect(heights[1]![0]).toBeGreaterThan(heights[0]![0]!);
+  expect(heights[3]![0]).toBe(heights[2]![0]);
 });

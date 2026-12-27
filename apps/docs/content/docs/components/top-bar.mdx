@@ -80,6 +80,10 @@ palette grows from the box); the chip opens the assistant. Give the chip the ass
 `controls` and its open state in `expanded`. As the bar narrows the words fold to icons, the box
 first.
 
+The server can't know the reader's keys, so the first picture shows the Mac's. To show Ctrl+K and
+Ctrl+J from the first picture on for everyone else, set `data-keys="ctrl"` on `<html>` in an inline
+script that runs before the first paint, when `navigator.platform` names no Apple system.
+
 ### ? Help
 
 `TopBarHelp` is the trailing slot's ghost button (a capsule, like everything in the bar): the help icon and "Help", with a brand-blue dot

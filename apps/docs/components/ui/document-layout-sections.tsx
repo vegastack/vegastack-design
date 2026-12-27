@@ -1,4 +1,4 @@
-// @vegastack document-layout@0.208.1 sha256-ce1ttWrjSqg7iJv8ojUDklEIIg1uAKS7BeGzMYMzHxo=
+// @vegastack document-layout@0.208.1 sha256-3ck6NcErfBrRxjcMRaRKn25axtQWgTfzxUQP85jze4A=
 
 "use client";
 
@@ -310,6 +310,8 @@ export function DocumentLayoutBlock({
       contentEditable={false}
       className={cn(
         "my-2 rounded-block bg-card text-card-foreground",
+        // The block's edge is drawn 1px inside it: a grid's pinned cells would paint over it.
+        "[&_[data-slot=data-grid]]:[clip-path:inset(-100vmax_1px)]",
         className,
       )}
       {...props}
@@ -319,7 +321,7 @@ export function DocumentLayoutBlock({
 
 /**
  * `DocumentLayoutBlockHeader` — the block's title row, ruled below; a `Button variant="ghost"
- * size="sm"` at its end.
+ * size="sm"` at its end, its words or icon on the block's 12px edge.
  *
  * @example
  * <DocumentLayoutBlockHeader>
@@ -336,6 +338,8 @@ export function DocumentLayoutBlockHeader({
       data-slot="document-layout-block-header"
       className={cn(
         "flex min-h-11 items-center gap-2 border-b border-border px-3 py-1",
+        // A ghost button hangs by its own padding; an icon alone (named by its label) by less.
+        "[&>[data-slot=button][data-variant=ghost]:last-child]:-me-2.5 [&>[data-slot=button][data-variant=ghost][aria-label]:last-child]:-me-1.5",
         className,
       )}
       {...props}

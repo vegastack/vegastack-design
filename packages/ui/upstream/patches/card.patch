@@ -33,7 +33,7 @@
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/card.tsx b/card.tsx
-index cf02f48..c191282 100644
+index cf02f48..57d4036 100644
 --- a/card.tsx
 +++ b/card.tsx
 @@ -1,22 +1,120 @@
@@ -337,8 +337,8 @@ index cf02f48..c191282 100644
 +      {...props}
 +    >
 +      <CardHeader>
-+        <Skeleton className="h-4 w-32" />
-+        {description ? <Skeleton className="h-3.5 w-48 max-w-full" /> : null}
++        <Skeleton className="h-4 w-full max-w-32" />
++        {description ? <Skeleton className="h-3.5 w-full max-w-48" /> : null}
 +      </CardHeader>
 +      {lines > 0 ? (
 +        <CardContent gap={2}>

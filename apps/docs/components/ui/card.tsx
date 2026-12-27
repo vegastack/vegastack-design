@@ -1,4 +1,4 @@
-// @vegastack card@0.208.1 sha256-UjHg4MNq4vlVrbab5fxKhP/fCalhC4PJycg98Vzu7DM=
+// @vegastack card@0.208.1 sha256-c08iUmdJMrCT7wAZ3UAh7XZuhQJHE/1bYfYjntpmWM8=
 
 "use client";
 
@@ -261,8 +261,8 @@ function CardSkeleton({
       {...props}
     >
       <CardHeader>
-        <Skeleton className="h-4 w-32" />
-        {description ? <Skeleton className="h-3.5 w-48 max-w-full" /> : null}
+        <Skeleton className="h-4 w-full max-w-32" />
+        {description ? <Skeleton className="h-3.5 w-full max-w-48" /> : null}
       </CardHeader>
       {lines > 0 ? (
         <CardContent gap={2}>

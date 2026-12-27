@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.208.1 sha256-nPvu9Vpkpb8peF8URsrA2EW7+4Tw+3MYLid8MjI3X38=
+// @vegastack data-grid@0.208.1 sha256-1Ak/2VmTXkho/tafWZMdWVAsqoX6uWvuCmmkt/1f3Jk=
 
 "use client";
 
@@ -2509,9 +2509,12 @@ function GridHeadCellImpl<T>({
               alignClass(align),
               "relative",
               FIXED_INSET_CLASS,
+              // An embedded block's first column starts at 12px, with the block's title.
+              "in-data-embedded:first:ps-3",
               // The sort button brings 6px of its own; a header menu fills the cell inside its 2px.
-              sortable && "group/sort-head px-1",
-              column.headerMenu && "group/sort-head p-0.5",
+              sortable && "group/sort-head px-1 in-data-embedded:first:ps-1.5",
+              column.headerMenu &&
+                "group/sort-head p-0.5 in-data-embedded:first:ps-1",
               p.offset != null && "sticky z-30 bg-(--data-grid-bg)",
               p.edge && FROZEN_EDGE_CLASS,
             )
@@ -4479,7 +4482,9 @@ export function DataGrid<T>({
         cellClass: fixed
           ? cn(
               CELL_BASE_CLASS,
-              column.editable ? "px-0" : FIXED_INSET_CLASS,
+              column.editable
+                ? "px-0 in-data-embedded:first:ps-0.5"
+                : cn(FIXED_INSET_CLASS, "in-data-embedded:first:ps-3"),
               "overflow-hidden text-ellipsis",
               alignClass(column.align),
               // An editable cell's display is a padded 32px box: the cell drops its own vertical
@@ -6500,7 +6505,12 @@ export function DataGrid<T>({
                 // the reader is and never clipped by the columns scrolled off (UX-10).
                 viewportWidth={containerWidth ?? undefined}
               >
-                {emptyState}
+                {embedded && emptyState != null ? (
+                  // On the block's 12px, with the first column.
+                  <div className="ps-1">{emptyState}</div>
+                ) : (
+                  emptyState
+                )}
               </EmptyRow>
             </TableBody>
           ) : (
@@ -6656,9 +6666,13 @@ export function DataGrid<T>({
           "flex w-full min-w-0 flex-col [--data-grid-bg:var(--background)]",
           // Filling by layout: the grid takes what its flex-column parent leaves.
           flexFill && !cardMode && "flex-1",
-          // Embedded: one framed block — header, rows and footer ruled from each other.
+          // Embedded: one framed block — header, rows and footer ruled from each other, once: the
+          // last row's own line would double the footer's or the frame's.
           embedded
-            ? !bare && "overflow-hidden rounded-block border border-border"
+            ? cn(
+                "bg-(--data-grid-bg) [&_tbody>tr:last-child]:border-b-0",
+                !bare && "overflow-hidden rounded-block border border-border",
+              )
             : "gap-3",
           className,
         )}
