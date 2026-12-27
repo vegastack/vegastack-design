@@ -84,13 +84,15 @@ test("an editor that had to open upwards stays there when its content gets short
   let watching = true;
   const after = new MessageChannel();
   after.port1.onmessage = () => {
+    if (!watching) return;
     off = Math.max(off, Math.abs(box()!.bottom - cell.bottom));
-    if (watching) requestAnimationFrame(() => after.port2.postMessage(0));
+    requestAnimationFrame(() => after.port2.postMessage(0));
   };
   after.port2.postMessage(0);
   shrink();
   await expect.poll(() => box()?.height).toBeLessThan(100);
   await new Promise((resolve) => setTimeout(resolve, 200));
   watching = false;
+  after.port1.close();
   expect(off).toBeLessThan(2);
 });

@@ -1,4 +1,4 @@
-// @vegastack floating-cell-editor@0.212.0 sha256-N5+Jzr3h2luRp+NaZfAOmI86ifXiV37zu1jQSvxjEcc=
+// @vegastack floating-cell-editor@0.212.0 sha256-fC+veA/P4pQdQgzjC1wfKjgjp190PW/0VGCduDOjVok=
 
 "use client";
 
@@ -80,8 +80,8 @@ type Anchor = {
   height: number;
   /** From one row's line to the next. */
   row: number;
-  /** The height of the window that is in sight. */
-  screen: number;
+  /** The part of the page in sight: less above a phone's keyboard or while it is zoomed in. */
+  sight: { top: number; bottom: number };
   /** The cell's own weight (a page's names are medium): typed text keeps it. */
   weight: string;
   /** What the cell stands further in than others (the first one of a grid in a page). */
@@ -197,6 +197,7 @@ export function FloatingCellEditor({
 }: FloatingCellEditorProps) {
   const host = React.useRef<HTMLSpanElement>(null);
   const [anchor, setAnchor] = React.useState<Anchor | null>(null);
+  const [above, setAbove] = React.useState(false);
   React.useLayoutEffect(() => {
     const node = host.current;
     const cell =
@@ -212,13 +213,15 @@ export function FloatingCellEditor({
       const style = getComputedStyle(cell);
       const line = (side: string) => parseFloat(side) || 0;
       const startLine = line(style.borderLeftWidth);
+      const view = window.visualViewport;
+      const top = view?.offsetTop ?? 0;
       setAnchor({
         left: r.left + startLine,
         top: r.top,
         width: r.width - startLine - line(style.borderRightWidth),
         height: r.height - line(style.borderBottomWidth),
         row: r.height,
-        screen: window.visualViewport?.height ?? window.innerHeight,
+        sight: { top, bottom: top + (view?.height ?? window.innerHeight) },
         weight: style.fontWeight,
         inset: cell.closest("[data-embedded]")
           ? style.paddingInlineStart
@@ -226,13 +229,20 @@ export function FloatingCellEditor({
       });
     };
     place();
-    // A browser zoom reflows the page under the open editor: it follows its cell.
-    window.addEventListener("resize", place);
-    // A phone's keyboard takes room from the page without resizing it.
-    window.visualViewport?.addEventListener("resize", place);
+    // A browser zoom reflows the page under the open editor, a phone's keyboard or a pinch changes
+    // what is in sight: it follows its cell, and chooses its side again.
+    const again = () => {
+      setAbove(false);
+      place();
+    };
+    const view = window.visualViewport;
+    window.addEventListener("resize", again);
+    view?.addEventListener("resize", again);
+    view?.addEventListener("scroll", again);
     return () => {
-      window.removeEventListener("resize", place);
-      window.visualViewport?.removeEventListener("resize", place);
+      window.removeEventListener("resize", again);
+      view?.removeEventListener("resize", again);
+      view?.removeEventListener("scroll", again);
     };
   }, []);
   // What the editor asks for, measured as it opens and as it grows.
@@ -269,16 +279,12 @@ export function FloatingCellEditor({
   // typed or chosen never jumps to the other side as the content gets shorter (people arriving after
   // their placeholders). Decided here, before it is placed: the positioner would only learn a new
   // height a frame after it was drawn.
-  const [above, setAbove] = React.useState(false);
+  const gutter = FLOATING.collisionPadding;
   const roomAbove = anchor
-    ? anchor.top + anchor.height - FLOATING.collisionPadding
+    ? anchor.top + anchor.height - anchor.sight.top - gutter
     : 0;
-  if (
-    anchor &&
-    !above &&
-    anchor.top + height > anchor.screen - FLOATING.collisionPadding &&
-    roomAbove > anchor.screen - FLOATING.collisionPadding - anchor.top
-  )
+  const roomBelow = anchor ? anchor.sight.bottom - gutter - anchor.top : 0;
+  if (anchor && !above && height > roomBelow && roomAbove > roomBelow)
     setAbove(true);
   const over =
     !!anchor && (rows > 1 || content.width + FRAME_PX > anchor.width + 1);
