@@ -42,6 +42,16 @@ fields expose no clear action (an open, empty `collapsible` field has a × that 
   file="components/preview/search-input.tsx"
 />
 
+### Large, a search page's own field
+
+`size="lg"`: 48px, a capsule and 16px text, for the one search at the top of a search page.
+`pending` shows a spinner before the × while results load. Lists and panels keep the default size.
+
+<ComponentPreview
+  name="searchInputLarge"
+  file="components/preview/search-input.tsx"
+/>
+
 ### Settled value
 
 `onValueChange` fires on every keystroke, so the field stays instant. `onValueCommitted` fires with

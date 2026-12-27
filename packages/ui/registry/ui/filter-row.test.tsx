@@ -11,6 +11,7 @@ import {
   dateRangeForPreset,
   FilterChip,
   FilterRow,
+  FilterToggleChip,
   ListFacet,
   PeopleFacet,
   useAiFilterApplied,
@@ -541,4 +542,39 @@ test("FilterRow aiFacets marks those facets ✦ and reports a member's change", 
   await screen.getByRole("button", { name: /Due: Overdue/ }).click();
   await page.getByRole("button", { name: "Clear Due" }).click();
   expect(onAiFacetEdit).toHaveBeenCalledWith("Due");
+});
+
+test("an on/off chip counts as set while on: the Filter tool shows its dot, and pressing again clears it", async () => {
+  function Harness() {
+    const [on, setOn] = React.useState(false);
+    return (
+      <ListToolbar
+        filter={{ defaultOpen: true }}
+        filterRow={
+          <FilterRow
+            facets={
+              <FilterToggleChip
+                label="Include deactivated"
+                pressed={on}
+                onPressedChange={setOn}
+              />
+            }
+          />
+        }
+      />
+    );
+  }
+  const screen = await render(<Harness />);
+  const chip = screen.getByRole("button", { name: "Include deactivated" });
+  const dot = () =>
+    document
+      .querySelector('[data-slot="list-toolbar-filter"]')!
+      .hasAttribute("data-dot");
+  await expect.element(chip).toHaveAttribute("aria-pressed", "false");
+  expect(dot()).toBe(false);
+  await chip.click();
+  await expect.element(chip).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(dot).toBe(true);
+  await chip.click();
+  await expect.poll(dot).toBe(false);
 });

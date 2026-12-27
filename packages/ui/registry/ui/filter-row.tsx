@@ -1180,6 +1180,67 @@ export function FilterChip({
   );
 }
 
+/** Props accepted by `FilterToggleChip`. */
+export interface FilterToggleChipProps extends Omit<
+  React.ComponentPropsWithRef<"button">,
+  "children" | "onChange"
+> {
+  /** What it includes while on ("Include deactivated"). */
+  label: string;
+  /** On: the filter applies. */
+  pressed: boolean;
+  /** Called with the new state when it is pressed. */
+  onPressedChange: (pressed: boolean) => void;
+}
+
+/**
+ * `FilterToggleChip` — a filter that is on or off ("Include deactivated", "Compare"), in a
+ * `FilterRow`'s `facets`: off, a dashed offer like an unset facet; on, the row's set chip with a ✓.
+ * One press turns it; it counts as set for the row and the toolbar's Filter dot while on.
+ *
+ * @example
+ * <FilterToggleChip label="Include deactivated" pressed={deactivated} onPressedChange={setDeactivated} />
+ */
+export function FilterToggleChip({
+  label,
+  pressed,
+  onPressedChange,
+  className,
+  onClick,
+  ...props
+}: FilterToggleChipProps) {
+  const row = React.useContext(FilterFacetContext);
+  const id = React.useId();
+  React.useEffect(() => {
+    row?.report(id, label, pressed);
+  }, [row, id, label, pressed]);
+  React.useEffect(() => () => row?.report(id, label, null), [row, id, label]);
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      data-slot="filter-toggle-chip"
+      data-state={pressed ? "on" : "off"}
+      className={cn(
+        // The row's chip: 28px, a pill, 12px medium type, 4px between the ✓ and the words.
+        "inline-flex h-7 max-w-xs shrink-0 items-center gap-1 rounded-capsule border px-2.5 text-xs font-medium whitespace-nowrap state-layer [&_svg]:size-3.5 [&_svg]:shrink-0",
+        pressed
+          ? "border-transparent bg-muted text-foreground"
+          : "border-dashed border-border bg-transparent text-muted-foreground hover:border-transparent",
+        className,
+      )}
+      onClick={(event) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) onPressedChange(!pressed);
+      }}
+      {...props}
+    >
+      {pressed ? <Check aria-hidden /> : null}
+      <span className="min-w-0 truncate">{label}</span>
+    </button>
+  );
+}
+
 /**
  * A filter's own Clear option, at the foot of its dropdown — the menus' 28px row, muted, under a
  * divider when options sit above it. Filter chips carry no ×; this is how one filter is cleared.

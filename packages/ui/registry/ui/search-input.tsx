@@ -5,7 +5,7 @@
 import * as React from "react";
 import { Search, X } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
-import { mergeRefs, TIMINGS } from "@vegastack/design";
+import { cn, mergeRefs, TIMINGS } from "@vegastack/design";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -64,6 +64,12 @@ export interface SearchInputProps extends Omit<
    * @default false
    */
   pending?: boolean;
+  /**
+   * `lg`: the page's own search, at its top (a search page): 48px, a capsule, the text at 16px.
+   * `default` is the field of a list or a panel.
+   * @default "default"
+   */
+  size?: "default" | "lg";
 }
 
 /** How long after a press ends a field waits for its click: a tap's comes a little later. */
@@ -102,6 +108,7 @@ function SearchInput({
   collapsible = false,
   onExpandedChange,
   pending = false,
+  size = "default",
   ...props
 }: SearchInputProps) {
   const controlled = value !== undefined;
@@ -281,7 +288,13 @@ function SearchInput({
 
   return (
     <InputGroup
-      className={className}
+      shape={size === "lg" ? "pill" : undefined}
+      className={cn(
+        size === "lg" &&
+          "h-12 px-2 [&>[data-align=inline-start]_svg:not([class*='size-'])]:size-4.5",
+        className,
+      )}
+      data-size={size}
       data-slot={dataSlot}
       data-collapsible={collapsible ? "" : undefined}
       data-pending={pending ? "" : undefined}
@@ -323,7 +336,10 @@ function SearchInput({
         disabled={disabled}
         readOnly={readOnly}
         // A placeholder longer than the field ends in "…" rather than a cut glyph.
-        className="text-ellipsis [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
+        className={cn(
+          "text-ellipsis [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
+          size === "lg" && "text-base",
+        )}
         onChange={(event) => {
           updateValue(event.currentTarget.value);
           scheduleCommit(event.currentTarget.value);

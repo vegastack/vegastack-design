@@ -47,6 +47,28 @@ export function searchInputStates(): ReactNode {
   );
 }
 
+/** `size="lg"`: a search page's own field, at its top. Busy while results load. */
+export function searchInputLarge(): ReactNode {
+  const [value, setValue] = useState("");
+  return (
+    <Wrapper className="flex-col items-stretch">
+      <SearchInput
+        size="lg"
+        value={value}
+        onValueChange={setValue}
+        aria-label="Search"
+        placeholder="Search pages, tables, tasks and people"
+      />
+      <SearchInput
+        size="lg"
+        defaultValue="oak flooring"
+        pending
+        aria-label="Search, loading"
+      />
+    </Wrapper>
+  );
+}
+
 export function searchInputSettled(): ReactNode {
   const [value, setValue] = useState("");
   const [sent, setSent] = useState<string[]>([]);

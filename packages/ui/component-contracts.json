@@ -30962,6 +30962,7 @@
         "A chip's × removes it and moves the focus to the next ×",
         "Clear shows from two items, sorts counted, and with a saved view only while it is changed; Save view shows only while changed",
         "Save view reports Save for everyone, Save as personal view, Copy link and Reset; without the right, only a personal view is offered",
+        "An on/off chip counts as set while on and clears when pressed again",
         "AI-applied filters offer Undo; Clear clears and closes the toolbar's filter row",
         "Date presets resolve to the right ranges (overdue open-ended, week start honoured) and commit on pick",
         "Facets toggle values without reordering rows, clear from their own dropdown, report AI facet edits"
@@ -37373,6 +37374,7 @@
         "Tabbing through tools shows one tooltip at a time and leaving closes it",
         "phonePrimary float: on a phone the main button shows, and makes way for the bar of picked rows",
         "A set tool shows a dot, never a number: its count is in its tooltip and its name",
+        "From 300 to 360px, with a short or long primary, a dot, the second row, Save view and an open icon search never change which tools are folded or move the first line",
         "With a filter menu the second row shows only while it holds something, the first row never moves, and the last chip's × hands focus back to Filter"
       ],
       "testFiles": ["packages/ui/registry/ui/list-toolbar.test.tsx"],
