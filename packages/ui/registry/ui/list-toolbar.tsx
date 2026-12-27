@@ -2176,6 +2176,8 @@ export function ListToolbar({
                   : cn(
                       "flex shrink-0 items-center gap-2",
                       (!searchWithTools || inline) && "ms-auto",
+                      // A phone's open search is the whole row: the tools are away.
+                      coversRow && "max-sm:hidden",
                     )
               }
             >
@@ -2203,7 +2205,6 @@ export function ListToolbar({
                   // nearer the edge of what stands under it.
                   inline ? "gap-0.5 max-sm:gap-1" : "gap-1",
                   inline && (floats || primary == null) && "max-sm:-me-1",
-                  coversRow && "max-sm:hidden",
                   tight && "ms-auto max-w-full flex-wrap justify-end",
                 )}
               >

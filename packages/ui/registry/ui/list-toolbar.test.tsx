@@ -458,7 +458,17 @@ test("inline views keep their places when the search opens: only those without r
       />
     </div>
   );
-  const screen = await render(page_(1000));
+  const screen = await render(page_(1400));
+  // 8px more than the views need beside the tools: every one in sight.
+  const list = screen.container.querySelector<HTMLElement>(
+    '[data-slot="scope-tabs"]',
+  )!;
+  const spare =
+    list.clientWidth -
+    screen.container.querySelector<HTMLElement>('[data-slot="tabs-list"]')!
+      .scrollWidth -
+    40;
+  await screen.rerender(page_(1400 - spare + 8));
   const all = () => [
     ...screen.container.querySelectorAll<HTMLElement>(
       '[data-slot="scope-tabs-tab"]:not([data-no-room])',
@@ -470,7 +480,8 @@ test("inline views keep their places when the search opens: only those without r
       ?.getBoundingClientRect().left;
   const rest = () =>
     screen.container.querySelector('[data-slot="scope-tabs-rest"]');
-  await expect.poll(() => all().length).toBeGreaterThan(2);
+  await expect.poll(rest).toBeNull();
+  await expect.poll(() => all().length).toBe(7);
   const before = { first: left("All fixtures"), second: left("By status") };
   expect(
     screen.container.querySelector('[data-slot="scope-tabs"]')!.hasAttribute(
