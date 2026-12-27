@@ -722,8 +722,9 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
                         flush
                           ? // Flush: the content runs edge to edge; no wash, no padding kept for one.
                             "flex-nowrap gap-2 px-0 py-1"
-                          : // DataList's row: compact padding, a subtle wash on hover.
-                            "flex-nowrap gap-2 px-1 py-1 state-layer",
+                          : // DataList's row: compact padding, a subtle wash on hover. The current
+                            // page's shading is the whole row's, its handle too, not only the link's.
+                            "flex-nowrap gap-2 px-1 py-1 state-layer has-aria-[current=page]:bg-state-selected has-aria-[current=page]:[&_[aria-current=page]]:bg-transparent",
                         // Start: the handle and actions keep to the first line of a tall row.
                         align === "start" && "items-start",
                         wholeRow && !still && !locked && "cursor-grab",

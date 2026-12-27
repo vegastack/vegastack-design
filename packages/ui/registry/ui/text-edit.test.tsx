@@ -8848,7 +8848,7 @@ test("suggestions: any range at all, kept, changes only its own words", async ()
     "one\n\ntwo",
     "| m |\n| - |\n| n |",
   ];
-  let kept = 0;
+  let inLine = 0;
   for (let round = 0; round < 3000; round++) {
     const start = random(flat.length - 1);
     const end = Math.min(flat.length, start + 1 + random(30));
@@ -8870,17 +8870,20 @@ test("suggestions: any range at all, kept, changes only its own words", async ()
     let ids: string[] = [];
     expect(() => (ids = fits()), shown).not.toThrow();
     const now = words(docToText(editor.state.doc));
+    // Words that stand in one line are always written.
+    if (quote.trim() && !/[\n\t]/.test(quote) && !/[\n|]/.test(to)) {
+      inLine += 1;
+      expect(ids, shown).toEqual(["x"]);
+    }
     if (ids.length === 0) expect(now, shown).toBe(words(flat));
     else {
-      kept += 1;
       expect(now.startsWith(words(flat.slice(0, start))), shown).toBe(true);
       expect(now.endsWith(words(flat.slice(end))), shown).toBe(true);
       editor.state.doc.check();
     }
     editor.view.updateState(state);
   }
-  // Most of them stand in one line, and those are written.
-  expect(kept).toBeGreaterThan(1200);
+  expect(inLine).toBeGreaterThan(200);
 }, 120_000);
 
 test("suggestions: Keep changes only the letters that differ, takes the right space along, and writes what stands before a changed word too", async () => {
@@ -8983,6 +8986,8 @@ test("suggestions: with a block's id they stand in that block or nowhere", async
     if (node.isText && (seen += 1) === 2) pos = here;
   });
   expect(at).toBeGreaterThan(0);
+  // An undo step of its own: Yjs takes what follows within half a second together.
+  await new Promise((next) => setTimeout(next, 700));
   b.view.dispatch(b.state.tr.insertText("Sunday", pos, pos + 7));
   await vi.waitFor(() => expect(struck()).toEqual([0, 0, 0]));
   b.commands.undo();
@@ -9107,7 +9112,7 @@ test("a gap keeps its look when it is filled, takes no line break, goes whole, a
     words: "company",
     key: "c",
   });
-  await userEvent.click(screen.getByRole("button", { name: "Acme" }));
+  await userEvent.click(screen.getByRole("button", { name: "Acme Ltd" }));
   expect(markdown()).toBe(
     "Hello **Acme Ltd**, on [when?](gap://) and [who?](gap://)",
   );
@@ -9424,7 +9429,7 @@ test("Backspace under a table only goes into its last cell; tabKey keeps the car
   expect(editor.getMarkdown().trim()).toMatch(/Under!$/);
   // An empty line there goes, as an empty line does anywhere.
   editor.commands.setTextSelection(editor.state.doc.content.size - 1);
-  await userEvent.keyboard("{Backspace>6/}");
+  await userEvent.keyboard("{Backspace>7/}");
   await vi.waitFor(() => expect(editor.state.doc.childCount).toBe(1));
   expect(editor.state.selection.$from.node(-1).type.name).toBe("tableCell");
 });
@@ -9464,7 +9469,10 @@ test("a dragged block goes into a toggle and out again, a list line out of its l
       return found!;
     });
     const from = grip.getBoundingClientRect();
-    const box = line(to).getBoundingClientRect();
+    const at = () => {
+      const box = line(to).getBoundingClientRect();
+      return [box.left + 40, box.top + box.height * part] as const;
+    };
     const send = (type: string, target: EventTarget, x: number, y: number) =>
       target.dispatchEvent(
         new PointerEvent(type, {
@@ -9476,10 +9484,12 @@ test("a dragged block goes into a toggle and out again, a list line out of its l
       );
     send("pointerdown", grip, from.left + 4, from.top + 4);
     send("pointermove", window, from.left + 14, from.top + 14);
-    const at = [box.left + 40, box.top + box.height * part] as const;
-    send("pointermove", window, ...at);
-    meanwhile?.();
-    send("pointerup", window, ...at);
+    send("pointermove", window, ...at());
+    if (meanwhile) {
+      meanwhile();
+      send("pointermove", window, ...at());
+    }
+    send("pointerup", window, ...at());
     // What is written is read back the same.
     const written = editor.getMarkdown();
     const read = editor.markdown!.parse(written);

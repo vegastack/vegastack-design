@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.207.0 sha256-XT4PbGm5UGE//OpX7OKx7PZAYazsKYpmHPDeL3Nq7Eo=
+// @vegastack text-edit@0.207.0 sha256-fwL30bGefiClJIyAHL/ONtBIgQgX/I7qrvvJeH2QFSs=
 
 // @vegastack text-edit
 
@@ -366,10 +366,13 @@ export function startWriting(
       schema.nodeFromJSON(node),
     );
     if (inline) {
-      // One line of text: "1. January" is no list here.
+      // One line of text: "1. January" is no list here, also where the editor has no lists and
+      // would keep only the line's words.
       const [only, ...more] = nodes;
       nodes =
-        only?.type.name === "paragraph" && more.length === 0
+        json?.content?.[0]?.type === "paragraph" &&
+        only?.type.name === "paragraph" &&
+        more.length === 0
           ? [...only.content.content]
           : line.trim()
             ? [schema.text(line.trim())]
