@@ -1,5 +1,13 @@
 # @vegastack/ui
 
+## 0.207.1
+
+### Patch Changes
+
+- [#1323](https://github.com/vegastack/vegastack-design/pull/1323) [`9468315`](https://github.com/vegastack/vegastack-design/commit/9468315e9201eb13cc61e4bc7d741550e465a19e) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - **SortBuilder**: a field may bring `directions`, the words for its two orders ("A to Z", "Smallest first"). Without them the menu keeps "Ascending" and "Descending". **List toolbar**: its Sort popover is wider for such fields, so nothing is cut.
+
 ## 0.207.0
 
 ### Minor Changes

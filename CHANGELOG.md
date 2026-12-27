@@ -9,6 +9,21 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.207.1] — December 27, 2026
+
+<!-- assembled from 1 changeset: baa01776c50f -->
+
+### 🔧 Changed components
+
+- Changed components
+
+  - **SortBuilder**: a field may bring `directions`, the words for its two orders ("A to Z", "Smallest first"). Without them the menu keeps "Ascending" and "Descending". **List toolbar**: its Sort popover is wider for such fields, so nothing is cut.
+    [`9468315`](https://github.com/VegaStack/vegastack-design/commit/9468315)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.207.0 → 0.207.1.
+
 ## [0.207.0] — December 27, 2026
 
 <!-- assembled from 4 changesets: 968aa523136b -->
