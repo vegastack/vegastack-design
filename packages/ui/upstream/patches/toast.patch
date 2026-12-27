@@ -149,7 +149,7 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/toast.tsx b/toast.tsx
-index 325d01b..9735e0c 100644
+index 325d01b..c27aa6d 100644
 --- a/toast.tsx
 +++ b/toast.tsx
 @@ -1,60 +1,459 @@
@@ -723,7 +723,7 @@ index 325d01b..9735e0c 100644
  }
  
  function ToastClose({
-@@ -114,121 +530,441 @@ function ToastClose({
+@@ -114,121 +530,444 @@ function ToastClose({
    render = <Button variant="ghost" size="icon-sm" />,
    ...props
  }: ToastPrimitive.Close.Props) {
@@ -860,15 +860,18 @@ index 325d01b..9735e0c 100644
 +        strokeWidth={2}
 +      >
 +        <circle cx="8" cy="8" r="6" className="stroke-strength-track" />
-+        <circle
-+          cx="8"
-+          cy="8"
-+          r="6"
-+          pathLength={100}
-+          strokeLinecap="round"
-+          strokeDasharray={`${done * 100} 100`}
-+          className="stroke-current transition-[stroke-dasharray] duration-state ease-standard"
-+        />
++        {/* Nothing done yet: the track alone, not a dot from the round end. */}
++        {done > 0 && (
++          <circle
++            cx="8"
++            cy="8"
++            r="6"
++            pathLength={100}
++            strokeLinecap="round"
++            strokeDasharray={`${done * 100} 100`}
++            className="stroke-current transition-[stroke-dasharray] duration-state ease-standard"
++          />
++        )}
 +      </svg>
 +    </span>
 +  );

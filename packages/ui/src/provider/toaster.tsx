@@ -637,15 +637,18 @@ function ToastProgressRing({ value, max }: { value: number; max: number }) {
         strokeWidth={2}
       >
         <circle cx="8" cy="8" r="6" className="stroke-strength-track" />
-        <circle
-          cx="8"
-          cy="8"
-          r="6"
-          pathLength={100}
-          strokeLinecap="round"
-          strokeDasharray={`${done * 100} 100`}
-          className="stroke-current transition-[stroke-dasharray] duration-state ease-standard"
-        />
+        {/* Nothing done yet: the track alone, not a dot from the round end. */}
+        {done > 0 && (
+          <circle
+            cx="8"
+            cy="8"
+            r="6"
+            pathLength={100}
+            strokeLinecap="round"
+            strokeDasharray={`${done * 100} 100`}
+            className="stroke-current transition-[stroke-dasharray] duration-state ease-standard"
+          />
+        )}
       </svg>
     </span>
   );
