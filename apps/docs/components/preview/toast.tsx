@@ -498,7 +498,7 @@ export function toastProgress(): ReactNode {
     );
     timer.current = window.setInterval(() => {
       value += 1;
-      if (value < max) {
+      if (value <= max) {
         progressToast.update(
           id,
           ProgressToast({ label: "Filling", value, max, onStop: stop }),
