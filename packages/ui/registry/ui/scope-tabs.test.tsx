@@ -287,6 +287,38 @@ test("overflow rest: the tabs that fit stay with the current one, the others are
   expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth);
 });
 
+test("overflow rest: more room shows its tabs in the same picture", async () => {
+  const screen = await render(
+    <div data-testid="room" style={{ width: 170 }}>
+      <ScopeTabs
+        label="Views"
+        overflow="rest"
+        value="a"
+        onValueChange={() => {}}
+        items={["a", "b", "c"].map((value) => ({
+          value,
+          label: `View number ${value}`,
+        }))}
+      />
+    </div>,
+  );
+  const room = screen.getByTestId("room").element() as HTMLElement;
+  const menu = () =>
+    screen.container.querySelector("[data-slot=scope-tabs-rest]");
+  expect(menu()).not.toBeNull();
+  // Runs after the row's own observer, before the browser paints.
+  const painted = await new Promise((resolve) => {
+    const observer = new ResizeObserver(() => {
+      if (room.clientWidth !== 600) return;
+      observer.disconnect();
+      resolve(menu());
+    });
+    observer.observe(screen.container.querySelector("[data-slot=scope-tabs]")!);
+    room.style.width = "600px";
+  });
+  expect(painted).toBeNull();
+});
+
 test("overflow rest: the focus of a tab without room goes to the menu, and back once it has room", async () => {
   const items = ["a", "b", "c"].map((value) => ({
     value,

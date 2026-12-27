@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.208.1 sha256-WbYEj9zSWmeLZ+SHme5zZAiHcsCB5mJHKEg/ilA0Bn0=
+// @vegastack data-grid@0.208.1 sha256-KAuPGY8t8CFpY1svS43VyU40oZtO41IJ3r4ONiRzISI=
 
 "use client";
 
@@ -1585,11 +1585,19 @@ function RemoteCue({ remote }: { remote: DataGridRemoteChange }) {
 }
 
 /**
+ * One row shows its Open button at a time: the one under the pointer; with none there, the one with
+ * the focus; with none of those, the open row.
+ */
+const OPEN_AT_REST_CLASS =
+  "in-[tbody:not(:has(>[data-slot=data-grid-row]:hover))]:group-focus-within/row:opacity-100 in-[tbody:not(:has(>[data-slot=data-grid-row]:is(:hover,:focus-within)))]:group-data-peek-active/row:opacity-100";
+
+/**
  * The row's Open affordance (IN-04): a 24×24 button at the end of the primary cell, so opening
  * a record never fights selecting or editing a cell. With a fine pointer it takes no room: it lies
- * over the end of the value on row hover, on focus anywhere in the row and on the open row, and
- * steps aside while the cell is edited. A coarse pointer has no hover, so there it always shows,
- * in a place of its own beside the value. In an end-aligned column it takes the cell's other end.
+ * over the end of the value on row hover, else on focus anywhere in the row, else on the open row
+ * (one row at a time), and steps aside while the cell is edited. A coarse pointer has no hover, so
+ * there it always shows, in a place of its own beside the value. In an end-aligned column it takes
+ * the cell's other end.
  * Not a tab stop of its own: the grid roves one stop, and <kbd>Space</kbd> or
  * <kbd>Enter</kbd> on the row header opens the row from the keyboard.
  */
@@ -1617,10 +1625,11 @@ const RowOpenButton = React.memo(function RowOpenButton({
         onOpen(event);
       }}
       className={cn(
-        "text-muted-foreground opacity-0 transition-opacity duration-instant ease-standard group-hover/row:opacity-100 group-focus-within/row:opacity-100 group-data-peek-active/row:opacity-100 pointer-coarse:opacity-100 pointer-fine:border-border pointer-fine:bg-(--data-grid-bg) pointer-fine:in-data-editing:hidden",
+        "text-muted-foreground opacity-0 transition-opacity duration-instant ease-standard group-hover/row:opacity-100 pointer-coarse:opacity-100 pointer-fine:border-border pointer-fine:bg-(--data-grid-bg) pointer-fine:in-data-editing:hidden",
         lead
           ? "pointer-coarse:me-1 pointer-fine:-me-6"
           : "pointer-coarse:ms-1 pointer-fine:-ms-6",
+        OPEN_AT_REST_CLASS,
       )}
     >
       <Maximize2 />

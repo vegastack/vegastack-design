@@ -1,8 +1,9 @@
-// @vegastack scope-tabs@0.208.1 sha256-OSXOMxPcfWMaZU0BA0eadH+yWmfQwdi/op3eSkl9eCM=
+// @vegastack scope-tabs@0.208.1 sha256-oceEVFd5C4FPTRmAXhq+QY4wvLrY1CbbALucX4UPDYc=
 
 "use client";
 
 import * as React from "react";
+import { flushSync } from "react-dom";
 import { Check, ChevronDown, Ellipsis, Lock, Plus } from "lucide-react";
 import { cn, mergeRefs } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
@@ -657,7 +658,9 @@ function useRestTabs(
     };
     measure();
     if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
+    // Before the paint that shows the new room: a toolbar that folds a tool after this row's first
+    // measurement never shows the tabs that had room without it.
+    const observer = new ResizeObserver(() => flushSync(measure));
     for (const el of [root, ...tabs]) observer.observe(el);
     return () => observer.disconnect();
   }, [strip, current, on, key]);
