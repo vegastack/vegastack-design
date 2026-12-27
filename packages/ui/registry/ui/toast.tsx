@@ -1,4 +1,4 @@
-// @vegastack toast@0.208.1 sha256-BrqiZFtyuIC81RMMhbadrHpv1RbFnFUavFUl9Tgp/HQ=
+// @vegastack toast@0.208.1 sha256-HW5N8zEYizYHRLI2E3rJMSzO76fW4PpDGri+il0dYdA=
 
 "use client";
 

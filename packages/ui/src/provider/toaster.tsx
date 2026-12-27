@@ -164,6 +164,13 @@ type ToastData = {
    * @default undefined
    */
   icon?: React.ReactNode;
+  /**
+   * Work under way, drawn as a ring in place of the glyph that fills from `value` of `max`. The
+   * title carries the count in words ("Filling 3 of 14"); `ProgressToast` writes both. With an
+   * action (Stop) the toast has no close button: Stop is how it ends.
+   * @default undefined
+   */
+  progress?: { value: number; max: number };
 };
 
 /** One button of a toast's `data.actions`. */
@@ -599,7 +606,45 @@ function ToastIcon({
   );
 }
 
-/** OVL-15: the buttons of `data.actions`, in order, each closing its toast once taken. */
+/**
+ * API-29: `data.progress` as a 16px ring in the glyph's place: the track in `border`, the done part
+ * in the body ink, moving on `state` as the count rises. The title says the count, so the ring is
+ * hidden from assistive technology.
+ */
+function ToastProgressRing({ value, max }: { value: number; max: number }) {
+  const done = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
+  return (
+    <span
+      data-slot="toast-icon"
+      className="flex h-5 shrink-0 items-center"
+      aria-hidden="true"
+    >
+      <svg
+        data-slot="toast-progress"
+        viewBox="0 0 16 16"
+        className="size-4 -rotate-90"
+        fill="none"
+        strokeWidth={2}
+      >
+        <circle cx="8" cy="8" r="6" className="stroke-border" />
+        <circle
+          cx="8"
+          cy="8"
+          r="6"
+          pathLength={100}
+          strokeLinecap="round"
+          strokeDasharray={`${done * 100} 100`}
+          className="stroke-current transition-[stroke-dasharray] duration-state ease-standard"
+        />
+      </svg>
+    </span>
+  );
+}
+
+/**
+ * OVL-15: the buttons of `data.actions`, in order, each closing its toast once taken. API-29: the
+ * first is `secondary`, a second one `ghost`, both `sm`.
+ */
 function ToastActionButtons({
   actions,
   onTaken,
@@ -611,7 +656,8 @@ function ToastActionButtons({
   return actions.map((action, index) => {
     const button = (
       <Button
-        variant="ghost"
+        variant={index ? "ghost" : "secondary"}
+        size="sm"
         data-slot="toast-action"
         // A11Y-9: out of the tab order while the toast around it is `aria-hidden`.
         tabIndex={hiddenFromAt ? -1 : 0}
@@ -684,6 +730,43 @@ function UndoToast({
   };
 }
 
+/** Options for {@link ProgressToast}. */
+interface ProgressToastOptions {
+  /** What is under way, as a verb ("Filling"). The count follows it: "Filling 3 of 14". */
+  label: string;
+  /** How many are done. */
+  value: number;
+  /** How many there are in all. */
+  max: number;
+  /** Stops the work. Without it the toast keeps its close button. @default undefined */
+  onStop?: () => void;
+}
+
+/**
+ * API-29: the toast for work under way: a ring that fills, the count in the title ("Filling 3 of
+ * 14") and Stop beside it. It stays until it is updated or closed (`timeout: 0`); call
+ * `toast.update(id, ProgressToast(…))` as the count rises, then update it to the result.
+ *
+ * @example
+ * const id = toast.add(ProgressToast({ label: "Filling", value: 0, max: 14, onStop: stop }));
+ * toast.update(id, ProgressToast({ label: "Filling", value: 3, max: 14, onStop: stop }));
+ */
+function ProgressToast({
+  label,
+  value,
+  max,
+  onStop,
+}: ProgressToastOptions): Parameters<typeof toast.add>[0] {
+  return {
+    title: `${label} ${value} of ${max}`,
+    timeout: 0,
+    data: {
+      progress: { value, max },
+      actions: onStop ? [{ label: "Stop", onClick: onStop }] : undefined,
+    },
+  };
+}
+
 function ToastList({
   anchor,
   swipeDirection,
@@ -708,32 +791,63 @@ function ToastList({
         anchor={anchor}
         swipeDirection={swipeDirection}
       >
-        <ToastContent>
+        <ToastContent
+          // API-29: the row is 48 high (60 with a second line), 16 in and 8 at the end, its parts
+          // 12 apart; each control sits in a box as high as the text's first two lines, so it is
+          // centred on one or two lines and stays at the top of longer text.
+          className={
+            custom
+              ? undefined
+              : "min-h-12 items-stretch gap-x-3 gap-y-2.5 py-2.5 ps-4 pe-2"
+          }
+        >
           {custom ? (
             custom(toastItem)
           ) : (
             <>
-              <ToastIcon type={toastItem.type} override={data?.icon} />
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="flex max-h-10 items-center">
+                {data?.progress ? (
+                  <ToastProgressRing {...data.progress} />
+                ) : (
+                  <ToastIcon type={toastItem.type} override={data?.icon} />
+                )}
+              </span>
+              <div className="flex min-w-0 flex-1 flex-col justify-center">
                 <ToastTitle />
                 <ToastDescription />
               </div>
-              {data?.actions?.length ? (
+              {/* API-29: one action stands in the row, at the end; two go under the text. */}
+              {data?.actions?.length === 2 ? null : (
                 <div
                   data-slot="toast-actions"
-                  className="order-last -mt-1 -mb-1.5 flex basis-full items-center gap-1 -ms-2.5 empty:hidden [[data-slot=toast-icon]~&]:ms-4"
+                  className="flex max-h-10 items-center empty:hidden"
+                >
+                  {data?.actions?.length ? (
+                    <ToastActionButtons actions={data.actions} onTaken={taken} />
+                  ) : (
+                    <ToastAction
+                      render={<Button variant="secondary" size="sm" />}
+                      onClick={taken}
+                    />
+                  )}
+                </div>
+              )}
+              {data?.progress && (data.actions?.length || toastItem.actionProps) ? (
+                // Work under way ends with Stop, not with a close: a little air at the end instead.
+                <span className="w-1 shrink-0" aria-hidden="true" />
+              ) : (
+                <span className="flex max-h-10 items-center">
+                  <ToastClose className="my-0 me-0" />
+                </span>
+              )}
+              {data?.actions?.length === 2 ? (
+                <div
+                  data-slot="toast-actions"
+                  className="order-last flex basis-full items-center gap-1.5 ps-7 pb-0.5"
                 >
                   <ToastActionButtons actions={data.actions} onTaken={taken} />
                 </div>
-              ) : (
-                <div
-                  data-slot="toast-actions"
-                  className="order-last -mt-1 -mb-1.5 flex basis-full items-center gap-1 -ms-2.5 empty:hidden [[data-slot=toast-icon]~&]:ms-4"
-                >
-                  <ToastAction onClick={taken} />
-                </div>
-              )}
-              <ToastClose />
+              ) : null}
             </>
           )}
         </ToastContent>
@@ -809,6 +923,7 @@ export {
   ToastProvider,
   ToastTitle,
   ToastViewport,
+  ProgressToast,
   UndoToast,
   createToastManager,
   toast,
@@ -816,5 +931,6 @@ export {
   type ToastActionItem,
   type ToastData,
   type ToastPosition,
+  type ProgressToastOptions,
   type UndoToastOptions,
 };
