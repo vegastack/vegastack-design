@@ -1,4 +1,4 @@
-// @vegastack floating-cell-editor@0.208.1 sha256-b4SDf2kuY3MIAknuJ3U4gmrp/zBlddPjXEhtEq3WTIM=
+// @vegastack floating-cell-editor@0.212.0 sha256-3iUOs+fwRpQhB4C8hvDfrHITeilGa/nJMwRW1y4LHz0=
 
 "use client";
 

@@ -1,4 +1,4 @@
-// @vegastack icon-components@0.26.4 sha256-GKxfmUkV8f4X4AWXjgvxlItKayVbBmz2LLIEI85b1nw=
+// @vegastack icon-components@0.212.0 sha256-JDodPAnnldrn2Z81cIAPp6cwOkI2TQ2816Qt+HkZRP8=
 
 import {
   BriefcaseBusiness,

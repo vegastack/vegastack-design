@@ -75040,7 +75040,7 @@
       "title": "Illustration Picker",
       "summary": "Choose one of our drawings for a page somebody makes: the drawing is the trigger, tiles offer the ones that suit, and none is a choice.",
       "status": "stable",
-      "since": "0.212.0",
+      "since": "0.213.0",
       "family": "overlay",
       "wave": "Overlays",
       "sourceFiles": ["packages/ui/registry/ui/illustration-picker.tsx"],
