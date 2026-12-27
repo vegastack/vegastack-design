@@ -645,7 +645,12 @@ export function toastStack(): ReactNode {
           variant="outline"
           onClick={() => {
             stackToast.add(
-              ProgressToast({ label: "Filling", value: 5, max: 14, onStop() {} }),
+              ProgressToast({
+                label: "Filling",
+                value: 5,
+                max: 14,
+                onStop() {},
+              }),
             );
             three();
           }}

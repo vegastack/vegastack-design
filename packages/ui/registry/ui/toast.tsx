@@ -823,7 +823,8 @@ function ProgressToast({
  * API-29, BRD-12: the default body. The row is 48 high (60 with a second line), 16 in and 8 at the
  * end, its parts 12 apart; the glyph, the one action and the close each sit in a box as high as
  * the first two lines, so they are centred on one or two lines. Longer text (measured: over two
- * lines) pads 12 and puts all three on the centre of the first line, beside the title.
+ * lines) pads 12 and puts all three on the centre of the first line, beside the title. The row keeps
+ * its own height (`h-auto`), so while a stack opens and its toasts change height nothing in it moves.
  */
 function ToastBody({
   toastItem,
@@ -875,7 +876,7 @@ function ToastBody({
         focusedRef.current = event.target as HTMLElement;
       }}
       data-tall={tall ? "" : undefined}
-      className="group/toast-row min-h-12 items-stretch gap-x-3 gap-y-2.5 py-2.5 ps-4 pe-2 data-tall:py-3"
+      className="group/toast-row h-auto min-h-12 items-stretch gap-x-3 gap-y-2.5 py-2.5 ps-4 pe-2 data-tall:py-3"
     >
       <span className={box}>
         {data?.progress ? (
