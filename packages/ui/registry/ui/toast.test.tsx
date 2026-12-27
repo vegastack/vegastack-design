@@ -15,7 +15,12 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "./drawer";
-import { Toaster, UndoToast, createToastManager } from "./toast";
+import {
+  ProgressToast,
+  Toaster,
+  UndoToast,
+  createToastManager,
+} from "./toast";
 
 /*
  * Every test makes its OWN manager. `toast` is a module-scope singleton, so a shared one would leak
@@ -316,6 +321,76 @@ test("data.actions renders two actions after the text with the type icon kept; e
   expect(move).toHaveBeenCalledTimes(1);
   expect(view).not.toHaveBeenCalled();
   await expect.poll(() => toastEl("Created in General")).toBeUndefined();
+});
+
+// --- Progress (API-29) ---------------------------------------------------------------------------
+
+test("API-29: work under way keeps its place and its Stop past the limit of three", async () => {
+  const { manager, ui } = host();
+  await render(ui);
+  const onStop = vi.fn();
+  manager.add(ProgressToast({ label: "Filling", value: 3, max: 14, onStop }));
+  await waitForToast("Filling 3 of 14");
+  for (const n of [1, 2, 3]) manager.add({ title: `Kept ${n}`, timeout: 0 });
+  await waitForToast("Kept 3");
+  // Three newer ones stand; the oldest ordinary one is past the limit, as before.
+  await expect
+    .poll(() => toastEl("Kept 1")!.hasAttribute("data-limited"))
+    .toBe(true);
+  const work = toastEl("Filling 3 of 14")!;
+  expect(work.hasAttribute("data-limited")).toBe(false);
+  expect(work.closest("[inert]")).toBeNull();
+  const stop = work.querySelector<HTMLElement>('[data-slot="toast-action"]')!;
+  expect(stop.textContent).toBe("Stop");
+  stop.click();
+  expect(onStop).toHaveBeenCalledOnce();
+});
+
+test("API-29: an action that changes is a new button, and focus goes to it; one that stays keeps focus", async () => {
+  const { manager, ui } = host();
+  await render(ui);
+  const id = manager.add(
+    ProgressToast({ label: "Filling", value: 13, max: 14, onStop() {} }),
+  );
+  await waitForToast("Filling 13 of 14");
+  const stop = toastEl("Filling 13 of 14")!.querySelector<HTMLElement>(
+    '[data-slot="toast-action"]',
+  )!;
+  stop.focus();
+  manager.update(id, {
+    type: "success",
+    title: "14 rows filled",
+    timeout: 0,
+    data: { actions: [{ label: "Undo", onClick() {} }] },
+  });
+  await waitForToast("14 rows filled");
+  const undo = toastEl("14 rows filled")!.querySelector<HTMLElement>(
+    '[data-slot="toast-action"]',
+  )!;
+  // Never Stop's button with Undo's words: a press begun on Stop can't end on Undo.
+  expect(undo).not.toBe(stop);
+  expect(stop.isConnected).toBe(false);
+  await expect.poll(() => document.activeElement).toBe(undo);
+  // From one action to two and back, the action that stays keeps its button and focus.
+  manager.update(id, {
+    data: {
+      actions: [
+        { label: "Undo", onClick() {} },
+        { label: "View", onClick() {} },
+      ],
+    },
+  });
+  await expect
+    .poll(() => toastEl("14 rows filled")!.querySelectorAll('[data-slot="toast-action"]').length)
+    .toBe(2);
+  expect(undo.isConnected).toBe(true);
+  expect(document.activeElement).toBe(undo);
+  manager.update(id, { data: { actions: [{ label: "Undo", onClick() {} }] } });
+  await expect
+    .poll(() => toastEl("14 rows filled")!.querySelectorAll('[data-slot="toast-action"]').length)
+    .toBe(1);
+  expect(undo.isConnected).toBe(true);
+  expect(document.activeElement).toBe(undo);
 });
 
 // --- Undo (OVL-28) ------------------------------------------------------------------------------
