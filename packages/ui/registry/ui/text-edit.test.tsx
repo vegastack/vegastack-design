@@ -8933,7 +8933,7 @@ test("suggestions: Keep changes only the letters that differ, takes the right sp
 test("suggestions: words between two changes keep what a colleague made of them, and a toggle's title takes one line only", async () => {
   const handleRef = React.createRef<TextEditHandle>();
   const { screen } = await twoEditors(
-    "We bring four lamps on Tuesday.\n\n<details open><summary>Plan for the hall</summary>\n\nInside\n\n</details>",
+    "We bring four lamps on Tuesday.\n\nSee x [foo](https://a.test).\n\n<details open><summary>Plan for the hall</summary>\n\nInside\n\n</details>",
     {
       a: {
         handleRef,
@@ -8944,6 +8944,7 @@ test("suggestions: words between two changes keep what a colleague made of them,
             to: "take four lamps on Thursday",
           },
           { id: "title", from: "Plan", to: "First\n\nSecond" },
+          { id: "linked", from: "x foo", to: "foo foo" },
         ],
       },
     },
@@ -8964,9 +8965,11 @@ test("suggestions: words between two changes keep what a colleague made of them,
     .toggleBold()
     .run();
   await vi.waitFor(() => expect(a.querySelector("strong")).not.toBeNull());
-  expect(handleRef.current!.keepSuggestions()).toEqual(["two"]);
+  expect(handleRef.current!.keepSuggestions()).toEqual(["two", "linked"]);
   const kept = suggestionEditor(a).getMarkdown();
   expect(kept).toContain("We take **four** lamps on Thursday.");
+  // The word that stayed at its place stays linked, not the new one before it.
+  expect(kept).toContain("See foo [foo](https://a.test).");
   expect(kept).toContain("<summary>Plan for the hall</summary>");
 });
 
@@ -9126,6 +9129,9 @@ test("a gap round-trips, and what is only written like one stays text", async ()
     [42, 54],
     [55, 69],
   ]);
+  expect(gapsIn("[[x](gap://a)](https://a.test)")).toMatchObject([
+    { words: "x", from: 1, to: 13 },
+  ]);
   expect(normalizeMarkdown("Wow\\![x](gap://k)")).toBe("Wow\\![x](gap://k)");
   const screen = await render(<MarkdownView>{stored}</MarkdownView>);
   expect(
@@ -9220,6 +9226,21 @@ test("a gap stays when nothing takes its place: a refused file, letters given up
   expect(editor.getMarkdown()).not.toBe(before);
   compose("compositionend", "");
   await vi.waitFor(() => expect(editor.getMarkdown()).toBe(before));
+  // Given up in one, and at once begun and given up in the next: each is back in its own place.
+  editor.commands.setContent("[one](gap://a) and [two](gap://b)", {
+    contentType: "markdown",
+  });
+  const two = editor.getMarkdown();
+  editor.commands.setTextSelection({ from: 1, to: 4 });
+  compose("compositionstart", "");
+  compose("compositionend", "");
+  const from = editor.state.doc.textContent.indexOf("two") + 1;
+  editor.commands.setTextSelection({ from, to: from + 3 });
+  compose("compositionstart", "");
+  compose("compositionend", "");
+  await vi.waitFor(() => expect(editor.getMarkdown()).toBe(two));
+  editor.commands.setContent(before, { contentType: "markdown" });
+  await userEvent.click(root.querySelector("[data-type=gap]")!);
   await userEvent.click(screen.getByRole("button", { name: "Ask" }));
   await screen.rerender(<TextEdit {...props} readOnly />);
   await vi.waitFor(() => expect(editor.isEditable).toBe(false));
@@ -9452,6 +9473,14 @@ test("arriving text settles whatever happens: only kinds the editor has, made re
   editor.commands.setTextSelection(7);
   const nothing = handleRef.current!.write({ at: "end", text: "" })!;
   expect(await nothing.done).toBe("done");
+  editor.commands.insertContentAt(editor.state.doc.content.size, {
+    type: "paragraph",
+  });
+  const lines = editor.state.doc.childCount;
+  const none = handleRef.current!.write({ at: "end", text: "" })!;
+  expect(await none.done).toBe("done");
+  expect(editor.state.doc.childCount).toBe(lines);
+  editor.commands.undo();
   const started = performance.now();
   const spaces = handleRef.current!.write({
     at: "end",
@@ -9713,8 +9742,13 @@ test("a drag takes only the blocks that were selected, and none a colleague is w
   );
   await drag("Four");
   expect(blocks()).toEqual(["One", "Between", "Two", "Three", "Four", "Last"]);
+  // Also right after a change here, before their caret is drawn again.
+  await drag("Four", () => {
+    editor.commands.insertContentAt(0, { type: "paragraph" });
+  });
+  expect(blocks().slice(-2)).toEqual(["Four", "Last"]);
   await drag("Three");
-  expect(blocks()).toEqual(["One", "Between", "Two", "Four", "Last", "Three"]);
+  expect(blocks().slice(-3)).toEqual(["Four", "Last", "Three"]);
 });
 
 test("mentions.fields: the name goes in and a field takes its place in one undo step; writing on keeps the name", async () => {

@@ -93542,6 +93542,24 @@
             "status": "not-applicable",
             "rationale": "A function, not a component."
           }
+        },
+        {
+          "name": "MentionLink",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "replaceMentionLinks",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -94065,6 +94083,7 @@
         "Keyboard contracts: shortcuts, slash/mention menu navigation, Tab in tables, top-layer scoping; collaboration keeps edits"
       ],
       "testFiles": [
+        "packages/ui/registry/lib/text-edit-schema.test.ts",
         "packages/ui/registry/lib/text-edit-markdown.test.ts",
         "packages/ui/registry/ui/text-edit.test.tsx"
       ],

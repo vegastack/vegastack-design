@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.207.0 sha256-ilWUIw5vbTgz6LQvJF3+Eds6ao1OSJ8HzlWogncWlLY=
+// @vegastack text-edit@0.207.0 sha256-+TBVZhmrmPBmbBKYX5/qzeErvOlAj373ImlQT5n9HKk=
 
 "use client";
 
@@ -58,7 +58,6 @@ import {
   relativePositionToAbsolutePosition,
   ySyncPluginKey,
   yCursorPlugin,
-  yCursorPluginKey,
   yUndoPluginKey,
 } from "@tiptap/y-tiptap";
 import * as Y from "yjs";
@@ -3048,6 +3047,26 @@ function yBinding(state: EditorState) {
   return sync?.binding
     ? { doc: sync.doc, type: sync.type, mapping: sync.binding.mapping }
     : null;
+}
+
+/** Whether a collaborator's caret or selection is between `from` and `to`, as their editor says. */
+function someoneIn(editor: Editor, from: number, to: number): boolean {
+  const y = yBinding(editor.state);
+  const awareness = editor.extensionManager.extensions.find(
+    ({ name }) => name === "collaborationCaret",
+  )?.options.provider?.awareness as
+    TextEditCollaboration["provider"]["awareness"] | undefined;
+  if (!y || !awareness) return false;
+  for (const [client, { cursor }] of awareness.getStates()) {
+    if (client === awareness.clientID || !cursor) continue;
+    const [anchor = null, head = null] = [cursor.anchor, cursor.head].map(
+      (end) => resolveRelative(y, Y.createRelativePositionFromJSON(end)),
+    );
+    if (anchor === null || head === null) continue;
+    if (Math.min(anchor, head) < to && Math.max(anchor, head) > from)
+      return true;
+  }
+  return false;
 }
 
 /**
@@ -9580,10 +9599,7 @@ function startBlockDrag(
       if (!target) return;
       // A block that moves is a new one in a shared document: what someone types in the old one at
       // that moment would go with it.
-      if (
-        !target.own &&
-        yCursorPluginKey.getState(editor.state)?.find(run.pos, run.end).length
-      ) {
+      if (!target.own && someoneIn(editor, run.pos, run.end)) {
         toast.add({
           title: "Someone is writing in that block. Try again in a moment.",
         });
