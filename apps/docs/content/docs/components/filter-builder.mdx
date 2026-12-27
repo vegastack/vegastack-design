@@ -183,7 +183,7 @@ shape defaults for that type alone, so one editor can serve a type's every opera
 
 `SortBuilder` edits up to three sort keys (`{ key, dir }`, first one first) and `GroupByPicker` up
 to two grouping levels (outermost first), both from the same field vocabulary. Rows reorder by drag
-or `SortableList`'s keyboard move mode, × removes one, and "Add sort" appends the next free field.
+or `SortableList`'s keyboard move mode, × removes one, and "Add sort" appends the next free field. A field with `directions` names its two orders in its own words ("A to Z", "Smallest first"); without it they read "Ascending" and "Descending".
 `GroupByPicker`'s button reads "Group by" while no level is set and "Add level" once one is, so it
 never shares a name with `FilterBuilder`'s "Add condition group" (both are in `labels`). With `readOnly` both show removable `FilterChip`s. They edit data; the host sorts and
 groups.
