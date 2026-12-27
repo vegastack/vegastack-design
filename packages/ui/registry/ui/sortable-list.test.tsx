@@ -8,6 +8,7 @@ import {
   type SortableListProps,
 } from "./sortable-list";
 import { SettingsRow } from "./settings-row";
+import geometryCss from "../../test/geometry.css?inline";
 
 function Controlled({
   onMove,
@@ -382,6 +383,72 @@ test('handle="row": the whole row drags, but a press on a field inside it does n
   startDragAt(row, row.querySelector("span")!);
   await expect.poll(() => row.hasAttribute("data-dragging")).toBe(true);
   row.dispatchEvent(new DragEvent("dragend", { bubbles: true }));
+});
+
+function withCss(css: string) {
+  const style = document.createElement("style");
+  style.textContent = css;
+  document.head.append(style);
+  onTestFinished(() => style.remove());
+}
+
+test('handle="row": a chip at the row\'s end stays whole and pressable to its edge beside the ⋯', async () => {
+  withCss(geometryCss);
+  await render(
+    <div style={{ width: 320 }}>
+      <Controlled
+        handle="row"
+        renderItem={(item) => (
+          <div style={{ display: "flex" }}>
+            <span style={{ flex: 1 }}>{item.label}</span>
+            <button type="button">3 Dec</button>
+          </div>
+        )}
+      />
+    </div>,
+  );
+  const row = document.querySelector<HTMLElement>(
+    '[data-slot="sortable-list-item"]',
+  )!;
+  const chip = row.querySelector<HTMLElement>("button")!;
+  const more = row.querySelector<HTMLElement>(
+    '[data-slot="row-actions-menu-trigger"]',
+  )!;
+  const whole = () => {
+    const box = chip.getBoundingClientRect();
+    expect(document.elementFromPoint(box.right - 1, box.top + 4)).toBe(chip);
+    expect(more.getBoundingClientRect().left).toBeGreaterThanOrEqual(box.right);
+    for (let at: HTMLElement | null = chip; at !== row; at = at.parentElement!)
+      expect(getComputedStyle(at!).maskImage).toBe("none");
+  };
+  whole();
+  await userEvent.hover(chip);
+  whole();
+  chip.focus();
+  whole();
+});
+
+test("under a finger the grip of a flush list takes 44px and draws no larger", async () => {
+  withCss(geometryCss.replace(/\(pointer:\s*coarse\)/g, "all"));
+  await render(
+    <div style={{ width: 320, padding: 40 }}>
+      <SortableList
+        flush
+        aria-label="Sorts"
+        items={["Status", "Due"].map((label) => ({ id: label, label }))}
+        renderItem={(item) => <button type="button">{item.label}</button>}
+        onReorder={() => {}}
+      />
+    </div>,
+  );
+  const grip = document.querySelector<HTMLElement>(
+    '[data-slot="sortable-list-handle"]',
+  )!;
+  const box = grip.getBoundingClientRect();
+  expect(box.width).toBe(24);
+  const area = getComputedStyle(grip, "::after");
+  expect(parseFloat(area.width)).toBeGreaterThanOrEqual(44);
+  expect(parseFloat(area.height)).toBeGreaterThanOrEqual(44);
 });
 
 test('handle="row": the keyboard moves a row past a locked one from its menu, and keeps its place', async () => {
