@@ -635,8 +635,12 @@ function ListToolbarSheetHeader({
       className={cn("pb-2", head?.onBack && "[--start:3.25rem]")}
     >
       {head?.onBack ? (
-        // In the ×'s column, across from the action, on the title's first line.
-        <div className="col-start-1! row-span-2 row-start-1 -my-3 flex h-13 items-center self-start ps-1">
+        // In the ×'s column, across from the action, on the title's first line. The header
+        // keeps its title column for everything but an action, so this one is an action too.
+        <div
+          data-slot="drawer-action"
+          className="col-start-1 row-span-2 row-start-1 -my-3 flex h-13 items-center self-start justify-self-start ps-1"
+        >
           <Button
             variant="ghost"
             size="icon"
