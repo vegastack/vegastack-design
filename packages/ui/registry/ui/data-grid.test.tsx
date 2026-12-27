@@ -3279,7 +3279,10 @@ test("rows that leave are out of the list at once and fade before the others mov
     stage: i % 3 ? "Open" : "Won",
     amount: i,
   }));
-  const grid = (data: Deal[]) =>
+  const grid = (
+    data: Deal[],
+    more?: Partial<React.ComponentProps<typeof DataGrid<Deal>>>,
+  ) =>
     cellsGrid({
       data,
       columns: [
@@ -3289,6 +3292,7 @@ test("rows that leave are out of the list at once and fade before the others mov
       rowHeight: "short",
       maxHeight: "600px",
       virtualize: true,
+      ...more,
     });
   const screen = await render(grid(deals));
   const leaving = () =>
@@ -3418,14 +3422,22 @@ test("rows that leave are out of the list at once and fade before the others mov
   await show(many.filter((_, i) => i % 3));
   document.querySelector("[data-slot=grid-viewport]")!.scrollTop = 1000;
   expect(await watch()).toEqual([]);
-  // Few of the rows on screen stay: the old ones all fade together, none crosses an empty grid.
+  // Few of the rows on screen stay: the old ones all fade over the new ones, which are there at
+  // once, so the grid is never empty in between.
   document.querySelector("[data-slot=grid-viewport]")!.scrollTop = 0;
   await show(many);
   await watch();
   await show(many.filter((_, i) => i % 8 === 1));
   expect(leaving()!.textContent).toContain("m0Open");
   expect(leaving()!.textContent).toContain("m1Open");
-  expect(await watch()).toEqual([]);
+  expect(leaving()!.style.background).toBe("var(--data-grid-bg)");
+  expect([opacity("m1"), opacity("m9")]).toEqual([1, 1]);
+  // Nobody sees the row under a fading one yet: a press there is not for it.
+  expect(
+    cellAt("m9", "stage").dispatchEvent(new MouseEvent("mousedown", press)),
+  ).toBe(false);
+  await watch();
+  expect(leaving()).toBeNull();
   await show(many);
   expect(leaving()!.textContent).toContain("m9Open");
   document.querySelector("[data-slot=grid-viewport]")!.scrollTop = 1400;
@@ -3433,4 +3445,25 @@ test("rows that leave are out of the list at once and fade before the others mov
     requestAnimationFrame(() => requestAnimationFrame(next)),
   );
   expect(leaving()).toBeNull();
+
+  // Grouped, with a group's own "more" row (no place can be read from the list): never empty.
+  document.querySelector("[data-slot=grid-viewport]")!.scrollTop = 0;
+  await show(many);
+  await watch();
+  const open = many.slice(100, 103);
+  const sections = [
+    {
+      id: "open",
+      label: "Open",
+      count: 9,
+      rowIds: open.map((d) => d.id),
+      loadMore: { hasMore: true, onLoadMore: () => {} },
+    },
+  ];
+  await screen.rerender(grid(many, { sections }));
+  expect(leaving()!.textContent).toContain("m0Open");
+  expect(opacity("m100")).toBe(1);
+  await watch();
+  await show(many);
+  expect([leaving(), opacity("m0")]).toEqual([null, 1]);
 });

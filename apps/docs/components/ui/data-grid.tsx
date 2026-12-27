@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.207.0 sha256-RlipH3DoGEIN9r+5FGYZ/golG+gw5RJDS4VxLR6lEHw=
+// @vegastack data-grid@0.207.0 sha256-/6RrTcSNMBrHFtAjtjnv4WLubjI57G9LHGpJDoE9XDs=
 
 "use client";
 
@@ -3167,6 +3167,13 @@ function GridBody<T>({
     const table = node.closest("table");
     if (!viewport || !table) return;
 
+    // A group's own "more" row is as tall as what it shows: with one drawn, no place can be read
+    // from the list, as in a grid without a row height.
+    const uneven = (rows: Iterable<{ index: number }>, of: typeof items) =>
+      [...rows].some(({ index }) => of[index]?.kind === "more");
+    const evenBefore =
+      rowPx != null && !uneven(was.rows.values(), was.items) ? rowPx : null;
+    const even = uneven(now.values(), items) ? null : evenBefore;
     const px = rowPx ?? 40;
     const out = motionToken(
       node,
@@ -3179,6 +3186,26 @@ function GridBody<T>({
       "--motion-ease-standard",
     );
     const running: Animation[] = [];
+    // Without virtualization every row is here: only the ones on screen move.
+    const top = virtualItems ? 0 : node.getBoundingClientRect().top;
+    const from = virtualItems ? 0 : Math.floor(-top / px) - GLIDE_ROWS;
+    const to = virtualItems
+      ? Infinity
+      : Math.ceil((window.innerHeight - top) / px) + GLIDE_ROWS;
+    const near = (index: number) => index >= from && index <= to;
+
+    // Mostly other rows on screen: fading the old ones out first would leave the grid empty for a
+    // moment. The new ones are there at once, and the old ones fade over them, on the grid's own
+    // ground, so one set turns into the other — or, where the old places can't be read, just change.
+    const seen = (rows: NonNullable<typeof was>["rows"]) =>
+      [...rows].filter(([, { index }]) => near(index));
+    const before = seen(was.rows);
+    const replaced =
+      before.filter(([id]) => now.has(id)).length * 2 <
+      Math.min(before.length, seen(now).length);
+    if (replaced && evenBefore == null) return;
+    const oldPx = replaced ? evenBefore : even;
+
     // A grid as tall as its rows keeps its height until they have moved, so the lowest are seen.
     const tall = rowVirtualizer.scrollRect?.height ?? 0;
     if (
@@ -3196,26 +3223,9 @@ function GridBody<T>({
     const pulled = virtualItems
       ? (rowVirtualizer.scrollOffset ?? scrollTop) - scrollTop
       : 0;
-    // Without virtualization every row is here: only the ones on screen move.
-    const top = virtualItems ? 0 : node.getBoundingClientRect().top;
-    const from = virtualItems ? 0 : Math.floor(-top / px) - GLIDE_ROWS;
-    const to = virtualItems
-      ? Infinity
-      : Math.ceil((window.innerHeight - top) / px) + GLIDE_ROWS;
-    const near = (index: number) => index >= from && index <= to;
-
     let wait = 0;
     let sheet: HTMLElement | undefined;
 
-    // Mostly other rows on screen: a few of them crossing an empty grid would show nothing for a
-    // while, so all the old ones fade where they stood and the new ones come in their place.
-    const seen = (rows: NonNullable<typeof was>["rows"]) =>
-      [...rows].filter(([, { index }]) => near(index));
-    const before = seen(was.rows);
-    const replaced =
-      rowPx != null &&
-      before.filter(([id]) => now.has(id)).length * 2 <
-        Math.min(before.length, seen(now).length);
     // Still in the list but past the window's edge is moved, not gone.
     const gone = new Map(
       replaced
@@ -3230,21 +3240,25 @@ function GridBody<T>({
     );
     if (gone.size > 0 && !replaced) for (const { id } of items) gone.delete(id);
     const left =
-      rowPx == null
+      oldPx == null
         ? []
         : [...gone.values()]
             .map(({ index, row }) => ({
               row,
-              top: headerPx + index * rowPx - pulled,
+              top: headerPx + index * oldPx - pulled,
             }))
             .filter(
               ({ top }) =>
-                top + rowPx > scrollTop + headerPx &&
-                top + rowPx <= scrollTop + viewport.clientHeight,
+                top + oldPx > scrollTop + headerPx &&
+                top + oldPx <= scrollTop + viewport.clientHeight,
             );
     if (left.length > 0) {
-      wait = Number(out.duration);
-      const leaving = (sheet = fadeAway(viewport, table, left, rowPx!));
+      const leaving = (sheet = fadeAway(viewport, table, left, oldPx!));
+      if (replaced) {
+        leaving.style.background = "var(--data-grid-bg)";
+        // Over the frozen cells, under the header and the summary row.
+        leaving.style.zIndex = "10";
+      } else wait = Number(out.duration);
       const away = leaving.animate([{ opacity: 1 }, { opacity: 0 }], {
         ...out,
         fill: "forwards",
@@ -3271,11 +3285,11 @@ function GridBody<T>({
     let moves = false;
     // Measured before anything moves: from where it was, or from the viewport's edge it sticks to.
     const foot = table.tFoot;
-    if (foot && rowPx != null) {
+    if (foot && even != null) {
       const at = foot.getBoundingClientRect();
       const before = Math.min(
         node.getBoundingClientRect().bottom +
-          (was.items.length - items.length) * rowPx -
+          (was.items.length - items.length) * even -
           pulled,
         viewport.getBoundingClientRect().bottom - at.height,
       );
@@ -3287,30 +3301,37 @@ function GridBody<T>({
     }
 
     const come: HTMLElement[] = [];
+    /** New rows with an old one still fading over them. */
+    const under: HTMLElement[] = [];
+    const covered = left.length > 0 ? left.at(-1)!.top + oldPx! : 0;
     // One that changed its order would be crossed by the others: it fades in as well.
     let last = -1;
     for (const [id, { index, row }] of now) {
       if (!near(index)) continue;
+      if (replaced) {
+        // Only where no old row stood is there nothing to turn from.
+        (headerPx + index * px >= covered ? come : under).push(row);
+        continue;
+      }
       const before = was.rows.get(id)?.index;
       if (
-        replaced ||
-        rowPx == null ||
+        even == null ||
         before === undefined ||
         before < last ||
         !near(before)
       ) {
-        if (rowPx != null || before !== index) come.push(row);
+        if (even != null || before === undefined) come.push(row);
         continue;
       }
       last = before;
-      const by = (before - index) * rowPx - pulled;
+      const by = (before - index) * even - pulled;
       if (by === 0) continue;
       moves = true;
       move(row, by);
     }
     const fade = {
       ...motionToken(node, "--duration-quick", "--motion-ease-enter"),
-      delay: wait + (moves ? Number(glide.duration) : 0),
+      delay: wait + (moves && !replaced ? Number(glide.duration) : 0),
       fill: "backwards" as const,
     };
     for (const row of come)
@@ -3328,7 +3349,7 @@ function GridBody<T>({
     void Promise.allSettled(running.map(({ finished }) => finished)).then(end);
     const on = { capture: true, signal: moving.signal };
     const unseen = (at: EventTarget | null) =>
-      come.some((row) => row.contains(at as Node | null));
+      [...come, ...under].some((row) => row.contains(at as Node | null));
     for (const type of ["keydown", "paste"])
       window.addEventListener(
         type,
