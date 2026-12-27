@@ -580,7 +580,7 @@ export function FilterRow({
   ];
   const hiddenSet = new Set(hidden);
   const chipsEmpty =
-    facets == null &&
+    React.Children.toArray(facets).length === 0 &&
     all.length === 0 &&
     addFilter == null &&
     !(phone && showClear);

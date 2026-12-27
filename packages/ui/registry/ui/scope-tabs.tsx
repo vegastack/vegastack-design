@@ -1094,7 +1094,8 @@ export function ScopeTabs<K extends string = string>({
         <React.Fragment key={kind.value}>
           {kind.apart ? <DropdownMenuSeparator /> : null}
           <DropdownMenuItem onClick={() => onCreate(kind.value)}>
-            {kind.icon}
+            {/* A lone kind is "New view" itself: its +, where the views' icons stand. */}
+            {kind.icon ?? (kinds.length === 1 ? <Plus aria-hidden /> : null)}
             {kind.description ? (
               <ItemContent>
                 <ItemTitle>{kind.label}</ItemTitle>
@@ -1456,22 +1457,10 @@ export function ScopeTabs<K extends string = string>({
               {tabMenu}
             </>
           ) : null}
-          {phoneMenu && onCreate && !createInTab && !merged ? (
+          {phoneMenu && createGroup && !createInTab && !merged ? (
             <>
               <DropdownMenuSeparator />
-              {/* "New view" with its +, where the views' icons stand. */}
-              <DropdownMenuGroup>
-                {kinds.map((kind) => (
-                  <DropdownMenuItem
-                    key={kind.value}
-                    data-slot="scope-tabs-create-item"
-                    onClick={() => onCreate(kind.value)}
-                  >
-                    {kind.icon ?? <Plus aria-hidden />}
-                    {kind.label}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuGroup>
+              {createGroup}
             </>
           ) : null}
         </DropdownMenuContent>
