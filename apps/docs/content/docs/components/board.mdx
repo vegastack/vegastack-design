@@ -217,7 +217,7 @@ accessible name, their menu control ("Actions for Token audit") and every announ
 
 `count` is the lane's total when it has loaded only some cards ("Open, 14 tasks", through
 `countLabel`). Above 99 the lane shows "99+" (the bell's and the Inbox's cap) while its spoken name keeps
-the number; a host that counts only up to 100 says "more than 99" in `countLabel`. `formatCount` shows it otherwise ("1,204"). `loading` shows skeleton cards and marks the lane `aria-busy`. An empty lane shows
+the number; a host that counts only up to 100 says "more than 99" in `countLabel`. `formatCount` shows it otherwise ("1,204"). `loading` shows skeleton cards and marks the lane `aria-busy`. `cardLines` gives them the lines your cards have (`BoardCardSkeleton`'s `lines`), so the lane doesn't jump when the cards arrive. An empty lane shows
 one plain box, "Nothing here". Change its words with `empty.title`; with a `description` or an `action`
 (or a `lockedReason`) it is the design-system `Empty` instead. `emptyState`
 replaces it outright. With `onAdd`, "+ Add" sits under the box; a custom

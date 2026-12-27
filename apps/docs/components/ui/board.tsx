@@ -1,4 +1,4 @@
-// @vegastack board@0.215.0 sha256-l6qeThHb9lUdntGgiYpuAvfY5WHVVNCFZM4U4/lyypQ=
+// @vegastack board@0.215.0 sha256-byeblHYHDl4w4FukSu+eBA0Z3qr8rIZFGvniSpDTmVg=
 
 "use client";
 
@@ -15,7 +15,10 @@ import {
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cn, mergeRefs } from "@vegastack/design";
-import { BoardCardSkeleton } from "@/components/ui/board-card";
+import {
+  BoardCardSkeleton,
+  type BoardCardLines,
+} from "@/components/ui/board-card";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -504,6 +507,12 @@ export interface BoardProps<T> {
    */
   loadingLanes?: number;
   /**
+   * The lines the cards have (`BoardCardSkeleton`'s `lines`): the grey cards a lane shows while it
+   * loads are as tall as the real ones, so the board doesn't jump when they arrive.
+   * @default a task's or a deal's card: place, title, foot and face
+   */
+  cardLines?: BoardCardLines;
+  /**
    * Accessible name for the board.
    * @default "Board"
    */
@@ -802,6 +811,7 @@ export function Board<T>({
   noValueLane,
   loading: boardLoading = false,
   loadingLanes = 4,
+  cardLines,
   "aria-label": ariaLabel = "Board",
   className,
   ref,
@@ -2307,7 +2317,7 @@ export function Board<T>({
               className="flex flex-col gap-2"
             >
               {[0, 1, 2].map((key) => (
-                <BoardCardSkeleton key={key} />
+                <BoardCardSkeleton key={key} lines={cardLines} />
               ))}
             </div>
           ) : null}
@@ -2397,7 +2407,7 @@ export function Board<T>({
                       cards, not an empty one (C21); lanes differ in length like real ones. */}
                   <div className="mt-1 flex flex-col gap-2">
                     {Array.from({ length: index % 2 ? 1 : 2 }, (_, card) => (
-                      <BoardCardSkeleton key={card} />
+                      <BoardCardSkeleton key={card} lines={cardLines} />
                     ))}
                   </div>
                 </div>
