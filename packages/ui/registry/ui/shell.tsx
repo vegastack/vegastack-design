@@ -1,4 +1,4 @@
-// @vegastack shell@0.208.1 sha256-KFpCYkH2CORXO85DSnsr2Xa7xdhfDbi1PfttkkZWZOw=
+// @vegastack shell@0.208.1 sha256-sBxXwA+ZchR6y+doNxxBu+c7NmSUT1Xrd/LkijWFAQI=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -193,9 +193,10 @@ ${S}[data-fill="parent"] > [data-slot="shell-room"] { min-height: 0; height: 100
     ${S}[data-fill="parent"] [data-slot="shell-topbar"]::before { animation-timeline: --shell-content; }
   }
   /* The page's title is said once (S6): a root page's is large and scrolls with the page; a pushed
-     page's is the bar's own, so its header keeps only what follows the title. */
+     page's is the bar's own, so its header keeps only what follows the title. The title's own class
+     stays named: without it the browser checks nearly the whole page again on every press. */
   [data-slot="page-header-title"] { font-size: 1.875rem; line-height: 2.25rem; font-weight: 700; }
-  [data-slot="shell-main-area"] > [data-slot="shell-topbar"][data-phone="pushed"] ~ * [data-slot="page-header-title"] { display: none; }
+  [data-slot="shell-main-area"]:has(> [data-slot="shell-topbar"][data-phone="pushed"]) .text-page-title[data-slot="page-header-title"] { display: none; }
   ${S}[data-fill="parent"] [data-slot="shell-main-area"] { height: 100%; }
   ${S}[data-fill="parent"] [data-slot="shell-content"] { overflow-y: auto; }
   ${S}[data-has-bottombar] [data-slot="shell-content"] { padding-bottom: calc(var(--shell-bottombar-height) + env(safe-area-inset-bottom)); }
