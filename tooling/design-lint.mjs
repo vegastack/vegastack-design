@@ -1275,8 +1275,15 @@ function renderOmitLines(file, src) {
 // Every other file in the kit — and everywhere else — stays under both rules.
 const EMAIL_TOKENS_FILE =
   /(?:^|\/)registry\/blocks\/email-kit\/email-tokens\.ts$/;
+/**
+ * The cover drawings (`cover-art.ts` and its groups) are pictures written as code: their paint is part
+ * of the drawing, as a photograph's is, and must be the same in light, in dark, in a PDF and on the
+ * phone. No interface colour comes from them. The parts that show them stay under the rule.
+ */
+const COVER_ART_FILE =
+  /(?:^|\/)(?:registry|components)\/ui\/cover-art(?:\/[a-z]+)?\.ts$/;
 const HEX_COLOR_FILE_ALLOWLIST = new RegExp(
-  `apps\\/docs\\/(?:lib\\/og\\.tsx|app\\/(?:layout\\.tsx|manifest\\.ts))$|${EMAIL_TOKENS_FILE.source}`,
+  `apps\\/docs\\/(?:lib\\/og\\.tsx|app\\/(?:layout\\.tsx|manifest\\.ts))$|${EMAIL_TOKENS_FILE.source}|${COVER_ART_FILE.source}`,
 );
 /**
  * A hex inside an ATTRIBUTE-SELECTOR VALUE is a colour being TARGETED, not one being authored.

@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 953,
-    "components": 340,
+    "totalRegistryItems": 955,
+    "components": 342,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
@@ -25,10 +25,10 @@
     "Forms/editing": 68,
     "Navigation/layout": 30,
     "Overlays": 29,
-    "Data display": 98,
+    "Data display": 99,
     "Content/marketing": 19,
     "Shared internals": 7,
-    "AI/chat": 63,
+    "AI/chat": 64,
     "Hooks": 17,
     "Block": 18,
     "Animated icons": 467
@@ -233,6 +233,7 @@
       "table",
       "thumbnail",
       "cover",
+      "page-cover",
       "version-list",
       "icon-glyph",
       "mermaid-block",
@@ -337,6 +338,7 @@
       "chat-card",
       "chat-menu",
       "check-in-mic",
+      "mic-button",
       "cited-list",
       "composer",
       "composer-pill",
@@ -11355,6 +11357,180 @@
           "cssVariables": ["--mic-level"]
         }
       }
+    },
+    {
+      "name": "mic-button",
+      "phone": "n/a",
+      "registryType": "registry:ui",
+      "title": "Mic Button",
+      "summary": "The small microphone of a toolbar, a box or a phone's bar: at rest, listening with the voice's level, working, and not allowed. Neutral, or purple where what is said changes what is open.",
+      "status": "stable",
+      "since": "0.207.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/mic-button.tsx"],
+      "publicSymbols": [
+        {
+          "name": "MicButton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/mic-button.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "MicButton does not forward a stable public ref; it passes Button's props on."
+          }
+        },
+        {
+          "name": "MicButtonLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/mic-button.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MicButtonProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/mic-button.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MicButtonState",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/mic-button.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MicWave",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/mic-button.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Decorative; its root node is incidental."
+          }
+        },
+        {
+          "name": "MicWaveProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/mic-button.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "tone (neutral, ai) and look (soft, solid) are its own props over Button's."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "sm and default are Button's icon sizes; lg is 44px, a phone bar's."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["idle", "listening", "working", "refused"],
+          "evidence": "packages/ui/registry/ui/mic-button.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["named-in-each-state", "busy", "announced"],
+          "evidence": "packages/ui/registry/ui/mic-button.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": [
+            "idle",
+            "listening",
+            "working",
+            "refused",
+            "ai",
+            "ai-solid"
+          ],
+          "evidence": "packages/ui/registry/ui/mic-button.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "One round button; its hit area is Button's. MicWave fills its row and draws as many bars as fit."
+      },
+      "motion": {
+        "status": "modeled",
+        "mechanisms": ["transition"],
+        "reducedMotion": {
+          "status": "modeled",
+          "rationale": "The rings follow the level on duration-quick, which is 0ms under reduced motion, so they change without the transition and still show the level; the spinner is Spinner's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/mic-button",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/spinner",
+        "@vegastack/tooltip",
+        "@vegastack/use-announcer"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.55.0",
+        "@vegastack/design-tokens@^0.55.10"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "mic-button",
+      "dataAttributes": {
+        "MicButton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["mic-button"]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            },
+            {
+              "name": "data-tone",
+              "values": []
+            }
+          ],
+          "cssVariables": ["--mic-level", "--mic-ring"]
+        },
+        "MicWave": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["mic-wave"]
+            },
+            {
+              "name": "data-tone",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        }
+      },
+      "invariants": [
+        "A mic that comes in already listening or working is announced, in the host's words; one that comes in blocked is not",
+        "Without bars a MicWave holds as many as its width takes, the newest at the end, and follows that width"
+      ],
+      "testFiles": ["packages/ui/registry/ui/mic-button.test.tsx"]
     },
     {
       "name": "question-option-row",
@@ -63469,10 +63645,24 @@
       "name": "cover",
       "phone": "AppCover",
       "title": "Cover",
-      "summary": "One picture for a space, a project, a collection or a product: an image, a drawing on a ground of its hue, or the ground alone; a 4:3 tile or a band across a card's top, at one crop and one corner, never moving.",
+      "summary": "One picture for a page, a space, a project, a collection or a product: an image, one of 54 drawings, art on a ground of its hue, or the ground alone; a 4:3 tile, a band or a low strip across a card's top, or a page's cover made small.",
       "family": "data",
       "wave": "Data display",
-      "sourceFiles": ["packages/ui/registry/ui/cover.tsx"],
+      "sourceFiles": [
+        "packages/ui/registry/ui/cover.tsx",
+        "packages/ui/registry/ui/cover-art.ts",
+        "packages/ui/registry/ui/cover-art/kit.ts",
+        "packages/ui/registry/ui/cover-art/shapes.ts",
+        "packages/ui/registry/ui/cover-art/nature.ts",
+        "packages/ui/registry/ui/cover-art/places.ts",
+        "packages/ui/registry/ui/cover-art/work.ts",
+        "packages/ui/registry/ui/cover-art/people.ts",
+        "packages/ui/registry/ui/cover-art/plants.ts",
+        "packages/ui/registry/ui/cover-art/light.ts",
+        "packages/ui/registry/ui/cover-art/lines.ts",
+        "packages/ui/registry/ui/cover-art/patterns.ts",
+        "packages/ui/registry/ui/cover-drawing.tsx"
+      ],
       "publicSymbols": [
         {
           "name": "Cover",
@@ -63500,6 +63690,816 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "arch",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "arches",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "at",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "aurora",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "balance",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "birch",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "block",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "blueprint",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "boxes",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "bridge",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "circ",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "citrus",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "contours",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "COVER_DRAWINGS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "COVER_GROUPS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "coverDrawing",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CoverDrawing",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CoverDrawingInfo",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CoverDrawingName",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CoverDrawingProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CoverGroup",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CoverSheet",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "coverArtSvg",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CoverTone",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "coverToneOf",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "crowd",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "cutouts",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "dance",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "desk",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "dunes",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "dusk",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "each",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ember",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ferns",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "fields",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "flow",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "g",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "H",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "hands",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "hill",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "islands",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "kolam",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "lamps",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "leaf",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ledger",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "lin",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "line",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "mist",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "moire",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "moonsea",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "n1",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "path",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "peach",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "piazza",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "pick",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "Point",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "poppies",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "prism",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "quarters",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "quilt",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "range",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "rect",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "reeds",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ribbon",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "rings",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "rnd",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "Rnd",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "roofs",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "semi",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "sheet",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "shelf",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "shops",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "sill",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "site",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "sky",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "slats",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "smooth",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "strings",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "tables",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "talk",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "terrazzo",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "tiles",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "tools",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "totem",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "useCoverPicture",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "vases",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "W",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "walkers",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "weave",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "write",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -63507,7 +64507,7 @@
         "dimensions": [
           {
             "name": "shape",
-            "values": ["tile", "band"],
+            "values": ["tile", "band", "strip", "wide"],
             "evidence": "packages/ui/registry/ui/cover.tsx: the `shape` prop"
           },
           {
@@ -63516,17 +64516,17 @@
             "evidence": "packages/ui/registry/ui/cover.tsx: the `pattern` prop"
           }
         ],
-        "rationale": "A tile in a grid, a band across a card."
+        "rationale": "A tile in a grid, a band or a strip across a card, a page's cover made small."
       },
       "sizes": {
         "status": "not-applicable-or-inherited",
         "dimensions": [],
-        "rationale": "As wide as its box: a tile is 4:3, a band is 104px high."
+        "rationale": "As wide as its box: a tile is 4:3, wide is 11:4, a band is 104px high and a strip 48px."
       },
       "states": {
         "behavior": {
           "status": "observed",
-          "values": ["image", "loading", "art", "ground"],
+          "values": ["image", "drawing", "loading", "art", "ground"],
           "evidence": "packages/ui/registry/ui/cover.tsx"
         },
         "accessibility": {
@@ -63550,7 +64550,7 @@
         "mechanisms": [],
         "reducedMotion": {
           "status": "not-applicable",
-          "rationale": "A cover never moves."
+          "rationale": "A cover never moves; a drawing fades in once when it has loaded."
         }
       },
       "docsSlug": "/docs/components/cover",
@@ -63581,8 +64581,182 @@
             }
           ],
           "cssVariables": []
+        },
+        "CoverDrawing": {
+          "attributes": [
+            {
+              "name": "data-name",
+              "values": []
+            },
+            {
+              "name": "data-ready",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["cover-drawing"]
+            }
+          ],
+          "cssVariables": ["--cover-cut"]
         }
       }
+    },
+    {
+      "registryType": "registry:ui",
+      "status": "preview",
+      "since": "0.207.0",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "page-cover",
+      "phone": "planned",
+      "title": "Page Cover",
+      "summary": "The cover above a page's title: one of 54 drawings or the person's own picture, at any width; it opens once as it arrives, fades to the next one, closes when it is taken away, and shows its actions when pointed at.",
+      "family": "data",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/page-cover.tsx"],
+      "publicSymbols": [
+        {
+          "name": "PageCover",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/page-cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PageCoverProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/page-cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PageCoverAction",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/page-cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PageCoverActionProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/page-cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "shape",
+            "values": ["card", "bleed"],
+            "evidence": "packages/ui/registry/ui/page-cover.tsx: the `shape` prop"
+          }
+        ],
+        "rationale": "In line with the title, or edge to edge on a phone."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "As wide as its page, 150 to 260px high."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["still", "opening", "changing", "closing", "none"],
+          "evidence": "packages/ui/registry/ui/page-cover.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["decorative", "labelled-image", "actions-on-focus"],
+          "evidence": "packages/ui/registry/ui/page-cover.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["light", "dark", "tone-light", "tone-dark"],
+          "evidence": "packages/ui/registry/ui/page-cover.tsx"
+        }
+      },
+      "responsive": {
+        "status": "observed",
+        "risks": ["The actions keep to the band at 320px."],
+        "rationale": "The band follows its page's width between two heights and crops to the middle."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": [
+          "motion-cover-open, motion-cover-settle",
+          "motion-cover-fade",
+          "motion-cover-close"
+        ],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "base.css MOT-5 settles every one at once."
+        }
+      },
+      "docsSlug": "/docs/components/page-cover",
+      "previewModule": "page-cover",
+      "registryDependencies": ["@vegastack/button", "@vegastack/cover"],
+      "npmDependencies": [
+        "@vegastack/design@^0.55.0",
+        "@vegastack/design-tokens@^0.55.10"
+      ],
+      "dataAttributes": {
+        "PageCover": {
+          "attributes": [
+            {
+              "name": "data-phase",
+              "values": []
+            },
+            {
+              "name": "data-shape",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["page-cover", "page-cover-actions", "page-cover-band"]
+            },
+            {
+              "name": "data-tone",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "PageCoverAction": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["page-cover-action"]
+            }
+          ],
+          "cssVariables": []
+        }
+      },
+      "invariants": [
+        "A picture that can't be loaded takes the old one's place on a neutral ground, without a tone",
+        "Changed again while the last picture fades in, the next one fades over that one",
+        "Taken away by keyboard, its actions stay inert until it has closed and the focus goes on to the title or where the host says",
+        "Taken away with the mouse, the focus stays out of the title",
+        "An own picture has its tone only once it shows",
+        "Every drawing's inner ids carry its name, and an unknown name draws nothing"
+      ],
+      "testFiles": ["packages/ui/registry/ui/page-cover.test.tsx"]
     },
     {
       "name": "time-field",

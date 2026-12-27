@@ -39,6 +39,12 @@ export default [
     rules: { "no-restricted-syntax": "off" },
   },
   {
+    // The cover drawings are pictures written as code: their paint is part of the drawing and the same in
+    // light, in dark and in a PDF. design-lint allows the same files' hex for the same reason.
+    files: ["components/ui/cover-art.ts", "components/ui/cover-art/*.ts"],
+    rules: { "no-restricted-syntax": "off" },
+  },
+  {
     // Ported registry components expose `interface XProps extends
     // React.ComponentProps<…> {}` as their public, named prop types — the
     // shadcn-idiomatic empty-extends form is intentional, not a mistake.

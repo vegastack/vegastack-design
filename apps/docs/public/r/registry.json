@@ -2631,7 +2631,7 @@
       "name": "cover",
       "type": "registry:ui",
       "title": "Cover",
-      "description": "One picture for a space, a project, a collection or a product: an image, a drawing on a ground of its hue, or the ground alone; a 4:3 tile or a band across a card's top, at one crop and one corner, never moving.",
+      "description": "One picture for a page, a space, a project, a collection or a product: an image, one of 54 drawings, art on a ground of its hue, or the ground alone; a 4:3 tile, a band or a low strip across a card's top, or a page's cover made small.",
       "categories": [
         "data"
       ],
@@ -2648,13 +2648,103 @@
           "path": "packages/ui/registry/ui/cover.tsx",
           "type": "registry:ui",
           "target": "@ui/cover.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/cover-art.ts",
+          "type": "registry:ui",
+          "target": "@ui/cover-art.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/cover-art/kit.ts",
+          "type": "registry:ui",
+          "target": "@ui/cover-art/kit.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/cover-art/shapes.ts",
+          "type": "registry:ui",
+          "target": "@ui/cover-art/shapes.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/cover-art/nature.ts",
+          "type": "registry:ui",
+          "target": "@ui/cover-art/nature.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/cover-art/places.ts",
+          "type": "registry:ui",
+          "target": "@ui/cover-art/places.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/cover-art/work.ts",
+          "type": "registry:ui",
+          "target": "@ui/cover-art/work.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/cover-art/people.ts",
+          "type": "registry:ui",
+          "target": "@ui/cover-art/people.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/cover-art/plants.ts",
+          "type": "registry:ui",
+          "target": "@ui/cover-art/plants.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/cover-art/light.ts",
+          "type": "registry:ui",
+          "target": "@ui/cover-art/light.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/cover-art/lines.ts",
+          "type": "registry:ui",
+          "target": "@ui/cover-art/lines.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/cover-art/patterns.ts",
+          "type": "registry:ui",
+          "target": "@ui/cover-art/patterns.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/cover-drawing.tsx",
+          "type": "registry:ui",
+          "target": "@ui/cover-drawing.tsx"
         }
       ],
       "meta": {
-        "whenToUse": "The picture on top of a space, a project, a collection or a product, in a grid or across its card.",
-        "whenNotToUse": "A file's own preview (MediaCard, FilePreview), a 32–48px record image (Thumbnail), or behind text (HeroSurface).",
+        "whenToUse": "The picture on top of a page, a space, a project, a collection or a product, in a grid or across its card; the 54 drawings of a page's cover (`cover-art`).",
+        "whenNotToUse": "Above a page's own title (PageCover), a file's own preview (MediaCard, FilePreview), a 32–48px record image (Thumbnail), or behind text (HeroSurface).",
         "version": "0.205.10",
-        "integrity": "sha256-dN/gZivDkahNLdVrdXs/gSOUHwwT8eQ7JlaujNNZ9PY="
+        "integrity": "sha256-ztKSXQmDbapOvfL+suanizohtbbjWpDeO6k6o4ICumM="
+      }
+    },
+    {
+      "name": "page-cover",
+      "type": "registry:ui",
+      "title": "Page Cover",
+      "description": "The cover above a page's title: one of 54 drawings or the person's own picture, at any width; it opens once as it arrives, fades to the next one, closes when it is taken away, and shows its actions when pointed at.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.55.0",
+        "@vegastack/design-tokens@^0.55.10"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/cover"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/page-cover.tsx",
+          "type": "registry:ui",
+          "target": "@ui/page-cover.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The band above the title of a page someone writes, on the web or as wide as a phone.",
+        "whenNotToUse": "A page's card or a picker's tile (Cover), a record's or a list's header (PageHeader, RecordHeader), behind text (HeroSurface).",
+        "version": "0.205.10",
+        "integrity": "sha256-j50tJ2Iw76/I0i2CIFTDbgkG/iR5aFE/xxpRQdqzTMI="
       }
     },
     {
@@ -21521,7 +21611,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.205.10",
-        "integrity": "sha256-Bs5tul8G3Rj/9b0SV6ssN/kRrwCWTmtpgeX4Zu2Jhfk="
+        "integrity": "sha256-t4vYr3/2pOqeP0fpSYrPL7nu0SbTiB9vCIaCyyf9WuU="
       }
     },
     {
@@ -23173,6 +23263,39 @@
         "whenNotToUse": "A composer's small mic (ComposerMic in composer), or recording a meeting (the recorder).",
         "version": "0.205.10",
         "integrity": "sha256-uKHj8Rl5idlAZbgm3hA3+jfj0QpOFyPemYdz45+7ROE="
+      }
+    },
+    {
+      "name": "mic-button",
+      "type": "registry:ui",
+      "title": "Mic Button",
+      "description": "The small microphone of a toolbar, a box or a phone's bar: at rest, listening with the voice's level, working, and not allowed. Neutral by default; purple only on a page whose design asks for it.",
+      "categories": [
+        "chat"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.55.0",
+        "@vegastack/design-tokens@^0.55.10"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/spinner",
+        "@vegastack/tooltip",
+        "@vegastack/use-announcer"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/mic-button.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mic-button.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Speaking as one tool among others: a page's toolbar, a box to answer in, the bar at the bottom of a phone. Neutral everywhere; tone=\"ai\" (purple) only where the page's design draws it. A box with one round button swaps it for Send once there is text and the mic rests.",
+        "whenNotToUse": "A check-in's large mic (CheckInMic), or a chat's message box, whose Composer brings its own.",
+        "version": "0.205.10",
+        "integrity": "sha256-Gtq0b1Zy+Hrk2o6lk8AnmIgdxoSLkfux/6wPMlnlk4k="
       }
     },
     {

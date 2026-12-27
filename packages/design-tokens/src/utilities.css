@@ -3623,6 +3623,59 @@
   }
 }
 
+/* A page's cover (PageCover) in its three moments. It opens from the top and takes the title down with
+   it, while the picture settles from slightly larger; a new cover fades over the one that shows; one
+   that is taken away closes upwards. The row's height moves here because the page has to make room:
+   once, for the one thing at its top, to the height the part measured (`--cover-height`). What was on
+   the screen before the press (the fade, the closing) starts gently and ends gently; what arrives (the opening) starts at once. Reduced motion settles all four at once (MOT-5). */
+@keyframes vs-cover-open {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--cover-height);
+  }
+}
+
+@keyframes vs-cover-close {
+  from {
+    height: var(--cover-height);
+  }
+  to {
+    height: 0;
+  }
+}
+
+@keyframes vs-cover-settle {
+  from {
+    opacity: 0;
+    scale: 1.05;
+  }
+}
+
+@keyframes vs-cover-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@utility motion-cover-open {
+  animation: vs-cover-open var(--duration-draw) var(--motion-ease-standard) both;
+}
+
+@utility motion-cover-close {
+  animation: vs-cover-close var(--duration-draw-exit) ease-in-out both;
+}
+
+@utility motion-cover-settle {
+  animation: vs-cover-settle var(--duration-draw) var(--motion-ease-standard)
+    both;
+}
+
+@utility motion-cover-fade {
+  animation: vs-cover-fade var(--duration-draw-exit) ease-in-out both;
+}
+
 /* An endless slow row (Marquee): its track holds the content twice and moves by one copy. It stops
    under the pointer, the focus and off screen; reduced motion keeps one copy, wrapped and still. */
 @keyframes vs-marquee {

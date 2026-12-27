@@ -1,0 +1,130 @@
+---
+title: Mic Button
+description: The small microphone of a toolbar, a box or a phone's bar — at rest, listening with the voice's level, working, and not allowed.
+audience: public
+registry: mic-button
+status: stable
+since: 0.207.0
+a11y: named and announced in every state
+preview: micButton
+---
+
+## Install
+
+<InstallSteps name="mic-button" />
+
+## Usage
+
+```tsx
+import { MicButton } from "@/components/ui/mic-button";
+
+<MicButton state={mic.state} level={mic.level} onClick={mic.toggle} />;
+```
+
+`MicButton` is the microphone wherever speaking is one tool among others. At rest it is a mic. While it
+listens it is a stop square with two soft rings that grow with the voice and vanish at silence, a loader
+while what was said is worked out, and a crossed-out mic when the browser or the phone doesn't let it
+hear. A press then asks again.
+
+It draws and never captures audio: the host records and moves `state` and `level`.
+
+A check-in has `CheckInMic`, the one large mic with the words above it, and a chat's message box has the
+mic its `Composer` brings (`ComposerMic`).
+
+<ComponentPreview name="micButton" file="components/preview/mic-button.tsx" />
+
+## Anatomy
+
+<Anatomy name="mic-button" />
+
+## Examples
+
+### In a box, the mic becomes Send
+
+A box with room for one round button shows the mic while it is empty and Send once there is text, typed
+or spoken, and the mic rests. The swap belongs to the box, not to `MicButton`: the box knows its text, so
+it renders its own Send in the mic's place, at the same size. While the mic listens or works it stays,
+whatever the text. When it was the mic that had the focus, give the focus to Send.
+
+<ComponentPreview
+  name="micButtonBox"
+  file="components/preview/mic-button.tsx"
+/>
+
+A chat's [Composer](/docs/components/composer) has room for both: its own mic stays beside Send.
+
+### Purple, where the page's design asks for it
+
+The mic is neutral everywhere: in every message box, on a record, in a form. `tone="ai"` is only for a
+page someone writes whose design draws a purple mic, because what is said there changes the page: "Move
+the visit to Thursday". It is the one button that takes a colour for AI; Ask buttons, and everything else
+an agent offers, stay neutral. `look="solid"` is for a box where speaking is the way to answer; among
+other tools it stays soft.
+
+<ComponentPreview name="micButtonAi" file="components/preview/mic-button.tsx" />
+
+### Sizes
+
+`sm` (28px) for a toolbar, `default` (32px) for a box, `lg` (44px) for the bar at the bottom of a phone.
+
+<ComponentPreview
+  name="micButtonSizes"
+  file="components/preview/mic-button.tsx"
+/>
+
+### In use
+
+With `finish="send"` the listening mic shows an arrow: a press sends what was said. `MicWave` beside it
+draws the last levels as bars and takes the same `tone`. It fills the width it is given, the newest at the
+end: keep as many levels as your widest row holds (320 for 1600px). A row too narrow for eight bars
+stays empty, and it needs a width of its own (`flex-1`), not that of its content. `bars` sets a number
+instead.
+
+<ComponentPreview
+  name="micButtonInUse"
+  file="components/preview/mic-button.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/mic-button.tsx"
+  name="MicButtonProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/mic-button.tsx"
+  name="MicButtonLabels"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/mic-button.tsx"
+  name="MicWaveProps"
+/>
+
+## Accessibility
+
+- Its name is its state's: "Speak", "Stop" or "Send", "Working", and for a blocked mic what to do about it.
+  Set `labels` to say what speaking does here ("Say what should change"). The tooltip shows the same words.
+- `labels.started` is what a screen reader hears as it starts to listen ("Listening").
+- When a press puts another box in the place of the bar the mic stood in, give the focus to the mic in
+  that box, and back to the one in the bar when it closes: a focus that is lost starts the page over.
+- That it listens, works or is blocked is announced once. One that is already on when the page opens says
+  so too; one that is already blocked waits for a press.
+- While it works a press does nothing, and it stays in the tab order, so focus is never lost.
+- State is never colour alone: each one has its own glyph. With keyboard focus a filled mic steps to a deep
+  shade of its own colour.
+- With reduced motion the rings change without a transition and still show the level.
+
+| Key                                 | Action                                            |
+| ----------------------------------- | ------------------------------------------------- |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Start, stop or send; ask again when it is blocked |
+
+<StatesTested name="mic-button" />
+
+## Do / Don't
+
+<DoDont
+  do="Leave the mic neutral, and use the purple one only where the page's design draws it."
+  dont="Put a purple and a neutral mic in the same box."
+/>

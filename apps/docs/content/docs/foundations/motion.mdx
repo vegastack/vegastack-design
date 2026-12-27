@@ -104,14 +104,15 @@ streaming code, tables and maths, layout properties, polled refreshes, and celeb
 
 ### The MOT-16 utilities
 
-| Utility              | What it does                                                                                                                                                                      |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `motion-check`       | A check glyph arriving: scale .9→1 with opacity, `quick` on `enter`. Keyed presence: remount to replay                                                                            |
-| `motion-list-insert` | A row arriving in a list: fade and 4px rise on `state`                                                                                                                            |
-| `motion-list-remove` | A row leaving: fade and 4px slide, then its height collapses, on `state-exit`. On a `grid` wrapper whose one child is `min-h-0 overflow-hidden`; remove the row on `animationend` |
-| `motion-number`      | A changed number: fade and 4px rise on `quick`, with `tabular-nums`. Remount on change with a `key`                                                                               |
-| `motion-indicator`   | The sliding tab indicator: transitions `translate`, `width` and `height` on `state` with `enter`                                                                                  |
-| `motion-send`        | A sent message settling into the thread: 8px rise with opacity on `state` with `enter`                                                                                            |
+| Utility              | What it does                                                                                                                                                                            |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `motion-check`       | A check glyph arriving: scale .9→1 with opacity, `quick` on `enter`. Keyed presence: remount to replay                                                                                  |
+| `motion-list-insert` | A row arriving in a list: fade and 4px rise on `state`                                                                                                                                  |
+| `motion-list-remove` | A row leaving: fade and 4px slide, then its height collapses, on `state-exit`. On a `grid` wrapper whose one child is `min-h-0 overflow-hidden`; remove the row on `animationend`       |
+| `motion-number`      | A changed number: fade and 4px rise on `quick`, with `tabular-nums`. Remount on change with a `key`                                                                                     |
+| `motion-indicator`   | The sliding tab indicator: transitions `translate`, `width` and `height` on `state` with `enter`                                                                                        |
+| `motion-send`        | A sent message settling into the thread: 8px rise with opacity on `state` with `enter`                                                                                                  |
+| `motion-cover-*`     | `PageCover`'s own: `open` takes the title down with it on `draw`, `settle` brings the picture from slightly larger, `fade` lays the next one over on `draw-exit`, `close` folds it away |
 
 ```tsx
 <li key={row.id} className="motion-list-insert">{row.title}</li>
