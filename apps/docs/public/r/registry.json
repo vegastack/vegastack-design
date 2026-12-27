@@ -4278,7 +4278,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.207.0",
-        "integrity": "sha256-2O49zLkUytJO2snEktTTe/5hSArL4f5ftKKlxGAgZHE="
+        "integrity": "sha256-YhQRTyLbzD1F9AHfz8jTAgh0vvYWmQIk+l0dfq951nk="
       }
     },
     {

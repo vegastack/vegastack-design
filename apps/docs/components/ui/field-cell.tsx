@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.207.0 sha256-2O49zLkUytJO2snEktTTe/5hSArL4f5ftKKlxGAgZHE=
+// @vegastack field-cell@0.207.0 sha256-YhQRTyLbzD1F9AHfz8jTAgh0vvYWmQIk+l0dfq951nk=
 
 "use client";
 
@@ -2323,12 +2323,11 @@ function PersonCellEditor({
   /** Focus left the editor, or Enter ended it. */
   onClose: () => void;
 }) {
-  const initial = Array.isArray(value)
+  const chosen = Array.isArray(value)
     ? (value as FieldPerson[])
     : value && typeof value === "object"
       ? [value as FieldPerson]
       : [];
-  const [chosen, setChosen] = React.useState<FieldPerson[]>(initial);
   const host = React.useRef<HTMLSpanElement>(null);
   const search = () =>
     host.current?.querySelector<HTMLInputElement>("input") ?? null;
@@ -2379,9 +2378,11 @@ function PersonCellEditor({
                 // Focus stays in the editor as the chip goes.
                 search()?.focus();
                 removed.current = true;
-                const next = chosen.filter((other) => other.id !== person.id);
-                setChosen(next);
-                onRemove(multiple ? next : null);
+                onRemove(
+                  multiple
+                    ? chosen.filter((other) => other.id !== person.id)
+                    : null,
+                );
               }}
             >
               <PersonAvatar person={person} size="sm" />
@@ -2444,8 +2445,9 @@ export interface FieldCellEditorProps {
   /** Close without committing. */
   onCancel: () => void;
   /**
-   * Save a value and stay open: a person taken off in a `cell`. Hand the cell's new value back as
-   * it stands. Without it that change is committed when the edit ends.
+   * Save a value and stay open: a person taken off in a `cell`. With it the people shown, and the
+   * ones a pick adds to, are always `value`: keep that the cell's live value while the editor is
+   * open. Without it the change is committed when the edit ends.
    * @default undefined
    */
   onSave?: (value: FieldValue) => void;
@@ -3017,8 +3019,8 @@ function FieldCellEditorBody({
   const done = React.useRef(false);
   // The draft as of the last change, for a commit scheduled outside a render (a list closing).
   const latest = React.useRef<FieldValue>(draft);
-  /** The value as last saved: what the edit opened on, or what `onSave` was given since. */
-  const saved = React.useRef<FieldValue>(value);
+  /** What the edit opened on: a change by someone else since is not one made here. */
+  const opened = React.useRef<FieldValue>(value);
   // The last press was on an option of the list.
   const pointed = React.useRef(false);
   // A choice option `onCreateOption` is still making.
@@ -3059,13 +3061,20 @@ function FieldCellEditorBody({
     done.current = true;
     onCancel();
   };
+  const change = (next: FieldValue) => {
+    setDraft(next);
+    latest.current = next;
+  };
+  // With `onSave` each change of a cell's people is saved as it is made, so the live value is what
+  // the editor shows and changes: never its own older list.
+  const people = onSave ? value : draft;
   // Picked and not saved yet: options, people, a day or a time. Typed text is never among them.
   const picked = () =>
     multiChoice
-      ? !sameChoices(latest.current, saved.current)
+      ? !sameChoices(latest.current, opened.current)
       : cellPerson
-        ? !samePeople(latest.current, saved.current)
-        : type === "datetime" && !sameInstant(latest.current, value);
+        ? !samePeople(latest.current, opened.current)
+        : type === "datetime" && !sameInstant(latest.current, opened.current);
   const leave = () => {
     if (picked()) commit(latest.current);
     else cancel();
@@ -3080,7 +3089,9 @@ function FieldCellEditorBody({
   });
   React.useEffect(() => {
     const onHidden = () => {
-      if (document.visibilityState === "hidden") keep.current();
+      // An option still being made is waited for, by the edit's own end.
+      if (document.visibilityState === "hidden" && !creating.current)
+        keep.current();
     };
     document.addEventListener("visibilitychange", onHidden);
     return () => {
@@ -3247,7 +3258,9 @@ function FieldCellEditorBody({
           : scaled(typedNumber, scale, "down")
       : cellText
         ? draft || null
-        : draft;
+        : cellPerson
+          ? people
+          : draft;
 
   const settle = (event: React.MouseEvent) => {
     if (
@@ -3550,8 +3563,7 @@ function FieldCellEditorBody({
           defaultSearch={seed || undefined}
           creating={creating}
           onChange={(next) => {
-            setDraft(next);
-            latest.current = next;
+            change(next);
             // A single choice's pick is the commit, and moves on when Enter made it.
             if (!multiChoice) commit(next, pickMove.current);
           }}
@@ -3564,18 +3576,16 @@ function FieldCellEditorBody({
       ) : cellPerson ? (
         <PersonCellEditor
           multiple={config.multiple === true}
-          value={draft}
+          value={people}
           config={config}
           label={label}
           defaultSearch={seed || undefined}
           // Focus goes back to the cell: Enter opens it again, for the next person.
           onPick={(next) => commit(next)}
           onRemove={(next) => {
-            latest.current = next;
-            if (onSave) {
-              saved.current = next;
-              onSave(next);
-            } else if (!config.multiple) commit(next);
+            if (onSave) return onSave(next);
+            change(next);
+            if (!config.multiple) commit(next);
           }}
           onClose={leave}
         />
@@ -3671,14 +3681,12 @@ function FieldCellEditorBody({
           }
           onValueChange={(next) => {
             const iso = next ? next.toISOString() : null;
-            setDraft(iso);
-            latest.current = iso;
+            change(iso);
           }}
           onOpenChange={(open) => {
             setCalendarOpen(open);
             if (open) return;
-            if (!sameInstant(latest.current, value))
-              commit(latest.current, pickMove.current);
+            if (picked()) commit(latest.current, pickMove.current);
             else cancel();
           }}
         />

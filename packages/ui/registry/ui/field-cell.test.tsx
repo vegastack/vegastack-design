@@ -2473,31 +2473,179 @@ test("FieldCellEditor variant=cell: people are chips over a list that leaves the
   expect(onSave).not.toHaveBeenCalled();
 });
 
-test("FieldCellEditor variant=cell: a chip taken off is saved at once, and Enter then ends the edit", async () => {
-  const onCommit = vi.fn();
-  const onSave = vi.fn();
-  const onCancel = vi.fn();
-  const screen = await render(
+/** A cell's host: it holds the value, takes each save and closes on the commit. */
+function PeopleCell({
+  live,
+  log,
+  value: start = PEOPLE.slice(0, 2),
+}: {
+  live: boolean;
+  log: string[];
+  value?: FieldPerson[];
+}) {
+  const [value, setValue] = React.useState<FieldValue>(start);
+  const [open, setOpen] = React.useState(true);
+  const said = (kind: string, next: FieldValue) =>
+    log.push(
+      `${kind} ${(next as FieldPerson[]).map((person) => person.id).join("+")}`,
+    );
+  return (
+    <div>
+      {open ? (
+        <FieldCellEditor
+          variant="cell"
+          type="person"
+          label="Owners"
+          value={value}
+          config={{ multiple: true, people: PEOPLE }}
+          onCommit={(next) => {
+            said("commit", next);
+            setOpen(false);
+          }}
+          onSave={
+            live
+              ? (next) => {
+                  said("save", next);
+                  setValue(next);
+                }
+              : undefined
+          }
+          onCancel={() => {
+            log.push("cancel");
+            setOpen(false);
+          }}
+        />
+      ) : null}
+      <button type="button">Elsewhere</button>
+      <button type="button" onClick={() => setValue([PEOPLE[2]!])}>
+        Someone else
+      </button>
+    </div>
+  );
+}
+
+for (const live of [true, false])
+  test(`FieldCellEditor variant=cell: a person taken off stays off, however the edit ends (${live ? "with" : "without"} onSave)`, async () => {
+    const ways: Record<string, () => Promise<unknown>> = {
+      Enter: () => userEvent.keyboard("{Enter}"),
+      Escape: () => userEvent.keyboard("{Escape}"),
+      Tab: () => userEvent.keyboard("{Tab}"),
+      "Shift+Tab": () => userEvent.keyboard("{Shift>}{Tab}{/Shift}"),
+      "a press outside": () =>
+        userEvent.click(
+          [...document.querySelectorAll("button")].find(
+            (button) => button.textContent === "Elsewhere",
+          )!,
+        ),
+    };
+    for (const [way, end] of Object.entries(ways)) {
+      const log: string[] = [];
+      const screen = await render(<PeopleCell live={live} log={log} />);
+      await screen.getByRole("button", { name: "Remove Mav Sales" }).click();
+      await expect
+        .element(screen.getByRole("option", { name: /Mav Sales/ }))
+        .toBeInTheDocument();
+      expect(log, way).toEqual(live ? ["save p2"] : []);
+      await end();
+      await expect
+        .poll(() => document.querySelector('[data-slot="field-person-editor"]'))
+        .toBeNull();
+      const last = live
+        ? way.includes("Tab")
+          ? ["save p2", "commit p2"]
+          : ["save p2", "cancel"]
+        : ["commit p2"];
+      expect(log, way).toEqual(last);
+      await screen.unmount();
+    }
+  });
+
+test("FieldCellEditor variant=cell with onSave: a pick adds to the people the cell holds now, and a refused removal shows the person again", async () => {
+  const log: string[] = [];
+  const screen = await render(<PeopleCell live log={log} />);
+  // Changed under the open editor: by someone else, or an undo.
+  await screen.getByRole("button", { name: "Remove Mav Sales" }).click();
+  (
+    [...document.querySelectorAll("button")].find(
+      (button) => button.textContent === "Someone else",
+    ) as HTMLElement
+  ).click();
+  await expect
+    .element(screen.getByRole("button", { name: "Remove Farhan Qureshi" }))
+    .toBeInTheDocument();
+  await screen.getByRole("option", { name: /Ananya Rao/ }).click();
+  expect(log).toEqual(["save p2", "commit p3+p2"]);
+  await screen.unmount();
+
+  // The host never takes the removal over: the person is there still.
+  const refused = await render(
     <FieldCellEditor
       variant="cell"
       type="person"
       label="Owners"
-      value={PEOPLE.slice(0, 2)}
+      value={[PEOPLE[0]!]}
       config={{ multiple: true, people: PEOPLE }}
-      onCommit={onCommit}
-      onSave={onSave}
-      onCancel={onCancel}
+      onCommit={() => {}}
+      onSave={() => {}}
+      onCancel={() => {}}
     />,
   );
-  await screen.getByRole("button", { name: "Remove Mav Sales" }).click();
-  expect(onSave.mock.calls).toEqual([[[PEOPLE[1]]]]);
+  await refused.getByRole("button", { name: "Remove Mav Sales" }).click();
   await expect
-    .element(screen.getByRole("option", { name: /Mav Sales/ }))
+    .element(refused.getByRole("button", { name: "Remove Mav Sales" }))
     .toBeInTheDocument();
-  expect(onCancel).not.toHaveBeenCalled();
-  await userEvent.keyboard("{Enter}");
-  expect(onCancel).toHaveBeenCalledTimes(1);
+});
+
+test("FieldCellEditor: another browser tab saves nothing that wasn't changed here, or is still being made", async () => {
+  const hide = () => {
+    const visibility = vi
+      .spyOn(document, "visibilityState", "get")
+      .mockReturnValue("hidden");
+    document.dispatchEvent(new Event("visibilitychange"));
+    visibility.mockRestore();
+  };
+  const onCommit = vi.fn();
+  const visit = (value: string) => (
+    <FieldCellEditor
+      variant="cell"
+      type="datetime"
+      label="Visit"
+      value={value}
+      onCommit={onCommit}
+      onCancel={() => {}}
+    />
+  );
+  const screen = await render(visit("2026-10-30T09:00:00.000Z"));
+  await screen.rerender(visit("2026-11-02T09:00:00.000Z"));
+  hide();
+  await screen.unmount();
   expect(onCommit).not.toHaveBeenCalled();
+
+  let made!: (option: { id: string; label: string }) => void;
+  const tags = await render(
+    <FieldCellEditor
+      variant="cell"
+      type="multi_choice"
+      label="Tags"
+      value={[]}
+      config={{
+        options: [{ id: "a", label: "Alpha" }],
+        onCreateOption: () => new Promise((resolve) => (made = resolve)),
+      }}
+      onCommit={onCommit}
+      onCancel={() => {}}
+    />,
+  );
+  await tags.getByRole("option", { name: "Alpha" }).click();
+  await userEvent.keyboard("New one");
+  await tags.getByRole("option", { name: /New one/ }).click();
+  hide();
+  expect(onCommit).not.toHaveBeenCalled();
+  made({ id: "n", label: "New one" });
+  await userEvent.keyboard("{Escape}");
+  await expect
+    .poll(() => onCommit.mock.calls.map(([value]) => value))
+    .toEqual([["a", "n"]]);
 });
 
 test("FieldCellEditor: what was ticked is saved when Enter follows a mouse pick, and when the editor goes any other way", async () => {
