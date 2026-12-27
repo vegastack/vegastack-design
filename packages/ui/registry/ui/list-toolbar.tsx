@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.207.0 sha256-iZEktHQnP3j9IlljK5nsaw7iavOrVg5fWKJ7jqohXVM=
+// @vegastack list-toolbar@0.207.0 sha256-PqjtqHzGYY8xjNPXll5KLtWYhLOr8z7vBd7BeZ9YlK0=
 
 "use client";
 
@@ -613,7 +613,10 @@ export function ListToolbarPopover({
         data-slot={dataSlot}
         className={cn(
           "max-w-[calc(100vw-2rem)] gap-0 p-1.25",
-          size === "lg" && "w-144",
+          size === "lg"
+            ? "w-144"
+            : // Room for a sort's own words ("First choice first") beside the field's name.
+              "has-[[data-slot=sort-builder][data-worded]]:w-104",
           className,
         )}
       >
@@ -1464,8 +1467,6 @@ export function ListToolbar({
         title={sort.label ?? "Sort"}
         size={sort.variant === "multi" ? "md" : "default"}
         data-slot="list-toolbar-sort-content"
-        // Room for the directions' own words ("First choice first") beside the field's name.
-        className="has-data-[worded]:w-104"
         trigger={
           <ListToolbarButton
             data-slot="list-toolbar-sort"

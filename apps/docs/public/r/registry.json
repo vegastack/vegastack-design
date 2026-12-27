@@ -2789,7 +2789,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.207.0",
-        "integrity": "sha256-iZEktHQnP3j9IlljK5nsaw7iavOrVg5fWKJ7jqohXVM="
+        "integrity": "sha256-PqjtqHzGYY8xjNPXll5KLtWYhLOr8z7vBd7BeZ9YlK0="
       }
     },
     {
