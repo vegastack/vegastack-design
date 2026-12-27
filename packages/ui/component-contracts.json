@@ -54130,10 +54130,6 @@
               "values": [""]
             },
             {
-              "name": "data-size",
-              "values": []
-            },
-            {
               "name": "data-slot",
               "values": [
                 "search-input-clear",

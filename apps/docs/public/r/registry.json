@@ -20224,7 +20224,7 @@
         "whenToUse": "A reusable search field with a consistent token-colored clear action, and a settled (debounced, Enter-flushed) value for sending the query.",
         "whenNotToUse": "A general text field without search semantics, or a command palette with result navigation.",
         "version": "0.212.0",
-        "integrity": "sha256-GH0flBTb4t1icWqpqAVR+HTtoLLN9BG99LzSb4aem3c="
+        "integrity": "sha256-cMQqoGLhd3YYxte8JX6kda93vTSu1XSD4SWsBtTq6cE="
       }
     },
     {
