@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.211.0 sha256-zNtSGLg8PnVvJ5Czk3dBFBlW1rSrBDZTiRHPmlmCFqY=
+// @vegastack filter-row@0.211.0 sha256-JlysIYUcBcXMqRnuQm19Ws6ojQt9fYqSLEULUHSxKZA=
 
 "use client";
 
@@ -606,7 +606,8 @@ export function FilterRow({
               className={cn(
                 "flex min-w-0 flex-nowrap items-center gap-1.5",
                 phone
-                  ? "relative flex-1 overflow-x-auto overscroll-x-contain scroll-fade-x scrollbar-none"
+                  ? // A phone's chips are 32px, a finger's row.
+                    "relative flex-1 overflow-x-auto overscroll-x-contain scroll-fade-x scrollbar-none *:data-[slot=filter-chip]:h-8"
                   : "relative shrink",
               )}
             >
@@ -779,7 +780,11 @@ function FilterRowSaveViewMenu({
       size="sm"
       loading={busy}
       data-slot="filter-row-save-view"
-      className={cn(ROW_ACTION, "aria-expanded:bg-state-selected")}
+      className={cn(
+        ROW_ACTION,
+        "aria-expanded:bg-state-selected",
+        phone && "h-8",
+      )}
     >
       {labels.saveView}
       <ChevronDown
