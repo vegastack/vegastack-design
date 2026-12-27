@@ -832,7 +832,7 @@
         "whenToUse": "Diagrams written as ```mermaid fences — in a TextEdit or MarkdownView (blockViews={{ mermaid: mermaidBlockView }}) or on their own (MermaidBlock, renderMermaid).",
         "whenNotToUse": "Charts of data (Chart), or an image someone uploaded (FileViewer).",
         "version": "0.208.1",
-        "integrity": "sha256-fZYrIZEDmicgngJBl+us1kfQOgUbjB5YSMnbh00/9S0="
+        "integrity": "sha256-3VkkyZ6ycmfkcNwPzqDsv0vkGxEbjTnBNdUrCmaUs1Q="
       }
     },
     {
@@ -3379,7 +3379,7 @@
         "version": "0.208.0",
         "whenToUse": "Reading or writing the Markdown constructs TextEdit stores — mentions, callouts, toggles, media, image widths — on a server or in a light renderer.",
         "whenNotToUse": "Parsing a whole document — use text-edit-markdown.",
-        "integrity": "sha256-7ZWqWd/WMdWWVwrc4l0Yes+EusilIzAPTOu6kBoN6U0="
+        "integrity": "sha256-BrSgDKESH1difZRw+MGlD/da14XqhAQfZNThGPlVigc="
       }
     },
     {
@@ -3666,7 +3666,7 @@
         "version": "0.205.8",
         "whenToUse": "Building a TextEdit document anywhere — a collaboration server, an import, an API — with exactly the editor’s nodes and attributes.",
         "whenNotToUse": "Rendering a document to read — use MarkdownView.",
-        "integrity": "sha256-mHOFz9N1N3QaZNMlGqzH5yrxX4VqaTs6w/P2x1VbOio="
+        "integrity": "sha256-g0/ffCf9emK8Cy8a9Jeal1SQqNRmJcKVCjo/CuUAqz8="
       }
     },
     {
@@ -3699,7 +3699,7 @@
         "version": "0.142.0",
         "whenToUse": "Converting between Markdown and a TextEdit document on a server — import, export, search text, a collaboration server’s read copy.",
         "whenNotToUse": "Rendering Markdown to read — use MarkdownView.",
-        "integrity": "sha256-8DcEQOfdH3g4SY/LXDgvvf0bIgnY3MRivmm1jiabydk="
+        "integrity": "sha256-tCM8zjgG1Ab0xp43YSYpe/ICkQoeoVfCXGbfrD+39y0="
       }
     },
     {
@@ -4376,7 +4376,7 @@
         "whenToUse": "Installed automatically with TextEdit or TemplateEditor; import it directly when another editor that keeps focus needs a caret-anchored list of suggestions.",
         "whenNotToUse": "A list that takes focus or hangs off a trigger element — that is Combobox, Command or DropdownMenu.",
         "version": "0.208.1",
-        "integrity": "sha256-u4xO+OhSJIw5nGrSntEKDiPRWnsX8lJ7LPwrsZeDGlk="
+        "integrity": "sha256-vDW3qn+PaiI6DBqaoqbo2dX+9wZblKzknu3cKziMzls="
       }
     },
     {
@@ -18125,7 +18125,7 @@
         "whenToUse": "A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target.",
         "whenNotToUse": "A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).",
         "version": "0.208.1",
-        "integrity": "sha256-CBZweTbemlBOQW5aShv0Fr+Uo/UnYndRVJhEPFn7cOQ="
+        "integrity": "sha256-kissFZY4Lq/BMpcKvoGm0tJh8RApFDxzYIY+a3RtZF4="
       }
     },
     {
@@ -18182,7 +18182,7 @@
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
         "version": "0.208.1",
-        "integrity": "sha256-x9T+AGtJgKGKjbH3ll8JmLQW2HxmuHX4q3PVT0JPQyM="
+        "integrity": "sha256-64MY2Fi/BCTu9HK45YEknIJCYB1zOwa7BdGdnGvmz5E="
       }
     },
     {
@@ -20627,7 +20627,7 @@
         "whenToUse": "User-orderable single lists and tile grids — settings sections, pipeline stages, attribute values with locked built-ins, editable rows with inline actions, ordered product photos and attachments — where the host persists (and may refuse) the order.",
         "whenNotToUse": "Cross-container card movement (board), selectable data tables (DataList — never mix selection with reordering), or read-only lists (ItemGroup).",
         "version": "0.208.1",
-        "integrity": "sha256-G4LgCAZ3F0HYeCGGqExiWOzdIRIx3CUCeuKXF+umBbc="
+        "integrity": "sha256-iX75f3wG/QBOA/OSQT9jQo3CcP7H527musmAy4J26TM="
       }
     },
     {
@@ -21540,7 +21540,7 @@
         "@tiptap/extension-collaboration@^3.31.4",
         "@tiptap/extension-collaboration-caret@^3.31.4",
         "@tiptap/extension-find-and-replace@^3.31.4",
-        "@tiptap/y-tiptap@^3.0.9",
+        "@tiptap/y-tiptap@^3.3.3",
         "yjs@^13.6.33",
         "y-protocols@^1.0.7"
       ],
@@ -21578,6 +21578,7 @@
         "@vegastack/avatar",
         "@vegastack/embed-providers",
         "@vegastack/drawer",
+        "@vegastack/skeleton",
         "@vegastack/separator",
         "@vegastack/use-announcer",
         "@vegastack/emoji-data",
@@ -21588,7 +21589,8 @@
         "@vegastack/use-platform",
         "@vegastack/link-provider",
         "@vegastack/use-overflow",
-        "@vegastack/icon-tile"
+        "@vegastack/icon-tile",
+        "@vegastack/spinner"
       ],
       "files": [
         {
@@ -21602,6 +21604,26 @@
           "target": "@ui/text-edit-editor.tsx"
         },
         {
+          "path": "packages/ui/registry/ui/text-edit-suggestions.tsx",
+          "type": "registry:ui",
+          "target": "@ui/text-edit-suggestions.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/text-edit-gap.tsx",
+          "type": "registry:ui",
+          "target": "@ui/text-edit-gap.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/text-edit-writing.tsx",
+          "type": "registry:ui",
+          "target": "@ui/text-edit-writing.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/text-edit-drop.ts",
+          "type": "registry:ui",
+          "target": "@ui/text-edit-drop.ts"
+        },
+        {
           "path": "packages/ui/registry/ui/mention-mark.tsx",
           "type": "registry:ui",
           "target": "@ui/mention-mark.tsx"
@@ -21611,7 +21633,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.208.1",
-        "integrity": "sha256-V/fdHpyetAXjp1ZKDxw39VmRaZW6Jv/EGyu+nNbAIMA="
+        "integrity": "sha256-FsYGIkS1jCLI8LV7F1r2oQMGuwPGattmGjddXYzHo98="
       }
     },
     {

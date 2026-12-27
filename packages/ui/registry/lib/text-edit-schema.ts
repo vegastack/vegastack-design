@@ -1,4 +1,4 @@
-// @vegastack text-edit-schema@0.205.8 sha256-mHOFz9N1N3QaZNMlGqzH5yrxX4VqaTs6w/P2x1VbOio=
+// @vegastack text-edit-schema@0.205.8 sha256-g0/ffCf9emK8Cy8a9Jeal1SQqNRmJcKVCjo/CuUAqz8=
 
 import {
   Extension,
@@ -65,6 +65,7 @@ import {
   markdownDestination,
   markdownTitle,
   mediaMarkdown,
+  gapAddress,
   mentionFromLink,
   mentionMarkdown,
   parseCodeFenceInfo,
@@ -72,6 +73,7 @@ import {
   mapMentionLinks,
   mentionToken,
   parseMentionLink,
+  readGap,
 } from "@/lib/text-edit-grammar";
 import { embedProviderOf, type EmbedNodeProvider } from "@/lib/embed-providers";
 
@@ -574,7 +576,17 @@ const withoutLinks = (tokens: MarkdownToken[]): MarkdownToken[] =>
  */
 const FILE_NAME = /^[^\s/@:?#]+\.(?:md|mov|py|rs|sh|zip)(?::\d+)?$/i;
 
-/** Links: `&amp;` in a destination is `&`, and a destination with a space is written `<…>`. */
+/** Whether a link's label has a gap in it. */
+const holdsGap = (tokens: MarkdownToken[] = []): boolean =>
+  tokens.some(
+    (token) =>
+      (token.type === "link" && readGap(token.href)) || holdsGap(token.tokens),
+  );
+
+/**
+ * Links: `&amp;` in a destination is `&`, and a destination with a space is written `<…>`. One to
+ * `gap://<key>` is a gap, a piece still to fill in: in HTML it is a span, as nothing opens by it.
+ */
 const LinkMd = Link.extend({
   addOptions() {
     const options = this.parent!();
@@ -585,6 +597,27 @@ const LinkMd = Link.extend({
         (!FILE_NAME.test(url) || /^www\./i.test(url)) &&
         options.shouldAutoLink(url),
     };
+  },
+  parseHTML() {
+    return [
+      {
+        tag: "span[data-type=gap]",
+        getAttrs: (element) => ({
+          href: gapAddress(element.dataset.key) ?? gapAddress(),
+        }),
+      },
+      ...(this.parent?.() ?? []),
+    ];
+  },
+  renderHTML(props) {
+    const gap = readGap(props.mark.attrs.href);
+    return gap
+      ? [
+          "span",
+          { "data-type": "gap", ...(gap.key ? { "data-key": gap.key } : {}) },
+          0,
+        ]
+      : this.parent!(props);
   },
   parseMarkdown: (token, helpers) => {
     const attrs = {
@@ -601,10 +634,13 @@ const LinkMd = Link.extend({
         label: mention.label,
       });
     const content = helpers.parseInline(withoutLinks(token.tokens || []));
-    // A link around a mention is a link inside a link — CommonMark makes the outer one text. Keep
+    // A link around a mention or a gap is a link inside a link — CommonMark makes the outer one text. Keep
     // it as its text, the destination included, rather than drop the URL. No longer inside a link,
     // the links in it are links again.
-    if (content.some((node) => node.type === "mention")) {
+    if (
+      content.some(({ type }) => type === "mention") ||
+      holdsGap(token.tokens)
+    ) {
       const title = attrs.title
         ? ` "${markdownTitle(String(attrs.title))}"`
         : "";
@@ -2470,6 +2506,7 @@ export const TEXT_EDIT_BLOCKS = [
   "code",
   "link",
   "mention",
+  "gap",
 ] as const;
 
 /** One kind `TextEdit`'s `blocks` allows (`TEXT_EDIT_BLOCKS`). */
@@ -2526,6 +2563,8 @@ export function textEditBlockKind(
     case "bookmark":
     case "mention":
       return type;
+    case "link":
+      return readGap(attrs?.href) ? "gap" : "link";
     default:
       return MARK_KINDS.has(type) ? (type as TextEditBlock) : null;
   }

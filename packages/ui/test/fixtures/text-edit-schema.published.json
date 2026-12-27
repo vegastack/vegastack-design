@@ -1,0 +1,408 @@
+{
+  "release": "0.206.2",
+  "nodes": {
+    "paragraph": {
+      "content": "inline*",
+      "group": "block",
+      "attrs": {
+        "blockId": {
+          "default": null
+        },
+        "ychange": {
+          "default": null
+        }
+      }
+    },
+    "blockquote": {
+      "content": "block+",
+      "group": "block",
+      "attrs": {
+        "ychange": {
+          "default": null
+        }
+      }
+    },
+    "bulletList": {
+      "content": "listItem+",
+      "group": "block list",
+      "attrs": {
+        "ychange": {
+          "default": null
+        }
+      }
+    },
+    "doc": {
+      "content": "block+",
+      "attrs": {}
+    },
+    "heading": {
+      "content": "inline*",
+      "group": "block",
+      "attrs": {
+        "blockId": {
+          "default": null
+        },
+        "ychange": {
+          "default": null
+        },
+        "level": {
+          "default": 1
+        }
+      }
+    },
+    "horizontalRule": {
+      "group": "block",
+      "attrs": {
+        "ychange": {
+          "default": null
+        }
+      }
+    },
+    "text": {
+      "group": "inline",
+      "attrs": {}
+    },
+    "hardBreak": {
+      "group": "inline",
+      "inline": true,
+      "attrs": {
+        "ychange": {
+          "default": null
+        }
+      }
+    },
+    "listItem": {
+      "content": "paragraph block*",
+      "attrs": {
+        "blockId": {
+          "default": null
+        },
+        "ychange": {
+          "default": null
+        }
+      }
+    },
+    "orderedList": {
+      "content": "listItem+",
+      "group": "block list",
+      "attrs": {
+        "ychange": {
+          "default": null
+        },
+        "start": {
+          "default": 1
+        },
+        "type": {
+          "default": null
+        }
+      }
+    },
+    "codeBlock": {
+      "content": "text*",
+      "group": "block",
+      "marks": "",
+      "code": true,
+      "attrs": {
+        "blockId": {
+          "default": null
+        },
+        "ychange": {
+          "default": null
+        },
+        "language": {
+          "default": null
+        },
+        "wrap": {
+          "default": false
+        }
+      }
+    },
+    "taskList": {
+      "content": "taskItem+",
+      "group": "block list",
+      "attrs": {
+        "ychange": {
+          "default": null
+        }
+      }
+    },
+    "taskItem": {
+      "content": "paragraph block*",
+      "attrs": {
+        "blockId": {
+          "default": null
+        },
+        "ychange": {
+          "default": null
+        },
+        "checked": {
+          "default": false
+        }
+      }
+    },
+    "table": {
+      "content": "tableRow+",
+      "group": "block",
+      "attrs": {
+        "blockId": {
+          "default": null
+        },
+        "ychange": {
+          "default": null
+        }
+      }
+    },
+    "tableCell": {
+      "content": "block+",
+      "attrs": {
+        "ychange": {
+          "default": null
+        },
+        "colspan": {
+          "default": 1
+        },
+        "rowspan": {
+          "default": 1
+        },
+        "colwidth": {
+          "default": null
+        },
+        "align": {
+          "default": null
+        }
+      }
+    },
+    "tableHeader": {
+      "content": "block+",
+      "attrs": {
+        "ychange": {
+          "default": null
+        },
+        "colspan": {
+          "default": 1
+        },
+        "rowspan": {
+          "default": 1
+        },
+        "colwidth": {
+          "default": null
+        },
+        "align": {
+          "default": null
+        }
+      }
+    },
+    "tableRow": {
+      "content": "(tableCell | tableHeader)*",
+      "attrs": {
+        "ychange": {
+          "default": null
+        }
+      }
+    },
+    "image": {
+      "group": "block",
+      "inline": false,
+      "attrs": {
+        "ychange": {
+          "default": null
+        },
+        "src": {
+          "default": null
+        },
+        "alt": {
+          "default": null
+        },
+        "title": {
+          "default": null
+        },
+        "width": {
+          "default": null
+        },
+        "height": {
+          "default": null
+        }
+      }
+    },
+    "mention": {
+      "group": "inline",
+      "inline": true,
+      "atom": true,
+      "attrs": {
+        "ychange": {
+          "default": null
+        },
+        "kind": {
+          "default": "user"
+        },
+        "id": {
+          "default": ""
+        },
+        "label": {
+          "default": ""
+        }
+      }
+    },
+    "callout": {
+      "content": "block+",
+      "group": "block",
+      "attrs": {
+        "blockId": {
+          "default": null
+        },
+        "ychange": {
+          "default": null
+        },
+        "tone": {
+          "default": "note"
+        }
+      }
+    },
+    "toggle": {
+      "content": "toggleSummary block+",
+      "group": "block",
+      "attrs": {
+        "blockId": {
+          "default": null
+        },
+        "ychange": {
+          "default": null
+        },
+        "open": {
+          "default": true
+        }
+      }
+    },
+    "toggleSummary": {
+      "content": "inline*",
+      "attrs": {
+        "ychange": {
+          "default": null
+        }
+      }
+    },
+    "video": {
+      "group": "block",
+      "atom": true,
+      "attrs": {
+        "ychange": {
+          "default": null
+        },
+        "src": {
+          "default": null
+        }
+      }
+    },
+    "audio": {
+      "group": "block",
+      "atom": true,
+      "attrs": {
+        "ychange": {
+          "default": null
+        },
+        "src": {
+          "default": null
+        }
+      }
+    },
+    "embed": {
+      "group": "block",
+      "atom": true,
+      "attrs": {
+        "blockId": {
+          "default": null
+        },
+        "ychange": {
+          "default": null
+        },
+        "provider": {
+          "default": null
+        },
+        "url": {
+          "default": null
+        }
+      }
+    },
+    "bookmark": {
+      "group": "block",
+      "atom": true,
+      "attrs": {
+        "blockId": {
+          "default": null
+        },
+        "ychange": {
+          "default": null
+        },
+        "url": {
+          "default": ""
+        }
+      }
+    },
+    "taskQuery": {
+      "group": "block",
+      "atom": true,
+      "attrs": {
+        "blockId": {
+          "default": null
+        },
+        "ychange": {
+          "default": null
+        },
+        "kind": {
+          "default": null
+        },
+        "query": {
+          "default": {}
+        },
+        "snapshot": {
+          "default": ""
+        }
+      }
+    }
+  },
+  "marks": {
+    "highlight": {
+      "attrs": {
+        "color": {
+          "default": "yellow"
+        }
+      }
+    },
+    "link": {
+      "inclusive": true,
+      "attrs": {
+        "fileChip": {
+          "default": null
+        },
+        "href": {
+          "default": null
+        },
+        "target": {
+          "default": "_blank"
+        },
+        "rel": {
+          "default": "noopener noreferrer"
+        },
+        "class": {
+          "default": null
+        },
+        "title": {
+          "default": null
+        }
+      }
+    },
+    "bold": {
+      "attrs": {}
+    },
+    "italic": {
+      "attrs": {}
+    },
+    "strike": {
+      "attrs": {}
+    },
+    "code": {
+      "excludes": "",
+      "attrs": {}
+    }
+  }
+}

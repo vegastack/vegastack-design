@@ -22,11 +22,14 @@ import {
   type TextEditHandle,
 } from "./text-edit";
 import { anchorFromRange } from "../lib/text-anchor";
-import { markdownToDoc } from "../lib/text-edit-markdown";
+import { docToText, markdownToDoc } from "../lib/text-edit-markdown";
 import {
   DEFAULT_LIVE_BLOCK_KINDS,
   type LiveBlockKind,
 } from "../lib/text-edit-grammar";
+import { gapsIn, normalizeMarkdown } from "../lib/text-edit-markdown";
+import { settledMarkdown } from "./text-edit-writing";
+import { keepSuggestionsIn, setSuggestionsIn } from "./text-edit-suggestions";
 
 const TABLE_KINDS: readonly LiveBlockKind[] = [
   ...DEFAULT_LIVE_BLOCK_KINDS,
@@ -64,6 +67,7 @@ async function focusedField(label: string) {
 
 /** The `@` menu kinds a host names (`TextEditMentions.kinds`), in this order. */
 const TEST_KINDS: Record<string, { noun: string; plural: string }> = {
+  deal: { noun: "Deal", plural: "Deals" },
   user: { noun: "Person", plural: "People" },
   page: { noun: "Page", plural: "Pages" },
   file: { noun: "File", plural: "Files" },
@@ -2215,6 +2219,42 @@ test("Comment: the selection bubble offers it and hands over the anchor; never i
   await vi.waitFor(() => expect(comment()).toBeUndefined());
 });
 
+// Red only where React's compiler compiled the editor, as an app does: it kept the text of a render before.
+test("the selection bubble: every button hands over the words selected now, not the ones before", async () => {
+  const onCreateAnnotation = vi.fn();
+  const asked = vi.fn();
+  const screen = await markdownEditor({
+    defaultValue: "The lamps above the door",
+    onCreateAnnotation,
+    bubbleActions: ({ text }: { text: string }) => (
+      <button type="button" onClick={() => asked(text)}>
+        Ask
+      </button>
+    ),
+  });
+  const line = screen
+    .getByRole("textbox", { name: "Notes" })
+    .element()
+    .querySelector("p")!;
+  await userEvent.click(line);
+  for (const words of ["lamps", "above the door"]) {
+    selectText(line, words);
+    await vi.waitFor(() => {
+      const buttons = [
+        ...document.querySelectorAll<HTMLElement>(
+          '[data-slot="text-edit-bubble-menu"] button',
+        ),
+      ];
+      buttons.find((button) => button.textContent === "Ask")!.click();
+      expect(asked).toHaveBeenLastCalledWith(words);
+      buttons.find((button) => button.textContent === "Comment")!.click();
+      expect(onCreateAnnotation).toHaveBeenLastCalledWith(
+        expect.objectContaining({ quote: words }),
+      );
+    });
+  }
+});
+
 test("⌘K inside the editor opens the link panel and never reaches a document-level listener", async () => {
   const screen = await markdownEditor({ defaultValue: "Text" });
   const documentKeydown = vi.fn();
@@ -3496,7 +3536,13 @@ test("dictation before a word keeps a space to it, and ✕ or one undo takes tha
   const reads = (text: string) =>
     vi.waitFor(() => expect(box.element().textContent).toBe(text));
   await box.click();
+  // ProseMirror puts its caret back once, 20 ms after the focus: a key in that moment is lost.
+  await new Promise((resolve) => setTimeout(resolve, 60));
   await userEvent.keyboard(`${END}{ArrowLeft>5/}`);
+  // The browser tells the editor of its caret a moment later.
+  await vi.waitFor(() =>
+    expect(suggestionEditor(box.element()).state.selection.from).toBe(10),
+  );
   handleRef.current!.beginDictation();
   handleRef.current!.setInterim("and bread");
   await reads("Buy milk and bread today");
@@ -5623,7 +5669,7 @@ test("external images: another site's image imports through onExternalImage; a f
   expect(box.element().querySelector('img[src^="https://cdn"]')).toBeNull();
   await vi.waitFor(() =>
     expect(lastValue(onValueChange)).toContain(
-      "[https://cdn.example.com/dog.png](https://cdn.example.com/dog.png)",
+      "[Dog](https://cdn.example.com/dog.png)",
     ),
   );
   expect(add).toHaveBeenCalledWith({
@@ -6448,6 +6494,7 @@ test("taskQuery: renderTaskQuery draws the live list; it is an atom and its Mark
     snapshot: TASK_ROWS,
     editable: true,
     setQuery: expect.any(Function),
+    remove: expect.any(Function),
   });
   const view = screen.container.querySelector(
     '[data-slot="text-edit-task-query"]',
@@ -8618,4 +8665,1851 @@ test("the hint comes back once everything typed is deleted again", async () => {
   expect(
     box.element().querySelector("p.is-editor-empty:first-child"),
   ).toBeNull();
+});
+
+/* --- suggested changes ------------------------------------------------------------------------ */
+
+const suggestionEditor = (root: Element) =>
+  (root as unknown as { editor: Editor }).editor;
+
+const VISIT =
+  "## Visit\n\nIt is on **Tuesday** at 11:30, [before noon](https://a.test).\n\n- Rooms first\n- Then corridors\n\nOld line.";
+
+test("suggestions: unanswered they are in no saved text and no copy; Keep writes one undo step, and undone the text is exactly what it was", async () => {
+  const handleRef = React.createRef<TextEditHandle>();
+  const onValueChange = vi.fn();
+  const onSuggestionsAnswer = vi.fn();
+  const screen = await render(
+    <TextEdit
+      format="markdown"
+      aria-label="Doc"
+      defaultValue={VISIT}
+      handleRef={handleRef}
+      onValueChange={onValueChange}
+      onSuggestionsAnswer={onSuggestionsAnswer}
+      suggestions={[
+        { id: "day", from: "Tuesday", to: "Thursday" },
+        { id: "noon", from: ", before noon", to: "" },
+        {
+          id: "floor",
+          place: { after: { quote: "Rooms first" } },
+          to: ", floor by floor",
+        },
+        {
+          id: "last",
+          place: { below: { quote: "Then corridors" } },
+          to: "Reception *last*",
+        },
+        {
+          id: "line",
+          from: "Old line.",
+          to: "| A | B |\n| --- | --- |\n| 1 | 2 |",
+        },
+        { id: "end", place: "end", to: "1. January" },
+        { id: "ask", from: "11:30", to: "12:30", sure: "unknown" },
+      ]}
+    />,
+  );
+  const root = await vi.waitFor(() => {
+    const pm = screen.container.querySelector(".ProseMirror");
+    expect(pm?.querySelectorAll("[data-suggestion=last]")).toHaveLength(1);
+    return pm!;
+  });
+  const editor = suggestionEditor(root);
+  const before = editor.getJSON();
+  const markdown = () => editor.getMarkdown();
+  expect(markdown().trim()).toBe(VISIT);
+  // A copy of everything holds none of it.
+  const { dom } = editor.view.serializeForClipboard(
+    editor.state.doc.slice(0, editor.state.doc.content.size),
+  );
+  expect(dom.textContent).not.toMatch(/Thursday|floor by floor|Reception/);
+
+  // Typed elsewhere, that text is saved without them, and they still fit.
+  editor.view.dispatch(editor.state.tr.insertText("My ", 1));
+  await vi.waitFor(() => expect(onValueChange).toHaveBeenCalled());
+  expect(onValueChange.mock.calls.at(-1)![0]).not.toMatch(/Thursday|Reception/);
+  editor.commands.undo();
+  expect(editor.getJSON()).toEqual(before);
+
+  expect(handleRef.current!.keepSuggestions()).toEqual([
+    "day",
+    "noon",
+    "floor",
+    "last",
+    "line",
+    "end",
+  ]);
+  expect(onSuggestionsAnswer).toHaveBeenCalledExactlyOnceWith(
+    ["day", "noon", "floor", "last", "line", "end"],
+    "keep",
+  );
+  expect(markdown().trim()).toBe(
+    "## Visit\n\nIt is on **Thursday** at 11:30.\n\n- Rooms first, floor by floor\n- Then corridors\n- Reception *last*\n\n| A   | B   |\n| --- | --- |\n| 1   | 2   |\n\n1. January",
+  );
+  // The question waits for its own answer.
+  expect(
+    root.querySelectorAll("[data-suggestion]:not([data-suggestion=ask])"),
+  ).toHaveLength(0);
+  expect(root.querySelector("[data-suggestion=ask]")).not.toBeNull();
+
+  editor.commands.undo();
+  expect(editor.getJSON()).toEqual(before);
+  expect(handleRef.current!.undoSuggestions()).toEqual(["ask"]);
+  expect(root.querySelector("[data-suggestion]")).toBeNull();
+  expect(editor.getJSON()).toEqual(before);
+});
+
+test("suggestions in a shared document: nobody else sees them, a colleague's edits move them, and one whose words changed is never written", async () => {
+  const handleRef = React.createRef<TextEditHandle>();
+  const onSuggestionsGone = vi.fn();
+  const { screen, shared } = await twoEditors(
+    "It is on Tuesday.\n\nBring two drivers.",
+    {
+      a: {
+        handleRef,
+        onSuggestionsGone,
+        suggestions: [
+          { id: "day", from: "Tuesday", to: "Thursday" },
+          { id: "two", from: "two drivers", to: "four drivers" },
+        ],
+      },
+    },
+  );
+  const a = screen.getByRole("textbox", { name: "A" }).element();
+  const b = suggestionEditor(
+    screen.getByRole("textbox", { name: "B" }).element(),
+  );
+  await vi.waitFor(() =>
+    expect(a.querySelectorAll("ins[data-suggestion]")).toHaveLength(2),
+  );
+  expect(sharedText(shared.b)).toBe("It is on Tuesday.Bring two drivers.");
+
+  // Before the words, then in them.
+  b.view.dispatch(b.state.tr.insertText("The visit: ", 1));
+  await vi.waitFor(() =>
+    expect(a.querySelector("del[data-suggestion=day]")?.textContent).toBe(
+      "Tuesday",
+    ),
+  );
+  let at = 0;
+  b.state.doc.descendants((node, pos) => {
+    const found = node.text?.indexOf("two drivers") ?? -1;
+    if (found >= 0) at = pos + found;
+  });
+  b.view.dispatch(b.state.tr.insertText("three", at, at + 3));
+  await vi.waitFor(() =>
+    expect(onSuggestionsGone).toHaveBeenLastCalledWith(["two"]),
+  );
+  expect(a.querySelector("[data-suggestion=two]")).toBeNull();
+
+  expect(handleRef.current!.keepSuggestions()).toEqual(["day"]);
+  await vi.waitFor(() =>
+    expect(sharedText(shared.b)).toBe(
+      "The visit: It is on Thursday.Bring three drivers.",
+    ),
+  );
+  // One undo step of this person's, and only that.
+  suggestionEditor(a).commands.undo();
+  await vi.waitFor(() =>
+    expect(sharedText(shared.b)).toBe(
+      "The visit: It is on Tuesday.Bring three drivers.",
+    ),
+  );
+});
+
+test("suggestions: Alt+Enter in the words moves onto Keep, answering goes on to the next, and the last hands back to the text", async () => {
+  const screen = await render(
+    <TextEdit
+      format="markdown"
+      aria-label="Doc"
+      defaultValue="It is on Tuesday at noon."
+      suggestions={[
+        { id: "day", from: "Tuesday", to: "Thursday" },
+        { id: "noon", from: "noon", to: "11:30" },
+      ]}
+    />,
+  );
+  const root = await vi.waitFor(() => {
+    const pm = screen.container.querySelector(".ProseMirror");
+    expect(pm?.querySelectorAll("ins")).toHaveLength(2);
+    return pm!;
+  });
+  const editor = suggestionEditor(root);
+  editor.view.focus();
+  editor.commands.setTextSelection(12);
+  await userEvent.keyboard("{Alt>}{Enter}{/Alt}");
+  const keep = () => screen.getByRole("button", { name: "Keep", exact: true });
+  await vi.waitFor(() => expect(document.activeElement).toBe(keep().element()));
+  await expect
+    .element(screen.getByRole("toolbar"))
+    .toHaveAccessibleName("Change “Tuesday” to “Thursday”");
+  await userEvent.keyboard("{Enter}");
+  await vi.waitFor(() =>
+    expect(
+      screen.getByRole("toolbar").element().getAttribute("aria-label"),
+    ).toBe("Change “noon” to “11:30”"),
+  );
+  expect(document.activeElement).toBe(keep().element());
+  await userEvent.keyboard("{Enter}");
+  await vi.waitFor(() => expect(document.activeElement).toBe(root));
+  expect(editor.getMarkdown().trim()).toBe("It is on Thursday at 11:30.");
+});
+
+test("suggestions: any range at all, kept, changes only its own words", async () => {
+  const text =
+    "# One two\n\nThree **four** five six.\n\n- seven eight\n- nine\n  - ten\n\n> [!NOTE]\n> eleven twelve\n\n<details open><summary>Title words</summary>\n\nthirteen\n\nfourteen\n\n</details>\n\n| a b | c |\n| --- | --- |\n| d | e f |\n\nlast line";
+  const screen = await render(
+    <TextEdit
+      format="markdown"
+      aria-label="Doc"
+      defaultValue={text}
+      suggestions={[]}
+    />,
+  );
+  const root = await vi.waitFor(() => {
+    const pm = screen.container.querySelector(".ProseMirror");
+    expect(pm).not.toBeNull();
+    return pm!;
+  });
+  const editor = suggestionEditor(root);
+  const { state } = editor;
+  const flat = docToText(state.doc);
+  const words = (value: string) => value.replace(/\s+/g, "");
+  // The same numbers every time.
+  let seed = 7;
+  const random = (below: number) => {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    return seed % below;
+  };
+  const NEW = [
+    "",
+    "x",
+    "**b** c",
+    "- p\n- q",
+    "one\n\ntwo",
+    "| m |\n| - |\n| n |",
+  ];
+  let inLine = 0;
+  for (let round = 0; round < 3000; round++) {
+    const start = random(flat.length - 1);
+    const end = Math.min(flat.length, start + 1 + random(30));
+    const quote = flat.slice(start, end);
+    const to = NEW[random(NEW.length)]!;
+    const fits = () => {
+      setSuggestionsIn(editor, [
+        {
+          id: "x",
+          place: anchorFromRange(flat, start, end),
+          to,
+        },
+      ]);
+      return keepSuggestionsIn(editor, undefined, (view, tr) =>
+        view.dispatch(tr),
+      );
+    };
+    const shown = `${JSON.stringify(quote)} → ${JSON.stringify(to)}`;
+    let ids: string[] = [];
+    expect(() => (ids = fits()), shown).not.toThrow();
+    const now = words(docToText(editor.state.doc));
+    // Words that stand in one line are always written.
+    if (quote.trim() && !/[\n\t]/.test(quote) && !/[\n|]/.test(to)) {
+      inLine += 1;
+      expect(ids, shown).toEqual(["x"]);
+    }
+    if (ids.length === 0) expect(now, shown).toBe(words(flat));
+    else {
+      expect(now.startsWith(words(flat.slice(0, start))), shown).toBe(true);
+      expect(now.endsWith(words(flat.slice(end))), shown).toBe(true);
+      editor.state.doc.check();
+    }
+    editor.view.updateState(state);
+  }
+  expect(inLine).toBeGreaterThan(200);
+}, 120_000);
+
+test("suggestions: Keep changes only the letters that differ, takes the right space along, and writes what stands before a changed word too", async () => {
+  const handleRef = React.createRef<TextEditHandle>();
+  const { screen, shared } = await twoEditors(
+    "Bring two spare drivers on Tuesday.\n\nFirst we meet.\n\nThen we eat.",
+    {
+      a: {
+        handleRef,
+        suggestions: [
+          { id: "all", from: "two spare drivers", to: "four spare drivers" },
+          { id: "first", from: "First", to: "" },
+          { id: "then", from: "Then", to: "Later" },
+          { id: "before", place: { before: { quote: "Then" } }, to: "Yes. " },
+        ],
+      },
+    },
+  );
+  const a = screen.getByRole("textbox", { name: "A" }).element();
+  const b = suggestionEditor(
+    screen.getByRole("textbox", { name: "B" }).element(),
+  );
+  await vi.waitFor(() =>
+    expect(a.querySelectorAll("[data-suggestion=before]")).toHaveLength(1),
+  );
+  // A colleague makes words of it bold meanwhile.
+  const at = b.state.doc.textContent.indexOf("spare") + 1;
+  b.chain()
+    .setTextSelection({ from: at, to: at + 5 })
+    .toggleBold()
+    .run();
+  await vi.waitFor(() => expect(a.querySelector("strong")).not.toBeNull());
+  expect(handleRef.current!.keepSuggestions()).toEqual([
+    "all",
+    "first",
+    "before",
+    "then",
+  ]);
+  expect(suggestionEditor(a).getMarkdown().trim()).toBe(
+    "Bring four **spare** drivers on Tuesday.\n\nwe meet.\n\nYes. Later we eat.",
+  );
+  await vi.waitFor(() =>
+    expect(sharedText(shared.b)).toBe(sharedText(shared.a)),
+  );
+});
+
+test("suggestions: words between two changes keep what a colleague made of them, and a toggle's title takes one line only", async () => {
+  const handleRef = React.createRef<TextEditHandle>();
+  const { screen } = await twoEditors(
+    "We bring four lamps on Tuesday.\n\nSee x [foo](https://a.test).\n\n<details open><summary>Plan for the hall</summary>\n\nInside\n\n</details>",
+    {
+      a: {
+        handleRef,
+        suggestions: [
+          {
+            id: "two",
+            from: "bring four lamps on Tuesday",
+            to: "take four lamps on Thursday",
+          },
+          { id: "title", from: "Plan", to: "First\n\nSecond" },
+          { id: "linked", from: "x foo", to: "foo foo" },
+        ],
+      },
+    },
+  );
+  const a = screen.getByRole("textbox", { name: "A" }).element();
+  const b = suggestionEditor(
+    screen.getByRole("textbox", { name: "B" }).element(),
+  );
+  await vi.waitFor(() =>
+    expect(a.querySelectorAll("[data-suggestion=two]").length).toBeGreaterThan(
+      0,
+    ),
+  );
+  expect(a.querySelector("[data-suggestion=title]")).toBeNull();
+  const at = b.state.doc.textContent.indexOf("four") + 1;
+  b.chain()
+    .setTextSelection({ from: at, to: at + 4 })
+    .toggleBold()
+    .run();
+  await vi.waitFor(() => expect(a.querySelector("strong")).not.toBeNull());
+  expect(handleRef.current!.keepSuggestions()).toEqual(["two", "linked"]);
+  const kept = suggestionEditor(a).getMarkdown();
+  expect(kept).toContain("We take **four** lamps on Thursday.");
+  // The word that stayed at its place stays linked, not the new one before it.
+  expect(kept).toContain("See foo [foo](https://a.test).");
+  expect(kept).toContain("<summary>Plan for the hall</summary>");
+});
+
+test("suggestions: with a block's id they stand in that block or nowhere", async () => {
+  const onSuggestionsGone = vi.fn();
+  const doc = markdownToDoc("- Tuesday: one\n- Tuesday: one\n- Friday");
+  const ids: string[] = [];
+  doc.descendants((node) => {
+    if (node.type.name === "listItem") ids.push(node.attrs.blockId as string);
+  });
+  const { screen } = await twoEditors("", {
+    a: {
+      onSuggestionsGone,
+      suggestions: [
+        {
+          id: "second",
+          place: { blockId: ids[1]!, quote: "Tuesday" },
+          to: "Wednesday",
+        },
+        {
+          id: "no",
+          place: { blockId: ids[1]!, quote: "Friday" },
+          to: "Monday",
+        },
+        {
+          id: "side",
+          place: { blockId: ids[0]!, quote: "Tuesday", prefix: "On " },
+          to: "Monday",
+        },
+      ],
+    },
+  });
+  const a = screen.getByRole("textbox", { name: "A" }).element();
+  const b = suggestionEditor(
+    screen.getByRole("textbox", { name: "B" }).element(),
+  );
+  b.view.dispatch(
+    b.state.tr.replaceWith(
+      0,
+      b.state.doc.content.size,
+      b.schema.nodeFromJSON(doc.toJSON()).content,
+    ),
+  );
+  const struck = () =>
+    [...a.querySelectorAll("li")].map(
+      (line) => line.querySelectorAll("del").length,
+    );
+  await vi.waitFor(() => expect(struck()).toEqual([0, 1, 0]));
+  await vi.waitFor(() =>
+    expect(onSuggestionsGone).toHaveBeenLastCalledWith(["no", "side"]),
+  );
+  // The word is gone from its block, and is back as a colleague takes that back.
+  const at = b.state.doc.textContent.indexOf("Tuesday", 9);
+  let pos = 0;
+  let seen = 0;
+  b.state.doc.descendants((node, here) => {
+    if (node.isText && (seen += 1) === 2) pos = here;
+  });
+  expect(at).toBeGreaterThan(0);
+  // An undo step of its own: Yjs takes what follows within half a second together.
+  await new Promise((next) => setTimeout(next, 700));
+  b.view.dispatch(b.state.tr.insertText("Sunday", pos, pos + 7));
+  await vi.waitFor(() => expect(struck()).toEqual([0, 0, 0]));
+  b.commands.undo();
+  await vi.waitFor(() => expect(struck()).toEqual([0, 1, 0]));
+});
+
+test("onSuggestionsKeep: asked instead of writing, the text stays as it is and nothing can be pressed until the host answers", async () => {
+  const handleRef = React.createRef<TextEditHandle>();
+  const onSuggestionsKeep = vi.fn();
+  const onSuggestionsAnswer = vi.fn();
+  const items = [
+    { id: "day", from: "Tuesday", to: "Thursday" },
+    { id: "noon", from: "noon", to: "11:30" },
+  ];
+  const editorWith = (suggestions: (typeof items)[number][]) => (
+    <TextEdit
+      format="markdown"
+      aria-label="Doc"
+      defaultValue="It is on Tuesday at noon."
+      handleRef={handleRef}
+      suggestions={suggestions}
+      onSuggestionsKeep={onSuggestionsKeep}
+      onSuggestionsAnswer={onSuggestionsAnswer}
+    />
+  );
+  const screen = await render(editorWith(items));
+  const root = await vi.waitFor(() => {
+    const pm = screen.container.querySelector(".ProseMirror");
+    expect(pm?.querySelectorAll("ins")).toHaveLength(2);
+    return pm!;
+  });
+  const editor = suggestionEditor(root);
+  const before = editor.getJSON();
+  const all = screen.getByRole("button", { name: "Keep all" });
+  await userEvent.click(all);
+  expect(onSuggestionsKeep).toHaveBeenCalledExactlyOnceWith(["day", "noon"]);
+  expect(editor.getJSON()).toEqual(before);
+  expect(onSuggestionsAnswer).not.toHaveBeenCalled();
+  expect(root.querySelectorAll("ins")).toHaveLength(2);
+  await expect.element(all).toBeDisabled();
+  expect(handleRef.current!.keepSuggestions()).toEqual([]);
+  expect(handleRef.current!.undoSuggestions()).toEqual([]);
+  // One is taken away, the other comes back with why.
+  const refused = { ...items[1]!, refused: "Someone is in this line" };
+  await screen.rerender(editorWith([refused]));
+  const toolbar = screen.getByRole("toolbar");
+  await expect
+    .element(toolbar)
+    .toHaveAccessibleName("Change “noon” to “11:30”. Someone is in this line");
+  await userEvent.click(
+    screen.getByRole("button", { name: "Keep", exact: true }),
+  );
+  expect(onSuggestionsKeep).toHaveBeenLastCalledWith(["noon"]);
+  await expect
+    .element(screen.getByRole("button", { name: "Keep", exact: true }))
+    .toBeDisabled();
+  expect(editor.getJSON()).toEqual(before);
+  // Undo is the editor's own, as ever.
+  await screen.rerender(editorWith([{ ...refused }]));
+  await userEvent.click(
+    screen.getByRole("button", { name: "Undo", exact: true }),
+  );
+  expect(onSuggestionsAnswer).toHaveBeenCalledExactlyOnceWith(["noon"], "undo");
+  // The host's answer is a new text: what it left alone stays where it was, never on other such words.
+  const lines = (value: string, key = "lines") => (
+    <TextEdit
+      key={key}
+      format="markdown"
+      aria-label="Lines"
+      value={value}
+      suggestions={[
+        {
+          id: "second",
+          place: { quote: "Friday", prefix: "b " },
+          to: "Monday",
+        },
+      ]}
+    />
+  );
+  await screen.rerender(lines("- a Friday\n- b Friday\n- c Friday"));
+  const struck = () =>
+    [...screen.container.querySelectorAll("li")].map(
+      (line) => line.querySelectorAll("del").length,
+    );
+  await vi.waitFor(() => expect(struck()).toEqual([0, 1, 0]));
+  await screen.rerender(lines("- a Saturday, all day\n- b Friday\n- c Friday"));
+  await vi.waitFor(() =>
+    expect(screen.container.textContent).toContain("a Saturday, all day"),
+  );
+  expect(struck()).toEqual([0, 1, 0]);
+  await screen.rerender(lines("- a Saturday, all day\n- c Friday"));
+  await vi.waitFor(() => expect(struck()).toHaveLength(2));
+  expect(struck()).toEqual([0, 0]);
+  // Of two alike one is gone: it may have been this one.
+  await screen.rerender(lines("- Friday\n- b Friday", "alike"));
+  await vi.waitFor(() => expect(struck()).toEqual([0, 1]));
+  await screen.rerender(lines("- Friday\n- Friday", "alike"));
+  await vi.waitFor(() =>
+    expect(screen.container.textContent).not.toContain("b Friday"),
+  );
+  expect(struck()).toEqual([0, 1]);
+  await screen.rerender(lines("- Friday", "alike"));
+  await vi.waitFor(() => expect(struck()).toHaveLength(1));
+  expect(struck()).toEqual([0]);
+  // Hidden by a person's own change, it doesn't come back on the host's words, only by undo.
+  await screen.rerender(lines("- b Friday", "typed"));
+  await vi.waitFor(() => expect(struck()).toEqual([1]));
+  const typed = suggestionEditor(
+    screen.container.querySelector(".ProseMirror")!,
+  );
+  const end = typed.state.doc.textContent.length + 3;
+  typed.commands.deleteRange({ from: end - 3, to: end });
+  expect(typed.state.doc.textContent).toBe("b Fri");
+  expect(struck()).toEqual([0]);
+  typed.commands.undo();
+  expect(struck()).toEqual([1]);
+  typed.commands.deleteRange({ from: end - 3, to: end });
+  typed.commands.setContent("Friday", { emitUpdate: false });
+  expect(typed.state.doc.textContent).toBe("Friday");
+  expect(screen.container.querySelectorAll("del")).toHaveLength(0);
+});
+
+/* --- gaps ------------------------------------------------------------------------------------- */
+
+test("a gap round-trips, and what is only written like one stays text", async () => {
+  const markdown =
+    "Hello **[company](gap://company.name)**, on [when \\[date\\]?](gap://).\n\n`[code](gap://a)` and \\[escaped](gap://b)\n\n| [Rooms](gap://rooms) | Floors |\n| -------------------- | ------ |\n| [how many?](gap://)  | 4      |\n\n```\n[fence](gap://c)\n```";
+  const stored = normalizeMarkdown(markdown);
+  expect(normalizeMarkdown(stored)).toBe(stored);
+  expect(gapsIn(markdown).map(({ words, key }) => [words, key])).toEqual([
+    ["company", "company.name"],
+    ["when [date]?", null],
+    ["Rooms", "rooms"],
+    ["how many?", null],
+  ]);
+  expect(gapsIn(stored)).toHaveLength(4);
+  // Where each one's Markdown is, and only those a reader sees.
+  const quoted =
+    "> see [x\n> y](gap://k)\n\n    [code](gap://z)\n\n[a &amp; **b**](gap://z)! [no](gap://a/b)";
+  expect(
+    gapsIn(quoted).map(({ words, from, to }) => [
+      words,
+      quoted.slice(from, to),
+    ]),
+  ).toEqual([
+    ["x\ny", "[x\n> y](gap://k)"],
+    ["a & b", "[a &amp; **b**](gap://z)"],
+  ]);
+  // The same look in another link's title is not it, and `<>` around the address changes nothing.
+  const titled =
+    '[external](https://a.test "[x](gap://a)") [x](gap://a) [y](<gap://b>)';
+  expect(gapsIn(titled).map(({ from, to }) => [from, to])).toEqual([
+    [42, 54],
+    [55, 69],
+  ]);
+  expect(gapsIn("[[x](gap://a)](https://a.test)")).toMatchObject([
+    { words: "x", from: 1, to: 13 },
+  ]);
+  expect(normalizeMarkdown("Wow\\![x](gap://k)")).toBe("Wow\\![x](gap://k)");
+  const screen = await render(<MarkdownView>{stored}</MarkdownView>);
+  expect(
+    [...screen.container.querySelectorAll("[data-slot=markdown-gap]")].map(
+      (gap) => gap.textContent,
+    ),
+  ).toEqual(["company", "when [date]?", "Rooms", "how many?"]);
+});
+
+test("a gap keeps its look when it is filled, takes no line break, goes whole, and refuses a key that is none", async () => {
+  const handleRef = React.createRef<TextEditHandle>();
+  const screen = await render(
+    <TextEdit
+      format="markdown"
+      aria-label="Doc"
+      handleRef={handleRef}
+      defaultValue="Hello **[company](gap://c)**, on [when?](gap://) and [who?](gap://)"
+      gapOffer={() => ({ answers: [{ value: "Acme\nLtd" }] })}
+    />,
+  );
+  await screen.getByRole("textbox").click();
+  const root = await vi.waitFor(() => {
+    const pm = screen.container.querySelector(".ProseMirror");
+    expect(pm?.querySelectorAll("[data-type=gap]")).toHaveLength(3);
+    return pm!;
+  });
+  const editor = suggestionEditor(root);
+  const markdown = () => editor.getMarkdown().trim();
+  editor.commands.setTextSelection(1);
+  expect(handleRef.current!.selectGap()).toEqual({
+    words: "company",
+    key: "c",
+  });
+  await userEvent.click(screen.getByRole("button", { name: "Acme Ltd" }));
+  expect(markdown()).toBe(
+    "Hello **Acme Ltd**, on [when?](gap://) and [who?](gap://)",
+  );
+  // A caret set inside one, by whatever way, takes all of it.
+  const at = editor.state.doc.textContent.indexOf("when?") + 1;
+  editor.commands.setTextSelection(at + 2);
+  expect(editor.state.selection.to - editor.state.selection.from).toBe(5);
+  // Typed right after one, it is none of it; deleted from there, it goes whole.
+  editor.commands.setTextSelection(at + 5);
+  await userEvent.keyboard("!");
+  expect(markdown()).toContain("[when?](gap://)! and");
+  await userEvent.keyboard("{Backspace}{Backspace}");
+  expect(markdown()).toBe("Hello **Acme Ltd**, on  and [who?](gap://)");
+  editor.commands.setTextSelection({ from: 1, to: 6 });
+  expect(handleRef.current!.setGap({ key: "a b" })).toBe(false);
+  expect(handleRef.current!.setGap({ key: "greeting" })).toBe(true);
+  expect(markdown()).toMatch(/^\[Hello\]\(gap:\/\/greeting\) /);
+});
+
+test("a gap stays when nothing takes its place: a refused file, letters given up, an answer after the text was closed", async () => {
+  let late: ((markdown: string) => void) | undefined;
+  const props = {
+    format: "markdown",
+    "aria-label": "Doc",
+    defaultValue: "Hello **[company](gap://c)**",
+    gapOffer: () => ({
+      actions: [
+        {
+          label: "Ask",
+          onSelect: (fill: (markdown: string) => void) => (late = fill),
+        },
+      ],
+    }),
+  } as const;
+  const screen = await render(<TextEdit {...props} />);
+  await screen.getByRole("textbox").click();
+  const root = await vi.waitFor(() => {
+    const pm = screen.container.querySelector(".ProseMirror");
+    expect(pm?.querySelector("[data-type=gap]")).not.toBeNull();
+    return pm!;
+  });
+  const editor = suggestionEditor(root);
+  const before = editor.getMarkdown();
+  await userEvent.click(root.querySelector("[data-type=gap]")!);
+  const file = new DataTransfer();
+  file.items.add(new File(["x"], "plan.pdf", { type: "application/pdf" }));
+  root.dispatchEvent(
+    new ClipboardEvent("paste", {
+      clipboardData: file,
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+  expect(editor.getMarkdown()).toBe(before);
+  const compose = (type: string, data: string) =>
+    root.dispatchEvent(new CompositionEvent(type, { data, bubbles: true }));
+  compose("compositionstart", "");
+  expect(editor.getMarkdown()).not.toBe(before);
+  compose("compositionend", "");
+  await vi.waitFor(() => expect(editor.getMarkdown()).toBe(before));
+  // Given up in one, and at once begun and given up in the next: each is back in its own place.
+  editor.commands.setContent("[one](gap://a) and [two](gap://b)", {
+    contentType: "markdown",
+  });
+  const two = editor.getMarkdown();
+  editor.commands.setTextSelection({ from: 1, to: 4 });
+  compose("compositionstart", "");
+  compose("compositionend", "");
+  const from = editor.state.doc.textContent.indexOf("two") + 1;
+  editor.commands.setTextSelection({ from, to: from + 3 });
+  compose("compositionstart", "");
+  compose("compositionend", "");
+  await vi.waitFor(() => expect(editor.getMarkdown()).toBe(two));
+  // Side by side, too: each goes back on its own side of the other.
+  editor.commands.setContent("[one](gap://a)[two](gap://b)", {
+    contentType: "markdown",
+  });
+  const beside = editor.getMarkdown();
+  // The second first, then the first first.
+  for (const turn of [
+    [4, 1],
+    [1, 1],
+  ]) {
+    for (const at of turn) {
+      editor.commands.setTextSelection({ from: at, to: at + 3 });
+      compose("compositionstart", "");
+      compose("compositionend", "");
+    }
+    expect(editor.state.doc.textContent).toBe("");
+    await vi.waitFor(() => expect(editor.getMarkdown()).toBe(beside));
+  }
+  editor.commands.setContent(before, { contentType: "markdown" });
+  await userEvent.click(root.querySelector("[data-type=gap]")!);
+  await userEvent.click(screen.getByRole("button", { name: "Ask" }));
+  await screen.rerender(<TextEdit {...props} readOnly />);
+  await vi.waitFor(() => expect(editor.isEditable).toBe(false));
+  late!("Acme");
+  expect(editor.getMarkdown()).toBe(before);
+});
+
+test("a gap is selected whole by a press or an arrow, typing replaces it as plain text, and Tab goes to the next", async () => {
+  const screen = await render(
+    <TextEdit
+      format="markdown"
+      aria-label="Doc"
+      defaultValue="- Hello [company](gap://c), on [when?](gap://)"
+      gapOffer={({ words, key }) =>
+        key
+          ? { answers: [{ value: "Acme *Ltd*", label: `The ${words}` }] }
+          : { question: "On which day?" }
+      }
+    />,
+  );
+  const gap = await vi.waitFor(() => {
+    const found = screen.container.querySelector("[data-slot$=-gap]");
+    expect(found).not.toBeNull();
+    return found!;
+  });
+  await userEvent.click(gap);
+  const root = await vi.waitFor(() => {
+    const pm = screen.container.querySelector(".ProseMirror");
+    expect(
+      pm?.querySelector("[data-type=gap] [data-gap=active]"),
+    ).not.toBeNull();
+    return pm!;
+  });
+  const editor = suggestionEditor(root);
+  const markdown = () => editor.getMarkdown().trim();
+  // Tab, not the list's indent.
+  await userEvent.keyboard("{Tab}");
+  await expect
+    .element(screen.getByRole("toolbar"))
+    .toHaveAccessibleName("On which day?");
+  await userEvent.keyboard("Friday");
+  expect(markdown()).toBe("- Hello [company](gap://c), on Friday");
+  // From the words that took its place too, as long as the caret is in them.
+  await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+  expect(editor.state.selection.to - editor.state.selection.from).toBe(7);
+  editor.commands.setTextSelection(9);
+  await userEvent.keyboard("{ArrowRight}{Alt>}{Enter}{/Alt}");
+  const ask = screen.getByRole("button", { name: "The company" });
+  await vi.waitFor(() => expect(document.activeElement).toBe(ask.element()));
+  await userEvent.keyboard("{Enter}");
+  expect(markdown()).toBe("- Hello Acme *Ltd*, on Friday");
+  expect(document.activeElement).toBe(root);
+  editor.commands.undo();
+  expect(markdown()).toBe("- Hello [company](gap://c), on Friday");
+});
+
+test("Tab right after a gap was typed over goes on to the next one, and the words that follow land there", async () => {
+  const screen = await render(
+    <TextEdit
+      format="markdown"
+      aria-label="Doc"
+      defaultValue={
+        "Report for [company](gap://c)\n\nOn [when?](gap://) by [who?](gap://)"
+      }
+    />,
+  );
+  await screen.getByRole("textbox").click();
+  const root = await vi.waitFor(() => {
+    const pm = screen.container.querySelector(".ProseMirror");
+    expect(pm?.querySelectorAll("[data-type=gap]")).toHaveLength(3);
+    return pm!;
+  });
+  const editor = suggestionEditor(root);
+  await userEvent.click(root.querySelector("[data-type=gap]")!);
+  await userEvent.keyboard("Acme{Tab}Monday{Tab}Ben");
+  expect(document.activeElement).toBe(root);
+  expect(editor.getMarkdown().trim()).toBe(
+    "Report for Acme\n\nOn Monday by Ben",
+  );
+});
+
+/* --- text that arrives ------------------------------------------------------------------------- */
+
+const ARRIVING =
+  "## What is installed\n\n38 of **38 rooms** on [four floors](https://a.test), tested.\n\n- [ ] Two rooms on floor 2\n- [x] Stair B\n\n| Room | Lights |\n| ---- | ------ |\n| 27   | 4      |\n| 28   | 6      |\n\n1. Site office\n   - until 14 January";
+
+test("arriving text: cut anywhere, it is never half a mark, ends as its Markdown and is one undo step", async () => {
+  const handleRef = React.createRef<TextEditHandle>();
+  const { screen, shared } = await twoEditors("Before.\n\nAfter.", {
+    a: { handleRef },
+  });
+  const root = screen.getByRole("textbox", { name: "A" }).element();
+  const editor = suggestionEditor(root);
+  const other = suggestionEditor(
+    screen.getByRole("textbox", { name: "B" }).element(),
+  );
+  await vi.waitFor(() => expect(visibleText(root)).toContain("After."));
+  editor.commands.insertContentAt(editor.state.doc.content.size, " Mine");
+  const before = editor.getMarkdown();
+  editor.commands.setTextSelection(3);
+  const seen = new Set<string>();
+  editor.on("update", () => seen.add(editor.getText()));
+  const writing = handleRef.current!.write()!;
+  for (let at = 0; at < ARRIVING.length; at += 7) {
+    writing.add(ARRIVING.slice(at, at + 7));
+    await new Promise((next) => setTimeout(next, 10));
+  }
+  // Longer than an undo step waits for the next change.
+  await new Promise((next) => setTimeout(next, 700));
+  // A colleague types above it meanwhile.
+  other.view.dispatch(other.state.tr.insertText("Well before. ", 1));
+  writing.end();
+  expect(await writing.done).toBe("done");
+  const [first, ...rest] = before.split("\n\n");
+  expect(editor.getMarkdown().trim()).toBe(
+    [`Well before. ${first}`, ARRIVING, ...rest].join("\n\n").trim(),
+  );
+  expect(seen.size).toBeGreaterThan(10);
+  for (const text of seen) expect(text).not.toMatch(/\*\*|\]\(|\[ |^#|\| ?-/m);
+  editor.commands.undo();
+  expect(editor.getMarkdown().trim()).toBe(`Well before. ${before}`.trim());
+  await vi.waitFor(() =>
+    expect(sharedText(shared.b)).toBe(sharedText(shared.a)),
+  );
+});
+
+test("arriving text: Esc keeps the words that came, ⌘Z takes them all back, and typing meanwhile is a step of its own", async () => {
+  const handleRef = React.createRef<TextEditHandle>();
+  const screen = await render(
+    <TextEdit
+      format="markdown"
+      aria-label="Doc"
+      defaultValue="Start."
+      handleRef={handleRef}
+    />,
+  );
+  const words = Array.from({ length: 60 }, (_, at) => `w${at}`).join(" ");
+  // Asked for before the editor is in.
+  const first = handleRef.current!.write({ at: "end", text: words })!;
+  const root = await vi.waitFor(() => {
+    const pm = screen.container.querySelector(".ProseMirror");
+    expect(pm?.textContent).toContain("w3");
+    return pm!;
+  });
+  const editor = suggestionEditor(root);
+  editor.view.focus();
+  await userEvent.keyboard("{Escape}");
+  expect(await first.done).toBe("stopped");
+  const kept = editor.getMarkdown().trim();
+  expect(kept).toMatch(/^Start\.\n\nw0 w1 w2 w3/);
+  expect(kept).not.toContain("w59");
+  await new Promise((next) => setTimeout(next, 120));
+  expect(editor.getMarkdown().trim()).toBe(kept);
+  editor.commands.undo();
+  expect(editor.getMarkdown().trim()).toBe("Start.");
+
+  const second = handleRef.current!.write({ at: "end", text: words })!;
+  await vi.waitFor(() => expect(root.textContent).toContain("w2"));
+  editor.view.dispatch(editor.state.tr.insertText("My ", 1));
+  await vi.waitFor(() => expect(root.textContent).toContain("w6"));
+  editor.commands.undo();
+  expect(await second.done).toBe("stopped");
+  editor.commands.undo();
+  expect(editor.getMarkdown()).toMatch(/^Start\.\n\nw0 w1 w2/);
+  editor.commands.undo();
+  expect(editor.getMarkdown().trim()).toBe("Start.");
+});
+
+test("arriving text: a table with words after it is one table, however much comes at once", async () => {
+  const rows = Array.from({ length: 30 }, (_, at) => `| Room ${at} | ${at} |`);
+  const text = `Before it.\n\n| Room | Lights |\n| --- | --- |\n${rows.join("\n")}\n\n${"And then some more words. ".repeat(20).trim()}\n\n- one\n- two\n\n| A |\n| - |\n| b |\n\nEnd.`;
+  const handleRef = React.createRef<TextEditHandle>();
+  const screen = await render(
+    <TextEdit
+      format="markdown"
+      aria-label="Doc"
+      defaultValue="Start."
+      handleRef={handleRef}
+    />,
+  );
+  await screen.getByRole("textbox").click();
+  const root = await vi.waitFor(() => {
+    const pm = screen.container.querySelector(".ProseMirror");
+    expect(pm).not.toBeNull();
+    return pm!;
+  });
+  const editor = suggestionEditor(root);
+  // A tab in the background: its timers come late, and many words are due at once.
+  const now = performance.now.bind(performance);
+  let late = 0;
+  const clock = vi
+    .spyOn(performance, "now")
+    .mockImplementation(() => now() + (late += 700));
+  onTestFinished(() => clock.mockRestore());
+  const writing = handleRef.current!.write({ at: "end" })!;
+  for (let at = 0; at < text.length; at += 400) {
+    writing.add(text.slice(at, at + 400));
+    await new Promise((next) => setTimeout(next, 120));
+  }
+  writing.end();
+  expect(await writing.done).toBe("done");
+  expect(editor.getMarkdown().trim()).toBe(
+    normalizeMarkdown(`Start.\n\n${text}`).trim(),
+  );
+});
+
+const ARRIVING_WORDS =
+  "Aa ab **ac ad** ae af ag.\n\n- [x] Ba bb bc\n- [ ] Bd be bf\n\n- Ca cb\n  - Cc cd ce\n  - Cf cg\n- Ch ci\n\n3. Da db\n4. Dc dd\n\n| Ea | Eb |\n| -- | -- |\n| Ec | Ed |\n| Ee | Ef |\n\nFa fb fc.";
+
+const TYPED_MEANWHILE: [string, (editor: Editor, last: number) => void][] = [
+  ["at its end", (ed, last) => type(ed, "!", last)],
+  ["Enter and a line", (ed, last) => type(ed, "\nzz", last)],
+  [
+    "Enter in its middle",
+    (ed, last) => {
+      const $last = ed.state.doc.resolve(last);
+      const line = $last.parent.textBetween(0, $last.parentOffset, "", " ");
+      type(ed, "\n", $last.start() + line.lastIndexOf(" ") + 1);
+    },
+  ],
+  [
+    "at its beginning",
+    (ed, last) => type(ed, "zz ", ed.state.doc.resolve(last).start()),
+  ],
+  ["in the first line", (ed) => type(ed, "zz", 9)],
+];
+
+/** Types there as keys do. */
+function type(editor: Editor, keys: string, at: number) {
+  editor.commands.setTextSelection(at);
+  for (const key of keys) {
+    if (key === "\n") editor.commands.keyboardShortcut("Enter");
+    else editor.view.dispatch(editor.state.tr.insertText(key));
+  }
+}
+
+for (const shared of [false, true])
+  for (const [where, keys] of TYPED_MEANWHILE)
+    test(`arriving text: typing ${where} at any point of it, no word comes twice or is lost${shared ? " (shared)" : ""}`, async () => {
+      const count = ARRIVING_WORDS.match(/\b[A-F]?[a-i]{1,2}\b/gi)!.length;
+      const words = (text: string) =>
+        text
+          .replace(/\s+/g, " ")
+          .match(/\b[A-F][a-i]\b|\b[a-f][a-i]\b/g)
+          ?.join(" ");
+      const handleRef = React.createRef<TextEditHandle>();
+      const editor = shared
+        ? await twoEditors("Start.", { a: { handleRef } }).then(({ screen }) =>
+            suggestionEditor(
+              screen.getByRole("textbox", { name: "A" }).element(),
+            ),
+          )
+        : await (async () => {
+            const screen = await render(
+              <TextEdit
+                format="markdown"
+                aria-label="Doc"
+                defaultValue="Start."
+                handleRef={handleRef}
+              />,
+            );
+            await screen.getByRole("textbox").click();
+            return suggestionEditor(
+              await vi.waitFor(() => {
+                const pm = screen.container.querySelector(".ProseMirror");
+                expect(pm).not.toBeNull();
+                return pm!;
+              }),
+            );
+          })();
+      const now = performance.now.bind(performance);
+      let late = 0;
+      const clock = vi
+        .spyOn(performance, "now")
+        .mockImplementation(() => now() + late);
+      onTestFinished(() => clock.mockRestore());
+      const wrong: string[] = [];
+      for (let stop = 1; stop <= count; stop++) {
+        editor.commands.setContent("Start.", { contentType: "markdown" });
+        const writing = handleRef.current!.write({ at: "end" })!;
+        writing.add(ARRIVING_WORDS);
+        writing.end();
+        // As many words at once as it should have by now, then it goes on at its own pace.
+        late += 50 * stop;
+        await vi.waitFor(() => expect(editor.getText()).toContain("Aa"), {
+          interval: 1,
+        });
+        let last = 0;
+        editor.state.doc.descendants((node, pos) => {
+          if (node.isText) last = pos + node.nodeSize;
+        });
+        keys(editor, last);
+        await new Promise((next) => setTimeout(next, 120));
+        late += 10_000;
+        const how = await writing.done;
+        const got = words(
+          editor.getText({ blockSeparator: "\n" }).replace(/zz|!/g, ""),
+        );
+        if (how !== "done" || got !== words(ARRIVING_WORDS))
+          wrong.push(`${stop} ${how}: ${got}`);
+      }
+      expect(wrong).toEqual([]);
+    }, 120_000);
+
+test("arriving text settles whatever happens: only kinds the editor has, made read-only, two at once before it is in", async () => {
+  const handleRef = React.createRef<TextEditHandle>();
+  const props = {
+    format: "markdown",
+    "aria-label": "Doc",
+    defaultValue: "Start.",
+    blocks: ["bulletList", "bold"],
+    handleRef,
+  } as const;
+  const screen = await render(<TextEdit {...props} />);
+  const early = handleRef.current!.write({ at: "end", text: "never seen" })!;
+  const next = handleRef.current!.write({
+    at: "end",
+    text: "# Big\n\n- one **two**\n\n| A | B |\n| - | - |\n| 1 | 2 |\n\nEnd.",
+  })!;
+  expect(await early.done).toBe("stopped");
+  expect(await next.done).toBe("done");
+  const root = screen.container.querySelector(".ProseMirror")!;
+  const editor = suggestionEditor(root);
+  expect(editor.getMarkdown().trim()).toBe(
+    "Start.\n\nBig\n\n- one **two**\n\nA · B\n\n1 · 2\n\nEnd.",
+  );
+  // In a line, a break is a space.
+  editor.commands.setTextSelection(7);
+  const nothing = handleRef.current!.write({ at: "end", text: "" })!;
+  expect(await nothing.done).toBe("done");
+  editor.commands.insertContentAt(editor.state.doc.content.size, {
+    type: "paragraph",
+  });
+  const lines = editor.state.doc.childCount;
+  const none = handleRef.current!.write({ at: "end", text: "" })!;
+  expect(await none.done).toBe("done");
+  expect(editor.state.doc.childCount).toBe(lines);
+  editor.commands.undo();
+  const started = performance.now();
+  const spaces = handleRef.current!.write({
+    at: "end",
+    text: `\`\`\`\nx${" ".repeat(60_000)}\n\`\`\``,
+  })!;
+  expect(await spaces.done).toBe("done");
+  expect(performance.now() - started).toBeLessThan(3000);
+  editor.commands.undo();
+  const line = handleRef.current!.write({ at: "inline", text: "1. a\n2. b" })!;
+  expect(await line.done).toBe("done");
+  expect(editor.getText()).toContain("Start. 1. a 2. b");
+  const long = handleRef.current!.write({ at: "end", text: "w ".repeat(400) })!;
+  await vi.waitFor(() => expect(editor.getText()).toContain("w w w"));
+  await screen.rerender(<TextEdit {...props} readOnly />);
+  expect(await long.done).toBe("stopped");
+});
+
+test("arriving text and gaps are read in time that grows with the text, whatever it is", () => {
+  const started = performance.now();
+  for (const text of [
+    `${" ".repeat(60_000)}x `,
+    `${"a".repeat(60_000)} b`,
+    `${"\n".repeat(60_000)}| a `,
+    `${"*".repeat(20_000)} ${"* ".repeat(10_000)}`,
+  ])
+    settledMarkdown(text);
+  gapsIn(`${"`a ".repeat(20_000)}\n\n${"```\n".repeat(10_000)}[a](gap://b)`);
+  expect(performance.now() - started).toBeLessThan(4000);
+});
+
+test("blockAdd: + adds a line below, above with ⌥, a list line in a list, and never a second empty one", async () => {
+  const screen = await render(
+    <div style={{ padding: "0 80px" }}>
+      <TextEdit
+        format="markdown"
+        aria-label="Doc"
+        blockAdd
+        defaultValue={
+          "One\n\n- Two\n- Three\n\n| A | B |\n| - | - |\n| 1 | 2 |"
+        }
+      />
+    </div>,
+  );
+  await screen.getByRole("textbox").click();
+  const root = await vi.waitFor(() =>
+    screen.container.querySelector<HTMLElement>(".ProseMirror")!,
+  );
+  const editor = suggestionEditor(root);
+  const add = async (words: string, init?: MouseEventInit) => {
+    [...root.querySelectorAll("p")]
+      .find((each) => each.textContent === words)!
+      .dispatchEvent(new MouseEvent("mousemove", { bubbles: true }));
+    const button = await vi.waitFor(() => {
+      const found = document.querySelector<HTMLElement>(
+        '[data-slot="text-edit-block-add"]',
+      );
+      expect(found).not.toBeNull();
+      return found!;
+    });
+    button.dispatchEvent(new MouseEvent("click", { bubbles: true, ...init }));
+    await vi.waitFor(() =>
+      expect(
+        document.querySelector('[data-slot="text-edit-block-add"]'),
+      ).toBeNull(),
+    );
+  };
+  await add("One");
+  await add("One");
+  editor.view.dispatch(editor.state.tr.insertText("Below"));
+  await add("One", { altKey: true });
+  editor.view.dispatch(editor.state.tr.insertText("Above"));
+  await add("Two");
+  editor.view.dispatch(editor.state.tr.insertText("Between"));
+  await add("1");
+  editor.view.dispatch(editor.state.tr.insertText("After the table"));
+  expect(editor.getMarkdown().trim()).toMatch(
+    /^Above\n\nOne\n\nBelow\n\n- Two\n- Between\n- Three\n\n\|[^]*\|\n\nAfter the table$/,
+  );
+});
+
+/* --- small repairs ----------------------------------------------------------------------------- */
+
+test("Backspace under a table only goes into its last cell; tabKey keeps the caret in the text", async () => {
+  const screen = await render(
+    <TextEdit
+      format="markdown"
+      aria-label="Doc"
+      tabKey="stay"
+      defaultValue={"| A | B |\n| - | - |\n| 1 | 2 |\n\nUnder"}
+    />,
+  );
+  await screen.getByRole("textbox").click();
+  const root = await vi.waitFor(() =>
+    screen.container.querySelector<HTMLElement>(".ProseMirror")!,
+  );
+  const editor = suggestionEditor(root);
+  const before = editor.getMarkdown();
+  const under = editor.state.doc.content.size - 1 - "Under".length;
+  editor.chain().focus().setTextSelection(under).run();
+  await vi.waitFor(() => expect(document.activeElement).toBe(root));
+  await userEvent.keyboard("{Backspace}");
+  expect(editor.getMarkdown()).toBe(before);
+  expect(editor.state.selection.empty).toBe(true);
+  await userEvent.keyboard("3");
+  expect(editor.getMarkdown()).toContain("| 23 ");
+  editor.commands.setTextSelection(editor.state.doc.content.size - 1);
+  await userEvent.keyboard("{Tab}!");
+  expect(editor.getMarkdown().trim()).toMatch(/Under!$/);
+  // An empty line there goes, as an empty line does anywhere.
+  editor.commands.setTextSelection(editor.state.doc.content.size - 1);
+  await userEvent.keyboard("{Backspace>7/}");
+  await vi.waitFor(() => expect(editor.state.doc.childCount).toBe(1));
+  expect(editor.state.selection.$from.node(-1).type.name).toBe("tableCell");
+});
+
+test("a dragged block goes into a toggle and out again, a list line out of its list, and each reads back", async () => {
+  const screen = await render(
+    <div style={{ padding: "0 80px" }}>
+      <TextEdit
+        format="markdown"
+        aria-label="Doc"
+        defaultValue={
+          "Alone\n\n<details open><summary>Title</summary>\n\nInside\n\n</details>\n\n- Two\n- Three\n\nLast"
+        }
+      />
+    </div>,
+  );
+  await screen.getByRole("textbox").click();
+  const root = await vi.waitFor(() =>
+    screen.container.querySelector<HTMLElement>(".ProseMirror")!,
+  );
+  const editor = suggestionEditor(root);
+  const line = (words: string) =>
+    [...root.querySelectorAll("p")].find((each) => each.textContent === words)!;
+  let meanwhile: (() => void) | undefined;
+  const drag = async (words: string, to: string, part: number) => {
+    await userEvent.hover(line(words));
+    const grip = await vi.waitFor(() => {
+      const found = document.querySelector<HTMLElement>(
+        '[data-slot="text-edit-block-handle"]',
+      );
+      expect(found).not.toBeNull();
+      // The harness compiles no Tailwind: the place the editor writes.
+      const top = Number.parseFloat(found!.style.top);
+      expect(
+        Math.abs(top - line(words).getBoundingClientRect().top),
+      ).toBeLessThan(16);
+      return found!;
+    });
+    const from = grip.getBoundingClientRect();
+    const at = () => {
+      const box = line(to).getBoundingClientRect();
+      return [box.left + 40, box.top + box.height * part] as const;
+    };
+    const send = (type: string, target: EventTarget, x: number, y: number) =>
+      target.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          button: 0,
+          clientX: x,
+          clientY: y,
+        }),
+      );
+    send("pointerdown", grip, from.left + 4, from.top + 4);
+    send("pointermove", window, from.left + 14, from.top + 14);
+    send("pointermove", window, ...at());
+    if (meanwhile) {
+      meanwhile();
+      send("pointermove", window, ...at());
+    }
+    send("pointerup", window, ...at());
+    // What is written is read back the same.
+    const written = editor.getMarkdown();
+    const read = editor.markdown!.parse(written);
+    expect(editor.markdown!.serialize(read)).toBe(written);
+    return written.trim();
+  };
+  expect(await drag("Alone", "Inside", 0.9)).toMatch(
+    /^<details open><summary>Title<\/summary>\n\nInside\n\nAlone\n\n<\/details>/,
+  );
+  expect(await drag("Two", "Last", 0.9)).toMatch(/- Three\n\nLast\n\n- Two$/);
+  expect(await drag("Inside", "Last", 0.1)).toMatch(
+    /<\/summary>\n\nAlone\n\n<\/details>\n\n- Three\n\nInside\n\nLast\n\n- Two$/,
+  );
+  // Words that arrive above it while it is held: it still lands between blocks.
+  meanwhile = () => {
+    const words = "Some words. ".repeat(5).trim();
+    editor.commands.insertContentAt(0, `<p>${words}</p><p>${words}</p>`);
+  };
+  expect(await drag("Alone", "Last", 0.9)).toMatch(
+    /\n\nLast\n\nAlone\n\n- Two$/,
+  );
+});
+
+test("a drag takes only the blocks that were selected, and none a colleague is writing in", async () => {
+  const { screen, shared } = await twoEditors(
+    "One\n\nTwo\n\nThree\n\nFour\n\nLast",
+  );
+  // Room for the grip.
+  screen.container.style.padding = "0 80px";
+  const root = screen.getByRole("textbox", { name: "A" }).element();
+  const editor = suggestionEditor(root);
+  const line = (words: string) =>
+    [...root.querySelectorAll("p")].find(
+      (each) => visibleText(each).replace(/\u2060/g, "") === words,
+    )!;
+  const hover = (words: string) => {
+    line(words).dispatchEvent(new MouseEvent("mousemove", { bubbles: true }));
+    return vi.waitFor(() => {
+      const found = document.querySelector<HTMLElement>(
+        '[data-slot="text-edit-block-handle"]',
+      );
+      expect(found).not.toBeNull();
+      const top = Number.parseFloat(found!.style.top);
+      expect(
+        Math.abs(top - line(words).getBoundingClientRect().top),
+      ).toBeLessThan(16);
+      return found!;
+    });
+  };
+  const drag = async (words: string, meanwhile?: () => void) => {
+    const grip = await hover(words);
+    const from = grip.getBoundingClientRect();
+    const send = (type: string, target: EventTarget, x: number, y: number) =>
+      target.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          button: 0,
+          clientX: x,
+          clientY: y,
+        }),
+      );
+    send("pointerdown", grip, from.left + 4, from.top + 4);
+    send("pointermove", window, from.left + 14, from.top + 14);
+    meanwhile?.();
+    const box = line("Last").getBoundingClientRect();
+    const at = [box.left + 40, box.top + box.height * 0.9] as const;
+    send("pointermove", window, ...at);
+    send("pointerup", window, ...at);
+  };
+  const blocks = () =>
+    editor.state.doc.content.content.map((each) => each.textContent);
+  await screen.getByRole("textbox", { name: "A" }).click();
+  editor.commands.setTextSelection({ from: 2, to: 8 });
+  await drag("One", () => {
+    const b = shared.b.getXmlFragment("default");
+    const added = new Y.XmlElement("paragraph");
+    added.insert(0, [new Y.XmlText("Between")]);
+    b.insert(1, [added]);
+  });
+  expect(blocks()).toEqual(["One", "Between", "Two", "Three", "Four", "Last"]);
+  // A colleague's caret is in it.
+  await screen.getByRole("textbox", { name: "B" }).click();
+  const b = suggestionEditor(
+    screen.getByRole("textbox", { name: "B" }).element(),
+  );
+  b.commands.setTextSelection(b.state.doc.content.size - 8);
+  await vi.waitFor(() =>
+    expect(
+      line("Four")?.querySelector('[data-slot="text-edit-caret"]'),
+    ).toBeTruthy(),
+  );
+  // The drag takes this browser's focus; the caret in theirs stays where it is.
+  const { b: theirs } = shared.awareness;
+  const { cursor } = theirs.getLocalState()!;
+  const stay = () => theirs.setLocalStateField("cursor", cursor);
+  await drag("Four", stay);
+  expect(blocks()).toEqual(["One", "Between", "Two", "Three", "Four", "Last"]);
+  // Also right after a change here, before their caret is drawn again.
+  await drag("Four", () => {
+    editor.commands.insertContentAt(0, { type: "paragraph" });
+    stay();
+  });
+  expect(blocks().slice(-2)).toEqual(["Four", "Last"]);
+  // The new line put "Three" where the grip still stands for "Four".
+  await hover("One");
+  await drag("Three");
+  expect(blocks().slice(-3)).toEqual(["Four", "Last", "Three"]);
+});
+
+test("mentions.fields: the name goes in and a field takes its place in one undo step; writing on keeps the name", async () => {
+  clearMentionCache();
+  const handle = React.createRef<TextEditHandle>();
+  const picked = vi.fn();
+  const onValueChange = vi.fn();
+  const screen = await render(
+    <InlineChipProvider
+      value={{
+        kinds: { value: { noun: "Value", look: "value" } },
+        state: (kind, id) =>
+          kind !== "value"
+            ? null
+            : id.endsWith(".margin")
+              ? { restricted: true, label: "12%" }
+              : { label: "€18,900" },
+      }}
+    >
+      <TextEdit
+        format="markdown"
+        aria-label="Offer"
+        handleRef={handle}
+        onValueChange={onValueChange}
+        mentions={{
+          kinds: mentionKinds("deal"),
+          search: async () => [
+            { kind: "deal", id: "d1", label: "Office move" },
+          ],
+          fields: async () => [
+            {
+              mention: { kind: "value", id: "deal.d1.value", label: "Value" },
+              label: "Value",
+              now: "€18,900",
+            },
+          ],
+          onPick: picked,
+        }}
+      />
+    </InlineChipProvider>,
+  );
+  await screen.getByRole("textbox").click();
+  const pick = async () => {
+    await userEvent.keyboard("@off");
+    await vi.waitFor(() =>
+      expect(mentionMenu()?.textContent).toContain("Office move"),
+    );
+    // Past the pause that would start an undo step of its own.
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await userEvent.keyboard("{Enter}");
+    await vi.waitFor(() => expect(fields()?.textContent).toContain("18,900"));
+  };
+  const fields = () =>
+    document.querySelector('[data-menu="text-edit-mention-fields"]');
+  const written = () => (lastValue(onValueChange) as string).trim();
+  const value = "[@Value](mention://value/deal.d1.value)";
+  await pick();
+  expect(written()).toBe("[@Office move](mention://deal/d1)");
+  expect(picked).not.toHaveBeenCalled();
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  // The first field is ready to be taken.
+  await userEvent.keyboard("{Enter}");
+  await vi.waitFor(() => expect(written()).toBe(value));
+  expect(fields()).toBeNull();
+  expect(picked).not.toHaveBeenCalled();
+  // Plain words in its place, and back.
+  expect(handle.current!.replaceMention("deal.d1.other", "x")).toBe(false);
+  expect(handle.current!.replaceMention("deal.d1.value", "€18,900")).toBe(true);
+  await vi.waitFor(() => expect(written()).toBe("€18,900"));
+  await userEvent.keyboard("{ControlOrMeta>}z{/ControlOrMeta}");
+  await vi.waitFor(() => expect(written()).toBe(value));
+  // The field and the name it took the place of go together.
+  await userEvent.keyboard("{ControlOrMeta>}z{/ControlOrMeta}");
+  await vi.waitFor(() => expect(written()).toBe("@off"));
+  await userEvent.keyboard("{Escape}{ControlOrMeta>}a{/ControlOrMeta}{Delete}");
+  await pick();
+  await userEvent.keyboard("is late");
+  await vi.waitFor(() =>
+    expect(written()).toBe("[@Office move](mention://deal/d1) is late"),
+  );
+  expect(fields()).toBeNull();
+  expect(picked).toHaveBeenCalledTimes(1);
+});
+
+test("a value leaves as what this reader reads: no @, and a restricted one never says what it holds", async () => {
+  const screen = await render(
+    <InlineChipProvider
+      value={{
+        kinds: { value: { noun: "Margin", look: "value" } },
+        state: (_kind, id) =>
+          id.endsWith(".margin")
+            ? { restricted: true, label: "12%" }
+            : { label: "€18,900" },
+      }}
+    >
+      <TextEdit
+        format="markdown"
+        aria-label="Offer"
+        defaultValue="Offer [@Value](mention://value/deal.d1.value) at [@Value](mention://value/deal.d1.margin)"
+      />
+    </InlineChipProvider>,
+  );
+  await screen.getByRole("textbox").click();
+  await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}");
+  const root = screen.container.querySelector<HTMLElement>(".ProseMirror")!;
+  const { view } = suggestionEditor(root);
+  const { dom, text } = view.serializeForClipboard(
+    view.state.selection.content(),
+  );
+  expect(text).toBe("Offer €18,900 at Restricted");
+  expect(dom.textContent).toBe("Offer €18,900 at Restricted");
+  expect(dom.innerHTML).not.toMatch(/12%|deal\.d1\.margin/);
+  expect(visibleText(root)).toBe("Offer €18,900 at Restricted");
+});
+
+test("arriving text: a link's address that comes after someone typed in its line cuts nothing off what follows", async () => {
+  const handleRef = React.createRef<TextEditHandle>();
+  const screen = await render(
+    <TextEdit
+      format="markdown"
+      aria-label="Doc"
+      defaultValue="Start."
+      suggestions={[]}
+      handleRef={handleRef}
+    />,
+  );
+  const editor = suggestionEditor(
+    await vi.waitFor(() => {
+      const pm = screen.container.querySelector(".ProseMirror");
+      expect(pm).not.toBeNull();
+      return pm!;
+    }),
+  );
+  const writing = handleRef.current!.write({ at: "end" })!;
+  writing.add("See [the plan][floor-plan] for it.\n\nSecond");
+  writing.add(" line goes");
+  const text = () => editor.getText({ blockSeparator: "\n" });
+  await vi.waitFor(() => expect(text()).toContain("Second line"));
+  editor.view.dispatch(
+    editor.state.tr.insertText("mine ", placeOf(editor, "Second")),
+  );
+  writing.add(
+    " on here.\n\n[floor-plan]: https://a.test/plan\n\nAll these words remain.",
+  );
+  writing.end();
+  expect(await writing.done).toBe("done");
+  expect(text()).toBe(
+    "Start.\nSee [the plan][floor-plan] for it.\nmine Second line \ngoes on here.\n[floor-plan]: https://a.test/plan\nAll these words remain.",
+  );
+});
+
+/* --- nobody's words are lost, doubled or pulled apart ------------------------------------------*/
+
+/** Two people's editors of one shared document. */
+async function twoPeople(
+  markdown: string,
+  a: Partial<React.ComponentProps<typeof TextEdit>> = {},
+) {
+  const { screen, shared } = await twoEditors(markdown, { a });
+  const [asha, ben] = ["A", "B"].map((name) =>
+    suggestionEditor(screen.getByRole("textbox", { name }).element()),
+  ) as [Editor, Editor];
+  await vi.waitFor(() => {
+    expect(asha.state.doc.textContent).toBe(sharedText(shared.a));
+    expect(ben.state.doc.textContent).toBe(sharedText(shared.b));
+  });
+  return { screen, shared, asha, ben };
+}
+
+/** Where `words` stand in an editor's text. */
+function placeOf(editor: Editor, words: string): number {
+  let at = -1;
+  editor.state.doc.descendants((node, pos) => {
+    const found = node.isText ? node.text!.indexOf(words) : -1;
+    if (at < 0 && found >= 0) at = pos + found;
+  });
+  expect(at).toBeGreaterThanOrEqual(0);
+  return at;
+}
+const linesOfText = (editor: Editor) =>
+  editor.state.doc.textBetween(0, editor.state.doc.content.size, "\n");
+const boldWords = (editor: Editor) => {
+  const words: string[] = [];
+  editor.state.doc.descendants((node) => {
+    if (node.marks.some(({ type }) => type.name === "bold"))
+      words.push(node.text!);
+  });
+  return words;
+};
+
+/** What changes "blue" to "green" in two places of a line at once. */
+const BLUE_LINE = "The blue wall and the blue door";
+const TO_GREEN: Record<string, (editor: Editor) => void> = {
+  "Replace all": (editor) => {
+    editor.commands.setSearchTerm("blue");
+    editor.commands.goToNextResult();
+    editor.commands.setReplaceTerm("green");
+    editor.commands.replaceAll();
+  },
+  "a paste over the line": (editor) => {
+    editor.commands.setTextSelection({ from: 1, to: BLUE_LINE.length + 1 });
+    pasteData(editor.view.dom, {
+      "text/plain": BLUE_LINE.replaceAll("blue", "green"),
+    });
+  },
+  "kept suggestions": (editor) => {
+    setSuggestionsIn(editor, [
+      { id: "1", from: "blue wall", to: "green wall" },
+      { id: "2", from: "blue door", to: "green door" },
+    ]);
+    keepSuggestionsIn(editor, undefined, (view, tr) => view.dispatch(tr));
+  },
+};
+for (const [name, toGreen] of Object.entries(TO_GREEN))
+  test(`collaboration: ${name} leaves what a colleague did between its places, offline or while typing, and is one undo step`, async () => {
+    const { shared, asha, ben } = await twoPeople(BLUE_LINE, {
+      findReplace: true,
+    });
+    const settled = (text: string) => {
+      expect(linesOfText(asha)).toBe(text);
+      expect(linesOfText(ben)).toBe(text);
+    };
+    shared.network.hold(true);
+    // Typed, half a word so far; taken out; made bold.
+    ben.view.dispatch(ben.state.tr.insertText("zeb", placeOf(ben, "wall") + 5));
+    const and = placeOf(ben, "and ");
+    ben.view.dispatch(ben.state.tr.delete(and, and + 4));
+    const the = placeOf(ben, "the ");
+    ben.commands.setTextSelection({ from: the, to: the + 3 });
+    ben.commands.setBold();
+    ben.commands.setTextSelection(placeOf(ben, "zeb") + 3);
+    toGreen(asha);
+    shared.network.hold(false);
+    shared.network.flush();
+    settled("The green wall zebthe green door");
+    // The rest of the word stands behind its start.
+    ben.view.dispatch(ben.state.tr.insertText("ra "));
+    settled("The green wall zebra the green door");
+    expect(boldWords(asha)).toEqual(["the"]);
+    asha.commands.undo();
+    settled("The blue wall zebra the blue door");
+    expect(boldWords(ben)).toEqual(["the"]);
+  });
+
+test("collaboration: a block two people left incomplete is completed, with everything in it", async () => {
+  const { shared, asha, ben } = await twoPeople(
+    "- One\n\n  Two\n\n  ```\n  code\n  ```\n- Room",
+  );
+  const cut = (editor: Editor, words: string) => {
+    const $at = editor.state.doc.resolve(placeOf(editor, words));
+    editor.view.dispatch(editor.state.tr.delete($at.before(), $at.after()));
+  };
+  shared.network.hold(true);
+  cut(asha, "One");
+  cut(ben, "Two");
+  ben.view.dispatch(ben.state.tr.insertText("!", placeOf(ben, "code") + 4));
+  shared.network.hold(false);
+  shared.network.flush();
+  await vi.waitFor(() => expect(linesOfText(asha)).toMatch(/code!\nRoom$/));
+  expect(ben.getJSON()).toEqual(asha.getJSON());
+  expect(asha.isEditable && ben.isEditable).toBe(true);
+  asha.view.dispatch(asha.state.tr.insertText("s", placeOf(asha, "Room") + 4));
+  expect(linesOfText(ben)).toMatch(/code!\nRooms$/);
+});
+
+test("collaboration: a page with something newer in it is not changed at all, its incomplete blocks neither", async () => {
+  // A block of its own, and one inside a mention.
+  for (const inside of [false, true]) {
+    const shared = sharedDocument("- One\n- Two\n\nLast");
+    const fragment = shared.b.getXmlFragment("default");
+    shared.b.transact(() => {
+      const item = (fragment.get(0) as Y.XmlElement).get(0) as Y.XmlElement;
+      item.delete(0, item.length);
+      const newer = new Y.XmlElement("someNewerBlock");
+      if (inside) {
+        const mention = new Y.XmlElement("mention");
+        mention.insert(0, [newer]);
+        const last = fragment.get(1) as Y.XmlElement;
+        last.insert(last.length, [mention]);
+      } else fragment.insert(2, [newer]);
+    }, "newer");
+    const before = Y.encodeStateAsUpdate(shared.a);
+    const screen = await render(
+      <TextEdit
+        format="markdown"
+        aria-label="A"
+        collaboration={shared.collaboration("a")}
+      />,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(Y.encodeStateAsUpdate(shared.a)).toEqual(before);
+    await screen.unmount();
+  }
+});
+
+test("collaboration: two people open a page with an incomplete block, one of them completes it", async () => {
+  const shared = sharedDocument("- One\n- Two\n\nLast");
+  shared.b.transact(() => {
+    const list = shared.b.getXmlFragment("default").get(0) as Y.XmlElement;
+    (list.get(0) as Y.XmlElement).delete(0, 1);
+  }, "broken");
+  shared.network.hold(true);
+  const screen = await render(
+    <>
+      {(["a", "b"] as const).map((who) => (
+        <TextEdit
+          key={who}
+          format="markdown"
+          aria-label={who}
+          collaboration={shared.collaboration(who)}
+        />
+      ))}
+    </>,
+  );
+  await vi.waitFor(() =>
+    expect(screen.container.querySelectorAll(".ProseMirror")).toHaveLength(2),
+  );
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  shared.network.hold(false);
+  shared.network.flush();
+  const editors = [...screen.container.querySelectorAll(".ProseMirror")].map(
+    suggestionEditor,
+  );
+  await vi.waitFor(() => {
+    for (const editor of editors)
+      expect(linesOfText(editor)).toBe("\nTwo\nLast");
+  });
+});
+
+test("collaboration: what a newer version wrote stays in the document, and this one stops writing until it is reloaded", async () => {
+  const { shared, asha } = await twoPeople("First line\n\nSecond line");
+  const fragment = shared.b.getXmlFragment("default");
+  asha.view.dispatch(asha.state.tr.insertText("typed ", placeOf(asha, "line")));
+  shared.b.transact(() => {
+    const kind = new Y.XmlElement("someNewerBlock");
+    const text = new Y.XmlText();
+    text.insert(0, "of a newer kind");
+    kind.insert(0, [text]);
+    fragment.insert(1, [kind]);
+    const second = fragment.get(2) as Y.XmlElement;
+    (second.get(0) as Y.XmlText).format(0, 6, { someNewerMark: {} });
+  }, "newer");
+  const kept = () => shared.a.getXmlFragment("default").toString();
+  expect(kept()).toContain("First typed line");
+  expect(kept()).toContain("of a newer kind");
+  expect(kept()).toMatch(/Second.* line/);
+  expect(asha.isEditable).toBe(false);
+  expect(linesOfText(asha)).toContain("First typed line");
+  // A colleague of the newer version takes it out again: writing goes on.
+  shared.b.transact(() => {
+    fragment.delete(1, 1);
+    ((fragment.get(1) as Y.XmlElement).get(0) as Y.XmlText).format(0, 6, {
+      someNewerMark: null,
+    });
+  }, "newer");
+  await vi.waitFor(() => expect(asha.isEditable).toBe(true));
+  expect(linesOfText(asha)).toBe("First typed line\nSecond line");
+});
+
+test("a gap at the start of a line keeps its words, and all that is typed before it; its note never gets into the text", async () => {
+  const onValueChange = vi.fn();
+  const screen = await render(
+    <TextEdit
+      format="markdown"
+      aria-label="Doc"
+      onValueChange={onValueChange}
+      suggestions={[]}
+      defaultValue={
+        "[Who](gap://who) sends the notes.\n\n- [ ] [Who](gap://who) calls"
+      }
+    />,
+  );
+  const editor = suggestionEditor(
+    await vi.waitFor(() => {
+      const root = screen.container.querySelector(".ProseMirror");
+      expect(root).not.toBeNull();
+      return root!;
+    }),
+  );
+  for (const at of [placeOf(editor, " calls") - 3, 1]) {
+    await vi.waitFor(() => {
+      editor.view.focus();
+      expect(document.activeElement).toBe(editor.view.dom);
+    });
+    editor.commands.setTextSelection(at);
+    await userEvent.keyboard("Ask ");
+  }
+  await vi.waitFor(() =>
+    expect((lastValue(onValueChange) as string).trim()).toBe(
+      "Ask [Who](gap://who) sends the notes.\n\n- [ ] Ask [Who](gap://who) calls",
+    ),
+  );
+  // The browser, or an extension of it, touches the gap's element while the caret is in its line.
+  for (const gap of editor.view.dom.querySelectorAll<HTMLElement>(
+    "[data-type=gap]",
+  )) {
+    gap.style.caretColor = "transparent";
+    for (const part of gap.querySelectorAll<HTMLElement>("*"))
+      part.style.caretColor = "transparent";
+  }
+  await new Promise((resolve) => setTimeout(resolve, 60));
+  expect(linesOfText(editor)).toBe("Ask Who sends the notes.\nAsk Who calls");
+});
+
+for (const order of ["together", "the list first", "the text first"])
+  test(`onSuggestionsKeep: what the host wrote shows and stays when the person types on (${order})`, async () => {
+    const seen: string[] = [];
+    const handleRef = React.createRef<TextEditHandle>();
+    const kept = "Wednesday: the hall and the stairs\n\nSecond";
+    function Host() {
+      const [value, setValue] = React.useState("Tuesday: the hall\n\nSecond");
+      const [list, setList] = React.useState([
+        { id: "day", from: "Tuesday", to: "Wednesday" },
+        {
+          id: "add",
+          place: { after: { quote: "the hall" } },
+          to: " and the stairs",
+        },
+      ]);
+      return (
+        <TextEdit
+          format="markdown"
+          aria-label="Doc"
+          value={value}
+          onValueChange={(next) => {
+            seen.push(next);
+            setValue(next);
+          }}
+          suggestions={list as never}
+          onSuggestionsKeep={() => {
+            const text = () => setValue(kept);
+            const taken = () => setList([]);
+            const [first, second] =
+              order === "the list first" ? [taken, text] : [text, taken];
+            setTimeout(() => {
+              first();
+              if (order === "together") second();
+              else setTimeout(second, 50);
+            });
+          }}
+          handleRef={handleRef}
+        />
+      );
+    }
+    const screen = await render(<Host />);
+    const editor = suggestionEditor(
+      await vi.waitFor(() => {
+        const root = screen.container.querySelector(".ProseMirror");
+        expect(root?.querySelectorAll("ins")).toHaveLength(2);
+        return root!;
+      }),
+    );
+    // The caret goes to the text's end by a click: `focus()` waits for the browser's next frame.
+    const last = editor.view.dom.lastElementChild!;
+    await userEvent.click(last, {
+      position: { x: last.clientWidth - 2, y: last.clientHeight / 2 },
+    });
+    await vi.waitFor(() => {
+      expect(editor.isFocused).toBe(true);
+      expect(editor.state.selection.from).toBe(
+        editor.state.doc.content.size - 1,
+      );
+    });
+    expect(handleRef.current!.keepSuggestions()).toHaveLength(2);
+    await vi.waitFor(() =>
+      expect(linesOfText(editor)).toBe(
+        "Wednesday: the hall and the stairs\nSecond",
+      ),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await userEvent.keyboard("!");
+    await vi.waitFor(() => expect(seen.at(-1)).toBe(`${kept}!`));
+    expect(linesOfText(editor)).toBe(
+      "Wednesday: the hall and the stairs\nSecond!",
+    );
+  });
+
+test("a line copied here and pasted here is the same line: its mentions, values, gaps and marks", async () => {
+  const lines = [
+    "Ask [@Office move](mention://deal/d1) today",
+    "Ask [@Ann Lee](mention://user/u1) today",
+    "It is [@Value](mention://value/v1) now",
+    "Ask [Who](gap://who) today",
+    "Run `npm i` and ==mark== it",
+    "[@Site](mention://value/site)",
+  ];
+  const kinds = { value: { noun: "Value", look: "value" as const } };
+  const screen = await render(
+    <InlineChipProvider
+      value={{
+        kinds,
+        state: (_kind, id) =>
+          id === "site" ? { label: "https://a.test/plan" } : null,
+      }}
+    >
+      <TextEdit
+        format="markdown"
+        aria-label="Doc"
+        defaultValue={`${lines.join("\n\n")}\n\nHere`}
+        suggestions={[]}
+      />
+    </InlineChipProvider>,
+  );
+  const editor = suggestionEditor(
+    await vi.waitFor(() => {
+      const pm = screen.container.querySelector(".ProseMirror");
+      expect(pm).not.toBeNull();
+      return pm!;
+    }),
+  );
+  const start = editor.getJSON();
+  const wrong: string[] = [];
+  lines.forEach((line, index) => {
+    // The whole line, and a part of it.
+    for (const cut of line.startsWith("[") ? [0] : [0, 2]) {
+      editor.commands.setContent(start);
+      const { doc } = editor.state;
+      let from = 1;
+      for (let at = 0; at < index; at++) from += doc.child(at).nodeSize;
+      const to = from + doc.child(index).content.size;
+      editor.commands.setTextSelection({ from: from + cut, to: to - cut });
+      const copied = editor.state.selection.content().content.child(0).content;
+      const clipboardData = new DataTransfer();
+      const event = { clipboardData, bubbles: true, cancelable: true };
+      editor.view.dom.dispatchEvent(new ClipboardEvent("copy", event));
+      const last = editor.state.doc.lastChild!;
+      const end = editor.state.doc.content.size;
+      editor.commands.setTextSelection({
+        from: end - last.nodeSize + 1,
+        to: end - 1,
+      });
+      editor.commands.deleteSelection();
+      editor.view.dom.dispatchEvent(new ClipboardEvent("paste", event));
+      const pasted = editor.state.doc.lastChild!.content;
+      if (!pasted.eq(copied)) wrong.push(`${line} (${cut}): ${pasted}`);
+    }
+  });
+  expect(wrong).toEqual([]);
 });

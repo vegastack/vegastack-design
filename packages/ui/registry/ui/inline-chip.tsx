@@ -1,4 +1,4 @@
-// @vegastack inline-chip@0.208.1 sha256-CBZweTbemlBOQW5aShv0Fr+Uo/UnYndRVJhEPFn7cOQ=
+// @vegastack inline-chip@0.208.1 sha256-kissFZY4Lq/BMpcKvoGm0tJh8RApFDxzYIY+a3RtZF4=
 
 "use client";
 
@@ -72,6 +72,24 @@ export interface InlineChipKindConfig {
   icon?: React.ReactNode;
   /** One of it, in a sentence: the hover card's kind word and the chip's description ("Page"). */
   noun: string;
+  /**
+   * `chip`: the neutral ground, its glyph, `@` before it in plain text. `value`: what a field holds
+   * right now ("€18,900"), read as part of the sentence: a dotted blue line under it, no ground,
+   * no glyph, no `@`, and it wraps. Its words are the provider's (`state().label`); a restricted one
+   * reads "Restricted" alone, and its hover card is all the host's (`preview`).
+   * @default "chip"
+   */
+  look?: "chip" | "value";
+}
+
+/** What `InlineChipResolver.preview` is handed besides the target. */
+export interface InlineChipPreviewOptions {
+  /**
+   * Put plain words where the chip stands, as one undo step ("Make it plain text"): false when it
+   * is gone. Only in an editor this person can write in.
+   * @default undefined
+   */
+  replace?: (text: string) => boolean;
 }
 
 /** A person behind a `user` chip: the hover card's avatar, name and email. */
@@ -143,7 +161,11 @@ export interface InlineChipResolver {
     id: string,
   ) => InlineChipState | null | undefined;
   /** A small preview for a non-person chip's hover card (a task's title and status). */
-  preview?: (kind: InlineChipKind, id: string) => React.ReactNode;
+  preview?: (
+    kind: InlineChipKind,
+    id: string,
+    options: InlineChipPreviewOptions,
+  ) => React.ReactNode;
   /**
    * A plain reference written in the text (`#889`, `P-12`, `R-12`) as the record it names, or
    * `null` to leave it as text. `MarkdownView` (and so `TextEdit`'s read view and `Comments`) asks
@@ -332,6 +354,22 @@ export function inlineChipRestricted(
   );
 }
 
+/** Whether a kind is drawn as a value in the sentence (`InlineChipKindConfig.look`). */
+export function inlineChipIsValue(
+  kind: InlineChipKind,
+  resolver: InlineChipResolver | null,
+): boolean {
+  return kindEntry(resolver?.kinds, kind)?.look === "value";
+}
+
+/** What stands before a mention's words in plain text: `@`, and nothing before a value. */
+export function inlineChipSign(
+  kind: InlineChipKind,
+  resolver: InlineChipResolver | null,
+): "@" | "" {
+  return inlineChipIsValue(kind, resolver) ? "" : "@";
+}
+
 /**
  * The words a chip shows for a target the reader can't open or that is gone ("Restricted task",
  * "Deleted page"), so a list naming hidden chips (a cell's "+2") says the same and never the name.
@@ -344,6 +382,9 @@ export function inlineChipStateLabel(
   state: "restricted" | "deleted",
   resolver: InlineChipResolver | null,
 ): string {
+  // What a value holds is the secret, and what it is called may be too.
+  if (inlineChipIsValue(kind, resolver))
+    return state === "restricted" ? "Restricted" : "Deleted";
   return mentionStateLabel(kind, state, kindEntry(resolver?.kinds, kind)?.noun);
 }
 
@@ -475,7 +516,11 @@ export function inlineChipHeadingText(
   parts: readonly HeadingPart[],
   resolver: InlineChipResolver | null,
 ): string {
-  return headingPartsText(parts, (token) => mentionShownLabel(token, resolver));
+  return headingPartsText(
+    parts,
+    (token) => mentionShownLabel(token, resolver),
+    (token) => inlineChipSign(token.kind, resolver),
+  );
 }
 
 /**
@@ -499,6 +544,19 @@ const PLAIN_INK =
   "[--inline-chip-ink:color-mix(in_oklab,var(--foreground)_80%,transparent)]";
 const MUTED_TONE =
   "bg-muted font-normal [--inline-chip-ink:var(--muted-foreground)]";
+
+/**
+ * A value in the sentence (`look: "value"`): words like the ones around it, only heavier, with a
+ * dotted line. The line is the label's own, so a prose root's rule for chips never takes it off, and
+ * the box's (a link's, on hover) is never drawn.
+ */
+const VALUE =
+  "relative rounded-inline align-baseline font-medium wrap-anywhere no-underline decoration-transparent data-interactive:cursor-pointer";
+const VALUE_INK = "[--inline-chip-ink:var(--foreground)]";
+const VALUE_MUTED =
+  "font-normal text-muted-foreground [--inline-chip-ink:var(--muted-foreground)]";
+const VALUE_LINE =
+  "underline decoration-tag-blue decoration-dotted decoration-2 underline-offset-[0.3em] [text-decoration-skip-ink:none]";
 
 /** A tag after the label ("Canceled", "Inactive", "In Trash"): at the chip's baseline, no taller. */
 const TAG =
@@ -630,6 +688,11 @@ export interface InlineChipProps extends Omit<
    */
   preview?: React.ReactNode;
   /**
+   * Puts plain words in the chip's place (`InlineChipPreviewOptions.replace`): an editor passes it.
+   * @default undefined
+   */
+  onReplace?: (text: string) => boolean;
+  /**
    * A muted chip that never links or opens: a target the reader may not see. It only adds
    * restriction: `false` never lifts a `restricted:` id or the provider's `restricted` state.
    * @default targetId starts with "restricted:", or the provider's state says restricted
@@ -747,6 +810,7 @@ export function InlineChip({
   avatar: avatarProp,
   contentType,
   preview: previewProp,
+  onReplace,
   restricted: restrictedProp,
   openOn = "click",
   struck: struckProp,
@@ -766,6 +830,7 @@ export function InlineChip({
   // `person` is the contract's name for the stored `user` kind: one kind, one behaviour.
   const kind = kindProp === "person" ? "user" : kindProp;
   const resolver = React.useContext(InlineChipContext);
+  const value = inlineChipIsValue(kind, resolver);
   // Its own state when given any; else the provider's, so every surface shows a record alike.
   const own =
     struckProp !== undefined ||
@@ -851,7 +916,18 @@ export function InlineChip({
       ? null
       : previewProp !== undefined
         ? previewProp
-        : (resolver?.preview?.(kind, targetId) ?? null);
+        : (resolver?.preview?.(
+            kind,
+            targetId,
+            onReplace
+              ? {
+                  replace: (text) => {
+                    setCardOpen(false);
+                    return onReplace(text);
+                  },
+                }
+              : {},
+          ) ?? null);
   const photo = blocked ? "" : safeUrl(person?.image ?? image ?? "");
   // The caller's own avatar (any `Person`, in its kind's shape) leads in place of the glyph.
   const face = blocked
@@ -988,6 +1064,7 @@ export function InlineChip({
   const shared = {
     "data-slot": "inline-chip",
     "data-kind": kind,
+    "data-look": value ? "value" : undefined,
     "data-restricted": restricted ? "" : undefined,
     "data-deleted": deleted ? "" : undefined,
     "data-trashed": trashed ? "" : undefined,
@@ -1000,19 +1077,38 @@ export function InlineChip({
     "data-interactive": opens || person ? "" : undefined,
     "aria-busy": loading ? true : undefined,
     spellCheck: false,
-    className: cn(
-      CHIP,
-      "group/inline-chip",
-      muted ? MUTED_TONE : self ? SELF_TONE : RECORD_TONE,
-      plain && PLAIN,
-      plain && !muted && !self && PLAIN_INK,
-      className,
-    ),
+    className: value
+      ? cn(
+          VALUE,
+          "group/inline-chip",
+          muted ? VALUE_MUTED : VALUE_INK,
+          className,
+        )
+      : cn(
+          CHIP,
+          "group/inline-chip",
+          muted ? MUTED_TONE : self ? SELF_TONE : RECORD_TONE,
+          plain && PLAIN,
+          plain && !muted && !self && PLAIN_INK,
+          className,
+        ),
     ...(blocked ? withoutIdentifying(props) : props),
   };
   // The chip never wraps, so the lead and the label always share a line. A struck label's line
   // never crosses the lead: text decoration skips an inline-grid.
-  const words = (
+  const words = value ? (
+    loading ? (
+      // Asked for and not here yet: never what the field is called in its place.
+      <span
+        role="img"
+        aria-label="Loading"
+        data-slot="inline-chip-pending"
+        className="inline-block h-[0.7em] w-12 animate-pulse rounded-full bg-muted-foreground/25 align-baseline"
+      />
+    ) : (
+      label
+    )
+  ) : (
     <>
       {lead}
       {recordKey && !blocked ? (
@@ -1029,7 +1125,13 @@ export function InlineChip({
   );
   // The ink sits on an inner span, so a prose root's link colour on the `<a>` never reaches it.
   const body = (
-    <span data-slot="inline-chip-label" className="text-(--inline-chip-ink)">
+    <span
+      data-slot="inline-chip-label"
+      className={cn(
+        "text-(--inline-chip-ink)",
+        value && !blocked && !loading && VALUE_LINE,
+      )}
+    >
       {struck ? (
         <s
           data-slot="inline-chip-struck"
@@ -1174,6 +1276,8 @@ export function InlineChip({
         ) : null}
       </span>
     </span>
+  ) : preview != null && preview !== false && value ? (
+    preview
   ) : preview != null && preview !== false ? (
     <span
       data-slot="inline-chip-preview"
@@ -1197,7 +1301,7 @@ export function InlineChip({
       <HoverCardContent
         align="start"
         data-inline-chip-card=""
-        className="w-60 p-2"
+        className={value ? "w-72 p-3" : "w-60 p-2"}
       >
         {card}
       </HoverCardContent>

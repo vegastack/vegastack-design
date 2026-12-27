@@ -174,6 +174,9 @@ Inside, it composes these pieces:
   is scrolled out of view.
 - **Block handle** (`data-slot="text-edit-block-handle"`) — a pointer drag handle; the keyboard has
   the same moves.
+- **Add a line** (`data-slot="text-edit-block-add"`, with `blockAdd`) — the + beside the handle. It
+  follows the pointer and is off the tab order: from the keyboard, <kbd>Enter</kbd> at the end of a
+  block does the same.
 - **Table controls** — for the hovered table only: row, column and corner grips
   (`data-slot="text-edit-table-grip"`, `data-axis="row" | "col" | "table"`), each a labelled button
   that opens a `DropdownMenu` and drags to reorder (the corner moves the whole table, where every
@@ -375,6 +378,20 @@ mid-drag, the drop is skipped with a toast instead of moving the wrong block.
 the keyboard. A table's handle is its corner grip (see Tables).
 `dragHandles=false` turns the handle and all the table's hover controls off.
 
+`blockAdd` puts a + beside the handle: a press adds a line under the block and puts the caret in it.
+Hold <kbd>⌥</kbd> and it goes above. Beside a list line it is a list line, and an empty line that is
+already there is used. It needs 24px more room than the handle, so it stays away where the margin is
+narrower, and on touch.
+
+A drag also goes in and out: a block into a toggle (a closed one takes it at its end) or a callout, a
+list line into another list of its kind, or out between two paragraphs as a list of its own. Under a
+toggle's title and a callout's first line each block has its own handle, so it comes out the same way.
+
+<ComponentPreview
+  name="textEditBlockAdd"
+  file="components/preview/text-edit.tsx"
+/>
+
 The handle is a 16px grip 4px before the text, never closer than 6px to the edge of its frame (a
 Dialog, Drawer, Popover or Card). Where the frame's padding is too narrow for that — a Dialog's 16px —
 the content takes just enough start padding (measured, so it follows the frame) for the grip to
@@ -420,6 +437,10 @@ and a table keeps its own grips.
 - **Word count** (`onStatsChange`, `handleRef.getStats()`): words (runs of non-space characters),
   characters, reading minutes at 230 words a minute, and the selection's words. The counts are
   reported when idle after a change, never per keystroke.
+- **A typed wish** (`slashWish`): what is typed after `/` in one's own words, from three words on. Once
+  the typing pauses your function gets the phrase and answers with the row the menu shows ("Table: Floor,
+  Fittings, Watts each"), or null, and then the menu closes. Its `onSelect` gets the same `ctx` as a host
+  item's, and the phrase as it stands. The phrase is only asked for where you set `slashWish`.
 - **Host slash items** (`slashActions`): your own `/` menu rows after the built-in ones, matched by
   label and `keywords`. `onSelect` gets `insertMention`, the same chip the `@` menu inserts, and `insertContent(json)` for a block. A
   `disabled` item shows its `disabledReason` and cannot be chosen.
@@ -670,6 +691,20 @@ is typed, the menu is one flat list under group headings.
   file="components/preview/text-edit.tsx"
 />
 
+**A field in the sentence.** With `mentions.fields`, a pick has a second step: the record's name goes in,
+and a menu under it offers "Only the name" and the record's fields with what each holds now. Choosing a
+field puts it in the name's place, and undo takes both back at once. <kbd>Esc</kbd>, a click elsewhere or
+simply writing on keeps the name. A field is an ordinary mention, `[@Value](mention://value/deal.d1.value)`,
+of a kind the `InlineChipProvider` draws with `look: "value"`: medium weight on a dotted blue line, no
+ground, no icon and no `@`. What is stored never says what it holds; `state` answers that per reader
+(`label`, `loading`, `restricted`). The provider's `preview` is its whole hover card, and is handed
+`replace` where the reader can write: "Make it plain text". `handle.replaceMention(id, text)` does the same.
+
+<ComponentPreview
+  name="textEditValues"
+  file="components/preview/text-edit.tsx"
+/>
+
 <kbd>↑</kbd> <kbd>↓</kbd> move, <kbd>Enter</kbd> picks (and <kbd>Tab</kbd> in a
 menu of one kind),
 <kbd>Esc</kbd> closes. A pick becomes a chip, stored as `[@Asha
@@ -726,7 +761,7 @@ still shows as a card.
   margin beside it), wrapping onto a second row when the column is narrower. With `onMakeTask`, a
   selection reaching unlinked
   checklist lines offers **Make task** / **Make N tasks**, and `bubbleActions({ text, close })`
-  adds the host's own actions ("Ask agent…") before Comment. `toolbar="dock"` puts the selection's
+  adds the host's own actions ("Ask agent…") after Comment. `toolbar="dock"` puts the selection's
   formatting in a 44px bar along the bottom of the window on a coarse pointer, above the on-screen
   keyboard.
 
@@ -835,6 +870,12 @@ loses its title too). A comment highlight made here carries `anchor.y`, Yjs posi
 first and last characters: it keeps its words whoever edits around or inside it, is orphaned once
 they are all deleted, and `onAnnotationsLayout` hands it back with `y` intact. Block ids are the
 server's: the editor gives one only to a block made here, never to a document it opens.
+
+What people type at the same time stays whole. A command that changes a line in several places (Replace
+all, a paste over it, kept suggestions) writes each place by itself, as one undo step, so a colleague's
+word between two of them stays where it is. A block that two people's deletions leave incomplete gets an
+empty line where one is missing. Something a newer version of the editor wrote stays in the document: this one
+says "This page has something this version can't show", and takes no typing until it is reloaded.
 
 <ComponentPreview
   name="textEditCollaboration"
@@ -977,9 +1018,9 @@ goes back to the preview and moves the caret on past the block; the caret arrivi
 previewed block (arrow keys) opens its source; a double-click on the diagram does too. The mode is
 the viewer's own, never saved in the document — the document keeps an ordinary fenced code block,
 so exports, search and agents read the source. The slash menu and Turn into offer **Diagram**
-(only while `blockViews.mermaid` is set): a new block opens in Code with the view's starter — for
-`mermaidBlockView`, one `%%` comment saying what to type, which draws "Nothing to draw yet" until a
-diagram is typed. <kbd>Mod</kbd> <kbd>Enter</kbd>, or <kbd>↓</kbd> on the source's last line, leaves
+(only while `blockViews.mermaid` is set): a new block opens in Code with the view's starter. A
+diagram has none: it opens empty, with an example in the line under it, and draws "Nothing to draw yet"
+until one is typed. <kbd>Mod</kbd> <kbd>Enter</kbd>, or <kbd>↓</kbd> on the source's last line, leaves
 the diagram for the line below (a new one when none follows), as in a code block.
 
 <ComponentPreview
@@ -1128,7 +1169,9 @@ which replaces the list's filter as one local edit (undoable, carried to collabo
 get none. Without it, or where it returns `null`, the snapshot shows
 as `MarkdownLiveBlock`'s quiet card. Insert a list from your own slash item with
 `{ type: "taskQuery", attrs: { query, snapshot } }` (add `kind` for another block). A
-collaborative editor gives it a `blockId`.
+collaborative editor gives it a `blockId`. It gets `remove()` too:
+it takes the block away and leaves an empty line with the caret in it, for a new block whose setup was
+cancelled.
 
 ```tsx
 <TextEdit
@@ -1226,6 +1269,111 @@ highlight or the shortcut already is.
   name="textEditAnnotationCounts"
   file="components/preview/text-edit.tsx"
 />
+
+### Suggested changes
+
+`suggestions` draws changes someone proposes to the text, the Assistant or a proofreader: the old
+words struck, the new ones on a purple ground beside them. They are drawn over the document and never
+part of it: the saved text, a copy, a print and a collaborator have none of it until one is kept, and
+Keep writes it as one undo step.
+
+A suggestion needs an `id`, the words there now (`from`) and the new ones (`to`, as Markdown; `""`
+deletes). When the words stand in the text more than once, `place` says which: an anchor from
+`getAnchorForSelection`, or a `quote` with its `prefix` or `suffix`. `place` also puts new words
+`after` or `before` others, and new blocks `below` one, at the `start` or the `end`; below a list
+line it is a line. With the `blockId` of its block, the words are looked for in that block alone.
+`why` is said beside Keep and Undo, and `source` is a link to where it comes from.
+
+- One suggestion shows its Keep and Undo at once. Of several, the one you press does, with Keep
+  and Undo for all of them at the bottom of the window.
+- `sure: "guess"` wears dots. `sure: "unknown"` is a question: Keep for all leaves it open.
+- When the words it is about are edited or deleted, a suggestion goes (`onSuggestionsGone`) and can
+  no longer be kept. <kbd>⌘Z</kbd> brings the words back, and the suggestion with them.
+- Words that run over the edge of a table cell, a list line, a callout or a toggle can't be changed in
+  one piece: such a suggestion is gone from the start.
+- Headings, paragraphs (those in cells and callouts too), list and task lines, toggles, callouts, tables,
+  code blocks, embeds and bookmarks have a `blockId`. A cell, a toggle's title, a quote, a picture, a
+  recording and a rule have none.
+
+The list is yours: take what `onSuggestionsAnswer` names out of it. It is told after the editor has
+written or undone.
+
+<ComponentPreview
+  name="textEditSuggestions"
+  file="components/preview/text-edit.tsx"
+/>
+
+When a server writes the change instead, give `onSuggestionsKeep`. It is asked instead of writing: the
+editor writes nothing on Keep, and `onSuggestionsAnswer` is not called for `keep`, only for `undo`. The suggestion stays as being kept, with nothing to press, until you take it out of the list, or
+give it back with a short reason in `refused`. With the caret in the text a new `value` waits, so an editor
+of its own `value` writes what you took out of the list itself, once.
+
+<ComponentPreview
+  name="textEditSuggestionsKeep"
+  file="components/preview/text-edit.tsx"
+/>
+
+`show: "new"` puts the new words in the old ones' place. While they are being made
+(`state: "working"`) the old ones shimmer; while `to` still grows it is `"arriving"`, and only a ready
+one can be kept. `suggestionActions` adds to its Keep and Undo.
+
+<ComponentPreview
+  name="textEditSuggestionRewrite"
+  file="components/preview/text-edit.tsx"
+/>
+
+`show: "mark"` draws only a line under the words, in a `hue`, for a list beside the page. Give that
+list the buttons: `suggestionControls="none"`, and `keepSuggestions`, `undoSuggestions` and
+`revealSuggestion` on `handleRef`. A suggestion without `to` is always such a mark.
+
+<ComponentPreview
+  name="textEditSuggestionMarks"
+  file="components/preview/text-edit.tsx"
+/>
+
+### Text that arrives
+
+`handleRef.write()` puts text into the document word by word, about twenty words a second, from a whole
+text or from the pieces a model sends (`add`, then `end`). Pieces may be cut anywhere: a mark, a link or a
+table row waits until it is whole.
+
+- Each word is part of the document as it comes, so it is saved, and in a shared document everyone sees
+  it. All of them are one undo step.
+- `stop()` keeps the words that came. So does <kbd>Esc</kbd> in the text; <kbd>⌘Z</kbd> stops and takes
+  them back. A longer answer that is already there comes faster, so the text is never far behind.
+- In a shared document <kbd>⌘Z</kbd> takes back the blocks that arrived, and with them what a colleague
+  wrote inside them. What they wrote anywhere else stays.
+- The answer always settles: made read-only, or with an error, it stops and keeps what came.
+- `at` says where: the empty line the caret is in, or under its block (`caret`), in its line (`inline`),
+  the `start`, the `end`, or under a block (`{ blockId }`).
+- With reduced motion the words are there at once.
+
+For words that wait for a yes, use a suggestion with `state: "arriving"`.
+
+<ComponentPreview
+  name="textEditWriting"
+  file="components/preview/text-edit.tsx"
+/>
+
+### Gaps
+
+A gap is a piece still to fill in, in a template or a draft: `[company](gap://company.name)`, or
+`[when?](gap://)` when nothing fills it on its own. It is part of the text and drawn in orange over a
+dotted line, in `MarkdownView` too. A press selects all of it, typing takes its place as plain
+text, and <kbd>Tab</kbd> goes on to the next.
+
+- `gapOffer` puts yours under the selected gap: a `question` with `answers` to choose from, or only
+  `actions` to press ("Ask"). An answer takes the gap's place as one undo step. For one that comes later,
+  use a suggestion over the gap's words.
+- `handleRef` makes one from the selected words (`setGap`) and steps through them (`selectGap`).
+- `gapsIn(markdown)` from `@/lib/text-edit-markdown` lists the gaps a text still has, with their keys and
+  places: what a server fills in, and what a check counts.
+
+A gap is stored as a link with a `gap://` address. A version that doesn't know gaps shows a link and keeps
+the words, so old and new ones can be open side by side. A key is up to 64 letters, digits, `.`, `_` and
+`-`. Two gaps with the same key and nothing between them become one.
+
+<ComponentPreview name="textEditGaps" file="components/preview/text-edit.tsx" />
 
 ### Invalid
 
@@ -1334,6 +1482,11 @@ the composer's own card.
   no role and is no tab stop, so the caret, Tab, typing and IME are untouched — Alt+Enter opens it
   instead. A count pill (`annotationCounts`) is a `role="button"` named by `annotationCountLabel`,
   out of the tab order.
+- Suggested changes are `del` and `ins` elements, and the new words say “Suggested” first. The open
+  one's Keep and Undo are a `toolbar` named by the whole change (“Change “Tuesday” to “Thursday”. You
+  said so”): <kbd>Alt</kbd> <kbd>Enter</kbd> with the caret in the words moves onto Keep, answering
+  goes on to the next suggestion, and <kbd>Esc</kbd> returns to the text. Read-only, each is a tab
+  stop.
 - Editing keymaps come from Tiptap `StarterKit` plus a few of ours — see the table below. In
   `document` mode focus is shown by the caret itself: the surface has no ring, border or tint (it
   declares `data-focus-cue="caret"`). In `boxed` mode the box's border darkens subtly while the
@@ -1369,12 +1522,15 @@ the composer's own card.
 | <kbd>Esc</kbd>                                        | With `"blur"` (the default for a `document`, with `autosave` and always in `collaboration`): commit and blur. With `escapeBehavior="revert"` (the `boxed` and `composer` default): revert to the value focus found, blur, fire `onRevert`. |
 | <kbd>Cmd/Ctrl</kbd> + <kbd>K</kbd>                    | Open the inline link input (add, edit or remove the link); the key stops here, so a page's own ⌘K palette does not open too.                                                                                                               |
 | <kbd>@</kbd>                                          | Open the mention menu (with `mentions`).                                                                                                                                                                                                   |
-| <kbd>Tab</kbd>                                        | Indent a list item, or move to the next table cell (the last cell adds a row); elsewhere, move focus out of the editor.                                                                                                                    |
+| <kbd>Tab</kbd>                                        | Indent a list item, or move to the next table cell (the last cell adds a row); elsewhere, move focus out of the editor, or with `tabKey="stay"` keep the caret (<kbd>Esc</kbd> leaves).                                                    |
 | <kbd>Shift</kbd> + <kbd>Tab</kbd>                     | Outdent a list item, or move to the previous table cell.                                                                                                                                                                                   |
 | <kbd>Shift</kbd> + <kbd>F10</kbd>                     | In a table, open the row, column or table menu for the selection.                                                                                                                                                                          |
 | <kbd>Cmd/Ctrl</kbd> + <kbd>/</kbd>                    | Open the block menu for the caret's block (as <kbd>Shift</kbd> + <kbd>F10</kbd> does outside a table); **Copy link** and **Copy as Markdown** there confirm with a toast.                                                                  |
 | <kbd>/</kbd>                                          | Open the slash menu.                                                                                                                                                                                                                       |
 | <kbd>Alt</kbd> + <kbd>Enter</kbd>                     | With the caret in (or at either end of) a comment highlight, open its thread (`onAnnotationClick`); elsewhere, unchanged.                                                                                                                  |
+| <kbd>Esc</kbd>                                        | While text arrives, stop it and keep what came.                                                                                                                                                                                            |
+| <kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd>    | With a gap selected, go to the next gap or the one before. <kbd>Alt</kbd> + <kbd>Enter</kbd> moves to its actions.                                                                                                                         |
+| <kbd>Alt</kbd> + <kbd>Enter</kbd>                     | With the caret in a suggested change, move to its Keep and Undo.                                                                                                                                                                           |
 | <kbd>Tab</kbd> (read-only)                            | Move to the next comment highlight (with `onAnnotationClick`); each highlight is one tab stop.                                                                                                                                             |
 | <kbd>Enter</kbd> / <kbd>Space</kbd> (read-only)       | On a focused comment highlight, open its thread (`onAnnotationClick`).                                                                                                                                                                     |
 

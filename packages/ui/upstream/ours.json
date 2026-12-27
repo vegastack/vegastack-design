@@ -1,7 +1,7 @@
 {
   "_note": "Every name in packages/ui/registry/ui/ that has NO counterpart in vendor/shadcn/<cli>/ui/. verify-parity.mjs fails on a registry name that is neither upstream-backed nor listed here, so a component cannot appear by accident. Dispositions come from docs/plans/2026-09-18-shadcn-reset/extras.md (66 rows, MK 2026-09-18); hooks and internal parts are not components and are recorded here with their reason.",
   "counts": {
-    "total": 351,
+    "total": 355,
     "fromExtras": 37
   },
   "items": {
@@ -567,6 +567,26 @@
       "disposition": "keep",
       "family": "internal",
       "source": "internal part of text-edit: the lazily loaded Tiptap editor behind TextEdit's read view (operator 2026-09-27); not listed in extras.md"
+    },
+    "text-edit-drop": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of text-edit, loaded with its editor: where a dragged block can land, and the move; not listed in extras.md"
+    },
+    "text-edit-gap": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of text-edit, loaded with its editor: a gap still to fill in, and what the host offers under it; not listed in extras.md"
+    },
+    "text-edit-suggestions": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of text-edit, loaded with its editor: changes drawn over the text until they are kept; not listed in extras.md"
+    },
+    "text-edit-writing": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of text-edit, loaded with its editor: text that arrives word by word; not listed in extras.md"
     },
     "mention-mark": {
       "disposition": "keep",

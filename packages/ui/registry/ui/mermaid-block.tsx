@@ -1,4 +1,4 @@
-// @vegastack mermaid-block@0.208.1 sha256-fZYrIZEDmicgngJBl+us1kfQOgUbjB5YSMnbh00/9S0=
+// @vegastack mermaid-block@0.208.1 sha256-3VkkyZ6ycmfkcNwPzqDsv0vkGxEbjTnBNdUrCmaUs1Q=
 
 "use client";
 
@@ -996,13 +996,6 @@ async function svgFor(
   return "svg" in result ? result.svg : null;
 }
 
-/**
- * A new diagram's source: a comment saying what to type, nothing to delete first (UXP-07). It
- * draws nothing ("Nothing to draw yet") until a diagram is typed.
- */
-const STARTER = `%% Type a Mermaid diagram — for example: flowchart LR, then A --> B
-`;
-
 /** Whether `source` holds nothing but blank lines and `%%` comments: nothing to draw yet. */
 function blankMermaid(source: string): boolean {
   return !source.replace(/^\s*%%.*$/gm, "").trim();
@@ -1011,7 +1004,7 @@ function blankMermaid(source: string): boolean {
 /**
  * `mermaidBlockView` — the ready `blockViews` entry for ```mermaid fences:
  * `<TextEdit blockViews={{ mermaid: mermaidBlockView }} />` (and the same on `MarkdownView`).
- * Labelled "Diagram", split view on a wide block, an empty starter (one comment), a Code-mode hint
+ * Labelled "Diagram", split view on a wide block, empty when new, a Code-mode hint with an example, then
  * while `accTitle`/`accDescr` are missing, and Copy SVG / Download SVG in the block's ⋯ menu.
  *
  * @example
@@ -1020,14 +1013,15 @@ function blankMermaid(source: string): boolean {
 export const mermaidBlockView = {
   label: "Diagram",
   split: true,
-  starter: STARTER,
   render: (source: string, ctx: { mode: "preview"; theme: MermaidTheme }) => (
     <MermaidBlock source={source} theme={ctx.theme} debounce={400} />
   ),
   hint: (source: string) =>
-    /^\s*accTitle\s*:/m.test(source) && /^\s*accDescr\b/m.test(source)
-      ? null
-      : "Add accTitle and accDescr for screen readers",
+    blankMermaid(source)
+      ? "For example: flowchart LR, then A --> B on the next line"
+      : /^\s*accTitle\s*:/m.test(source) && /^\s*accDescr\b/m.test(source)
+        ? null
+        : "Add accTitle and accDescr for screen readers",
   actions: [
     {
       label: "Copy SVG",

@@ -17793,7 +17793,7 @@
         "@tiptap/extension-collaboration@^3.31.4",
         "@tiptap/extension-collaboration-caret@^3.31.4",
         "@tiptap/extension-find-and-replace@^3.31.4",
-        "@tiptap/y-tiptap@^3.0.9",
+        "@tiptap/y-tiptap@^3.3.3",
         "yjs@^13.6.33",
         "y-protocols@^1.0.7"
       ],
@@ -17831,6 +17831,7 @@
         "@vegastack/avatar",
         "@vegastack/embed-providers",
         "@vegastack/drawer",
+        "@vegastack/skeleton",
         "@vegastack/separator",
         "@vegastack/use-announcer",
         "@vegastack/emoji-data",
@@ -17841,7 +17842,8 @@
         "@vegastack/use-platform",
         "@vegastack/link-provider",
         "@vegastack/use-overflow",
-        "@vegastack/icon-tile"
+        "@vegastack/icon-tile",
+        "@vegastack/spinner"
       ],
       "files": [
         {
@@ -17853,6 +17855,26 @@
           "path": "packages/ui/registry/ui/text-edit-editor.tsx",
           "type": "registry:ui",
           "target": "@ui/text-edit-editor.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/text-edit-suggestions.tsx",
+          "type": "registry:ui",
+          "target": "@ui/text-edit-suggestions.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/text-edit-gap.tsx",
+          "type": "registry:ui",
+          "target": "@ui/text-edit-gap.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/text-edit-writing.tsx",
+          "type": "registry:ui",
+          "target": "@ui/text-edit-writing.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/text-edit-drop.ts",
+          "type": "registry:ui",
+          "target": "@ui/text-edit-drop.ts"
         },
         {
           "path": "packages/ui/registry/ui/mention-mark.tsx",

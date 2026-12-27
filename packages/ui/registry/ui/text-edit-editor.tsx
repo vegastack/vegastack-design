@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.208.1 sha256-V/fdHpyetAXjp1ZKDxw39VmRaZW6Jv/EGyu+nNbAIMA=
+// @vegastack text-edit@0.208.1 sha256-FsYGIkS1jCLI8LV7F1r2oQMGuwPGattmGjddXYzHo98=
 
 "use client";
 
@@ -56,6 +56,7 @@ import { CollaborationCaret } from "@tiptap/extension-collaboration-caret";
 import {
   absolutePositionToRelativePosition,
   relativePositionToAbsolutePosition,
+  updateYFragment,
   ySyncPluginKey,
   yCursorPlugin,
   yUndoPluginKey,
@@ -66,6 +67,7 @@ import {
   Fragment,
   Slice,
   type Node as PMNode,
+  type Schema,
 } from "@tiptap/pm/model";
 import {
   NodeSelection,
@@ -183,6 +185,40 @@ import {
   codeLanguageName,
   normalizeCodeLanguage,
 } from "@/components/ui/code-block";
+import {
+  TextEditSuggestionBar,
+  TextEditSuggestionCapsule,
+  askSuggestionsIn,
+  blockById,
+  keepSuggestionsIn,
+  setActiveSuggestionIn,
+  changesOf,
+  setSuggestionsIn,
+  suggestionRangeIn,
+  suggestionsIn,
+  suggestionsKeepingIn,
+  textEditSuggestions,
+  undoSuggestionsIn,
+} from "@/components/ui/text-edit-suggestions";
+import {
+  gapSelected,
+  selectGapIn,
+  setGapIn,
+  TextEditGapCapsule,
+  textEditGaps,
+} from "@/components/ui/text-edit-gap";
+import {
+  textEditDropPlaces,
+  moveBlocks,
+  placeAt,
+  type TextEditDrop,
+} from "@/components/ui/text-edit-drop";
+import {
+  startWriting,
+  stopWriting,
+  textEditWriting,
+  type TextEditWritingRuntime,
+} from "@/components/ui/text-edit-writing";
 import { codeLowlight } from "@/lib/code-highlight";
 import {
   BlockViewFrame,
@@ -234,6 +270,7 @@ import {
   EmptyMedia,
 } from "@/components/ui/empty";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Toggle } from "@/components/ui/toggle";
 import {
   Tooltip,
@@ -243,7 +280,9 @@ import {
 import {
   InlineChip,
   inlineChipHeadingText,
+  inlineChipIsValue,
   inlineChipRestricted,
+  inlineChipSign,
   markdownAsShown,
   mentionAsShown,
   mentionDisplay,
@@ -336,6 +375,7 @@ import type {
   MentionKindConfig,
   MentionOption,
   MentionSection,
+  TextEditMentionField,
   TextEditMentionSubmenu,
   TextEditMentionStatus,
   TextEditAnchor,
@@ -346,6 +386,9 @@ import type {
   TextEditMenuItem,
   TextEditProps,
   TextEditSlashAction,
+  TextEditSlashActionContext,
+  TextEditSuggestion,
+  TextEditSlashWish,
   TextEditSlashCommand,
   TextEditStats,
   TextEditToggleState,
@@ -397,7 +440,7 @@ type MediaKind = "image" | "video" | "audio" | "file";
 
 interface SlashSpec {
   /** A built-in command, or a host item's `host:<id>`. */
-  id: TextEditSlashCommand | `host:${string}`;
+  id: TextEditSlashCommand | `host:${string}` | "wish";
   label: string;
   /** Extra words the filter matches. */
   keywords: string;
@@ -851,25 +894,31 @@ function hostSlashSpec(action: TextEditSlashAction): SlashSpec {
       : action.description,
     disabled: action.disabled,
     run: (ed, range) => {
-      if (action.disabled) return;
-      ed.chain().focus().deleteRange(range).run();
-      action.onSelect({
-        insertMention: (mention) => {
-          if (ed.isDestroyed) return;
-          ed.chain()
-            .focus()
-            .insertContent(mentionChip(yBinding(ed.state) !== null, mention))
-            .run();
-        },
-        insertContent: (content) => {
-          if (ed.isDestroyed) return;
-          ed.chain()
-            .focus()
-            .insertContent(content as JSONContent | JSONContent[])
-            .run();
-        },
-      });
+      if (!action.disabled) hostSlashRun(action.onSelect)(ed, range);
     },
+  };
+}
+
+/** The typed query goes, then the host does its part at the caret. */
+function hostSlashRun(select: (ctx: TextEditSlashActionContext) => void) {
+  return (ed: Editor, range: Range) => {
+    ed.chain().focus().deleteRange(range).run();
+    select({
+      insertMention: (mention) => {
+        if (ed.isDestroyed) return;
+        ed.chain()
+          .focus()
+          .insertContent(mentionChip(yBinding(ed.state) !== null, mention))
+          .run();
+      },
+      insertContent: (content) => {
+        if (ed.isDestroyed) return;
+        ed.chain()
+          .focus()
+          .insertContent(content as JSONContent | JSONContent[])
+          .run();
+      },
+    });
   };
 }
 
@@ -1002,6 +1051,110 @@ function phraseMatch({
       text: before.slice(at),
     };
   };
+}
+
+/** From how many words on a `/` query is a wish, and how long after the last key it is asked. */
+const WISH_WORDS = 3;
+const WISH_PAUSE_MS = 400;
+
+/**
+ * What is typed after `/` in one's own words: the host's row for it (`slashWish`), asked once the
+ * typing pauses. The row before stays while the next one is on its way, so the menu doesn't jump.
+ */
+function useSlashWish(
+  wish: TextEditProps["slashWish"],
+  state: React.RefObject<SlashState | null>,
+  setState: (next: SlashState | null) => void,
+  nothing: (query: string) => void,
+): SlashRuntime["wish"] {
+  const live = React.useRef({ wish, nothing });
+  live.current = { wish, nothing };
+  const [runtime] = React.useState(() => {
+    let query = "";
+    let spec: SlashSpec | null = null;
+    let waiting = false;
+    let refused = "";
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let request: AbortController | undefined;
+    const show = () => {
+      const now = state.current;
+      if (!now) return;
+      const items = now.items.filter((each) => each.id !== "wish");
+      if (spec) items.push(spec);
+      setState({
+        ...now,
+        items,
+        index: Math.min(now.index, Math.max(items.length - 1, 0)),
+      });
+    };
+    const cancel = () => {
+      clearTimeout(timer);
+      request?.abort();
+      waiting = false;
+    };
+    const answered = (asked: string, answer: TextEditSlashWish | null) => {
+      if (asked !== query) return;
+      waiting = false;
+      spec = answer && {
+        id: "wish",
+        label: answer.label,
+        keywords: "",
+        icon: Plus,
+        glyph: answer.icon,
+        description: answer.description,
+        // What stands there now: the last words may have been typed since it was asked.
+        run: (ed, range) => {
+          const typed = ed.state.doc.textBetween(range.from, range.to);
+          hostSlashRun((ctx) => answer.onSelect(ctx, typed.slice(1).trim()))(
+            ed,
+            range,
+          );
+        },
+      };
+      if (!answer) refused = asked;
+      show();
+      if (!answer && state.current?.items.length === 0)
+        live.current.nothing(asked);
+    };
+    return {
+      wanted: () => Boolean(live.current.wish),
+      waiting: () => waiting,
+      drop: () => {
+        cancel();
+        query = refused = "";
+        spec = null;
+      },
+      ask: (typed: string) => {
+        const next = typed.trim();
+        const isWish =
+          Boolean(live.current.wish) &&
+          next.split(/\s+/).filter(Boolean).length >= WISH_WORDS;
+        if (!isWish) {
+          cancel();
+          query = "";
+          spec = null;
+          // Two words that match nothing may be the start of one.
+          return { spec, open: Boolean(live.current.wish) };
+        }
+        if (next !== query) {
+          cancel();
+          query = next;
+          waiting = true;
+          timer = setTimeout(() => {
+            request = new AbortController();
+            const { signal } = request;
+            void Promise.resolve(live.current.wish!(next, { signal })).then(
+              (answer) => !signal.aborted && answered(next, answer ?? null),
+              () => !signal.aborted && answered(next, null),
+            );
+          }, WISH_PAUSE_MS);
+        }
+        return { spec, open: waiting || spec !== null || refused !== next };
+      },
+    };
+  });
+  React.useEffect(() => () => runtime.drop(), [runtime]);
+  return runtime;
 }
 
 interface SlashState {
@@ -1737,14 +1890,24 @@ interface Block {
 /** The innermost block under `target`: a list item when it sits in one, else the top-level node. */
 function blockAt(view: EditorView, target: Node): Block | null {
   let found: Block | null = null;
-  const visit = (parent: PMNode, start: number, itemsOnly: boolean) => {
-    parent.forEach((child, offset) => {
+  const visit = (
+    parent: PMNode,
+    start: number,
+    itemsOnly: boolean,
+    skipFirst = false,
+  ) => {
+    parent.forEach((child, offset, index) => {
       if (itemsOnly && !ITEM_TYPES.has(child.type.name)) return;
+      if (skipFirst && index === 0) return;
       const pos = start + offset;
       const dom = view.nodeDOM(pos);
       if (!(dom instanceof HTMLElement) || !dom.contains(target)) return;
       found = { pos, node: child, dom };
       if (LIST_TYPES.has(child.type.name)) visit(child, pos + 1, true);
+      // A toggle's title and a callout's first line stand for the whole block; what is under them
+      // can be taken out by itself.
+      else if (["toggle", "callout"].includes(child.type.name))
+        visit(child, pos + 1, false, true);
       else if (ITEM_TYPES.has(child.type.name))
         child.forEach((inner, innerOffset) => {
           if (!LIST_TYPES.has(inner.type.name)) return;
@@ -2174,6 +2337,15 @@ interface SlashRuntime {
   actions: React.RefObject<readonly TextEditSlashAction[]>;
   /** A `menuSize="lg"` menu: the full list in its own group order. */
   lg: React.RefObject<boolean>;
+  /** What is typed after `/` in one's own words (`slashWish`). */
+  wish: {
+    /** Whether the host takes one. */
+    wanted: () => boolean;
+    /** Ask for `query` when it is one: its row so far, and whether the menu stays for it. */
+    ask: (query: string) => { spec: SlashSpec | null; open: boolean };
+    waiting: () => boolean;
+    drop: () => void;
+  };
   get: () => SlashState | null;
   set: (next: SlashState | null) => void;
   open: (panel: Panel) => void;
@@ -2189,23 +2361,42 @@ function slashExtension(runtime: SlashRuntime) {
           editor,
           pluginKey: SLASH_KEY,
           char: "/",
+          // What is typed for a wish stands on a ground, so that it doesn't read as the text's.
+          decorationClass: runtime.wish.wanted()
+            ? "suggestion -mx-1 rounded-mark bg-state-hover box-decoration-clone px-1"
+            : "suggestion",
           // "/heading 2": spaces and digits stay in the query (B1); a collaborator's typing never
           // opens this viewer's menu.
           allowSpaces: true,
-          findSuggestionMatch: phraseMatch({ maxWords: 3, maxChars: 24 }),
+          findSuggestionMatch: (trigger) =>
+            phraseMatch(
+              runtime.wish.wanted()
+                ? { maxWords: 24, maxChars: 160 }
+                : { maxWords: 3, maxChars: 24 },
+            )(trigger),
           shouldShow: localQuery(SLASH_KEY),
           allow: () =>
             (runtime.allowed.current.length > 0 ||
               runtime.actions.current.length > 0) &&
             !editor.isActive("codeBlock"),
-          items: ({ query, editor: ed }) =>
-            filterSlash(
-              runtime.allowed.current,
-              query,
-              inTableCell(ed.state),
-              runtime.actions.current,
-              runtime.lg.current,
-            ),
+          items: ({ query, editor: ed }) => {
+            const find = (words: string) =>
+              filterSlash(
+                runtime.allowed.current,
+                words,
+                inTableCell(ed.state),
+                runtime.actions.current,
+                runtime.lg.current,
+              );
+            const found = find(query);
+            // "table of", on its way to a wish: still what its first word names.
+            const words = query.trim().split(/\s+/);
+            return found.length === 0 &&
+              runtime.wish.wanted() &&
+              words.length === WISH_WORDS - 1
+              ? find(words[0]!)
+              : found;
+          },
           command: ({ editor: ed, range, props }) =>
             props.run(ed, range, runtime.open),
           render: () => {
@@ -2213,7 +2404,9 @@ function slashExtension(runtime: SlashRuntime) {
               // A phrase that matches nothing and goes on past a space is a sentence, not a
               // command: the menu closes (Notion's behaviour).
               // (Counted here: the plugin's first update of a query arrives before its items.)
+              const wish = runtime.wish.ask(props.query);
               if (
+                !wish.open &&
                 /\s$/.test(props.query) &&
                 filterSlash(
                   runtime.allowed.current,
@@ -2226,12 +2419,15 @@ function slashExtension(runtime: SlashRuntime) {
                 return;
               }
               const previous = runtime.get();
+              const items = wish.spec
+                ? [...props.items, wish.spec]
+                : props.items;
               runtime.set({
-                items: props.items,
+                items,
                 query: props.query.trim(),
                 index:
-                  previous && previous.items.length === props.items.length
-                    ? Math.min(previous.index, props.items.length - 1)
+                  previous && previous.items.length === items.length
+                    ? Math.max(0, Math.min(previous.index, items.length - 1))
                     : 0,
                 rect: props.clientRect?.() ?? null,
                 command: props.command,
@@ -2240,7 +2436,10 @@ function slashExtension(runtime: SlashRuntime) {
             return {
               onStart: show,
               onUpdate: show,
-              onExit: () => runtime.set(null),
+              onExit: () => {
+                runtime.wish.drop();
+                runtime.set(null);
+              },
               onKeyDown: ({ event }) => {
                 const state = runtime.get();
                 if (!state) return false;
@@ -2255,6 +2454,8 @@ function slashExtension(runtime: SlashRuntime) {
                     if (!spec.disabled) state.command(spec);
                   },
                   onClose: () => exitSuggestion(editor.view, SLASH_KEY),
+                  // Enter waits for the answer to a typed wish, and never breaks the line.
+                  holdWhenEmpty: runtime.wish.waiting(),
                 });
               },
             };
@@ -2278,6 +2479,61 @@ const Shortcuts = Extension.create({
     };
   },
 });
+
+/**
+ * Before the editor's own keys: <kbd>Backspace</kbd> at the start of a line under a table goes into the
+ * table's last cell, and takes the line along when it is empty.
+ */
+const TableEdge = Extension.create({
+  name: "textEditTableEdge",
+  priority: 1000,
+  addKeyboardShortcuts() {
+    return {
+      Backspace: () => {
+        const { state, view } = this.editor;
+        const { selection } = state;
+        const { $from } = selection;
+        if (
+          !(selection instanceof TextSelection) ||
+          !selection.empty ||
+          $from.parentOffset > 0 ||
+          $from.depth === 0
+        )
+          return false;
+        const before = $from.before();
+        const $before = state.doc.resolve(before);
+        if ($before.nodeBefore?.type.name !== "table") return false;
+        const { tr } = state;
+        // An empty line there is not needed any more.
+        if (
+          $from.parent.content.size === 0 &&
+          $before.parent.canReplace($before.index(), $before.index() + 1)
+        )
+          tr.delete(before, $from.after());
+        view.dispatch(
+          tr
+            .setSelection(Selection.near(tr.doc.resolve(before - 1), -1))
+            .scrollIntoView(),
+        );
+        return true;
+      },
+    };
+  },
+});
+
+/** After every other key: a <kbd>Tab</kbd> nothing answered stays in the text (`tabKey="stay"`). */
+function keepTab(stays: React.RefObject<boolean>) {
+  return Extension.create({
+    name: "textEditKeepTab",
+    priority: 1,
+    addKeyboardShortcuts() {
+      return {
+        Tab: () => stays.current,
+        "Shift-Tab": () => stays.current,
+      };
+    },
+  });
+}
 
 /**
  * Where a block (an image, a video, an audio clip) lands for a caret at `pos`: in place of an empty
@@ -2378,6 +2634,8 @@ function fileChips(runtime: EditorRuntime) {
 function displayFragment(
   fragment: Fragment,
   resolver: InlineChipResolver | null,
+  /** For plain text: a value (`look: "value"`) is the words it reads as. */
+  words = false,
 ): Fragment {
   // A token as it may leave (`mentionAsShown`): "Restricted <noun>" and an opaque id.
   const shown = (token: MentionToken) => mentionAsShown(token, resolver);
@@ -2385,6 +2643,11 @@ function displayFragment(
   fragment.forEach((node) => {
     if (node.type.name === "mention") {
       const mention = shown(mentionNodeToken(node));
+      if (words && inlineChipIsValue(mention.kind, resolver)) {
+        const { label } = mentionDisplay(mention, resolver);
+        if (label) out.push(node.type.schema.text(label, node.marks));
+        return;
+      }
       out.push(
         mention.restricted
           ? node.type.create(
@@ -2407,7 +2670,7 @@ function displayFragment(
         ),
       );
     else if (node.isLeaf || node.content.size === 0) out.push(node);
-    else out.push(node.copy(displayFragment(node.content, resolver)));
+    else out.push(node.copy(displayFragment(node.content, resolver, words)));
   });
   return Fragment.from(out);
 }
@@ -2425,11 +2688,23 @@ function clipboardHtml(resolver: () => InlineChipResolver | null) {
         return (
           target ?? (options?.document ?? document).createDocumentFragment()
         );
-      return DOMSerializer.fromSchema(schema).serializeFragment(
+      const out = DOMSerializer.fromSchema(schema).serializeFragment(
         displayFragment(fragment, resolver()),
         options,
         target,
       );
+      // A value reads elsewhere as what it holds, and pasted back here is still the value.
+      for (const chip of out.querySelectorAll<HTMLElement>(
+        "span[data-type=mention]",
+      )) {
+        const { kind = "", id = "", label = "" } = chip.dataset;
+        if (inlineChipIsValue(kind, resolver()))
+          chip.textContent = mentionDisplay(
+            mentionToken(kind, id, label),
+            resolver(),
+          ).label;
+      }
+      return out;
     },
   } as unknown as DOMSerializer;
 }
@@ -2447,7 +2722,7 @@ function clipboardText(
       // The range's content as it may leave (`displayFragment`), read by Tiptap's own serializer.
       const shown = doc.type.create(
         null,
-        displayFragment(doc.slice($from.pos, $to.pos).content, resolver),
+        displayFragment(doc.slice($from.pos, $to.pos).content, resolver, true),
       );
       return getTextBetween(
         shown,
@@ -2783,6 +3058,27 @@ function yBinding(state: EditorState) {
     : null;
 }
 
+/** Whether a collaborator's caret or selection is between `from` and `to`, as their editor says. */
+function someoneIn(editor: Editor, from: number, to: number): boolean {
+  const y = yBinding(editor.state);
+  const awareness = editor.extensionManager.extensions.find(
+    ({ name }) => name === "collaborationCaret",
+  )?.options.provider?.awareness as
+    TextEditCollaboration["provider"]["awareness"] | undefined;
+  if (!y || !awareness) return false;
+  for (const [client, state] of awareness.getStates()) {
+    const cursor = state?.cursor;
+    if (client === awareness.clientID || !cursor) continue;
+    const [anchor = null, head = null] = [cursor.anchor, cursor.head].map(
+      (end) => resolveRelative(y, Y.createRelativePositionFromJSON(end)),
+    );
+    if (anchor === null || head === null) continue;
+    if (Math.min(anchor, head) < to && Math.max(anchor, head) > from)
+      return true;
+  }
+  return false;
+}
+
 /**
  * A highlight's range from its relative positions: null when orphaned (its quote deleted), and
  * undefined only while the editor has no Yjs binding yet (nothing to resolve against).
@@ -3031,6 +3327,52 @@ function insertedIn(tr: Transaction, range: { from: number; to: number }) {
     });
     return found;
   });
+}
+
+/** Words in the document, and in a shared one the relative positions that follow them. */
+function locateWords(
+  state: EditorState,
+  anchor: TextEditAnchor,
+  blockId?: string,
+) {
+  const given =
+    anchor.y && blockId === undefined
+      ? {
+          start: Y.decodeRelativePosition(anchor.y.start),
+          end: Y.decodeRelativePosition(anchor.y.end),
+        }
+      : undefined;
+  const range =
+    blockId === undefined
+      ? resolveAnchorY(state, anchor, given)
+      : wordsInBlock(state.doc, blockId, anchor);
+  if (!range) return null;
+  const y = yBinding(state);
+  const refs: YRefs | null =
+    given ??
+    (y && {
+      start: relativeAt(y, range.from, 0),
+      end: relativeAt(y, range.to, -1),
+    });
+  return { ...range, refs };
+}
+
+/** Words in one block, only when they stand there exactly once with the sides given. */
+function wordsInBlock(
+  doc: PMNode,
+  blockId: string,
+  { quote, prefix, suffix }: TextAnchor,
+) {
+  const pos = blockById(doc, blockId);
+  const block = pos === null ? null : doc.nodeAt(pos);
+  if (pos === null || !block || block.isLeaf || !quote) return null;
+  const text = anchorText(block);
+  const whole = prefix + quote + suffix;
+  const at = text.indexOf(whole);
+  if (at === -1 || text.indexOf(whole, at + 1) !== -1) return null;
+  const start = at + prefix.length;
+  const range = offsetsToRange(block, start, start + quote.length);
+  return range && { from: pos + 1 + range.from, to: pos + 1 + range.to };
 }
 
 /** Resolve an anchor in `doc`: offsets → context → unique quote, then into document positions. */
@@ -4909,6 +5251,15 @@ interface EditorRuntime {
       option: MentionOption,
       at: { top: number; right: number; bottom: number; left: number },
     ) => void;
+    /** What of `option` can be shown (`TextEditMentions.fields`); null for no second step. */
+    fields: (option: MentionOption) => MentionFieldsAsked | null;
+    /** The second step, over the chip just put in at `pos` by `inserted`. */
+    step: (
+      option: MentionOption,
+      asked: MentionFieldsAsked,
+      pos: number,
+      inserted: Transaction | null,
+    ) => void;
     get: () => MentionMenuState | null;
     set: (next: MentionMenuState | null) => void;
     query: (query: string) => void;
@@ -5038,6 +5389,17 @@ function mentionView(runtime: EditorRuntime) {
             kind === "user" ? runtime.mentionImage.current?.(id) : undefined
           }
           restricted={restricted}
+          onReplace={
+            editor.isEditable
+              ? (text) => {
+                  const pos = typeof getPos === "function" ? getPos() : null;
+                  return (
+                    typeof pos === "number" &&
+                    replaceMentionAt(editor, pos, id, text)
+                  );
+                }
+              : undefined
+          }
           title={
             kind === "user" || restricted || opensOnClick
               ? undefined
@@ -5090,6 +5452,108 @@ function caretTask(
     return task && !inlineChipRestricted("task", task, resolver) ? task : null;
   }
   return null;
+}
+
+/** Plain words where the mention `id` stands at `pos`, as one undo step; false when it isn't there. */
+function replaceMentionAt(
+  editor: Editor,
+  pos: number,
+  id: string,
+  text: string,
+): boolean {
+  if (editor.isDestroyed || !editor.isEditable) return false;
+  const { state } = editor;
+  const node = state.doc.nodeAt(pos);
+  const words = text.replace(/\s*\n\s*/g, " ");
+  if (node?.type.name !== "mention" || node.attrs.id !== id || !words)
+    return false;
+  dispatchOwnStep(
+    editor.view,
+    state.tr
+      .replaceWith(
+        pos,
+        pos + node.nodeSize,
+        state.schema.text(words, node.marks),
+      )
+      // Words, whatever they look like ("example.com" stays as it is written).
+      .setMeta("preventAutolink", true),
+  );
+  return true;
+}
+
+/** What the host was asked for a picked record's fields, and how to stop waiting for it. */
+interface MentionFieldsAsked {
+  answer: Promise<readonly TextEditMentionField[]>;
+  abort: () => void;
+}
+
+/** The second step of the `@` menu: a record's name is in the text, and this offers its fields. */
+interface MentionFieldStep {
+  option: MentionOption;
+  /** Null while the host is asked. */
+  fields: readonly TextEditMentionField[] | null;
+  /** 0 is "Only the name". */
+  index: number;
+  /** What a phone's sheet filters by. */
+  query: string;
+  rect: DOMRect | null;
+}
+
+/** The fields on show, and each one's row (0 is "Only the name"). */
+const stepFields = (step: MentionFieldStep) =>
+  (step.fields ?? []).filter((field) =>
+    compact(field.label).includes(compact(step.query)),
+  );
+
+/** A row's second words, grey on the highlighted row too: the menu gives that row one ink. */
+const greyWords = (words: string | undefined) =>
+  words && (
+    <span data-icon-tone="" className="text-muted-foreground">
+      {words}
+    </span>
+  );
+
+/** The second step's rows: the name as it stands, then each field with what it holds now. */
+function mentionFieldOptions(
+  step: MentionFieldStep,
+  kinds: readonly MentionKindConfig[],
+): SuggestionMenuOption[] {
+  return [
+    {
+      key: "name",
+      label: "Only the name",
+      icon: (
+        <MentionMark
+          option={step.option}
+          config={kinds.find((kind) => kind.id === step.option.kind)}
+          face={false}
+          size={20}
+        />
+      ),
+    },
+    ...(step.fields
+      ? stepFields(step).map((field, at) => ({
+          key: `${field.mention.kind}:${field.mention.id}`,
+          label: field.label,
+          icon: (
+            <span
+              aria-hidden
+              className="flex size-5 shrink-0 items-center justify-center"
+            >
+              {field.icon}
+            </span>
+          ),
+          description: greyWords(field.now ?? undefined),
+          separated: at === 0,
+        }))
+      : ["w-14", "w-20", "w-16"].map((width, at) => ({
+          key: `waiting-${at}`,
+          label: <Skeleton className={cn("h-3.5", width)} />,
+          icon: <Skeleton className="size-5 shrink-0 rounded-tile" />,
+          disabled: true,
+          separated: at === 0,
+        }))),
+  ];
 }
 
 /** The `@` mention's editing behaviour: a chip deletes whole, and `@` opens the mention menu. */
@@ -5148,11 +5612,18 @@ function mentionBehaviour(runtime: EditorRuntime) {
           command: ({ editor: ed, range, props }) => {
             // A record's title is not everyone's to read: a shared document stores the mention
             // without it, and each reader's chip resolves it (`mentionLabel`).
+            const asked = runtime.mention.fields(props);
+            let inserted: Transaction | null = null;
             ed.chain()
               .focus()
               .insertContentAt(range, mentionChip(runtime.collaborative, props))
+              .command(({ tr }) => {
+                inserted = tr;
+                return true;
+              })
               .run();
-            runtime.mention.picked(props, ed.view.coordsAtPos(range.from));
+            if (asked) runtime.mention.step(props, asked, range.from, inserted);
+            else runtime.mention.picked(props, ed.view.coordsAtPos(range.from));
           },
           render: () => {
             const show = (
@@ -5950,6 +6421,7 @@ function TaskQueryView({
   selected,
   editor,
   extension,
+  getPos,
   updateAttributes,
 }: ReactNodeViewProps) {
   const snapshot = String(node.attrs.snapshot ?? "");
@@ -5977,6 +6449,21 @@ function TaskQueryView({
               ]),
           ),
         });
+      },
+      remove: () => {
+        const at = getPos();
+        if (!editor.isEditable || typeof at !== "number") return;
+        const { tr, schema } = editor.state;
+        const current = tr.doc.nodeAt(at);
+        if (current?.type.name !== "taskQuery") return;
+        tr.replaceWith(
+          at,
+          at + current.nodeSize,
+          schema.nodes.paragraph!.create(),
+        );
+        tr.setSelection(TextSelection.create(tr.doc, at + 1));
+        editor.view.dispatch(tr);
+        editor.view.focus();
       },
     }),
   });
@@ -6082,6 +6569,8 @@ function loneUrl(text: string, html: string | undefined): string | null {
     const href = new URL(url).href;
     for (const element of body.querySelectorAll("*")) {
       if (!LONE_URL_WRAPPERS.has(element.tagName)) return null;
+      // A value or a gap of this editor's that reads as an address is still that.
+      if (element.matches("[data-type=mention], [data-type=gap]")) return null;
       // A link whose text is one address and whose target another pastes as that link.
       if (element.tagName === "A") {
         const target = element.getAttribute("href") ?? "";
@@ -6302,6 +6791,40 @@ function dispatchOwnStep(view: EditorView, tr: Transaction) {
   view.dispatch(closeHistory(view.state.tr));
 }
 
+/**
+ * Hold a place between two blocks, or in a line. A shared document has no position between blocks
+ * (the binding reads one as a place in the next block), so there the block beside it is held.
+ */
+function holdPlace(editor: Editor, pos: number): HeldPosition {
+  const $pos = editor.state.doc.resolve(pos);
+  if (!yBinding(editor.state) || $pos.parent.inlineContent)
+    return holdPosition(editor, pos);
+  const before = $pos.nodeBefore;
+  const block = holdPosition(editor, pos - (before?.nodeSize ?? 0), true);
+  return {
+    get: () => {
+      const at = block.get();
+      if (at === null || !before) return at;
+      return at + (editor.state.doc.nodeAt(at)?.nodeSize ?? 0);
+    },
+    release: block.release,
+  };
+}
+
+/** What the editor lends to text that arrives word by word (`TextEditHandle.write`). */
+const WRITING_RUNTIME: TextEditWritingRuntime = {
+  hold: holdPlace,
+  shared: isChangeOrigin,
+  undoing: (tr) =>
+    tr.getMeta("history$") !== undefined ||
+    (isChangeOrigin(tr) && isOwnEdit(tr)),
+  undoManager: (editor) =>
+    (
+      yUndoPluginKey.getState(editor.state) as
+        { undoManager?: Y.UndoManager } | undefined
+    )?.undoManager,
+};
+
 /** The answers one host's `linkPreview` gave, by URL (each asked once per page load). */
 const LINK_PREVIEWS = new WeakMap<
   NonNullable<InlineChipResolver["linkPreview"]>,
@@ -6496,6 +7019,16 @@ function urlFileName(url: string): string {
   }
 }
 
+/** What a link stands in with for a picture that couldn't come along: its own words, or its site. */
+function imageLinkText({ src, alt }: ExternalImage): string {
+  if (alt?.trim()) return alt.trim();
+  try {
+    return `Picture from ${new URL(src).hostname.replace(/^www\./, "")}`;
+  } catch {
+    return src;
+  }
+}
+
 /** Whether an image `src` is another site's (not this origin's, not a `blob:` or relative URL). */
 function isExternalImage(src: string): boolean {
   if (typeof window === "undefined" || /^blob:/i.test(src)) return false;
@@ -6644,7 +7177,7 @@ function pastedImagesExtension(runtime: {
                   pos + node.nodeSize,
                   state.schema.nodes.paragraph!.create(
                     null,
-                    state.schema.text(image.src, [
+                    state.schema.text(imageLinkText(image), [
                       state.schema.marks.link!.create({ href: image.src }),
                     ]),
                   ),
@@ -6810,13 +7343,315 @@ function trustedCarets(peer: TextEditCollaboration["peer"]) {
   });
 }
 
+/* --- one line changed in several places ---------------------------------------------------------
+The binding writes a line that changed as one stretch, from its first difference to its last. What a
+colleague typed, deleted or made bold in between would be pulled apart, come back or be lost. So the
+places of such a line are written one by one, just before the binding writes the rest.
+--- */
+
+/** This person's change since the shared document was last written: the text before, and how places moved. */
+const OWN_CHANGE = new PluginKey<{ before: PMNode; mapping: Mapping }>(
+  "textEditOwnChange",
+);
+
+interface Line {
+  node: PMNode;
+  /** Where its words start. */
+  at: number;
+}
+
+/** The lines `doc` has between two places. */
+function linesIn(doc: PMNode, from: number, to: number): Line[] {
+  const lines: Line[] = [];
+  doc.nodesBetween(from, to, (node, pos) => {
+    if (node.isTextblock) lines.push({ node, at: pos + 1 });
+    return !node.isTextblock;
+  });
+  return lines;
+}
+
+/** The lines that changed and are still there, each with what it is now. */
+function changedLines(
+  before: PMNode,
+  now: PMNode,
+  mapping: Mapping,
+): [Line, Line][] {
+  const from = before.content.findDiffStart(now.content);
+  const end = before.content.findDiffEnd(now.content);
+  if (from === null || !end) return [];
+  const old = linesIn(before, from, Math.max(from, end.a));
+  const next = linesIn(now, from, Math.max(from, end.b));
+  const nextAt = new Map(next.map(({ at }, index) => [at, index]));
+  const pairs: [Line, Line][] = [];
+  let [a, b] = [0, 0];
+  // As many lines put in the place of others, a paste over them: one for one.
+  const put = (toA: number, toB: number) => {
+    if (toA - a === toB - b)
+      for (; a < toA; a++, b++) pairs.push([old[a]!, next[b]!]);
+  };
+  old.forEach((line, index) => {
+    const at = nextAt.get(mapping.map(line.at, -1));
+    if (at === undefined || at < b) return;
+    const { node, at: start } = next[at]!;
+    if (
+      mapping.map(line.at + line.node.content.size, 1) !==
+      start + node.content.size
+    )
+      return;
+    put(index, at);
+    pairs.push([line, next[at]!]);
+    [a, b] = [index + 1, at + 1];
+  });
+  put(old.length, next.length);
+  return pairs.filter(
+    ([one, other]) =>
+      one.node.type === other.node.type && one.node !== other.node,
+  );
+}
+
+const lineText = (node: PMNode) =>
+  node.textBetween(0, node.content.size, undefined, () => "\ufffc");
+
+/** Writes the lines this person changed in several places, one place after the other. */
+function writeByPlace(state: EditorState) {
+  const own = OWN_CHANGE.getState(state);
+  const sync = ySyncPluginKey.getState(state);
+  const binding = sync?.binding;
+  if (!own || !binding || binding.invalidContentError) return;
+  if (sync.snapshot || sync.prevSnapshot) return;
+  const { before, mapping } = own;
+  // Typing and deleting change one place.
+  const [only, ...more] = mapping.maps;
+  if (only && more.length === 0) {
+    let words = false;
+    only.forEach((from, to, start, end) => {
+      if (from < to && start < end) words = true;
+    });
+    if (!words) return;
+  }
+  const lines = changedLines(before, state.doc, mapping).flatMap(
+    ([{ node, at }, { node: next }]) => {
+      const changes = changesOf(lineText(node), lineText(next));
+      if (changes.length < 2) return [];
+      const $at = before.resolve(at);
+      let element: Y.XmlFragment | Y.XmlElement | Y.XmlText | Y.XmlHook =
+        binding.type;
+      for (let depth = 0; depth < $at.depth; depth++) {
+        if (!(element instanceof Y.XmlFragment)) return [];
+        element = element.get($at.index(depth));
+      }
+      return element instanceof Y.XmlElement &&
+        element.nodeName === node.type.name
+        ? [{ element, node, next, changes }]
+        : [];
+    },
+  );
+  if (lines.length === 0) return;
+  binding.mux(() =>
+    binding.doc.transact((shared: Y.Transaction) => {
+      shared.meta.set("addToHistory", sync.addToHistory);
+      for (const { element, node, next, changes } of lines) {
+        let line = node;
+        // From the end back, so that the places before stay where they are.
+        for (const { from, to, at, words } of changes.reverse()) {
+          line = line.replace(from, to, next.slice(at, at + words.length));
+          updateYFragment(binding.doc, element, line, binding);
+        }
+      }
+      updateYFragment(binding.doc, binding.type, state.doc, binding);
+    }, ySyncPluginKey),
+  );
+}
+
+const PlaceByPlace = Extension.create({
+  name: "textEditPlaceByPlace",
+  // Before the binding (1000): its own view writes what is left.
+  priority: 1050,
+  addProseMirrorPlugins() {
+    return [
+      new Plugin({
+        key: OWN_CHANGE,
+        state: {
+          init: (_config, state) => ({
+            before: state.doc,
+            mapping: new Mapping(),
+          }),
+          apply(tr, own) {
+            if (isChangeOrigin(tr))
+              return { before: tr.doc, mapping: new Mapping() };
+            const goesOn = tr.getMeta("appendedTransaction") !== undefined;
+            return {
+              before: goesOn ? own.before : tr.before,
+              mapping: new Mapping([
+                ...(goesOn ? own.mapping.maps : []),
+                ...tr.mapping.maps,
+              ]),
+            };
+          },
+        },
+        view: () => ({
+          update(view, last) {
+            if (view.state.doc !== last.doc) writeByPlace(view.state);
+          },
+        }),
+      }),
+    ];
+  },
+});
+
+/* --- a block the shared document left incomplete ------------------------------------------------
+Two people who each delete one of the last two pieces of a block leave it with none. The editor can't
+show such a block. The binding keeps it, and what is missing is put back in here.
+--- */
+
+/** A new, empty block for the shared document. */
+function sharedBlock(node: PMNode): Y.XmlElement {
+  const element = new Y.XmlElement(node.type.name);
+  const children = node.content.content.map(sharedBlock);
+  // A row of no cells is no line anybody can write in.
+  if (node.type.name === "tableRow" && children.length === 0) {
+    const cell = new Y.XmlElement("tableCell");
+    cell.insert(0, [new Y.XmlElement("paragraph")]);
+    children.push(cell);
+  }
+  element.insert(0, children);
+  return element;
+}
+
+const isEmptyShared = (element: Y.XmlFragment) =>
+  element
+    .toArray()
+    .every((child) => child instanceof Y.XmlText && child.length === 0);
+
+/**
+ * Puts in what the blocks of `fragment` lack; false when this editor can't show all of it then, which
+ * leaves it half done: try it on a copy first. A second title that has words becomes a line with
+ * `lines`: for one editor alone, or it would stand there twice.
+ */
+function completeShared(
+  fragment: Y.XmlFragment,
+  schema: Schema,
+  lines: boolean,
+): boolean {
+  const complete = (element: Y.XmlFragment): boolean => {
+    const type =
+      element instanceof Y.XmlElement
+        ? schema.nodes[element.nodeName]
+        : schema.topNodeType;
+    if (!type) return false;
+    if (type.inlineContent)
+      return element
+        .toArray()
+        .every((child) =>
+          child instanceof Y.XmlText
+            ? child
+                .toDelta()
+                .every((run: { attributes?: object }) =>
+                  Object.keys(run.attributes ?? {}).every(
+                    (mark) => mark.replace(/--.{8}$/, "") in schema.marks,
+                  ),
+                )
+            : child instanceof Y.XmlElement && complete(child),
+        );
+    if (type.isLeaf) return isEmptyShared(element);
+    let match = type.contentMatch;
+    let at = 0;
+    const fill = (missing: Fragment | null | undefined) => {
+      const next = missing && match.matchFragment(missing);
+      if (!missing?.childCount || !next) return;
+      element.insert(at, missing.content.map(sharedBlock));
+      at += missing.childCount;
+      match = next;
+    };
+    for (const child of element.toArray()) {
+      const kind =
+        child instanceof Y.XmlElement
+          ? schema.nodes[child.nodeName]
+          : undefined;
+      if (!(child instanceof Y.XmlElement) || !kind) return false;
+      if (!complete(child)) return false;
+      if (!match.matchType(kind))
+        fill(match.fillBefore(Fragment.from(kind.create())));
+      let next = match.matchType(kind);
+      if (!next) {
+        // Both people's editors put in a title: the second one goes.
+        if (isEmptyShared(child)) {
+          element.delete(at, 1);
+          continue;
+        }
+        const line = schema.nodes.paragraph!;
+        const asLine = kind.isTextblock ? match.matchType(line) : null;
+        if (!lines || !asLine) return false;
+        const words = child.toArray().map((each) => each.clone());
+        element.delete(at, 1);
+        const paragraph = new Y.XmlElement(line.name);
+        paragraph.insert(0, words as Y.XmlText[]);
+        element.insert(at, [paragraph]);
+        next = asLine;
+      }
+      match = next;
+      at += 1;
+    }
+    if (!match.validEnd) fill(match.fillBefore(Fragment.empty, true));
+    return match.validEnd;
+  };
+  // No undo step of anybody's.
+  return fragment.doc!.transact(() => complete(fragment), "textEditComplete");
+}
+
 /** The extensions a shared document adds: the Yjs binding and the collaborators' carets. */
 function collaborationExtensions(collaboration: TextEditCollaboration) {
   const user: TextEditCollaborationUser = collaboration.user;
+  const field = collaboration.field ?? "default";
+  let editor: Editor | null = null;
   return [
+    Extension.create({
+      name: "textEditShared",
+      onBeforeCreate() {
+        editor = this.editor;
+      },
+    }),
+    PlaceByPlace,
     Collaboration.configure({
       document: collaboration.document,
-      field: collaboration.field ?? "default",
+      field,
+      ySyncOptions: {
+        // With it the binding deletes nothing: it keeps what it can't show, and takes no changes then.
+        onInvalidContent: () => {
+          const { awareness } = collaboration.provider;
+          const isFirst = () =>
+            awareness.clientID <= Math.min(...awareness.getStates().keys());
+          const complete = (lines: boolean) => {
+            if (!editor?.options.editable || editor.isDestroyed) return true;
+            const { binding } = ySyncPluginKey.getState(editor.state)!;
+            if (!binding.invalidContentError) return true;
+            // With something newer anywhere in it nothing is written at all.
+            const copy = new Y.Doc();
+            Y.applyUpdate(copy, Y.encodeStateAsUpdate(collaboration.document));
+            if (
+              completeShared(copy.getXmlFragment(field), editor.schema, lines)
+            )
+              completeShared(binding.type, editor.schema, lines);
+            copy.destroy();
+            return !binding.invalidContentError;
+          };
+          const last = () => {
+            if (!complete(true))
+              toast.add({
+                id: "text-edit-newer",
+                title: "This page has something this version can't show",
+                description: "Reload to go on writing.",
+                // It stays: until then nothing can be typed.
+                timeout: 0,
+              });
+          };
+          // Who types here can't wait: the text takes no letter meanwhile.
+          if (editor?.isFocused && complete(isFirst())) return;
+          // Else one editor alone writes it, or a missing line would come in twice. Who else is here is
+          // known a moment after the page opened. Is that one gone, or an older one, this one does it.
+          setTimeout(() => (isFirst() ? last() : setTimeout(last, 1000)), 300);
+        },
+      },
     }),
     trustedCarets(collaboration.peer).configure({
       provider: collaboration.provider,
@@ -7108,6 +7943,10 @@ function codeWrapperKind(html: string): "code" | "text" | null {
   if (typeof DOMParser === "undefined") return null;
   const body = new DOMParser().parseFromString(html, "text/html").body;
   if (body.querySelector(RICH_PASTE_TAGS)) return null;
+  // Copied from an editor like this one: its mentions, gaps and marks are in the HTML alone. Code by
+  // itself is code still.
+  const own = body.querySelector("[data-pm-slice]");
+  if (own && !(own.matches("pre") && !own.nextElementSibling)) return null;
   const mono = body.querySelector(
     "pre, code, [style*='monospace' i], [style*='white-space: pre' i], [style*='white-space:pre' i]",
   );
@@ -8510,9 +9349,15 @@ function SelectionMenu({
       taskLines: makeTask?.()
         ? selectedTaskLines(ed.state, chipResolver).length
         : 0,
-      // The host's actions read the selection's text: a new selection redraws them.
-      selection: bubbleActions
-        ? `${ed.state.selection.from}:${ed.state.selection.to}`
+      // For the host's actions. From here, not read as they are drawn: a compiled component would
+      // hand them the words of the selection before.
+      text: bubbleActions
+        ? ed.state.doc.textBetween(
+            ed.state.selection.from,
+            ed.state.selection.to,
+            "\n",
+            " ",
+          )
         : "",
       bold: ed.isActive("bold"),
       italic: ed.isActive("italic"),
@@ -8593,17 +9438,13 @@ function SelectionMenu({
   const surface = docked
     ? "flex h-full min-w-max items-center px-1"
     : cn(MENU_SURFACE, "flex-wrap");
-  const selectionText = () => {
-    const { from, to } = editor.state.selection;
-    return editor.state.doc.textBetween(from, to, "\n", " ");
-  };
   const hostActions = bubbleActions ? (
     <span
       data-slot="text-edit-bubble-actions"
       className="flex items-center gap-0.5"
     >
       {bubbleActions({
-        text: selectionText(),
+        text: state.text,
         close: () => {
           const { to } = editor.state.selection;
           editor.chain().focus().setTextSelection(to).run();
@@ -8730,18 +9571,18 @@ function SelectionMenu({
         />
       </MenuTip>
       {/* Formatting first (what the selection is, then its marks, its link, clearing them), then
-          what the selection can become (tasks, the host's actions), the conversation last. */}
-      {tasksButton || hostActions ? (
+          what the selection can become (tasks), then who hears of it: Comment, the host's own. */}
+      {tasksButton ? (
         <>
           <Toolbar.Separator className="mx-0.5 h-4 w-px bg-border" />
           {tasksButton}
-          {hostActions}
         </>
       ) : null}
-      {commentButton ? (
+      {commentButton || hostActions ? (
         <>
           <Toolbar.Separator className="mx-0.5 h-4 w-px bg-border" />
           {commentButton}
+          {hostActions}
         </>
       ) : null}
     </Toolbar.Root>
@@ -8952,8 +9793,8 @@ function resolveCell(view: EditorView, cell: HTMLElement) {
 }
 
 /**
- * Drag the block at `pos` (all selected blocks when it is one of them) among its siblings (a line
- * shows the drop slot), or `onClick` when the
+ * Drag the block at `pos` (all selected blocks when it is one of them) to another place, in or out
+ * of a toggle, a callout or a list too (a line shows where: `textEditDropPlaces`), or `onClick` when the
  * pointer never travelled. Shared by the block handle and the table's corner grip.
  *
  * Safe while others edit: the block is held from the press (`holdPosition`), and the drop
@@ -8976,37 +9817,57 @@ function startBlockDrag(
   const run = selectedBlocks(editor.state);
   const group = run && pos >= run.pos && pos < run.end ? run : null;
   if (group) pos = group.pos;
-  const held = holdPosition(editor, pos, true);
-  const lastHeld = group ? holdPosition(editor, group.last, true) : null;
-  let rects: DOMRect[] = [];
-  let left = 0;
-  let right = 0;
+  // Every one of them: what comes to stand between two of them meanwhile is not dragged along.
+  const held: HeldPosition[] = [];
+  let next = pos;
+  for (let left = group?.count ?? 1; left > 0; left--) {
+    held.push(holdPosition(editor, next, true));
+    next += editor.state.doc.nodeAt(next)?.nodeSize ?? 0;
+  }
+  const lines = ITEM_TYPES.has(editor.state.doc.nodeAt(pos)?.type.name ?? "");
+  let places: TextEditDrop[] = [];
+  /** The blocks being dragged as they are now; null once one is gone, or they stand apart. */
+  const runNow = () => {
+    const { doc } = editor.state;
+    const from = held[0]!.get();
+    let end = from;
+    for (const each of held) {
+      const at = each.get();
+      if (at === null || at !== end) return null;
+      end = at + (doc.nodeAt(at)?.nodeSize ?? 0);
+    }
+    return from === null || end === null
+      ? null
+      : { pos: from, end, count: held.length };
+  };
   const measure = () => {
-    const { siblings } = siblingsOf(editor.view, held.get() ?? pos);
-    rects = siblings.map(
-      (sibling) => sibling.dom?.getBoundingClientRect() ?? new DOMRect(),
-    );
-    // The line is inset from the blocks' own edges, and kept inside the frame, so it never touches
-    // a section's or card's edge.
-    const frame = handleFrame(editor)?.getBoundingClientRect();
-    left = Math.max(
-      Math.min(...rects.map((rect) => rect.left)) + 4,
-      frame ? frame.left + FRAME_INSET : -Infinity,
-    );
-    right = Math.min(
-      Math.max(...rects.map((rect) => rect.right)) - 4,
-      frame ? frame.right - FRAME_INSET : Infinity,
-    );
+    const run = runNow();
+    places = run ? textEditDropPlaces(editor.view, run.pos, run.count) : [];
   };
   measure();
-  let slot = -1;
-  let pointerY = event.clientY;
+  let target: TextEditDrop | null = null;
+  let pointer = { x: event.clientX, y: event.clientY };
   let frame = 0;
   const place = () => {
-    if (slot < 0) return;
-    const edge =
-      slot >= rects.length ? rects[rects.length - 1]!.bottom : rects[slot]!.top;
-    handlers.setLine({ left, top: edge - 1, width: right - left, height: 2 });
+    target = placeAt(places, pointer.x, pointer.y, lines);
+    if (!target) return handlers.setLine(null);
+    // The line is inset from the blocks' own edges, and kept inside the frame, so it never touches
+    // a section's or card's edge.
+    const box = handleFrame(editor)?.getBoundingClientRect();
+    const left = Math.max(
+      target.left + 4,
+      box ? box.left + FRAME_INSET : -Infinity,
+    );
+    const right = Math.min(
+      target.right - 4,
+      box ? box.right - FRAME_INSET : Infinity,
+    );
+    handlers.setLine({
+      left,
+      top: target.line - 1,
+      width: right - left,
+      height: 2,
+    });
   };
   // What scrolls the text: the nearest scrolling ancestor (a page column), else the window.
   let scroller: HTMLElement | null = editor.view.dom.parentElement;
@@ -9025,9 +9886,9 @@ function startBlockDrag(
     if (!dom.isConnected) return;
     const band = 48;
     const view = scroller?.getBoundingClientRect();
-    const top = pointerY - Math.max(0, view?.top ?? 0) - band;
+    const top = pointer.y - Math.max(0, view?.top ?? 0) - band;
     const bottom =
-      Math.min(window.innerHeight, view?.bottom ?? Infinity) - band - pointerY;
+      Math.min(window.innerHeight, view?.bottom ?? Infinity) - band - pointer.y;
     const step =
       top < 0
         ? Math.max(-16, top / 3)
@@ -9037,48 +9898,48 @@ function startBlockDrag(
     if (step === 0) return;
     (scroller ?? window).scrollBy(0, step);
     measure();
-    slot = slotAt(rects, pointerY, "y");
     place();
     frame = requestAnimationFrame(scrollTick);
   };
-  const onRemote = ({ transaction }: { transaction: Transaction }) => {
-    if (!transaction.docChanged || !isChangeOrigin(transaction)) return;
+  // A colleague's change, or text that is arriving here.
+  const onChange = ({ transaction }: { transaction: Transaction }) => {
+    if (!transaction.docChanged) return;
     measure();
-    if (slot >= 0) {
-      slot = slotAt(rects, pointerY, "y");
-      place();
-    }
+    if (target) place();
   };
-  editor.on("transaction", onRemote);
+  editor.on("transaction", onChange);
   // Synchronous (tiptap's `focus()` waits a frame): the edit session opens before the move.
   editor.view.focus();
   startDrag(event, dom, {
     onMove: (next) => {
-      pointerY = next.clientY;
-      slot = slotAt(rects, next.clientY, "y");
+      pointer = { x: next.clientX, y: next.clientY };
       place();
       if (!frame) frame = requestAnimationFrame(scrollTick);
     },
     onDrop: () => {
-      if (slot < 0) return;
-      const now = held.get();
-      const last = lastHeld ? lastHeld.get() : now;
-      if (now === null || last === null) {
+      const run = runNow();
+      if (!run) {
         toast.add({
           title: "That block changed while you moved it. Try again.",
         });
         return;
       }
-      const { siblings, index } = siblingsOf(editor.view, now);
-      const lastIndex = siblings.findIndex((item) => item.pos === last);
-      moveNodeTo(editor.view, now, slot, Math.max(1, lastIndex - index + 1));
+      if (!target) return;
+      // A block that moves is a new one in a shared document: what someone types in the old one at
+      // that moment would go with it.
+      if (!target.own && someoneIn(editor, run.pos, run.end)) {
+        toast.add({
+          title: "Someone is writing in that block. Try again in a moment.",
+        });
+        return;
+      }
+      moveBlocks(editor.view, run.pos, run.count, target);
     },
     onClick: handlers.onClick,
     onEnd: () => {
       cancelAnimationFrame(frame);
-      editor.off("transaction", onRemote);
-      held.release();
-      lastHeld?.release();
+      editor.off("transaction", onChange);
+      for (const each of held) each.release();
       handlers.setLine(null);
       handlers.onEnd();
     },
@@ -10540,7 +11401,7 @@ function taskItemText(
   return line
     .textBetween(0, line.content.size, "", (leaf) =>
       leaf.type.name === "mention"
-        ? `@${mentionDisplay(mentionNodeToken(leaf), resolver).label}`
+        ? `${inlineChipSign(String(leaf.attrs.kind), resolver)}${mentionDisplay(mentionNodeToken(leaf), resolver).label}`
         : (leaf.type.spec.leafText?.(leaf) ?? ""),
     )
     .trim();
@@ -12148,6 +13009,106 @@ function caretBlock(editor: Editor): BlockTarget | null {
   return { pos, node, dom, range: { from, to } };
 }
 
+/** The + beside the grip, and the room between them. */
+const ADD_WIDTH = 24;
+const ADD_GAP = 4;
+
+/**
+ * An empty line under the block at `pos`, or above it, with the caret in it: a list line beside a
+ * list line. An empty line that is there already is used, never a second one.
+ */
+function addLineBeside(editor: Editor, pos: number, above: boolean) {
+  const { state, view } = editor;
+  const node = state.doc.nodeAt(pos);
+  const { paragraph } = state.schema.nodes;
+  if (!node || !paragraph) return;
+  const { tr } = state;
+  let at = above ? pos : pos + node.nodeSize;
+  const inside = (each: PMNode) => {
+    if (ITEM_TYPES.has(each.type.name))
+      return each.childCount === 1 && each.firstChild!.content.size === 0;
+    return each.type === paragraph && each.content.size === 0;
+  };
+  const $at = state.doc.resolve(at);
+  const beside = above ? $at.nodeBefore : $at.nodeAfter;
+  if (inside(node)) at = pos;
+  else if (beside && inside(beside)) at = above ? at - beside.nodeSize : at;
+  else
+    tr.insert(
+      at,
+      ITEM_TYPES.has(node.type.name)
+        ? node.type.create(null, paragraph.create())
+        : paragraph.create(),
+    );
+  tr.setSelection(Selection.near(tr.doc.resolve(at + 1), 1));
+  dispatchOwnStep(view, tr.scrollIntoView());
+  view.focus();
+}
+
+/** The + beside a block's grip (`blockAdd`): a line under the block, above it with ⌥. */
+function BlockAdd({
+  editor,
+  block,
+  left,
+  top,
+  onKeep,
+  onLeave,
+  onDone,
+}: {
+  editor: Editor;
+  block: BlockTarget;
+  /** Where the grip starts, and the middle of the block's first line. */
+  left: number;
+  top: number;
+  onKeep: (event: React.MouseEvent) => void;
+  onLeave: (event: React.MouseEvent) => void;
+  onDone: () => void;
+}) {
+  const { os } = usePlatform();
+  const at = left - ADD_GAP - ADD_WIDTH;
+  const frame = handleFrame(editor)?.getBoundingClientRect().left ?? 0;
+  // No room beside the grip: a line is a menu or an Enter away.
+  if (at < frame) return null;
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            data-slot="text-edit-block-add"
+            aria-label="Add a line below"
+            tabIndex={-1}
+            onMouseEnter={onKeep}
+            onMouseLeave={onLeave}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={(event) => {
+              const now = blockNow(editor, block);
+              if (now) addLineBeside(editor, now.pos, event.altKey);
+              onDone();
+            }}
+            style={{ left: at, top: top - 12, width: ADD_WIDTH, height: 24 }}
+            className={cn(
+              GRIP,
+              "min-w-0 cursor-pointer active:cursor-pointer after:absolute after:-inset-y-1 after:inset-x-0 after:content-['']",
+            )}
+          >
+            <Plus aria-hidden className="size-4" />
+          </Button>
+        }
+      />
+      <TooltipContent side="bottom" align="start">
+        <span className="flex flex-col gap-0.5">
+          <span>Click to add below</span>
+          <span className="opacity-70">
+            {os === "mac" ? "⌥ click" : "Alt + click"} to add above
+          </span>
+        </span>
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
 /**
  * The block handle: a ⋮⋮ grip beside the hovered block (on touch, the caret's block). Drag it to
  * move the block; click or tap it — or press <kbd>⇧F10</kbd> / the context-menu key — for the block
@@ -12158,6 +13119,7 @@ function BlockHandle({
   runtime,
   longPress = false,
   gripHidden = false,
+  add = false,
 }: {
   editor: Editor;
   runtime: BlockMenuRuntime;
@@ -12169,6 +13131,8 @@ function BlockHandle({
    * context-menu key) and a touch long-press still open.
    */
   gripHidden?: boolean;
+  /** A + beside the grip (`blockAdd`), where there is a pointer that hovers. */
+  add?: boolean;
 }) {
   const { value, show, hideSoon, keep, pinnedRef } = useHover<BlockTarget>(
     (a, b) => a.dom === b.dom && a.pos === b.pos,
@@ -12216,7 +13180,8 @@ function BlockHandle({
         return;
       if (event.target === dom) return;
       const block = blockAt(editor.view, event.target);
-      if (block) show(block.node.type.name === "table" ? null : block);
+      // A table has its own grips, and only takes the +.
+      if (block) show(block.node.type.name === "table" && !add ? null : block);
     };
     const onKey = (event: KeyboardEvent) => {
       const menuKey =
@@ -12254,7 +13219,7 @@ function BlockHandle({
       editor.off("selectionUpdate", onSelection);
       editor.off("focus", onSelection);
     };
-  }, [editor, show, hideSoon, pinnedRef, coarse, openMenu, longPress]);
+  }, [editor, show, hideSoon, pinnedRef, coarse, openMenu, longPress, add]);
 
   // `touchBlockMenu="longPress"`: half a second held still on a block opens its menu as a sheet.
   React.useEffect(() => {
@@ -12358,6 +13323,16 @@ function BlockHandle({
   const lineHeight = box ? Math.min(box.height, 24) : 0;
   // Touch: a 24px grip (44px hit area); otherwise the 16px grip.
   const size = coarse ? 24 : HANDLE_WIDTH;
+  const gripLeft = box
+    ? handleLeft(editor, box.left - marker) - (size - HANDLE_WIDTH)
+    : 0;
+  const isTable = block?.node.type.name === "table";
+  // Beside the +, a callout's grip stands at its first line, not at the edge of its ground.
+  const firstLine =
+    add && block?.node.type.name === "callout"
+      ? block.dom.querySelector("p")?.getBoundingClientRect()
+      : undefined;
+  const lineTop = firstLine?.top ?? box?.top ?? 0;
 
   const onPointerDown = (event: React.PointerEvent) => {
     // The hovered block where it is now: a collaborator's edit since the hover moved it.
@@ -12396,7 +13371,18 @@ function BlockHandle({
   return (
     <>
       <FloatingLayer>
-        {block && box && !(coarse && longPress) ? (
+        {add && block && box && !coarse && !gripHidden && menu === null ? (
+          <BlockAdd
+            editor={editor}
+            block={block}
+            left={gripLeft}
+            top={lineTop + lineHeight / 2}
+            onKeep={keep}
+            onLeave={hideSoon}
+            onDone={() => show(null)}
+          />
+        ) : null}
+        {block && box && !isTable && !(coarse && longPress) ? (
           <DropdownMenu
             open={menu !== null && !coarse}
             onOpenChange={(open) => {
@@ -12425,9 +13411,8 @@ function BlockHandle({
               }}
               onPointerDown={onPointerDown}
               style={{
-                left:
-                  handleLeft(editor, box.left - marker) - (size - HANDLE_WIDTH),
-                top: box.top + lineHeight / 2 - (coarse ? 12 : 10),
+                left: gripLeft,
+                top: lineTop + lineHeight / 2 - (coarse ? 12 : 10),
                 width: size,
                 height: coarse ? 24 : 20,
               }}
@@ -12978,6 +13963,8 @@ function formattable(
     state.doc.textBetween(from, to, "\n", "").trim() !== "" &&
     !(state.selection instanceof NodeSelection) &&
     !(state.selection instanceof CellSelection) &&
+    // A gap is there to be typed over, not formatted.
+    !gapSelected(state) &&
     !ed.isActive("codeBlock")
   );
 }
@@ -13221,6 +14208,8 @@ export function TextEditEditor({
   placeholder,
   slashCommands = [],
   dragHandles = true,
+  tabKey = "leave",
+  blockAdd = false,
   inset = "auto",
   onCommit,
   onRevert,
@@ -13264,6 +14253,15 @@ export function TextEditEditor({
   onAnnotationsLayout,
   floatingSafeArea,
   menuClear,
+  suggestions,
+  activeSuggestionId,
+  onSuggestionOpen,
+  onSuggestionsAnswer,
+  onSuggestionsKeep,
+  onSuggestionsGone,
+  gapOffer,
+  suggestionActions,
+  suggestionControls = "auto",
   annotationCounts = "never",
   annotationLabel = defaultAnnotationLabel,
   annotationCountLabel = defaultAnnotationCountLabel,
@@ -13288,6 +14286,7 @@ export function TextEditEditor({
   onOpenFile,
   imageDownloadHref,
   slashActions = NO_SLASH_ACTIONS,
+  slashWish,
   headingLinkHref,
   toggleState,
   onStatsChange,
@@ -13381,6 +14380,10 @@ export function TextEditEditor({
     onAnnotationHover,
     onCreateAnnotation,
     onAnnotationsLayout,
+    onSuggestionOpen,
+    onSuggestionsAnswer,
+    onSuggestionsKeep,
+    onSuggestionsGone,
     onPendingUploadsChange,
     onFailedUploadsChange,
   });
@@ -13402,6 +14405,10 @@ export function TextEditEditor({
       onAnnotationHover,
       onCreateAnnotation,
       onAnnotationsLayout,
+      onSuggestionOpen,
+      onSuggestionsAnswer,
+      onSuggestionsKeep,
+      onSuggestionsGone,
       onPendingUploadsChange,
       onFailedUploadsChange,
     };
@@ -13505,6 +14512,12 @@ export function TextEditEditor({
   makeTaskRef.current = onMakeTask;
   const sectionMarkRef = React.useRef(onSectionMark);
   sectionMarkRef.current = onSectionMark;
+  const gapOfferRef = React.useRef(gapOffer);
+  gapOfferRef.current = gapOffer;
+  const [gapFocus, setGapFocus] = React.useState(0);
+  const openSuggestionRef = React.useRef<(id: string, focus: boolean) => void>(
+    () => {},
+  );
   const [toggleRuntime] = React.useState<ToggleRuntime>(() => ({
     // Shared or a diff: opening a toggle is this viewer's view, never a document change.
     states: new ToggleStates(toggleStateRef),
@@ -13533,6 +14546,120 @@ export function TextEditEditor({
     slashStateRef.current = next;
     setSlashState(next);
   }, []);
+  // The second step of the `@` menu (`mentions.fields`), over the chip just put in.
+  const [fieldStep, setFieldStepState] =
+    React.useState<MentionFieldStep | null>(null);
+  const fieldStepRef = React.useRef<MentionFieldStep | null>(null);
+  const setFieldStep = React.useCallback((next: MentionFieldStep | null) => {
+    fieldStepRef.current = next;
+    setFieldStepState(next);
+  }, []);
+  /** Ends the step: with a field to put in the name's place, else the name stays. */
+  const endFieldStepRef = React.useRef<
+    ((field: TextEditMentionField | null) => void) | null
+  >(null);
+  const pickField = React.useCallback((index: number) => {
+    const step = fieldStepRef.current;
+    if (!step) return;
+    if (index === 0) endFieldStepRef.current?.(null);
+    else {
+      const field = stepFields(step)[index - 1];
+      if (field) endFieldStepRef.current?.(field);
+    }
+  }, []);
+  const startFieldStep = React.useCallback(
+    (
+      option: MentionOption,
+      asked: MentionFieldsAsked,
+      pos: number,
+      inserted: Transaction | null,
+    ) => {
+      const ed = editorRef.current;
+      if (!ed || ed.isDestroyed) return;
+      endFieldStepRef.current?.(null);
+      const held = holdPosition(ed, pos);
+      const chip = () => {
+        const at = held.get();
+        const node = at === null ? null : ed.state.doc.nodeAt(at);
+        return at !== null &&
+          node?.type.name === "mention" &&
+          node.attrs.id === option.id
+          ? { at, node }
+          : null;
+      };
+      const rect = () => {
+        const now = chip();
+        if (!now) return null;
+        const { left, top, bottom } = ed.view.coordsAtPos(now.at, 1);
+        return new DOMRect(left, top, 0, bottom - top);
+      };
+      const close = () => {
+        endFieldStepRef.current = null;
+        asked.abort();
+        held.release();
+        ed.off("transaction", follow);
+        setFieldStep(null);
+      };
+      // Whatever this person does in the text keeps the name; others' edits only move the menu.
+      const follow = ({ transaction }: { transaction: Transaction }) => {
+        const step = fieldStepRef.current;
+        if (!step) return;
+        const own = !isChangeOrigin(transaction);
+        if (
+          (own && (transaction.docChanged || transaction.selectionSet)) ||
+          !chip()
+        )
+          endFieldStepRef.current?.(null);
+        else if (transaction.docChanged)
+          setFieldStep({ ...step, rect: rect() });
+      };
+      endFieldStepRef.current = (field) => {
+        const now = ed.isDestroyed ? null : chip();
+        close();
+        if (!now) return;
+        if (!field) {
+          callbacks.current.mentions?.onPick?.(
+            option,
+            ed.view.coordsAtPos(now.at),
+          );
+          return;
+        }
+        const { kind, id, label } = field.mention;
+        const tr = ed.state.tr.replaceWith(
+          now.at,
+          now.at + now.node.nodeSize,
+          now.node.type.create(
+            { kind, id, label: label.replace(/\s*\n\s*/g, " ") },
+            null,
+            now.node.marks,
+          ),
+        );
+        // One undo step with the name it takes the place of, however long the choice took.
+        if (inserted) tr.setMeta("appendedTransaction", inserted);
+        const undo = WRITING_RUNTIME.undoManager(ed);
+        if (undo) undo.lastChange = Date.now();
+        ed.view.dispatch(tr);
+        ed.view.focus();
+      };
+      setFieldStep({ option, fields: null, index: 0, query: "", rect: rect() });
+      ed.on("transaction", follow);
+      asked.answer.then(
+        (fields) => {
+          const step = fieldStepRef.current;
+          if (step?.option !== option || endFieldStepRef.current === null)
+            return;
+          if (fields.length === 0) endFieldStepRef.current(null);
+          // Whoever waited for them wants one: the first is ready to be taken.
+          else setFieldStep({ ...step, fields, index: 1 });
+        },
+        () => {
+          if (fieldStepRef.current?.option === option)
+            endFieldStepRef.current?.(null);
+        },
+      );
+    },
+    [setFieldStep],
+  );
   const [mentionMenu, setMentionState] =
     React.useState<MentionMenuState | null>(null);
   const mentionStateRef = React.useRef<MentionMenuState | null>(null);
@@ -13542,6 +14669,13 @@ export function TextEditEditor({
   }, []);
 
   const editorRef = React.useRef<Editor | null>(null);
+  const tabStaysRef = React.useRef(tabKey === "stay");
+  tabStaysRef.current = tabKey === "stay";
+  const wish = useSlashWish(slashWish, slashStateRef, setSlash, (query) => {
+    const ed = editorRef.current;
+    if (ed && !ed.isDestroyed && slashStateRef.current?.query === query)
+      exitSuggestion(ed.view, SLASH_KEY);
+  });
   // The slash menu's rows: the plugin's for the typed `/query`, or — in a sheet, whose search
   // field takes the typing — filtered by that field.
   const slashFiltered = menuSheet ? sheetQuery.trim() !== "" : !!slash?.query;
@@ -13560,6 +14694,11 @@ export function TextEditEditor({
           : slash.items,
     [slash, menuSheet, sheetQuery, allowedSlash, slashActions, menuLg],
   );
+  const wishAlone =
+    slash !== null &&
+    (slash.items.length === 0
+      ? wish.waiting()
+      : slash.items.every((spec) => spec.id === "wish"));
   // A sheet's search starts empty each time a menu opens.
   const menuOpen = slash !== null || mentionMenu !== null;
   React.useEffect(() => {
@@ -14118,6 +15257,7 @@ export function TextEditEditor({
         allowed: slashRef,
         actions: slashActionsRef,
         lg: menuLgRef,
+        wish,
         get: () => slashStateRef.current,
         set: setSlash,
         open: openPanel,
@@ -14138,6 +15278,14 @@ export function TextEditEditor({
           enabled: () => Boolean(callbacks.current.mentions?.kinds.length),
           picked: (option, at) =>
             callbacks.current.mentions?.onPick?.(option, at),
+          fields: (option) => {
+            const controller = new AbortController();
+            const answer = callbacks.current.mentions?.fields?.(option, {
+              signal: controller.signal,
+            });
+            return answer ? { answer, abort: () => controller.abort() } : null;
+          },
+          step: startFieldStep,
           get: () => mentionStateRef.current,
           set: (next) => {
             if (!next) {
@@ -14170,6 +15318,22 @@ export function TextEditEditor({
       diffing,
       [
         sectionMarksExtension((key) => sectionMarkRef.current?.(key)),
+        textEditWriting(WRITING_RUNTIME),
+        TableEdge,
+        keepTab(tabStaysRef),
+        textEditGaps({
+          open: () => {
+            if (!gapOfferRef.current) return false;
+            setGapFocus((times) => times + 1);
+            return true;
+          },
+        }),
+        textEditSuggestions({
+          open: (id, focus) => openSuggestionRef.current(id, focus),
+          locate: locateWords,
+          read: (state, refs) => resolveY(state, refs as YRefs) ?? null,
+          rebuilt: isChangeOrigin,
+        }),
         ...(fixedSections ? [fixedSectionsExtension(fixedSections)] : []),
         taskOffersExtension(),
         editableWatchExtension(),
@@ -14312,6 +15476,7 @@ export function TextEditEditor({
 
   const slashListId = React.useId();
   const mentionListId = React.useId();
+  const fieldListId = React.useId();
   const emojiListId = React.useId();
   // The open menu the surface points at (`aria-controls`, `aria-activedescendant`); focus stays
   // in the editor, so the active row is announced through the textbox.
@@ -14334,14 +15499,21 @@ export function TextEditEditor({
               index: mentionMenu.index,
               sub: mentionMenu.sub,
             }
-          : emojiMenu
+          : fieldStep
             ? {
-                id: emojiListId,
-                count: emojiMenu.items.length,
-                index: emojiMenu.index,
+                id: fieldListId,
+                count: mentionFieldOptions(fieldStep, []).length,
+                index: fieldStep.index,
                 sub: null,
               }
-            : null;
+            : emojiMenu
+              ? {
+                  id: emojiListId,
+                  count: emojiMenu.items.length,
+                  index: emojiMenu.index,
+                  sub: null,
+                }
+              : null;
   const menuControls = openMenu
     ? suggestionMenuControls(openMenu.id, openMenu.index, openMenu.sub)
     : undefined;
@@ -14869,7 +16041,7 @@ export function TextEditEditor({
                   content: [
                     {
                       type: "text",
-                      text: image.src,
+                      text: imageLinkText(image),
                       marks: [{ type: "link", attrs: { href: image.src } }],
                     },
                   ],
@@ -15068,6 +16240,25 @@ export function TextEditEditor({
           return true;
         }
       }
+      // The second step of the `@` menu: its keys, and any other goes on writing after the name.
+      const step = fieldStepRef.current;
+      if (
+        step &&
+        suggestionMenuKeyDown(event, {
+          count: step.fields ? stepFields(step).length + 1 : 1,
+          activeIndex: step.index,
+          onActiveIndexChange: (index) => setFieldStep({ ...step, index }),
+          onSelect: pickField,
+          onClose: () => endFieldStepRef.current?.(null),
+        })
+      ) {
+        event.preventDefault();
+        return true;
+      }
+      if (event.key === "Escape" && stopWriting(editorRef.current)) {
+        event.preventDefault();
+        return true;
+      }
       // The slash and mention menus own Enter, arrows and Escape while open.
       if (SLASH_KEY.getState(view.state)?.active) return false;
       if (MENTION_KEY.getState(view.state)?.active) {
@@ -15215,6 +16406,7 @@ export function TextEditEditor({
         event.key.toLowerCase() === "k" &&
         allowsKind("link")
       ) {
+        if (gapSelected(view.state)) return true;
         event.preventDefault();
         // The editor's ⌘K is the link panel; an app's own ⌘K palette must not open too.
         event.stopPropagation();
@@ -15562,10 +16754,15 @@ export function TextEditEditor({
     },
     [markdown],
   );
+  /** Suggestions the host was asked to write that stand in a `value` it gave since. */
+  const writtenRef = React.useRef(new Set<string>());
   const applyValue = React.useCallback(
     (ed: Editor, next: string) => {
       committedRef.current = next;
-      if (serialize(ed) !== next) setContent(ed, next);
+      if (serialize(ed) === next) return;
+      for (const id of suggestionsKeepingIn(ed.state))
+        writtenRef.current.add(id);
+      setContent(ed, next);
     },
     [serialize, setContent],
   );
@@ -15888,6 +17085,136 @@ export function TextEditEditor({
         .setMeta("addToHistory", false),
     );
   }, [editor, activeAnnotationId]);
+  // Suggested changes: the host's list, the open one, and what Keep and Undo do.
+  const [openSuggestion, setOpenSuggestion] = React.useState<{
+    id: string | null;
+    focus: number;
+  }>({ id: null, focus: 0 });
+  const changeSuggestion = React.useCallback(
+    (id: string | null, focus = false) => {
+      setOpenSuggestion((now) => ({
+        id,
+        focus: focus ? now.focus + 1 : 0,
+      }));
+      callbacks.current.onSuggestionOpen?.(id);
+    },
+    [],
+  );
+  openSuggestionRef.current = changeSuggestion;
+  const hasSuggestions = suggestions !== undefined;
+  /**
+   * Suggestions the host wrote, in an editor of its own text: with the caret in it the new `value` has
+   * to wait, and the next letter would hand the old words over. So they are written here too.
+   */
+  const writeKept = React.useCallback(
+    (ed: Editor, listed: readonly TextEditSuggestion[]) => {
+      const gone = suggestionsKeepingIn(ed.state).filter(
+        (id) => !listed.some((item) => item.id === id),
+      );
+      const ids = gone.filter((id) => !writtenRef.current.delete(id));
+      if (seenValueRef.current === undefined || ids.length === 0) return;
+      let written: Transaction | null = null;
+      keepSuggestionsIn(
+        ed,
+        ids,
+        (view, tr) => {
+          written = tr;
+          dispatchOwnStep(view, tr.setMeta("preventUpdate", true));
+        },
+        true,
+      );
+      if (!written) return;
+      const next = serialize(ed);
+      if (next !== seenValueRef.current) {
+        ed.emit("update", {
+          editor: ed,
+          transaction: written,
+          appendedTransactions: [],
+        });
+        return;
+      }
+      // The host has exactly this text already.
+      pendingValueRef.current = undefined;
+      if (baselineRef.current !== null) baselineRef.current = next;
+      committedRef.current = next;
+    },
+    [serialize],
+  );
+  React.useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    writeKept(editor, suggestions ?? []);
+    // Taken away as a whole, what is still drawn goes too.
+    if (suggestions || suggestionsIn(editor.state).live.length > 0)
+      setSuggestionsIn(editor, suggestions ?? []);
+  }, [editor, suggestions, editable, writeKept]);
+  const shownSuggestion = useEditorState({
+    editor,
+    selector: ({ editor: ed }) => {
+      if (!ed || !hasSuggestions) return null;
+      const { live } = suggestionsIn(ed.state);
+      const wanted =
+        activeSuggestionId === undefined
+          ? openSuggestion.id
+          : activeSuggestionId;
+      // The only one there is needs no press.
+      return (
+        live.find((item) => item.id === wanted) ??
+        (activeSuggestionId === undefined &&
+        live.length === 1 &&
+        live[0]!.show !== "mark"
+          ? live[0]!
+          : null)
+      );
+    },
+  });
+  const shownSuggestionId = shownSuggestion?.id ?? null;
+  React.useEffect(() => {
+    if (editor && !editor.isDestroyed && hasSuggestions)
+      setActiveSuggestionIn(editor, shownSuggestionId);
+  }, [editor, hasSuggestions, shownSuggestionId]);
+  const answerSuggestions = React.useCallback(
+    (answer: "keep" | "undo", ids?: readonly string[]): string[] => {
+      const ed = editorRef.current;
+      if (!ed || ed.isDestroyed) return [];
+      const ask = callbacks.current.onSuggestionsKeep;
+      // The host writes it: nothing here is, and nothing is answered yet.
+      if (answer === "keep" && ask) {
+        const asked = askSuggestionsIn(ed, ids);
+        for (const id of asked) writtenRef.current.delete(id);
+        if (asked.length > 0) ask(asked);
+        return asked;
+      }
+      const answered =
+        answer === "keep"
+          ? keepSuggestionsIn(ed, ids, dispatchOwnStep)
+          : undoSuggestionsIn(ed, ids);
+      if (answered.length === 0) return answered;
+      // Kept from a panel, with no edit session open: the host still gets the new text.
+      if (answer === "keep") commitNow();
+      callbacks.current.onSuggestionsAnswer?.(answered, answer);
+      return answered;
+    },
+    [commitNow],
+  );
+  // The words a suggestion was about were changed, or came back.
+  React.useEffect(() => {
+    if (!editor || !hasSuggestions) return;
+    let last = "[]";
+    const report = () => {
+      if (editor.isDestroyed) return;
+      const { gone } = suggestionsIn(editor.state);
+      const key = JSON.stringify(gone);
+      if (key === last) return;
+      last = key;
+      callbacks.current.onSuggestionsGone?.(gone);
+    };
+    report();
+    editor.on("transaction", report);
+    return () => {
+      editor.off("transaction", report);
+    };
+  }, [editor, hasSuggestions]);
+
   // How highlights present themselves: tab stops in view mode, and the optional count pills.
   const clickable = Boolean(onAnnotationClick);
   const viewing = readOnly && !disabled;
@@ -16097,6 +17424,55 @@ export function TextEditEditor({
       },
       getAnchorForSelection,
       markSaved,
+      write: (options = {}) => {
+        const ed = editorRef.current;
+        return ed && !ed.isDestroyed
+          ? startWriting(
+              ed,
+              options,
+              {
+                ...WRITING_RUNTIME,
+                fit: blockList
+                  ? (doc) => toAllowedBlocks(doc, blockList).doc
+                  : undefined,
+              },
+              commitNow,
+            )
+          : null;
+      },
+      setGap: (gap = {}) => {
+        const ed = editorRef.current;
+        return Boolean(
+          ed && !ed.isDestroyed && ed.isEditable && setGapIn(ed, gap),
+        );
+      },
+      selectGap: (to = "next") => {
+        const ed = editorRef.current;
+        if (!ed || ed.isDestroyed || !ed.isEditable) return null;
+        const gap = selectGapIn(ed, to);
+        if (gap) ed.view.focus();
+        return gap;
+      },
+      keepSuggestions: (ids) => answerSuggestions("keep", ids),
+      undoSuggestions: (ids) => answerSuggestions("undo", ids),
+      revealSuggestion: (id) => {
+        const ed = editorRef.current;
+        const range =
+          ed && !ed.isDestroyed ? suggestionRangeIn(ed.state, id) : null;
+        if (!ed || !range) return false;
+        openSuggestionRef.current(id, false);
+        const show = () => {
+          if (!ed.isDestroyed)
+            ed.view.dom
+              .querySelector(`[data-suggestion="${CSS.escape(id)}"]`)
+              ?.scrollIntoView({ block: "center", behavior: "smooth" });
+        };
+        // Words in a closed toggle: it opens for this viewer first.
+        if (expandAncestors(ed, toggleRuntime, range.from))
+          requestAnimationFrame(show);
+        else show();
+        return true;
+      },
       uploadFiles: (files: readonly File[]) => {
         const ed = editorRef.current;
         if (!ed || ed.isDestroyed) return;
@@ -16176,6 +17552,17 @@ export function TextEditEditor({
           ? setLinkedTaskChecked(ed, taskId, checked)
           : 0;
       },
+      replaceMention: (id: string, text: string, at = 0) => {
+        const ed = editorRef.current;
+        if (!ed || ed.isDestroyed) return false;
+        const found: number[] = [];
+        ed.state.doc.descendants((node, pos) => {
+          if (node.type.name === "mention" && node.attrs.id === id)
+            found.push(pos);
+        });
+        const pos = found[at];
+        return pos !== undefined && replaceMentionAt(ed, pos, id, text);
+      },
       setInterim: (text: string | null) => {
         const ed = editorRef.current;
         if (ed && !ed.isDestroyed) setInterimIn(ed, text);
@@ -16232,6 +17619,7 @@ export function TextEditEditor({
       },
     }),
     [
+      answerSuggestions,
       commitNow,
       getAnchorForSelection,
       markSaved,
@@ -16246,6 +17634,9 @@ export function TextEditEditor({
     ],
   );
 
+  // Keep and Undo stand over the text while it can be changed and the host shows none of its own.
+  const suggesting =
+    hasSuggestions && suggestionControls === "auto" && editable;
   const canComment = Boolean(onCreateAnnotation);
   const comment = React.useCallback(() => {
     const anchor = getAnchorForSelection();
@@ -16261,6 +17652,10 @@ export function TextEditEditor({
   // the platform's own callout sits above.
   const safeTop = floatingSafeArea?.top ?? 0;
   const safeBottom = floatingSafeArea?.bottom ?? 0;
+  const suggestionSafeArea = React.useMemo(
+    () => ({ top: safeTop, bottom: safeBottom }),
+    [safeTop, safeBottom],
+  );
   // The caret in a link: its card sits under the link, like the panels.
   const caretInLink =
     useEditorState({
@@ -16456,13 +17851,22 @@ export function TextEditEditor({
           />
         </SelectionDock>
       ) : null}
-      {slash && editable ? (
+      {slash &&
+      editable &&
+      // Words that match nothing yet, on their way to a wish: no menu to say so.
+      !(
+        slashWish &&
+        !menuSheet &&
+        slash.items.length === 0 &&
+        !wish.waiting()
+      ) ? (
         <SuggestionMenu
           id={slashListId}
           aria-label="Insert block"
           data-menu="text-edit-slash"
-          className={menuLg ? undefined : "w-60"}
-          size={menuSize}
+          // A wish's row says what it will make, on two lines.
+          className={menuLg || wishAlone ? undefined : "w-60"}
+          size={wishAlone ? "lg" : menuSize}
           presentation={menuPresentation}
           query={sheetQuery}
           onQueryChange={(query) => {
@@ -16474,6 +17878,7 @@ export function TextEditEditor({
             const ed = editorRef.current;
             if (ed && !ed.isDestroyed) exitSuggestion(ed.view, SLASH_KEY);
           }}
+          loading={slash.items.length === 0 && wish.waiting()}
           searchPlaceholder="Search blocks"
           anchor={slash.rect}
           floatingSafeArea={floatingSafeArea}
@@ -16484,20 +17889,27 @@ export function TextEditEditor({
               label: spec.label,
               // Headings only on the full menu: a filtered list is short enough to scan.
               group: slashFiltered ? undefined : slashGroup(spec, menuLg),
-              icon: menuLg ? (
-                <span
-                  aria-hidden
-                  data-slot="text-edit-slash-icon"
-                  className="flex size-7 items-center justify-center rounded-tile border border-border bg-background"
-                >
-                  {spec.glyph ?? <Icon />}
-                </span>
-              ) : (
-                (spec.glyph ?? <Icon />)
-              ),
+              icon:
+                menuLg || wishAlone ? (
+                  <span
+                    aria-hidden
+                    data-slot="text-edit-slash-icon"
+                    className={cn(
+                      "flex size-7 items-center justify-center",
+                      menuLg &&
+                        "rounded-tile border border-border bg-background",
+                    )}
+                  >
+                    {spec.glyph ?? <Icon />}
+                  </span>
+                ) : (
+                  (spec.glyph ?? <Icon />)
+                ),
               shortcut: spec.hint,
               description:
-                spec.description ?? (menuLg ? spec.blurb : undefined),
+                spec.id === "wish"
+                  ? greyWords(spec.description)
+                  : (spec.description ?? (menuLg ? spec.blurb : undefined)),
               disabled: spec.disabled,
             };
           })}
@@ -16598,6 +18010,37 @@ export function TextEditEditor({
           }}
         />
       ) : null}
+      {fieldStep && editable ? (
+        <SuggestionMenu
+          id={fieldListId}
+          aria-label={`What to show of ${fieldStep.option.label}`}
+          data-menu="text-edit-mention-fields"
+          className="w-72"
+          presentation={menuPresentation}
+          query={fieldStep.query}
+          onQueryChange={(query) => {
+            const step = fieldStepRef.current;
+            if (step)
+              setFieldStep({
+                ...step,
+                query,
+                index: step.fields || query ? 1 : 0,
+              });
+          }}
+          onClose={() => endFieldStepRef.current?.(null)}
+          searchPlaceholder="What to show"
+          anchor={fieldStep.rect}
+          clear={menuClear}
+          floatingSafeArea={floatingSafeArea}
+          options={mentionFieldOptions(fieldStep, mentions?.kinds ?? [])}
+          activeIndex={Math.min(fieldStep.index, stepFields(fieldStep).length)}
+          onActiveIndexChange={(index) => {
+            const step = fieldStepRef.current;
+            if (step) setFieldStep({ ...step, index });
+          }}
+          onSelect={pickField}
+        />
+      ) : null}
       {emojiMenu && editable ? (
         <SuggestionMenu
           id={emojiListId}
@@ -16643,6 +18086,7 @@ export function TextEditEditor({
             // touch through a long-press, whatever `touchBlockMenu` says, since there is no grip.
             longPress={touchBlockMenu === "longPress" || inset === "none"}
             gripHidden={inset === "none"}
+            add={blockAdd}
           />
           <TableControls editor={editor} markdown={markdown} />
         </>
@@ -16709,6 +18153,64 @@ export function TextEditEditor({
           <EditorContent editor={editor} />
         </SubmitsContext.Provider>
       </div>
+      {gapOffer && editable && editor && !hidden ? (
+        <FloatingLayer>
+          <TextEditGapCapsule
+            editor={editor}
+            offer={gapOffer}
+            ownStep={dispatchOwnStep}
+            safeArea={suggestionSafeArea}
+            focus={gapFocus}
+            onLeave={leave}
+          />
+        </FloatingLayer>
+      ) : null}
+      {suggesting && editor && !hidden ? (
+        <>
+          <TextEditSuggestionBar
+            editor={editor}
+            bottom={safeBottom + 16}
+            onAnswer={(answer) => {
+              answerSuggestions(answer);
+            }}
+          />
+          {shownSuggestion &&
+          shownSuggestion.state !== "working" &&
+          shownSuggestion.state !== "arriving" ? (
+            <FloatingLayer>
+              <TextEditSuggestionCapsule
+                editor={editor}
+                suggestion={shownSuggestion}
+                focus={openSuggestion.focus}
+                safeArea={suggestionSafeArea}
+                actions={suggestionActions?.(shownSuggestion)}
+                onAnswer={(answer, focus) => {
+                  const { live } = suggestionsIn(editor.state);
+                  const at = live.findIndex(
+                    (item) => item.id === shownSuggestion.id,
+                  );
+                  const next = live[at + 1] ?? live[at - 1];
+                  if (
+                    answerSuggestions(answer, [shownSuggestion.id]).length === 0
+                  )
+                    return;
+                  // From the keyboard on to the next; the last one hands back to the text.
+                  if (focus && next) changeSuggestion(next.id, true);
+                  else {
+                    changeSuggestion(null);
+                    if (focus) editor.view.focus();
+                  }
+                }}
+                onClose={() => {
+                  changeSuggestion(null);
+                  editor.view.focus();
+                }}
+                onLeave={leave}
+              />
+            </FloatingLayer>
+          ) : null}
+        </>
+      ) : null}
     </FloatingHostContext.Provider>
   );
 }

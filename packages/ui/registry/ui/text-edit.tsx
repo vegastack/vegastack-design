@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.208.1 sha256-V/fdHpyetAXjp1ZKDxw39VmRaZW6Jv/EGyu+nNbAIMA=
+// @vegastack text-edit@0.208.1 sha256-FsYGIkS1jCLI8LV7F1r2oQMGuwPGattmGjddXYzHo98=
 
 "use client";
 
@@ -21,7 +21,7 @@ import {
   type LiveBlockRender,
   type TaskQueryRenderProps,
 } from "@/components/ui/markdown-view";
-import type { LiveBlockKind, MentionKind } from "@/lib/text-edit-grammar";
+import type { Gap, LiveBlockKind, MentionKind } from "@/lib/text-edit-grammar";
 import type { AppEmbed, EmbedProviders } from "@/lib/embed-providers";
 import type { FileViewerItem } from "@/components/ui/file-viewer";
 import type { AvatarHue } from "@/components/ui/avatar";
@@ -32,7 +32,7 @@ import type { TaskInlinePerson } from "@/components/ui/task-inline";
 import type { Doc as YDoc } from "yjs";
 import type { Awareness } from "y-protocols/awareness";
 
-export type { LiveBlockKind, MentionKind } from "@/lib/text-edit-grammar";
+export type { Gap, LiveBlockKind, MentionKind } from "@/lib/text-edit-grammar";
 export type { TextAnchor } from "@/lib/text-anchor";
 // Type only: the schema module (and Tiptap) stays out of the light first paint.
 export type { TextEditBlock } from "@/lib/text-edit-schema";
@@ -80,7 +80,7 @@ export type TextEditSlashCommand =
  * if ((next as Element | null)?.closest(TEXT_EDIT_SESSION_SELECTOR)) return; // still editing
  */
 export const TEXT_EDIT_SESSION_SELECTOR =
-  "[data-slot=text-edit-bubble-menu],[data-slot=text-edit-link],[data-slot=text-edit-image],[data-slot=text-edit-media],[data-slot=text-edit-turn-into],[data-slot=text-edit-link-card],[data-slot=text-edit-paste],[data-slot=suggestion-menu],[data-slot=suggestion-menu-sheet],[data-slot=text-edit-table-grip],[data-slot=text-edit-table-add],[data-text-edit-menu]";
+  "[data-slot=text-edit-bubble-menu],[data-slot=text-edit-link],[data-slot=text-edit-image],[data-slot=text-edit-media],[data-slot=text-edit-turn-into],[data-slot=text-edit-link-card],[data-slot=text-edit-paste],[data-slot=text-edit-suggestion],[data-slot=text-edit-gap-actions],[data-slot=text-edit-suggestions],[data-slot=suggestion-menu],[data-slot=suggestion-menu-sheet],[data-slot=text-edit-table-grip],[data-slot=text-edit-table-add],[data-text-edit-menu]";
 
 export const TEXT_EDIT_SLASH_COMMANDS: readonly TextEditSlashCommand[] = [
   "text",
@@ -201,6 +201,22 @@ export interface TextEditMentionSearchOptions {
   only?: MentionKind;
 }
 
+/** One field of a record the `@` menu offers once the record is picked (`TextEditMentions.fields`). */
+export interface TextEditMentionField {
+  /**
+   * What goes in: an ordinary mention, of a kind the `InlineChipProvider` draws as a value
+   * (`look: "value"`). Its `label` is what is stored, so keep it neutral ("Value"): what the field
+   * holds comes to each reader from the provider.
+   */
+  mention: { kind: MentionKind; id: string; label: string };
+  /** The field's name: "Expected to close". */
+  label: string;
+  /** Its icon. @default undefined */
+  icon?: React.ReactNode;
+  /** What it holds right now, as this person may read it ("€18,900"). @default undefined */
+  now?: string | null;
+}
+
 /** The `@` menu's source: which kinds it offers, and the search behind it. */
 export interface TextEditMentions {
   /**
@@ -234,7 +250,8 @@ export interface TextEditMentions {
   cacheKey?: string;
   /**
    * A person picked `option` from the `@` menu and its chip is in the text: where the chip sits on
-   * screen, to anchor something to it. Only a pick here calls it, never a pasted link, loaded text
+   * screen, to anchor something to it. With `fields`, once that step is over and the name stayed.
+   * Only a pick here calls it, never a pasted link, loaded text
    * or a collaborator's edit.
    * @default undefined
    */
@@ -242,6 +259,18 @@ export interface TextEditMentions {
     option: MentionOption,
     at: { top: number; right: number; bottom: number; left: number },
   ) => void;
+  /**
+   * A second step after a pick: what of the record to show. Its name goes in at once, and this
+   * menu stands under it: "Only the name", then these fields with what each holds now; choosing
+   * one puts the field in the name's place, all of it one undo step. Escape, a click elsewhere or
+   * simply writing on keeps the name. Answer `null` for a record without fields (no second step);
+   * an empty list, or a rejection, closes the menu.
+   * @default undefined — a pick is done
+   */
+  fields?: (
+    option: MentionOption,
+    options: { signal: AbortSignal },
+  ) => Promise<readonly TextEditMentionField[]> | null;
   /**
    * A pasted link to one of the app's own records, as the mention it becomes. Return `null` at
    * once for a link that is not the app's (it stays a link, titled through the
@@ -389,6 +418,18 @@ export interface TextEditSlashAction {
   onSelect: (ctx: TextEditSlashActionContext) => void;
 }
 
+/** The row the `/` menu shows for what was typed in one's own words (`slashWish`). */
+export interface TextEditSlashWish {
+  /** What it will make ("Table: Floor, Fittings, Watts each"). */
+  label: string;
+  /** A muted line under it ("4 floors, filled in from this page"). @default undefined */
+  description?: string;
+  /** The row's glyph (a lucide icon). */
+  icon: React.ReactNode;
+  /** Chosen: the typed words are already gone. `query` is what stood there at that moment. */
+  onSelect: (ctx: TextEditSlashActionContext, query: string) => void;
+}
+
 /** A list line, as `lineAside` and `lineMenu` see it. */
 export interface TextEditLine {
   /** The line's own text (its nested lines left out). */
@@ -464,6 +505,47 @@ export interface TextEditBubbleContext {
   text: string;
   /** Collapse the selection to its end — the bubble closes, the caret stays. */
   close: () => void;
+}
+
+/** Where `write` writes, and what. */
+export interface TextEditWritingOptions {
+  /**
+   * `caret`: in the empty line the caret is in, or under its block. `inline`: at the caret, as part
+   * of its line. Under the block with an id (`{ blockId }`), or at the document's `start` or `end`.
+   * @default "caret"
+   */
+  at?: "caret" | "inline" | "start" | "end" | { blockId: string };
+  /** The whole text, as Markdown. Leave it out when it comes in pieces (`add`, then `end`). */
+  text?: string;
+}
+
+/** Text on its way into the document (`TextEditHandle.write`). */
+export interface TextEditWriting {
+  /** The next piece of Markdown, cut anywhere. */
+  add: (markdown: string) => void;
+  /** No more is coming; what is left still arrives. */
+  end: () => void;
+  /** Stop here and keep the words that came. <kbd>Esc</kbd> in the text and ⌘Z do too. */
+  stop: () => void;
+  /** Settles when the last word is in, or it was stopped. */
+  done: Promise<"done" | "stopped">;
+}
+
+/** What a selected gap can be filled in with (`gapOffer`). */
+export interface TextEditGapOffer {
+  /** What is asked for: "When does the ceiling open?" */
+  question?: string;
+  /** Answers to choose from. `value` is the Markdown that takes the gap's place. */
+  answers?: { value: string; label?: string; note?: string }[];
+  /**
+   * Other things to do. `fill` writes Markdown in the gap's place while it is still selected; for an
+   * answer that comes later, use a suggestion over the gap's words.
+   */
+  actions?: {
+    label: string;
+    icon?: React.ReactNode;
+    onSelect: (fill: (markdown: string) => void) => void;
+  }[];
 }
 
 /** Where `onMakeTask` was asked from: the first line's element, to point a popover at. */
@@ -608,6 +690,103 @@ export interface TextEditAnnotationLayout {
   anchor: TextEditAnchor | null;
 }
 
+/**
+ * Which words a suggestion is about: an anchor as `getAnchorForSelection` gives it, or only the
+ * `quote`, with some of the text around it when the words stand in the text more than once. With the
+ * `blockId` of their block they are looked for in that block alone: when they don't stand there exactly
+ * once, with the `prefix` and `suffix` given right beside them, the suggestion is out of date, and is
+ * never drawn anywhere else.
+ */
+export type TextEditSuggestionWords = (
+  TextEditAnchor | { quote: string; prefix?: string; suffix?: string }
+) & { blockId?: string };
+
+/**
+ * Where a suggestion goes. Words alone: it replaces (or deletes) them. `after` and `before`: inside
+ * the line, next to these words. `below`: a new block under the block that holds these words, or
+ * under the one with this `blockId`; under a list line it is a new line. `start` and `end`: a new
+ * block at the document's start or end.
+ */
+export type TextEditSuggestionPlace =
+  | TextEditSuggestionWords
+  | { after: TextEditSuggestionWords }
+  | { before: TextEditSuggestionWords }
+  | { below: TextEditSuggestionWords | { blockId: string } }
+  | "start"
+  | "end";
+
+/** Where a suggestion comes from: the words of its link, and where they lead. */
+export interface TextEditSuggestionSource {
+  /** What it is, in a few words ("Site visit, 24 December, 12:40"). */
+  label: string;
+  /** Opens the source. Without it the label is only text. @default undefined */
+  href?: string;
+}
+
+/**
+ * A change someone (the Assistant, a proofreader, a colleague's words) proposes to the text. It is
+ * drawn over the document and written into it only when it is kept: until then neither the saved
+ * text, a copy, a print nor a collaborator has it.
+ *
+ * @example
+ * { id: "1", from: "Tuesday", to: "Thursday", why: "You said so at 10:42" }
+ */
+export interface TextEditSuggestion {
+  /** Stable id: the answer names it. */
+  id: string;
+  /**
+   * Where it goes.
+   * @default the words of `from`
+   */
+  place?: TextEditSuggestionPlace;
+  /**
+   * The words there now. When the text says something else by now, the suggestion is out of date: it
+   * is not shown and can't be kept (`onSuggestionsGone`). So is one whose words run over the edge of a
+   * table cell, a list line, a callout or a toggle.
+   * @default the place's own quote
+   */
+  from?: string;
+  /**
+   * The new words, as Markdown; "" deletes the old ones. Without it there is nothing to write: the
+   * words are only marked, with `why` said about them.
+   * @default undefined
+   */
+  to?: string;
+  /** The reason, or the command that made it ("Shorter"), in a few words. @default undefined */
+  why?: string;
+  /** Where it comes from. @default undefined */
+  source?: TextEditSuggestionSource;
+  /**
+   * How certain it is. `guess` wears a dotted line. `unknown` is a question: it wears the dots too,
+   * and Keep for all leaves it for the person to answer.
+   * @default "yes"
+   */
+  sure?: "yes" | "guess" | "unknown";
+  /**
+   * `change`: the old words struck and the new ones beside them. `new`: the new words alone, in the
+   * old ones' place. `mark`: only a line under the old words, for a list beside the page that shows
+   * the change itself.
+   * @default "change", and "mark" without `to`
+   */
+  show?: "change" | "new" | "mark";
+  /** The hue of a `mark`'s line. @default "purple" */
+  hue?: "red" | "blue" | "gray" | "orange" | "purple";
+  /**
+   * `working`: the new words are still being made, and the old ones shimmer. `arriving`: `to` still
+   * grows. Neither can be kept yet.
+   * @default "ready"
+   */
+  state?: "working" | "arriving" | "ready";
+  /**
+   * Why it could not be kept, in a few words ("Someone changed this line"), after
+   * `onSuggestionsKeep` asked for it: it shows in the reason's place, and it can be kept again. Give the
+   * suggestion back as a new object that has it; one made anew at every render leaves it out while it is
+   * being kept.
+   * @default undefined
+   */
+  refused?: string;
+}
+
 /** The imperative handle `handleRef` receives. */
 export interface TextEditHandle {
   /**
@@ -642,6 +821,40 @@ export interface TextEditHandle {
   getAnchorForSelection: () => TextEditAnchor | null;
   /** Pulse an annotation's highlight for 3 seconds and scroll it into view. */
   pulseAnnotation: (id: string) => void;
+  /**
+   * Write suggestions into the text, all of them (but the `unknown`) or those named, as one undo
+   * step, and report them through `onSuggestionsAnswer`. Returns the ids that were written: one whose words changed
+   * meanwhile, or that is still arriving, is left out. With `onSuggestionsKeep` it asks for them instead and
+   * returns the ids asked for. Needs an editor that can be edited.
+   */
+  keepSuggestions: (ids?: readonly string[]) => string[];
+  /** Let suggestions go, all of them or those named: the text stays as it is. Returns their ids. */
+  undoSuggestions: (ids?: readonly string[]) => string[];
+  /** Scroll a suggestion into view and make it the active one. Returns whether it was there. */
+  revealSuggestion: (id: string) => boolean;
+  /**
+   * Write text that arrives word by word, about twenty words a second. Each word is part of the
+   * document as it comes; all of them are one undo step. Null when the text can't be changed or
+   * there is no place for it. Mounts the editor first when it is not in yet.
+   *
+   * @example
+   * const writing = handle.write({ at: "end" });
+   * for await (const chunk of answer) writing?.add(chunk);
+   * writing?.end();
+   */
+  write: (options?: TextEditWritingOptions) => TextEditWriting | null;
+  /**
+   * Put a gap in place of the selection. Its words default to the selected ones. Returns false when
+   * there are none, the text can't be changed, or `key` is no key (letters, digits, `.`, `_` and `-`,
+   * up to 64).
+   */
+  setGap: (gap?: { words?: string; key?: string | null }) => boolean;
+  /**
+   * Select the gap after the caret, or before it, so that typing fills it in. Returns it, or null
+   * when there is none that way.
+   * @default "next"
+   */
+  selectGap: (to?: "next" | "previous") => Gap | null;
   /**
    * The host has saved the current document: advance the baseline Escape reverts to (and a commit
    * compares against) to it, so a later `escapeBehavior="revert"` never restores older text. It
@@ -693,6 +906,14 @@ export interface TextEditHandle {
    * editor is in).
    */
   setTaskItemChecked: (taskId: string, checked: boolean) => number;
+  /**
+   * Put plain words where a mention stands ("Make it plain text"), as one undo step. `at` says
+   * which of the mentions with this id, from 0 in reading order. False when it is gone, or this
+   * person can't write here. A chip's own hover card gets the same through
+   * `InlineChipResolver.preview`'s `replace`.
+   * @example handle.current?.replaceMention("deal.d1.value", "€18,900");
+   */
+  replaceMention: (id: string, text: string, at?: number) => boolean;
   /**
    * Dictation: show words not yet settled at the caret, in muted ink, never italic (`text` null removes them).
    * They are drawn over the text, never part of it: never sent, saved or undone. Each call replaces
@@ -1657,7 +1878,18 @@ export interface TextEditProps {
    */
   slashActions?: readonly TextEditSlashAction[];
   /**
-   * The host's own selection actions ("Ask agent…"), after the formatting and before Comment, in the
+   * An answer to what is typed after `/` in one's own words ("table of floors with fittings"): from
+   * three words on, once the typing pauses, it is asked for the row the menu shows last. Null for
+   * nothing to offer; the menu closes when nothing else matches either. With it a `/` phrase can be
+   * 24 words long, without it three.
+   * @default undefined
+   */
+  slashWish?: (
+    query: string,
+    options: { signal: AbortSignal },
+  ) => Promise<TextEditSlashWish | null> | TextEditSlashWish | null;
+  /**
+   * The host's own selection actions ("Ask agent…"), after the formatting and Comment, in the
    * bubble (and the dock). Called with the selection's text each time the bubble draws; return
    * `Button`s (`variant="ghost" size="sm"`). With `onMakeTask`, a selection reaching unlinked
    * checklist lines also shows **Make task** / **Make N tasks** there.
@@ -1705,6 +1937,20 @@ export interface TextEditProps {
    * @default true
    */
   dragHandles?: boolean;
+  /**
+   * A + beside the ⋮⋮ grip: a press adds a line under the block, ⌥ and a press one above it. It
+   * needs 24px more room in the margin than the grip, and stays away where there is none, and on
+   * touch.
+   * @default false
+   */
+  blockAdd?: boolean;
+  /**
+   * What <kbd>Tab</kbd> does where it has nothing to do (plain text, a list's first line). `leave`
+   * goes on to the next control, as in any form. `stay` keeps the caret in the text: for a page,
+   * where the next words typed would be lost. <kbd>Esc</kbd> leaves the text then.
+   * @default "leave"
+   */
+  tabKey?: "leave" | "stay";
   /**
    * The text's inline start. `auto`: inside a Dialog, Sheet, Drawer, Popover or Card whose padding
    * is narrower than the block grip needs, the content takes just enough start padding for the ⋮⋮
@@ -2058,7 +2304,7 @@ export interface TextEditProps {
    * Import an image pasted or dropped from another site: resolve with where your storage keeps a
    * copy (`src`). Each such image (one whose `src` is not this origin's or a `blob:`) is taken out
    * of the paste, shows an upload placeholder in its place, and lands as the stored image — or, when
-   * the promise rejects, as a link to the original with the toast "Couldn't import that image. A
+   * the promise rejects, as a link to the original (its words, or its site) with the toast "Couldn't import that image. A
    * link was added instead." A pasted `data:` image uploads as a file through `onImageUpload`.
    * Up to 20 images a paste (the rest land as links), 3 at a time. Without it, pasted images are
    * kept as they are.
@@ -2145,6 +2391,65 @@ export interface TextEditProps {
    * @default undefined
    */
   annotations?: readonly TextEditAnnotation[];
+  /**
+   * Changes proposed to the text, drawn over it: old words struck, new ones on a purple ground, each
+   * with Keep and Undo, and one Keep and Undo for all while there is more than one. Nothing is written
+   * into the document until one is kept, a shared document's included. The list is the host's: take
+   * an answered one out of it (`onSuggestionsAnswer`). Setting it mounts the editor at once.
+   * @default undefined
+   */
+  suggestions?: readonly TextEditSuggestion[];
+  /**
+   * The suggestion that is open: it stands out and shows its Keep and Undo. Without the prop the
+   * editor keeps it: the one that was pressed, or the only one there is.
+   * @default undefined
+   */
+  activeSuggestionId?: string | null;
+  /**
+   * A suggestion was opened, or closed (`null`): a press on its words, or <kbd>Alt+Enter</kbd> with
+   * the caret in them.
+   * @default undefined
+   */
+  onSuggestionOpen?: (id: string | null) => void;
+  /**
+   * Suggestions were answered. It is told after the editor has written or undone: `keep`, they are in
+   * the text now; `undo`, they are gone and the text is as it was. With `onSuggestionsKeep` it is not
+   * called for `keep`.
+   * @default undefined
+   */
+  onSuggestionsAnswer?: (ids: string[], answer: "keep" | "undo") => void;
+  /**
+   * Suggestions are to be kept, and the host writes them (a server that records who said yes). It is
+   * asked instead of writing: with it the editor writes nothing on Keep, and
+   * `onSuggestionsAnswer` is not called for `keep`, only for `undo`. Each one stays in the text as being
+   * kept, with nothing to press, until it is taken out of `suggestions` or comes back with why it was
+   * `refused`.
+   * @default undefined
+   */
+  onSuggestionsKeep?: (ids: string[]) => void;
+  /**
+   * The suggestions that no longer fit, whenever that changes: their words were edited or deleted.
+   * One comes back when the words do (<kbd>⌘Z</kbd>).
+   * @default undefined
+   */
+  onSuggestionsGone?: (ids: string[]) => void;
+  /**
+   * What stands under the selected gap: a question with answers to choose from, or things to press
+   * ("Ask"). Null for nothing.
+   * @default undefined
+   */
+  gapOffer?: (gap: Gap) => TextEditGapOffer | null;
+  /**
+   * More to do with the open suggestion, before its Undo ("Try again").
+   * @default undefined
+   */
+  suggestionActions?: (suggestion: TextEditSuggestion) => React.ReactNode;
+  /**
+   * `none`: no Keep and Undo over the text, for a panel beside it that has them and calls
+   * `keepSuggestions` and `undoSuggestions`.
+   * @default "auto"
+   */
+  suggestionControls?: "auto" | "none";
   /**
    * The annotation shown as active: its highlight fills.
    * @default null
@@ -2324,6 +2629,8 @@ function useHandleGutter(
  * - **Comments** — `annotations` draw highlights (and, with `annotationCounts`, a count pill after
  *   each). Read-only, each highlight is a tab stop that Enter opens; while editing, Alt+Enter with
  *   the caret in a highlight opens it — both call `onAnnotationClick`.
+ * - **Suggested changes** — `suggestions` draw what someone proposes over the text, with Keep and
+ *   Undo; nothing is written until one is kept.
  *
  * @example
  * <TextEdit format="markdown" defaultValue={md} onCommit={save} placeholder="Add a description…" aria-label="Description" />
@@ -2391,6 +2698,7 @@ function TextEditRecord(props: TextEditProps) {
   const sectioned = props.sectionHints !== undefined;
   const eager =
     props.annotations !== undefined ||
+    props.suggestions !== undefined ||
     composer ||
     collaborative ||
     diffing ||
@@ -2534,6 +2842,8 @@ function TextEditRecord(props: TextEditProps) {
   // `setValue` before the editor was in: the text it opens on, under what is typed from then on.
   const pendingValueRef = React.useRef<string | null>(null);
   // Dictation calls before the editor was in: replayed in order once it is.
+  const pendingWriteRef = React.useRef<(() => void) | null>(null);
+  const stopPendingWriteRef = React.useRef<(() => void) | null>(null);
   const pendingDictationRef = React.useRef<
     (
       | { kind: "set"; text: string | null }
@@ -2623,6 +2933,55 @@ function TextEditRecord(props: TextEditProps) {
         editorHandle.current?.getAnchorForSelection() ?? null,
       pulseAnnotation: (id) => editorHandle.current?.pulseAnnotation(id),
       markSaved: () => editorHandle.current?.markSaved(),
+      write: (options = {}) => {
+        if (!editableRef.current) return null;
+        if (editorHandle.current && readyRef.current)
+          return editorHandle.current.write(options);
+        // Before the editor is in: what comes meanwhile waits for it.
+        let writing: TextEditWriting | null = null;
+        let settle: (how: "done" | "stopped") => void = () => {};
+        const early = { text: "", ended: false, stopped: false };
+        // One at a time, as in the editor itself.
+        stopPendingWriteRef.current?.();
+        stopPendingWriteRef.current = () => {
+          early.stopped = true;
+          settle("stopped");
+        };
+        pendingWriteRef.current = () => {
+          stopPendingWriteRef.current = null;
+          if (early.stopped) return;
+          writing = editorHandle.current?.write(options) ?? null;
+          if (!writing) return settle("stopped");
+          if (early.text) writing.add(early.text);
+          if (early.ended) writing.end();
+          void writing.done.then(settle);
+        };
+        activate("end");
+        return {
+          add: (markdown) => {
+            if (writing) writing.add(markdown);
+            else if (!early.ended) early.text += markdown;
+          },
+          end: () => {
+            early.ended = true;
+            writing?.end();
+          },
+          stop: () => {
+            early.stopped = true;
+            if (writing) writing.stop();
+            else settle("stopped");
+          },
+          done: new Promise((resolve) => (settle = resolve)),
+        };
+      },
+      setGap: (gap) => editorHandle.current?.setGap(gap) ?? false,
+      selectGap: (to) => editorHandle.current?.selectGap(to) ?? null,
+      keepSuggestions: (ids) =>
+        editorHandle.current?.keepSuggestions(ids) ?? [],
+      undoSuggestions: (ids) =>
+        editorHandle.current?.undoSuggestions(ids) ?? [],
+      revealSuggestion: (id) =>
+        editorHandle.current?.revealSuggestion(id) ?? false,
       uploadFiles: (files) => {
         // A mounted editor (shown, or waiting behind the read view) starts the uploads now, so a
         // `flush()` right after awaits them; a hidden one is then swapped in to show them.
@@ -2667,6 +3026,8 @@ function TextEditRecord(props: TextEditProps) {
       linkTaskItems: (links) => editorHandle.current?.linkTaskItems(links) ?? 0,
       setTaskItemChecked: (taskId, checked) =>
         editorHandle.current?.setTaskItemChecked(taskId, checked) ?? 0,
+      replaceMention: (id, text, at) =>
+        editorHandle.current?.replaceMention(id, text, at) ?? false,
       // Dictation before the editor is in: the calls wait, in order, and run once it is.
       setInterim: (text) => {
         if (!editableRef.current) return;
@@ -2744,6 +3105,9 @@ function TextEditRecord(props: TextEditProps) {
         pendingFindRef.current = false;
         editorHandle.current?.openFind();
       }
+      const write = pendingWriteRef.current;
+      pendingWriteRef.current = null;
+      write?.();
       for (const call of pendingDictationRef.current.splice(0)) {
         if (call.kind === "set") editorHandle.current?.setInterim(call.text);
         else if (call.kind === "commit")
@@ -2769,10 +3133,13 @@ function TextEditRecord(props: TextEditProps) {
     if (!movedOn) editor.view.focus();
     // `atStart` and `atEnd` are `Selection`'s own statics, reached through the instance so the
     // editor's code stays out of this module.
-    const place = (at: "start" | "end" | number) => {
+    const place = (
+      at: "start" | "end" | number | { from: number; to: number },
+    ) => {
       const { doc, selection } = editor.state;
       const own = selection.constructor as typeof Selection;
-      if (typeof at === "number") editor.commands.setTextSelection(at);
+      if (typeof at === "number" || typeof at === "object")
+        editor.commands.setTextSelection(at);
       else
         editor.view.dispatch(
           editor.state.tr.setSelection(
@@ -2790,6 +3157,17 @@ function TextEditRecord(props: TextEditProps) {
           box.click();
           return release();
         }
+      }
+      // A press on a gap, before the editor was here, selects it as a press in the editor does.
+      const gap = document
+        .elementFromPoint(intent.x, intent.y)
+        ?.closest("[data-slot=text-edit-gap]");
+      if (gap && editor.view.dom.contains(gap)) {
+        place({
+          from: editor.view.posAtDOM(gap, 0),
+          to: editor.view.posAtDOM(gap, gap.childNodes.length),
+        });
+        return release();
       }
       const pos = editor.view.posAtCoords({ left: intent.x, top: intent.y });
       place(pos?.pos ?? "end");

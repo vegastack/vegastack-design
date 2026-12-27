@@ -10,13 +10,21 @@ import {
 import dynamic from "next/dynamic";
 import {
   ArrowUp,
+  Building2,
+  Calendar,
+  CircleDot,
   File as FileIcon,
   FilePlus,
   FileText,
+  Handshake,
+  Euro,
   ListTodo,
   Pencil,
+  Sparkles,
   Trash2,
+  Table2,
 } from "lucide-react";
+import { gapsIn } from "@/lib/text-edit-markdown";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { MarkdownView } from "@/components/ui/markdown-view";
@@ -26,7 +34,10 @@ import {
   FieldError,
   FieldLabel,
 } from "@/components/ui/field";
-import { InlineChipProvider } from "@/components/ui/inline-chip";
+import {
+  InlineChipProvider,
+  type InlineChipResolver,
+} from "@/components/ui/inline-chip";
 import type {
   MentionKindConfig,
   MentionOption,
@@ -38,6 +49,8 @@ import type {
   TextEditOutlineItem,
   TextEditSectionMark,
   TextEditStats,
+  TextEditSuggestion,
+  TextEditWriting,
 } from "@/components/ui/text-edit";
 import { Wrapper } from "./wrapper";
 import { EMBED_PROVIDERS } from "@/lib/embed-providers";
@@ -620,6 +633,126 @@ const SUBMENU_OPTIONS: MentionOption[] = [
   { kind: "agent", id: "a3", label: "Site walk notes" },
   ...PEOPLE,
 ];
+
+const DEALS: MentionOption[] = [
+  { kind: "deal", id: "d1", label: "Office move" },
+  { kind: "deal", id: "d2", label: "Kitchen fit-out" },
+];
+const DEAL_KINDS: MentionKindConfig[] = [
+  { id: "deal", noun: "Deal", plural: "Deals", icon: <Handshake />, order: 0 },
+];
+/** What each field of the deal holds now; the last one is not this reader's to see. */
+const DEAL_FIELDS = [
+  { id: "value", label: "Value", icon: <Euro />, now: "€18,900" },
+  { id: "stage", label: "Stage", icon: <CircleDot />, now: "Proposal" },
+  {
+    id: "close",
+    label: "Expected to close",
+    icon: <Calendar />,
+    now: "31 January",
+  },
+  {
+    id: "company",
+    label: "Company",
+    icon: <Building2 />,
+    now: "Acme",
+  },
+];
+const VALUE_CHIPS: InlineChipResolver = {
+  kinds: {
+    deal: { noun: "Deal", icon: <Handshake /> },
+    value: { noun: "Value", look: "value" },
+  },
+  state: (kind, id) => {
+    if (kind !== "value") return null;
+    if (id.endsWith(".margin")) return { restricted: true };
+    if (id.endsWith(".waiting")) return { loading: true };
+    const now = DEAL_FIELDS.find((each) => id.endsWith(`.${each.id}`))?.now;
+    return now ? { label: now } : null;
+  },
+  href: (kind, id) => `#${kind}-${id}`,
+  preview: (kind, id, { replace }) => {
+    const field = DEAL_FIELDS.find((each) => id.endsWith(`.${each.id}`));
+    if (kind !== "value" || !field) return null;
+    return (
+      <div className="flex flex-col gap-1">
+        <p className="flex items-center gap-2 text-sm font-medium">
+          <Handshake aria-hidden className="size-4 text-muted-foreground" />
+          Office move
+        </p>
+        <p className="text-xs text-muted-foreground">
+          {field.label} · changed yesterday
+        </p>
+        <div className="mt-2 flex gap-1">
+          <Button variant="outline" size="sm">
+            Open the deal
+          </Button>
+          {replace ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground"
+              onClick={() => replace(field.now)}
+            >
+              Make it plain text
+            </Button>
+          ) : null}
+        </div>
+      </div>
+    );
+  },
+};
+
+/**
+ * A record's field in the sentence, always what it holds now. Type `@`, pick a deal, then what of it
+ * to show; Escape, or simply writing on, keeps the name.
+ */
+export function textEditValues(): ReactNode {
+  const [markdown, setMarkdown] = useState(
+    "The offer is [@Value](mention://value/deal.d1.value), fitting included. We hear from them by [@Value](mention://value/deal.d1.close).\n\nOur margin is [@Value](mention://value/deal.d1.margin), and the discount [@Value](mention://value/deal.d1.waiting) is still being asked for. ",
+  );
+  return (
+    <Wrapper className="min-h-96 flex-col items-stretch justify-start gap-6">
+      <InlineChipProvider value={VALUE_CHIPS}>
+        <TextEdit
+          format="markdown"
+          value={markdown}
+          onValueChange={setMarkdown}
+          mentions={{
+            kinds: DEAL_KINDS,
+            search: async (query) =>
+              DEALS.filter((deal) =>
+                deal.label.toLowerCase().includes(query.toLowerCase()),
+              ),
+            fields: (deal) =>
+              deal.id === "d1"
+                ? new Promise((resolve) =>
+                    setTimeout(
+                      () =>
+                        resolve(
+                          DEAL_FIELDS.map(({ id, label, icon, now }) => ({
+                            mention: {
+                              kind: "value",
+                              id: `deal.${deal.id}.${id}`,
+                              label: "Value",
+                            },
+                            label,
+                            icon,
+                            now,
+                          })),
+                        ),
+                      300,
+                    ),
+                  )
+                : null,
+          }}
+          aria-label="Offer with values"
+        />
+        <MarkdownView>{markdown}</MarkdownView>
+      </InlineChipProvider>
+    </Wrapper>
+  );
+}
 
 /**
  * A long `@` menu kept short: Recent first, then a row per submenu. → or Enter opens one, ← or Esc
@@ -1639,6 +1772,405 @@ export function textEditSections(): ReactNode {
         ].join("\n")}
         blocks={MEMORY_BLOCKS}
         sectionHints={PROFILE_HINTS}
+      />
+    </Wrapper>
+  );
+}
+
+const VISIT =
+  "## Next visit\n\nThe visit is on **Tuesday** at 11:30 with the client, before the corridors open.\n\n- Meeting rooms first, floor by floor\n- Then the corridors\n\n## Bring along\n\n- [ ] Ladder for room 27\n- [ ] Two spare drivers";
+
+const VISIT_CHANGES: TextEditSuggestion[] = [
+  { id: "day", from: "Tuesday", to: "Thursday", why: "You said so" },
+  {
+    id: "corridors",
+    from: ", before the corridors open",
+    to: "",
+    why: "Dropped in the call",
+  },
+  {
+    id: "last",
+    place: { below: { quote: "Then the corridors" } },
+    to: "Reception last",
+    why: "Decided in the call",
+    source: { label: "Site visit, 12:40", href: "#suggested-changes" },
+  },
+  {
+    id: "drivers",
+    from: "Two spare drivers",
+    to: "Four spare drivers",
+    why: "Two or four?",
+    sure: "unknown",
+  },
+];
+
+/**
+ * Suggested changes: press one for its Keep and Undo, or put the caret in it and press Alt+Enter.
+ * The value under the text is what is saved: it holds none of them until one is kept.
+ */
+export function textEditSuggestions(): ReactNode {
+  const [value, setValue] = useState(VISIT);
+  const [suggestions, setSuggestions] = useState(VISIT_CHANGES);
+  return (
+    <Wrapper className="flex-col items-stretch gap-4">
+      <TextEdit
+        format="markdown"
+        typeScale="document"
+        aria-label="Next visit"
+        value={value}
+        onValueChange={setValue}
+        suggestions={suggestions}
+        onSuggestionsAnswer={(ids) =>
+          setSuggestions((now) => now.filter(({ id }) => !ids.includes(id)))
+        }
+      />
+      <pre className="overflow-x-auto rounded-block border border-border p-3 text-xs text-muted-foreground">
+        {value}
+      </pre>
+    </Wrapper>
+  );
+}
+
+const LINES =
+  "- Tuesday: the hall\n- Tuesday: the kitchen\n- Friday: the stairs";
+const LINE_CHANGES: TextEditSuggestion[] = [
+  {
+    id: "hall",
+    place: { quote: "Tuesday", suffix: ": the hall" },
+    to: "Wednesday",
+  },
+  { id: "stairs", from: "Friday", to: "Monday" },
+];
+
+/**
+ * Kept by the host (`onSuggestionsKeep`): the editor asks and writes nothing. Here a server takes a
+ * moment, writes the first and refuses the second.
+ */
+export function textEditSuggestionsKeep(): ReactNode {
+  const [value, setValue] = useState(LINES);
+  const [suggestions, setSuggestions] = useState(LINE_CHANGES);
+  const keep = (ids: string[]) =>
+    setTimeout(() => {
+      if (ids.includes("hall"))
+        setValue((now) =>
+          now.replace("Tuesday: the hall", "Wednesday: the hall"),
+        );
+      setSuggestions((now) =>
+        now
+          .filter(({ id }) => !(id === "hall" && ids.includes(id)))
+          .map((each) =>
+            ids.includes(each.id)
+              ? { ...each, refused: "Someone is in this line. Try again" }
+              : each,
+          ),
+      );
+    }, 1200);
+  return (
+    <Wrapper className="flex-col items-stretch">
+      <TextEdit
+        format="markdown"
+        typeScale="document"
+        aria-label="Visits"
+        value={value}
+        onValueChange={setValue}
+        suggestions={suggestions}
+        onSuggestionsKeep={keep}
+        onSuggestionsAnswer={(ids) =>
+          setSuggestions((now) => now.filter(({ id }) => !ids.includes(id)))
+        }
+      />
+    </Wrapper>
+  );
+}
+
+const OFFER =
+  "## Prices\n\nFitting is included. Prices are without tax and hold until 20 January.\n\nWe would like to kindly inform you that the ceiling work is not part of this offer at the present time, and that it would have to be arranged separately by the office itself before our fitting team is able to begin.\n\n## Schedule\n\n- Meeting rooms: 4 to 8 January\n- Handover: 13 January";
+const OFFER_OLD =
+  "We would like to kindly inform you that the ceiling work is not part of this offer at the present time, and that it would have to be arranged separately by the office itself before our fitting team is able to begin.";
+const OFFER_NEW = [
+  "Ceiling work isn't included. The office arranges it before we start fitting.",
+  "The offer leaves out the ceiling. The office has it done before we start.",
+];
+
+/**
+ * Words rewritten in place (`show: "new"`): the old ones shimmer while the new ones are made, and
+ * these come in word by word where they will stand.
+ */
+export function textEditSuggestionRewrite(): ReactNode {
+  const [take, setTake] = useState(0);
+  const [state, setState] = useState<TextEditSuggestion["state"]>();
+  const [asked, setAsked] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const ask = (next: number) => {
+    setAsked(true);
+    setTake(next);
+    setState("working");
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setState("ready"), 1200);
+  };
+  return (
+    <Wrapper className="flex-col items-stretch gap-4">
+      <div>
+        <Button variant="outline" size="sm" onClick={() => ask(0)}>
+          Make it shorter
+        </Button>
+      </div>
+      <TextEdit
+        format="markdown"
+        typeScale="document"
+        aria-label="Offer"
+        defaultValue={OFFER}
+        suggestions={
+          asked
+            ? [
+                {
+                  id: "shorter",
+                  from: OFFER_OLD,
+                  to: state === "working" ? undefined : OFFER_NEW[take % 2],
+                  show: "new",
+                  why: "Shorter",
+                  state,
+                },
+              ]
+            : []
+        }
+        suggestionActions={() => (
+          <Button
+            variant="ghost"
+            className="text-muted-foreground"
+            onClick={() => ask(take + 1)}
+          >
+            Try again
+          </Button>
+        )}
+        onSuggestionsAnswer={() => setAsked(false)}
+      />
+    </Wrapper>
+  );
+}
+
+const PROOF =
+  "## Scope\n\n38 rooms on four floors. We start with the consultng rooms and finish with 38 lights in reception. Examination rooms get 300 lux.\n\n## Schedule\n\nHandover on 13 January, one day befor you open. Since the ceiling work is not part of this offer and has to be finished by others first, we ask you to tell us in time.";
+
+const PROOF_MARKS: TextEditSuggestion[] = [
+  { id: "1", from: "consultng", to: "consulting", hue: "red", show: "mark" },
+  {
+    id: "2",
+    from: "38 lights",
+    to: "22 lights",
+    why: "Two numbers for reception",
+    hue: "blue",
+    show: "mark",
+  },
+  {
+    id: "3",
+    from: "300 lux",
+    to: "500 lux",
+    why: "Examination rooms need 500 lux",
+    hue: "blue",
+    show: "mark",
+    sure: "guess",
+  },
+  { id: "4", from: "befor", to: "before", hue: "red", show: "mark" },
+  {
+    id: "5",
+    from: "Since the ceiling work is not part of this offer and has to be finished by others first, we ask you to tell us in time.",
+    why: "One sentence of 24 words",
+    hue: "gray",
+  },
+];
+
+/**
+ * Marks for a list beside the page (`show: "mark"`): the list has the buttons
+ * (`suggestionControls="none"`) and calls `keepSuggestions` and `undoSuggestions`.
+ */
+export function textEditSuggestionMarks(): ReactNode {
+  const handle = useRef<TextEditHandle>(null);
+  const [suggestions, setSuggestions] = useState(PROOF_MARKS);
+  const [gone, setGone] = useState<string[]>([]);
+  const [active, setActive] = useState<string | null>("2");
+  const rows = suggestions.filter(({ id }) => !gone.includes(id));
+  return (
+    <Wrapper className="flex-col items-stretch gap-6 sm:flex-row sm:items-start">
+      <TextEdit
+        format="markdown"
+        typeScale="document"
+        aria-label="Offer to proofread"
+        className="min-w-0 flex-1"
+        defaultValue={PROOF}
+        handleRef={handle}
+        suggestions={suggestions}
+        suggestionControls="none"
+        activeSuggestionId={active}
+        onSuggestionOpen={setActive}
+        onSuggestionsGone={setGone}
+        onSuggestionsAnswer={(ids) =>
+          setSuggestions((now) => now.filter(({ id }) => !ids.includes(id)))
+        }
+      />
+      <ul className="flex shrink-0 flex-col gap-1 text-sm sm:w-56">
+        {rows.map(({ id, from, to, why }) => (
+          <li key={id} className="flex flex-col items-start gap-1">
+            <Button
+              variant={id === active ? "secondary" : "ghost"}
+              className="w-full justify-start"
+              onClick={() => handle.current?.revealSuggestion(id)}
+            >
+              <span className="truncate">{why ?? `${from} → ${to}`}</span>
+            </Button>
+            {id === active ? (
+              <span className="flex gap-1">
+                {to === undefined ? null : (
+                  <Button
+                    size="sm"
+                    onClick={() => handle.current?.keepSuggestions([id])}
+                  >
+                    Change
+                  </Button>
+                )}
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => handle.current?.undoSuggestions([id])}
+                >
+                  Leave it
+                </Button>
+              </span>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </Wrapper>
+  );
+}
+
+const TEMPLATE =
+  "# Visit report, [company](gap://company.name)\n\n## What is installed\n\n[Number of rooms](gap://rooms) rooms on [floors](gap://floors).\n\n## Next\n\n- [ ] [Who](gap://) sends the notes by [when?](gap://)";
+
+/** Gaps in a template: press one and type over it; Tab goes on to the next. */
+export function textEditGaps(): ReactNode {
+  const [value, setValue] = useState(TEMPLATE);
+  const left = gapsIn(value).length;
+  return (
+    <Wrapper className="flex-col items-stretch gap-4">
+      <TextEdit
+        format="markdown"
+        typeScale="document"
+        aria-label="Visit report"
+        value={value}
+        onValueChange={setValue}
+        gapOffer={({ words }) =>
+          words === "when?"
+            ? {
+                question: "When should the notes be out?",
+                answers: [
+                  { value: "Monday 4 January", note: "everyone is free" },
+                  { value: "Tuesday 5 January", note: "everyone is free" },
+                  { value: "Friday 8 January", note: "3 days to fit" },
+                ],
+                actions: [{ label: "Ask the client", onSelect: () => {} }],
+              }
+            : {
+                actions: [
+                  {
+                    label: "Ask",
+                    icon: <Sparkles aria-hidden />,
+                    onSelect: (fill) =>
+                      fill(words === "company" ? "Acme" : "four"),
+                  },
+                ],
+              }
+        }
+      />
+      <p className="text-sm text-muted-foreground">
+        {left === 0 ? "Nothing left to fill in" : `${left} to fill in`}
+      </p>
+    </Wrapper>
+  );
+}
+
+const REPORT =
+  "## What is installed\n\n38 of **38 rooms** on four floors, tested on 24 December. Every light has its own number on the plan.\n\n## What is left\n\n- [ ] Two rooms on floor 2, waiting for the ceiling\n- [ ] Emergency lights in stair B, by 5 January\n\n## Who to call\n\nThe site office, for everything until the opening on 14 January.";
+
+/** Text that arrives word by word, here in the pieces a model sends. Stop keeps what came. */
+export function textEditWriting(): ReactNode {
+  const handle = useRef<TextEditHandle>(null);
+  const [writing, setWriting] = useState<TextEditWriting | null>(null);
+  const start = () => {
+    const next = handle.current?.write({ at: "end" }) ?? null;
+    if (!next) return;
+    setWriting(next);
+    let at = 0;
+    const send = setInterval(() => {
+      next.add(REPORT.slice(at, (at += 14)));
+      if (at >= REPORT.length) {
+        clearInterval(send);
+        next.end();
+      }
+    }, 60);
+    void next.done.then(() => {
+      clearInterval(send);
+      setWriting(null);
+    });
+  };
+  return (
+    <Wrapper className="flex-col items-stretch gap-4">
+      <div>
+        {writing ? (
+          <Button variant="outline" size="sm" onClick={() => writing.stop()}>
+            Stop
+          </Button>
+        ) : (
+          <Button variant="outline" size="sm" onClick={start}>
+            Write the report
+          </Button>
+        )}
+      </div>
+      <TextEdit
+        format="markdown"
+        typeScale="document"
+        aria-label="Handover note"
+        placeholder="Write something"
+        defaultValue=""
+        handleRef={handle}
+      />
+    </Wrapper>
+  );
+}
+
+/**
+ * Moving blocks: a block goes into a toggle or a callout, a list line out of its list or into
+ * another, and what is inside comes out again. With the + beside the grip (`blockAdd`), Tab that
+ * stays in the text, and a `/` menu that answers a typed wish.
+ */
+export function textEditBlockAdd(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-stretch px-20">
+      <TextEdit
+        format="markdown"
+        typeScale="document"
+        blockAdd
+        tabKey="stay"
+        slashWish={async (query) => {
+          await new Promise((next) => setTimeout(next, 600));
+          return /table/i.test(query)
+            ? {
+                label: "Table: Floor, Fittings, Watts each",
+                description: "2 floors, filled in from this page",
+                icon: <Table2 aria-hidden />,
+                onSelect: ({ insertContent }) =>
+                  insertContent({
+                    type: "paragraph",
+                    content: [{ type: "text", text: `Made from: ${query}` }],
+                  }),
+              }
+            : null;
+        }}
+        aria-label="Lighting plan"
+        defaultValue={
+          "## Scope\n\nThe office has 38 rooms. Lighting in each room is one of three kinds.\n\n> [!NOTE]\n> The lighting survey was done on 11 December.\n\n1. Meeting rooms: warm white, dimmable\n2. Corridors: daylight sensors\n\n<details open><summary>Who was asked</summary>\n\nBoth teams.\n\n</details>\n\n| Floor | Fittings |\n| ----- | -------- |\n| 1     | 64       |\n| 2     | 58       |\n\nPrices are in the quotation."
+        }
       />
     </Wrapper>
   );

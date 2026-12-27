@@ -1,4 +1,4 @@
-// @vegastack suggestion-menu@0.208.1 sha256-u4xO+OhSJIw5nGrSntEKDiPRWnsX8lJ7LPwrsZeDGlk=
+// @vegastack suggestion-menu@0.208.1 sha256-vDW3qn+PaiI6DBqaoqbo2dX+9wZblKzknu3cKziMzls=
 
 "use client";
 
@@ -83,6 +83,11 @@ export interface SuggestionMenuOption {
    * @default undefined
    */
   group?: string;
+  /**
+   * A line above this row, setting it and what follows apart from the row before without a heading.
+   * @default false
+   */
+  separated?: boolean;
   /**
    * Shown but not choosable: muted, `aria-disabled`, and a click or <kbd>Enter</kbd> does nothing
    * (say why in `description`).
@@ -938,9 +943,21 @@ export function SuggestionMenu({
     });
     return runs.map((run, at) => {
       const end = runs[at + 1]?.start ?? all.length;
-      const rows = all
-        .slice(run.start, end)
-        .map((option, offset) => drawRow(option, run.start + offset));
+      const rows = all.slice(run.start, end).map((option, offset) => {
+        const drawn = drawRow(option, run.start + offset);
+        return option.separated ? (
+          <React.Fragment key={option.key}>
+            <div
+              role="presentation"
+              data-slot="suggestion-menu-separator"
+              className="mx-1.5 my-1 h-px bg-border"
+            />
+            {drawn}
+          </React.Fragment>
+        ) : (
+          drawn
+        );
+      });
       if (run.group === undefined)
         return <React.Fragment key={`run-${run.start}`}>{rows}</React.Fragment>;
       const labelId = `${stem}-group-${run.start}`;

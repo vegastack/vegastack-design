@@ -1,4 +1,4 @@
-// @vegastack text-edit-grammar@0.208.0 sha256-7ZWqWd/WMdWWVwrc4l0Yes+EusilIzAPTOu6kBoN6U0=
+// @vegastack text-edit-grammar@0.208.0 sha256-BrSgDKESH1difZRw+MGlD/da14XqhAQfZNThGPlVigc=
 
 /**
  * text-edit-grammar — the constructs VegaStack Markdown v1 carries beyond CommonMark + GFM, as
@@ -407,8 +407,48 @@ export function mentionMarkdown(
   id: string,
   label: string,
 ): string {
-  return `[@${escapeMentionLabel(label.replace(/\s*\n\s*/g, " "))}](mention://${kind}/${id})`;
+  return `[@${escapeMentionLabel(label.replace(/\s+/g, (run) => (run.includes("\n") ? " " : run)))}](mention://${kind}/${id})`;
 }
+
+/* --- gaps --------------------------------------------------------------------------------------*/
+
+/** A piece still to fill in: the words that say what goes there, and the host's own name for it. */
+export interface Gap {
+  words: string;
+  /** What the host fills it from (`company.name`); null when nothing does. */
+  key: string | null;
+}
+
+/** A gap's address: the key letters, digits, `.`, `_`, `-`, or nothing. */
+const GAP_ADDRESS = /^gap:\/\/([A-Za-z0-9][\w.-]{0,63})?$/;
+
+/**
+ * Whether a link is a gap, by its address: with its key, null without one. A gap is stored as the link
+ * it is written as, so an editor that knows nothing of gaps keeps it, its words and its key.
+ *
+ * @example
+ * readGap("gap://company.name"); // { key: "company.name" }
+ * readGap("https://a.test"); // null
+ */
+export function readGap(href: unknown): { key: string | null } | null {
+  const match = typeof href === "string" ? GAP_ADDRESS.exec(href) : null;
+  return match && { key: match[1] ?? null };
+}
+
+/**
+ * The address of a gap with this key; null when it can't be a key.
+ *
+ * @example
+ * gapAddress("company.name"); // "gap://company.name"
+ */
+export function gapAddress(key?: string | null): string | null {
+  const href = `gap://${key ?? ""}`;
+  return readGap(href) && href;
+}
+
+/** How a gap is drawn, in the editor and in `MarkdownView`: orange words over a dotted line. */
+export const GAP_CLASS =
+  "text-tag-orange-text underline decoration-tag-orange decoration-dotted decoration-2 underline-offset-4";
 
 /* --- callouts, toggles, media ------------------------------------------------------------------*/
 
@@ -868,6 +908,7 @@ export function headingSlugText(parts: readonly HeadingPart[]): string {
  * Words and mention tokens as text the reader may see — a heading's outline entry and copy-link
  * label, a comment highlight's quote: each mention reads as `@` and its display label, the token's
  * own (already redacted at parse) or `display`'s (`mentionDisplay`, with the provider's state).
+ * `sign` is what stands before it: nothing before a value (`InlineChipKindConfig.look`).
  *
  * @example
  * headingPartsText(["Plan ", mentionToken("page", "restricted:p9", "Board")]);
@@ -876,9 +917,12 @@ export function headingSlugText(parts: readonly HeadingPart[]): string {
 export function headingPartsText(
   parts: readonly HeadingPart[],
   display: (token: MentionToken) => DisplayLabel = (token) => token.label,
+  sign: (token: MentionToken) => string = () => "@",
 ): string {
   return parts
-    .map((part) => (typeof part === "string" ? part : `@${display(part)}`))
+    .map((part) =>
+      typeof part === "string" ? part : `${sign(part)}${display(part)}`,
+    )
     .join("");
 }
 
@@ -1276,6 +1320,43 @@ export function mapMentionLinks(
 }
 
 /**
+ * `text` cut at its code spans, a span with its backticks at every odd place: a run of backticks, or
+ * as much of it as closes, to the next run that long. What `split(/(?<!\\)((`+)[^]*?\2)/)` cuts, read once.
+ */
+function splitAtCode(text: string): string[] {
+  const runs = Array.from(text.matchAll(/`+/g), ({ 0: { length }, index }) => ({
+    from: index,
+    to: index + length,
+  }));
+  const longest = new Array<number>(runs.length + 1).fill(0);
+  for (let i = runs.length - 1; i >= 0; i--)
+    longest[i] = Math.max(longest[i + 1]!, runs[i]!.to - runs[i]!.from);
+  const parts: string[] = [];
+  let at = 0;
+  for (let i = 0; i < runs.length;) {
+    const { from, to } = runs[i]!;
+    let open = Math.max(at, from);
+    if (text[open - 1] === "\\") open += 1;
+    const ticks = Math.max(0, to - open);
+    const size = Math.max(Math.min(ticks, longest[i + 1]!), ticks >> 1);
+    if (size === 0) {
+      i += 1;
+      continue;
+    }
+    let close = open + size;
+    if (ticks - size < size) {
+      do i += 1;
+      while (runs[i]!.to - runs[i]!.from < size);
+      close = runs[i]!.from;
+    }
+    parts.push(text.slice(at, open), text.slice(open, close + size));
+    at = close + size;
+  }
+  parts.push(text.slice(at));
+  return parts;
+}
+
+/**
  * A text's runs and mention links, in order (`[@Asha Rao](mention://user/u1)` → `{ kind, id, label }`;
  * an empty label reads "Untitled"). Each mention is its token (`mentionToken`): a restricted one
  * reads "Restricted item", never its stored label, however that is written. Text inside a code span
@@ -1293,10 +1374,8 @@ export function mentionParts(text: string): MentionPart[] {
   };
   // Code spans (a backtick run to the next run of the same length) are left alone.
   const read = redactLooseMentions(text);
-  read.split(/(?<!\\)(`+)([\s\S]*?)\1/).forEach((part, index, parts) => {
-    // `split` with two groups yields [text, ticks, code, text, ticks, code, …].
-    if (index % 3 === 1) return push(part + parts[index + 1] + part);
-    if (index % 3 === 2) return;
+  splitAtCode(read).forEach((part, index) => {
+    if (index % 2 === 1) return push(part);
     let from = 0;
     for (const { raw, label, kind, id, index: at } of mentionLinksIn(part)) {
       let slashes = 0;

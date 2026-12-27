@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.208.1 sha256-x9T+AGtJgKGKjbH3ll8JmLQW2HxmuHX4q3PVT0JPQyM=
+// @vegastack markdown-view@0.208.1 sha256-64MY2Fi/BCTu9HK45YEknIJCYB1zOwa7BdGdnGvmz5E=
 
 "use client";
 
@@ -23,6 +23,7 @@ import { useAnnouncer } from "@/components/ui/use-announcer";
 import {
   InlineChip,
   inlineChipHeadingText,
+  inlineChipSign,
   mentionDisplay,
   useInlineChipResolver,
   type InlineChipLinkPreview,
@@ -1605,7 +1606,9 @@ export function MarkdownAnnotationName({
   const name = template
     .replace(/\uE000(\d+)\uE001/g, (_, at: string) => {
       const mention = mentions[Number(at)];
-      return mention ? `@${mentionDisplay(mention, resolver).label}` : "";
+      return mention
+        ? `${inlineChipSign(mention.kind, resolver)}${mentionDisplay(mention, resolver).label}`
+        : "";
     })
     // A mark the host's words cut in half reads as nothing.
     .replace(/[\uE000\uE001]\d*/g, "");
