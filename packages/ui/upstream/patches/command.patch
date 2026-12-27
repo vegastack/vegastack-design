@@ -104,7 +104,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/command.tsx b/command.tsx
-index 5cb64c9..77f435a 100644
+index 5cb64c9..981dd13 100644
 --- a/command.tsx
 +++ b/command.tsx
 @@ -1,8 +1,9 @@
@@ -430,7 +430,7 @@ index 5cb64c9..77f435a 100644
  }) {
    return (
      <Dialog {...props}>
-@@ -55,29 +300,61 @@ function CommandDialog({
+@@ -55,67 +300,414 @@ function CommandDialog({
        </DialogHeader>
        <DialogContent
          className={cn(
@@ -483,7 +483,7 @@ index 5cb64c9..77f435a 100644
 +          "h-8! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:ps-2!",
 +          // OVL-11: in a popover the field has no box of its own: the open row of `panel-search`, on
 +          // the rows' line, with a hairline under it.
-+          "in-data-[slot=popover-positioner]:border-0 in-data-[slot=popover-positioner]:bg-transparent dark:in-data-[slot=popover-positioner]:bg-transparent",
++          "in-data-[slot=popover-positioner]:h-full! in-data-[slot=popover-positioner]:border-0 in-data-[slot=popover-positioner]:bg-transparent dark:in-data-[slot=popover-positioner]:bg-transparent",
 +          shape === "rect" && "rounded-item!",
 +        )}
 +      >
@@ -501,7 +501,9 @@ index 5cb64c9..77f435a 100644
            )}
            {...props}
          />
-@@ -86,36 +363,351 @@ function CommandInput({
+         <InputGroupAddon>
+-          <SearchIcon className="size-4 shrink-0 opacity-50" />
++          <SearchIcon className="size-4 shrink-0 opacity-50 in-data-[slot=popover-positioner]:opacity-100" />
          </InputGroupAddon>
        </InputGroup>
      </div>

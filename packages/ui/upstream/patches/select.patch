@@ -89,10 +89,10 @@
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
 diff --git a/select.tsx b/select.tsx
-index e8a22e1..64ac306 100644
+index e8a22e1..7e9d560 100644
 --- a/select.tsx
 +++ b/select.tsx
-@@ -1,47 +1,368 @@
+@@ -1,47 +1,379 @@
 -"use client"
 +"use client";
  
@@ -220,8 +220,10 @@ index e8a22e1..64ac306 100644
 +  const valueFace =
 +    drawn?.(list[0]) ??
 +    (chips
-+      ? list.map((item) => (
-+          <PickedChip key={itemToKey(item)}>{label(item)}</PickedChip>
++      ? list.map((item, i) => (
++          <PickedChip key={itemToKey(item)} last={i === list.length - 1}>
++            {label(item)}
++          </PickedChip>
 +        ))
 +      : text || placeholder);
 +  const face =
@@ -275,7 +277,8 @@ index e8a22e1..64ac306 100644
 +          wrap={props.wrap}
 +          className={cn(
 +            "justify-start pe-9 *:last:absolute *:last:end-2.5",
-+            props.flat && "border-transparent",
++            props.flat &&
++              "border-transparent not-aria-invalid:hover:not-disabled:border-transparent dark:not-aria-invalid:border-transparent dark:not-aria-invalid:hover:not-disabled:border-transparent",
 +            props.className,
 +          )}
 +          onFocus={() => (intent.current.focused = true)}
@@ -309,13 +312,21 @@ index e8a22e1..64ac306 100644
 + * One pick of a multiple choice whose field shows the whole answer (`wrap`): a quiet chip, its words
 + * in full. The control corner is a pill on one line and stays a corner on two. It lives here, not in the lazy picker, so the stand-in draws the same face.
 + */
-+export function PickedChip({ children }: { children: React.ReactNode }) {
++export function PickedChip({
++  last = false,
++  children,
++}: {
++  /** Nothing follows it: a screen reader hears a comma after the others. @default false */
++  last?: boolean;
++  children: React.ReactNode;
++}) {
 +  return (
 +    <span
 +      data-slot="picked-chip"
 +      className="inline-flex min-h-5 max-w-full items-center rounded-control bg-secondary px-1.75 text-small text-secondary-foreground wrap-anywhere"
 +    >
 +      {children}
++      {last ? null : <span className="sr-only">, </span>}
 +    </span>
 +  );
 +}
@@ -474,7 +485,7 @@ index e8a22e1..64ac306 100644
        )}
        {...props}
      >
-@@ -52,7 +373,37 @@ function SelectTrigger({
+@@ -52,7 +384,37 @@ function SelectTrigger({
          }
        />
      </SelectPrimitive.Trigger>
@@ -513,7 +524,7 @@ index e8a22e1..64ac306 100644
  }
  
  function SelectContent({
-@@ -63,35 +414,138 @@ function SelectContent({
+@@ -63,35 +425,138 @@ function SelectContent({
    align = "center",
    alignOffset = 0,
    alignItemWithTrigger = true,
@@ -659,7 +670,7 @@ index e8a22e1..64ac306 100644
  }
  
  function SelectLabel({
-@@ -101,10 +555,13 @@ function SelectLabel({
+@@ -101,10 +566,13 @@ function SelectLabel({
    return (
      <SelectPrimitive.GroupLabel
        data-slot="select-label"
@@ -675,7 +686,7 @@ index e8a22e1..64ac306 100644
  }
  
  function SelectItem({
-@@ -112,27 +569,31 @@ function SelectItem({
+@@ -112,27 +580,31 @@ function SelectItem({
    children,
    ...props
  }: SelectPrimitive.Item.Props) {
@@ -726,7 +737,7 @@ index e8a22e1..64ac306 100644
  }
  
  function SelectSeparator({
-@@ -142,10 +603,13 @@ function SelectSeparator({
+@@ -142,10 +614,13 @@ function SelectSeparator({
    return (
      <SelectPrimitive.Separator
        data-slot="select-separator"
@@ -742,7 +753,7 @@ index e8a22e1..64ac306 100644
  }
  
  function SelectScrollUpButton({
-@@ -157,14 +621,13 @@ function SelectScrollUpButton({
+@@ -157,14 +632,13 @@ function SelectScrollUpButton({
        data-slot="select-scroll-up-button"
        className={cn(
          "top-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -760,7 +771,7 @@ index e8a22e1..64ac306 100644
  }
  
  function SelectScrollDownButton({
-@@ -176,14 +639,13 @@ function SelectScrollDownButton({
+@@ -176,14 +650,13 @@ function SelectScrollDownButton({
        data-slot="select-scroll-down-button"
        className={cn(
          "bottom-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -778,7 +789,7 @@ index e8a22e1..64ac306 100644
  }
  
  export {
-@@ -197,4 +659,72 @@ export {
+@@ -197,4 +670,72 @@ export {
    SelectSeparator,
    SelectTrigger,
    SelectValue,

@@ -2123,7 +2123,7 @@
         "whenToUse": "Choosing from a large or dynamic set that benefits from typing to narrow it down — searchable pickers, tag/label multi-select, async-loaded results. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
         "whenNotToUse": "A small, fixed set with no need to search (Select), boolean on/off (Switch), or a few always-visible options (radios/checkboxes).",
         "version": "0.211.0",
-        "integrity": "sha256-JmwN6C8DQOngwRQexFP0iAeM2uPowlkGFVqNzdCiWZg="
+        "integrity": "sha256-N/wz+vsA3q6z1rqtdBcE20ywnaf+atbFu+j85j4cbs8="
       }
     },
     {
@@ -2162,7 +2162,7 @@
         "whenToUse": "A keyboard-first command palette — global ⌘K, action launchers, a filtered list of things to do or go to — including a large palette over server results, with a loading status, two-line results and a footer of key hints.",
         "whenNotToUse": "Picking a form value, and never a multi-select — Command's check mark is visual only (Select, with search for a long list, or Combobox) — or a small static action menu (DropdownMenu).",
         "version": "0.211.0",
-        "integrity": "sha256-IXE3b8oCM0ZUaE18PUfHlHcp0x5sShJ4sOlAbHz9YPE="
+        "integrity": "sha256-GnAqe0+GzWnn1n51ffCiSZQ//5chQ7kMFEk1wrfFyAQ="
       }
     },
     {
@@ -4392,7 +4392,7 @@
         "whenToUse": "A popup or an uploader of ours that hands the focus back to its trigger.",
         "whenNotToUse": "Hiding the focus of a control the keyboard is on — never.",
         "version": "0.210.0",
-        "integrity": "sha256-ch1uur7Qw6ioar2HGfpIedLflHFMECOqN2e+NFXQWjk="
+        "integrity": "sha256-lPaRfEHHCfwpbCVm9ngl//SiU3iuOngjRsdsIdTlhl4="
       }
     },
     {
@@ -20156,7 +20156,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.211.0",
-        "integrity": "sha256-Ej99slFQJV2Gd/+L7BSsofhx6P9A6ebl/KeeFSY2+AE="
+        "integrity": "sha256-N35/fL+A89YVIVwNzA27WIqPmY8vNDCmdazR9IgIJ+Y="
       }
     },
     {
@@ -20255,7 +20255,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), or free-text/async search (Combobox).",
         "version": "0.211.0",
-        "integrity": "sha256-d/tFD5qIgCkizHzvsYnY/CE2MRdFjEL2Vxv0gS5Z4zk="
+        "integrity": "sha256-+effGaWzI8ZV25SrctpCP3++v5hLI3BP97x/IJwEwOU="
       }
     },
     {
@@ -23286,7 +23286,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and ModelEffortMenu in ComposerActionsStart, the mic and Send in ComposerActionsEnd.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer, the same box without a model), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.211.0",
-        "integrity": "sha256-3GPxJX+CHVqkhq2GmMFIRx6Vm8YtEp4GPj6YKFoTfIM="
+        "integrity": "sha256-JIAuZlve1BTmTvD/Pu2ofRkxb55KS/2SabGCbjAGC8s="
       }
     },
     {

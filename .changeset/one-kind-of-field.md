@@ -4,7 +4,7 @@
 
 🔧 **One look for every field and list.** One look for every field of a form, one search row in every list, and a new picker for our drawings.
 
-- **One search row in every list:** `SearchableSelect`, `RecordPicker`, `CommandInput` in a popover and `PanelSearch` draw the same row, with a hairline between the search and what it filters; 44px on a touch screen.
+- **One search row in every list:** `SearchableSelect`, `RecordPicker`, `CommandInput` in a popover, `ComboboxInput` in its list and `PanelSearch` draw the same row, with a hairline between the search and what it filters; 44px on a touch screen.
 - **Fields look alike:** `Select`, `SearchableSelect`, `DatePicker`, `DateTimePicker` and `PeoplePicker` take `Input`'s ground, edge and hover (`field-trigger`) and no longer turn grey under the pointer or while open. Their arrow is one chevron, in one place. An `InputGroup`'s leading icon stands on the fields' text line.
 - **`SearchableSelect` with `multiple` and `wrap`:** every pick shows as a chip and the field grows with them. Without `wrap` the field stays one line ("3 selected").
 - **A list is as wide as its field**, not 28px wider.

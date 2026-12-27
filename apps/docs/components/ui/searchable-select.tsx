@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.211.0 sha256-Ej99slFQJV2Gd/+L7BSsofhx6P9A6ebl/KeeFSY2+AE=
+// @vegastack searchable-select@0.211.0 sha256-N35/fL+A89YVIVwNzA27WIqPmY8vNDCmdazR9IgIJ+Y=
 
 "use client";
 
@@ -1270,8 +1270,11 @@ export function SearchableSelect<
                       {!isMultiple
                         ? textFace(face(list[0]!), wrap)
                         : wrap
-                          ? list.map((item) => (
-                              <PickedChip key={itemToKey(item)}>
+                          ? list.map((item, i) => (
+                              <PickedChip
+                                key={itemToKey(item)}
+                                last={i === list.length - 1}
+                              >
                                 {itemToStringLabel(item)}
                               </PickedChip>
                             ))

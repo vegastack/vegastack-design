@@ -1,4 +1,4 @@
-// @vegastack command@0.211.0 sha256-IXE3b8oCM0ZUaE18PUfHlHcp0x5sShJ4sOlAbHz9YPE=
+// @vegastack command@0.211.0 sha256-GnAqe0+GzWnn1n51ffCiSZQ//5chQ7kMFEk1wrfFyAQ=
 
 "use client";
 
@@ -344,7 +344,7 @@ function CommandInput({
           "h-8! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:ps-2!",
           // OVL-11: in a popover the field has no box of its own: the open row of `panel-search`, on
           // the rows' line, with a hairline under it.
-          "in-data-[slot=popover-positioner]:border-0 in-data-[slot=popover-positioner]:bg-transparent dark:in-data-[slot=popover-positioner]:bg-transparent",
+          "in-data-[slot=popover-positioner]:h-full! in-data-[slot=popover-positioner]:border-0 in-data-[slot=popover-positioner]:bg-transparent dark:in-data-[slot=popover-positioner]:bg-transparent",
           shape === "rect" && "rounded-item!",
         )}
       >
@@ -361,7 +361,7 @@ function CommandInput({
           {...props}
         />
         <InputGroupAddon>
-          <SearchIcon className="size-4 shrink-0 opacity-50" />
+          <SearchIcon className="size-4 shrink-0 opacity-50 in-data-[slot=popover-positioner]:opacity-100" />
         </InputGroupAddon>
       </InputGroup>
     </div>

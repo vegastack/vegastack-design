@@ -1,4 +1,4 @@
-// @vegastack select@0.211.0 sha256-d/tFD5qIgCkizHzvsYnY/CE2MRdFjEL2Vxv0gS5Z4zk=
+// @vegastack select@0.211.0 sha256-+effGaWzI8ZV25SrctpCP3++v5hLI3BP97x/IJwEwOU=
 
 "use client";
 
@@ -121,8 +121,10 @@ function SelectStandIn({
   const valueFace =
     drawn?.(list[0]) ??
     (chips
-      ? list.map((item) => (
-          <PickedChip key={itemToKey(item)}>{label(item)}</PickedChip>
+      ? list.map((item, i) => (
+          <PickedChip key={itemToKey(item)} last={i === list.length - 1}>
+            {label(item)}
+          </PickedChip>
         ))
       : text || placeholder);
   const face =
@@ -176,7 +178,8 @@ function SelectStandIn({
           wrap={props.wrap}
           className={cn(
             "justify-start pe-9 *:last:absolute *:last:end-2.5",
-            props.flat && "border-transparent",
+            props.flat &&
+              "border-transparent not-aria-invalid:hover:not-disabled:border-transparent dark:not-aria-invalid:border-transparent dark:not-aria-invalid:hover:not-disabled:border-transparent",
             props.className,
           )}
           onFocus={() => (intent.current.focused = true)}
@@ -210,13 +213,21 @@ function SelectStandIn({
  * One pick of a multiple choice whose field shows the whole answer (`wrap`): a quiet chip, its words
  * in full. The control corner is a pill on one line and stays a corner on two. It lives here, not in the lazy picker, so the stand-in draws the same face.
  */
-export function PickedChip({ children }: { children: React.ReactNode }) {
+export function PickedChip({
+  last = false,
+  children,
+}: {
+  /** Nothing follows it: a screen reader hears a comma after the others. @default false */
+  last?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <span
       data-slot="picked-chip"
       className="inline-flex min-h-5 max-w-full items-center rounded-control bg-secondary px-1.75 text-small text-secondary-foreground wrap-anywhere"
     >
       {children}
+      {last ? null : <span className="sr-only">, </span>}
     </span>
   );
 }

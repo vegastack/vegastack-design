@@ -1,4 +1,4 @@
-// @vegastack quiet-focus@0.210.0 sha256-ch1uur7Qw6ioar2HGfpIedLflHFMECOqN2e+NFXQWjk=
+// @vegastack quiet-focus@0.210.0 sha256-lPaRfEHHCfwpbCVm9ngl//SiU3iuOngjRsdsIdTlhl4=
 
 "use client";
 
@@ -16,27 +16,43 @@ import * as React from "react";
 
 let pointerWasLast = false;
 let watching = false;
+/** The one element without its tint: only one has the focus. */
+let quiet: HTMLElement | null = null;
 
-/** One pair of listeners for the page: which of the two a person used last. */
+function end() {
+  quiet?.style.removeProperty("--state-focus");
+  quiet?.removeEventListener("blur", left);
+  quiet = null;
+}
+
+function left() {
+  // The window lost the focus (a file window opened): the element gets it back with it.
+  if (document.activeElement !== quiet) end();
+}
+
+/** One pair of listeners for the page, however many triggers: what a person used last. */
 function watch() {
   if (watching) return;
   watching = true;
   window.addEventListener("pointerdown", () => (pointerWasLast = true), true);
-  window.addEventListener("keydown", () => (pointerWasLast = false), true);
+  window.addEventListener(
+    "keydown",
+    () => {
+      pointerWasLast = false;
+      end();
+    },
+    true,
+  );
 }
 
 /** No tint on `element` until the next key, or until it loses the focus it has. */
 export function quietFocus(element: HTMLElement) {
+  watch();
+  if (quiet === element) return;
+  end();
+  quiet = element;
   element.style.setProperty("--state-focus", "transparent");
-  const end = (event: Event) => {
-    // The window lost the focus (a file window opened): the element gets it back with it.
-    if (event.type === "blur" && document.activeElement === element) return;
-    element.style.removeProperty("--state-focus");
-    element.removeEventListener("blur", end);
-    window.removeEventListener("keydown", end, true);
-  };
-  element.addEventListener("blur", end);
-  window.addEventListener("keydown", end, true);
+  element.addEventListener("blur", left);
 }
 
 /** A trigger's `onFocus`: quiet when a pointer was used last, whoever moves the focus. */

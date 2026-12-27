@@ -75033,7 +75033,7 @@
       "title": "Illustration Picker",
       "summary": "Choose one of our drawings for a page somebody makes: the drawing is the trigger, tiles offer the ones that suit, and none is a choice.",
       "status": "stable",
-      "since": "0.23.127",
+      "since": "0.212.0",
       "family": "overlay",
       "wave": "Overlays",
       "sourceFiles": ["packages/ui/registry/ui/illustration-picker.tsx"],
@@ -75080,17 +75080,8 @@
       "states": {
         "behavior": {
           "status": "observed",
-          "values": [
-            "default",
-            "active",
-            "disabled",
-            "error",
-            "pressed",
-            "range",
-            "selected",
-            "success"
-          ],
-          "evidence": "Observed from branches, state attributes, and inline source contract."
+          "values": ["default", "disabled", "selected"],
+          "evidence": "The chosen drawing, none, and a disabled trigger."
         },
         "accessibility": {
           "status": "observed",
@@ -75099,8 +75090,8 @@
         },
         "visual": {
           "status": "observed",
-          "values": ["default", "hover", "error", "success"],
-          "evidence": "Observed from token classes, state selectors, or visual branches."
+          "values": ["default", "hover", "selected"],
+          "evidence": "Tile hover fill and the chosen tile's edge."
         }
       },
       "responsive": {
