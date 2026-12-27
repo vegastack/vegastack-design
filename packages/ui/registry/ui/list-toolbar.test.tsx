@@ -1055,6 +1055,15 @@ test("a set tool shows a dot, never a number: its count is in its tooltip and it
   expect(node.hasAttribute("data-dot")).toBe(true);
   expect(node.textContent).not.toMatch(/\d/);
   expect(node.getAttribute("aria-label")).toContain("2 active");
+  // The set icon is drawn in ink, the resting one in grey: the computed colour, light and dark.
+  const sortNode = screen.getByRole("button", { name: /^Sort/ }).element();
+  const ink = (el: Element) => getComputedStyle(el.querySelector("svg")!).color;
+  for (const dark of [false, true]) {
+    document.documentElement.classList.toggle("dark", dark);
+    expect(ink(node)).toBe(getComputedStyle(node).color);
+    expect(ink(node)).not.toBe(ink(sortNode));
+  }
+  document.documentElement.classList.remove("dark");
   await filter.hover();
   await vi.waitFor(() =>
     expect(

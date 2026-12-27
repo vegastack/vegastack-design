@@ -1388,8 +1388,9 @@ export function ScopeTabs<K extends string = string>({
                 variant === "capsule"
                   ? "h-8 rounded-capsule px-3.5 text-sm"
                   : phoneMenu
-                    ? // A phone toolbar's views: the current one, filled, at a button's 36px.
-                      "h-9 rounded-control bg-state-tile ps-3 pe-2 text-sm"
+                    ? // A phone toolbar's views: the current one, filled, at a button's 36px, its
+                      // icon in ink (more specific than the ghost button's grey).
+                      "h-9 rounded-control bg-state-tile ps-3 pe-2 text-sm [&_span_svg:not([class*='text-']):not([data-icon-tone])]:text-foreground"
                     : "h-7 rounded-segment px-2.5 text-small",
               )}
             >
@@ -1455,10 +1456,22 @@ export function ScopeTabs<K extends string = string>({
               {tabMenu}
             </>
           ) : null}
-          {phoneMenu && createGroup && !createInTab && !merged ? (
+          {phoneMenu && onCreate && !createInTab && !merged ? (
             <>
               <DropdownMenuSeparator />
-              {createGroup}
+              {/* "New view" with its +, where the views' icons stand. */}
+              <DropdownMenuGroup>
+                {kinds.map((kind) => (
+                  <DropdownMenuItem
+                    key={kind.value}
+                    data-slot="scope-tabs-create-item"
+                    onClick={() => onCreate(kind.value)}
+                  >
+                    {kind.icon ?? <Plus aria-hidden />}
+                    {kind.label}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuGroup>
             </>
           ) : null}
         </DropdownMenuContent>
