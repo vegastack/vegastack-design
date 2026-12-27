@@ -580,8 +580,15 @@ export function ListToolbarButton({
 
 /** Props accepted by `ListToolbarPopover`. */
 export interface ListToolbarPopoverProps {
-  /** The trigger — usually a `ListToolbarButton`. */
-  trigger: React.ReactElement;
+  /** The trigger — usually a `ListToolbarButton`. Leave it out with `anchor`. */
+  trigger?: React.ReactElement;
+  /**
+   * Open beside this element instead of a trigger of its own — a table column's menu opening
+   * Filter or Sort for that column. Pair it with `open` and `onOpenChange`; on a phone the sheet
+   * needs no anchor.
+   * @default undefined
+   */
+  anchor?: React.ComponentProps<typeof PopoverContent>["anchor"];
   /** The surface's name: the sheet's title on a phone, the popover's accessible name. */
   title: string;
   /** The body. */
@@ -710,6 +717,7 @@ function ListToolbarSheetHeader({
 
 export function ListToolbarPopover({
   trigger,
+  anchor,
   title,
   children,
   size = "default",
@@ -728,7 +736,7 @@ export function ListToolbarPopover({
   if (phone)
     return (
       <Drawer showSwipeHandle open={open} onOpenChange={onOpenChange}>
-        <DrawerTrigger render={trigger} />
+        {trigger ? <DrawerTrigger render={trigger} /> : null}
         <DrawerContent showCloseButton={!head?.onBack} data-slot={dataSlot}>
           <ListToolbarSheetHeader
             title={title}
@@ -757,9 +765,10 @@ export function ListToolbarPopover({
     );
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger render={trigger} />
+      {trigger ? <PopoverTrigger render={trigger} /> : null}
       <PopoverContent
         align={align}
+        anchor={anchor}
         // Kept inside the page, not under the shell's bars.
         collisionBoundary="page"
         size={size === "lg" ? "default" : size}

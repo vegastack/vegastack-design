@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.211.0 sha256-tsweL75scwUToYbz395AknguMKC0rkxp+PeP12tIhTE=
+// @vegastack add-filter-menu@0.211.0 sha256-sneM8q15Pyx+ZC6rYBK4yA3oA0wzxmm+NkndrAwgVgs=
 
 "use client";
 
@@ -28,6 +28,7 @@ import { Input } from "@/components/ui/input";
 import {
   ListToolbarDrillHeader,
   ListToolbarPopover,
+  type ListToolbarPopoverProps,
 } from "@/components/ui/list-toolbar";
 import { FieldCounter } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
@@ -239,6 +240,12 @@ export interface AddFilterMenuProps {
    */
   trigger?: React.ReactElement;
   /**
+   * Open beside this element, with no trigger of its own: a table column's menu opens Filter for
+   * that column (with `open`, `onOpenChange` and the column's field). Wins over `trigger`.
+   * @default undefined
+   */
+  anchor?: ListToolbarPopoverProps["anchor"];
+  /**
    * The text the input opens with — the last AI prompt when "Edit filters" reopens the menu from
    * a list with no results. Each opening starts from it.
    * @default ""
@@ -290,6 +297,7 @@ export function AddFilterMenu({
   open: openProp,
   onOpenChange,
   trigger: triggerProp,
+  anchor,
   initialQuery = "",
   labels: labelsProp,
 }: AddFilterMenuProps) {
@@ -791,21 +799,24 @@ export function AddFilterMenu({
       open={open}
       onOpenChange={setOpen}
       data-slot="add-filter-menu-content"
+      anchor={anchor}
       trigger={
-        triggerProp ?? (
-          <Button
-            variant="ghost"
-            size="sm"
-            data-slot="add-filter-menu-trigger"
-            className={cn(
-              FILTER_ROW_ACTION,
-              "aria-expanded:bg-state-selected aria-expanded:text-foreground",
-            )}
-          >
-            <Plus aria-hidden />
-            {labels.filter}
-          </Button>
-        )
+        anchor != null
+          ? undefined
+          : (triggerProp ?? (
+              <Button
+                variant="ghost"
+                size="sm"
+                data-slot="add-filter-menu-trigger"
+                className={cn(
+                  FILTER_ROW_ACTION,
+                  "aria-expanded:bg-state-selected aria-expanded:text-foreground",
+                )}
+              >
+                <Plus aria-hidden />
+                {labels.filter}
+              </Button>
+            ))
       }
     >
       {body}
