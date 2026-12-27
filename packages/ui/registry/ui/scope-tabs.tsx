@@ -1376,7 +1376,9 @@ export function ScopeTabs<K extends string = string>({
                 foldedOnPhone && !folded && "sm:hidden",
                 variant === "capsule"
                   ? "h-8 rounded-capsule px-3.5 text-sm"
-                  : "h-7 rounded-segment px-2.5 text-small",
+                  : // The current tab, filled as a current tab is; on a phone the view menu's
+                    // 36px (a button's large height).
+                    "h-7 rounded-segment bg-state-tile px-2.5 text-small max-sm:h-9 max-sm:rounded-control max-sm:ps-3 max-sm:pe-2 max-sm:text-sm",
               )}
             >
               {currentItem ? (
