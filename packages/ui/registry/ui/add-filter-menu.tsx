@@ -545,8 +545,9 @@ export function AddFilterMenu({
         }
         className="flex min-w-0 flex-col"
       >
-        {/* The header stands over a hairline, as the search row does on the first page. */}
-        <div className="-mx-1.25 -mt-1.25 mb-1.25 border-b border-border px-1.25 py-1">
+        {/* The header stands over a hairline, as the search row does on the first page. On a
+            phone it is the sheet's own head, and this box is empty and gone. */}
+        <div className="-mx-1.25 -mt-1.25 mb-1.25 border-b border-border px-1.25 py-1 empty:hidden">
           <ListToolbarDrillHeader
             title={drilledTitle}
             backLabel={labels.back}

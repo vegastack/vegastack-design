@@ -760,6 +760,8 @@ export function ListToolbarPopover({
       <PopoverTrigger render={trigger} />
       <PopoverContent
         align={align}
+        // Kept inside the page, not under the shell's bars.
+        collisionBoundary="page"
         size={size === "lg" ? "default" : size}
         aria-label={title}
         data-slot={dataSlot}

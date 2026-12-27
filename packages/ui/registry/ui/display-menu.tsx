@@ -530,9 +530,9 @@ export function DisplayMenu({
         <DisplaySectionLabel id={layoutId}>{labels.layout}</DisplaySectionLabel>
         <ToggleGroup
           data-slot="display-menu-layout"
-          variant="outline"
-          size="sm"
-          spacing={0}
+          // The same segmented choice as Row height and Match all | any.
+          variant="segmented"
+          spacing={0.5}
           deselectable={false}
           value={[layout.value]}
           onValueChange={(next) => {
@@ -540,7 +540,7 @@ export function DisplayMenu({
             if (value && layout.options.includes(value))
               layout.onValueChange(value);
           }}
-          className="w-full px-2"
+          className="mx-2 w-auto"
         >
           {layout.options.map((option) => (
             <ToggleGroupItem key={option} value={option} className="flex-1">
@@ -569,11 +569,10 @@ export function DisplayMenu({
         label={labels.rowHeight}
         labelId={rowHeightId}
       >
-        {/* A segmented choice: a quiet track, the chosen height raised on it. */}
         <ToggleGroup
           data-slot="display-menu-row-height"
           aria-labelledby={rowHeightId}
-          size="sm"
+          variant="segmented"
           spacing={0.5}
           deselectable={false}
           value={[rowHeight.value]}
@@ -581,14 +580,9 @@ export function DisplayMenu({
             const value = next[0];
             if (typeof value === "string") rowHeight.onValueChange(value);
           }}
-          className="rounded-control bg-muted p-0.5"
         >
           {rowHeight.options.map((option) => (
-            <ToggleGroupItem
-              key={option.value}
-              value={option.value}
-              className="h-6 min-w-0 rounded-segment px-2 text-muted-foreground aria-pressed:bg-popover aria-pressed:shadow-xs dark:aria-pressed:bg-foreground/10 dark:aria-pressed:shadow-none"
-            >
+            <ToggleGroupItem key={option.value} value={option.value}>
               {option.label}
             </ToggleGroupItem>
           ))}
