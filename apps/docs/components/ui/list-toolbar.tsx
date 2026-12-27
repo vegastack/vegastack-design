@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.212.0 sha256-fBJiAjBBoHb5vk+bWP2/oHQq9+QjMRZGE9vOxsGBM9k=
+// @vegastack list-toolbar@0.212.0 sha256-OaOIbHVIf4K+qVE3fTcEGciJvwdq1l/WTLOL5V7hTho=
 
 "use client";
 
@@ -2028,6 +2028,9 @@ export function ListToolbar({
           // search field and the tools.
           compact ? "*:h-7" : "*:h-8",
           cssFold(4)?.hide,
+          // Under an inline search that covers the views, out of sight and reach too.
+          inline && covering && "invisible",
+          inline && coversRow && "max-sm:invisible",
         )}
       >
         {state}

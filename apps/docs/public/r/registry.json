@@ -2791,7 +2791,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.212.0",
-        "integrity": "sha256-fBJiAjBBoHb5vk+bWP2/oHQq9+QjMRZGE9vOxsGBM9k="
+        "integrity": "sha256-OaOIbHVIf4K+qVE3fTcEGciJvwdq1l/WTLOL5V7hTho="
       }
     },
     {
@@ -2835,7 +2835,7 @@
         "whenToUse": "The filters a ListToolbar's Filter tool opens: facets, applied chips, the AI note.",
         "whenNotToUse": "A single search box, or a condition builder (FilterBuilder in a dialog).",
         "version": "0.211.0",
-        "integrity": "sha256-s+uKKPMKiXRMHgW+XYJfPdyo510ayJMqz+KH90WrHF4="
+        "integrity": "sha256-D+DwJkpL1oJAuZW2kKKyVLslq9BQI8br4VTHvEiE9Zs="
       }
     },
     {
@@ -28261,7 +28261,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.212.0",
-        "integrity": "sha256-oBX6CyB0FlTqPp/w8+bMiSKriPWZiSHNzeI8D5TEBH4="
+        "integrity": "sha256-ddTLLqNyXYzucvOGoYb7ifMCqKAsav8+BMkfiuKoL9Q="
       }
     },
     {

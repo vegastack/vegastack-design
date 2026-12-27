@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.212.0 sha256-oBX6CyB0FlTqPp/w8+bMiSKriPWZiSHNzeI8D5TEBH4=
+// @vegastack scope-tabs@0.212.0 sha256-ddTLLqNyXYzucvOGoYb7ifMCqKAsav8+BMkfiuKoL9Q=
 
 "use client";
 
@@ -1094,7 +1094,8 @@ export function ScopeTabs<K extends string = string>({
         <React.Fragment key={kind.value}>
           {kind.apart ? <DropdownMenuSeparator /> : null}
           <DropdownMenuItem onClick={() => onCreate(kind.value)}>
-            {kind.icon}
+            {/* A lone kind is "New view" itself: its +, where the views' icons stand. */}
+            {kind.icon ?? (kinds.length === 1 ? <Plus aria-hidden /> : null)}
             {kind.description ? (
               <ItemContent>
                 <ItemTitle>{kind.label}</ItemTitle>
@@ -1456,22 +1457,10 @@ export function ScopeTabs<K extends string = string>({
               {tabMenu}
             </>
           ) : null}
-          {phoneMenu && onCreate && !createInTab && !merged ? (
+          {phoneMenu && createGroup && !createInTab && !merged ? (
             <>
               <DropdownMenuSeparator />
-              {/* "New view" with its +, where the views' icons stand. */}
-              <DropdownMenuGroup>
-                {kinds.map((kind) => (
-                  <DropdownMenuItem
-                    key={kind.value}
-                    data-slot="scope-tabs-create-item"
-                    onClick={() => onCreate(kind.value)}
-                  >
-                    {kind.icon ?? <Plus aria-hidden />}
-                    {kind.label}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuGroup>
+              {createGroup}
             </>
           ) : null}
         </DropdownMenuContent>
