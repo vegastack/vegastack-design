@@ -52,6 +52,88 @@ const grainOf = (name) =>
 /** The noise of the grain, one tile of 200 by 200 that repeats without a seam. */
 const GRAIN_TILE = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.5"/></filter><rect width="200" height="200" filter="url(#grain)"/></svg>`;
 
+/** Paint attributes that may hold a colour, and the opacity attribute each one pairs with. */
+const PAINT = {
+  fill: "fill-opacity",
+  stroke: "stroke-opacity",
+  "stop-color": "stop-opacity",
+  "flood-color": "flood-opacity",
+};
+
+/** What `flutter_svg` reads in a paint attribute; anything else it draws wrongly without a word. */
+const READABLE =
+  /^(#[0-9a-f]{3}|#[0-9a-f]{6}|none|currentColor|url\(#[\w-]+\))$/i;
+
+const hex2 = (n) =>
+  Math.round(Math.max(0, Math.min(255, n)))
+    .toString(16)
+    .padStart(2, "0");
+
+/**
+ * CSS colour functions (`rgb(255 214 120/0)`, `rgba(…)`, `#rrggbbaa`) as `#rrggbb` plus the paired
+ * opacity attribute, which `flutter_svg` reads; then every paint attribute must be one it reads.
+ */
+export function phoneReadable(name, svg) {
+  const out = svg.replace(/<[a-zA-Z][^>]*>/g, (tag) => {
+    let alpha = {};
+    let t = tag.replace(
+      /\s(fill|stroke|stop-color|flood-color)="([^"]*)"/g,
+      (all, attr, value) => {
+        const v = value.trim();
+        const fn = v.match(
+          /^rgba?\(\s*([\d.]+%?)[\s,]+([\d.]+%?)[\s,]+([\d.]+%?)\s*(?:[,/]\s*([\d.]+%?))?\s*\)$/i,
+        );
+        const long = v.match(/^#([0-9a-f]{6})([0-9a-f]{2})$/i);
+        if (fn) {
+          const c = (x) =>
+            x.endsWith("%") ? (parseFloat(x) * 255) / 100 : parseFloat(x);
+          const a =
+            fn[4] === undefined
+              ? 1
+              : fn[4].endsWith("%")
+                ? parseFloat(fn[4]) / 100
+                : parseFloat(fn[4]);
+          if (a !== 1) alpha[attr] = a;
+          return ` ${attr}="#${hex2(c(fn[1]))}${hex2(c(fn[2]))}${hex2(c(fn[3]))}"`;
+        }
+        if (long) {
+          const a = parseInt(long[2], 16) / 255;
+          if (a !== 1) alpha[attr] = +a.toFixed(3);
+          return ` ${attr}="#${long[1]}"`;
+        }
+        return all;
+      },
+    );
+    for (const [attr, a] of Object.entries(alpha)) {
+      const pair = PAINT[attr];
+      const had = t.match(new RegExp(`\\s${pair}="([\\d.]+)"`));
+      t = had
+        ? t.replace(
+            had[0],
+            ` ${pair}="${+(parseFloat(had[1]) * a).toFixed(3)}"`,
+          )
+        : t.replace(/(\/?>)$/, ` ${pair}="${a}"$1`);
+    }
+    return t;
+  });
+  for (const m of out.matchAll(
+    /\s(fill|stroke|stop-color|flood-color)="([^"]*)"/g,
+  )) {
+    if (!READABLE.test(m[2].trim()))
+      throw new Error(
+        `gen-covers: ${name}: ${m[1]}="${m[2]}" is a notation the phone can't read`,
+      );
+  }
+  for (const m of out.matchAll(/style="([^"]*)"/g)) {
+    const rest = m[1].replace(/mix-blend-mode:\s*[\w-]+;?/g, "").trim();
+    if (rest)
+      throw new Error(
+        `gen-covers: ${name}: style="${m[1]}" is more than the phone reads`,
+      );
+  }
+  return out;
+}
+
 const colour = (hex) => `0xFF${hex.replace("#", "").toUpperCase()}`;
 const camel = (s) => s.replace(/-(\w)/g, (_, c) => c.toUpperCase());
 
@@ -65,7 +147,7 @@ export async function writePhoneCovers(dist) {
   for (const drawing of COVER_DRAWINGS) {
     const { name } = drawing;
     const full = await coverArtSvg(name);
-    const svg = full.replace(grainOf(name), "");
+    const svg = phoneReadable(name, full.replace(grainOf(name), ""));
     const raster = /filter="url\(#/.test(svg);
     if (raster) {
       await sharp(Buffer.from(svg), { density: 144 })
