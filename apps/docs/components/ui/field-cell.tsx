@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.208.1 sha256-GdGk3jd6l4fk7iVugfcGVFJaafOcqwCYSfyXxmTMTAs=
+// @vegastack field-cell@0.208.1 sha256-UuypeRjWBjOA/ce5lPt9MGw8taM7tTd47ylsaC3ctCU=
 
 "use client";
 
@@ -17,6 +17,7 @@ import {
   Coins,
   Globe,
   Hash,
+  Icon,
   Link2,
   ListChecks,
   MapPin,
@@ -267,23 +268,16 @@ export function FieldTypeIcon({
   ...props
 }: FieldTypeIconProps) {
   const sign = type === "currency" && currency ? currencySign(currency) : null;
-  if (sign) {
-    const {
-      size = 24,
-      strokeWidth: _strokeWidth,
-      absoluteStrokeWidth: _absoluteStrokeWidth,
-      ...rest
-    } = props;
+  if (sign)
     return (
-      <svg
+      <Icon
+        iconNode={[]}
         aria-hidden
         data-slot="field-type-icon"
         data-type={type}
-        viewBox="0 0 24 24"
-        width={size}
-        height={size}
+        {...props}
         fill="currentColor"
-        {...rest}
+        stroke="none"
       >
         <text
           x="12"
@@ -295,12 +289,16 @@ export function FieldTypeIcon({
         >
           {sign}
         </text>
-      </svg>
+      </Icon>
     );
-  }
-  const Icon = FIELD_TYPE_ICONS[type];
+  const TypeIcon = FIELD_TYPE_ICONS[type];
   return (
-    <Icon aria-hidden data-slot="field-type-icon" data-type={type} {...props} />
+    <TypeIcon
+      aria-hidden
+      data-slot="field-type-icon"
+      data-type={type}
+      {...props}
+    />
   );
 }
 
@@ -622,8 +620,7 @@ function localeOf(
   numbers: NumberFormat | undefined,
 ): string | undefined {
   const { currency } = config;
-  if (type !== "currency" || !currency)
-    return numbers && numberLocale(numbers);
+  if (type !== "currency" || !currency) return numbers && numberLocale(numbers);
   if (numbers) return amountLocale(currency, numbers);
   return currency.toUpperCase() === "INR"
     ? amountLocale(currency, { style: null, language: null })

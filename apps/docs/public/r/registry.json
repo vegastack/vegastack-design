@@ -4281,7 +4281,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.208.1",
-        "integrity": "sha256-GdGk3jd6l4fk7iVugfcGVFJaafOcqwCYSfyXxmTMTAs="
+        "integrity": "sha256-UuypeRjWBjOA/ce5lPt9MGw8taM7tTd47ylsaC3ctCU="
       }
     },
     {
@@ -28191,7 +28191,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.208.1",
-        "integrity": "sha256-cviZK+7hl6b0+foTaVMSbxw2JJan6qHUH62dHUN+6+Y="
+        "integrity": "sha256-AVpno9Pn6WQaLN615iwYeSS502ilh7QibG6mAhhlGqg="
       }
     },
     {

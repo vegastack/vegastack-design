@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.208.1 sha256-cviZK+7hl6b0+foTaVMSbxw2JJan6qHUH62dHUN+6+Y=
+// @vegastack scope-tabs@0.208.1 sha256-AVpno9Pn6WQaLN615iwYeSS502ilh7QibG6mAhhlGqg=
 
 "use client";
 
@@ -1503,7 +1503,8 @@ export function ScopeTabs<K extends string = string>({
             hiddenRow,
             keepsRest && "min-w-0 justify-start",
             // Alone, the current tab's name is cut where the room ends.
-            rest.length > 0 && "[&>[data-active]]:min-w-0 [&>[data-active]]:shrink",
+            rest.length > 0 &&
+              "[&>[data-active]]:min-w-0 [&>[data-active]]:shrink",
           )}
         >
           {items.map((item, index) => (
