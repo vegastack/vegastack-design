@@ -611,4 +611,10 @@ test("a changed view keeps the second row with no filter left, so Save view and 
       .querySelector('[data-slot="list-toolbar-filter-row"]')!
       .hasAttribute("inert"),
   ).toBe(false);
+  // Alone, it starts on the row's edge: the empty chips' box takes no room and no gap.
+  expect(
+    screen.getByRole("button", { name: "Save view" }).element().getBoundingClientRect().left,
+  ).toBe(
+    document.querySelector('[data-slot="filter-row"]')!.getBoundingClientRect().left,
+  );
 });
