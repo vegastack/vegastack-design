@@ -149,7 +149,7 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/toast.tsx b/toast.tsx
-index 325d01b..9ce3035 100644
+index 325d01b..adf1ff3 100644
 --- a/toast.tsx
 +++ b/toast.tsx
 @@ -1,60 +1,465 @@
@@ -729,7 +729,7 @@ index 325d01b..9ce3035 100644
  }
  
  function ToastClose({
-@@ -114,121 +536,542 @@ function ToastClose({
+@@ -114,121 +536,567 @@ function ToastClose({
    render = <Button variant="ghost" size="icon-sm" />,
    ...props
  }: ToastPrimitive.Close.Props) {
@@ -1095,19 +1095,42 @@ index 325d01b..9ce3035 100644
 +      )
 +      ?.focus();
 +  });
++  const actionsRef = React.useRef<HTMLDivElement | null>(null);
 +  const [tall, setTall] = React.useState(false);
++  const [squeezed, setSqueezed] = React.useState(false);
 +  React.useLayoutEffect(() => {
 +    const text = textRef.current;
-+    if (!text) return;
-+    // Two lines of `text-sm` are 40px; a third makes it tall.
-+    const measure = () => setTall(text.offsetHeight > 44);
++    const actions = actionsRef.current;
++    if (!text || !actions) return;
++    const measure = () => {
++      // Two lines of `text-sm` are 40px; a third makes it tall.
++      const height = text.offsetHeight;
++      setTall(height > 44);
++      // API-29: one action goes under the text, as two do, when it would squeeze the text beside it
++      // into more than two lines while being wider than two thirds of it (a long label at a narrow
++      // width). A short one (Undo, Try again) stays in the row. Judged by the width the text has
++      // in the row, worked out from the other layout when the action is under, so it never flips.
++      const buttons = actions.querySelectorAll<HTMLElement>(
++        '[data-slot="toast-action"]',
++      );
++      if (buttons.length !== 1) return setSqueezed(false);
++      const action = buttons[0]!.offsetWidth;
++      const width = text.offsetWidth;
++      const under = actions.dataset.layout === "below";
++      const inRow = under ? width - action - 12 : width;
++      const heightInRow = under
++        ? (height * width) / Math.max(inRow, 1)
++        : height;
++      setSqueezed(heightInRow > 44 && action * 3 > inRow * 2);
++    };
 +    measure();
 +    const sizes = new ResizeObserver(measure);
 +    sizes.observe(text);
++    sizes.observe(actions);
 +    return () => sizes.disconnect();
 +  }, []);
 +  const box = "flex max-h-10 items-center group-data-tall/toast-row:max-h-5";
-+  const two = data?.actions?.length === 2;
++  const below = data?.actions?.length === 2 || squeezed;
 +  return (
 +    <ToastContent
 +      ref={rowRef}
@@ -1136,13 +1159,15 @@ index 325d01b..9ce3035 100644
 -    </Toast>
 -  ))
 +      </div>
-+      {/* API-29: one action stands in the row, before the close; two go under the text, still
-+          before the close in the reading and tab order. */}
++      {/* API-29: one action stands in the row, before the close; two (or one that would squeeze
++          the text) go under the text, still before the close in the reading and tab order. */}
 +      {/* One container in both layouts, so an action that stays keeps its button and focus. */}
 +      <div
++        ref={actionsRef}
 +        data-slot="toast-actions"
++        data-layout={below ? "below" : "row"}
 +        className={
-+          two
++          below
 +            ? "order-last flex basis-full items-center gap-1.5 ps-7 pb-0.5 group-data-tall/toast-row:pb-0"
 +            : cn(box, "empty:hidden")
 +        }

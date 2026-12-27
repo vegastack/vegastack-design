@@ -1,4 +1,4 @@
-// @vegastack toast@0.208.1 sha256-a/AlUSVk7yWhRiQCA1k0uqPa4A3rmSxYRP/6vR9OGAg=
+// @vegastack toast@0.208.1 sha256-VantsLhW/NWYN7ZM/dlLGquqyb1v2Lef6EhAk++xclw=
 
 "use client";
 
@@ -892,7 +892,9 @@ function ToastBody({
       const width = text.offsetWidth;
       const under = actions.dataset.layout === "below";
       const inRow = under ? width - action - 12 : width;
-      const heightInRow = under ? (height * width) / Math.max(inRow, 1) : height;
+      const heightInRow = under
+        ? (height * width) / Math.max(inRow, 1)
+        : height;
       setSqueezed(heightInRow > 44 && action * 3 > inRow * 2);
     };
     measure();
