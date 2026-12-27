@@ -1,4 +1,4 @@
-// @vegastack text-edit-grammar@0.194.0 sha256-J1su3ZrXfpC4mnowkcBW4mWwqESXEVAOQuseymFWE8o=
+// @vegastack text-edit-grammar@0.194.0 sha256-W9L7Jn0KHeUdLbO+9WViQK7fm/5lmuIcKppE17HsHWk=
 
 /**
  * text-edit-grammar — the constructs VegaStack Markdown v1 carries beyond CommonMark + GFM, as
@@ -258,8 +258,10 @@ export function withoutIdentifying<P extends object>(props: P): Partial<P> {
 /**
  * `[@<label>](mention://<kind>/<id>)`, unanchored — the source of `MENTION_LINK`. Groups: 1 the
  * label, 2 the kind, 3 the id. The label escapes `\`, `[`, `]` and `` ` `` with a backslash; the kind
- * matches `MENTION_KIND_PATTERN`; the id has no whitespace or parentheses. Build a scanning
- * expression from it (`new RegExp(MENTION_LINK_SOURCE, "g")`) rather than sharing a global one.
+ * matches `MENTION_KIND_PATTERN`; the id has no whitespace or parentheses. For a match at one place, or
+ * inside a larger pattern: to find the links of a whole text use `mentionLinksIn` or
+ * `replaceMentionLinks`, since a global search with this one reads a text of unclosed `[@` again from
+ * each of them.
  */
 export const MENTION_LINK_SOURCE = String.raw`\[@((?:[^\\[\]\n]|\\[^\n])*)\]\(mention:\/\/(${MENTION_KIND_PATTERN})\/([^\s()]+)\)`;
 
@@ -271,6 +273,70 @@ export const MENTION_LINK = new RegExp(`^${MENTION_LINK_SOURCE}`);
  * groups as `MENTION_LINK_SOURCE`: 1 the label (escapes kept), 2 the kind, 3 the id.
  */
 export const MENTION_LINK_SQL = String.raw`\[@((?:[^\\\[\]\n]|\\[^\n])*)\]\(mention://(${MENTION_KIND_PATTERN})/([^\s()]+)\)`;
+
+/** One mention link in a text (`mentionLinksIn`, `replaceMentionLinks`). */
+export interface MentionLink {
+  /** The whole link, as it is written. */
+  raw: string;
+  /**
+   * Its label as stored, escapes kept. It is NOT redacted: show a link through `mentionToken`, which
+   * never carries a restricted target's label.
+   */
+  label: string;
+  /** The kind of its target. */
+  kind: MentionKind;
+  /** Its target's id, a `restricted:` in front kept. */
+  id: string;
+  /** Where it starts in the text. */
+  index: number;
+}
+
+/**
+ * `MENTION_LINK_SOURCE` with all after the label optional: an opening without a link is taken with its
+ * label, so the search goes on where the label stopped. Every opening inside that label would stop at the
+ * same place, so none is missed, and a text is read once whatever stands in it.
+ */
+const MENTION_OPENING_SOURCE = String.raw`\[@((?:[^\\[\]\n]|\\[^\n])*)(?:\]\(mention:\/\/(${MENTION_KIND_PATTERN})\/([^\s()]+)\))?`;
+
+/**
+ * Every mention link in `text`, in order: what `MENTION_LINK_SOURCE` matches, in time that grows with
+ * the text. One whose `[` is escaped, or that stands in code, is among them.
+ *
+ * @example
+ * for (const { kind, id } of mentionLinksIn("Ask [@Asha Rao](mention://user/u1)")) add(kind, id);
+ */
+export function* mentionLinksIn(text: string): Generator<MentionLink> {
+  for (const match of text.matchAll(new RegExp(MENTION_OPENING_SOURCE, "g"))) {
+    const [raw, label, kind, id] = match;
+    if (kind === undefined) continue;
+    yield {
+      raw,
+      label: label!,
+      kind: kind as MentionKind,
+      id: id!,
+      index: match.index,
+    };
+  }
+}
+
+/**
+ * `text` with each of its mention links (`mentionLinksIn`) replaced by what `replace` returns.
+ *
+ * @example
+ * replaceMentionLinks("Ask [@Asha Rao](mention://user/u1)", ({ label }) => `@${label}`); // "Ask @Asha Rao"
+ */
+export function replaceMentionLinks(
+  text: string,
+  replace: (link: MentionLink) => string,
+): string {
+  let out = "";
+  let from = 0;
+  for (const link of mentionLinksIn(text)) {
+    out += text.slice(from, link.index) + replace(link);
+    from = link.index + link.raw.length;
+  }
+  return out + text.slice(from);
+}
 
 /**
  * A label as a mention link carries it: `\`, `[`, `]` and `` ` `` escaped. A bare backtick in one
@@ -1119,9 +1185,9 @@ export function mentionLabels(text: string): string {
     .join("");
 }
 
-/** From a label's `]`: the destination of a link to a target the reader may not open. */
+/** From a label's `]`: the destination of a link to a target the reader may not open, read once. */
 const RESTRICTED_DESTINATION =
-  /\]\([ \t]*<?(mention:\/\/[^\s()<>]*\/restricted:[^\s()<>]+)>?(?:\s+(?:"[^"\n]*"|'[^'\n]*'))?[ \t]*\)/y;
+  /\]\([ \t]*<?(mention:\/\/(?=[^\s()<>]*\/restricted:[^\s()<>])[^\s()<>]+)>?(?:\s+(?:"[^"\n]*"|'[^'\n]*'))?[ \t]*\)/y;
 
 /**
  * A text whose links to a restricted target are all written as a mention is. A label with a bracket
@@ -1198,10 +1264,9 @@ export function mapMentionLinks(
 ): string {
   if (!text.includes("mention://")) return text;
   const read = redactLooseMentions(text);
-  return read.replace(new RegExp(MENTION_LINK_SOURCE, "g"), (raw, ...rest) => {
-    const offset = rest[rest.length - 2] as number;
+  return replaceMentionLinks(read, ({ raw, index }) => {
     let slashes = 0;
-    while (read[offset - 1 - slashes] === "\\") slashes++;
+    while (read[index - 1 - slashes] === "\\") slashes++;
     if (slashes % 2 === 1) return raw;
     const mention = parseMentionLink(raw);
     if (!mention) return raw;
@@ -1232,22 +1297,14 @@ export function mentionParts(text: string): MentionPart[] {
     // `split` with two groups yields [text, ticks, code, text, ticks, code, …].
     if (index % 3 === 1) return push(part + parts[index + 1] + part);
     if (index % 3 === 2) return;
-    const link = new RegExp(MENTION_LINK_SOURCE, "g");
     let from = 0;
-    for (const match of part.matchAll(link)) {
-      const offset = match.index;
+    for (const { raw, label, kind, id, index: at } of mentionLinksIn(part)) {
       let slashes = 0;
-      while (part[offset - 1 - slashes] === "\\") slashes++;
+      while (part[at - 1 - slashes] === "\\") slashes++;
       if (slashes % 2 === 1) continue;
-      push(part.slice(from, offset));
-      push(
-        mentionToken(
-          match[2] as MentionKind,
-          match[3]!,
-          unescapeLabel(match[1]!) || "Untitled",
-        ),
-      );
-      from = offset + match[0].length;
+      push(part.slice(from, at));
+      push(mentionToken(kind, id, unescapeLabel(label) || "Untitled"));
+      from = at + raw.length;
     }
     push(part.slice(from));
   });

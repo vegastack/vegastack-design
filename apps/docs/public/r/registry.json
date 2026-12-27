@@ -3379,7 +3379,7 @@
         "version": "0.194.0",
         "whenToUse": "Reading or writing the Markdown constructs TextEdit stores — mentions, callouts, toggles, media, image widths — on a server or in a light renderer.",
         "whenNotToUse": "Parsing a whole document — use text-edit-markdown.",
-        "integrity": "sha256-J1su3ZrXfpC4mnowkcBW4mWwqESXEVAOQuseymFWE8o="
+        "integrity": "sha256-W9L7Jn0KHeUdLbO+9WViQK7fm/5lmuIcKppE17HsHWk="
       }
     },
     {
@@ -20396,7 +20396,7 @@
         "whenToUse": "The first thing on a record's Overview: the answer to where do we stand and what next, written from the record's activity.",
         "whenNotToUse": "A chat answer (Message), a long generated report (MarkdownView), or a summary of a list (a ListToolbar line).",
         "version": "0.207.0",
-        "integrity": "sha256-Egxj9hHtoM6wUMIPd97T8BIvD0x2rQDFvg0H49MWyLI="
+        "integrity": "sha256-TajJ3wb6Qb9Lxq8UtyXjb7GXGOaVDMTzSz0wwcH1qRQ="
       }
     },
     {
