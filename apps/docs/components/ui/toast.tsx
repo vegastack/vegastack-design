@@ -1,4 +1,4 @@
-// @vegastack toast@0.208.1 sha256-D0rqFrzVS5l0HlTolVooAt+x27RUAiGvtjP266/66uI=
+// @vegastack toast@0.208.1 sha256-a/AlUSVk7yWhRiQCA1k0uqPa4A3rmSxYRP/6vR9OGAg=
 
 "use client";
 
@@ -181,6 +181,12 @@ type ToastActionItem = {
   label: React.ReactNode;
   /** Runs when the button is pressed; the toast then closes unless `data.keepOpen`. */
   onClick: () => void;
+  /**
+   * API-29: which action this is, so it keeps its button as its place changes and a different
+   * action gets a new one. A string label is its own id; give one when the label is not a string.
+   * @default the label, when it is a string
+   */
+  id?: string;
   /**
    * OVL-28: the key that takes the action ("Z"), shown in the button's tooltip; the caller binds
    * the key itself.
@@ -704,13 +710,14 @@ function ToastActionButtons({
   return actions.map((action, index) => {
     // Its own identity: when Stop becomes Undo it is a new button, so a press begun on one can
     // never end on the other.
-    // Keyed by its words, not its place, so it keeps its button when it moves; a label that is no
-    // string, or one that repeats, falls back to its place.
-    const label = typeof action.label === "string" ? action.label : null;
+    // Keyed by its id (or string label), not its place, so it keeps its button when it moves. With
+    // neither, or one that repeats, it falls back to its place.
+    const idOf = (item: ToastActionItem) =>
+      item.id ?? (typeof item.label === "string" ? item.label : null);
+    const id = idOf(action);
     const repeated =
-      label !== null &&
-      actions.findIndex((other) => other.label === label) !== index;
-    const key = label !== null && !repeated ? `label:${label}` : `at:${index}`;
+      id !== null && actions.findIndex((other) => idOf(other) === id) !== index;
+    const key = id !== null && !repeated ? `id:${id}` : `at:${index}`;
     const button = (
       <Button
         variant={index ? "ghost" : "secondary"}
