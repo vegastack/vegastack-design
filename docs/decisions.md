@@ -85,6 +85,10 @@ vocabulary: `skills/internal/component/references/tokens.md`. Rule by rule:
   `ink` never move. Values live once in `tokens/accents.tokens.json` and are concrete per mode, so
   an accent works on any element. Enforced by `contrast-check` § 10, `verify-theme-parity` and
   design-lint `accent-role` (Foundations › Accent).
+- **Paper mark** (COL-37, 2026-12-27) — `paper-mark` is the marked line on a picture of a paper (a scan, a
+  photo, a PDF page). Paper stays light in both themes, so the token has one value in both and is
+  painted with `mix-blend-multiply`. The tag yellow mixed onto white turned khaki; `mark` is for words
+  on the page's own ground.
 - **No focus rings anywhere, Tabs included** (FOC-13, MK 2026-09-25) — `base.css` owns the one focus cue: a
   subtle `accent`/50 background tint on every focusable element EXCEPT text entry, which takes no
   fill (FOC-14's text-entry exception below), and a solid primary fill, which steps to
