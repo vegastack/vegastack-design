@@ -2305,7 +2305,7 @@
         "whenToUse": "An editor too big for its cell (a long text, a picker, a date) that should open over the cell and keep the cell's own face visible; DataGrid uses it for `editing=\"floating\"`.",
         "whenNotToUse": "A pop-up that is not tied to a cell (Popover), or an editor that fits the cell (EditableCell inline).",
         "version": "0.208.1",
-        "integrity": "sha256-3OFXpe3SNf/RC2UcD8LZ8kkD0046onjJei5eKkW+1cw="
+        "integrity": "sha256-ceJEVWyHcVECaog+5NoDtX5a/iruvnnbwV5L/WfDm50="
       }
     },
     {
@@ -4281,7 +4281,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.208.1",
-        "integrity": "sha256-ePO2jZM0VHdn7OFjG0/yndHAhiYNQt0NqZePMbu6pvw="
+        "integrity": "sha256-rBVzpxUvSg5ZRouy9k8++FiyLJY6BUNLSMWUwVixp6E="
       }
     },
     {

@@ -31080,14 +31080,7 @@
               "values": ["floating-cell-editor-face"]
             }
           ],
-          "cssVariables": [
-            "--anchor-height",
-            "--anchor-left",
-            "--anchor-top",
-            "--anchor-width",
-            "--editor-min-height",
-            "--editor-width"
-          ]
+          "cssVariables": ["--editor-cell", "--editor-height", "--editor-width"]
         }
       }
     },

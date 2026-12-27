@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.208.1 sha256-ePO2jZM0VHdn7OFjG0/yndHAhiYNQt0NqZePMbu6pvw=
+// @vegastack field-cell@0.208.1 sha256-rBVzpxUvSg5ZRouy9k8++FiyLJY6BUNLSMWUwVixp6E=
 
 "use client";
 
@@ -2255,7 +2255,7 @@ function ChoiceCellEditor({
         variant="ghost"
         data-slot="field-cell-choice-trigger"
         // No wash: the cell is what is being edited, not a button on it.
-        className="h-auto min-h-8 w-full min-w-0 shrink justify-start gap-1 px-3.75 py-0.5 text-start font-normal hover:not-focus-visible:bg-none aria-expanded:bg-transparent"
+        className="h-auto min-h-8 w-full min-w-0 shrink justify-start gap-1 px-1.75 py-0.5 text-start font-normal hover:not-focus-visible:bg-none aria-expanded:bg-transparent"
       >
         {chosen.slice(0, CHOICES_SHOWN).map((option) => (
           <FieldChoiceBadge key={option.id} hue={option.hue}>
@@ -2538,11 +2538,11 @@ const SETTLE_MS = 350;
 
 /**
  * Strips the box the DS draws around an input and a number field: the cell editor's host is it. The
- * text stands exactly where the resting cell has it (its padding and the display's, less the host's
+ * text stands exactly where the resting cell has it (the display's 10px, less the host's
  * line), so opening the editor moves nothing.
  */
 const CELL_BARE =
-  "[&_[data-slot=input]]:px-4 [&_[data-slot$=picker-trigger]]:ps-3.75 [&_[data-slot$=picker-trigger]>svg]:hidden " +
+  "[&_[data-slot=input]]:px-2 [&_[data-slot$=picker-trigger]]:ps-1.75 [&_[data-slot$=picker-trigger]>svg]:hidden " +
   "[&_[data-slot=input]]:border-0 [&_[data-slot=input]]:bg-transparent [&_[data-slot=input]]:shadow-none dark:[&_[data-slot=input]]:bg-transparent " +
   "[&_[data-slot=input-group]]:border-0 [&_[data-slot=input-group]]:bg-transparent [&_[data-slot=input-group]]:shadow-none dark:[&_[data-slot=input-group]]:bg-transparent " +
   "[&_[data-slot=input]]:aria-invalid:text-destructive [&_[data-slot=input-group-control]]:aria-invalid:text-destructive " +
@@ -2657,7 +2657,7 @@ function CellTextBox({
       placeholder={placeholder}
       aria-invalid={invalid || undefined}
       value={value}
-      className="relative block max-h-60 min-h-8 w-full overflow-y-auto px-4 py-1.5 leading-5"
+      className="relative block max-h-60 min-h-8 w-full overflow-y-auto px-2 py-1.5 leading-5"
       onChange={(event) => onChange(event.target.value.replace(/\r?\n/g, " "))}
     />
   );
@@ -3227,6 +3227,8 @@ function FieldCellEditorBody({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const drafted = DRAFT_TYPES.has(type) || typedDate;
+  // The text a save was refused for: the cell's line is red until it is changed.
+  const [refusedDraft, setRefusedDraft] = React.useState<FieldValue>(null);
   // The move a picker's choice carries: Enter (down, Shift+Enter up) chose it, a click didn't.
   const pickMove = React.useRef<EditableCellMove | undefined>(undefined);
   const typedText = typedDate && typeof draft === "string" ? draft.trim() : "";
@@ -3284,7 +3286,9 @@ function FieldCellEditorBody({
   const refuse = () => {
     if (done.current) return;
     const typed = typeof draft === "string" ? draft.trim() : "";
-    if (typed) onRefuse?.(typed);
+    if (!typed) return;
+    setRefusedDraft(draft);
+    onRefuse?.(typed);
   };
 
   if (cellLong)
@@ -3307,7 +3311,7 @@ function FieldCellEditorBody({
           seed={seed}
           config={config}
           maxHeight="15rem"
-          className="px-4 py-1.5"
+          className="px-2 py-1.5"
           onCommit={(next) => commit(next)}
           onCancel={cancel}
         />
@@ -3462,6 +3466,11 @@ function FieldCellEditorBody({
       data-slot="field-cell-editor"
       data-type={type}
       data-variant={variant}
+      data-refused={
+        drafted && refusedDraft !== null && refusedDraft === draft
+          ? ""
+          : undefined
+      }
       className={cn("flex min-w-0 flex-1 items-center", cell && CELL_BARE)}
       onKeyDownCapture={(event) => {
         // IME composition never commits, chooses or moves: the key stops here, before any control
@@ -4190,6 +4199,15 @@ function LongTextPropertyEditor({
 }
 
 /**
+ * A number edited in its property row: − and + stand together at the box's end, so the number stays
+ * where it was, and on a touch screen each is a 44px target over the 32px box.
+ */
+const PROPERTY_NUMBER_CLASS =
+  "[&_[data-slot=number-field]>[data-slot=input-group-control]]:ps-2.5 [&_[data-slot=input-group-addon]:has(>[data-slot=number-field-decrement])]:order-last " +
+  "[&_[data-slot=number-field-decrement]]:rounded-none [&_[data-slot=number-field-decrement]]:border-s [&_[data-slot=number-field-decrement]]:border-e-0 [&_[data-slot=number-field-decrement]]:border-s-input " +
+  "pointer-coarse:[&_[data-slot=number-field]]:overflow-visible pointer-coarse:[&_[data-slot=number-field]_button]:w-11 pointer-coarse:[&_[data-slot=number-field]_button]:after:inset-x-0 pointer-coarse:[&_[data-slot=number-field]_button]:after:-inset-y-1.75";
+
+/**
  * `FieldProperty` — one field as a record's property row, inside a `PropertyList`: its name on
  * the left and its value on the right, drawn exactly as the grid draws it (`FieldCellDisplay` —
  * choice badges, avatars, link chips, files), with no box at rest and a quiet wash on hover. A
@@ -4431,11 +4449,12 @@ export function FieldProperty({
           // stays where the resting value's text was and the row keeps its height.
           "[&>[data-slot=editable-cell]:has(>[data-slot=field-cell-editor])]:w-full [&>[data-slot=editable-cell]:has(>[data-slot=field-property-long-text])]:w-full",
           "[&>[data-slot=editable-cell]>[data-slot=field-cell-editor]]:-ms-[calc(var(--spacing)*2.5+1px)]",
+          PROPERTY_NUMBER_CLASS,
           // A one-character value ("2") is still a 24px target.
           "[&>[data-slot=editable-cell]_[data-slot=editable-cell-display]]:min-w-6",
           type === "single_choice" || type === "multi_choice"
-            ? "[&>[data-slot=editable-cell]>[data-slot=field-cell-editor]]:-mt-2 [&>[data-slot=editable-cell]>[data-slot=field-cell-editor]]:-mb-1"
-            : "[&>[data-slot=editable-cell]>[data-slot=field-cell-editor]]:-mt-1.5 [&>[data-slot=editable-cell]>[data-slot=field-cell-editor]]:-mb-0.5",
+            ? "[&>[data-slot=editable-cell]>[data-slot=field-cell-editor]]:-mt-2 [&>[data-slot=editable-cell]>[data-slot=field-cell-editor]]:-mb-2"
+            : "[&>[data-slot=editable-cell]>[data-slot=field-cell-editor]]:-mt-1.5 [&>[data-slot=editable-cell]>[data-slot=field-cell-editor]]:-mb-1.5",
         )}
         onKeyDown={
           still ||
