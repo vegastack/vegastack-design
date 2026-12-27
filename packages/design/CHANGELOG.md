@@ -1,5 +1,14 @@
 # @vegastack/design
 
+## 0.56.0
+
+### Patch Changes
+
+- [#1322](https://github.com/vegastack/vegastack-design/pull/1322) [`0e21212`](https://github.com/vegastack/vegastack-design/commit/0e21212b75cb9a54ccdce912556e39dd21c91beb) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 A list, quote or code block that opens or ends a table cell stands on the line of the cells beside it.
+
+- Updated dependencies [[`0e21212`](https://github.com/vegastack/vegastack-design/commit/0e21212b75cb9a54ccdce912556e39dd21c91beb)]:
+  - @vegastack/design-tokens@0.56.0
+
 ## 0.55.18
 
 ### Patch Changes

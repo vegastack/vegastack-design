@@ -1,4 +1,4 @@
-// @vegastack one-time-code-input@0.205.10 sha256-e5tWTOLRh7pLi9cSvotlidDllCdfQMKTIdCyMXjKZmY=
+// @vegastack one-time-code-input@0.207.0 sha256-jrNfONa3679L03YkyS5/DcFvG5yXZNghSCHR8pNUdhg=
 
 "use client";
 

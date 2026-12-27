@@ -1,4 +1,4 @@
-// @vegastack cover@0.205.10 sha256-ztKSXQmDbapOvfL+suanizohtbbjWpDeO6k6o4ICumM=
+// @vegastack cover@0.207.0 sha256-9aGF1/kJQtwi7fAHG9jxHcslP1NzP8HgPGpLv3oefFQ=
 
 import {
   type Point,

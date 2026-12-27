@@ -1,4 +1,4 @@
-// @vegastack place-card@0.205.10 sha256-UjbRgFBQUc7rBDR5HwLWlfzSj4C6ro5msqqrj0dqUvQ=
+// @vegastack place-card@0.207.0 sha256-xzvlZMogmmIteyY+48dXFVQK61cFc/KUx8i5u0wmeOk=
 
 "use client";
 
