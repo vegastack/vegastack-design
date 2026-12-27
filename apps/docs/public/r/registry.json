@@ -2834,7 +2834,7 @@
         "whenToUse": "The filters a ListToolbar's Filter tool opens: facets, applied chips, the AI note.",
         "whenNotToUse": "A single search box, or a condition builder (FilterBuilder in a dialog).",
         "version": "0.211.0",
-        "integrity": "sha256-bLW6yMWFX1Lo1JcNwYyFSegOOW6N0KmHzoyAcAWWUyA="
+        "integrity": "sha256-zNtSGLg8PnVvJ5Czk3dBFBlW1rSrBDZTiRHPmlmCFqY="
       }
     },
     {

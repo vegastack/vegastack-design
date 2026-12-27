@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.211.0 sha256-bLW6yMWFX1Lo1JcNwYyFSegOOW6N0KmHzoyAcAWWUyA=
+// @vegastack filter-row@0.211.0 sha256-zNtSGLg8PnVvJ5Czk3dBFBlW1rSrBDZTiRHPmlmCFqY=
 
 "use client";
 
@@ -1126,6 +1126,8 @@ export function FilterChip({
       // An unset pinned facet is the same box, dashed and clear: an offer, not a value.
       className={cn(
         "max-w-xs rounded-capsule [&_[data-slot=chip-remove]]:rounded-capsule",
+        // On the row a set chip is the soft fill alone, no outline.
+        inRow && !unset && "border-transparent",
         unset &&
           "border border-dashed border-border bg-transparent text-muted-foreground hover:border-transparent state-layer has-aria-expanded:border-transparent has-aria-expanded:bg-state-selected",
         className,
