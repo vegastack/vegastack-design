@@ -2606,6 +2606,43 @@ test("onRowOpen: an Open button ends the primary cell; Space on a cell and Enter
   await userEvent.keyboard("{Escape}");
 });
 
+test("onRowOpen: one row shows its Open button at a time, the pointer's before the focus's before the open row's", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const screen = await render(
+    <DataGrid
+      aria-label="Deals"
+      columns={fixedColumns()}
+      data={DEALS}
+      getRowId={(d) => d.id}
+      onRowOpen={() => {}}
+      activeRowId="d1"
+      columnPicker={false}
+    />,
+  );
+  const cell = (row: string) =>
+    screen.container.querySelector<HTMLElement>(
+      `[data-grid-row="${row}"][data-grid-key="stage"]`,
+    )!;
+  const shown = () =>
+    [
+      ...screen.container.querySelectorAll('[data-slot="data-grid-row-open"]'),
+    ].flatMap((button) =>
+      getComputedStyle(button).opacity === "0"
+        ? []
+        : [button.closest("[data-row-id]")!.getAttribute("data-row-id")],
+    );
+  await expect.poll(shown).toEqual(["d1"]);
+  cell("d2").focus();
+  await expect.poll(shown).toEqual(["d2"]);
+  await userEvent.hover(cell("d3"));
+  await expect.poll(shown).toEqual(["d3"]);
+  await userEvent.unhover(cell("d3"));
+  await expect.poll(shown).toEqual(["d2"]);
+});
+
 test("without onRowOpen there is no Open button and Enter on the primary cell edits", async () => {
   const screen = await render(
     <DataGrid

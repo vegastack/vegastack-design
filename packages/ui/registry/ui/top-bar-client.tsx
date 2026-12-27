@@ -1,4 +1,4 @@
-// @vegastack top-bar@0.208.1 sha256-SJE8GA+B8yYSJ1OZNtjEpDiaw9gHKUhrvL+DUCsVzcQ=
+// @vegastack top-bar@0.208.1 sha256-H5/vHgQb8mgKhXDBa0TrvfqaB2BFVbE1EOEvj6mahVo=
 
 "use client";
 
@@ -7,7 +7,11 @@ import { cn } from "@vegastack/design";
 import { Search, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
-import { formatShortcut, usePlatform } from "@/components/ui/use-platform";
+import {
+  formatShortcut,
+  type PlatformOS,
+  usePlatform,
+} from "@/components/ui/use-platform";
 
 /* ---
 The global bar's client leaf: the search trigger, which prints the platform's shortcuts (⌘K and
@@ -42,6 +46,25 @@ export interface TopBarSearchAsk {
   controls?: string;
   /** Whether the assistant is open, for `aria-expanded`. @default undefined */
   expanded?: boolean;
+}
+
+/**
+ * A shortcut in the platform's keys. Until the platform is read the Mac's stand, unless the page
+ * marked itself `<html data-keys="ctrl">` before its first paint: then Ctrl's do, so on Windows and
+ * Linux neither the words nor their width change afterwards.
+ */
+function PlatformKeys({ letter, os }: { letter: string; os: PlatformOS }) {
+  if (os !== "mac") return formatShortcut(["mod", letter], os);
+  return (
+    <>
+      <span className="[[data-keys=ctrl]_&]:hidden">
+        {formatShortcut(["mod", letter], "mac")}
+      </span>
+      <span className="hidden [[data-keys=ctrl]_&]:inline">
+        {formatShortcut(["mod", letter], "other")}
+      </span>
+    </>
+  );
 }
 
 /**
@@ -92,7 +115,7 @@ export function TopBarSearch({
           aria-hidden="true"
           className={cn(ask && "@max-3xl/top-bar:hidden")}
         >
-          {formatShortcut(["mod", "K"], os)}
+          <PlatformKeys letter="K" os={os} />
         </Kbd>
       </Button>
       {ask ? (
@@ -116,7 +139,7 @@ export function TopBarSearch({
               aria-hidden="true"
               className="font-normal @max-3xl/top-bar:hidden"
             >
-              {formatShortcut(["mod", "J"], os)}
+              <PlatformKeys letter="J" os={os} />
             </span>
           </Button>
         </>

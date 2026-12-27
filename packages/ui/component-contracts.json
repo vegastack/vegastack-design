@@ -31101,14 +31101,7 @@
               "values": ["floating-cell-editor-face"]
             }
           ],
-          "cssVariables": [
-            "--anchor-height",
-            "--anchor-left",
-            "--anchor-top",
-            "--anchor-width",
-            "--editor-min-height",
-            "--editor-width"
-          ]
+          "cssVariables": ["--editor-cell", "--editor-height", "--editor-width"]
         }
       }
     },
@@ -35411,6 +35404,10 @@
           "attributes": [
             {
               "name": "data-inline-chip-card",
+              "values": [""]
+            },
+            {
+              "name": "data-inline-chip-has-card",
               "values": [""]
             },
             {
@@ -44242,6 +44239,7 @@
                 "option-list-editor-empty",
                 "option-list-editor-error",
                 "option-list-editor-facts",
+                "option-list-editor-grip",
                 "option-list-editor-heading",
                 "option-list-editor-loading",
                 "option-list-editor-marker",
@@ -50659,7 +50657,10 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["record-header-skeleton"]
+              "values": [
+                "record-header-skeleton",
+                "record-header-skeleton-actions"
+              ]
             }
           ],
           "cssVariables": []
@@ -53905,7 +53906,7 @@
             },
             {
               "name": "data-slot",
-              "values": ["search-input-clear"]
+              "values": ["search-input-clear", "search-input-close"]
             }
           ],
           "cssVariables": []
@@ -74109,6 +74110,10 @@
               "values": [""]
             },
             {
+              "name": "data-no-room",
+              "values": [""]
+            },
+            {
               "name": "data-orientation",
               "values": ["horizontal"]
             },
@@ -74132,6 +74137,7 @@
                 "scope-tabs-create",
                 "scope-tabs-drop-line",
                 "scope-tabs-fold-trigger",
+                "scope-tabs-rest",
                 "scope-tabs-tab",
                 "tabs-indicator",
                 "tabs-list"
@@ -74152,7 +74158,8 @@
         "The current view's actions sit in a ⋯; folded, the + and the ⋯ become one ⋯",
         "actionsIn tab: a second press or ↓ opens the open tab's menu, the first press only opens the view",
         "actionsIn tab: the + goes into the open tab's menu before the tabs fold",
-        "onReorder: Alt+Shift+arrow moves a tab one place in its own section, and never past it"
+        "onReorder: Alt+Shift+arrow moves a tab one place in its own section, and never past it",
+        "overflow rest: the focus of a tab without room goes to the menu, and back once it has room"
       ],
       "testFiles": ["packages/ui/registry/ui/scope-tabs.test.tsx"]
     },

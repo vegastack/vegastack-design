@@ -1,4 +1,4 @@
-// @vegastack icon-components@0.26.4 sha256-Le5IG/vgIgpwYUtg3aKMJl3Sxm3cRxoU1RlvRbCHBP0=
+// @vegastack icon-components@0.26.4 sha256-GKxfmUkV8f4X4AWXjgvxlItKayVbBmz2LLIEI85b1nw=
 
 import {
   BriefcaseBusiness,
@@ -161,6 +161,15 @@ import {
   ShoppingBag,
   Camera,
   Palette,
+  ChartColumn,
+  Gauge,
+  ClipboardCheck,
+  CircleCheck,
+  SquareKanban,
+  Recycle,
+  Truck,
+  Car,
+  TriangleAlert,
 } from "lucide-react";
 import type { IconName } from "@/lib/icon-data";
 /** Explicit canonical exports keep renderer code independent of picker state and emoji data. */
@@ -325,6 +334,15 @@ export const ICON_COMPONENTS = {
   "shopping-bag": ShoppingBag,
   camera: Camera,
   palette: Palette,
+  "chart-column": ChartColumn,
+  gauge: Gauge,
+  "clipboard-check": ClipboardCheck,
+  "circle-check": CircleCheck,
+  "square-kanban": SquareKanban,
+  recycle: Recycle,
+  truck: Truck,
+  car: Car,
+  "triangle-alert": TriangleAlert,
 } satisfies Record<
   IconName,
   React.ComponentType<import("lucide-react").LucideProps>

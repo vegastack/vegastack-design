@@ -221,6 +221,55 @@ test("a page row added unnamed takes focus and stays a field while it is named",
   expect(screen.getByRole("textbox").elements()).toHaveLength(0);
 });
 
+test("a page's rows have one height, their number at the end; no dot in a list without colours", async () => {
+  const style = document.createElement("style");
+  style.textContent = geometryCss;
+  document.head.append(style);
+  onTestFinished(() => style.remove());
+  const screen = await render(
+    <div style={{ width: 360 }}>
+      <OptionListEditor
+        variant="page"
+        reorderable
+        menuItems={["rename", "delete"]}
+        options={[
+          { id: "a", label: "Technical evaluator", usage: "On 9 deals" },
+          { id: "b", label: "Champion", note: "Asks why" },
+          { id: "c", label: "End user" },
+        ]}
+        onChange={() => {}}
+        onCommit={() => {}}
+      />
+    </div>,
+  );
+  const slots = (name: string) => [
+    ...screen.container.querySelectorAll<HTMLElement>(`[data-slot="${name}"]`),
+  ];
+  const heights = slots("sortable-list-item").map((row) =>
+    Math.round(row.getBoundingClientRect().height),
+  );
+  expect(new Set(heights).size).toBe(1);
+  expect(slots("option-list-editor-marker")).toHaveLength(0);
+  expect(slots("option-list-editor-grip")).toHaveLength(3);
+  const [fact, more] = [
+    slots("option-list-editor-facts")[0]!.getBoundingClientRect(),
+    slots("row-actions-menu-trigger")[0]!.getBoundingClientRect(),
+  ];
+  expect(fact.right).toBeLessThanOrEqual(more.left);
+  expect(more.left - fact.right).toBeLessThan(24);
+
+  // Rename's end hands the keyboard to the row's ⋯: there is no colour button.
+  await screen.getByRole("button", { name: "Actions for End user" }).click();
+  await screen.getByRole("menuitem", { name: "Rename" }).click();
+  await expect
+    .element(screen.getByRole("textbox", { name: "Option 3" }))
+    .toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect
+    .element(screen.getByRole("button", { name: "Actions for End user" }))
+    .toHaveFocus();
+});
+
 test("in a narrow row the usage goes under the name, so the name keeps the row's width", async () => {
   const style = document.createElement("style");
   style.textContent = geometryCss;

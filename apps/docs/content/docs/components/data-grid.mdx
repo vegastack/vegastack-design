@@ -125,12 +125,15 @@ unsized filler track takes whatever the columns leave. The header band, the row 
 washes, the summary row and the footer reach the viewport's end while every column keeps its own
 width, and the `headerTrailing` "+" column stays right after the last real column.
 
+In the fixed layout a value, its column's name, a group's total and the summary row's result all
+start (or end) 10px from the column's edge, whether the column is edited or only read.
+
 On a phone-width container (under 40rem) `phoneLayout="cards"` shows each row as a card: the
 primary value as its title (it opens the row, with `onRowOpen`) and the next `cardFields` columns
 (3 by default) as labelled values. The grid decides by its own width, so a tablet keeps the grid
-and a narrow pane gets cards. A grid with a `summaryRow` shows it above the cards as one read-only
-line — its `label` ("412 rows"), then "Amount · Sum 12,400" for each summarised column — wrapping on
-a narrow screen; the functions are chosen from the table's footer.
+and a narrow pane gets cards. A grid with a `summaryRow` shows it at the end of the cards, where the
+table has its foot, as one read-only line — its `label` ("412 rows"), then "Amount · Sum 12,400" for
+each summarised column — wrapping on a narrow screen; the functions are chosen from the table's footer.
 
 `phoneLayout="rows"` shows them as flat rows instead, for a table that is a list on a phone: the primary
 value; a quiet line under it with the row's `rowCode` ("PL7-12") and the first column after the primary; and
@@ -645,9 +648,11 @@ focused header with
 `GridSummaryCell` (in `data-table-parts`) is one footer cell: a `Select` of the column's
 `summaryOptions` (with a built-in _None_) named _Sum of Qty_. The picker fills the cell edge to
 edge, so hovering anywhere in it washes the whole cell, square, with no border (in the primary
-column, the cell after the row count). A chosen function reads name, the host's result, then the
-chevron ("Max 5,400 ⌄") and follows the column's alignment, so a numeric column's total sits at its
-end. A cell without a function is blank; Σ, _Summarize_ and the chevron show on hover, keyboard focus
+column, the cell after the row count). A chosen function reads name, then the host's result ("Max
+5,400") and follows the column's alignment, so a numeric column's total ends where its numbers end.
+Its chevron takes no room: it shows over the cell on hover, keyboard focus or while the list is open
+(on a touch screen always, in the row). While a result is counted (`loading`) a skeleton lies over
+the last one, so nothing in the cell moves. A cell without a function is blank; Σ, _Summarize_ and the chevron show on hover, keyboard focus
 or while the list is open (always on a touch screen). Focus handed back to the cell after a pick doesn't count, so choosing
 _None_ leaves the cell quiet. The row itself has no fill. In a narrow column the function's name
 gives way first, then the result ends in "…". The summary row is sticky at the bottom of the

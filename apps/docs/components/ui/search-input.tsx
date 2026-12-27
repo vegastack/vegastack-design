@@ -1,4 +1,4 @@
-// @vegastack search-input@0.208.1 sha256-/EU34K3GcVvGoAk2hL5yJT2ri/a9eTRPa0/wRFC6whQ=
+// @vegastack search-input@0.208.1 sha256-RtiEOeZqf3xcBgNLCCOFcPXAHDJVoGAGO1vTBZsqK34=
 
 "use client";
 
@@ -39,12 +39,14 @@ export interface SearchInputProps extends Omit<
   debounceMs?: number;
   /** Accessible name for the clear action. @default 'Clear search' */
   clearLabel?: string;
+  /** Accessible name of the × in an open, empty `collapsible` field. @default 'Close search' */
+  closeLabel?: string;
   /** Slot name applied to the InputGroup root. @default 'search-input' */
   "data-slot"?: string;
   /**
    * Fold to a Search icon button while empty and unfocused. Pressing the button opens the field
    * with focus in it; the field stays open while it holds a query, and folds back once it is empty
-   * and focus leaves it, or on Escape (focus returns to the button). The button's name is the
+   * and focus leaves it, on Escape or with its × (focus returns to the button). The button's name is the
    * field's `aria-label` (or its `placeholder`).
    * @default false
    */
@@ -82,6 +84,7 @@ function SearchInput({
   onValueCommitted,
   debounceMs = TIMINGS.searchDebounceMs,
   clearLabel = "Clear search",
+  closeLabel = "Close search",
   className,
   disabled,
   readOnly,
@@ -99,6 +102,8 @@ function SearchInput({
   const [input, setInput] = React.useState<HTMLInputElement | null>(null);
   const currentValue = controlled ? value : uncontrolledValue;
   const canClear = currentValue.length > 0 && !disabled && !readOnly;
+  // Folded behind a button, the empty field can be closed again without a key (a phone has none).
+  const canClose = collapsible && currentValue === "";
 
   const inputNode = React.useRef<HTMLInputElement | null>(null);
   const setInputRef = React.useMemo(
@@ -242,6 +247,11 @@ function SearchInput({
     input?.focus();
   }, [canClear, commitNow, input, updateValue]);
 
+  const close = () => {
+    focusAfter.current = "button";
+    setExpandedState(false);
+  };
+
   if (!open)
     return (
       <Button
@@ -331,12 +341,11 @@ function SearchInput({
           ) {
             // Escape on an empty collapsible field folds it, focus back on the button.
             event.preventDefault();
-            focusAfter.current = "button";
-            setExpandedState(false);
+            close();
           }
         }}
       />
-      {canClear ? (
+      {canClear || canClose ? (
         // Upstream's inline-end addon pulls a button toward the edge with `me-[-0.3rem]`, so the
         // addon's box ends ~4px OUTSIDE the group: a SearchInput filling a narrow container (a
         // toolbar at 320px) overflowed it by exactly that much. Zero the margin and take the
@@ -344,10 +353,14 @@ function SearchInput({
         // where it did and the box stays inside — `number-field`'s stepper slot does the same.
         <InputGroupAddon align="inline-end" className="pe-1 has-[>button]:me-0">
           <InputGroupButton
-            data-slot="search-input-clear"
+            data-slot={canClear ? "search-input-clear" : "search-input-close"}
             size="icon-xs"
-            aria-label={clearLabel}
-            onClick={clear}
+            // 44px on touch: the group's button brings a 32px one's hit area.
+            className="pointer-coarse:after:-inset-2.75"
+            aria-label={canClear ? clearLabel : closeLabel}
+            // Tab or Escape leaves an empty field: its × is for a pointer.
+            tabIndex={canClear ? undefined : -1}
+            onClick={canClear ? clear : close}
           >
             <X aria-hidden="true" />
           </InputGroupButton>

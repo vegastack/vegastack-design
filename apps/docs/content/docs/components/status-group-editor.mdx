@@ -33,11 +33,11 @@ import {
 />;
 ```
 
-Each group is its name over a settings card: one row a status (glyph, name, a quiet line, ⋯), then
-**Add status** as the card's last row. The quiet line starts with the status's `usage`, worded by the
-host ("22 tasks"), and then says once what the status is for: **Default on create** (one per binding
+Each group is its name over a settings card: one row a status (grip, glyph, name, its facts at the end, ⋯), then
+**Add status** as the card's last row. The facts say once what the status is for: **Default on create** (one per binding
 that points at it), **Reserved** in a `single` group, the semantic key's role when no binding says it
-(its word, or **System** when the name already is that word), then the host's own `note`. There is no
+(its word, or **System** when the name already is that word), then the host's own `note`; and then the
+status's `usage`, worded by the host ("22 tasks"). There is no
 pill beside the name. A row is dragged whole. Statuses are renamed, recoloured, moved within their
 group and deleted — never deactivated or merged. A group keeps at least one status: its last one's
 Delete is disabled. A `single` group (Triage) holds exactly one: no Add, no Delete. A `locked`

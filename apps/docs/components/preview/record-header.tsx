@@ -213,7 +213,11 @@ export function recordHeaderSkeleton(): ReactNode {
   return (
     <Wrapper className="block">
       <div className="mx-auto w-full max-w-md">
-        <RecordHeaderSkeleton tabs />
+        <RecordHeaderSkeleton
+          tabs
+          actions={["Contact", "Log activity"]}
+          titleWidth="11rem"
+        />
       </div>
     </Wrapper>
   );

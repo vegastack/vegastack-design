@@ -28,10 +28,12 @@ An added option is not committed until it is named.
 
 Two layouts of the same part. `compact` (the default) is a field panel's list: a hue swatch, a name
 field and the option's usage, with a trash button, or the ⋯ menu when the host passes
-`onOptionAction`; in a narrow panel the note and the usage go under the name, which keeps the width. `page` is a settings page's list: one settings card, a row an option, with its
-colour dot, the name as text (Rename turns it into a field) and a quiet second line: the usage, then
-its hint — the semantic key's word (or **System** when the name already says it; never a pill) and
-the option's `note` ("Default on create"). The ⋯ ends the row, and Add is the card's last row. With
+`onOptionAction`; in a narrow panel the note and the usage go under the name, which keeps the width. `page` is a settings page's list: one settings card, a row an option, every row one height (40px,
+44px on touch). A row has a grip where the order can change, a colour dot where the list has colours,
+and the name as text (Rename turns it into a field). At its end, muted, stand its hint — the semantic
+key's word (or **System** when the name already says it; never a pill) and the option's `note` ("New
+deals start here") — and its usage ("On 38 deals"), before the ⋯. In a narrow row, facts too long to
+stand beside the name go under it. Add is the card's last row. With
 `colourAt="end"` a page row starts with its `marker` (a status glyph) and the colour is an outlined
 swatch with a chevron before the ⋯.
 
@@ -73,12 +75,19 @@ follow under their heading.
 
 ### Page
 
-With `reorderable`, a row is dragged whole, with no handle, and **Move up** and **Move down** sit in
-its ⋯ for the keyboard. A built-in (`locked`) option has no Delete. With `minOne`, the last selectable option's Delete is
+With `reorderable`, a row is dragged whole. Its grip is a sign and no tab stop: **Move up** and
+**Move down** sit in its ⋯ for the keyboard. A built-in (`locked`) option has no Delete. With `minOne`, the last selectable option's Delete is
 disabled. A row's `error` shows under its name.
 
 <ComponentPreview
   name="optionListEditorPage"
+  file="components/preview/option-list-editor.tsx"
+/>
+
+A list whose `menuItems` leave out `colour` (and whose options have none) shows no dots:
+
+<ComponentPreview
+  name="optionListEditorPlain"
   file="components/preview/option-list-editor.tsx"
 />
 

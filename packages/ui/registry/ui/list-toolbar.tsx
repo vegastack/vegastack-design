@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.211.0 sha256-rSBqnO4AN9bKCHyUziYc0AOAadeSRwA6iXU7l345gqk=
+// @vegastack list-toolbar@0.211.0 sha256-Pf26kLUsenIbcomSdsYYxRilwNOHCy+dpFRabQ21VeY=
 
 "use client";
 
@@ -399,12 +399,7 @@ const createTooltipHandle = TooltipPrimitive.createHandle;
 
 /** The one tooltip a tool shows — in the toolbar's shared tooltip or a tool's own. */
 function ListToolbarTipContent({ label, shortcut }: ListToolbarTip) {
-  return (
-    <TooltipContent>
-      {label}
-      {shortcut ? <span className="text-background/60">{shortcut}</span> : null}
-    </TooltipContent>
-  );
+  return <TooltipContent shortcut={shortcut}>{label}</TooltipContent>;
 }
 
 /* ------------------------------------------------------------------------------------------------
@@ -771,7 +766,7 @@ export function ListToolbarMenu({
 const METRICS = {
   /** Between the search and the tools, and between the right zone's parts. */
   gap: 8,
-  /** Between the icon tools. */
+  /** Between the icon tools (none beside inline tabs, where the row then has a little to spare). */
   toolGap: 4,
   /** The search's narrowest open width (`min-w-36`); it grows to 320px when there is room. */
   search: 144,
@@ -807,13 +802,13 @@ interface ToolbarParts {
 }
 
 /**
- * `phonePrimary="float"`: the look and place of a page's floating button
- * (`DocumentLayoutFloatingButton`), above the shell's bottom bar where one stands. While rows are
+ * `phonePrimary="float"`: the place of a page's floating button (`DocumentLayoutFloatingButton`)
+ * at a button's normal height (a finger still has 44px, `Button`'s own hit area), above the shell's bottom bar where one stands. While rows are
  * picked, their docked bar has the place. In CSS, so the
  * server's HTML has it in place.
  */
 const FLOATING_PRIMARY_CLASS =
-  "max-sm:fixed max-sm:end-4 max-sm:bottom-[calc(env(safe-area-inset-bottom)+1rem)] max-sm:z-40 max-sm:[body:has([data-slot$=selection-bar][data-active=true])_&]:hidden max-sm:in-data-has-bottombar:bottom-[calc(var(--shell-bottombar-height)+env(safe-area-inset-bottom)+1rem)] max-sm:[&>:is(a,button)]:h-10 max-sm:[&>:is(a,button)]:gap-2 max-sm:[&>:is(a,button)]:rounded-capsule max-sm:[&>:is(a,button)]:px-4 max-sm:[&>:is(a,button)]:shadow-lg print:hidden";
+  "max-sm:fixed max-sm:end-4 max-sm:bottom-[calc(env(safe-area-inset-bottom)+1rem)] max-sm:z-40 max-sm:[body:has([data-slot$=selection-bar][data-active=true])_&]:hidden max-sm:in-data-has-bottombar:bottom-[calc(var(--shell-bottombar-height)+env(safe-area-inset-bottom)+1rem)] max-sm:[&>:is(a,button)]:rounded-capsule max-sm:[&>:is(a,button)]:px-3 max-sm:[&>:is(a,button)]:shadow-lg print:hidden";
 
 /** Beside inline tabs, Layout and Sort stand in the row only from this width: under it the tabs do. */
 const INLINE_TOOLS_ROOM = 640;
@@ -1027,6 +1022,7 @@ const COVERED_TABS_CLASS =
   "@max-[30.5rem]/list-toolbar-start:group-has-[[data-slot=list-toolbar-search]:focus-within,[data-slot=list-toolbar-search]_input:placeholder-shown]/list-toolbar-start:invisible";
 /** The room they keep then is the one beside the search's icon, so they never fold behind it. */
 const COVERED_TABS_ROOM = {
+  7: "@max-[30.5rem]/list-toolbar-start:group-has-[[data-slot=list-toolbar-search]:focus-within,[data-slot=list-toolbar-search]_input:placeholder-shown]/list-toolbar-start:me-7",
   8: "@max-[30.5rem]/list-toolbar-start:group-has-[[data-slot=list-toolbar-search]:focus-within,[data-slot=list-toolbar-search]_input:placeholder-shown]/list-toolbar-start:me-8",
   9: "@max-[30.5rem]/list-toolbar-start:group-has-[[data-slot=list-toolbar-search]:focus-within,[data-slot=list-toolbar-search]_input:placeholder-shown]/list-toolbar-start:me-9",
   10: "@max-[30.5rem]/list-toolbar-start:group-has-[[data-slot=list-toolbar-search]:focus-within,[data-slot=list-toolbar-search]_input:placeholder-shown]/list-toolbar-start:me-10",
@@ -1794,7 +1790,9 @@ export function ListToolbar({
                 "[&_[data-slot=list-toolbar-search-toggle]]:ms-auto",
                 !hasState &&
                   editCount === 0 &&
-                  "[&_[data-slot=list-toolbar-search-toggle]]:-me-1",
+                  (inline
+                    ? "[&_[data-slot=list-toolbar-search-toggle]]:-me-2"
+                    : "[&_[data-slot=list-toolbar-search-toggle]]:-me-1"),
               ),
             wrapped || !live || inline ? "flex-wrap" : compact ? "h-7" : "h-8",
           )}
@@ -1842,10 +1840,10 @@ export function ListToolbar({
                     !live && "overflow-x-clip",
                     hasSearch && COVERED_TABS_CLASS,
                     hasSearch &&
-                      // The icon and the gap before it, less the 4px it stands closer to the tools.
+                      // The icon and the gap before it, less the gap it hasn't to the tools.
                       COVERED_TABS_ROOM[
                         ((compact ? 9 : 10) -
-                          (hasState || editCount > 0 ? 0 : 1)) as 8 | 9 | 10
+                          (hasState || editCount > 0 ? 0 : 2)) as 7 | 8 | 9 | 10
                       ],
                   )}
                 >
@@ -1895,7 +1893,12 @@ export function ListToolbar({
               <div
                 data-slot="list-toolbar-cluster"
                 className={cn(
-                  "flex shrink-0 items-center gap-1",
+                  "flex shrink-0 items-center",
+                  // Beside inline tabs the tools stand side by side, one button's width apart. On a
+                  // phone they have 2px between them, and at the row's end their last icon ends
+                  // nearer the edge of what stands under it.
+                  inline ? "max-sm:gap-0.5" : "gap-1",
+                  inline && (floats || primary == null) && "max-sm:-me-1",
                   tight && "ms-auto max-w-full flex-wrap justify-end",
                 )}
               >
