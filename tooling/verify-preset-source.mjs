@@ -112,12 +112,12 @@ if (missing.length > 0) {
 // "@vegastack/ui"` is not resolved through node_modules — Tailwind reads it as a literal glob and
 // scans nothing. Re-verified here against the installed Tailwind, from a consumer that really has
 // `@vegastack/ui` in its node_modules (the docs app), with a control: the SAME package reached by
-// a relative path does generate the toast root's `shadow-toast`, so an absent class means the bare
-// form scanned nothing, not that the probe could never have seen it. If a Tailwind upgrade starts
+// a relative path does generate the toast root's `pointer-events-auto` (a class of plain Tailwind,
+// which is all this probe loads), so an absent class means the bare form scanned nothing, not that the probe could never have seen it. If a Tailwind upgrade starts
 // resolving package names, this fails — and the preset's relative-path workaround and its comment
 // can be revisited rather than silently outliving their reason.
 const consumerDir = join(here, "..", "apps", "docs");
-const PROBE_CLASS = /\.shadow-toast\s*\{/;
+const PROBE_CLASS = /\.pointer-events-auto\s*\{/;
 async function compileFrom(entry) {
   const compiler = await compile(entry, {
     base: consumerDir,
@@ -143,7 +143,7 @@ try {
 if (!PROBE_CLASS.test(relativeCss)) {
   fail(
     "the control probe — `@vegastack/ui/dist` reached by a relative @source from apps/docs — " +
-      "generated no `shadow-toast`, so the bare-name probe below it proves nothing. Build " +
+      "generated no `pointer-events-auto`, so the bare-name probe below it proves nothing. Build " +
       "@vegastack/ui first.",
   );
 }
