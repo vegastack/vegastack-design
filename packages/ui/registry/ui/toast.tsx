@@ -1,4 +1,4 @@
-// @vegastack toast@0.208.1 sha256-1TXlmax4cr6aQQXYmxqPnDEQSlXrZf6QrE6BrFTImaY=
+// @vegastack toast@0.208.1 sha256-wCg6dCmYwbzehKeXCFDVmYwFT2OAABdZqrBPPlYXCtE=
 
 "use client";
 
@@ -811,7 +811,10 @@ function ToastBody({
     if (!lost || lost.isConnected) return;
     focusedRef.current = null;
     const row = rowRef.current;
-    if (!row || (document.activeElement && document.activeElement !== document.body))
+    if (
+      !row ||
+      (document.activeElement && document.activeElement !== document.body)
+    )
       return;
     row
       .querySelector<HTMLElement>(

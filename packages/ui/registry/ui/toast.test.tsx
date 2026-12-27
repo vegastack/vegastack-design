@@ -15,12 +15,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "./drawer";
-import {
-  ProgressToast,
-  Toaster,
-  UndoToast,
-  createToastManager,
-} from "./toast";
+import { ProgressToast, Toaster, UndoToast, createToastManager } from "./toast";
 
 /*
  * Every test makes its OWN manager. `toast` is a module-scope singleton, so a shared one would leak
@@ -385,13 +380,23 @@ test("API-29: an action that changes is a new button, and focus goes to it; one 
     },
   });
   await expect
-    .poll(() => toastEl("14 rows filled")!.querySelectorAll('[data-slot="toast-action"]').length)
+    .poll(
+      () =>
+        toastEl("14 rows filled")!.querySelectorAll(
+          '[data-slot="toast-action"]',
+        ).length,
+    )
     .toBe(2);
   expect(undo.isConnected).toBe(true);
   expect(document.activeElement).toBe(undo);
   manager.update(id, { data: { actions: [{ label: "Undo", onClick() {} }] } });
   await expect
-    .poll(() => toastEl("14 rows filled")!.querySelectorAll('[data-slot="toast-action"]').length)
+    .poll(
+      () =>
+        toastEl("14 rows filled")!.querySelectorAll(
+          '[data-slot="toast-action"]',
+        ).length,
+    )
     .toBe(1);
   expect(undo.isConnected).toBe(true);
   expect(document.activeElement).toBe(undo);

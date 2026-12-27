@@ -667,6 +667,9 @@ function ToastActionButtons({
 }) {
   const hiddenFromAt = React.useContext(ToastHiddenFromAtContext);
   return actions.map((action, index) => {
+    // Its own identity: when Stop becomes Undo it is a new button, so a press begun on one can
+    // never end on the other.
+    const key = `${index}:${typeof action.label === "string" ? action.label : ""}`;
     const button = (
       <Button
         variant={index ? "ghost" : "secondary"}
@@ -687,14 +690,14 @@ function ToastActionButtons({
     );
     // OVL-28: a key that takes the action shows where the action is, in its tooltip.
     return action.shortcut ? (
-      <Tooltip key={index}>
+      <Tooltip key={key}>
         <TooltipTrigger render={button} />
         <TooltipContent shortcut={action.shortcut}>
           {action.label}
         </TooltipContent>
       </Tooltip>
     ) : (
-      <React.Fragment key={index}>{button}</React.Fragment>
+      <React.Fragment key={key}>{button}</React.Fragment>
     );
   });
 }
@@ -797,6 +800,26 @@ function ToastBody({
   onTaken: () => void;
 }) {
   const textRef = React.useRef<HTMLDivElement | null>(null);
+  const rowRef = React.useRef<HTMLDivElement | null>(null);
+  // An action that changes or goes takes focus with it; hand it on to the action that now stands
+  // there (or the close), so it never falls out of the toast.
+  const focusedRef = React.useRef<HTMLElement | null>(null);
+  React.useLayoutEffect(() => {
+    const lost = focusedRef.current;
+    if (!lost || lost.isConnected) return;
+    focusedRef.current = null;
+    const row = rowRef.current;
+    if (
+      !row ||
+      (document.activeElement && document.activeElement !== document.body)
+    )
+      return;
+    row
+      .querySelector<HTMLElement>(
+        '[data-slot="toast-action"], [data-slot="toast-close"]',
+      )
+      ?.focus();
+  });
   const [tall, setTall] = React.useState(false);
   React.useLayoutEffect(() => {
     const text = textRef.current;
@@ -812,6 +835,10 @@ function ToastBody({
   const two = data?.actions?.length === 2;
   return (
     <ToastContent
+      ref={rowRef}
+      onFocus={(event) => {
+        focusedRef.current = event.target as HTMLElement;
+      }}
       data-tall={tall ? "" : undefined}
       className="group/toast-row min-h-12 items-stretch gap-x-3 gap-y-2.5 py-2.5 ps-4 pe-2 data-tall:py-3"
     >
@@ -831,22 +858,21 @@ function ToastBody({
       </div>
       {/* API-29: one action stands in the row, before the close; two go under the text, still
           before the close in the reading and tab order. */}
-      {two ? (
-        <div
-          data-slot="toast-actions"
-          className="order-last flex basis-full items-center gap-1.5 ps-7 pb-0.5 group-data-tall/toast-row:pb-0"
-        >
-          <ToastActionButtons actions={data.actions!} onTaken={onTaken} />
-        </div>
-      ) : (
-        <div data-slot="toast-actions" className={cn(box, "empty:hidden")}>
-          {data?.actions?.length ? (
-            <ToastActionButtons actions={data.actions} onTaken={onTaken} />
-          ) : (
-            <ToastAction onClick={onTaken} />
-          )}
-        </div>
-      )}
+      {/* One container in both layouts, so an action that stays keeps its button and focus. */}
+      <div
+        data-slot="toast-actions"
+        className={
+          two
+            ? "order-last flex basis-full items-center gap-1.5 ps-7 pb-0.5 group-data-tall/toast-row:pb-0"
+            : cn(box, "empty:hidden")
+        }
+      >
+        {data?.actions?.length ? (
+          <ToastActionButtons actions={data.actions} onTaken={onTaken} />
+        ) : (
+          <ToastAction onClick={onTaken} />
+        )}
+      </div>
       {data?.progress && (data.actions?.length || toastItem.actionProps) ? (
         // Work under way ends with Stop, not with a close: a little air at the end instead.
         <span className="w-1 shrink-0" aria-hidden="true" />
@@ -876,10 +902,21 @@ function ToastList({
       if (!data?.keepOpen) close(toastItem.id);
     };
 
+    // API-29: work under way (a progress or loading toast, or one with no timeout) is never hidden
+    // past `limit`: Base UI marks it `limited` (invisible and inert) like any older toast, which
+    // would leave its Stop out of reach. It keeps its place in the stack instead.
+    const persistent =
+      toastItem.timeout === 0 ||
+      toastItem.type === "loading" ||
+      Boolean(data?.progress);
     return (
       <Toast
         key={toastItem.id}
-        toast={toastItem}
+        toast={
+          persistent && toastItem.limited
+            ? { ...toastItem, limited: false }
+            : toastItem
+        }
         anchor={anchor}
         swipeDirection={swipeDirection}
       >
