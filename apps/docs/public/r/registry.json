@@ -2714,7 +2714,7 @@
         "whenToUse": "The picture on top of a page, a space, a project, a collection or a product, in a grid or across its card; the 54 drawings of a page's cover (`cover-art`).",
         "whenNotToUse": "Above a page's own title (PageCover), a file's own preview (MediaCard, FilePreview), a 32–48px record image (Thumbnail), or behind text (HeroSurface).",
         "version": "0.205.10",
-        "integrity": "sha256-iaujHLiUvlcXgbA+3lv8KLjTV4qcxkasGWwk3I6BJ88="
+        "integrity": "sha256-ztKSXQmDbapOvfL+suanizohtbbjWpDeO6k6o4ICumM="
       }
     },
     {

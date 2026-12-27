@@ -1,4 +1,4 @@
-// @vegastack cover@0.205.10 sha256-iaujHLiUvlcXgbA+3lv8KLjTV4qcxkasGWwk3I6BJ88=
+// @vegastack cover@0.205.10 sha256-ztKSXQmDbapOvfL+suanizohtbbjWpDeO6k6o4ICumM=
 
 "use client";
 
@@ -92,6 +92,8 @@ export interface CoverDrawingProps extends Omit<
   name: CoverDrawingName;
   /** What it shows, when that says more than the words beside it. @default "" */
   alt?: string;
+  /** Which height of the drawing stays in a low box, in percent from its top. @default 50 */
+  cut?: number;
 }
 
 /**
@@ -104,6 +106,7 @@ export interface CoverDrawingProps extends Omit<
 export function CoverDrawing({
   name,
   alt = "",
+  cut = 50,
   className,
   style,
   ...props
@@ -115,7 +118,13 @@ export function CoverDrawing({
       data-slot="cover-drawing"
       data-name={name}
       className={cn("block overflow-hidden", className)}
-      style={{ backgroundColor: coverDrawing(name)?.ground, ...style }}
+      style={
+        {
+          backgroundColor: coverDrawing(name)?.ground,
+          "--cover-cut": `${cut}%`,
+          ...style,
+        } as React.CSSProperties
+      }
       {...props}
     >
       {src ? (
@@ -126,7 +135,7 @@ export function CoverDrawing({
           decoding="async"
           data-ready={ready === src ? "" : undefined}
           onLoad={() => setReady(src)}
-          className="size-full object-cover object-[50%_var(--cover-cut,50%)] opacity-0 transition-opacity duration-quick ease-standard data-ready:opacity-100"
+          className="size-full object-cover object-[50%_var(--cover-cut)] opacity-0 transition-opacity duration-quick ease-standard data-ready:opacity-100"
         />
       ) : null}
     </span>

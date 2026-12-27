@@ -28,7 +28,14 @@ hear. A press then asks again.
 
 It draws and never captures audio: the host records and moves `state` and `level`.
 
+A check-in has `CheckInMic`, the one large mic with the words above it, and a chat's message box has the
+mic its `Composer` brings (`ComposerMic`).
+
 <ComponentPreview name="micButton" file="components/preview/mic-button.tsx" />
+
+## Anatomy
+
+<Anatomy name="mic-button" />
 
 ## Examples
 
@@ -77,11 +84,6 @@ instead.
   name="micButtonInUse"
   file="components/preview/mic-button.tsx"
 />
-
-## When not to use
-
-- **A check-in:** `CheckInMic`, the one large mic with the words above it.
-- **A chat's message box:** `Composer` brings its own mic, `ComposerMic`.
 
 ## API Reference
 

@@ -64597,7 +64597,7 @@
               "values": ["cover-drawing"]
             }
           ],
-          "cssVariables": []
+          "cssVariables": ["--cover-cut"]
         }
       }
     },
