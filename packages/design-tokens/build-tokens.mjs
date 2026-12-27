@@ -32,6 +32,7 @@ import { writePhoneContract } from "./phone-contract.mjs";
 import { writePhoneManifest } from "./phone-manifest.mjs";
 import { writePhoneBrandMarks } from "../../tooling/gen-brand-marks.mjs";
 import { writePhoneIllustrations } from "../../tooling/gen-illustrations.mjs";
+import { writePhoneCovers } from "../../tooling/gen-covers.mjs";
 import { verifyThemeParity } from "../../tooling/verify-theme-parity.mjs";
 
 // SD's DTCG color pipeline stringifies oklch() with zero-padded components ("0.5050 0.0030 75.00").
@@ -910,6 +911,8 @@ writeFileSync(
 writePhoneContract(pkgVersion);
 // DS-2.23: the illustration set, two layers per drawing, the sketch wobble baked into the paths.
 writePhoneIllustrations("dist");
+// The 54 page covers, written out once from the drawings' code.
+await writePhoneCovers("dist");
 // P71: the bundled brand marks, by connection.
 writePhoneBrandMarks("dist");
 const phoneArtifacts = writePhoneManifest(pkgVersion);
