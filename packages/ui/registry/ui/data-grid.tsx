@@ -1856,6 +1856,24 @@ function GridCellImpl<T>({
             }
           : undefined
       }
+      // Shift+press extends the range, so the keys are the grid's whatever the press was on: the
+      // cell takes the focus a resting value would keep (Delete then empties the range).
+      onMouseDown={
+        cellsMode && !editing
+          ? (event) => {
+              if (
+                event.button !== 0 ||
+                !event.shiftKey ||
+                !(event.target as Element).closest(
+                  '[data-slot="editable-cell-display"]',
+                )
+              )
+                return;
+              event.preventDefault();
+              event.currentTarget.focus({ preventScroll: true });
+            }
+          : undefined
+      }
       onPointerEnter={
         cellsMode
           ? (event) => {
@@ -5119,7 +5137,11 @@ export function DataGrid<T>({
   // A column that leaves from its own menu (Hide) takes the menu's trigger with it, and the focus
   // would fall to the page: the header now in its place gets it. Only right after the menu closed: a
   // column that leaves later leaves for another reason.
-  const menuColumn = React.useRef<{ key: string; index: number } | null>(null);
+  const menuColumn = React.useRef<{
+    key: string;
+    index: number;
+    closedAt?: number;
+  } | null>(null);
   React.useEffect(() => {
     if (headerMenuKey != null) {
       const index = navKeys.indexOf(headerMenuKey);
@@ -5128,13 +5150,13 @@ export function DataGrid<T>({
     const from = menuColumn.current;
     if (!from) return;
     if (navKeys.includes(from.key)) {
-      if (headerMenuKey != null) return;
-      const timer = window.setTimeout(() => {
-        menuColumn.current = null;
-      }, 1000);
-      return () => window.clearTimeout(timer);
+      // When it closed, not a timer: a host that passes new `columns` on each render would restart it.
+      if (headerMenuKey == null) from.closedAt ??= performance.now();
+      return;
     }
     menuColumn.current = null;
+    if (from.closedAt != null && performance.now() - from.closedAt > 1000)
+      return;
     const next = navKeys[Math.min(from.index, navKeys.length - 1)];
     // After the menu has handed its focus back to a trigger that is gone.
     requestAnimationFrame(() => {

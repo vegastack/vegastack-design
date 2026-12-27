@@ -2276,7 +2276,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.206.1",
-        "integrity": "sha256-knaQtdHaVKhnKXUGC8u8cRpUHk1l5S6JMOMj+3x1at8="
+        "integrity": "sha256-0GuDn5wtRvfU50XB1qa4sctxNPo735prpFU4+Q23uoQ="
       }
     },
     {
