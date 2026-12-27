@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.206.0 sha256-HIDi9T9RzNoQDSyftOHGW64VJSX9Tb+h8mjBcT1lc9g=
+// @vegastack list-toolbar@0.206.0 sha256-Qai5jbbpOdVz0MU1tI4VkiRke6NV2fvZiFQYiotM9fQ=
 
 "use client";
 
@@ -1464,6 +1464,8 @@ export function ListToolbar({
         title={sort.label ?? "Sort"}
         size={sort.variant === "multi" ? "md" : "default"}
         data-slot="list-toolbar-sort-content"
+        // Room for the directions' own words ("First choice first") beside the field's name.
+        className="has-data-[worded]:w-104"
         trigger={
           <ListToolbarButton
             data-slot="list-toolbar-sort"

@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.206.0 sha256-kp5Vfz1aYhRtlQNeD/J6cRxKXks5e3L/eAZhA64dqgE=
+// @vegastack filter-builder@0.206.0 sha256-dUJYfSItkpn8sbpWTCWqHnz+uVzZJ6q7q/ZiYxvvTWg=
 
 "use client";
 
@@ -1998,6 +1998,8 @@ export function SortBuilder({
   return (
     <div
       data-slot="sort-builder"
+      // The toolbar's popover grows with it.
+      data-worded={worded ? "" : undefined}
       className={cn("flex min-w-0 flex-col gap-1", className)}
     >
       {header ? (
@@ -2076,7 +2078,7 @@ export function SortBuilder({
                 aria-label={`${item.label} direction`}
                 className={cn(
                   "h-7 shrink-0 px-1.5 text-sm font-normal text-muted-foreground hover:border-transparent state-layer",
-                  worded ? "w-36" : "w-28",
+                  worded ? "w-40" : "w-28",
                 )}
               >
                 <SelectValue />

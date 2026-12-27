@@ -30297,6 +30297,10 @@
                 "sort-builder-header",
                 "sort-builder-limit"
               ]
+            },
+            {
+              "name": "data-worded",
+              "values": [""]
             }
           ],
           "cssVariables": []
