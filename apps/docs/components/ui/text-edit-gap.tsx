@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.207.0 sha256-ilWUIw5vbTgz6LQvJF3+Eds6ao1OSJ8HzlWogncWlLY=
+// @vegastack text-edit@0.207.0 sha256-+TBVZhmrmPBmbBKYX5/qzeErvOlAj373ImlQT5n9HKk=
 
 // @vegastack text-edit
 
@@ -345,21 +345,34 @@ export function textEditGaps(runtime: {
               compositionend: (view) => {
                 const gone = composed;
                 composed = null;
-                if (!gone) return false;
+                const place = FILLED.getState(view.state);
+                if (!gone || !place) return false;
+                // Its own place, followed on: the next one may be under way before this is back.
+                let { from, to } = place;
+                const follow = ({
+                  transaction,
+                  appendedTransactions = [],
+                }: {
+                  transaction: Transaction;
+                  appendedTransactions?: readonly Transaction[];
+                }) => {
+                  for (const tr of [transaction, ...appendedTransactions]) {
+                    from = tr.mapping.map(from, -1);
+                    to = tr.mapping.map(to, 1);
+                  }
+                };
+                editor.on("transaction", follow);
                 setTimeout(() => {
-                  if (view.isDestroyed || !view.editable) return;
-                  const empty = FILLED.getState(view.state);
-                  if (!empty || empty.from !== empty.to) return;
-                  const tr = view.state.tr.insert(empty.from, gone.content);
-                  view.dispatch(
+                  editor.off("transaction", follow);
+                  if (view.isDestroyed || !view.editable || from !== to) return;
+                  const { selection, tr } = view.state;
+                  const here = selection.empty && selection.from === from;
+                  tr.insert(from, gone.content);
+                  if (here)
                     tr.setSelection(
-                      TextSelection.create(
-                        tr.doc,
-                        empty.from,
-                        empty.from + gone.size,
-                      ),
-                    ),
-                  );
+                      TextSelection.create(tr.doc, from, from + gone.size),
+                    );
+                  view.dispatch(tr);
                 }, COMPOSED_MS);
                 return false;
               },

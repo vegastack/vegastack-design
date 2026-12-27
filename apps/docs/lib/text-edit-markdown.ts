@@ -1,4 +1,4 @@
-// @vegastack text-edit-markdown@0.142.0 sha256-s3fC8HQVaDXrHroclbbfXGnbzRtnU5JoIbe6SoBOYlQ=
+// @vegastack text-edit-markdown@0.142.0 sha256-tCM8zjgG1Ab0xp43YSYpe/ICkQoeoVfCXGbfrD+39y0=
 
 import {
   Mark,
@@ -1203,16 +1203,8 @@ export function docToText(doc: PMNode): string {
   return anchorText(doc);
 }
 
-/** What can hold the look of a gap without being one: a link to somewhere else in its title, too. */
-const OPAQUE = new Set([
-  "code",
-  "codespan",
-  "escape",
-  "html",
-  "link",
-  "image",
-  "def",
-]);
+/** What can hold the look of a gap without being one. */
+const OPAQUE = new Set(["code", "codespan", "escape", "html", "image", "def"]);
 
 /**
  * Every gap a Markdown text still has, in order, with where its Markdown is: those the editor and
@@ -1261,6 +1253,13 @@ export function gapsIn(
     if (gap) {
       const from = pass(token.raw ?? "");
       found.push({ words: wordsOf(token.tokens), ...gap, from, to: at });
+    } else if (token.type === "link") {
+      // A gap in its words is one; what only looks like one in its title is behind them.
+      const from = pass(token.raw ?? "");
+      const end = at;
+      at = from;
+      walk(token.tokens);
+      at = end;
     } else if (OPAQUE.has(token.type ?? "")) pass(token.raw ?? "");
     else Object.values(token).forEach(walk);
   };

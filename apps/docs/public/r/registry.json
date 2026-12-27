@@ -3379,7 +3379,7 @@
         "version": "0.194.0",
         "whenToUse": "Reading or writing the Markdown constructs TextEdit stores — mentions, callouts, toggles, media, image widths — on a server or in a light renderer.",
         "whenNotToUse": "Parsing a whole document — use text-edit-markdown.",
-        "integrity": "sha256-aaGJqTZpjOhp7Icq1Rm1766a6MxY6agzIInWJaL/qyc="
+        "integrity": "sha256-a8SueKwfavddX3VI2uklVaG8MUNmyhDvK5rIE7yeQcw="
       }
     },
     {
@@ -3699,7 +3699,7 @@
         "version": "0.142.0",
         "whenToUse": "Converting between Markdown and a TextEdit document on a server — import, export, search text, a collaboration server’s read copy.",
         "whenNotToUse": "Rendering Markdown to read — use MarkdownView.",
-        "integrity": "sha256-s3fC8HQVaDXrHroclbbfXGnbzRtnU5JoIbe6SoBOYlQ="
+        "integrity": "sha256-tCM8zjgG1Ab0xp43YSYpe/ICkQoeoVfCXGbfrD+39y0="
       }
     },
     {
@@ -20396,7 +20396,7 @@
         "whenToUse": "The first thing on a record's Overview: the answer to where do we stand and what next, written from the record's activity.",
         "whenNotToUse": "A chat answer (Message), a long generated report (MarkdownView), or a summary of a list (a ListToolbar line).",
         "version": "0.207.0",
-        "integrity": "sha256-Egxj9hHtoM6wUMIPd97T8BIvD0x2rQDFvg0H49MWyLI="
+        "integrity": "sha256-TajJ3wb6Qb9Lxq8UtyXjb7GXGOaVDMTzSz0wwcH1qRQ="
       }
     },
     {
@@ -21633,7 +21633,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.207.0",
-        "integrity": "sha256-ilWUIw5vbTgz6LQvJF3+Eds6ao1OSJ8HzlWogncWlLY="
+        "integrity": "sha256-+TBVZhmrmPBmbBKYX5/qzeErvOlAj373ImlQT5n9HKk="
       }
     },
     {

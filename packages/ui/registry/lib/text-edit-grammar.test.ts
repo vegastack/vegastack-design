@@ -8,6 +8,8 @@ import {
   mapMentionLinks,
   MENTION_LINK_SOURCE,
   MENTION_LINK_SQL,
+  mentionLinksIn,
+  replaceMentionLinks,
   codeFenceInfo,
   escapeMentionLabel,
   headingIds,
@@ -98,6 +100,101 @@ test("MENTION_LINK_SOURCE scans a whole text", () => {
   expect(escapeMentionLabel("a[b]\\")).toBe("a\\[b\\]\\\\");
   expect(escapeMentionLabel("a`b")).toBe("a\\`b");
 });
+
+/** What a global search with the whole pattern finds: what the two readers of a text must find too. */
+const scanned = (text: string, flags: string) =>
+  [...text.matchAll(new RegExp(MENTION_LINK_SOURCE, flags))].map(
+    ({ 0: raw, 1: label, 2: kind, 3: id, index }) => ({
+      raw,
+      label,
+      kind,
+      id,
+      index,
+    }),
+  );
+
+test("mentionLinksIn finds what the pattern finds, whatever is mixed, an escaped opening too", () => {
+  const pieces = [
+    ..."[]()\\\n `a",
+    "[@",
+    "\\\\",
+    "\\[",
+    "\\]",
+    "\\[@",
+    "[@a\\",
+    "Ann Lee",
+    "](mention://page/",
+    "](mention://",
+    "mention://user/",
+    "x1",
+    "[@Ann](mention://user/u1)",
+    "\\[@Ann](mention://user/u1)",
+    "[@A \\[b\\]](mention://page/restricted:p-2)",
+    "[@](mention://task/t3)",
+    "[@a[@Ann](mention://user/u1)",
+    "(mention://page/p",
+    "[@a](mention://P/x)",
+    "\u6f22",
+    "\u0915\u093f",
+    "\u{1f600}",
+    "\\\u{1f600}",
+    "\ud83d",
+  ];
+  let seed = 11;
+  const random = (below: number) => {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    return Math.floor((seed / 2147483648) * below);
+  };
+  let links = 0;
+  for (let round = 0; round < 100_000; round++) {
+    let text = "";
+    for (let left = 1 + random(14); left > 0; left--)
+      text += pieces[random(pieces.length)]!;
+    const found = [...mentionLinksIn(text)];
+    links += found.length;
+    const as = JSON.stringify(found);
+    for (const flags of ["g", "gu"])
+      if (as !== JSON.stringify(scanned(text, flags)))
+        expect(found, JSON.stringify(text)).toEqual(scanned(text, flags));
+    // No name a replacement takes out is left behind.
+    const out = replaceMentionLinks(text, ({ id }) => `<${id}>`);
+    if (out !== text.replace(new RegExp(MENTION_LINK_SOURCE, "g"), "<$3>"))
+      expect.fail(JSON.stringify(text));
+  }
+  expect(links).toBeGreaterThan(50_000);
+}, 60_000);
+
+test("the links of a text are read once: twice the text takes about twice as long, not four times", () => {
+  const time = (text: string) => {
+    let best = Infinity;
+    for (let turn = 0; turn < 5; turn++) {
+      const started = performance.now();
+      replaceMentionLinks(text, ({ label }) => label);
+      mentionLabels(`${text} mention://`);
+      best = Math.min(best, performance.now() - started);
+    }
+    return best;
+  };
+  for (const shape of [
+    "\\[@",
+    "[@",
+    "[@\\",
+    "[@a\\]",
+    "\\\\[@",
+    "\\[@a](",
+    "[@x](mention://task/",
+    "[@x](mention://task/a",
+    "\\",
+    "[@a\\[@b \\\\[@x](mention://task/t \\]",
+  ]) {
+    const of = (length: number) => shape.repeat(length / shape.length);
+    const once = time(of(60_000));
+    // A few milliseconds for a busy machine: read again from every opening it would be seconds.
+    expect(time(of(120_000)), JSON.stringify(shape)).toBeLessThan(
+      3 * once + 20,
+    );
+  }
+}, 60_000);
 
 test("a record mention is anything but a person or an agent", () => {
   expect(isRecordMentionKind("user")).toBe(false);

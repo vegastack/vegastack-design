@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.207.0 sha256-ilWUIw5vbTgz6LQvJF3+Eds6ao1OSJ8HzlWogncWlLY=
+// @vegastack text-edit@0.207.0 sha256-+TBVZhmrmPBmbBKYX5/qzeErvOlAj373ImlQT5n9HKk=
 
 "use client";
 
@@ -379,28 +379,35 @@ function changesOf(old: string, next: string) {
     const words = next.slice(at, end);
     if (old.slice(from, to) !== words) changes.push({ from, to, words });
   };
-  if (a.length * b.length <= MOST_PAIRS) {
+  const same = (i: number, j: number) => a[i]![0] === b[j]![0];
+  const both = (i: number, j: number) => {
+    change(a[i]!.index, b[j]!.index);
+    from = a[i]!.index + a[i]![0].length;
+    at = b[j]!.index + b[j]![0].length;
+  };
+  // The words both begin with, and those both end with: only then what is between them.
+  let first = 0;
+  while (first < Math.min(a.length, b.length) && same(first, first)) first += 1;
+  let [m, n] = [a.length, b.length];
+  while (m > first && n > first && same(m - 1, n - 1)) [m, n] = [m - 1, n - 1];
+  for (let i = 0; i < first; i++) both(i, i);
+  if ((m - first) * (n - first) <= MOST_PAIRS) {
     // The longest run of words they share, from the end back.
-    const width = b.length + 1;
-    const most = new Uint16Array((a.length + 1) * width);
-    for (let i = a.length - 1; i >= 0; i--)
-      for (let j = b.length - 1; j >= 0; j--)
-        most[i * width + j] =
-          a[i]![0] === b[j]![0]
-            ? most[(i + 1) * width + j + 1]! + 1
-            : Math.max(most[(i + 1) * width + j]!, most[i * width + j + 1]!);
-    for (let i = 0, j = 0; i < a.length && j < b.length;) {
-      const [mine, theirs] = [a[i]!, b[j]!];
-      if (mine[0] === theirs[0]) {
-        change(mine.index, theirs.index);
-        from = mine.index + mine[0].length;
-        at = theirs.index + theirs[0].length;
-        i += 1;
-        j += 1;
-      } else if (most[(i + 1) * width + j]! >= most[i * width + j + 1]!) i += 1;
+    const width = n + 1;
+    const most = new Uint16Array((m + 1) * width);
+    for (let i = m - 1; i >= first; i--)
+      for (let j = n - 1; j >= first; j--)
+        most[i * width + j] = same(i, j)
+          ? most[(i + 1) * width + j + 1]! + 1
+          : Math.max(most[(i + 1) * width + j]!, most[i * width + j + 1]!);
+    for (let i = first, j = first; i < m && j < n;) {
+      if (same(i, j)) both(i++, j++);
+      else if (most[(i + 1) * width + j]! >= most[i * width + j + 1]!) i += 1;
       else j += 1;
     }
   }
+  for (let left = a.length - m; left > 0; left--)
+    both(a.length - left, b.length - left);
   change(old.length, next.length);
   return changes;
 }

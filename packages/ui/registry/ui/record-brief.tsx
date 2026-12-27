@@ -5,7 +5,7 @@
 import * as React from "react";
 import { RefreshCw, X } from "lucide-react";
 import { cn } from "@vegastack/design";
-import { MENTION_LINK_SOURCE } from "@/lib/text-edit-grammar";
+import { replaceMentionLinks } from "@/lib/text-edit-grammar";
 
 import { Button } from "@/components/ui/button";
 import { MarkdownCitationMarker } from "@/components/ui/markdown-citation";
@@ -177,9 +177,7 @@ function withoutOpenMention(text: string): string {
   if (!text.includes("[@")) return text;
   // Mask every complete mention link (the grammar's own pattern, escapes included), then look for
   // an unescaped `[@` left over: that is a link still arriving, and the text stops before it.
-  const masked = text.replace(new RegExp(MENTION_LINK_SOURCE, "g"), (raw) =>
-    " ".repeat(raw.length),
-  );
+  const masked = replaceMentionLinks(text, ({ raw }) => " ".repeat(raw.length));
   for (
     let at = masked.lastIndexOf("[@");
     at >= 0;

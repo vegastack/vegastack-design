@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.207.0 sha256-ilWUIw5vbTgz6LQvJF3+Eds6ao1OSJ8HzlWogncWlLY=
+// @vegastack text-edit@0.207.0 sha256-+TBVZhmrmPBmbBKYX5/qzeErvOlAj373ImlQT5n9HKk=
 
 // @vegastack text-edit
 
@@ -531,6 +531,9 @@ export function startWriting(
       shown = still ? total : Math.min(total, shown + words * ticks);
       if (!write(shown >= total ? content : firstWords(content, shown)))
         return stop();
+    } else if (ended && content.size === 0 && shown === 0) {
+      // Nothing came: nothing changes, the empty line it stood in neither.
+      return finish("done");
     } else if (ended) {
       // The words are all here; the last of them may still end differently (a space, a mark).
       if (!write(content)) return stop();
