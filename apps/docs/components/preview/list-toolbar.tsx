@@ -928,7 +928,8 @@ export function listToolbarViews(): ReactNode {
     "board",
   );
   const [group, setGroup] = React.useState<string | null>("status");
-  const [colour, setColour] = React.useState("status");
+  const [colour, setColour] = React.useState<string | null>("status");
+  const [date, setDate] = React.useState<string | null>("due");
   return (
     <Wrapper className="block p-4">
       <PageFrame title="Requests">
@@ -992,39 +993,28 @@ export function listToolbarViews(): ReactNode {
                         id: "date",
                         label: "Date",
                         icon: <CalendarDays aria-hidden />,
-                        summary: "Due",
-                        content: (
-                          <Button
-                            variant="ghost"
-                            className={cn(
-                              panelRowClasses,
-                              "w-full justify-between",
-                            )}
-                          >
-                            Due
-                            <Check aria-hidden />
-                          </Button>
-                        ),
+                        select: {
+                          value: date,
+                          options: [
+                            { value: "due", label: "Due" },
+                            { value: "created", label: "Created" },
+                          ],
+                          onValueChange: (next) => setDate(next ?? "due"),
+                        },
                       },
                       {
                         id: "colour",
                         label: "Colour",
                         icon: <Palette aria-hidden />,
-                        summary: colour === "status" ? "Status" : "Owner",
-                        content: ["status", "owner"].map((value) => (
-                          <Button
-                            key={value}
-                            variant="ghost"
-                            className={cn(
-                              panelRowClasses,
-                              "w-full justify-between",
-                            )}
-                            onClick={() => setColour(value)}
-                          >
-                            {value === "status" ? "Status" : "Owner"}
-                            {colour === value ? <Check aria-hidden /> : null}
-                          </Button>
-                        )),
+                        select: {
+                          value: colour,
+                          options: [
+                            { value: "status", label: "Status" },
+                            { value: "owner", label: "Owner" },
+                          ],
+                          allowNone: true,
+                          onValueChange: setColour,
+                        },
                       },
                     ]
                   : undefined

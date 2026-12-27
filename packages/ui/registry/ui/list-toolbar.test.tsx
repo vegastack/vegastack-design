@@ -873,6 +873,59 @@ test("search suggestion: shows for a phrase, Enter still searches, ↓ Enter pic
   expect(document.querySelector('[role="listbox"]')).toBeNull();
 });
 
+test("search offers in a list: the first is highlighted, ↓ ↑ move in order, Enter takes the highlighted one, Escape hides them", async () => {
+  const ask = vi.fn();
+  const go = vi.fn();
+  function Offers() {
+    const [query, setQuery] = React.useState("");
+    return (
+      <div style={{ width: 900 }}>
+        <ListToolbar
+          search={{
+            value: query,
+            onValueChange: setQuery,
+            placeholder: "Search tasks",
+            suggestion: [
+              { label: `Ask: ${query}`, minWords: 1, onSelect: ask },
+              { label: "Go to Status", minWords: 1, onSelect: go },
+            ],
+          }}
+        />
+      </div>
+    );
+  }
+  const screen = await render(<Offers />);
+  const field = screen.getByRole("combobox", { name: "Search tasks" });
+  await userEvent.click(field);
+  await userEvent.keyboard("status");
+  const options = () => [...document.querySelectorAll('[role="option"]')];
+  await vi.waitFor(() => expect(options()).toHaveLength(2));
+  const active = () => field.element().getAttribute("aria-activedescendant");
+  expect(active()).toBe(options()[0]!.id);
+  await userEvent.keyboard("{ArrowDown}");
+  expect(active()).toBe(options()[1]!.id);
+  // The last stays the last.
+  await userEvent.keyboard("{ArrowDown}");
+  expect(active()).toBe(options()[1]!.id);
+  await userEvent.keyboard("{ArrowUp}");
+  expect(active()).toBe(options()[0]!.id);
+  // Up past the first: back in the field, Enter searches and takes nothing.
+  await userEvent.keyboard("{ArrowUp}");
+  expect(active()).toBeNull();
+  await userEvent.keyboard("{Enter}");
+  expect(ask).not.toHaveBeenCalled();
+  expect(go).not.toHaveBeenCalled();
+  await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+  expect(go).toHaveBeenCalledWith("status");
+  expect(ask).not.toHaveBeenCalled();
+  // A new word shows them again, the first highlighted; Escape hides them.
+  await userEvent.keyboard(" open");
+  await vi.waitFor(() => expect(options()).toHaveLength(2));
+  expect(active()).toBe(options()[0]!.id);
+  await userEvent.keyboard("{Escape}");
+  expect(document.querySelector('[role="listbox"]')).toBeNull();
+});
+
 test("search suggestion: a pointer over the row never lets Enter ask; a question's row is reached, and Enter asks", async () => {
   const onSelect = vi.fn();
   const screen = await render(
