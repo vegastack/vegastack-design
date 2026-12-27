@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.207.0 sha256-GYbYGld0B2CavP8El0iBkGNcOQtUXL09S1UPT3Ni8y8=
+// @vegastack text-edit@0.207.0 sha256-zEtyUbaAx+ekKPtE4EPc5f9rX2xST3KftlWLEXyhL0w=
 
 "use client";
 
@@ -950,16 +950,16 @@ export function textEditSuggestions(runtime: TextEditSuggestionRuntime) {
             words: back(state.doc, tracked, runtime.read(state, refs)),
           };
         if (!words) return tracked;
-        const put = throughNewDocument(tr, words);
-        if (put) return { ...tracked, words: put };
         // Words that read differently take in what comes to their edges: an undo puts it there.
         const lost = tracked.spot === null;
+        const put = lost ? undefined : throughNewDocument(tr, words);
+        if (put) return { ...tracked, words: put };
         const a = tr.mapping.map(words.from, lost ? -1 : 1);
         const b = tr.mapping.map(words.to, lost ? 1 : -1);
-        return {
-          ...tracked,
-          words: { from: Math.min(a, b), to: Math.max(a, b) },
-        };
+        const from = Math.min(a, b);
+        // Gone with the old document: not all of the new one, should that read the same.
+        const to = put === null ? from : Math.max(a, b);
+        return { ...tracked, words: { from, to } };
       };
 
       /** Words that were deleted and came back are new ones, right beside the place the old ones left. */
