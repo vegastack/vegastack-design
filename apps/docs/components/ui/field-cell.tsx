@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.207.0 sha256-F05/zVbraR3n6Z35wc9Ox08Ok+owhoBcGxHkxvLZID8=
+// @vegastack field-cell@0.207.0 sha256-2O49zLkUytJO2snEktTTe/5hSArL4f5ftKKlxGAgZHE=
 
 "use client";
 
@@ -2300,8 +2300,8 @@ function sameChoices(a: FieldValue, b: FieldValue) {
 /**
  * A person cell's editor (`FieldCellEditor variant="cell"`): the people chosen as removable chips
  * over the `PeoplePicker` list, which leaves them out — one place to see who is chosen, one list
- * of who is left. A multiple field toggles with the editor open and commits when focus leaves it;
- * a single field's pick replaces the chip and commits.
+ * of who is left. A pick is the commit, for one person or several alike (a single field's replaces
+ * the chip); a chip taken off leaves the editor open.
  */
 function PersonCellEditor({
   multiple,
@@ -2309,7 +2309,8 @@ function PersonCellEditor({
   config,
   label,
   defaultSearch,
-  onChange,
+  onPick,
+  onRemove,
   onClose,
 }: {
   multiple: boolean;
@@ -2317,8 +2318,9 @@ function PersonCellEditor({
   config: FieldConfig;
   label: string;
   defaultSearch?: string;
-  onChange: (value: FieldValue) => void;
-  /** Focus left the editor. */
+  onPick: (value: FieldValue) => void;
+  onRemove: (value: FieldValue) => void;
+  /** Focus left the editor, or Enter ended it. */
   onClose: () => void;
 }) {
   const initial = Array.isArray(value)
@@ -2335,16 +2337,23 @@ function PersonCellEditor({
     field?.focus();
     field?.setSelectionRange(field.value.length, field.value.length);
   }, []);
-  const set = (next: FieldPerson[]) => {
-    setChosen(next);
-    onChange(multiple ? next : (next[0] ?? null));
-  };
+  // Just taken off: the next Enter ends the edit, and never adds whoever the list stands on.
+  const removed = React.useRef(false);
   return (
     <span
       ref={host}
       data-slot="field-person-editor"
       tabIndex={-1}
       className="flex w-full min-w-0 flex-col outline-hidden"
+      onKeyDownCapture={(event) => {
+        // Held down, it would open the cell and add the next person again and again.
+        if (event.key === "Enter" && (event.repeat || removed.current)) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (!event.repeat) onClose();
+        }
+        removed.current = false;
+      }}
       onBlur={(event) => {
         const scope = event.currentTarget;
         if (scope.contains(event.relatedTarget as Node | null)) return;
@@ -2369,7 +2378,10 @@ function PersonCellEditor({
               onRemove={() => {
                 // Focus stays in the editor as the chip goes.
                 search()?.focus();
-                set(chosen.filter((other) => other.id !== person.id));
+                removed.current = true;
+                const next = chosen.filter((other) => other.id !== person.id);
+                setChosen(next);
+                onRemove(multiple ? next : null);
               }}
             >
               <PersonAvatar person={person} size="sm" />
@@ -2394,7 +2406,7 @@ function PersonCellEditor({
         defaultSearch={defaultSearch}
         onSelect={({ id, name, email, image }) => {
           const person = { id, name, email, image };
-          set(multiple ? [...chosen, person] : [person]);
+          onPick(multiple ? [...chosen, person] : person);
         }}
       />
     </span>
@@ -2431,6 +2443,12 @@ export interface FieldCellEditorProps {
   onCommit: (value: FieldValue, move?: EditableCellMove) => void;
   /** Close without committing. */
   onCancel: () => void;
+  /**
+   * Save a value and stay open: a person taken off in a `cell`. Hand the cell's new value back as
+   * it stands. Without it that change is committed when the edit ends.
+   * @default undefined
+   */
+  onSave?: (value: FieldValue) => void;
   /**
    * What was typed isn't a value of this type: on <kbd>Enter</kbd> or <kbd>Tab</kbd> the editor stays
    * open with it, when focus leaves it closes without it (`onCancel` follows). Say what the field
@@ -2835,8 +2853,8 @@ const sameInstant = (a: FieldValue, b: FieldValue) =>
  * save(v); cancel(); }} onCancel={cancel} /> }`. Text, numbers and date-times edit a draft and
  * commit on <kbd>Enter</kbd> or when focus leaves the editor; pickers (date, single choice, person,
  * link) commit on choosing; a multiple choice toggles with its list open and commits on
- * <kbd>Tab</kbd>, on <kbd>Enter</kbd> with no option highlighted, or when the list closes; long
- * text opens the `TextEdit` editor in a popover
+ * <kbd>Tab</kbd>, on <kbd>Enter</kbd> with no option highlighted or right after a press on one, or
+ * when the list closes or the editor goes; long text opens the `TextEdit` editor in a popover
  * (<kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Enter</kbd> or closing it saves); <kbd>Escape</kbd> ends the
  * edit, an open picker or calendar with it: typed text goes back, what was picked (options, people,
  * a day with its time) is committed.
@@ -2950,6 +2968,7 @@ function FieldCellEditorBody({
   config = {},
   onCommit,
   onCancel,
+  onSave,
   onRefuse,
   label,
   seed,
@@ -2998,6 +3017,10 @@ function FieldCellEditorBody({
   const done = React.useRef(false);
   // The draft as of the last change, for a commit scheduled outside a render (a list closing).
   const latest = React.useRef<FieldValue>(draft);
+  /** The value as last saved: what the edit opened on, or what `onSave` was given since. */
+  const saved = React.useRef<FieldValue>(value);
+  // The last press was on an option of the list.
+  const pointed = React.useRef(false);
   // A choice option `onCreateOption` is still making.
   const creating = React.useRef<Promise<unknown> | null>(null);
   const escaped = React.useRef(false);
@@ -3036,6 +3059,35 @@ function FieldCellEditorBody({
     done.current = true;
     onCancel();
   };
+  // Picked and not saved yet: options, people, a day or a time. Typed text is never among them.
+  const picked = () =>
+    multiChoice
+      ? !sameChoices(latest.current, saved.current)
+      : cellPerson
+        ? !samePeople(latest.current, saved.current)
+        : type === "datetime" && !sameInstant(latest.current, value);
+  const leave = () => {
+    if (picked()) commit(latest.current);
+    else cancel();
+  };
+  // The editor can go without a key or a press: its row leaves the list, the page is left, the
+  // browser's tab is. What was picked is saved then too.
+  const keep = React.useRef(() => {});
+  React.useLayoutEffect(() => {
+    keep.current = () => {
+      if (picked()) commit(latest.current);
+    };
+  });
+  React.useEffect(() => {
+    const onHidden = () => {
+      if (document.visibilityState === "hidden") keep.current();
+    };
+    document.addEventListener("visibilitychange", onHidden);
+    return () => {
+      document.removeEventListener("visibilitychange", onHidden);
+      keep.current();
+    };
+  }, []);
   React.useEffect(() => {
     if (READ_ONLY_FIELD_TYPES.has(type)) {
       cancel();
@@ -3404,26 +3456,20 @@ function FieldCellEditorBody({
         if (event.key === "Escape") {
           event.preventDefault();
           event.stopPropagation();
-          const end = () => {
-            const picked = multiChoice
-              ? !sameChoices(latest.current, value)
-              : cellPerson && config.multiple
-                ? !samePeople(latest.current, value)
-                : type === "datetime" && !sameInstant(latest.current, value);
-            if (picked) commit(latest.current);
-            else cancel();
-          };
           // Only a multiple choice waits for an option still being made, and a second Escape
           // doesn't wait: a slow one never holds the cell.
-          if (escaped.current || !multiChoice) end();
-          else afterAdding(end);
+          if (escaped.current || !multiChoice) leave();
+          else afterAdding(leave);
           escaped.current = true;
           return;
         }
         pickMove.current =
           event.key === "Enter" ? (event.shiftKey ? "up" : "down") : undefined;
-        // A multiple choice toggles on Enter while an option is highlighted; with none, Enter
-        // ends the edit and commits what is ticked, unless only "Add “…”" is left: that asks first.
+        const afterPress = pointed.current;
+        pointed.current = false;
+        // A multiple choice toggles on Enter while an option is highlighted; with none, or right
+        // after a press on one, Enter ends the edit and commits what is ticked, unless only
+        // "Add “…”" is left: that asks first.
         const target = event.target as Element;
         const list = document.getElementById(
           target.getAttribute?.("aria-controls") ?? "",
@@ -3431,11 +3477,14 @@ function FieldCellEditorBody({
         if (
           multiChoice &&
           event.key === "Enter" &&
-          !target.getAttribute?.("aria-activedescendant") &&
-          !(
-            list?.querySelector('[data-slot$="-create"]') &&
-            !list.querySelector('[role="option"]:not([data-slot$="-create"])')
-          )
+          (afterPress ||
+            (!target.getAttribute?.("aria-activedescendant") &&
+              !(
+                list?.querySelector('[data-slot$="-create"]') &&
+                !list.querySelector(
+                  '[role="option"]:not([data-slot$="-create"])',
+                )
+              )))
         ) {
           event.preventDefault();
           event.stopPropagation();
@@ -3443,8 +3492,10 @@ function FieldCellEditorBody({
           afterAdding(() => commit(latest.current, move));
         }
       }}
-      onPointerDownCapture={() => {
+      onPointerDownCapture={(event) => {
         pickMove.current = undefined;
+        pointed.current =
+          (event.target as Element).closest('[role="option"]') !== null;
       }}
       // The second press of the double-click that opened the editor would close its popup again.
       onMouseDownCapture={settle}
@@ -3505,14 +3556,9 @@ function FieldCellEditorBody({
             if (!multiChoice) commit(next, pickMove.current);
           }}
           onClose={() => {
-            const settle = () => {
-              if (multiChoice && !sameChoices(latest.current, value))
-                commit(latest.current);
-              else cancel();
-            };
             // After the event that closed the list: a pick in the same event commits first. An
             // option still being made ("Add “…”" closed the list) is waited for, then chosen.
-            setTimeout(() => afterAdding(settle), 0);
+            setTimeout(() => afterAdding(leave), 0);
           }}
         />
       ) : cellPerson ? (
@@ -3522,16 +3568,16 @@ function FieldCellEditorBody({
           config={config}
           label={label}
           defaultSearch={seed || undefined}
-          onChange={(next) => {
-            setDraft(next);
+          // Focus goes back to the cell: Enter opens it again, for the next person.
+          onPick={(next) => commit(next)}
+          onRemove={(next) => {
             latest.current = next;
-            // A single person's pick is the commit.
-            if (!config.multiple) commit(next);
+            if (onSave) {
+              saved.current = next;
+              onSave(next);
+            } else if (!config.multiple) commit(next);
           }}
-          onClose={() => {
-            if (!samePeople(latest.current, value)) commit(latest.current);
-            else cancel();
-          }}
+          onClose={leave}
         />
       ) : cellText ? (
         <CellTextBox
