@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.212.0 sha256-1Fmae1efGx7FKDPCdULCgKjZz8ZvXkeXJncSJrUXusw=
+// @vegastack list-toolbar@0.212.0 sha256-/uz+EbIRU3CRUQh8tC0ZWwP5SruQNh3HEbN8A1oUK8s=
 
 "use client";
 
@@ -80,7 +80,7 @@ page wants as an icon at every width (`search.variant="icon"`) stands with the t
 that step; open, it takes a field's room, and the primary takes the next line if both don't fit.
 `tabsPlacement="inline"` puts the tabs at the start of the row itself, before an icon search: they
 take the row's free room and fold into their own menu, and Layout and Sort move into Display before
-the tabs get less than that menu needs, and always under 40rem, where the room is the tabs'. An open search stands beside them where both fit and covers
+the tabs get less than that menu needs, and Layout always under 40rem, where the room is the tabs'. An open search stands beside them where both fit and covers
 them where they don't, until it is left; opening or closing it never moves a tool.
 Until the page is live nothing can measure, so the row folds the same way in CSS, from its container's width: a
 phone's first paint is already the phone's row. On a phone every tool's popover is a bottom
@@ -906,14 +906,16 @@ function useSelectionBarShown(watch: boolean) {
   return shown;
 }
 
-/** Beside inline tabs, Layout and Sort stand in the row only from this width: under it the tabs do. */
+/**
+ * Beside inline tabs, Layout stands in the row only from this width: under it the tabs do. Sort
+ * stays a tool at every width the row has room for it, as on a phone's four tools.
+ */
 const INLINE_TOOLS_ROOM = 640;
 
 /** The width those parts need at a collapse level. */
 function neededWidth(level: number, parts: ToolbarParts): number {
   const own = partsWidth(level, parts);
-  const outside =
-    (level < 1 && parts.hasLayout) || (level < 2 && parts.sort > 0);
+  const outside = level < 1 && parts.hasLayout;
   return parts.tabs > 0 && parts.hasDisplay && outside
     ? Math.max(own, INLINE_TOOLS_ROOM)
     : own;
