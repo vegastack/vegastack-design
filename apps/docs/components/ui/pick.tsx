@@ -1,4 +1,4 @@
-// @vegastack pick@0.208.1 sha256-kOfGJ65fJa0CvDBQzMK/q/PdIdQNdYWPqXIqbrwabPo=
+// @vegastack pick@0.208.1 sha256-pWUm9+tvPRERla1oKMruvGRKZTz1Abo+WBF+ZKpyNKc=
 
 "use client";
 
@@ -306,7 +306,7 @@ export function Pick({
         align="start"
         size={size}
         sideOffset={8}
-        className="gap-0 p-1.5"
+        className="gap-0 p-1.25"
       >
         <PickContext.Provider value={context}>
           <PickBody {...body} sheet={false} />

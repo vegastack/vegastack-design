@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.208.1 sha256-y7QvgqBme/jEnmeLLqH2UKdVXmB/fCtPNCPGr2w4Rpk=
+// @vegastack field-cell@0.208.1 sha256-kdVyRF2Xjm5BBss+j7w9WXBSIdPUKqbx44VmNGVctRA=
 
 "use client";
 
@@ -1171,6 +1171,8 @@ export function FieldCellDisplay({
           // grew a `short` row past its 36px — so a row's height changed as such a column
           // scrolled in and out of view. Every row of a fixed-height grid now matches.
           variant === "cell" && "h-5",
+          // On a property row the 24px parts hang by 2px, so the words stand on their label's line.
+          !cell && "in-data-[slot=property-value]:-my-0.5",
           extra,
           align === "start" && "justify-start",
           align === "end" && "justify-end",
@@ -1306,7 +1308,7 @@ export function FieldCellDisplay({
         <Checkbox
           checked={value === true}
           readOnly={!onToggle}
-          tabIndex={onToggle ? tabIndex : -1}
+          tabIndex={onToggle ? (tabIndex ?? 0) : -1}
           aria-label={label ?? (value === true ? "Checked" : "Unchecked")}
           onCheckedChange={(next) => onToggle?.(next === true)}
         />,
@@ -4062,7 +4064,7 @@ function LinkedProperty({
           aria-label={`Edit ${label}`}
           tabIndex={managed ? -1 : undefined}
           onClick={() => setEditing(true)}
-          className="shrink-0 opacity-0 group-hover/linked:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+          className="-my-0.5 shrink-0 opacity-0 group-hover/linked:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
         >
           <Pencil />
         </Button>
@@ -4073,7 +4075,7 @@ function LinkedProperty({
       ref={root}
       data-slot="field-property-linked"
       aria-busy={saving || undefined}
-      className="group/linked inline-flex max-w-full min-w-0 items-center gap-1"
+      className="group/linked inline-flex max-w-full min-w-0 items-center gap-1 align-top"
     >
       {body}
       {spinner ? <PropertySpinner /> : null}

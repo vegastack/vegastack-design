@@ -1,4 +1,4 @@
-// @vegastack thread-actions-menu@0.208.1 sha256-Jz/3yroF6eptwn+QDhQruAxMoQO3hqwvaaV4HZP1IqQ=
+// @vegastack thread-actions-menu@0.208.1 sha256-PiirHmWlAUyJ5/Mq62K7ItLKWFiidIorG3Deq75vHqo=
 
 "use client";
 
@@ -297,7 +297,7 @@ function ThreadActionsMenu({
       <DropdownMenuContent
         data-slot="thread-actions-menu"
         align="end"
-        className={cn("w-60", className)}
+        className={className}
       >
         {entries}
       </DropdownMenuContent>

@@ -23977,7 +23977,8 @@
         "@vegastack/list-toolbar",
         "@vegastack/sortable-list",
         "@vegastack/switch",
-        "@vegastack/toggle-group"
+        "@vegastack/toggle-group",
+        "@vegastack/panel-row"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -30383,7 +30384,8 @@
         "@vegastack/people-picker",
         "@vegastack/select",
         "@vegastack/sortable-list",
-        "@vegastack/use-async-search"
+        "@vegastack/use-async-search",
+        "@vegastack/panel-row"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -30459,6 +30461,10 @@
           "attributes": [
             {
               "name": "data-disabled",
+              "values": [""]
+            },
+            {
+              "name": "data-empty",
               "values": [""]
             },
             {
@@ -30810,7 +30816,8 @@
         "@vegastack/toast",
         "@vegastack/use-media-query",
         "@vegastack/add-filter-menu",
-        "@vegastack/select"
+        "@vegastack/select",
+        "@vegastack/panel-row"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -47608,7 +47615,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["popover-content"]
+              "values": ["popover-content", "popover-positioner"]
             }
           ],
           "cssVariables": []
@@ -58298,7 +58305,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/sort-menu",
-      "registryDependencies": ["@vegastack/button"],
+      "registryDependencies": ["@vegastack/button", "@vegastack/panel-row"],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
@@ -58525,6 +58532,10 @@
             },
             {
               "name": "data-locked",
+              "values": [""]
+            },
+            {
+              "name": "data-row-end",
               "values": [""]
             },
             {

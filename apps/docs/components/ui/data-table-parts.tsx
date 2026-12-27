@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.208.1 sha256-fWWBVjhRgh0sg/ahY95L+a4BOdqaROK7IEyPtAiS0iE=
+// @vegastack data-table-parts@0.208.1 sha256-yHnfP1wUke7LE+KD2hC6evFzV7Q1L+2+9jR9kZHQcKE=
 
 "use client";
 
@@ -1563,7 +1563,7 @@ function LazyRowMenu({
       <DropdownMenuContent
         align="end"
         data-slot="row-actions-menu-content"
-        className="w-max min-w-48 max-w-72 whitespace-nowrap"
+        className="max-w-72 whitespace-nowrap"
         onKeyDown={pickShortcut}
       >
         <RowActionMenuItems actions={actions} />

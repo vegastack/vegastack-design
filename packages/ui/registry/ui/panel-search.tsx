@@ -1,4 +1,4 @@
-// @vegastack panel-search@0.208.1 sha256-EZ/YsYx7We944JChh7j1lUjIMXFaSXXasylI46W6sJ8=
+// @vegastack panel-search@0.208.1 sha256-UeUQrSv02TsNDniZVqrEAWIB3DeG8X0SVMz3gtS781Q=
 
 "use client";
 
@@ -65,7 +65,7 @@ export function PanelSearch({
       data-slot="panel-search"
       data-field-group=""
       className={cn(
-        "sticky top-0 z-10 flex h-8 items-center gap-2 border-b border-border bg-popover px-3",
+        "sticky top-0 z-10 flex h-8 items-center gap-2 border-b border-border bg-popover px-3.25",
         className,
       )}
       {...props}
@@ -163,7 +163,7 @@ export function PanelActions({
       role="group"
       data-slot="panel-actions"
       className={cn(
-        "sticky bottom-0 z-10 -mx-1 -mb-1 border-t border-border bg-popover p-1",
+        "sticky bottom-0 z-10 -mx-1.25 -mb-1.25 border-t border-border bg-popover p-1.25",
         className,
       )}
       {...props}

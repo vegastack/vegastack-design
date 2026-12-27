@@ -1,0 +1,16 @@
+---
+"@vegastack/ui": minor
+"@vegastack/design-tokens": minor
+---
+
+🔧 Popovers, menus and pickers share one layout: the same inset at both sides, one left line, and no room kept for what can't be seen.
+
+- **`SortableList`:** the × and the ⋯ are there at rest, in the muted ink. With `handle="row"` the ⋯ lies over the row's end and takes no room. `handle` is now `auto` by default: no grip and no empty column until two rows can move. Pass `handle="always"` where two lists line up.
+- **`SortBuilder`, `GroupByPicker`, `DisplayMenu`, `SortMenu`, `FilterRow`:** their lines are a menu's 28px rows (44px on a touch screen), from the new `panel-row`. "Clear" in Sort shows from two sorts on, since one sort has its own ×. A Sort popover without a sort is only as wide as it needs to be.
+- **`FilterBuilder`:** in a narrow box the value takes a full line of its own and the × stays at the end of the first line.
+- **`Command` in a popover:** its search and rows stand on the menu's inset, so status, people, space and country pickers match every other menu.
+- **`Select`, `Combobox`, `Command`:** the check's column is there only while a row is checked, or in a list with several choices.
+- **Menus:** many fixed and least widths are gone, so a menu is as wide as its words. Rows with `inset` start exactly under the words of rows with an icon.
+- **`MembersStack`:** its popover is as wide as its people.
+- **`FieldCellDisplay` in a property row:** the value stands on its label's line, and a tick box you can change is a Tab stop.
+- **Tokens:** the new utility `row-end-overlay` lays a row's controls over its end.

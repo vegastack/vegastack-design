@@ -1,4 +1,4 @@
-// @vegastack popover@0.208.1 sha256-Q4bx5d1Zzr210xD2zTUTGJio6qPu1T90SvuoGw2EqU0=
+// @vegastack popover@0.208.1 sha256-HGG0kHUCS3s14ZYnCzCVlRpZrg0R10v464Xpdo73KZw=
 
 "use client";
 
@@ -59,6 +59,9 @@ function PopoverContent({
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Positioner
+        // A `Command` in it leaves its own frame padding out: its search and rows stand on the
+        // panel's inset, as a menu's do.
+        data-slot="popover-positioner"
         align={align}
         alignOffset={alignOffset}
         side={side}

@@ -1,4 +1,4 @@
-// @vegastack quick-actions@0.208.1 sha256-GhHGFjCpcntZiAsz1LbSeeyThYJvC1hE9IQnDpLmKOM=
+// @vegastack quick-actions@0.208.1 sha256-IOryC29kzU9UizBV9RwRvPQX2rJ7Ajzj9gWnL112zcs=
 
 "use client";
 
@@ -476,6 +476,7 @@ export function QuickActionsEditor({
               <DrawerSectionLabel>{labels.onHome}</DrawerSectionLabel>
               <SortableList
                 aria-label={labels.onHome}
+                handle="always"
                 items={onHome.map((action) => ({
                   id: action.key,
                   label: action.label,
@@ -492,9 +493,10 @@ export function QuickActionsEditor({
           {more.length > 0 ? (
             <DrawerSection data-slot="quick-actions-editor-more">
               <DrawerSectionLabel>{labels.more}</DrawerSectionLabel>
-              {/* Locked rows keep the handle column, so both groups line up. */}
+              {/* Two lists, one column: both keep the handle's place, locked rows included. */}
               <SortableList
                 aria-label={labels.more}
+                handle="always"
                 items={more.map((action) => ({
                   id: action.key,
                   label: action.label,

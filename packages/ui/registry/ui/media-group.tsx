@@ -1,4 +1,4 @@
-// @vegastack media-group@0.208.1 sha256-uUdoGyFMXKWoOpeUs9LSWQ8RTOOZS18WDT6OirYvbVM=
+// @vegastack media-group@0.208.1 sha256-yG6xJakWxO0S/m8VG3QozUXiPW5Co8BwfWEGQ/SQIkU=
 
 "use client";
 
@@ -314,7 +314,7 @@ export function MediaGroup({
                   </Button>
                 }
               />
-              <DropdownMenuContent align="start" className="w-64">
+              <DropdownMenuContent align="start" className="max-w-64">
                 {useIn}
               </DropdownMenuContent>
             </DropdownMenu>

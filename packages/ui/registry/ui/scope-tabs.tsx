@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.208.1 sha256-icxOoHnga8pQhTWHU0Wl5NfgvYuBKzg878RAnxMMycw=
+// @vegastack scope-tabs@0.208.1 sha256-t6nzobdCTRP8s3xbd2INl9aWnXF79W3qEMb6UdlMTvI=
 
 "use client";
 
@@ -1159,7 +1159,7 @@ export function ScopeTabs<K extends string = string>({
           </Button>
         }
       />
-      <DropdownMenuContent align="start" className="min-w-48">
+      <DropdownMenuContent align="start">
         {links ? (
           foldRows((item) => (
             <DropdownMenuItem

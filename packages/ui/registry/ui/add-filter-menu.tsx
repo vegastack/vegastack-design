@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.208.1 sha256-NmTJotFKCvICacfew5Drqx6XkVNJiVoYo6g7UfVyTSs=
+// @vegastack add-filter-menu@0.208.1 sha256-q3bOpGX2PTVwVPoXNeRHF39yGtQCrlRyk12Yqi1uZdw=
 
 "use client";
 
@@ -486,7 +486,7 @@ export function AddFilterMenu({
             data-slot="add-filter-menu-counter"
             value={text}
             maxLength={ai.maxLength}
-            className="self-end px-1.5"
+            className="self-end px-2"
           />
         ) : null}
         {message == null && overBy > 0 ? (
@@ -494,7 +494,7 @@ export function AddFilterMenu({
             id={messageId}
             data-slot="add-filter-menu-message"
             data-state="error"
-            className="px-1.5 py-1 text-sm text-destructive-text"
+            className="px-2 py-1 text-sm text-destructive-text"
           >
             {(ai?.maxLengthMessage ?? defaultExcessMessage)(overBy)}
           </p>
@@ -567,7 +567,7 @@ export function AddFilterMenu({
           {/* "No field matches" answers a search; with nothing typed and only the advanced page
               left (every field already a facet), the menu just offers that page. */}
           {options.length === 0 && (text !== "" || advanced == null) ? (
-            <p className="px-1.5 py-1 text-sm text-muted-foreground">
+            <p className="px-2 py-1 text-sm text-muted-foreground">
               {text === "" ? labels.allInUse : labels.noMatch}
             </p>
           ) : null}
@@ -578,7 +578,7 @@ export function AddFilterMenu({
               <div
                 aria-hidden
                 data-slot="add-filter-menu-divider"
-                className="-mx-1.5 my-1 h-px bg-border"
+                className="-mx-1.25 my-1 h-px bg-border"
               />
             ) : null}
             <Button

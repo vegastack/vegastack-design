@@ -1,4 +1,4 @@
-// @vegastack reactions@0.208.1 sha256-9H8qA+MoHTw07uXqJfC2r/JqdxYU6SkFpARxXHkOQgc=
+// @vegastack reactions@0.208.1 sha256-tPtCVZ0gDUui2sdF23+/dWuijsIcmumyc16vUkQtuFo=
 
 "use client";
 
@@ -124,7 +124,7 @@ export function FeedbackMenu({
         align="start"
         data-slot="feedback-choices"
         aria-busy={busy || undefined}
-        className={cn("w-64", other && "w-80 p-3")}
+        className={cn(other && "w-80 p-3")}
       >
         {other ? (
           <React.Suspense

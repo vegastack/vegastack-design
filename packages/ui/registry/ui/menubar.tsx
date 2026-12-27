@@ -1,4 +1,4 @@
-// @vegastack menubar@0.208.1 sha256-zh93Kxx0fK3R+Uk63WkP7vybDyckprudO5/udfmnO1o=
+// @vegastack menubar@0.208.1 sha256-lhnLglrZK2HQ79ZphrKkL2x12j0hduDrden7ltoUJ1s=
 
 "use client";
 
@@ -108,7 +108,7 @@ function MenubarItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "group/menubar-item gap-1.5 rounded-item px-2 py-1 text-sm focus:bg-state-hover focus:text-accent-foreground not-data-[variant=destructive]:focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive-text dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:opacity-50 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg:not([data-icon-tone])]:text-destructive! [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
+        "group/menubar-item gap-1.5 rounded-item px-2 py-1 text-sm focus:bg-state-hover focus:text-accent-foreground not-data-[variant=destructive]:focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7.5 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive-text dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:opacity-50 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg:not([data-icon-tone])]:text-destructive! [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
         className,
       )}
       {...props}
@@ -133,13 +133,13 @@ function MenubarCheckboxItem({
         aria-describedby={description.id || undefined}
         data-inset={inset}
         className={cn(
-          "relative flex items-center gap-1.5 rounded-item py-1 pe-1.5 ps-7 text-sm pointer-coarse:touch-row pointer-coarse:ps-11 pointer-coarse:pe-3 pointer-coarse:data-inset:ps-11 outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
+          "relative flex items-center gap-1.5 rounded-item py-1 pe-2 ps-7.5 text-sm pointer-coarse:touch-row pointer-coarse:ps-11 pointer-coarse:pe-3 pointer-coarse:data-inset:ps-11 outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7.5 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
           className,
         )}
         checked={checked}
         {...props}
       >
-        <span className="pointer-events-none absolute start-1.5 top-1.5 flex size-4 items-center justify-center pointer-coarse:inset-y-0 pointer-coarse:start-3.5 pointer-coarse:my-auto [&_svg:not([class*='size-'])]:size-4">
+        <span className="pointer-events-none absolute start-2 top-1.5 flex size-4 items-center justify-center pointer-coarse:inset-y-0 pointer-coarse:start-3.5 pointer-coarse:my-auto [&_svg:not([class*='size-'])]:size-4">
           <MenuPrimitive.CheckboxItemIndicator>
             <CheckIcon className="size-4" />
           </MenuPrimitive.CheckboxItemIndicator>
@@ -183,12 +183,12 @@ function MenubarRadioItem({
         aria-describedby={description.id || undefined}
         data-inset={inset}
         className={cn(
-          "relative flex items-center gap-1.5 rounded-item py-1 pe-1.5 ps-7 text-sm pointer-coarse:touch-row pointer-coarse:ps-11 pointer-coarse:pe-3 pointer-coarse:data-inset:ps-11 outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
+          "relative flex items-center gap-1.5 rounded-item py-1 pe-2 ps-7.5 text-sm pointer-coarse:touch-row pointer-coarse:ps-11 pointer-coarse:pe-3 pointer-coarse:data-inset:ps-11 outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7.5 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
           className,
         )}
         {...props}
       >
-        <span className="pointer-events-none absolute start-1.5 top-1.5 flex size-4 items-center justify-center pointer-coarse:inset-y-0 pointer-coarse:start-3.5 pointer-coarse:my-auto [&_svg:not([class*='size-'])]:size-4">
+        <span className="pointer-events-none absolute start-2 top-1.5 flex size-4 items-center justify-center pointer-coarse:inset-y-0 pointer-coarse:start-3.5 pointer-coarse:my-auto [&_svg:not([class*='size-'])]:size-4">
           <MenuPrimitive.RadioItemIndicator>
             <CheckIcon className="size-4" />
           </MenuPrimitive.RadioItemIndicator>
@@ -210,7 +210,10 @@ function MenubarLabel({
     <DropdownMenuLabel
       data-slot="menubar-label"
       data-inset={inset}
-      className={cn("px-2 py-1 text-sm font-medium data-inset:ps-7", className)}
+      className={cn(
+        "px-2 py-1 text-sm font-medium data-inset:ps-7.5",
+        className,
+      )}
       {...props}
     />
   );
@@ -263,7 +266,7 @@ function MenubarSubTrigger({
       data-slot="menubar-sub-trigger"
       data-inset={inset}
       className={cn(
-        "gap-1.5 rounded-item px-2 py-1 text-sm focus:bg-state-hover focus:text-accent-foreground data-inset:ps-7 data-open:bg-state-selected data-open:text-accent-foreground [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
+        "gap-1.5 rounded-item px-2 py-1 text-sm focus:bg-state-hover focus:text-accent-foreground data-inset:ps-7.5 data-open:bg-state-selected data-open:text-accent-foreground [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
         className,
       )}
       {...props}

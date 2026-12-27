@@ -1,4 +1,4 @@
-// @vegastack hero-band@0.208.1 sha256-/4GBiA2siBB1ZObdPgiOcYgajyvZwRdl8Xggc3U/sig=
+// @vegastack hero-band@0.208.1 sha256-IuaMa8r5m10i71if01LTdVOf4E1+gmqs2PDHUooH9HQ=
 
 "use client";
 
@@ -320,7 +320,7 @@ export function HeroBandInput({
             </span>
             <ChevronDown aria-hidden className="opacity-60" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-56">
+          <DropdownMenuContent align="start">
             <DropdownMenuGroup>
               <DropdownMenuLabel>{kindsLabel}</DropdownMenuLabel>
               <DropdownMenuRadioGroup

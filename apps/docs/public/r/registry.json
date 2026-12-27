@@ -1093,7 +1093,7 @@
         "whenToUse": "Letting people react to a comment, message or post with emoji.",
         "whenNotToUse": "A single like or rating — use a toggle button.",
         "version": "0.208.1",
-        "integrity": "sha256-9H8qA+MoHTw07uXqJfC2r/JqdxYU6SkFpARxXHkOQgc="
+        "integrity": "sha256-tPtCVZ0gDUui2sdF23+/dWuijsIcmumyc16vUkQtuFo="
       }
     },
     {
@@ -1415,7 +1415,7 @@
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
         "version": "0.208.1",
-        "integrity": "sha256-keBSNvyg1PQ4okz2JCDqbvx4V99WgTI8Vz6w5aS67tc="
+        "integrity": "sha256-SWA5g2ysFglBi/7cWOi65SA+Y1aRaEvnUy88mWh+J7A="
       }
     },
     {
@@ -2122,7 +2122,7 @@
         "whenToUse": "Choosing from a large or dynamic set that benefits from typing to narrow it down — searchable pickers, tag/label multi-select, async-loaded results. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
         "whenNotToUse": "A small, fixed set with no need to search (Select), boolean on/off (Switch), or a few always-visible options (radios/checkboxes).",
         "version": "0.208.1",
-        "integrity": "sha256-za1kS1PUAvgO4OX37d2zc7EnBppOG8ZOSoaSZ++R4rY="
+        "integrity": "sha256-37LkLLbYxNLhfvg7/5JNAwwmN+ZWtRnvS8vxXTvh0UQ="
       }
     },
     {
@@ -2160,7 +2160,7 @@
         "whenToUse": "A keyboard-first command palette — global ⌘K, action launchers, a filtered list of things to do or go to — including a large palette over server results, with a loading status, two-line results and a footer of key hints.",
         "whenNotToUse": "Picking a form value, and never a multi-select — Command's check mark is visual only (Select, with search for a long list, or Combobox) — or a small static action menu (DropdownMenu).",
         "version": "0.208.1",
-        "integrity": "sha256-rs8S/ilFJ2iYHuO0ypOjD9nmaOwJZELkZyOKt6Seu2A="
+        "integrity": "sha256-E604/e+x4otVgZLx1J8ulC7mxNk+ZumKkTCLWF6p7oI="
       }
     },
     {
@@ -2193,7 +2193,7 @@
         "whenToUse": "Secondary actions on an object the user has already found — a file row, a canvas node, a board card. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "The only way to reach an action — right-click is discoverable by almost nobody; pair it with a visible menu.",
         "version": "0.208.1",
-        "integrity": "sha256-KIsy7dUU4e6IiQWZIo/z0n9az7Mn5zcGqL5WLFM6oms="
+        "integrity": "sha256-Djy6TRjJdTnAtSgPPO2yMUtK3WEkbfM5FSyPnHNy3BA="
       }
     },
     {
@@ -2276,7 +2276,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.208.1",
-        "integrity": "sha256-kXBxhmhEHDjI0FBbxARwhE1pWVp3lqxqgXIY4DswuKs="
+        "integrity": "sha256-7Bt7po8yxxccNhqCXTcn9n8FBoeF65aVtw5GxJqsA1E="
       }
     },
     {
@@ -2336,7 +2336,7 @@
         "whenToUse": "A menu that carries an input, a setting switch, or opens where the pointer was (a column header's field menu).",
         "whenNotToUse": "A form of several fields (a Popover or a Dialog with Field).",
         "version": "0.208.1",
-        "integrity": "sha256-qAntC1k4Fm9mtkhN5c81KGTzpZ1ND6pyi0oWpin7660="
+        "integrity": "sha256-ZbjKZyhIqUtl3T7z6o7zmuST0q/X+/eaoDve3b+wdug="
       }
     },
     {
@@ -2378,7 +2378,7 @@
         "whenToUse": "Editing the options of a choice field or a built-in list, in a panel, a menu or a settings page.",
         "whenNotToUse": "Choosing among existing options (Select search, ChipInput); statuses in groups (StatusGroupEditor).",
         "version": "0.208.1",
-        "integrity": "sha256-QupgvkaWnoWSfRLcoOTB4/S0Nmd4/91Z1orpJfofQpI="
+        "integrity": "sha256-eUu7o4o181dgAG17n5WeatEG1/AeTD6i4wP3uN0Nftw="
       }
     },
     {
@@ -2789,7 +2789,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.208.1",
-        "integrity": "sha256-ehKaVM5B60cOYwfSglHWc45OBpsgp8aQcidDNzNS2Uk="
+        "integrity": "sha256-DGPoxbXPInD+I55vJny7UaUQnEVxMcaU6AABJGoMG2s="
       }
     },
     {
@@ -2818,7 +2818,8 @@
         "@vegastack/toast",
         "@vegastack/use-media-query",
         "@vegastack/add-filter-menu",
-        "@vegastack/select"
+        "@vegastack/select",
+        "@vegastack/panel-row"
       ],
       "files": [
         {
@@ -2831,7 +2832,7 @@
         "whenToUse": "The filters a ListToolbar's Filter tool opens: facets, applied chips, the AI note.",
         "whenNotToUse": "A single search box, or a condition builder (FilterBuilder in a dialog).",
         "version": "0.208.1",
-        "integrity": "sha256-mmhdPoKB6U4Rm8JqZNa9KOnZ8CDVFYd26IaAfE7K984="
+        "integrity": "sha256-P8jcPBi1Q+JQGPjZ2raiXMJgptOgfA1trw71ygTTs0c="
       }
     },
     {
@@ -2865,7 +2866,7 @@
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
         "version": "0.208.1",
-        "integrity": "sha256-NmTJotFKCvICacfew5Drqx6XkVNJiVoYo6g7UfVyTSs="
+        "integrity": "sha256-q3bOpGX2PTVwVPoXNeRHF39yGtQCrlRyk12Yqi1uZdw="
       }
     },
     {
@@ -2883,7 +2884,8 @@
         "@vegastack/design-tokens@^0.57.0"
       ],
       "registryDependencies": [
-        "@vegastack/button"
+        "@vegastack/button",
+        "@vegastack/panel-row"
       ],
       "files": [
         {
@@ -2896,7 +2898,7 @@
         "whenToUse": "Sorting a list by one key from the ListToolbar's Sort tool.",
         "whenNotToUse": "Several sort keys at once (SortBuilder), or a column header's own sort.",
         "version": "0.208.1",
-        "integrity": "sha256-vhZAMhz0bVYbD/AxDw2h4jLV2h47l8xNwe84HMOn6vg="
+        "integrity": "sha256-gHzbQ0adVIBBht2rfjR9eJPmWojrnVHnAPJqlEQ13nc="
       }
     },
     {
@@ -2917,7 +2919,8 @@
         "@vegastack/list-toolbar",
         "@vegastack/sortable-list",
         "@vegastack/switch",
-        "@vegastack/toggle-group"
+        "@vegastack/toggle-group",
+        "@vegastack/panel-row"
       ],
       "files": [
         {
@@ -2930,7 +2933,7 @@
         "whenToUse": "How a list's rows look and which lifecycle states it includes, from a ListToolbar.",
         "whenNotToUse": "Actions on the view (ListToolbarMenu), or filters on rows (FilterRow).",
         "version": "0.208.1",
-        "integrity": "sha256-XAY3fvpjp8iRE9CkTNZDsayWaMBPUeGlEF52XANGBk0="
+        "integrity": "sha256-B1F8WDjCxr6dE4G+eMSQwBgJZd5xSuQUblzfB8iIt0I="
       }
     },
     {
@@ -2975,7 +2978,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.208.1",
-        "integrity": "sha256-fWWBVjhRgh0sg/ahY95L+a4BOdqaROK7IEyPtAiS0iE="
+        "integrity": "sha256-yHnfP1wUke7LE+KD2hC6evFzV7Q1L+2+9jR9kZHQcKE="
       }
     },
     {
@@ -4098,7 +4101,7 @@
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
         "version": "0.208.1",
-        "integrity": "sha256-1nUiTlWP3Rtxx537xgio6mizFFfLGaq/5gpBjz7EKS4="
+        "integrity": "sha256-b/7bbzS5odbw4szbR9Vbzx9d74nB0iVjoLM6s7l5/Dk="
       }
     },
     {
@@ -4278,7 +4281,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.208.1",
-        "integrity": "sha256-y7QvgqBme/jEnmeLLqH2UKdVXmB/fCtPNCPGr2w4Rpk="
+        "integrity": "sha256-kdVyRF2Xjm5BBss+j7w9WXBSIdPUKqbx44VmNGVctRA="
       }
     },
     {
@@ -4316,6 +4319,30 @@
       }
     },
     {
+      "name": "panel-row",
+      "type": "registry:lib",
+      "title": "Panel Row",
+      "description": "The one row of a panel made of rows — a menu's 28px line on a menu's inset, with its heading and its last add row — shared by SortMenu, SortBuilder, GroupByPicker, DisplayMenu and FilterRow.",
+      "categories": [
+        "overlay"
+      ],
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/panel-row.ts",
+          "type": "registry:lib",
+          "target": "@lib/panel-row.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A popover whose lines are buttons, borderless selects or switches: pad the panel p-1.25 and give each line panelRowClasses, so it reads as a menu.",
+        "whenNotToUse": "A list of actions or choices — DropdownMenu, Select and Combobox bring their own rows; a popover of text or a form — PopoverContent's own padding.",
+        "version": "0.209.0",
+        "integrity": "sha256-Plo+0hmgROYUCqCLGbEr9X88Tnk5yeeSXngulEg8SiQ="
+      }
+    },
+    {
       "name": "panel-search",
       "type": "registry:ui",
       "title": "Panel Search",
@@ -4341,7 +4368,7 @@
         "whenToUse": "Installed automatically with EmojiPicker or ShortcutOverlay; import it directly when building another popup that filters its own contents.",
         "whenNotToUse": "A standalone search field on a page — that is Input, or InputGroup with a leading addon. A command palette is Command, which brings its own input.",
         "version": "0.208.1",
-        "integrity": "sha256-EZ/YsYx7We944JChh7j1lUjIMXFaSXXasylI46W6sJ8="
+        "integrity": "sha256-UeUQrSv02TsNDniZVqrEAWIB3DeG8X0SVMz3gtS781Q="
       }
     },
     {
@@ -4495,7 +4522,8 @@
         "@vegastack/people-picker",
         "@vegastack/select",
         "@vegastack/sortable-list",
-        "@vegastack/use-async-search"
+        "@vegastack/use-async-search",
+        "@vegastack/panel-row"
       ],
       "files": [
         {
@@ -4508,7 +4536,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.208.1",
-        "integrity": "sha256-Ye/8Bwk6O4KouFSgBtWQxGQMKhzs0Y24vHzSFaiWOlU="
+        "integrity": "sha256-OkMnIwbTMD9ALczSapV8kf0z6WSr/tq+vqBgPuOp+iw="
       }
     },
     {
@@ -18279,7 +18307,7 @@
         "whenToUse": "A desktop-application shell where several menus stay visible and move focus between each other. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "A single button's actions (DropdownMenu), or site navigation (NavigationMenu).",
         "version": "0.208.1",
-        "integrity": "sha256-zh93Kxx0fK3R+Uk63WkP7vybDyckprudO5/udfmnO1o="
+        "integrity": "sha256-lhnLglrZK2HQ79ZphrKkL2x12j0hduDrden7ltoUJ1s="
       }
     },
     {
@@ -18592,7 +18620,7 @@
         "whenToUse": "A block in a document with controls of its own — a code block's copy, an image's caption and alt text, a diagram's expand — so every block's chrome sits in the same corner at the same size.",
         "whenNotToUse": "A page's or a panel's toolbar (a header row of actions), or a selection's formatting (TextEdit's bubble).",
         "version": "0.208.1",
-        "integrity": "sha256-zRNtXlPMQn4we2uxNe0ST+t8YjQT0mttL9aFNLY0Qqg="
+        "integrity": "sha256-3tkGYTayQdM6y6uOb4Y4WArGwPyMdY1nfyV/pJ4GOh8="
       }
     },
     {
@@ -18819,7 +18847,7 @@
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Drawer, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
         "version": "0.208.1",
-        "integrity": "sha256-fOauQX6z9hsiB9gP5cwQiIZJpUIFPfrHSyN1xyIwOiQ="
+        "integrity": "sha256-rDiZCfRcT3Mlvws+sDg1X0hwJ0cydLAmJRtnAr8qdow="
       }
     },
     {
@@ -18851,7 +18879,7 @@
         "whenToUse": "A record opened from For you that needs an answer: a reminder's Done · Still on it, a recording's Confirm, an access request's Approve.",
         "whenNotToUse": "An answer on the Inbox row itself (InboxRow actions), a question in a thread (QuestionCard), a permission request in a thread (RequestCard).",
         "version": "0.208.1",
-        "integrity": "sha256-RfSWRiQfq7TrIv+Sj/V7bOZHcxRYQ5y9FTOoA8vn7ME="
+        "integrity": "sha256-+bCoTzsLQ0UYIyXPAGhU98UedFtKnF+pIhcoTBagnfg="
       }
     },
     {
@@ -19036,7 +19064,7 @@
         "whenToUse": "Rich, interactive content anchored to a control — a small form, a picker, a details card.",
         "whenNotToUse": "A short label (Tooltip), a list of actions (DropdownMenu), or anything that must block the page (Dialog).",
         "version": "0.208.1",
-        "integrity": "sha256-Q4bx5d1Zzr210xD2zTUTGJio6qPu1T90SvuoGw2EqU0="
+        "integrity": "sha256-HGG0kHUCS3s14ZYnCzCVlRpZrg0R10v464Xpdo73KZw="
       }
     },
     {
@@ -19161,7 +19189,7 @@
         "whenToUse": "Show who has access to or is in a place: the page bar's members slot, a space or record header, the Share button, a list row's Members cell (with count).",
         "whenNotToUse": "A picker of people (PeoplePicker) or a full member list (DataList).",
         "version": "0.208.1",
-        "integrity": "sha256-gQgZSgb6bgkc9KvAsBDtSSUnp/WLRK3FvXOlppKUjAk="
+        "integrity": "sha256-/+XDlaCMSey40phuUpCjkzNyne1zYINH0+HhO/M/apY="
       }
     },
     {
@@ -19285,7 +19313,7 @@
         "whenToUse": "Linking, relating, attaching or inserting records of several kinds: a relation field, a mention target, a block source, a Link to… dialog, an Add from… dialog that browses folders.",
         "whenNotToUse": "A fixed option list (Select, with search when it is long), people (PeoplePicker) or a place to move something (DestinationPicker).",
         "version": "0.208.1",
-        "integrity": "sha256-1O3ABf68qv3x+dMkJ8jFtTpQMiPk1uR+EKeyj1xkP9M="
+        "integrity": "sha256-jsiaQs0skO4LGC6rCAt1Vi1Ak0SVjX6mjcFES0+L70I="
       }
     },
     {
@@ -19874,7 +19902,7 @@
         "whenToUse": "The images or videos an agent made in one step, shown together in the chat where they were made.",
         "whenNotToUse": "A record's file tiles (AttachmentGroup), a real file with a header and Download (FileCard size=\"lg\"), a page or table the agent made (MadeCard), a recording's stills (FrameStrip).",
         "version": "0.208.1",
-        "integrity": "sha256-uUdoGyFMXKWoOpeUs9LSWQ8RTOOZS18WDT6OirYvbVM="
+        "integrity": "sha256-yG6xJakWxO0S/m8VG3QozUXiPW5Co8BwfWEGQ/SQIkU="
       }
     },
     {
@@ -20066,7 +20094,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.208.1",
-        "integrity": "sha256-Cd+r++NHVGRkztl3RUQIgaA3yom06ZBu7zLKM0nEpzs="
+        "integrity": "sha256-U4zAbTnCZH71LSIirku71NkMWVSQI7Vsp/d5Vr8TAHo="
       }
     },
     {
@@ -20164,7 +20192,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), or free-text/async search (Combobox).",
         "version": "0.208.1",
-        "integrity": "sha256-HNvdgSKCcc/s2yNdIzZDQ5pN6UkpvS11rSf2PJwbxcM="
+        "integrity": "sha256-n76KpkqM0JzZPtpOAPH+H1SZr0scrNi4dthMoNBu2Y8="
       }
     },
     {
@@ -20627,7 +20655,7 @@
         "whenToUse": "User-orderable single lists and tile grids — settings sections, pipeline stages, attribute values with locked built-ins, editable rows with inline actions, ordered product photos and attachments — where the host persists (and may refuse) the order.",
         "whenNotToUse": "Cross-container card movement (board), selectable data tables (DataList — never mix selection with reordering), or read-only lists (ItemGroup).",
         "version": "0.209.0",
-        "integrity": "sha256-cE7fIk4nG6CkK4paCqDorJvvoq/z32+ZQyuTbQidzGY="
+        "integrity": "sha256-FOM3P0sbzuq0t4HyDLyvpR7TCTVNdwGXOe1vrP391Vs="
       }
     },
     {
@@ -21081,7 +21109,7 @@
         "version": "0.208.1",
         "whenToUse": "Any analytics page, card, drill-down or export that takes a range.",
         "whenNotToUse": "Choosing dates in a form (DateRangePicker).",
-        "integrity": "sha256-Ib+7NYD6xsupAWdTcAhauHE2p25OUHuxN/RzvieHUG0="
+        "integrity": "sha256-7pdcbOEX8tcIQh2IWyVkGdwkbmuU8PzKtivx5RW4klg="
       }
     },
     {
@@ -22659,7 +22687,7 @@
         "whenToUse": "The ⋯ in a thread page's header (web and phone), and the thread headers the apps draw.",
         "whenNotToUse": "A row's ⋯ in a thread list (ThreadRow's menu) or a record's actions (RowActionsMenu).",
         "version": "0.208.1",
-        "integrity": "sha256-Jz/3yroF6eptwn+QDhQruAxMoQO3hqwvaaV4HZP1IqQ="
+        "integrity": "sha256-PiirHmWlAUyJ5/Mq62K7ItLKWFiidIorG3Deq75vHqo="
       }
     },
     {
@@ -23079,7 +23107,7 @@
         "whenToUse": "An agent in plan mode proposes a plan and waits for the person's answer; mode=\"thread\" for a plan inside an agent's turn",
         "whenNotToUse": "A single action to allow (RequestCard), or a live checklist of work in progress (TaskList).",
         "version": "0.208.1",
-        "integrity": "sha256-4L+XkRa/hxLDSJao+0qxL2I4QsaWJ0cgZYRkWy9Xo4E="
+        "integrity": "sha256-q+dKsTIy3SGUBaelYFLBTlOE3fqJfORyuCGUKb22lTw="
       }
     },
     {
@@ -23431,7 +23459,7 @@
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
         "version": "0.208.1",
-        "integrity": "sha256-T33riDQ8RsCxlHGcuM9dSg6jTFFkjhnOGsnwwsYlQWc="
+        "integrity": "sha256-kOZ+Ctsmn1wzdrsmpiy+BbeI7ULkqqrjvsBv/J2pSSw="
       }
     },
     {
@@ -27382,7 +27410,7 @@
         "whenToUse": "Home's row of the actions each person picked, and the sheet where they pick and order them.",
         "whenNotToUse": "A page's own actions (the page bar), a list of records to return to (RecentStrip), or a menu of commands (DropdownMenu).",
         "version": "0.208.1",
-        "integrity": "sha256-GhHGFjCpcntZiAsz1LbSeeyThYJvC1hE9IQnDpLmKOM="
+        "integrity": "sha256-IOryC29kzU9UizBV9RwRvPQX2rJ7Ajzj9gWnL112zcs="
       }
     },
     {
@@ -28163,7 +28191,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.208.1",
-        "integrity": "sha256-icxOoHnga8pQhTWHU0Wl5NfgvYuBKzg878RAnxMMycw="
+        "integrity": "sha256-t6nzobdCTRP8s3xbd2INl9aWnXF79W3qEMb6UdlMTvI="
       }
     },
     {
@@ -29202,7 +29230,7 @@
         "whenToUse": "Changing one value smart input decided, or filling one field.",
         "whenNotToUse": "A full form (Field) or a searchable select (Select search).",
         "version": "0.208.1",
-        "integrity": "sha256-kOfGJ65fJa0CvDBQzMK/q/PdIdQNdYWPqXIqbrwabPo="
+        "integrity": "sha256-pWUm9+tvPRERla1oKMruvGRKZTz1Abo+WBF+ZKpyNKc="
       }
     },
     {
@@ -29519,7 +29547,7 @@
         "whenToUse": "The top of a module's home that starts with one question and one field (Library).",
         "whenNotToUse": "A page's title (PageHeader); a module with nothing in it (Empty); its first visit (FeatureIntro).",
         "version": "0.208.1",
-        "integrity": "sha256-/4GBiA2siBB1ZObdPgiOcYgajyvZwRdl8Xggc3U/sig="
+        "integrity": "sha256-IuaMa8r5m10i71if01LTdVOf4E1+gmqs2PDHUooH9HQ="
       }
     },
     {

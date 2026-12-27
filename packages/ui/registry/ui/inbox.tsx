@@ -1,4 +1,4 @@
-// @vegastack inbox@0.208.1 sha256-fOauQX6z9hsiB9gP5cwQiIZJpUIFPfrHSyN1xyIwOiQ=
+// @vegastack inbox@0.208.1 sha256-rDiZCfRcT3Mlvws+sDg1X0hwJ0cydLAmJRtnAr8qdow=
 
 "use client";
 
@@ -1053,7 +1053,7 @@ export function InboxRowMenu({
           </Button>
         }
       />
-      <DropdownMenuContent align="end" className="w-max max-w-80 min-w-56">
+      <DropdownMenuContent align="end" className="max-w-80">
         {children}
       </DropdownMenuContent>
     </DropdownMenu>

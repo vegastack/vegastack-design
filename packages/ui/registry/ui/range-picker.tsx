@@ -1,4 +1,4 @@
-// @vegastack range-picker@0.208.1 sha256-Ib+7NYD6xsupAWdTcAhauHE2p25OUHuxN/RzvieHUG0=
+// @vegastack range-picker@0.208.1 sha256-7pdcbOEX8tcIQh2IWyVkGdwkbmuU8PzKtivx5RW4klg=
 
 "use client";
 
@@ -203,7 +203,7 @@ export function RangePicker({
           {custom ? "Custom range" : formatRange(value, dateFormat)}
           <ChevronDown aria-hidden className="text-muted-foreground" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="min-w-48">
+        <DropdownMenuContent align="start">
           <DropdownMenuRadioGroup value={value.preset} onValueChange={choose}>
             {ANALYTICS_RANGE_PRESETS.map((p) => (
               <DropdownMenuRadioItem key={p.id} value={p.id}>
@@ -269,7 +269,7 @@ export function RangePicker({
             {value.compare ? compareLabel(value) : "Off"}
             <ChevronDown aria-hidden className="text-muted-foreground" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="min-w-48">
+          <DropdownMenuContent align="start">
             <DropdownMenuRadioGroup
               value={value.compare ? "previous" : "off"}
               onValueChange={(v) =>

@@ -3518,6 +3518,45 @@
   border-radius: var(--corner-item);
 }
 
+/* A row whose controls (`data-row-end` on their box) lie over its end instead of beside it: hidden at
+   rest, shown on hover, on focus and while a menu of theirs is open. The row keeps no room for them
+   and nothing moves; what stands at that end (`--row-end`, 28px wide) fades out under them, so it
+   works on any surface. On a touch screen they stand in the row, always shown. */
+@utility row-end-overlay {
+  --row-end: 1.75rem;
+
+  @media (pointer: fine) {
+    & > :where([data-row-end]) {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: calc(var(--spacing) * 1);
+      opacity: 0;
+    }
+
+    &:where(:hover, :focus-within, :has([data-popup-open])) {
+      & > :where([data-row-end]) {
+        opacity: 1;
+      }
+
+      & > :where([data-slot="item-content"]) {
+        mask-image: linear-gradient(
+          to left,
+          transparent var(--row-end),
+          #000 calc(var(--row-end) + 1rem)
+        );
+
+        &:where(:dir(rtl)) {
+          mask-image: linear-gradient(
+            to right,
+            transparent var(--row-end),
+            #000 calc(var(--row-end) + 1rem)
+          );
+        }
+      }
+    }
+  }
+}
+
 /* The inset divider between a card's rows (BRD-14): worn by the part of a row that starts at its text
    (past a leading icon or logo), with `data-divided` on the row itself. Only between two rows. A row
    between lines is a band (BRD-12): its hover fill runs edge to edge, line to line, and the lines stay

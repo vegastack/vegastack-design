@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.208.1 sha256-Ye/8Bwk6O4KouFSgBtWQxGQMKhzs0Y24vHzSFaiWOlU=
+// @vegastack filter-builder@0.208.1 sha256-OkMnIwbTMD9ALczSapV8kf0z6WSr/tq+vqBgPuOp+iw=
 
 "use client";
 
@@ -20,6 +20,13 @@ import {
   type AsyncSearchLoader,
 } from "@/components/ui/use-async-search";
 import { parseCalendarDay, toCalendarDay } from "@/lib/date-time";
+import {
+  panelAddRowClasses,
+  panelLabelClasses,
+  panelRowBesideGripClasses,
+  panelRowClasses,
+  panelRowListClasses,
+} from "@/lib/panel-row";
 import {
   Select,
   SelectContent,
@@ -1001,6 +1008,7 @@ export function FilterBuilder<V = unknown>({
             <Button
               variant="ghost"
               size="icon-sm"
+              className="ms-auto text-muted-foreground"
               aria-label="Remove group"
               disabled={disabled}
               onClick={() => {
@@ -1092,6 +1100,9 @@ export function FilterBuilder<V = unknown>({
               key={childPath.join("-")}
               data-slot="filter-builder-condition"
               data-invalid={invalid ? "" : undefined}
+              // In a narrow builder the value takes a line of its own, the full width under the field;
+              // the × stays at the end of the first line. `flex-wrap` places them, the order in the
+              // page (and for the keyboard) stays field, operator, value, ×.
               className="flex min-w-0 flex-wrap items-center gap-2"
             >
               {fieldPicker === "searchable" ? (
@@ -1180,7 +1191,7 @@ export function FilterBuilder<V = unknown>({
               </Select>
               {needsValue ? (
                 <span
-                  className="min-w-0 flex-1 basis-40"
+                  className="min-w-0 flex-1 basis-40 @max-md/filter:order-1 @max-md/filter:basis-full"
                   onBlur={() => markTouched(touchKey)}
                 >
                   <Editor
@@ -1200,14 +1211,16 @@ export function FilterBuilder<V = unknown>({
                 <span
                   id={errorId}
                   data-slot="filter-builder-condition-error"
-                  className="text-xs text-destructive-text"
+                  className="text-xs text-destructive-text @max-md/filter:order-1"
                 >
                   {missingValue ? labels.valueRequired : rowError}
                 </span>
               ) : null}
+              {/* At the row's end whatever the row holds, so every × stands in one column. */}
               <Button
                 variant="ghost"
                 size="icon-sm"
+                className="ms-auto text-muted-foreground"
                 aria-label={labels.remove(field.label)}
                 disabled={disabled}
                 onClick={() => removeChild(index)}
@@ -1218,11 +1231,13 @@ export function FilterBuilder<V = unknown>({
           );
         })}
 
-        <div className="flex flex-wrap items-center gap-2">
+        {/* Hangs by its own start padding: the + stands under the fields' edge. */}
+        <div className="-ms-1.5 flex flex-wrap items-center gap-2">
           <Button
             id={addId(path)}
             variant="ghost"
             size="sm"
+            className="px-1.5"
             disabled={disabled || atConditionCap || vocabulary.length === 0}
             onClick={() => {
               // Read inside the handler and guard: a compiled memo must never
@@ -1250,6 +1265,7 @@ export function FilterBuilder<V = unknown>({
             <Button
               variant="ghost"
               size="sm"
+              className="px-1.5"
               data-slot="filter-builder-add-group"
               // FRM-4: `Button` keeps a disabled control focusable (`aria-disabled`, pointer
               // events alive), so the reason beside it stays reachable in the tab order.
@@ -1298,7 +1314,7 @@ export function FilterBuilder<V = unknown>({
     <div
       ref={mergedRef}
       data-slot="filter-builder"
-      className={cn("flex min-w-0 flex-col gap-2", className)}
+      className={cn("@container/filter flex min-w-0 flex-col gap-2", className)}
     >
       {renderGroup(value, [])}
     </div>
@@ -1866,6 +1882,13 @@ function fieldNames(
   return Object.fromEntries(fields.map((f) => [f.key, fieldName(f)]));
 }
 
+/** "Add sort", "Add level": the last row, its + under the grips and its words under the fields'. */
+const ADD_ROW = cn(panelRowClasses, panelAddRowClasses);
+
+/** Two rows or more have grips. */
+const besideGrip = (rows: number) =>
+  rows > 1 ? panelRowBesideGripClasses : undefined;
+
 /** A field picker row control both builders share: a `Select` over the fields still free. */
 function FieldSelect({
   fields,
@@ -1897,10 +1920,7 @@ function FieldSelect({
         variant="ghost"
         aria-label={label}
         data-slot="field-select"
-        className={cn(
-          "h-7 w-fit min-w-36 px-1.5 text-sm font-normal hover:border-transparent state-layer",
-          className,
-        )}
+        className={cn(panelRowClasses, "w-fit min-w-36 state-layer", className)}
       >
         <SelectValue />
       </SelectTrigger>
@@ -2000,20 +2020,22 @@ export function SortBuilder({
       data-slot="sort-builder"
       // The toolbar's popover grows with it.
       data-worded={worded ? "" : undefined}
-      className={cn("flex min-w-0 flex-col gap-1", className)}
+      data-empty={value.length === 0 ? "" : undefined}
+      className={cn("flex min-w-0 flex-col", className)}
     >
       {header ? (
         <div
           data-slot="sort-builder-header"
-          className="flex h-6 items-center justify-between gap-2 ps-1.5"
+          className="flex items-center justify-between gap-2"
         >
-          <span className="text-xs text-muted-foreground">{ariaLabel}</span>
-          {value.length > 0 && !disabled ? (
+          <span className={panelLabelClasses}>{ariaLabel}</span>
+          {/* One key's own × clears it already. */}
+          {value.length > 1 && !disabled ? (
             <Button
               variant="ghost"
               size="xs"
               data-slot="sort-builder-clear"
-              className="font-normal text-muted-foreground"
+              className="ms-auto font-normal text-muted-foreground"
               onClick={() => onChange([])}
             >
               {labels.clear}
@@ -2022,13 +2044,13 @@ export function SortBuilder({
         </div>
       ) : null}
       {/* One surface: rows carry no fill or hover wash; the grip (and its column) shows only once
-          two keys can move, so one key starts at the menu's inset. */}
+          two keys can move, so one key starts on the heading's line. */}
       <SortableList
         aria-label={ariaLabel}
         items={items}
         disabled={disabled}
         flush
-        handle="auto"
+        className={panelRowListClasses}
         onReorder={({ from, to }) => {
           const next = [...value];
           const [moved] = next.splice(from.index, 1);
@@ -2042,13 +2064,13 @@ export function SortBuilder({
         }}
         removeLabel={(label) => `Remove sort by ${label}`}
         renderItem={(item) => (
-          <span className="flex min-w-0 items-center gap-2">
+          <span className="flex min-w-0 items-center gap-1">
             <FieldSelect
               fields={remaining(vocabulary, taken, item.key)}
               value={item.key}
               disabled={disabled}
               label={`Sort field ${items.indexOf(item) + 1}`}
-              className="min-w-0 flex-1"
+              className={cn("flex-1", besideGrip(items.length))}
               onChange={(key) =>
                 onChange(
                   value.map((e) => (e.key === item.key ? { ...e, key } : e)),
@@ -2077,7 +2099,8 @@ export function SortBuilder({
                 variant="ghost"
                 aria-label={`${item.label} direction`}
                 className={cn(
-                  "h-7 shrink-0 px-1.5 text-sm font-normal text-muted-foreground hover:border-transparent state-layer",
+                  panelRowClasses,
+                  "shrink-0 text-muted-foreground state-layer",
                   worded ? "w-40" : "w-28",
                 )}
               >
@@ -2094,34 +2117,33 @@ export function SortBuilder({
             </Select>
           </span>
         )}
-        footer={
-          disabled ? null : atMax ? (
-            value.length >= max ? (
-              <span
-                data-slot="sort-builder-limit"
-                className="flex h-7 items-center px-1.5 text-sm text-muted-foreground"
-              >
-                {labels.limit(max)}
-              </span>
-            ) : null
-          ) : (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-7 w-full justify-start px-1.5 text-sm font-normal text-muted-foreground"
-              data-slot="sort-builder-add"
-              onClick={() => {
-                // Guarded, not `free[0]!.key`: the React Compiler hoists an unguarded
-                // property read into render, which crashes once every field is used.
-                const next = free[0];
-                if (next) onChange([...value, { key: next.key, dir: "asc" }]);
-              }}
-            >
-              <Plus /> {labels.addSort}
-            </Button>
-          )
-        }
       />
+      {disabled ? null : !atMax ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          className={ADD_ROW}
+          data-slot="sort-builder-add"
+          onClick={() => {
+            // Guarded, not `free[0]!.key`: the React Compiler hoists an unguarded
+            // property read into render, which crashes once every field is used.
+            const next = free[0];
+            if (next) onChange([...value, { key: next.key, dir: "asc" }]);
+          }}
+        >
+          <Plus /> {labels.addSort}
+        </Button>
+      ) : value.length >= max ? (
+        <span
+          data-slot="sort-builder-limit"
+          className={cn(
+            panelRowClasses,
+            "flex items-center text-muted-foreground",
+          )}
+        >
+          {labels.limit(max)}
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -2243,7 +2265,7 @@ export function GroupByPicker({
   return (
     <div
       data-slot="group-by-picker"
-      className={cn("flex min-w-0 flex-col gap-1", className)}
+      className={cn("flex min-w-0 flex-col", className)}
     >
       {/* The same row grid as SortBuilder: no fill, the grip only once two levels can move. */}
       <SortableList
@@ -2251,7 +2273,7 @@ export function GroupByPicker({
         items={items}
         disabled={disabled}
         flush
-        handle="auto"
+        className={panelRowListClasses}
         onReorder={({ from, to }) => {
           const next = [...value];
           const [moved] = next.splice(from.index, 1);
@@ -2270,31 +2292,29 @@ export function GroupByPicker({
             value={item.key}
             disabled={disabled}
             label={`Group level ${item.index + 1}`}
-            className="min-w-0 flex-1"
+            className={cn("w-full", besideGrip(items.length))}
             onChange={(key) =>
               onChange(value.map((k, i) => (i === item.index ? key : k)))
             }
           />
         )}
-        footer={
-          disabled || atMax ? null : (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-7 w-full justify-start px-1.5 text-sm font-normal text-muted-foreground"
-              data-slot="group-by-picker-add"
-              onClick={() => {
-                // Guarded, not `free[0]!.key`: the React Compiler hoists an unguarded
-                // property read into render, which crashes once every field is grouped.
-                const next = free[0];
-                if (next) onChange([...value, next.key]);
-              }}
-            >
-              <Plus /> {value.length === 0 ? labels.groupBy : labels.addLevel}
-            </Button>
-          )
-        }
       />
+      {disabled || atMax ? null : (
+        <Button
+          variant="ghost"
+          size="sm"
+          className={ADD_ROW}
+          data-slot="group-by-picker-add"
+          onClick={() => {
+            // Guarded, not `free[0]!.key`: the React Compiler hoists an unguarded
+            // property read into render, which crashes once every field is grouped.
+            const next = free[0];
+            if (next) onChange([...value, next.key]);
+          }}
+        >
+          <Plus /> {value.length === 0 ? labels.groupBy : labels.addLevel}
+        </Button>
+      )}
     </div>
   );
 }

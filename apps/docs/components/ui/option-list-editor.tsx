@@ -1,4 +1,4 @@
-// @vegastack option-list-editor@0.208.1 sha256-QupgvkaWnoWSfRLcoOTB4/S0Nmd4/91Z1orpJfofQpI=
+// @vegastack option-list-editor@0.208.1 sha256-eUu7o4o181dgAG17n5WeatEG1/AeTD6i4wP3uN0Nftw=
 
 "use client";
 
@@ -935,7 +935,7 @@ export function OptionListEditor({
             items={selectable}
             {...(page
               ? { layout: "settings" as const, footer: addRow }
-              : { flush: true, handle: "auto" as const })}
+              : { flush: true })}
             moveLabels={{ up: labels.moveUp, down: labels.moveDown }}
             orderLocked={!reorderable}
             onReorder={({ id, to }) => {
