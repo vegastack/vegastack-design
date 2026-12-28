@@ -1,4 +1,4 @@
-// @vegastack truncated-text@0.215.0 sha256-iEyMgWhIo3kK55ZNPJxjwA1DDBCxpquk1LsKxudiN1c=
+// @vegastack truncated-text@0.215.0 sha256-0dMW90oTIg4LrK/yP2eJ4jung1pIKD4nB1eaNlxelAU=
 
 "use client";
 
@@ -190,8 +190,18 @@ function isEditor(node: EventTarget | null): boolean {
  */
 function useEditingInside() {
   const [editing, setEditing] = React.useState(false);
-  const onFocus = (event: React.FocusEvent<HTMLElement>) =>
+  const root = React.useRef<HTMLElement | null>(null);
+  // An editor removed while focused (Enter or Escape closing it) sends no blur: checked again
+  // after every render, which its removal causes.
+  React.useLayoutEffect(() => {
+    if (!editing) return;
+    const active = document.activeElement;
+    if (!root.current?.contains(active) || !isEditor(active)) setEditing(false);
+  });
+  const onFocus = (event: React.FocusEvent<HTMLElement>) => {
+    root.current = event.currentTarget;
     setEditing(isEditor(event.target));
+  };
   const onBlur = (event: React.FocusEvent<HTMLElement>) =>
     setEditing(
       event.currentTarget.contains(event.relatedTarget as Node | null) &&
@@ -222,8 +232,12 @@ function getTouchToggleProps(
   return {
     role: "button",
     "aria-expanded": expanded,
-    onClick: () => setExpanded((value) => !value),
+    // What is typed or tapped in an editor inside is the editor's.
+    onClick: (event) => {
+      if (!isEditor(event.target)) setExpanded((value) => !value);
+    },
     onKeyDown: (event) => {
+      if (isEditor(event.target)) return;
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         setExpanded((value) => !value);
@@ -378,13 +392,14 @@ export function TruncatedText({
     onContact: !isFocusable && !noHover && props.tabIndex === undefined,
   });
   const isTruncated = truncation.truncated;
-  const touchToggleActive = isTruncated && noHover;
+  const editing = useEditingInside();
+  // No disclosure (a `role="button"`) around an editor in use.
+  const touchToggleActive = isTruncated && noHover && !editing.editing;
   const touchToggleProps = getTouchToggleProps(
     touchToggleActive,
     expanded,
     setExpanded,
   );
-  const editing = useEditingInside();
 
   const text = (
     <Component

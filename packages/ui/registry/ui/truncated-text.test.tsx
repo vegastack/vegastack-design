@@ -326,6 +326,8 @@ test("a focused editor removed inside (Enter closing it) gives the clipped text 
   await screen.rerender(<Host open={false} />);
   const subject = screen.getByTestId("subject");
   await expect.element(subject).toHaveAttribute("tabindex", "0");
+  // The pointer is still on it from the click: it leaves and comes back.
+  await userEvent.unhover(subject);
   await userEvent.hover(subject);
   await expect
     .poll(() => document.querySelector('[data-slot="tooltip-content"]'))
