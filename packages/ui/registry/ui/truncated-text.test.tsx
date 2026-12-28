@@ -308,3 +308,26 @@ test("an editor inside keeps its draft and focus when the text turns clipped and
   expect(node.value).toBe("draft");
   expect(document.activeElement).toBe(node);
 });
+
+test("a focused editor removed inside (Enter closing it) gives the clipped text its tooltip back", async () => {
+  function Host({ open }: { open: boolean }) {
+    return (
+      <Subject focusable data-testid="subject" style={CLIP}>
+        {open ? (
+          <input aria-label="Name" style={{ width: "120px" }} />
+        ) : (
+          <span>A long name that is certainly cut in this box</span>
+        )}
+      </Subject>
+    );
+  }
+  const screen = await render(<Host open />);
+  await userEvent.click(screen.getByRole("textbox", { name: "Name" }));
+  await screen.rerender(<Host open={false} />);
+  const subject = screen.getByTestId("subject");
+  await expect.element(subject).toHaveAttribute("tabindex", "0");
+  await userEvent.hover(subject);
+  await expect
+    .poll(() => document.querySelector('[data-slot="tooltip-content"]'))
+    .not.toBeNull();
+});
