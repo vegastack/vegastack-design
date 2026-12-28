@@ -953,9 +953,9 @@ test("search offers that arrive while the field has the focus show at once", asy
     .toBeVisible();
 });
 
-test("when the offers get fewer, Enter on a highlight that is gone takes nothing", async () => {
-  const first = vi.fn();
-  const second = vi.fn();
+test("when the offers get fewer, Enter on a highlight that is gone searches as usual", async () => {
+  const picked = vi.fn();
+  const committed = vi.fn();
   let shrink = () => {};
   function Shrinking() {
     const [query, setQuery] = React.useState("");
@@ -967,10 +967,16 @@ test("when the offers get fewer, Enter on a highlight that is gone takes nothing
           search={{
             value: query,
             onValueChange: setQuery,
+            onValueCommitted: committed,
+            // Only Enter commits within the test.
+            debounceMs: 60_000,
             placeholder: "Search tasks",
             suggestion: [
-              { label: "Ask", minWords: 1, onSelect: first },
-              ...(short ? [] : [{ label: "Go to Status", minWords: 1, onSelect: second }]),
+              { label: "Ask", minWords: 1, onSelect: picked },
+              { label: "Go to Status", minWords: 1, onSelect: picked },
+              ...(short
+                ? []
+                : [{ label: "Go to Owner", minWords: 1, onSelect: picked }]),
             ],
           }}
         />
@@ -980,21 +986,21 @@ test("when the offers get fewer, Enter on a highlight that is gone takes nothing
   const screen = await render(<Shrinking />);
   const field = screen.getByRole("combobox", { name: "Search tasks" });
   await userEvent.click(field);
-  await userEvent.keyboard("status{ArrowDown}");
+  await userEvent.keyboard("status{ArrowDown}{ArrowDown}");
   await vi.waitFor(() =>
     expect(field.element().getAttribute("aria-activedescendant")).toBe(
-      document.querySelectorAll('[role="option"]')[1]!.id,
+      document.querySelectorAll('[role="option"]')[2]!.id,
     ),
   );
-  // The second offer goes while it is highlighted, the words unchanged.
-  React.startTransition(() => shrink());
+  // The highlighted third offer goes, the words unchanged.
+  shrink();
   await vi.waitFor(() =>
-    expect(document.querySelectorAll('[role="option"]')).toHaveLength(1),
+    expect(document.querySelectorAll('[role="option"]')).toHaveLength(2),
   );
   expect(field.element().getAttribute("aria-activedescendant")).toBeNull();
   await userEvent.keyboard("{Enter}");
-  expect(first).not.toHaveBeenCalled();
-  expect(second).not.toHaveBeenCalled();
+  expect(picked).not.toHaveBeenCalled();
+  expect(committed).toHaveBeenCalledWith("status");
 });
 
 test("search suggestion: a pointer over the row never lets Enter ask; a question's row is reached, and Enter asks", async () => {
