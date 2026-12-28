@@ -1,4 +1,4 @@
-// @vegastack truncated-text@0.219.0 sha256-n9ebR+Znsfg3Suge3P2Q4aD8Fln8dIMrJXE5P6ojj28=
+// @vegastack truncated-text@0.219.0 sha256-lrtR6NoF3ogdLe5VLEnoIYlZHgDdAvl7CPT0HvocW+0=
 
 "use client";
 
@@ -89,6 +89,32 @@ export function TruncationFocusProvider({
       {children}
     </TruncationFocusContext>
   );
+}
+
+const TextLinesContext = React.createContext<number | null>(null);
+
+/**
+ * How many lines the `TruncatedText`s inside show before they are cut, unless one says so itself:
+ * a grid gives its cells one, a wrapped column's several. A tap inside is the host's (it opens a
+ * cell's editor), so on touch a cut text never unfolds under it.
+ *
+ * @example
+ * <TextLinesProvider lines={6}>{cells}</TextLinesProvider>
+ */
+export function TextLinesProvider({
+  lines,
+  children,
+}: {
+  /** The lines a text may take; `null` leaves the texts inside to themselves. */
+  lines: number | null;
+  children: React.ReactNode;
+}) {
+  return <TextLinesContext value={lines}>{children}</TextLinesContext>;
+}
+
+/** The lines a text may take here: 1, unless a `TextLinesProvider` gives more. */
+export function useTextLines(): number {
+  return React.useContext(TextLinesContext) ?? 1;
 }
 
 /**
@@ -284,7 +310,7 @@ export interface TruncatedTextProps extends Omit<
    * Number of lines to show before truncating with an ellipsis. `1` truncates
    * to a single line (`truncate`); `>1` clamps to that many lines
    * (`line-clamp-N`, supported up to 6).
-   * @default 1
+   * @default 1, or what a `TextLinesProvider` around it gives
    */
   lines?: number;
   /**
@@ -360,7 +386,7 @@ export interface TruncatedTextProps extends Omit<
  * <TruncatedText position="middle">{email}</TruncatedText>
  */
 export function TruncatedText({
-  lines = 1,
+  lines: linesProp,
   tooltipSide = "top",
   position = "end",
   as: Component = "span",
@@ -370,6 +396,8 @@ export function TruncatedText({
   ref,
   ...props
 }: TruncatedTextProps) {
+  const ambientLines = React.useContext(TextLinesContext);
+  const lines = linesProp ?? ambientLines ?? 1;
   // Track the measured node as STATE (not a ref) so the effect re-runs when the element
   // remounts — e.g. when overflow flips it from a bare element into <TooltipTrigger render=>,
   // React mounts a fresh node; a deps-gated ref effect would keep observing the detached one.
@@ -411,7 +439,8 @@ export function TruncatedText({
   const isTruncated = truncation.truncated;
   const editing = useEditingInside();
   // No disclosure (a `role="button"`) around an editor in use.
-  const touchToggleActive = isTruncated && noHover && !editing.editing;
+  const touchToggleActive =
+    isTruncated && noHover && !editing.editing && ambientLines === null;
   const touchToggleProps = getTouchToggleProps(
     touchToggleActive,
     expanded,
@@ -576,7 +605,8 @@ export function IconText({
     onContact: !isFocusable && !noHover && props.tabIndex === undefined,
   });
   const isTruncated = truncation.truncated;
-  const touchToggleActive = isTruncated && noHover;
+  const tapIsHosts = React.useContext(TextLinesContext) !== null;
+  const touchToggleActive = isTruncated && noHover && !tapIsHosts;
   const touchToggleProps = getTouchToggleProps(
     touchToggleActive,
     expanded,
