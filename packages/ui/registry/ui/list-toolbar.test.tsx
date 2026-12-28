@@ -448,8 +448,10 @@ test("beside an open search, a view folds only when it lacks room: the field giv
       />
     </div>
   );
+  // Within the page rendered now: an earlier one may still be in the document.
+  let root: HTMLElement = document.body;
   const q = (slot: string) =>
-    document.querySelector<HTMLElement>(`[data-slot="${slot}"]`);
+    root.querySelector<HTMLElement>(`[data-slot="${slot}"]`);
   const rest = () => q("scope-tabs-rest");
   // At the row widths of a 1038 and a 900 page, with as many views as nearly fill them.
   for (const [base, count] of [
@@ -457,6 +459,7 @@ test("beside an open search, a view folds only when it lacks room: the field giv
     [900, 3],
   ] as const) {
     const screen = await render(<Page width={base} count={count} />);
+    root = screen.container;
     await expect.poll(() => q("list-toolbar-search")?.offsetWidth).toBeGreaterThan(0);
     // What the views need with their +, measured with nothing folded, and what the tools take.
     await screen.rerender(<Page width={1400} count={count} />);
