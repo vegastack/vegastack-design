@@ -78,8 +78,8 @@ A box that stands in the page has no shadow: a comment box is part of what it an
 edge alone. A box that floats over the page has one: the Assistant's `Composer`. There is no option for it.
 
 Editing a comment turns its body into a compact `Input`-like box and its header actions into a
-ghost ✕ Cancel and a primary ✓ Save (disabled while empty or unchanged), both with tooltips naming
-Esc and Cmd/Ctrl+Enter. The parts take data and callbacks and keep only transient UI state. A
+ghost ✕ Cancel and a primary ✓ Save (disabled while empty or unchanged); Save's tooltip names
+Cmd/Ctrl+Enter. Esc leaves the box with its changed words still in it; only Cancel throws them away. The parts take data and callbacks and keep only transient UI state. A
 callback that returns a promise drives the saving or posting state. If the promise rejects, its
 message appears under the editor. Bodies are Markdown, edited with `TextEdit` (no toolbar; a
 reduced slash menu; no drag handles) and rendered with `MarkdownView`. Times read in the compact
@@ -485,10 +485,10 @@ threads (`LoadMore`'s `skeleton`). `CommentListSkeleton` is the whole list's fir
 - A folding resolved thread's row ("Resolved · 2 replies") is a button with
   `aria-expanded`; an agent's face in a thread header is decoration, and its name is the words.
 
-| Key                               | Action                            |
-| --------------------------------- | --------------------------------- |
-| <kbd>Cmd</kbd> + <kbd>Enter</kbd> | Send the comment, or save an edit |
-| <kbd>Esc</kbd>                    | Cancel an edit, or leave a reply  |
+| Key                               | Action                                       |
+| --------------------------------- | -------------------------------------------- |
+| <kbd>Cmd</kbd> + <kbd>Enter</kbd> | Send the comment, or save an edit            |
+| <kbd>Esc</kbd>                    | Leave an edit or a reply; changed words stay |
 
 <StatesTested name="comments" />
 

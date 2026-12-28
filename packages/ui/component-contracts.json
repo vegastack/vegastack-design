@@ -44556,7 +44556,8 @@
         "@vegastack/link-provider",
         "@vegastack/item",
         "@vegastack/list-toolbar",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/load-part"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -49681,7 +49682,9 @@
         "@vegastack/hover-card",
         "@vegastack/dropdown-menu",
         "@vegastack/answer-menu",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/load-part",
+        "@vegastack/list-error"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -49739,11 +49742,7 @@
             },
             {
               "name": "data-slot",
-              "values": [
-                "feedback-choices",
-                "feedback-choices-loading",
-                "feedback-trigger"
-              ]
+              "values": ["feedback-choices", "feedback-trigger"]
             }
           ],
           "cssVariables": []
@@ -54481,7 +54480,8 @@
         "@vegastack/searchable-select",
         "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
-        "@vegastack/field-trigger"
+        "@vegastack/field-trigger",
+        "@vegastack/load-part"
       ],
       "npmDependencies": [
         "class-variance-authority@^0.7.1",

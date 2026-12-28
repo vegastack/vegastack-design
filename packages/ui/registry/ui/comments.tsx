@@ -1,4 +1,4 @@
-// @vegastack comments@0.218.0 sha256-r7YecBgKwz499Pqz802mjHyGqXkjezlaDH/lNPveuT0=
+// @vegastack comments@0.218.0 sha256-/D34sd0E0BR7Sqm0tT4x5+OrlpfwAmIuoonS60A/IRg=
 
 "use client";
 
@@ -350,7 +350,7 @@ export interface CommentItemProps {
   editDefaultValue?: string;
   /**
    * Called with the comment's id and the edit box's text on every change while editing, and with
-   * `null` when editing ends (the save succeeded, or Cancel/Escape) — e.g. to guard an unsaved
+   * `null` when editing ends (the save succeeded, Cancel, or Escape with nothing changed) — e.g. to guard an unsaved
    * edit. @default undefined
    */
   onEditValueChange?: (commentId: string, value: string | null) => void;
@@ -429,7 +429,7 @@ const CommentRowContext = React.createContext<
  * with hover actions at its end (✓ Resolve with `onResolve`, add reaction, and a ⋯ menu — Reply on
  * a touch screen, Copy link, Copy text, Edit, Delete — for what the viewer may do), then the
  * Markdown body, its files and its reaction pills. Edit turns the body into a compact box and the header actions into ✕ Cancel and
- * ✓ Save (disabled while empty or unchanged); Cmd/Ctrl+Enter saves and Escape cancels. Delete is
+ * ✓ Save (disabled while empty or unchanged); Cmd/Ctrl+Enter saves; Escape keeps changed words, and only Cancel throws them away. Delete is
  * immediate — the host offers Undo.
  *
  * @example
@@ -928,7 +928,7 @@ export function CommentItem({
                 >
                   <X aria-hidden />
                 </TooltipTrigger>
-                <TooltipContent>Cancel · Esc</TooltipContent>
+                <TooltipContent>Cancel</TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger
@@ -1049,7 +1049,10 @@ export function CommentItem({
                   onEditValueChange?.(comment.id, value);
                 }}
                 onSubmit={(value) => void save(value)}
-                onRevert={cancel}
+                // Escape keeps changed words in the box; with nothing changed it ends the edit.
+                onEscape={() => {
+                  if (draft.trim() === comment.body.trim()) cancel();
+                }}
                 sending={saving}
                 invalid={shownError !== null}
                 describedBy={
@@ -1511,8 +1514,8 @@ function CommentBox({
     onValueChange,
     onSubmit,
     onRevert,
-    // Escape never throws away an unsent comment or reply; editing a posted one reverts.
-    escapeBehavior: layout === "edit" ? ("revert" as const) : ("blur" as const),
+    // Escape never throws away typed words, an edit's neither: only Cancel does.
+    escapeBehavior: "blur" as const,
     saving: busy || sending,
     readOnly: sending,
     disabled,

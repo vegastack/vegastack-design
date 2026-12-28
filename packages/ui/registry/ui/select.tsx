@@ -1,4 +1,4 @@
-// @vegastack select@0.218.0 sha256-ttZIL38o5aESeQ48LR2HX1tOAK61pLmDzpyoKhme74M=
+// @vegastack select@0.218.0 sha256-pTLNRvTtneWi5fIzxx79fuwedlYBaYg2z9SaJfgsTrs=
 
 "use client";
 
@@ -8,6 +8,7 @@ import { cva } from "class-variance-authority";
 import { cn, FLOATING, mergeRefs } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 import { fieldTriggerClasses } from "@/lib/field-trigger";
+import { loadPart } from "@/lib/load-part";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react";
@@ -22,11 +23,32 @@ import type { SearchableSelectProps } from "@/components/ui/searchable-select";
 
 // `Select search` is the searchable picker (Base UI's Combobox, load more, the person rows): it loads
 // with the first select that searches, so a plain select never carries it. Server rendering draws
-// it in place; mounted in the browser, a closed plain select stands in until its code arrives.
-const LazySearchableSelect = /* @__PURE__ */ React.lazy(() =>
-  import("@/components/ui/searchable-select").then((m) => ({
-    default: m.SearchableSelect,
-  })),
+// it in place; mounted in the browser, a closed plain select stands in until its code arrives, and
+// stays when the code couldn't be fetched: its next press fetches it again.
+const LazySearchableSelect = /* @__PURE__ */ loadPart<LoadedPickerProps>(
+  () =>
+    import("@/components/ui/searchable-select").then(
+      ({ SearchableSelect }) =>
+        function SearchableSelectLoaded({
+          replay,
+          trigger: _trigger,
+          intent: _intent,
+          ...props
+        }: LoadedPickerProps) {
+          return (
+            <>
+              <SearchableSelect {...props} />
+              <OnShown run={replay} />
+            </>
+          );
+        },
+    ),
+  {
+    loading: ({ replay: _replay, ...props }) => <SelectStandIn {...props} />,
+    failed: ({ again }, { replay: _replay, ...props }) => (
+      <SelectStandIn {...props} onRetry={again} />
+    ),
+  },
 );
 
 /** Props of `<Select search …>`: the data-fed picker with a search field in its popup (DS-2.29). */
@@ -41,6 +63,11 @@ export type SelectSearchProps<
 type PickerProps = SearchableSelectProps<unknown, boolean | undefined>;
 /** What a reader did on the stand-in, replayed on the picker when it takes over. */
 type Intent = { focused: boolean; opened: boolean };
+type StandInProps = PickerProps & {
+  intent: React.RefObject<Intent>;
+  trigger: React.RefObject<HTMLButtonElement | null>;
+};
+type LoadedPickerProps = StandInProps & { replay: () => void };
 
 /** Runs once its Suspense boundary shows its content, after the picker is in the page. */
 function OnShown({ run }: { run: () => void }) {
@@ -63,19 +90,13 @@ function SearchSelect({ ref, ...props }: PickerProps) {
       trigger.current?.click();
   }, []);
   return (
-    <React.Suspense
-      fallback={
-        <SelectStandIn
-          {...props}
-          ref={setTrigger}
-          trigger={trigger}
-          intent={intent}
-        />
-      }
-    >
-      <LazySearchableSelect {...props} ref={setTrigger} />
-      <OnShown run={replay} />
-    </React.Suspense>
+    <LazySearchableSelect
+      {...props}
+      ref={setTrigger}
+      trigger={trigger}
+      intent={intent}
+      replay={replay}
+    />
   );
 }
 
@@ -86,10 +107,11 @@ function SearchSelect({ ref, ...props }: PickerProps) {
 function SelectStandIn({
   intent,
   trigger,
+  onRetry,
   ...props
-}: PickerProps & {
-  intent: React.RefObject<Intent>;
-  trigger: React.RefObject<HTMLButtonElement | null>;
+}: StandInProps & {
+  /** The picker's code couldn't be fetched: a press fetches it again, and it opens once in. */
+  onRetry?: () => void;
 }) {
   const {
     value,
@@ -150,7 +172,9 @@ function SelectStandIn({
       <SelectPrimitive.Root
         open={false}
         onOpenChange={(open) => {
-          if (open) intent.current.opened = true;
+          if (!open) return;
+          intent.current.opened = true;
+          onRetry?.();
         }}
         multiple={multiple}
         // The items themselves, as the picker holds them, so a Field sees one value throughout.

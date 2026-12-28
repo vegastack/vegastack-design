@@ -430,7 +430,7 @@ test("an upload left behind by a collapsed thread never holds the reopened reply
   await vi.waitFor(() => expect(onReply).toHaveBeenCalledWith("Fresh start"));
 });
 
-test("Escape keeps an unsent comment or reply (an edit still reverts)", async () => {
+test("Escape keeps an unsent comment or reply, and an edit's changed words; only Cancel throws them away", async () => {
   const onValueChange = vi.fn();
   const screen = await render(
     <>
@@ -452,6 +452,29 @@ test("Escape keeps an unsent comment or reply (an edit still reverts)", async ()
   await userEvent.keyboard("Unsent reply");
   await userEvent.keyboard("{Escape}");
   await expect.element(reply).toHaveTextContent("Unsent reply");
+  await screen.unmount();
+
+  const onEditValueChange = vi.fn();
+  const list = await render(
+    <ul>
+      <CommentItem
+        editing
+        onEdit={vi.fn()}
+        onEditValueChange={onEditValueChange}
+        comment={{ ...rootComment, canEdit: true }}
+      />
+    </ul>,
+  );
+  const edit = list.getByRole("textbox", { name: "Edit comment" });
+  await userEvent.click(edit.element().querySelector("p")!);
+  await userEvent.keyboard(`${endKeys()} and more`);
+  await userEvent.keyboard("{Escape}");
+  await expect.element(edit).toHaveTextContent(`${rootComment.body} and more`);
+  expect(onEditValueChange).not.toHaveBeenCalledWith(rootComment.id, null);
+  await list.getByRole("button", { name: "Cancel" }).click();
+  await vi.waitFor(() =>
+    expect(onEditValueChange).toHaveBeenLastCalledWith(rootComment.id, null),
+  );
 });
 
 const editable: CommentData = {
@@ -485,7 +508,7 @@ test("an edit survives a remount: editingId and editDefaultValue restore the box
   await expect
     .element(screen.getByRole("button", { name: "Save" }))
     .toBeEnabled();
-  await userEvent.keyboard("{Escape}");
+  await screen.getByRole("button", { name: "Cancel" }).click();
   await vi.waitFor(() =>
     expect(onEditingIdChange).toHaveBeenLastCalledWith(null),
   );
@@ -538,7 +561,7 @@ test("onEditValueChange reports the edit box's text, then null on Cancel", async
   );
 });
 
-test("onEditValueChange reports null on Escape and after a successful save, through CommentList and CommentThread", async () => {
+test("onEditValueChange reports null on Escape with nothing changed and after a successful save, through CommentList and CommentThread", async () => {
   const onEditValueChange = vi.fn();
   const onEdit = vi.fn().mockResolvedValue(undefined);
   const list = await render(
@@ -583,6 +606,10 @@ test("onEditValueChange reports null on Escape and after a successful save, thro
   await userEvent.keyboard(`${endKeys()} again`);
   await vi.waitFor(() =>
     expect(onEditValueChange).toHaveBeenLastCalledWith("e1", "Hello again"),
+  );
+  await userEvent.keyboard("{Backspace>6/}");
+  await vi.waitFor(() =>
+    expect(onEditValueChange).toHaveBeenLastCalledWith("e1", "Hello"),
   );
   await userEvent.keyboard("{Escape}");
   await vi.waitFor(() =>

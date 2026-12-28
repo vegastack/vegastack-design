@@ -597,7 +597,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.218.0",
-        "integrity": "sha256-r7YecBgKwz499Pqz802mjHyGqXkjezlaDH/lNPveuT0="
+        "integrity": "sha256-/D34sd0E0BR7Sqm0tT4x5+OrlpfwAmIuoonS60A/IRg="
       }
     },
     {
@@ -1075,7 +1075,9 @@
         "@vegastack/hover-card",
         "@vegastack/dropdown-menu",
         "@vegastack/answer-menu",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/load-part",
+        "@vegastack/list-error"
       ],
       "files": [
         {
@@ -1093,7 +1095,7 @@
         "whenToUse": "Letting people react to a comment, message or post with emoji.",
         "whenNotToUse": "A single like or rating — use a toggle button.",
         "version": "0.218.0",
-        "integrity": "sha256-crF8387War2ObZ8Q+6l7AWo1Ib3KQAeVkRhfDJobfXA="
+        "integrity": "sha256-E5+pUAOtJnNdBgCrGjo3MF/JvMvJEP3mfID6SrLr/F0="
       }
     },
     {
@@ -19081,7 +19083,8 @@
         "@vegastack/link-provider",
         "@vegastack/item",
         "@vegastack/list-toolbar",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/load-part"
       ],
       "files": [
         {
@@ -19094,7 +19097,7 @@
         "whenToUse": "The header band at the top of a page — title plus back/breadcrumb nav (backRender for a framework link), actions, favorite, and a meta row that can hold badges and inline pickers. A main page a person arrives at takes a `ground`, a `tone` and one `art`.",
         "whenNotToUse": "App-shell chrome (top nav/sidebar) or a section heading inside a page.",
         "version": "0.218.0",
-        "integrity": "sha256-3ps8Dm39HlXR9L61KI8vIqa8BhH/gRsWGOjWDP2ZwRo="
+        "integrity": "sha256-NlbH1G+AatDh8hLRDVtS4xATOzZUrM/hQoNv3OoO4jk="
       }
     },
     {
@@ -20275,7 +20278,8 @@
         "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
         "@vegastack/searchable-select",
-        "@vegastack/spinner"
+        "@vegastack/spinner",
+        "@vegastack/load-part"
       ],
       "files": [
         {
@@ -20288,7 +20292,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), or free-text/async search (Combobox).",
         "version": "0.218.0",
-        "integrity": "sha256-ttZIL38o5aESeQ48LR2HX1tOAK61pLmDzpyoKhme74M="
+        "integrity": "sha256-pTLNRvTtneWi5fIzxx79fuwedlYBaYg2z9SaJfgsTrs="
       }
     },
     {
