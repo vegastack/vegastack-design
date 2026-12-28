@@ -1,4 +1,4 @@
-// @vegastack truncated-text@0.215.0 sha256-OLFDPUsI7sLNj67CSgwd6T8DC4BCxljr1l+jeOps5fo=
+// @vegastack truncated-text@0.215.0 sha256-T9x0X2fxaE5oRQaI4xXs/O7/aG51ILiULgBZF+koadE=
 
 "use client";
 
@@ -88,6 +88,9 @@ const TextLinesContext = React.createContext<number | null>(null);
  * How many lines the `TruncatedText`s inside show before they are cut, unless one says so itself:
  * a grid gives its cells one, a wrapped column's several. A tap inside is the host's (it opens a
  * cell's editor), so on touch a cut text never unfolds under it.
+ *
+ * @example
+ * <TextLinesProvider lines={6}>{cells}</TextLinesProvider>
  */
 export function TextLinesProvider({
   lines,
