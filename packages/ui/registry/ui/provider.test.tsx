@@ -195,8 +195,9 @@ test("OVL-17: a custom toaster element's limit reaches the provider's queue", as
       {null}
     </VegaStackProvider>,
   );
-  toast.add({ title: "First", timeout: 0 });
-  toast.add({ title: "Second", timeout: 0 });
+  // Not `timeout: 0`: a toast that stays until it is closed is shown past the limit too.
+  toast.add({ title: "First", timeout: 60_000 });
+  toast.add({ title: "Second", timeout: 60_000 });
   await waitForToast("Second");
   // Base UI keeps the toasts over the limit mounted but marks them `data-limited`.
   await expect

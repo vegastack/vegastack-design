@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.212.0 sha256-y41p/SQyCMbsSrdoPBZh3lp5PUlmb/t34L8lEyR+4T4=
+// @vegastack data-grid@0.216.0 sha256-4hqrSdEhkaIgh1lhCsyhxB9pdNb1xsYiYEilixX5bnI=
 
 "use client";
 
@@ -1415,8 +1415,9 @@ const FROZEN_CELL_CLASS = "sticky z-10 bg-(--data-grid-bg)";
 /**
  * The frozen edge's cells while the viewport is scrolled sideways (`data-scrolled-x`): in dark,
  * where a shadow does not read, the edge's divider (`columnLines`) is brighter than the rest.
- * Light theme's shadow is one strip in the scrolled content (`data-grid-frozen-edge`), not a cell shadow:
- * the grid's table collapses its borders, and browsers paint no outer box shadow on a cell then.
+ * Without `columnLines` the edge is one strip in the scrolled content (`data-grid-frozen-edge`),
+ * which carries light theme's shadow either way, not a cell shadow: the grid's table collapses its
+ * borders, and browsers paint no outer box shadow on a cell then.
  */
 const FROZEN_EDGE_CLASS = "dark:in-data-scrolled-x:after:bg-foreground/20";
 
@@ -1597,7 +1598,8 @@ const OPEN_AT_REST_CLASS =
  * over the end of the value on row hover, else on focus anywhere in the row, else on the open row
  * (one row at a time), and steps aside while the cell is edited. A coarse pointer has no hover, so
  * there it always shows, in a place of its own beside the value. In an end-aligned column it takes
- * the cell's other end.
+ * the cell's other end, in a place of its own with either pointer: a figure that fills its column
+ * reaches that end, and is cut before the button instead of lying under it.
  * Not a tab stop of its own: the grid roves one stop, and <kbd>Space</kbd> or
  * <kbd>Enter</kbd> on the row header opens the row from the keyboard.
  */
@@ -1626,9 +1628,7 @@ const RowOpenButton = React.memo(function RowOpenButton({
       }}
       className={cn(
         "text-muted-foreground opacity-0 transition-opacity duration-instant ease-standard group-hover/row:opacity-100 pointer-coarse:opacity-100 pointer-fine:border-border pointer-fine:bg-(--data-grid-bg) pointer-fine:in-data-editing:hidden",
-        lead
-          ? "pointer-coarse:me-1 pointer-fine:-me-6"
-          : "pointer-coarse:ms-1 pointer-fine:-ms-6",
+        lead ? "me-1" : "pointer-coarse:ms-1 pointer-fine:-ms-6",
         OPEN_AT_REST_CLASS,
       )}
     >
@@ -2637,7 +2637,12 @@ function GridFooterCellImpl<T>({
       className={cn(common.className, "py-1 text-xs text-muted-foreground")}
     >
       {p.primary && summaryRow?.label != null ? (
-        <span data-slot="data-grid-summary-label">{summaryRow.label}</span>
+        <span
+          data-slot="data-grid-summary-label"
+          className="block overflow-x-clip text-ellipsis whitespace-nowrap"
+        >
+          {summaryRow.label}
+        </span>
       ) : null}
     </TableCell>
   );
@@ -6587,8 +6592,9 @@ export function DataGrid<T>({
   const viewportInner = (
     <>
       {frozenPlaced.length > 0 ? (
-        // The frozen edge's shadow (light theme only), header to summary row, once the viewport
-        // scrolls sideways. It lives in the scrolled content, so it moves with the table up and
+        // The frozen edge, header to summary row, once the viewport scrolls sideways: a line, so a
+        // value passing under the frozen columns ends at an edge and not in the middle of a letter,
+        // and in light a shadow. (`columnLines` draws the line itself.) It lives in the scrolled content, so it moves with the table up and
         // down and ends where the table does (never down an `endSpacer` band); its inner box is
         // sticky to the frozen columns' end. The zero-height wrapper is as wide as the table, so
         // the sticky box's containing block spans every scroll position.
@@ -6604,7 +6610,11 @@ export function DataGrid<T>({
           >
             <span
               ref={frozenEdgeRef}
-              className="absolute start-0 top-0 block w-1 bg-linear-to-r from-foreground/10 to-transparent opacity-0 in-data-scrolled-x:opacity-100 dark:hidden rtl:bg-linear-to-l"
+              className={cn(
+                "absolute start-0 top-0 block w-1.5 bg-linear-to-r from-foreground/8 to-transparent opacity-0 in-data-scrolled-x:opacity-100 rtl:bg-linear-to-l dark:bg-none",
+                !columnLines &&
+                  "border-s border-border dark:border-foreground/20",
+              )}
             />
           </div>
         </div>
