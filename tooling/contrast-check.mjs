@@ -60,7 +60,13 @@ function readAnnotation() {
   const inked = ["text-foreground", "**:text-foreground"].every((name) =>
     classes?.split(" ").includes(name),
   );
-  if (!light || !dark || !inked)
+  // The pointer over it changes nothing, so what is checked here is what is drawn.
+  const still =
+    light &&
+    dark &&
+    classes.split(" ").includes(`hover:bg-${light[1]}`) &&
+    classes.split(" ").includes(`dark:hover:bg-${dark[1]}/${dark[2]}`);
+  if (!still || !inked)
     throw new Error("contrast-check: cannot read annotationActiveClassName");
   return {
     light: { color: light[1], mix: 1 },

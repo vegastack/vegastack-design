@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.217.3 sha256-8QIOAp57/1n9p+rQp+ocmcleANY8qsXFps+xxc9c280=
+// @vegastack text-edit@0.217.3 sha256-eEc+5mR/Stjxn5ptu36/rJJMcQ6iHlSlf3h8w05zo8I=
 
 "use client";
 
@@ -17535,6 +17535,7 @@ export function TextEditEditor({
         );
       },
       pendingUploads: () => uploadsRef.current.size,
+      pendingInput: () => false,
       clearHistory: () => {
         const ed = editorRef.current;
         if (!ed || ed.isDestroyed) return;

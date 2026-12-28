@@ -2263,9 +2263,12 @@ test("a panel thread with a height limit scrolls its comments alone: the reply b
         className="max-h-80"
         thread={{ id: "t1", root: rootComment, replies }}
         now={0}
-        onReply={async (body) =>
-          setReplies((was) => [...was, { ...rootComment, id: "new", body }])
-        }
+        onReply={async (body) => {
+          // Somebody else's comes first.
+          setReplies((was) => [...was, { ...rootComment, id: "theirs" }]);
+          await new Promise((resolve) => setTimeout(resolve, 100));
+          setReplies((was) => [...was, { ...rootComment, id: "new", body }]);
+        }}
       />
     );
   }

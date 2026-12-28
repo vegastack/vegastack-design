@@ -1,4 +1,4 @@
-// @vegastack load-part@0.213.0 sha256-XJn9tfzAb5p6RkXs9Qsf6QKpNXHFF0CLSm5LpE2QWFM=
+// @vegastack load-part@0.213.0 sha256-oZbx8q2HChBunsX4YXo+AIqYKS0gl28mVnvcjA7o/TU=
 
 "use client";
 
@@ -19,7 +19,9 @@ const Missed = React.createContext<React.ReactNode>(null);
  * load-part — a part whose code loads when it first renders, and whose failure stays in its place.
  * `React.lazy` alone throws a failed load at the page, which goes blank with everything typed on
  * it, and remembers the failure for good. Here `failed` stands where the part would be; its `again`
- * fetches the code anew, and so does the next time the part mounts.
+ * fetches the code anew, and so does the next time the part mounts. That takes a bundler, whose
+ * loader asks for a failed chunk again; a browser's own `import()` may remember the failure until
+ * the page is loaded anew.
  *
  * `loading` stands in until the code is there, `failed` when it couldn't be fetched; both get the
  * part's props. An error of the loaded part itself still reaches the page's own error boundary.

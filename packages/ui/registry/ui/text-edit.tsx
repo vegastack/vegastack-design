@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.217.3 sha256-8QIOAp57/1n9p+rQp+ocmcleANY8qsXFps+xxc9c280=
+// @vegastack text-edit@0.217.3 sha256-eEc+5mR/Stjxn5ptu36/rJJMcQ6iHlSlf3h8w05zo8I=
 
 "use client";
 
@@ -876,6 +876,11 @@ export interface TextEditHandle {
   pickFiles: () => void;
   /** How many uploads are still landing: a host shows "Uploading…" and guards leaving while any are. */
   pendingUploads: () => number;
+  /**
+   * What was typed or pasted before the editor is in still waits for it, so `value` lacks it (the
+   * editor loads slowly, or couldn't): don't send or save yet.
+   */
+  pendingInput: () => boolean;
   /**
    * Type `@` at the caret and focus the editor, which opens the mention menu; a space goes first
    * when the caret follows a word, since `@` starts a mention only after a space. While the menu
@@ -3226,6 +3231,10 @@ function TextEditRecord(props: TextEditProps) {
         }
       },
       clearHistory: () => editorHandle.current?.clearHistory(),
+      pendingInput: () =>
+        inputRef.current.some(
+          (input) => !("key" in input && input.key === "Mod-a"),
+        ),
       pendingUploads: () =>
         (editorHandle.current?.pendingUploads() ?? 0) +
         pendingFilesRef.current.length,

@@ -597,7 +597,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.217.3",
-        "integrity": "sha256-E5GuVNw2E/Ydi/RSbv1q0SMznHvXfxwlaQzoOMFratU="
+        "integrity": "sha256-iI+4zEoehtu/P5muj+HQ68JWXx11aN1xT7yssBMW36M="
       }
     },
     {
@@ -4401,7 +4401,7 @@
         "whenToUse": "A heavy part beside something a person is typing or reading, loaded on demand with `import()`.",
         "whenNotToUse": "Decoration that can stay away silently, or code the first paint needs.",
         "version": "0.213.0",
-        "integrity": "sha256-XJn9tfzAb5p6RkXs9Qsf6QKpNXHFF0CLSm5LpE2QWFM="
+        "integrity": "sha256-oZbx8q2HChBunsX4YXo+AIqYKS0gl28mVnvcjA7o/TU="
       }
     },
     {
@@ -21759,7 +21759,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.217.3",
-        "integrity": "sha256-8QIOAp57/1n9p+rQp+ocmcleANY8qsXFps+xxc9c280="
+        "integrity": "sha256-eEc+5mR/Stjxn5ptu36/rJJMcQ6iHlSlf3h8w05zo8I="
       }
     },
     {
@@ -23322,7 +23322,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and ModelEffortMenu in ComposerActionsStart, the mic and Send in ComposerActionsEnd.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer, the same box without a model), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.215.0",
-        "integrity": "sha256-vrkgZR56MZNNvlBs5SigBr9qFpP4+tBjGw5PonVhuDw="
+        "integrity": "sha256-0NPyhYe2MgMiiYzsFB3PSpgyd0SZUqo8y3Xg33KXY2g="
       }
     },
     {

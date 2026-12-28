@@ -1,4 +1,4 @@
-// @vegastack comments@0.217.3 sha256-E5GuVNw2E/Ydi/RSbv1q0SMznHvXfxwlaQzoOMFratU=
+// @vegastack comments@0.217.3 sha256-iI+4zEoehtu/P5muj+HQ68JWXx11aN1xT7yssBMW36M=
 
 "use client";
 
@@ -538,7 +538,9 @@ export function CommentItem({
   const editHintId = React.useId();
   const editNote = editing ? editHint?.(draft) : null;
 
+  const editBox = React.useRef<TextEditHandle>(null);
   const save = async (value: string) => {
+    if (editBox.current?.pendingInput()) return;
     const body = postable(value);
     if (!onEdit || !canEditThis || !body.trim() || saving) return;
     if (overLimitMessage(value, maxLength, maxLengthMessage) !== null) return;
@@ -1038,6 +1040,7 @@ export function CommentItem({
             <>
               <CommentBox
                 layout="edit"
+                handleRef={editBox}
                 autoFocus
                 label="Edit comment"
                 defaultValue={editStart}
@@ -2599,15 +2602,21 @@ export function CommentThread({
   time = "relative",
   className,
 }: CommentThreadProps) {
-  // A panel scrolls its comments: one's own reply is shown once it stands there.
+  // A panel scrolls its comments: after a reply is sent it follows what is added, whoever's comes
+  // first, until the reader moves the comments.
   const comments = React.useRef<HTMLDivElement>(null);
   const posted = React.useRef(false);
   const { length: replyTotal } = thread.replies;
+  const repliesBefore = React.useRef(replyTotal);
   React.useEffect(() => {
-    if (!posted.current) return;
-    posted.current = false;
-    comments.current?.scrollTo({ top: comments.current.scrollHeight });
+    const added = replyTotal > repliesBefore.current;
+    repliesBefore.current = replyTotal;
+    if (added && posted.current)
+      comments.current?.scrollTo({ top: comments.current.scrollHeight });
   }, [replyTotal]);
+  const letGo = () => {
+    posted.current = false;
+  };
   const editingProps = editingPropsFor(
     editingId,
     onEditingIdChange,
@@ -2790,6 +2799,8 @@ export function CommentThread({
       uploading > 0 ||
       filesOnTheWay(composer?.files) ||
       (box.current?.pendingUploads() ?? 0) > 0 ||
+      // Beside a restored draft: words the editor hasn't taken yet would be lost with it.
+      box.current?.pendingInput() ||
       overLimitMessage(raw, composer?.maxLength, composer?.maxLengthMessage) !==
         null
     )
@@ -3165,6 +3176,13 @@ export function CommentThread({
         <div
           ref={comments}
           data-slot="comment-thread-scroll"
+          onWheel={letGo}
+          onPointerDown={letGo}
+          onKeyDown={letGo}
+          // Nothing to reply in and perhaps no control inside: the keyboard scrolls it by its focus.
+          {...(canReply
+            ? undefined
+            : { tabIndex: 0, role: "group", "aria-label": "Comments" })}
           className="relative min-h-0 flex-auto scroll-fade-y overflow-y-auto overscroll-contain px-4 py-3"
         >
           {content}

@@ -6,6 +6,7 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { cdp, userEvent } from "vitest/browser";
 import { expect, onTestFinished, test } from "vitest";
+import { CommentThread } from "@/components/ui/comments";
 import { DatePicker } from "@/components/ui/date-picker";
 import { TextEdit } from "@/components/ui/text-edit";
 import { loadPart } from "@/lib/load-part";
@@ -57,6 +58,31 @@ test("a part that couldn't load leaves the page and what was typed, and loads on
   await expect.element(parts.getByText("The lamps")).toBeVisible();
   await expect.element(parts.getByLabelText("Name")).toHaveValue("Half a name");
   await parts.unmount();
+
+  // Beside a restored draft Send is there: it must not send the draft without the words that wait.
+  const sent: string[] = [];
+  const reply = await render(
+    <CommentThread
+      thread={{
+        id: "t",
+        root: { id: "c", author: { name: "Ada" }, body: "When?", createdAt: 0 },
+        replies: [],
+      }}
+      composer={{ defaultValue: "I come" }}
+      onReply={async (body) => void sent.push(body)}
+    />,
+  );
+  await reply.getByRole("textbox", { name: "Reply" }).click();
+  await expect
+    .element(reply.getByText("Couldn’t load the editor"))
+    .toBeVisible();
+  await userEvent.keyboard(" at nine");
+  await expect.element(reply.getByText(/at nine/)).toBeVisible();
+  await reply.getByRole("button", { name: "Send reply" }).click();
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  expect(sent).toEqual([]);
+  await expect.element(reply.getByText(/at nine/)).toBeVisible();
+  await reply.unmount();
 
   // A browser's own `import()` never fetches a failed file twice, a bundler's does: a loader here.
   let away = true;
