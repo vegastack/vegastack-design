@@ -1,4 +1,4 @@
-// @vegastack comments@0.218.0 sha256-ihJvCg0tSnW57VZTAR8s4uhK6cp7G2RElHcrPiHPXRI=
+// @vegastack comments@0.218.0 sha256-pMXs+Q4zsdxdUq9TNIbpCofx/ijnHTOSTCzqGckZT2U=
 
 "use client";
 
@@ -1049,8 +1049,10 @@ export function CommentItem({
                   onEditValueChange?.(comment.id, value);
                 }}
                 onSubmit={(value) => void save(value)}
-                // Escape keeps changed words in the box; with nothing changed it ends the edit.
+                // Escape keeps changed words in the box; with nothing changed (and nothing typed
+                // still waiting for the editor) it ends the edit.
                 onEscape={() => {
+                  if (editBox.current?.pendingInput()) return;
                   if (draft.trim() === comment.body.trim()) cancel();
                 }}
                 sending={saving}

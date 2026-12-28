@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.218.0 sha256-o28sAHBZ5fQmpCvb4EPbcjE5LBqZ4q/UW2bNSXUX/XI=
+// @vegastack text-edit@0.218.0 sha256-GkXkg1GOu7wpo3eee3x01wu+VGoYC9AhgSMZglS89/E=
 
 "use client";
 
@@ -3131,6 +3131,9 @@ function TextEditRecord(props: TextEditProps) {
       "[data-slot=text-edit-read]",
     );
     if (!view || !view.contains(document.activeElement)) return;
+    // A citation or another control of its own inside the text keeps its focus, as it does live.
+    if (document.activeElement !== view && isCitation(document.activeElement!))
+      return;
     const caret = caretPoint(view);
     activate(caret ? { ...caret, checkbox: false } : "start");
     // Once, when the part goes live.

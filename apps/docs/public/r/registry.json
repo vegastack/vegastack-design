@@ -597,7 +597,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.218.0",
-        "integrity": "sha256-ihJvCg0tSnW57VZTAR8s4uhK6cp7G2RElHcrPiHPXRI="
+        "integrity": "sha256-pMXs+Q4zsdxdUq9TNIbpCofx/ijnHTOSTCzqGckZT2U="
       }
     },
     {
@@ -20292,7 +20292,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), or free-text/async search (Combobox).",
         "version": "0.218.0",
-        "integrity": "sha256-pTLNRvTtneWi5fIzxx79fuwedlYBaYg2z9SaJfgsTrs="
+        "integrity": "sha256-/3xzqkiBKM65DXwWXtIDTLkG2T7mRYA3Q+E9woMGd9U="
       }
     },
     {
@@ -20755,7 +20755,7 @@
         "whenToUse": "User-orderable single lists and tile grids — settings sections, pipeline stages, attribute values with locked built-ins, editable rows with inline actions, ordered product photos and attachments — where the host persists (and may refuse) the order.",
         "whenNotToUse": "Cross-container card movement (board), selectable data tables (DataList — never mix selection with reordering), or read-only lists (ItemGroup).",
         "version": "0.218.0",
-        "integrity": "sha256-jTQdZ43v1S6Uo/u2+XTwAuXK4Mx+aW5Vzj48/3XFuQY="
+        "integrity": "sha256-jdSSz0BANCQGQa1EW2JVy8ysBuIho7+UY4wgI1rXbm8="
       }
     },
     {
@@ -21764,7 +21764,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.218.0",
-        "integrity": "sha256-o28sAHBZ5fQmpCvb4EPbcjE5LBqZ4q/UW2bNSXUX/XI="
+        "integrity": "sha256-GkXkg1GOu7wpo3eee3x01wu+VGoYC9AhgSMZglS89/E="
       }
     },
     {

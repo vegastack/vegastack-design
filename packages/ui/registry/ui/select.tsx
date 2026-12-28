@@ -1,4 +1,4 @@
-// @vegastack select@0.218.0 sha256-pTLNRvTtneWi5fIzxx79fuwedlYBaYg2z9SaJfgsTrs=
+// @vegastack select@0.218.0 sha256-/3xzqkiBKM65DXwWXtIDTLkG2T7mRYA3Q+E9woMGd9U=
 
 "use client";
 
@@ -46,7 +46,7 @@ const LazySearchableSelect = /* @__PURE__ */ loadPart<LoadedPickerProps>(
   {
     loading: ({ replay: _replay, ...props }) => <SelectStandIn {...props} />,
     failed: ({ again }, { replay: _replay, ...props }) => (
-      <SelectStandIn {...props} onRetry={again} />
+      <SelectStandIn {...props} fetchAgain={again} />
     ),
   },
 );
@@ -107,11 +107,13 @@ function SearchSelect({ ref, ...props }: PickerProps) {
 function SelectStandIn({
   intent,
   trigger,
-  onRetry,
+  fetchAgain,
+  // The picker's own retry, for a failed search: never called before the picker is here.
+  onRetry: _searchRetry,
   ...props
 }: StandInProps & {
   /** The picker's code couldn't be fetched: a press fetches it again, and it opens once in. */
-  onRetry?: () => void;
+  fetchAgain?: () => void;
 }) {
   const {
     value,
@@ -174,7 +176,7 @@ function SelectStandIn({
         onOpenChange={(open) => {
           if (!open) return;
           intent.current.opened = true;
-          onRetry?.();
+          fetchAgain?.();
         }}
         multiple={multiple}
         // The items themselves, as the picker holds them, so a Field sees one value throughout.

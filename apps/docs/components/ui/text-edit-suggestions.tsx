@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.218.0 sha256-o28sAHBZ5fQmpCvb4EPbcjE5LBqZ4q/UW2bNSXUX/XI=
+// @vegastack text-edit@0.218.0 sha256-GkXkg1GOu7wpo3eee3x01wu+VGoYC9AhgSMZglS89/E=
 
 "use client";
 
@@ -1531,7 +1531,12 @@ export function usePlacedUnder(
       if (phoneBar && window.innerWidth < 640) {
         node.style.left = "8px";
         node.style.width = `${window.innerWidth - 16}px`;
-        node.style.top = `${floor - 8 - node.offsetHeight}px`;
+        // Above the on-screen keyboard, which shrinks only the visual viewport.
+        const viewport = window.visualViewport;
+        const seenBottom = viewport
+          ? viewport.offsetTop + viewport.height
+          : window.innerHeight;
+        node.style.top = `${Math.min(floor, seenBottom) - 8 - node.offsetHeight}px`;
         return;
       }
       node.style.removeProperty("width");
@@ -1550,11 +1555,16 @@ export function usePlacedUnder(
     editor.on("transaction", soon);
     window.addEventListener("scroll", soon, true);
     window.addEventListener("resize", soon);
+    const viewport = phoneBar ? window.visualViewport : null;
+    viewport?.addEventListener("resize", soon);
+    viewport?.addEventListener("scroll", soon);
     return () => {
       cancelAnimationFrame(frame);
       editor.off("transaction", soon);
       window.removeEventListener("scroll", soon, true);
       window.removeEventListener("resize", soon);
+      viewport?.removeEventListener("resize", soon);
+      viewport?.removeEventListener("scroll", soon);
     };
   }, [ref, editor, selector, safeTop, safeBottom, gap, phoneBar]);
 }

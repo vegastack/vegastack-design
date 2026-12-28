@@ -1,4 +1,4 @@
-// @vegastack sortable-list@0.218.0 sha256-jTQdZ43v1S6Uo/u2+XTwAuXK4Mx+aW5Vzj48/3XFuQY=
+// @vegastack sortable-list@0.218.0 sha256-jdSSz0BANCQGQa1EW2JVy8ysBuIho7+UY4wgI1rXbm8=
 
 "use client";
 
@@ -843,6 +843,8 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
               className={cn(
                 "shrink-0",
                 flush ? "w-6 pointer-coarse:w-9.25" : "w-7",
+                // No grip on touch, no room for one.
+                handle === "fine" && "pointer-coarse:hidden",
               )}
             />
           )}
@@ -853,6 +855,8 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
               className={cn(
                 "shrink-0",
                 flush ? "w-6 pointer-coarse:w-9.25" : "w-7",
+                // No grip on touch, no room for one.
+                handle === "fine" && "pointer-coarse:hidden",
               )}
             />
           )}

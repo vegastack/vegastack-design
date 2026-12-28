@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.218.0 sha256-o28sAHBZ5fQmpCvb4EPbcjE5LBqZ4q/UW2bNSXUX/XI=
+// @vegastack text-edit@0.218.0 sha256-GkXkg1GOu7wpo3eee3x01wu+VGoYC9AhgSMZglS89/E=
 
 "use client";
 
@@ -1183,6 +1183,20 @@ const heldSelectionKey = new PluginKey<boolean>("textEditHeldSelection");
 const SELECTION_MENUS =
   "[data-text-edit-menu],[data-slot=text-edit-bubble-menu],[data-slot=text-edit-dock]";
 
+/** Whether a selection touches the words of the suggestion whose bar is shown. */
+function selectionOnSuggestion(
+  state: EditorState,
+  from: number,
+  to: number,
+  id: string | null,
+) {
+  const spot = id === null ? null : suggestionRangeIn(state, id);
+  return spot !== null && from <= spot.to && to >= spot.from;
+}
+
+/** Selection bars that already take Escape back to their words. */
+const barsWithEscape = new WeakSet<HTMLElement>();
+
 /**
  * A punctuation mark typed right after a chip's space takes that space's place: "until 18:30."
  * rather than "until 18:30 .". The space the `@` menu writes is only there to type on.
@@ -1242,12 +1256,19 @@ function heldSelectionExtension() {
             },
           },
           view: (view) => {
-            const sync = () => {
-              const active = document.activeElement;
-              const held =
-                !!active &&
-                !view.dom.contains(active) &&
-                !!active.closest(SELECTION_MENUS);
+            // Only the editor the focus left for the menu holds its selection, not every one on
+            // the page: it stays this editor's while the focus moves on between menus.
+            let ours = false;
+            const sync = (event: FocusEvent) => {
+              const next = (
+                event.type === "focusout"
+                  ? event.relatedTarget
+                  : document.activeElement
+              ) as Element | null;
+              const inMenu = !!next?.closest?.(SELECTION_MENUS);
+              if (next && view.dom.contains(next)) ours = true;
+              else if (!inMenu) ours = false;
+              const held = ours && inMenu && !view.dom.contains(next);
               if (heldSelectionKey.getState(view.state) !== held)
                 view.dispatch(view.state.tr.setMeta(heldSelectionKey, held));
             };
@@ -17897,22 +17918,21 @@ export function TextEditEditor({
   const docked = toolbar === "dock" && coarsePointer;
   // `toolbar="actions"` on touch: a bar of actions below the selection, no formatting.
   const actionsBar = toolbar === "actions" && coarsePointer;
-  const capsuleUp = shownSuggestionId !== null;
   const showBubble = React.useCallback(
     ({ editor: ed, from, to, state }: MenuShowProps) =>
       // A panel asked for opens; Find stepping onto a match brings no toolbar over the find bar.
       panel !== null ||
       (!blockMenuOpen &&
         !isFindMatch(state, from, to) &&
-        // A suggestion's own bar stands there: the selection's would cover it.
-        !capsuleUp &&
+        // A suggestion's own bar stands under its words: a selection on them gets no second one.
+        !selectionOnSuggestion(state, from, to, shownSuggestionId) &&
         // The caret in a link (editable): the link card.
         ((ed.isEditable &&
           from === to &&
           ed.isActive("link") &&
           !ed.isActive("codeBlock")) ||
           (!docked && formattable(ed, state, from, to, canComment)))),
-    [panel, canComment, docked, blockMenuOpen, capsuleUp],
+    [panel, canComment, docked, blockMenuOpen, shownSuggestionId],
   );
   // The bubble menu's anchor: the selection's live rect, with the editor as its context element so
   // the `hide` middleware measures it against the editor's clipping ancestors. A cell selection
@@ -17948,18 +17968,31 @@ export function TextEditEditor({
         event.ctrlKey
       )
         return;
-      const bar =
+      // The bar that is on screen now: a bubble the plugin took away keeps its buttons detached.
+      const bar = [
         bubbleRef.current?.querySelector<HTMLElement>(
           "[data-slot=text-edit-bubble-menu]",
-        ) ??
+        ),
         document.querySelector<HTMLElement>(
           "[data-slot=text-edit-dock] [data-slot=text-edit-bubble-menu]",
-        );
+        ),
+      ].find((each) => each?.isConnected && each.getClientRects().length > 0);
       const first = bar?.querySelector<HTMLElement>(
         "button:not([disabled]),[role=button]:not([aria-disabled=true])",
       );
-      if (!first) return;
+      if (!bar || !first) return;
       event.preventDefault();
+      // Escape in the bar goes back to the words, the selection as it was (once per bar).
+      if (!barsWithEscape.has(bar)) {
+        barsWithEscape.add(bar);
+        bar.addEventListener("keydown", (key) => {
+          if (key.key !== "Escape" || key.defaultPrevented) return;
+          if (!bar.contains(document.activeElement)) return;
+          key.preventDefault();
+          key.stopPropagation();
+          editor.view.focus();
+        });
+      }
       first.focus();
     };
     dom.addEventListener("keydown", onKey);
