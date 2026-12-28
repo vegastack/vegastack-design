@@ -783,7 +783,11 @@ export function DisplayMenu({
           <ColumnsList columns={columns} />
         </div>
         {columns.onAdd ? (
-          <div className="-mx-1.25 mt-1 border-t border-border px-1.25 pt-1">
+          <div
+            // A hairline to the panel's edges, and in a phone's sheet to the sheet's.
+            data-slot="display-menu-new-field-divider"
+            className="-mx-1.25 mt-1 border-t border-border px-1.25 pt-1 in-data-[slot=list-toolbar-sheet-body]:px-2.5"
+          >
             <Button
               variant="ghost"
               data-slot="display-menu-new-field"
