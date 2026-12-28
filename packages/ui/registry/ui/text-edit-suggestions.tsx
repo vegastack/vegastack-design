@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.219.0 sha256-TwIfgGTCRwG97Vb6OlBXO4uveuJ+ltncgpZZBJ7CYV8=
+// @vegastack text-edit@0.219.0 sha256-RNl8btyRkiO7kLSWp6G41LVGmaWX4A9XW6e+JJKtKKM=
 
 "use client";
 
@@ -541,7 +541,7 @@ const OLD_HIDDEN_CLASS = "not-print:not-in-data-copying:hidden";
 const KEEPING_CLASS = "opacity-60";
 // The ground covers the whole line's height, not only the letters.
 const NEW_CLASS =
-  "rounded-mark bg-tag-purple/14 box-decoration-clone py-[calc((1lh_-_1.21em)/2)] text-foreground";
+  "rounded-mark bg-tag-purple/14 box-decoration-clone py-[calc((1lh_-_1.29em)/2)] text-foreground";
 const NEW_ACTIVE_CLASS = "bg-tag-purple/18 dark:bg-tag-purple/12";
 const UNSURE_CLASS =
   "underline decoration-tag-purple decoration-dotted decoration-2 underline-offset-4";

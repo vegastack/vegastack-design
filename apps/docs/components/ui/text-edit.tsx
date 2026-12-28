@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.219.0 sha256-TwIfgGTCRwG97Vb6OlBXO4uveuJ+ltncgpZZBJ7CYV8=
+// @vegastack text-edit@0.219.0 sha256-RNl8btyRkiO7kLSWp6G41LVGmaWX4A9XW6e+JJKtKKM=
 
 "use client";
 
@@ -1037,7 +1037,8 @@ const editorBaseClassName = cn(
   "tiptap min-h-6 min-w-0 max-w-full outline-none",
   // The selected words: a pale blue under text that keeps its own ink, and the same while the focus
   // is in a menu the selection opened (`text-edit-held-selection`).
-  "selection:bg-info/20 selection:text-current [&_.text-edit-held-selection]:bg-info/20 [&_.text-edit-held-selection]:box-decoration-clone [&_.text-edit-held-selection]:py-[calc((1lh_-_1.21em)/2)]",
+  // Held, it is padded out to the full line (1.29em is Geist's own height of a line of letters).
+  "selection:bg-info/20 selection:text-current [&_.text-edit-held-selection]:bg-info/20 [&_.text-edit-held-selection]:box-decoration-clone [&_.text-edit-held-selection]:py-[calc((1lh_-_1.29em)/2)]",
   // Dictation's unsettled words stand in an empty line instead of its hint.
   "[&_p.is-editor-empty:has([data-slot=text-edit-interim])]:before:hidden",
   "[&_p.is-editor-empty:first-child]:before:pointer-events-none [&_p.is-editor-empty:first-child]:before:float-start [&_p.is-editor-empty:first-child]:before:h-0 [&_p.is-editor-empty:first-child]:before:text-muted-foreground [&_p.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]",
