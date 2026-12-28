@@ -209,6 +209,11 @@ test('over="content": the scrim and the popup stand over the page alone, and fol
   const sheet = document.createElement("style");
   sheet.textContent = geometryCss;
   document.head.append(sheet);
+  // Another shell, first in the document and put away: never the one this dialog stands over.
+  const other = document.createElement("div");
+  other.hidden = true;
+  other.innerHTML = '<div data-slot="shell-content"></div>';
+  document.body.prepend(other);
   const page = document.createElement("div");
   page.dataset.slot = "shell-content";
   page.style.cssText =
@@ -216,10 +221,17 @@ test('over="content": the scrim and the popup stand over the page alone, and fol
   document.body.append(page);
   onTestFinished(() => {
     sheet.remove();
+    other.remove();
     page.remove();
   });
+  const shell = document.createElement("div");
+  shell.dataset.slot = "shell";
+  document.body.append(shell);
+  shell.append(page);
+  onTestFinished(() => shell.remove());
   await render(
     <Subject defaultOpen contentProps={{ over: "content", size: "xl" }} />,
+    { container: shell.appendChild(document.createElement("div")) },
   );
   const over = () => {
     const scrim = bySlot("dialog-overlay")!.getBoundingClientRect();
@@ -241,18 +253,21 @@ test('over="content": the scrim and the popup stand over the page alone, and fol
   await expect.poll(over).toBe(true);
 });
 
-test('over="content" without a shell stands over the window', async () => {
+test('over="content" without a shell is the ordinary dialog over the window', async () => {
+  await browser.viewport(1200, 800);
+  onTestFinished(() => browser.viewport(414, 896));
   const sheet = document.createElement("style");
   sheet.textContent = geometryCss;
   document.head.append(sheet);
   onTestFinished(() => sheet.remove());
-  await render(<Subject defaultOpen contentProps={{ over: "content" }} />);
+  await render(
+    <Subject defaultOpen contentProps={{ over: "content", size: "xl" }} />,
+  );
   const scrim = bySlot("dialog-overlay")!.getBoundingClientRect();
   // Less the strip a scroll lock may keep for the page's scrollbar.
   expect(scrim.left).toBe(0);
   expect(scrim.width).toBeGreaterThan(window.innerWidth - 20);
   expect(scrim.height).toBe(window.innerHeight);
-  const popup = bySlot("dialog-content")!.getBoundingClientRect();
-  expect(popup.width).toBeGreaterThan(200);
-  expect(popup.top).toBeGreaterThan(0);
+  // Laid out, not drawn: it still grows into place.
+  expect(bySlot("dialog-content")!.offsetWidth).toBe(1024);
 });

@@ -1,4 +1,4 @@
-// @vegastack dialog@0.215.0 sha256-BJRYnXTEfISfMya59E5xJYnZc0XGf92cnmxIsuhz4nY=
+// @vegastack dialog@0.215.0 sha256-3HsRJC7opqy4DWzY1udSlemVZQAgrS4KgzoeEYhW3to=
 
 "use client";
 
@@ -65,12 +65,16 @@ function DialogOverlay({
 /**
  * `over="content"`: the page's part of the window in a `Shell` (`shell-content`), in custom
  * properties the scrim and the popup are placed by. It follows the side list being folded and the
- * window being resized. Without a shell none is set, and the dialog stands over the window.
+ * window being resized. `from` stands where the dialog was written: its own shell, else the first.
+ * Without a shell in sight, and on a phone, it stays the ordinary dialog over the window.
  */
-function placeOverContent(node: HTMLDivElement | null) {
-  const content = document.querySelector<HTMLElement>(
-    '[data-slot="shell-content"]',
-  );
+function placeOverContent(
+  node: HTMLDivElement | null,
+  from: HTMLElement | null,
+) {
+  const content = (
+    from?.closest('[data-slot="shell"]') ?? document
+  ).querySelector<HTMLElement>('[data-slot="shell-content"]');
   if (!node || !content) return;
   const card = content.closest<HTMLElement>('[data-slot="shell-card"]');
   const place = () => {
@@ -78,6 +82,10 @@ function placeOverContent(node: HTMLDivElement | null) {
     // A page that scrolls the document is taller than what is in sight.
     const top = Math.max(0, r.top);
     const bottom = Math.min(window.innerHeight, r.bottom);
+    node.toggleAttribute(
+      "data-over-content",
+      window.innerWidth >= 640 && r.width > 0 && bottom > top,
+    );
     const set = (name: string, value: string) =>
       node.style.setProperty(`--dialog-${name}`, value);
     set("top", `${top}px`);
@@ -104,10 +112,10 @@ function placeOverContent(node: HTMLDivElement | null) {
 }
 
 const OVER_SCRIM =
-  "top-(--dialog-top,0px) right-auto bottom-auto left-(--dialog-left,0px) h-(--dialog-height,100%) w-(--dialog-width,100%) in-data-ends-right:rounded-br-block in-data-ends-left:rounded-bl-block";
+  "in-data-over-content:top-(--dialog-top) in-data-over-content:right-auto in-data-over-content:bottom-auto in-data-over-content:left-(--dialog-left) in-data-over-content:h-(--dialog-height) in-data-over-content:w-(--dialog-width) in-data-ends-right:rounded-br-block in-data-ends-left:rounded-bl-block";
 /** Centred in the content, 16px clear of its edges; `xl` leaves the page in sight on both sides. */
 const OVER_POPUP =
-  "start-auto left-(--dialog-x,50%) top-(--dialog-y,50%) rtl:-translate-x-1/2 w-[calc(var(--dialog-width,100%)-2rem)] data-[size=xl]:sm:max-w-[50.25rem] has-data-[slot=dialog-body]:max-h-[calc(var(--dialog-height,100%)-2rem)]";
+  "in-data-over-content:start-auto in-data-over-content:left-(--dialog-x) in-data-over-content:top-(--dialog-y) in-data-over-content:-translate-x-1/2 in-data-over-content:rtl:-translate-x-1/2 in-data-over-content:w-[calc(var(--dialog-width)-2rem)] in-data-over-content:data-[size=xl]:sm:max-w-[50.25rem] in-data-over-content:has-data-[slot=dialog-body]:max-h-[calc(var(--dialog-height)-2rem)]";
 
 function DialogContent({
   className,
@@ -154,6 +162,11 @@ function DialogContent({
   );
 
   const inContent = over === "content";
+  const from = React.useRef<HTMLSpanElement>(null);
+  const place = React.useCallback(
+    (node: HTMLDivElement | null) => placeOverContent(node, from.current),
+    [],
+  );
   const surface = (
     <>
       <DialogOverlay
@@ -203,16 +216,16 @@ function DialogContent({
       </DialogPrimitive.Popup>
     </>
   );
+  if (!inContent) return <DialogPortal>{surface}</DialogPortal>;
   return (
-    <DialogPortal>
-      {inContent ? (
-        <div ref={placeOverContent} className="contents">
+    <>
+      <span ref={from} hidden />
+      <DialogPortal>
+        <div ref={place} className="contents">
           {surface}
         </div>
-      ) : (
-        surface
-      )}
-    </DialogPortal>
+      </DialogPortal>
+    </>
   );
 }
 

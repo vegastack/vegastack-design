@@ -437,6 +437,7 @@ export function dialogOverContent(): ReactNode {
     >
       <Shell
         fill="parent"
+        rail={null}
         column={
           <ShellColumn label="Library">
             <ShellColumnHeader title="Library" />

@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.216.0 sha256-b/RESke/rnwODUEMdCC90tG6HTYVf7AF5AI1qOfAQ/w=
+// @vegastack data-grid@0.216.0 sha256-UKyUGayZF9+bJWyju7sbooC+4fW6ThqiWVWpfJ0ReuY=
 
 "use client";
 
@@ -310,7 +310,7 @@ export interface DataGridColumn<T> extends DataTableColumnLayout {
   icon?: React.ReactNode;
   /**
    * An icon after the header label: where the column's values come from (another table's own glyph,
-   * in its colour). It never gives way to a long name, which is cut before it. Decorative, as `icon`.
+   * in its colour). A long name is cut before it. Decorative, as `icon`.
    * @default undefined
    */
   iconEnd?: React.ReactNode;
@@ -2739,12 +2739,15 @@ function GridHeadCellImpl<T>({
     () => (itemRef ? mergeRefs(itemRef, register) : register),
     [itemRef, register],
   );
-  const glyph = (slot: string, node: React.ReactNode) =>
+  const glyph = (slot: string, node: React.ReactNode, className?: string) =>
     node != null ? (
       <span
         aria-hidden
         data-slot={slot}
-        className="inline-flex shrink-0 text-muted-foreground [&_svg]:size-3.5"
+        className={cn(
+          "inline-flex shrink-0 text-muted-foreground [&_svg]:size-3.5",
+          className,
+        )}
       >
         {node}
       </span>
@@ -2754,14 +2757,22 @@ function GridHeadCellImpl<T>({
     <>
       <span
         data-slot="data-grid-head-label"
-        className={cn(fixed && "min-w-0 truncate")}
+        className={cn(
+          fixed && "min-w-0 truncate",
+          // In a narrow column the name goes first, then the chevron's room, the end icon last.
+          fixed && column.iconEnd != null && "shrink-[99999999]",
+        )}
         title={
           fixed && typeof column.header === "string" ? column.header : undefined
         }
       >
         {column.header}
       </span>
-      {glyph("data-grid-head-icon-end", column.iconEnd)}
+      {glyph(
+        "data-grid-head-icon-end",
+        column.iconEnd,
+        "min-w-0 shrink overflow-clip [&_svg]:shrink-0",
+      )}
     </>
   );
   // A header with a menu is ONE button (UX-12): the whole label opens the menu, which holds the
@@ -2787,9 +2798,9 @@ function GridHeadCellImpl<T>({
       aria-hidden
       data-slot="data-grid-head-chevron"
       className={cn(
-        // Over the name in either order; a sorted column's arrow or an end icon is never covered.
+        // Over the name in either order; a sorted column's arrow is never covered.
         "relative z-1 flex min-w-0 basis-4.5 pointer-coarse:shrink-0",
-        direction || column.iconEnd != null ? "shrink-0" : "shrink-[9999]",
+        direction && column.iconEnd == null ? "shrink-0" : "shrink-[9999]",
         align === "end" ? "-me-1 justify-start" : "-ms-1 justify-end",
       )}
     >
@@ -6305,7 +6316,11 @@ export function DataGrid<T>({
     const chrome =
       (viewport.closest("[data-embedded]") ? 22 : 20) +
       (p.column.sortable || p.column.headerMenu ? 24 : 0) +
-      (p.column.icon != null ? 18 : 0) +
+      // A menu's header shows its sort arrow beside the chevron.
+      (p.column.headerMenu && activeSort.some((s) => s.key === p.key)
+        ? 20
+        : 0) +
+      (p.column.icon != null ? 20 : 0) +
       (p.column.iconEnd != null ? 20 : 0);
     const around = (cell: HTMLElement) => {
       const style = getComputedStyle(cell);

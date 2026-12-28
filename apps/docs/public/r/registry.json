@@ -2278,7 +2278,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.216.0",
-        "integrity": "sha256-b/RESke/rnwODUEMdCC90tG6HTYVf7AF5AI1qOfAQ/w="
+        "integrity": "sha256-UKyUGayZF9+bJWyju7sbooC+4fW6ThqiWVWpfJ0ReuY="
       }
     },
     {
@@ -3159,7 +3159,7 @@
         "whenToUse": "Modal interactions requiring full attention — confirmations, focused forms, destructive-action prompts. size sm/default/lg/xl steps the width; put long content in DialogBody so the header and footer stay in view.",
         "whenNotToUse": "Non-blocking feedback (Toast), inline contextual content (Popover/Tooltip), or a swipeable bottom panel (Drawer).",
         "version": "0.215.0",
-        "integrity": "sha256-BJRYnXTEfISfMya59E5xJYnZc0XGf92cnmxIsuhz4nY="
+        "integrity": "sha256-3HsRJC7opqy4DWzY1udSlemVZQAgrS4KgzoeEYhW3to="
       }
     },
     {

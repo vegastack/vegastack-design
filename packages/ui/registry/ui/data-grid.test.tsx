@@ -3644,7 +3644,7 @@ test("a header's end icon stays whole beside a cut name, and a name gets no new 
   sheet.textContent = geometryCss;
   document.head.append(sheet);
   onTestFinished(() => sheet.remove());
-  const grid = (menu: boolean) => {
+  const grid = (menu: boolean, width = 110) => {
     const headerMenu = menu ? (
       <DropdownMenuItem>Hide</DropdownMenuItem>
     ) : undefined;
@@ -3653,7 +3653,7 @@ test("a header's end icon stays whole beside a cut name, and a name gets no new 
       {
         key: "stage",
         header: "A stage with a long name",
-        width: 110,
+        width,
         icon: <svg />,
         iconEnd: <svg />,
         headerMenu,
@@ -3692,4 +3692,16 @@ test("a header's end icon stays whole beside a cut name, and a name gets no new 
   const before = read();
   await screen.rerender(grid(true));
   expect(read()).toEqual(before);
+  // At the narrowest a column goes, nothing of the header reaches the next one.
+  await screen.rerender(grid(true, 64));
+  const head = document.querySelector<HTMLElement>(
+    '[data-slot="data-grid-head"][data-grid-key="stage"]',
+  )!;
+  const end = head.getBoundingClientRect().right;
+  for (const slot of ["icon-end", "chevron"])
+    expect(
+      head
+        .querySelector(`[data-slot="data-grid-head-${slot}"]`)!
+        .getBoundingClientRect().right,
+    ).toBeLessThanOrEqual(end);
 });

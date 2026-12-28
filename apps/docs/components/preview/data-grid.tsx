@@ -1251,14 +1251,20 @@ function CompanyEditor({
   commit: (value: string) => void;
   cancel: () => void;
 }) {
+  const picked = useRef(false);
   return (
     <Combobox
       defaultOpen
       items={Object.keys(COMPANIES)}
       defaultValue={value || null}
-      onValueChange={(next) => (next ? commit(next) : cancel())}
-      onOpenChange={(open, { reason }) => {
-        if (!open && reason !== "item-press") cancel();
+      // Emptying the search is no pick.
+      onValueChange={(next) => {
+        if (!next) return;
+        picked.current = true;
+        commit(next);
+      }}
+      onOpenChange={(open) => {
+        if (!open && !picked.current) cancel();
       }}
     >
       <ComboboxInput autoFocus showTrigger={false} aria-label="Company" />
