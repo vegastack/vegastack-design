@@ -1,4 +1,4 @@
-// @vegastack dialog@0.215.0 sha256-3HsRJC7opqy4DWzY1udSlemVZQAgrS4KgzoeEYhW3to=
+// @vegastack dialog@0.215.0 sha256-UyMUojzGRQkmqnOKQZjFNSYmajaIsHeWgo9sdngNy54=
 
 "use client";
 
@@ -77,6 +77,7 @@ function placeOverContent(
   ).querySelector<HTMLElement>('[data-slot="shell-content"]');
   if (!node || !content) return;
   const card = content.closest<HTMLElement>('[data-slot="shell-card"]');
+  const shell = content.closest<HTMLElement>('[data-slot="shell"]');
   const place = () => {
     const r = content.getBoundingClientRect();
     // A page that scrolls the document is taller than what is in sight.
@@ -84,7 +85,10 @@ function placeOverContent(
     const bottom = Math.min(window.innerHeight, r.bottom);
     node.toggleAttribute(
       "data-over-content",
-      window.innerWidth >= 640 && r.width > 0 && bottom > top,
+      // A shell goes to its phone layout by its own width, not by the window's.
+      Math.min(window.innerWidth, shell?.offsetWidth ?? Infinity) >= 640 &&
+        r.width > 0 &&
+        bottom > top,
     );
     const set = (name: string, value: string) =>
       node.style.setProperty(`--dialog-${name}`, value);

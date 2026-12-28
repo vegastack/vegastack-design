@@ -3644,7 +3644,7 @@ test("a header's end icon stays whole beside a cut name, and a name gets no new 
   sheet.textContent = geometryCss;
   document.head.append(sheet);
   onTestFinished(() => sheet.remove());
-  const grid = (menu: boolean, width = 110) => {
+  const grid = (menu: boolean, width = 110, sorted = false) => {
     const headerMenu = menu ? (
       <DropdownMenuItem>Hide</DropdownMenuItem>
     ) : undefined;
@@ -3657,6 +3657,7 @@ test("a header's end icon stays whole beside a cut name, and a name gets no new 
         icon: <svg />,
         iconEnd: <svg />,
         headerMenu,
+        sortable: menu,
       },
     ];
     return (
@@ -3667,6 +3668,8 @@ test("a header's end icon stays whole beside a cut name, and a name gets no new 
           columns={columns}
           data={DEALS}
           getRowId={(d) => d.id}
+          sort={sorted ? [{ key: "stage", direction: "asc" }] : []}
+          onSortChange={() => {}}
           columnPicker={false}
         />
       </div>
@@ -3691,7 +3694,8 @@ test("a header's end icon stays whole beside a cut name, and a name gets no new 
   };
   const before = read();
   await screen.rerender(grid(true));
-  expect(read()).toEqual(before);
+  // Polled: the test sheet's near-zero transition holds the old padding for a frame.
+  await expect.poll(read).toEqual(before);
   // At the narrowest a column goes, nothing of the header reaches the next one.
   await screen.rerender(grid(true, 64));
   const head = document.querySelector<HTMLElement>(
@@ -3704,4 +3708,16 @@ test("a header's end icon stays whole beside a cut name, and a name gets no new 
         .querySelector(`[data-slot="data-grid-head-${slot}"]`)!
         .getBoundingClientRect().right,
     ).toBeLessThanOrEqual(end);
+  // Sorted there, the chevron that comes with the pointer never paints over the arrow.
+  await screen.rerender(grid(true, 64, true));
+  const chevron = document.querySelector<HTMLElement>(
+    '[data-grid-key="stage"] [data-slot="data-grid-head-chevron"]',
+  )!;
+  expect(
+    document.querySelector(
+      '[data-grid-key="stage"] [data-slot="data-grid-head-sort"]',
+    ),
+  ).not.toBeNull();
+  expect(chevron.getBoundingClientRect().width).toBeLessThan(14);
+  expect(getComputedStyle(chevron).overflowX).toBe("clip");
 });

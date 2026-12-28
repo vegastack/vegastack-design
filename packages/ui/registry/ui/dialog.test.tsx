@@ -249,8 +249,15 @@ test('over="content": the scrim and the popup stand over the page alone, and fol
     );
   };
   await expect.poll(over).toBe(true);
+  // The setup gives every element a brief transition, so a new place takes a frame to arrive.
   page.style.left = "500px";
+  await expect.poll(() => page.offsetWidth).toBeLessThan(720);
   await expect.poll(over).toBe(true);
+  // A shell in its phone layout inside a wide window: the ordinary dialog.
+  shell.style.width = "500px";
+  await expect.poll(() => shell.offsetWidth).toBe(500);
+  window.dispatchEvent(new Event("resize"));
+  await expect.poll(() => bySlot("dialog-content")!.offsetWidth).toBe(1024);
 });
 
 test('over="content" without a shell is the ordinary dialog over the window', async () => {

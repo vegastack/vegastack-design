@@ -82,7 +82,7 @@
 #               reflows the file, and `registry-stamp.mjs` writes the provenance header the
 #               three-copy model needs (DOC-1); those hunks carry no decision of their own.
 diff --git a/dialog.tsx b/dialog.tsx
-index 0b42f3f..2c1d6c0 100644
+index 0b42f3f..7004ac0 100644
 --- a/dialog.tsx
 +++ b/dialog.tsx
 @@ -1,26 +1,46 @@
@@ -144,7 +144,7 @@ index 0b42f3f..2c1d6c0 100644
  }
  
  function DialogOverlay({
-@@ -29,32 +49,148 @@ function DialogOverlay({
+@@ -29,32 +49,152 @@ function DialogOverlay({
  }: DialogPrimitive.Backdrop.Props) {
    return (
      <DialogPrimitive.Backdrop
@@ -177,6 +177,7 @@ index 0b42f3f..2c1d6c0 100644
 +  ).querySelector<HTMLElement>('[data-slot="shell-content"]');
 +  if (!node || !content) return;
 +  const card = content.closest<HTMLElement>('[data-slot="shell-card"]');
++  const shell = content.closest<HTMLElement>('[data-slot="shell"]');
 +  const place = () => {
 +    const r = content.getBoundingClientRect();
 +    // A page that scrolls the document is taller than what is in sight.
@@ -184,7 +185,10 @@ index 0b42f3f..2c1d6c0 100644
 +    const bottom = Math.min(window.innerHeight, r.bottom);
 +    node.toggleAttribute(
 +      "data-over-content",
-+      window.innerWidth >= 640 && r.width > 0 && bottom > top,
++      // A shell goes to its phone layout by its own width, not by the window's.
++      Math.min(window.innerWidth, shell?.offsetWidth ?? Infinity) >= 640 &&
++        r.width > 0 &&
++        bottom > top,
 +    );
 +    const set = (name: string, value: string) =>
 +      node.style.setProperty(`--dialog-${name}`, value);
@@ -302,7 +306,7 @@ index 0b42f3f..2c1d6c0 100644
          )}
          {...props}
        >
-@@ -62,59 +198,99 @@ function DialogContent({
+@@ -62,59 +202,99 @@ function DialogContent({
          {showCloseButton && (
            <DialogPrimitive.Close
              data-slot="dialog-close"
@@ -417,7 +421,7 @@ index 0b42f3f..2c1d6c0 100644
  }
  
  function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
-@@ -122,12 +298,12 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
+@@ -122,12 +302,12 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
      <DialogPrimitive.Title
        data-slot="dialog-title"
        className={cn(
@@ -433,7 +437,7 @@ index 0b42f3f..2c1d6c0 100644
  }
  
  function DialogDescription({
-@@ -139,15 +315,16 @@ function DialogDescription({
+@@ -139,15 +319,16 @@ function DialogDescription({
        data-slot="dialog-description"
        className={cn(
          "text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
@@ -452,7 +456,7 @@ index 0b42f3f..2c1d6c0 100644
    DialogClose,
    DialogContent,
    DialogDescription,
-@@ -157,4 +334,4 @@ export {
+@@ -157,4 +338,4 @@ export {
    DialogPortal,
    DialogTitle,
    DialogTrigger,

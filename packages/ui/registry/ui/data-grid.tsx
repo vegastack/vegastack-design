@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.216.0 sha256-UKyUGayZF9+bJWyju7sbooC+4fW6ThqiWVWpfJ0ReuY=
+// @vegastack data-grid@0.216.0 sha256-/IJCI9wTeh8F1litDe6tMETiflCwomi6JRiVaUK3E0s=
 
 "use client";
 
@@ -2771,7 +2771,7 @@ function GridHeadCellImpl<T>({
       {glyph(
         "data-grid-head-icon-end",
         column.iconEnd,
-        "min-w-0 shrink overflow-clip [&_svg]:shrink-0",
+        "min-w-0 shrink overflow-clip pointer-coarse:shrink-99 [&_svg]:shrink-0",
       )}
     </>
   );
@@ -2799,8 +2799,13 @@ function GridHeadCellImpl<T>({
       data-slot="data-grid-head-chevron"
       className={cn(
         // Over the name in either order; a sorted column's arrow is never covered.
-        "relative z-1 flex min-w-0 basis-4.5 pointer-coarse:shrink-0",
+        "relative z-1 flex min-w-0 basis-4.5",
         direction && column.iconEnd == null ? "shrink-0" : "shrink-[9999]",
+        // On touch it always shows, so it keeps its room; only an end icon's column is too full.
+        column.iconEnd == null
+          ? "pointer-coarse:shrink-0"
+          : "pointer-coarse:shrink",
+        direction && column.iconEnd != null && "overflow-clip",
         align === "end" ? "-me-1 justify-start" : "-ms-1 justify-end",
       )}
     >
@@ -6319,6 +6324,10 @@ export function DataGrid<T>({
       // A menu's header shows its sort arrow beside the chevron.
       (p.column.headerMenu && activeSort.some((s) => s.key === p.key)
         ? 20
+        : 0) +
+      // Sorted by several columns, the arrow carries its place in the order.
+      (activeSort.length > 1 && activeSort.some((s) => s.key === p.key)
+        ? 10
         : 0) +
       (p.column.icon != null ? 20 : 0) +
       (p.column.iconEnd != null ? 20 : 0);
