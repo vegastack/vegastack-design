@@ -18,6 +18,7 @@ import {
   FieldChoiceBadge,
   FieldInput,
   FieldProperty,
+  type FieldCellMark,
   type FieldConfig,
   type FieldPerson,
   type FieldType,
@@ -3674,6 +3675,70 @@ test("hovering a grid's cell never changes a value that fits: Copy gives way fir
     "address 200": [true, true],
     "multi_choice 200": [true, false],
   });
+});
+
+test("the tools a cell shows follow its value: a longer address under a resting pointer takes them away; a mark and an end-aligned column count", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  type Row = { id: string; address: FieldValue; email: string };
+  const address = (line: string): FieldValue => ({
+    lines: [line],
+    country: "IN",
+  });
+  const grid = (line: string, mark?: FieldCellMark) => (
+    <DataGrid<Row>
+      aria-label="Rooms"
+      columns={[
+        { key: "id", header: "Name", width: 80 },
+        ...(["address", "email"] as const).map((key) => ({
+          key,
+          header: key,
+          width: key === "email" ? 196 : 200,
+          align: key === "email" ? ("end" as const) : undefined,
+          editable: {
+            type: "custom" as const,
+            floating: {},
+            render: () => null,
+          },
+          render: (row: Row) => (
+            <FieldCellDisplay
+              type={key}
+              value={row[key]}
+              variant="cell"
+              mark={key === "email" ? mark : undefined}
+            />
+          ),
+        })),
+      ]}
+      data={[{ id: "r1", address: address(line), email: "asha@example.com" }]}
+      getRowId={(row) => row.id}
+      selectionMode="cells"
+      rowHeight="short"
+      onCellsCommit={async () => []}
+    />
+  );
+  const cell = (key: string) =>
+    document.querySelector<HTMLElement>(`td[data-grid-key="${key}"]`)!;
+  const tools = (key: string) => [
+    cell(key).querySelector('[data-slot="data-grid-cell-clear"]') != null,
+    cell(key).hasAttribute("data-copy"),
+  ];
+  const screen = await render(grid("Hall 4"));
+  await expect
+    .poll(() => document.querySelectorAll('[data-slot="contact-value"]').length)
+    .toBe(2);
+  await userEvent.hover(cell("email"));
+  await expect.poll(() => tools("email")).toEqual([true, true]);
+  await userEvent.hover(cell("address"));
+  await expect.poll(() => tools("address")).toEqual([true, true]);
+  await screen.rerender(
+    grid("Hall 4, Station Road 12", { label: "By Asha", content: "A" }),
+  );
+  await expect.poll(() => tools("address")).toEqual([false, false]);
+  await userEvent.hover(cell("email"));
+  await expect.poll(() => tools("email")).toEqual([true, false]);
 });
 
 test("on a phone no cell's editor makes the page wider than the window, and its × empties the cell", async () => {

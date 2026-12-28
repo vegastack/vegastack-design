@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.216.0 sha256-9dZn9yjYiqYTQSU9QquwRPX8fUGRKDK32DG0X+UsbuQ=
+// @vegastack data-grid@0.216.0 sha256-47zwvFMNzf0iBHCZB9LTUkIUJgEt7TN+gyVIt1nFY+k=
 
 "use client";
 
@@ -1203,11 +1203,12 @@ const CLEAR_ROOM_CLASS = {
     current: "pointer-fine:group-focus-within/grid:pe-5.5",
   },
 } as const;
-/** Beside a value, from its end to the cell's edge: the × with 4px before it and 8px after. */
-const CLEAR_FREE_PX = 32;
-/** The same for Copy: 20px and 4px before it, then the cell's own 10px or the ×. */
-const COPY_FREE_PX = 24;
+/** What Copy takes beside a contact: 20px and 4px before it. */
+const COPY_ROOM_PX = 24;
 const CELL_INSET_PX = 10;
+/** A value's mark (`FieldCellDisplay`) and a select's arrow, each with the gap before it. */
+const MARK_PX = 16;
+const SELECT_ARROW_PX = 22;
 /** The Open button beside the name. */
 const OPEN_PX = 24;
 /** The select cell's box. */
@@ -1747,8 +1748,9 @@ const RowOpenButton = React.memo(function RowOpenButton({
           ? "me-1"
           : "pointer-coarse:ms-1 pointer-fine:-ms-6 pointer-fine:me-0.75",
         inset &&
-          !lead &&
-          "pointer-fine:translate-x-2.5 pointer-fine:rtl:-translate-x-2.5",
+          (lead
+            ? "pointer-fine:-translate-x-2.5 pointer-fine:rtl:translate-x-2.5"
+            : "pointer-fine:translate-x-2.5 pointer-fine:rtl:-translate-x-2.5"),
         OPEN_AT_REST_CLASS,
       )}
       style={top == null ? undefined : { marginTop: top }}
@@ -1758,31 +1760,32 @@ const RowOpenButton = React.memo(function RowOpenButton({
   );
 });
 
-/** A cell's value: its own box, as wide as what it shows. */
-function valueBox(cell: HTMLElement, end: boolean): Element | Range {
+/** What a cell shows, first part to last: their boxes span the value. */
+function valueParts(cell: HTMLElement): (Element | Range | null)[] {
   const line = cell.querySelector('[data-slot="field-cell-choices"]');
   if (line)
-    return (
+    return [
+      line.firstElementChild,
       line.querySelector(':scope > [data-slot="field-cell-more"]') ??
-      line.lastElementChild ??
-      line
-    );
+        line.lastElementChild,
+    ];
+  const contact = cell.querySelector('[data-slot="contact-value-text"]');
+  // The flag stands before it.
+  if (contact) return [contact.parentElement!.firstElementChild, contact];
   const display = cell.querySelector('[data-slot="field-cell-display"]');
-  const box =
-    cell.querySelector('[data-slot="contact-value-text"]') ??
-    (end ? display?.firstElementChild : display?.lastElementChild) ??
-    cell.querySelector('[data-slot="editable-cell-text"]');
-  if (box) return box;
-  // A built-in select's or date's words, or what a column's own `render` draws.
-  const text = document.createRange();
-  text.selectNodeContents(
+  if (display) return [display.firstElementChild, display.lastElementChild];
+  const text = cell.querySelector('[data-slot="editable-cell-text"]');
+  if (text) return [text];
+  // A built-in select's or date's icon and words, or what a column's own `render` draws.
+  const words = document.createRange();
+  words.selectNodeContents(
     cell.querySelector(
       '[data-slot="select-value"], [data-slot="date-picker-trigger"] > span',
     ) ??
       cell.querySelector('[data-slot="data-grid-cell-content"]') ??
       cell,
   );
-  return text;
+  return [cell.querySelector('[data-slot="date-picker-trigger"] > svg'), words];
 }
 
 /**
@@ -1792,40 +1795,59 @@ function valueBox(cell: HTMLElement, end: boolean): Element | Range {
  */
 function toolsBeside(
   cell: HTMLElement,
-  { clear, end, wrap }: { clear: boolean; end: boolean; wrap: boolean },
+  { clear, wrap }: { clear: boolean; wrap: boolean },
 ): { clear: boolean; copy: boolean } {
   const copies = cell.querySelector('[data-slot="contact-value-actions"]');
   if (!clear && !copies) return { clear: false, copy: false };
-  const box = valueBox(cell, end);
-  const outer = cell.getBoundingClientRect();
-  const inner = box.getBoundingClientRect();
-  const atLeft = end !== (getComputedStyle(cell).direction === "rtl");
-  let free = atLeft ? inner.left - outer.left : outer.right - inner.right;
-  // A select's arrow stands at the cell's end and gives way with the value.
-  const arrow = cell.querySelector('[data-slot="select-trigger"] > svg');
-  if (arrow) free -= arrow.getBoundingClientRect().width;
+  const parts = valueParts(cell).filter((part) => part != null);
+  const boxes = parts.map((part) => part.getBoundingClientRect());
+  // What the cell has beyond the value and its own 10px on both sides.
+  let free = cell.getBoundingClientRect().width - 2 * CELL_INSET_PX;
+  if (boxes.length > 0)
+    free -=
+      Math.max(...boxes.map((box) => box.right)) -
+      Math.min(...boxes.map((box) => box.left));
+  // Beside the value, not in it: a mark on a line that fills its cell, a select's arrow.
+  if (
+    cell.querySelector(
+      '[data-slot="contact-value-text"], [data-slot="field-cell-choices"]',
+    )
+  )
+    free -=
+      cell.querySelectorAll('[data-slot="field-cell-mark"]').length * MARK_PX;
+  if (cell.querySelector('[data-slot="select-trigger"] > svg'))
+    free -= SELECT_ARROW_PX;
+  // A date's trigger has a 1px border on both sides of its own 10px.
+  if (cell.querySelector('[data-slot="date-picker-trigger"]')) free -= 2;
   // What a cut value hides counts too. A box of a pixel is a screen reader's text.
-  let hidden = 0;
-  if (box instanceof Element && free < CLEAR_FREE_PX + COPY_FREE_PX)
-    for (const part of [box, ...box.querySelectorAll("*")])
-      if (part.clientWidth > 1)
-        hidden = Math.max(hidden, part.scrollWidth - part.clientWidth);
-  if (hidden > 1) free -= hidden;
+  if (free < CLEAR_ROOM_PX + COPY_ROOM_PX) {
+    let hidden = 0;
+    for (const part of parts)
+      if (part instanceof Element)
+        for (const box of [part, ...part.querySelectorAll("*")])
+          if (
+            box.clientWidth > 1 &&
+            // A mark's target is larger than the mark.
+            !box.matches('[data-slot="field-cell-mark"]')
+          )
+            hidden = Math.max(hidden, box.scrollWidth - box.clientWidth);
+    if (hidden > 1) free -= hidden;
+  }
   const tall = cell.querySelector('[data-slot="data-grid-cell-content"]');
   const cut =
-    free < CELL_INSET_PX - 1 ||
+    free < -1 ||
     (tall != null && tall.scrollHeight > tall.clientHeight + 1) ||
     cell.querySelector('[data-slot="field-cell-more"]') != null;
   // Half a pixel of rounding is no value cut.
   const fits = (room: number) => free + 0.5 >= room;
   // A wrapped column keeps the ×'s room at all times.
-  const shown = clear && (wrap || cut || fits(CLEAR_FREE_PX));
+  const shown = clear && (wrap || cut || fits(CLEAR_ROOM_PX));
   return {
     clear: shown,
     copy:
       copies != null &&
       !cut &&
-      fits((shown ? CLEAR_FREE_PX : CELL_INSET_PX) + COPY_FREE_PX),
+      fits((shown ? CLEAR_ROOM_PX : 0) + COPY_ROOM_PX),
   };
 }
 
@@ -1872,10 +1894,16 @@ function GridCellImpl<T>({
   const [tools, setTools] = React.useState<{
     clear: boolean;
     copy: boolean;
-    value: string;
+    value: unknown;
+    width: number;
   } | null>(null);
+  // An object says nothing about what is in it: there a new row is a new value.
+  const read = readValue(column, row);
+  const valueKey = typeof read === "object" && read !== null ? row : read;
   const beside =
-    tools && tools.value === String(readValue(column, row)) ? tools : null;
+    tools && tools.value === valueKey && tools.width === placed.width
+      ? tools
+      : null;
   const pointed = beside?.clear === true;
   // The current cell always has its ×, the only one that may shorten a value that fits.
   const clearing =
@@ -2158,11 +2186,10 @@ function GridCellImpl<T>({
         if (editing || event.pointerType === "touch") return;
         const next = toolsBeside(event.currentTarget, {
           clear: placed.clear && canClear(column, row),
-          end: columnAlign(column) === "end",
           wrap: placed.wrap,
         });
         if (next.clear || next.copy)
-          setTools({ ...next, value: String(readValue(column, row)) });
+          setTools({ ...next, value: valueKey, width: placed.width });
       }}
       onPointerLeave={() => setTools(null)}
       className={
@@ -2241,10 +2268,11 @@ function GridCellImpl<T>({
         ) : (
           content
         ),
-        openLabel != null &&
-          fixed &&
-          !editable &&
-          columnAlign(column) !== "end",
+        openLabel != null && fixed && !editable
+          ? columnAlign(column) === "end"
+            ? "start"
+            : "end"
+          : null,
       )}
       {tabStop ? CELL_LINE : null}
       {clearing && !editing ? (
@@ -2340,8 +2368,8 @@ function GridCellImpl<T>({
 function firstLine(
   box: number | null,
   children: React.ReactNode,
-  /** Open stands in the cell's own 10px at the end: the cut is after them. */
-  open = false,
+  /** The side where Open stands in the cell's own 10px: the cut is after them. */
+  open: "start" | "end" | null = null,
 ) {
   if (box == null) return children;
   return (
@@ -2354,7 +2382,8 @@ function firstLine(
       <div
         className={cn(
           "min-w-0 overflow-x-clip text-ellipsis",
-          open ? "w-[calc(100%+0.625rem)] shrink-0 pe-2.5" : "w-full",
+          open ? "w-[calc(100%+0.625rem)] shrink-0" : "w-full",
+          open === "start" ? "-ms-2.5 ps-2.5" : open === "end" && "pe-2.5",
         )}
       >
         {children}

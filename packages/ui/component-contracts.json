@@ -31173,6 +31173,10 @@
         "FloatingCellEditor": {
           "attributes": [
             {
+              "name": "data-clear-end",
+              "values": [""]
+            },
+            {
               "name": "data-held",
               "values": [""]
             },

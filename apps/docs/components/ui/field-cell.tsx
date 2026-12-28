@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.216.0 sha256-kwnRt9YHL8XO16O/IcsfsC0Q3vycUO4NHaAQtjtxMms=
+// @vegastack field-cell@0.216.0 sha256-tdV7LI9hiBQ0TOESwPK957Zs7pdZzLG3Y7gAbwMfvEw=
 
 "use client";
 
@@ -2548,7 +2548,7 @@ function ChoiceCellEditor({
         // No wash: the cell is what is being edited, not a button on it.
         className={cn(
           "h-auto min-h-8 w-full min-w-0 shrink justify-start gap-1 px-1.75 py-0.5 text-start font-normal hover:not-focus-visible:bg-none aria-expanded:bg-transparent",
-          cellClear && UNDER_CLEAR,
+          UNDER_CLEAR,
         )}
       >
         {chosen.length > 1 ? (
@@ -2832,7 +2832,8 @@ const SETTLE_MS = 350;
  * A picker's trigger runs on under the cell's ×, its value ending before it: what opens from it ends
  * where the cell does.
  */
-const UNDER_CLEAR = "w-[calc(100%+1.375rem)] max-w-none shrink-0 pe-7.5";
+const UNDER_CLEAR =
+  "in-data-clear-end:w-[calc(100%+1.375rem)] in-data-clear-end:max-w-none in-data-clear-end:shrink-0 in-data-clear-end:pe-7.5";
 
 /** A press on the floating editor's ×: it empties the cell, so it is no press outside a popup. */
 function onCellClear(target: EventTarget | null | undefined): boolean {
@@ -3677,7 +3678,7 @@ function FieldCellEditorBody({
             className={cn(
               cell && "inset-0 size-auto",
               // The form ends where the cell does, not before its ×.
-              cellClear && "-end-5.5",
+              "in-data-clear-end:-end-5.5",
             )}
           />
           {cell ? (
@@ -3994,7 +3995,7 @@ function FieldCellEditorBody({
           calendarProps={{ required: true }}
           renderValue={cell ? () => cellMoment : undefined}
           // Figures as wide as the resting cell's: the text keeps its width too.
-          className={cn("w-full tabular-nums", cellClear && UNDER_CLEAR)}
+          className={cn("w-full tabular-nums", UNDER_CLEAR)}
           open={calendarOpen}
           // The host gives its cell the focus back. The picker would look for what had it before,
           // find that gone with the editor, and take an older cell instead.
@@ -4038,7 +4039,7 @@ function FieldCellEditorBody({
           flat={cell}
           renderValue={cell ? () => cellMoment : undefined}
           // Figures as wide as the resting cell's: the text keeps its width too.
-          className={cn("w-full tabular-nums", cellClear && UNDER_CLEAR)}
+          className={cn("w-full tabular-nums", UNDER_CLEAR)}
           open={calendarOpen}
           finalFocus={false}
           value={

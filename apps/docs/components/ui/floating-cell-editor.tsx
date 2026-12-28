@@ -1,4 +1,4 @@
-// @vegastack floating-cell-editor@0.216.0 sha256-lywDtSYffxO66pgeENpCuFZ5OCXsTps6iV2pfwJcND4=
+// @vegastack floating-cell-editor@0.216.0 sha256-tSudxStRLf78caB9hU+6R+P7O/gB0NR9u1WpSRkocTs=
 
 "use client";
 
@@ -449,6 +449,8 @@ export function FloatingCellEditor({
               ) : null}
               <div
                 ref={measure}
+                // What opens from a picker in here ends where the cell does, past the × at its end.
+                data-clear-end={onClear && clearAt === "end" ? "" : undefined}
                 // Opened upwards, what the box is taller by is above it: the last line stays on the cell.
                 className={cn(
                   "flex min-h-(--editor-cell) min-w-0 shrink-0 flex-col group-data-[side=top]/cell-editor:mt-auto",
