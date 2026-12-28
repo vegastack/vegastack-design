@@ -1,4 +1,4 @@
-// @vegastack comments@0.215.0 sha256-X4u6WgU+Ln8uQ+WwRAfsAIx7V3GSTOi8VwdKcfVIsUg=
+// @vegastack comments@0.215.0 sha256-foll9+imblMzNg9UUPsoO0biOhwz7cel3xTMsPxQtjA=
 
 "use client";
 
@@ -565,7 +565,7 @@ export function CommentItem({
   const [picking, setPicking] = React.useState(false);
   /** A mouse is over the comment, on a device whose first pointer is a finger: it hovers. */
   const [mouseOver, setMouseOver] = React.useState(false);
-  /** The menu's item moved focus on (the reply box, the emoji picker): the ⋯ doesn't take it back. */
+  /** The menu's item moves focus on (a box, the emoji picker): the ⋯ doesn't take it back. */
   const leavingMenu = React.useRef(false);
   const resolve = () => void Promise.resolve(onResolve?.()).catch(() => {});
   /**
@@ -623,17 +623,20 @@ export function CommentItem({
         align="end"
         data-slot="comment-actions-content"
         className="w-auto min-w-0 whitespace-nowrap"
-        // Only where an item may keep focus: any function here overrides Base UI's own rule, which
-        // leaves focus with a field the menu's item opened.
-        finalFocus={
-          quiet
-            ? () => {
-                const back = !leavingMenu.current;
-                leavingMenu.current = false;
-                return back;
-              }
-            : undefined
-        }
+        // Base UI gives focus back whenever it stands nowhere, as it does for a moment while a box's
+        // editor comes in: an item that moves focus on says so. Any other focus outside the menu is
+        // left alone, as Base UI's own rule does (a function here overrides it).
+        finalFocus={() => {
+          const leaving = leavingMenu.current;
+          leavingMenu.current = false;
+          const at = document.activeElement;
+          return (
+            !leaving &&
+            (!at ||
+              at === document.body ||
+              !!at.closest('[data-slot="comment-actions-content"]'))
+          );
+        }}
       >
         {canReply ? (
           <DropdownMenuItem
@@ -686,7 +689,12 @@ export function CommentItem({
           <DropdownMenuSeparator />
         ) : null}
         {canEditThis ? (
-          <DropdownMenuItem onClick={() => setEditing(true)}>
+          <DropdownMenuItem
+            onClick={() => {
+              leavingMenu.current = true;
+              setEditing(true);
+            }}
+          >
             <Pencil aria-hidden />
             Edit
           </DropdownMenuItem>
@@ -1357,8 +1365,9 @@ function CommentBox({
   const ownHandle = React.useRef<TextEditHandle>(null);
   const handle = handleRef ?? ownHandle;
   React.useEffect(() => {
-    if (autoFocus) focusEditor(ref.current);
-  }, [autoFocus]);
+    // Through the handle: it keeps the caret after the text while the editor loads.
+    if (autoFocus) handle.current?.focus("end");
+  }, [autoFocus, handle]);
   // Read-only while saving drops the caret: a failed save (the box stays) puts it back.
   const hadFocus = React.useRef(false);
   React.useLayoutEffect(() => {
