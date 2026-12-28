@@ -1455,9 +1455,7 @@ export function listToolbarHeaderStates(): ReactNode {
             <Button variant="ghost" size="icon-sm" aria-label="Next month">
               <ChevronRight aria-hidden />
             </Button>
-            <Button variant="outline">
-              Today
-            </Button>
+            <Button variant="outline">Today</Button>
           </span>
         }
         stateWidth={220}

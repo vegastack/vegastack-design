@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.212.0 sha256-ddTLLqNyXYzucvOGoYb7ifMCqKAsav8+BMkfiuKoL9Q=
+// @vegastack scope-tabs@0.212.0 sha256-GTjgerL/559A6mcarvfj8+sDXnrbmkeg7+Hggwvx21M=
 
 "use client";
 
@@ -38,7 +38,11 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useAnnouncer } from "@/components/ui/use-announcer";
-import { TabsFoldContext, useOverflow } from "@/components/ui/use-overflow";
+import {
+  TabsFoldContext,
+  TabsNeedContext,
+  useOverflow,
+} from "@/components/ui/use-overflow";
 
 /* ---
 `ScopeTabs` is the one switcher (API-50, DS-2.29): a list page's scope ("Mine · Created · Shared ·
@@ -589,8 +593,11 @@ function useRestTabs(
 ) {
   const [rest, setRest] = React.useState<readonly string[] | null>(null);
   const latest = React.useRef(items);
+  const reportNeed = React.useContext(TabsNeedContext);
+  const report = React.useRef(reportNeed);
   React.useLayoutEffect(() => {
     latest.current = items;
+    report.current = reportNeed;
   });
   React.useLayoutEffect(() => {
     const list = strip.current;
@@ -641,6 +648,8 @@ function useRestTabs(
             : 0;
           return sum + width(tabs[all.indexOf(item)]) + gap + section;
         }, -gap);
+      // What every tab in place needs, with the buttons after them: a host may make that room.
+      report.current?.(Math.ceil(need(all) + root.clientWidth + 0.5 - room));
       let kept = all;
       for (let first = all.length - 1; first >= 0; first--) {
         if (need(kept) + (kept.length < all.length ? more : 0) <= room) break;
@@ -1093,7 +1102,11 @@ export function ScopeTabs<K extends string = string>({
     ? kinds.map((kind) => (
         <React.Fragment key={kind.value}>
           {kind.apart ? <DropdownMenuSeparator /> : null}
-          <DropdownMenuItem onClick={() => onCreate(kind.value)}>
+          <DropdownMenuItem
+            onClick={() => onCreate(kind.value)}
+            // Its + on the views' icons, not pulled in as a lone "+ New" row's is.
+            className="pointer-coarse:[&>svg.lucide-plus:first-child]:ms-0"
+          >
             {/* A lone kind is "New view" itself: its +, where the views' icons stand. */}
             {kind.icon ?? (kinds.length === 1 ? <Plus aria-hidden /> : null)}
             {kind.description ? (

@@ -1,9 +1,10 @@
-// @vegastack display-menu@0.211.0 sha256-3e2/KPvFqX7CMFbkCUI0V8KgyruE88UU4fQr+lvakHY=
+// @vegastack display-menu@0.211.0 sha256-PRT/JJNG0AYrIapgaO2OJxGKaa8fHDRATVX2LNzM4fA=
 
 "use client";
 
 import * as React from "react";
 import {
+  ArrowUpDown,
   ChartGantt,
   Check,
   ChevronRight,
@@ -296,7 +297,7 @@ export interface DisplayMenuLabels {
 const DEFAULT_LABELS: DisplayMenuLabels = {
   display: "View options",
   layout: "Layout",
-  sortBy: "Sort by",
+  sortBy: "Sort",
   rowHeight: "Row height",
   groupBy: "Group by",
   back: "Back",
@@ -393,7 +394,8 @@ function DisplayRow({
     <div
       data-slot="display-menu-row"
       className={cn(
-        "flex min-h-7 min-w-0 items-center justify-between gap-3 px-2 py-0.5 text-sm pointer-coarse:min-h-11",
+        // A phone's rows are 16px, as the rows around it.
+        "flex min-h-7 min-w-0 items-center justify-between gap-3 px-2 py-0.5 text-sm pointer-coarse:min-h-11 pointer-coarse:text-base",
         className,
       )}
     >
@@ -515,7 +517,11 @@ export function DisplayMenu({
 
   const columnsTitle = columns?.title ?? "Columns";
   const shown = columns?.items.filter((c) => c.visible).length ?? 0;
-  const sortChanged = sort != null && sort.isDefault === false;
+  // A folded Sort that is set (off its default, or a multi sort with keys) puts its dot here.
+  const sortChanged =
+    sort != null &&
+    (sort.isDefault === false ||
+      (sort.variant === "multi" && (sort.count ?? 0) > 0));
   const dot = !isDefault || sortChanged;
 
   const sections: React.ReactNode[] = [];
@@ -556,6 +562,8 @@ export function DisplayMenu({
       <DrillRow
         key="sort"
         data-slot="display-menu-sort"
+        // As in the header: Sort's icon and name, on the other rows' edge.
+        icon={<ArrowUpDown aria-hidden />}
         label={labels.sortBy}
         summary={sort.summary ?? null}
         onOpen={() => setPage("sort")}
@@ -775,7 +783,11 @@ export function DisplayMenu({
           <ColumnsList columns={columns} />
         </div>
         {columns.onAdd ? (
-          <div className="-mx-1.25 mt-1 border-t border-border px-1.25 pt-1">
+          <div
+            // A hairline to the panel's edges, and in a phone's sheet to the sheet's.
+            data-slot="display-menu-new-field-divider"
+            className="-mx-1.25 mt-1 border-t border-border px-1.25 pt-1 in-data-[slot=list-toolbar-sheet-body]:px-2.5"
+          >
             <Button
               variant="ghost"
               data-slot="display-menu-new-field"

@@ -2791,7 +2791,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.212.0",
-        "integrity": "sha256-isOhlT6sSHFQqo3EVV/PZv1eg/ceS8M7yoeglu30SYg="
+        "integrity": "sha256-J7XmGqvhmiVGDh0hINwnIhUQImkAT2hspLmVcuA+zD4="
       }
     },
     {
@@ -2939,7 +2939,7 @@
         "whenToUse": "How a list's rows look and which lifecycle states it includes, from a ListToolbar.",
         "whenNotToUse": "Actions on the view (ListToolbarMenu), or filters on rows (FilterRow).",
         "version": "0.211.0",
-        "integrity": "sha256-3e2/KPvFqX7CMFbkCUI0V8KgyruE88UU4fQr+lvakHY="
+        "integrity": "sha256-PRT/JJNG0AYrIapgaO2OJxGKaa8fHDRATVX2LNzM4fA="
       }
     },
     {
@@ -23883,7 +23883,7 @@
         "whenToUse": "Deciding something only when content is ACTUALLY clipped — offering a reveal affordance for truncated text, or making a scroll viewport focusable only while it can scroll. Called with { fold: true }, it folds a row into one control when it does not fit (the switcher's fold).",
         "whenNotToUse": "Layout CSS can express on its own (line-clamp, overflow) with no JavaScript branch hanging off the measurement.",
         "version": "0.212.0",
-        "integrity": "sha256-kGacuyxzKHRDHQCIemyPODog8tPJ0gplXr/jd62LZnk="
+        "integrity": "sha256-yUY1K1tVgjuUUh55Y3po5+YJyAC+OPMa4UTUP4F14oQ="
       }
     },
     {
@@ -28270,7 +28270,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.212.0",
-        "integrity": "sha256-ddTLLqNyXYzucvOGoYb7ifMCqKAsav8+BMkfiuKoL9Q="
+        "integrity": "sha256-GTjgerL/559A6mcarvfj8+sDXnrbmkeg7+Hggwvx21M="
       }
     },
     {

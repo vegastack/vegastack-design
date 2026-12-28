@@ -24170,6 +24170,7 @@
                 "display-menu-group-by",
                 "display-menu-layout",
                 "display-menu-new-field",
+                "display-menu-new-field-divider",
                 "display-menu-page",
                 "display-menu-page-body",
                 "display-menu-reset",
@@ -84686,6 +84687,15 @@
         },
         {
           "name": "TabsFoldContext",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/use-overflow.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "TabsNeedContext",
           "kind": "component-constant",
           "source": "packages/ui/registry/ui/use-overflow.ts",
           "ref": {
