@@ -1025,6 +1025,47 @@ export function composerAsk(): ReactNode {
   );
 }
 
+/**
+ * A start page's one big ask: larger words (`textSize="lg"`), a flat box in a row with other
+ * controls (`flat`), the +'s hint below it (`tooltipSide="bottom"`), and the black button beside
+ * outlined ones, all one height.
+ */
+export function composerStart(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-center justify-center gap-4">
+      <ChatComposer
+        flat
+        holdOpen
+        className="w-full max-w-140"
+        onSubmit={() => {}}
+      >
+        <ComposerInput
+          textSize="lg"
+          placeholder="A handover note for the clinic, one page"
+        />
+        <ComposerActions>
+          <ComposerActionsStart>
+            <ComposerAddButton
+              aria-label="Import a file"
+              tooltipSide="bottom"
+              onClick={() => {}}
+            />
+          </ComposerActionsStart>
+          <ComposerActionsEnd>
+            <ComposerMic state="idle" onToggle={() => {}} />
+            <ComposerSubmit />
+          </ComposerActionsEnd>
+        </ComposerActions>
+      </ChatComposer>
+      <div className="flex items-center gap-2">
+        <Button>Start blank</Button>
+        <Button variant="outline">From a recording</Button>
+        <Button variant="outline">Import a file</Button>
+      </div>
+    </Wrapper>
+  );
+}
+
 /** An invented thread, long enough to run behind the composer at every size. */
 const TALK: readonly { from: "you" | "agent"; text: string; time: string }[] = [
   {
