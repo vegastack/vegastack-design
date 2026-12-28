@@ -1,7 +1,9 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, expect, onTestFinished, test, vi } from "vitest";
+import geometryCss from "../../test/geometry.css?inline";
+import { EditableCell } from "./editable-cell";
 import { TooltipProvider } from "./tooltip";
 import {
   IconText,
@@ -349,4 +351,33 @@ test("a focused editor removed inside (Enter closing it) gives the clipped text 
   await expect
     .poll(() => document.querySelector('[data-slot="tooltip-content"]'))
     .not.toBeNull();
+});
+
+test("an editable title is as tall as a plain one, with no empty line under it", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const height = (id: string) =>
+    document.getElementById(id)!.getBoundingClientRect().height;
+  await render(
+    <>
+      <h1 id="plain">
+        <TruncatedText lines={2}>Title</TruncatedText>
+      </h1>
+      <h1 id="editable">
+        <TruncatedText lines={2}>
+          <EditableCell
+            variant="heading"
+            label="Title"
+            value="Title"
+            onCommit={() => {}}
+          />
+        </TruncatedText>
+      </h1>
+    </>,
+  );
+  await expect
+    .poll(() => [height("editable"), height("plain") > 20])
+    .toEqual([height("plain"), true]);
 });

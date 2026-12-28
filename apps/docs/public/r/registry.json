@@ -23641,7 +23641,7 @@
         "whenToUse": "Long values in constrained layouts — table cells, nav labels, IDs/paths.",
         "whenNotToUse": "Essential action text or content that must be fully visible.",
         "version": "0.220.0",
-        "integrity": "sha256-P1TpzQPxQ77kB3USXTCqSZD2P9XcnhRBmlXGwaPPTng="
+        "integrity": "sha256-XOyBZHWPDYe6YzFx5cEbNeVIF5cUs73OnU0jrckltRs="
       }
     },
     {
