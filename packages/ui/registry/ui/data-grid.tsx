@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.216.0 sha256-g53kOat1PF5oRSMROIc+fdKcd2IbS7w1uJfTpooc8Z0=
+// @vegastack data-grid@0.216.0 sha256-na6iFGKQM62Utwkk74uqdsJyS7SEUvWhgvvwyAD5V2s=
 
 "use client";
 
@@ -2076,7 +2076,7 @@ function GridCellImpl<T>({
             className={cn(
               "flex min-w-0",
               columnAlign(column) === "end" && "flex-row-reverse",
-              (fixed && rowHeight === "tall") || placed.wrap
+              (fixed && rowHeight === "tall" && lineBox == null) || placed.wrap
                 ? "items-start"
                 : "items-center",
             )}

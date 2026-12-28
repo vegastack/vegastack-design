@@ -1,4 +1,4 @@
-// @vegastack truncated-text@0.215.0 sha256-uaFEKSJV/9kdkJ1H0ve1raJszvLOAsbjOvARa0PB/lc=
+// @vegastack truncated-text@0.215.0 sha256-HfV9/CCzW32z7EXwSgvoqlWQvhhlvpEUenaGCwaZwsQ=
 
 "use client";
 
@@ -378,7 +378,10 @@ export function TruncatedText({
     onContact: !isFocusable && !noHover && props.tabIndex === undefined,
   });
   const isTruncated = truncation.truncated;
-  const touchToggleActive = isTruncated && noHover;
+  // Inside a `TextLinesProvider` a tap is the host's (a grid's cell opens its editor), and the lines
+  // it gives are the most its row grows to: the text never unfolds under the tap.
+  const touchToggleActive =
+    isTruncated && noHover && (linesProp !== undefined || ambientLines === 1);
   const touchToggleProps = getTouchToggleProps(
     touchToggleActive,
     expanded,
