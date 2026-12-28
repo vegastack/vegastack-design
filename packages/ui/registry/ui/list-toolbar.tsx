@@ -1970,6 +1970,19 @@ export function ListToolbar({
         collapsible={iconSearch}
         onExpandedChange={setSearchOpen}
         pending={search.pending}
+        // The field's use and focus are known whether or not offers exist yet: offers that arrive
+        // while it has the focus show at once.
+        onFocus={() => {
+          setSearchUsed(true);
+          setSearchFocused(true);
+          // Back in a question or a list: its highlight is where it starts.
+          if (startActive >= 0) setSuggestionActive(startActive);
+        }}
+        onBlur={() => {
+          setSearchFocused(false);
+          // Leaving the field forgets the reached row: Enter on return searches again.
+          setSuggestionActive(-1);
+        }}
         {...(suggestion != null
           ? {
               role: "combobox",
@@ -1977,20 +1990,9 @@ export function ListToolbar({
               "aria-expanded": suggestionShown,
               "aria-controls": suggestionShown ? suggestionId : undefined,
               "aria-activedescendant":
-                suggestionShown && suggestionActive >= 0
+                suggestionShown && shownOffers[suggestionActive] != null
                   ? suggestionMenuOptionId(suggestionId, suggestionActive)
                   : undefined,
-              onFocus: () => {
-                setSearchUsed(true);
-                setSearchFocused(true);
-                // Back in a question or a list: its highlight is where it starts.
-                if (startActive >= 0) setSuggestionActive(startActive);
-              },
-              onBlur: () => {
-                setSearchFocused(false);
-                // Leaving the field forgets the reached row: Enter on return searches again.
-                setSuggestionActive(-1);
-              },
               onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => {
                 if (!suggestionShown) return;
                 // An input method's keys pick its candidate, never the row.
@@ -2009,7 +2011,10 @@ export function ListToolbar({
                   event.preventDefault();
                   event.stopPropagation();
                   setDismissedAt(searchValue);
-                } else if (event.key === "Enter" && suggestionActive >= 0) {
+                } else if (
+                  event.key === "Enter" &&
+                  shownOffers[suggestionActive] != null
+                ) {
                   // Enter with the row reached picks it; otherwise it searches as always.
                   event.preventDefault();
                   pickSuggestion(suggestionActive);
