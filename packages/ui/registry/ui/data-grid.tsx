@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.216.0 sha256-na6iFGKQM62Utwkk74uqdsJyS7SEUvWhgvvwyAD5V2s=
+// @vegastack data-grid@0.216.0 sha256-Ola4p3afxs+Igu9Y9iJYHmHysutXZIT7czH8XR5cplU=
 
 "use client";
 
@@ -1190,6 +1190,8 @@ const LINE_PX = 20;
 const VALUE_BOX_PX = 32;
 /** A Clear button's side. */
 const CLEAR_PX = 20;
+/** The Open button beside the name. */
+const OPEN_PX = 24;
 /** The select cell's box. */
 const CHECKBOX_PX = 16;
 const WRAP_LINES = 6;
@@ -1690,9 +1692,12 @@ const OPEN_AT_REST_CLASS =
 const RowOpenButton = React.memo(function RowOpenButton({
   label,
   lead,
+  top,
   onOpen,
 }: {
   label: string;
+  /** Beside a value of several lines: how far down its first one is. */
+  top: number | undefined;
   /** It stands at the cell's start: the value is at the end. */
   lead: boolean;
   onOpen: (event: React.MouseEvent) => void;
@@ -1715,6 +1720,7 @@ const RowOpenButton = React.memo(function RowOpenButton({
         lead ? "me-1" : "pointer-coarse:ms-1 pointer-fine:-ms-6",
         OPEN_AT_REST_CLASS,
       )}
+      style={top == null ? undefined : { marginTop: top }}
     >
       <Maximize2 />
     </Button>
@@ -2100,6 +2106,7 @@ function GridCellImpl<T>({
             <RowOpenButton
               label={openLabel}
               lead={columnAlign(column) === "end"}
+              top={placed.wrap ? (box - OPEN_PX) / 2 : undefined}
               onOpen={(event) => api.openRow(rowId, event)}
             />
           </div>
