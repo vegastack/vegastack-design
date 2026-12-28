@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.217.4] — December 28, 2026
+
+<!-- assembled from 1 changeset: d08be463f47b -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.217.3 → 0.217.4.
+
+### 🐛 Fixed
+
+- **TruncatedText: what's inside stays mounted when it's cut.** Rich content (not plain text) keeps its Tooltip wrapper, so when the text gets cut, or stops being cut, only props change and the element and its children stay mounted. A title renamed in place keeps its draft and focus while it grows past its lines. No tooltip opens while something inside is being edited. Plain text still gets the Tooltip only when it's cut.
+  [`097b357`](https://github.com/VegaStack/vegastack-design/commit/097b357)
+
 ## [0.217.3] — December 28, 2026
 
 <!-- assembled from 2 changesets: 5c79a92572d4 -->
