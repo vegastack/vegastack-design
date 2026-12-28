@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.213.0 sha256-7wLPh1AcI03RHBRFPBN8ajCjz5KV5aaxOT2AEEugRlU=
+// @vegastack searchable-select@0.213.0 sha256-vEstyH4iKWNqAJerhSGxgrurGQsVTo2j5RE/BCUT2tc=
 
 "use client";
 
@@ -7,7 +7,11 @@ import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { CheckIcon, ChevronDown, MinusIcon, SearchIcon, X } from "lucide-react";
 import { cn, mergeRefs } from "@vegastack/design";
 import { fieldTriggerClasses } from "@/lib/field-trigger";
-import { panelSearchClasses, panelSearchFieldClasses } from "@/lib/panel-row";
+import {
+  checkMarkClasses,
+  panelSearchClasses,
+  panelSearchFieldClasses,
+} from "@/lib/panel-row";
 import { useQuietFocus } from "@/lib/quiet-focus";
 import {
   Combobox,
@@ -290,7 +294,7 @@ export interface SearchableSelectProps<
    */
   searchLabel?: string;
   /** Shown inside the panel when the query matches nothing.
-   * @default 'No results found.'
+   * @default 'No results found'
    */
   emptyMessage?: string;
   /**
@@ -581,7 +585,7 @@ export function SearchableSelect<
   searchable: searchableProp,
   searchPlaceholder = "Search…",
   searchLabel = "Search",
-  emptyMessage = "No results found.",
+  emptyMessage = "No results found",
   onCreateOption,
   createLabel = (query) => `Add “${query}”`,
   clearable = false,
@@ -730,6 +734,23 @@ export function SearchableSelect<
   const phoneWindow = useMediaQuery(layoutTierQuery(undefined, "tablet"));
   const finger = useMediaQuery("(pointer: coarse)");
   const sheet = phoneWindow && finger && !inlineProp && !renderTrigger;
+  // A list a finger works in place: the sheet's, or a page's (`inline`).
+  const touchList = sheet || inlineProp;
+  // While someone types in the sheet it keeps the height it opened with (judge 2): fewer
+  // matches never shrink it under the search line.
+  const sheetBodyRef = React.useRef<HTMLDivElement | null>(null);
+  const [heldHeight, setHeldHeight] = React.useState<number | null>(null);
+  React.useEffect(() => {
+    if (!sheet || !(open ?? openState)) {
+      setHeldHeight(null);
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
+      const height = sheetBodyRef.current?.offsetHeight;
+      if (height) setHeldHeight(height);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [sheet, open, openState]);
   const isOpen = open ?? openState;
   const handleOpenChange = (next: boolean) => {
     setOpenState(next);
@@ -779,11 +800,13 @@ export function SearchableSelect<
   // The plain rows (a short list, the phone's rows): the options, then any chosen value they no
   // longer hold, a row of its own — so it stays registered (Base UI drops what it cannot find)
   // and can be taken off like any other, until the person does (TBH-5).
-  const plainRows = (() => {
+  const plainRows = React.useMemo(() => {
     const keys = new Set(allItems.map(itemToKey));
     const missing = selectedList.filter((v) => !keys.has(itemToKey(v)));
     return missing.length > 0 ? [...allItems, ...missing] : allItems;
-  })();
+    // `selectedList` is rebuilt each render from `value`; the value itself is the dependency.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allItems, value, itemToKey]);
   const isSelected = (item: Item) =>
     selectedList.some((value) => sameItem(item, value));
   const selectedCount = selectable.filter(isSelected).length;
@@ -826,15 +849,18 @@ export function SearchableSelect<
       ...(clearRow ? [clearRow] : []),
     ];
     const lead = selectAllRow ? [selectAllRow] : [];
-    if (rows.length === 0 && lead.length === 0) return grouped ?? allItems;
+    // A list searched on the host lists what the host sends; a local one keeps every chosen value
+    // a row, as the plain head does.
+    const own = remote ? allItems : plainRows;
+    if (rows.length === 0 && lead.length === 0) return grouped ?? own;
     return grouped
       ? [
           ...(lead.length > 0 ? [{ value: "", items: lead }] : []),
           ...grouped,
           ...(rows.length > 0 ? [{ value: "", items: rows }] : []),
         ]
-      : [...lead, ...allItems, ...rows];
-  }, [selectAllRow, createRow, clearRow, grouped, allItems]);
+      : [...lead, ...own, ...rows];
+  }, [selectAllRow, createRow, clearRow, grouped, allItems, plainRows, remote]);
   // Base UI's own matcher (`Intl.Collator`: case- and accent-insensitive), kept when the list
   // needs its own filter for the rows it adds.
   const match = BaseCombobox.useFilter();
@@ -1131,14 +1157,33 @@ export function SearchableSelect<
     const reason = itemToDisabledReason?.(item);
     const inner = optionInner(item);
     const Row = plain ? PlainSelectItem : ComboboxItem;
+    // drop390: on a phone a list of several choices draws a box before each option, not a check
+    // at its end.
+    const boxed = touchList && isMultiple && !plain;
     return (
       <Row
         key={itemToKey(item)}
         value={item}
         data-slot={itemSlot}
         disabled={reason !== undefined}
-        className={wrap ? "wrap-anywhere" : undefined}
+        className={cn(
+          wrap && "wrap-anywhere",
+          boxed &&
+            "gap-3 pe-3 pointer-coarse:pe-3 [&>[data-slot=combobox-item-indicator]]:hidden",
+        )}
       >
+        {boxed ? (
+          <span
+            aria-hidden
+            data-checked={isSelected(item) ? "" : undefined}
+            className={checkMarkClasses}
+          >
+            {isSelected(item) ? (
+              // Its own ink: the row tints a bare glyph muted.
+              <CheckIcon className="text-primary-foreground" />
+            ) : null}
+          </span>
+        ) : null}
         {inner}
       </Row>
     );
@@ -1264,12 +1309,15 @@ export function SearchableSelect<
     <div
       role="alert"
       data-slot={`${slot}-failed`}
-      className="flex min-h-9 items-center gap-2 p-1.25 ps-3 text-sm text-muted-foreground pointer-coarse:min-h-11 pointer-coarse:text-base"
+      // On the rows' edges: the reason where their words start, Try again where they end.
+      className="flex min-h-9 items-center gap-2 py-1.25 ps-3.25 pe-1.25 text-sm text-muted-foreground pointer-coarse:min-h-11 pointer-coarse:ps-4.25 pointer-coarse:text-base"
     >
       <span className="min-w-0 flex-1">{failure}</span>
       <Button
         variant="secondary"
         size="xs"
+        // A finger's 44px target with 16px words, the target itself (no overhang).
+        className="pointer-coarse:h-11 pointer-coarse:px-3 pointer-coarse:text-base pointer-coarse:after:inset-0"
         onClick={loadMore?.onLoadMore ?? onRetry}
       >
         {retryLabel}
@@ -1349,7 +1397,16 @@ export function SearchableSelect<
       {failedFirst ? (
         failedRow
       ) : loading ? null : (
-        <ComboboxEmpty>{emptyMessage}</ComboboxEmpty>
+        <ComboboxEmpty
+          // In a sheet or a page there is no popup to open it up: a 44px row of its own.
+          className={
+            touchList
+              ? "h-auto min-h-11 items-center justify-start px-4.25 text-start text-base empty:hidden"
+              : undefined
+          }
+        >
+          {emptyMessage}
+        </ComboboxEmpty>
       )}
       {/* The listbox carries a name of its own: Base UI labels it from nothing here, and an
               unnamed listbox is axe `aria-input-field-name` (serious). Its `aria-labelledby`,
@@ -1568,12 +1625,24 @@ export function SearchableSelect<
               data-slot={itemSlot}
               disabled={disabled || itemToDisabledReason?.(item) !== undefined}
               onClick={() => pickRow(item)}
-              className="h-auto min-h-11 w-full min-w-0 justify-start gap-3 rounded-item px-3 py-2 text-start text-base font-normal aria-pressed:bg-transparent hover:aria-pressed:bg-state-hover pointer-coarse:touch-row"
+              // 44px rows of 16px words (drop390); a 44px row needs no touch overhang past it.
+              className="h-auto min-h-11 w-full min-w-0 justify-start gap-3 rounded-item px-3 py-2 text-start text-base font-normal aria-pressed:bg-transparent hover:aria-pressed:bg-state-hover pointer-coarse:after:inset-0"
             >
+              {isMultiple ? (
+                <span
+                  aria-hidden
+                  data-checked={on ? "" : undefined}
+                  className={checkMarkClasses}
+                >
+                  {on ? (
+                    <CheckIcon className="text-primary-foreground" />
+                  ) : null}
+                </span>
+              ) : null}
               <span className="flex min-w-0 flex-1 items-center gap-2 [&_svg:not([class*='size-'])]:size-5">
                 {optionInner(item)}
               </span>
-              {on ? (
+              {on && !isMultiple ? (
                 <CheckIcon aria-hidden className="size-5 shrink-0" />
               ) : null}
             </Button>
@@ -1582,7 +1651,7 @@ export function SearchableSelect<
       )}
       {pagingTail}
       {failureFooter}
-      {allItems.length === 0 && !loading && !failedFirst ? (
+      {plainRows.length === 0 && !loading && !failedFirst ? (
         <p className="flex min-h-11 items-center px-3 text-base text-muted-foreground">
           {emptyMessage}
         </p>
@@ -1697,7 +1766,12 @@ export function SearchableSelect<
                 </DrawerAction>
               ) : null}
             </DrawerHeader>
-            <DrawerBody gap={0} className="p-0">
+            <DrawerBody
+              ref={sheetBodyRef}
+              gap={0}
+              className="p-0"
+              style={heldHeight ? { minHeight: heldHeight } : undefined}
+            >
               {body}
             </DrawerBody>
           </DrawerContent>

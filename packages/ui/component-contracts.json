@@ -2283,7 +2283,8 @@
         "@vegastack/filter-builder",
         "@vegastack/select",
         "@vegastack/input",
-        "@vegastack/panel-search"
+        "@vegastack/panel-search",
+        "@vegastack/panel-row"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -17834,7 +17835,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["combobox-item"]
+              "values": ["combobox-item", "combobox-item-indicator"]
             }
           ],
           "cssVariables": []
@@ -91056,6 +91057,15 @@
         },
         {
           "name": "panelSearchFieldClasses",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/panel-row.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "checkMarkClasses",
           "kind": "constant",
           "source": "packages/ui/registry/lib/panel-row.ts",
           "ref": {

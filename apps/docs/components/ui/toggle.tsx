@@ -1,4 +1,4 @@
-// @vegastack toggle@0.208.1 sha256-wNrYMNAR3kpBf23sz330t8/1VkQ2aH5mtPGIPwK+hMk=
+// @vegastack toggle@0.208.1 sha256-CSeubZwC89a1DnA5MwtYwLXfIzscGAeBPp49lTr0qLY=
 
 "use client";
 
@@ -30,7 +30,7 @@ const toggleVariants = cva(
         // track — panel fill, a hairline, a small shadow, the words in full ink — and the other
         // words stay muted. In dark the segment is a lighter step instead of a shadow (TBH-5).
         segmented:
-          "border border-transparent bg-transparent font-normal text-muted-foreground aria-pressed:border-border aria-pressed:bg-popover aria-pressed:text-foreground aria-pressed:shadow-xs dark:aria-pressed:border-transparent dark:aria-pressed:bg-foreground/10 dark:aria-pressed:shadow-none",
+          "border border-transparent bg-transparent font-medium text-muted-foreground aria-pressed:border-border aria-pressed:bg-popover aria-pressed:text-foreground aria-pressed:shadow-xs dark:aria-pressed:border-transparent dark:aria-pressed:bg-foreground/10 dark:aria-pressed:shadow-none",
       },
       size: {
         default:
@@ -40,11 +40,12 @@ const toggleVariants = cva(
       },
     },
     compoundVariants: [
-      // One height for the segments at every size: 22px on a 2px track inset, 26px in all.
+      // One height for the segments at every size: 22px on a 2px track inset, 26px in all, with
+      // 12px medium words (TBH-5); 16px under a finger.
       {
         variant: "segmented",
         class:
-          "h-5.5 min-w-0 rounded-segment px-2 text-sm pointer-coarse:h-10 pointer-coarse:text-base",
+          "h-5.5 min-w-0 rounded-segment px-2 text-xs pointer-coarse:h-10 pointer-coarse:text-base",
       },
     ],
     defaultVariants: {

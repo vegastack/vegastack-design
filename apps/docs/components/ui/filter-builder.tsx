@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.211.0 sha256-LS2qwHGX1tpvW7/NT82gl2Al+iHSQbJ8pavWgxiAAgY=
+// @vegastack filter-builder@0.211.0 sha256-+1E7cvhOTJbR17NNrY2C3YWgTJfZ4abXFOrV6JASD54=
 
 "use client";
 
@@ -1595,8 +1595,14 @@ export function FilterBuilder<V = unknown>({
       data-slot="filter-builder-add"
       className={cn(
         // Phone (adv390): a 44px row whose plus and words stand on the line of the conditions'
-        // icons and words above (12px in, an 18px plus centred on their 16px icons, 16px regular).
-        "w-fit px-1.5 font-normal pointer-coarse:h-11 pointer-coarse:min-w-0 pointer-coarse:flex-1 pointer-coarse:justify-start pointer-coarse:gap-3 pointer-coarse:px-3 pointer-coarse:text-base pointer-coarse:after:inset-0",
+        // icons and words above (12px in, an 18px plus over their 16px icons, 10px to the words so
+        // they start where the conditions' words do, 16px regular).
+        // TBH-5 at 1440: 12px medium, as Add sort.
+        "w-fit px-1.5 font-medium pointer-coarse:h-11 pointer-coarse:min-w-0 pointer-coarse:flex-1 pointer-coarse:basis-auto pointer-coarse:justify-start pointer-coarse:gap-2.5 pointer-coarse:px-3 pointer-coarse:text-base pointer-coarse:font-normal pointer-coarse:after:inset-0",
+        // Narrow (the summary rows): as large as the rows, with a mouse too (judge 14). It grows
+        // along a foot's row, never shrinks its 44px in a group's column (`basis-auto`).
+        narrow &&
+          "h-11 min-w-0 flex-1 basis-auto justify-start gap-2.5 px-3 text-base font-normal after:inset-0 [&>svg]:size-4.5",
         quiet && "text-muted-foreground",
       )}
       disabled={disabled || atConditionCap || vocabulary.length === 0}
@@ -1752,7 +1758,8 @@ export function FilterBuilder<V = unknown>({
             data-slot="filter-builder-group"
             data-depth={childPath.length + 1}
             className={cn(
-              "flex min-w-0 flex-col rounded-block py-1",
+              // Its tile 8px inside the panel, and a group inside it 8px inside that (judge 14).
+              "mx-2 flex min-w-0 flex-col rounded-block py-1",
               childPath.length > 1
                 ? "border border-border"
                 : "bg-state-tile/50 dark:bg-state-tile",
@@ -2088,7 +2095,8 @@ export function FilterBuilder<V = unknown>({
                     size="sm"
                     data-slot="filter-builder-clear"
                     disabled={disabled}
-                    className="ms-auto px-2 font-normal text-muted-foreground pointer-coarse:h-11 pointer-coarse:text-base"
+                    // A finger's 44px target, the target itself: nothing reaches past the sheet.
+                    className="ms-auto px-2 font-normal text-muted-foreground pointer-coarse:h-11 pointer-coarse:px-3 pointer-coarse:text-base pointer-coarse:after:inset-0"
                     onClick={() => {
                       armFocus(addId([]));
                       onValueChange({ ...value, children: [] });
