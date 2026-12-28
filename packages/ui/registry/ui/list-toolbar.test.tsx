@@ -427,7 +427,11 @@ test.each([
   },
 );
 
-test("beside an open search, a view folds only when it lacks room: the field gives way from 280 to 240 first", async () => {
+// At the row widths of a 1038 and a 900 page, with as many views as nearly fill them.
+test.each([
+  [1038, 4],
+  [900, 3],
+] as const)("beside an open search at %i, a view folds only when it lacks room: the field gives way from 280 to 240 first", async (base, count) => {
   await page.viewport(1440, 900);
   onTestFinished(() => page.viewport(414, 896));
   const views = (count: number) =>
@@ -448,60 +452,50 @@ test("beside an open search, a view folds only when it lacks room: the field giv
       />
     </div>
   );
-  // Within the page rendered now: an earlier one may still be in the document.
-  let root: HTMLElement = document.body;
   const q = (slot: string) =>
-    root.querySelector<HTMLElement>(`[data-slot="${slot}"]`);
+    document.querySelector<HTMLElement>(`[data-slot="${slot}"]`);
   const rest = () => q("scope-tabs-rest");
-  // At the row widths of a 1038 and a 900 page, with as many views as nearly fill them.
-  for (const [base, count] of [
-    [1038, 4],
-    [900, 3],
-  ] as const) {
-    const screen = await render(<Page width={base} count={count} />);
-    root = screen.container;
-    await expect.poll(() => q("list-toolbar-search")?.offsetWidth).toBeGreaterThan(0);
-    // What the views need with their +, measured with nothing folded, and what the tools take.
-    await screen.rerender(<Page width={1400} count={count} />);
-    await expect.poll(rest).toBeNull();
-    const start = q("list-toolbar-start")!.getBoundingClientRect();
-    const plus = q("list-toolbar-tabs")!
-      .querySelector<HTMLElement>("[data-fold-reserve]")!
-      .getBoundingClientRect();
-    const need = Math.ceil(plus.right - start.left);
-    const frames = async () => {
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-    };
-    const at = async (free: number) => {
-      // The start box holds the views, an 8px gap and the field; the tools beside it may fold at a
-      // narrower row, so the row is set until the start box is what is asked.
-      let width = 1400 - start.width + need + 8 + 280 + free;
-      for (let round = 0; round < 3; round++) {
-        await screen.rerender(<Page width={Math.round(width)} count={count} />);
-        await frames();
-        const tools = width - q("list-toolbar-start")!.getBoundingClientRect().width;
-        const next = tools + need + 8 + 280 + free;
-        if (Math.abs(next - width) < 1) break;
-        width = next;
-      }
-    };
-    // 140px to spare: nothing folds, the field is 280.
-    await at(140);
-    await expect.poll(rest).toBeNull();
-    expect(q("list-toolbar-search")!.offsetWidth).toBe(280);
-    // 10px short of a 280 field: the field gives them, no view folds.
-    await at(-10);
-    await expect.poll(rest).toBeNull();
-    await expect
-      .poll(() => q("list-toolbar-search")!.offsetWidth)
-      .toBeLessThanOrEqual(271);
-    // 10px short of even a 240 field: one view folds into +N, the field keeps its 240.
-    await at(-50);
-    await expect.poll(rest).not.toBeNull();
-    expect(q("list-toolbar-search")!.offsetWidth).toBeGreaterThanOrEqual(240);
-    screen.unmount();
-  }
+  const screen = await render(<Page width={base} count={count} />);
+  await expect.poll(() => q("list-toolbar-search")?.offsetWidth).toBeGreaterThan(0);
+  // What the views need with their +, measured with nothing folded, and what the tools take.
+  await screen.rerender(<Page width={1400} count={count} />);
+  await expect.poll(rest).toBeNull();
+  const start = q("list-toolbar-start")!.getBoundingClientRect();
+  const plus = q("list-toolbar-tabs")!
+    .querySelector<HTMLElement>("[data-fold-reserve]")!
+    .getBoundingClientRect();
+  const need = Math.ceil(plus.right - start.left);
+  const frames = async () => {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  };
+  const at = async (free: number) => {
+    // The start box holds the views, an 8px gap and the field; the tools beside it may fold at a
+    // narrower row, so the row is set until the start box is what is asked.
+    let width = 1400 - start.width + need + 8 + 280 + free;
+    for (let round = 0; round < 3; round++) {
+      await screen.rerender(<Page width={Math.round(width)} count={count} />);
+      await frames();
+      const tools = width - q("list-toolbar-start")!.getBoundingClientRect().width;
+      const next = tools + need + 8 + 280 + free;
+      if (Math.abs(next - width) < 1) break;
+      width = next;
+    }
+  };
+  // 140px to spare: nothing folds, the field is 280.
+  await at(140);
+  await expect.poll(rest).toBeNull();
+  expect(q("list-toolbar-search")!.offsetWidth).toBe(280);
+  // 10px short of a 280 field: the field gives them, no view folds.
+  await at(-10);
+  await expect.poll(rest).toBeNull();
+  await expect
+    .poll(() => q("list-toolbar-search")!.offsetWidth)
+    .toBeLessThanOrEqual(271);
+  // 10px short of even a 240 field: one view folds into +N, the field keeps its 240.
+  await at(-50);
+  await expect.poll(rest).not.toBeNull();
+  expect(q("list-toolbar-search")!.offsetWidth).toBeGreaterThanOrEqual(240);
 });
 
 test("inline views keep their places when the search opens: only those without room go into +N, and come back", async () => {
