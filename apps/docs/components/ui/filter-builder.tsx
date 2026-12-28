@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.215.0 sha256-nwOkWfty3FrkFQlMMpb7g/EpUkVOWwkYlxPM30/n7Fc=
+// @vegastack filter-builder@0.215.0 sha256-/Pb7iEHN2SyE96maYzXPNXF5+OEpgfOLQqHPNDdSh3c=
 
 "use client";
 
@@ -1084,10 +1084,15 @@ export function FilterBuilder<V = unknown>({
     )
       return;
     // While its list loads, Back holds the keys; the list takes them when it mounts, if it has
-    // anything to take them.
-    const backButton = page.querySelector<HTMLElement>(
-      '[data-slot="filter-builder-edit-back"]',
-    );
+    // anything to take them. In a phone's sheet Back is the sheet head's ‹.
+    const backButton =
+      page.querySelector<HTMLElement>(
+        '[data-slot="filter-builder-edit-back"]',
+      ) ??
+      page
+        .closest('[data-slot="drawer-content"]')
+        ?.querySelector<HTMLElement>('[data-slot="list-toolbar-sheet-back"]') ??
+      null;
     if (page.querySelector('[aria-busy="true"]')) {
       backButton?.focus();
       return;
@@ -1097,8 +1102,7 @@ export function FilterBuilder<V = unknown>({
         editStep
           ? '[data-slot="filter-builder-edit-step"] :is(input, button:not(:disabled), [tabindex="0"])'
           : '[data-slot="filter-builder-edit-row"]:not(:disabled)',
-      ) ??
-      page.querySelector<HTMLElement>('[data-slot="filter-builder-edit-back"]');
+      ) ?? backButton;
     target?.focus();
   });
 
