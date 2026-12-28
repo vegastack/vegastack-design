@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.216.0 sha256-47zwvFMNzf0iBHCZB9LTUkIUJgEt7TN+gyVIt1nFY+k=
+// @vegastack data-grid@0.216.0 sha256-4UtmxGAJ7ELdtt+zWtXOIa6+bhWMgvETEGVUJx+U7D8=
 
 "use client";
 
@@ -1795,9 +1795,12 @@ function valueParts(cell: HTMLElement): (Element | Range | null)[] {
  */
 function toolsBeside(
   cell: HTMLElement,
-  { clear, wrap }: { clear: boolean; wrap: boolean },
+  { clear, wrap, open }: { clear: boolean; wrap: boolean; open: boolean },
 ): { clear: boolean; copy: boolean } {
-  const copies = cell.querySelector('[data-slot="contact-value-actions"]');
+  // The name column's place holds Open.
+  const copies = open
+    ? null
+    : cell.querySelector('[data-slot="contact-value-actions"]');
   if (!clear && !copies) return { clear: false, copy: false };
   const parts = valueParts(cell).filter((part) => part != null);
   const boxes = parts.map((part) => part.getBoundingClientRect());
@@ -2187,6 +2190,7 @@ function GridCellImpl<T>({
         const next = toolsBeside(event.currentTarget, {
           clear: placed.clear && canClear(column, row),
           wrap: placed.wrap,
+          open: openLabel != null,
         });
         if (next.clear || next.copy)
           setTools({ ...next, value: valueKey, width: placed.width });
