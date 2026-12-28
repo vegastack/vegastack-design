@@ -1,4 +1,4 @@
-// @vegastack floating-cell-editor@0.216.0 sha256-i3RfH8dqoXxOQo1JPq+4QqE6vPHiWxPp2WoNAkZ+jU0=
+// @vegastack floating-cell-editor@0.216.0 sha256-QB8HgFrv4gvYXTzrqvSqagNNkEA4O6JP9+eNYFGVgdE=
 
 "use client";
 
@@ -154,6 +154,13 @@ export function CellLock({ onDismiss }: { onDismiss?: () => void }) {
   );
 }
 
+const CellClearContext = React.createContext(false);
+
+/** Whether the floating editor around this control shows a × that empties the cell. */
+export function useCellClear(): boolean {
+  return React.useContext(CellClearContext);
+}
+
 /** Props accepted by `FloatingCellEditor`. */
 export interface FloatingCellEditorProps {
   /** The cell as it rests: it keeps drawing while its editor floats over it. */
@@ -184,6 +191,12 @@ export interface FloatingCellEditorProps {
    */
   clearLabel?: string;
   /**
+   * How tall the cell's first line stands, in pixels: what is edited starts there instead of in
+   * the cell's middle. For a cell in a row that is taller than one line (`wrap` in a `DataGrid`).
+   * @default undefined
+   */
+  firstLine?: number;
+  /**
    * The editor surface's extra classes.
    * @default undefined
    */
@@ -210,6 +223,7 @@ export function FloatingCellEditor({
   onDismiss,
   onClear,
   clearLabel = "Clear",
+  firstLine,
   className,
 }: FloatingCellEditorProps) {
   const host = React.useRef<HTMLSpanElement>(null);
@@ -347,6 +361,10 @@ export function FloatingCellEditor({
                 {
                   "--editor-width": `${width}px`,
                   "--editor-cell": `${anchor.height - FRAME_PX}px`,
+                  "--editor-line":
+                    firstLine === undefined
+                      ? "var(--editor-cell)"
+                      : `${firstLine - 2 * INSET_PX - FRAME_PX}px`,
                   "--editor-height": `${height}px`,
                   "--editor-room": `${roomAbove}px`,
                   fontWeight:
@@ -366,7 +384,7 @@ export function FloatingCellEditor({
                   // The editor keeps the focus: leaving it would save what is typed first.
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={onClear}
-                  className="absolute end-1 top-[calc((var(--editor-cell)-1.5rem)/2)] z-1 text-muted-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5 pointer-coarse:before:content-['']"
+                  className="absolute end-1 top-[calc((var(--editor-line)-1.5rem)/2)] z-1 text-muted-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-[11px] pointer-coarse:before:content-['']"
                 >
                   <X />
                 </Button>
@@ -376,11 +394,15 @@ export function FloatingCellEditor({
                 // Opened upwards, what the box is taller by is above it: the last line stays on the cell.
                 className={cn(
                   "flex min-h-(--editor-cell) min-w-0 shrink-0 flex-col group-data-[side=top]/cell-editor:mt-auto",
+                  firstLine !== undefined &&
+                    "*:min-h-(--editor-line) *:flex-none",
                   onClear && "pe-6",
                 )}
                 style={{ paddingInlineStart: anchor.inset }}
               >
-                {children}
+                <CellClearContext value={onClear !== undefined}>
+                  {children}
+                </CellClearContext>
               </div>
             </PopoverContent>
           </Popover>

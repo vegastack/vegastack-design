@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.216.0 sha256-vlqIMfr/VfLzBA0I5hYDWh51oqXjSH+gw4ieKA7cTNc=
+// @vegastack data-grid@0.216.0 sha256-XzMhPlnKZiUAcrkCj4mYWrVPmA8RdBMDhWjRaz46J1I=
 
 "use client";
 
@@ -1190,6 +1190,8 @@ const LINE_PX = 20;
 const VALUE_BOX_PX = 32;
 /** A Clear button's side. */
 const CLEAR_PX = 20;
+/** The select cell's box. */
+const CHECKBOX_PX = 16;
 const WRAP_LINES = 6;
 /** Pixels a character of the grid's 14px text takes on average, a line's ragged end included. */
 const CHARACTER_PX = 7.2;
@@ -1825,6 +1827,7 @@ function GridCellImpl<T>({
               size={floating.size}
               onDismiss={floating.dismissOnPress ? props.cancel : undefined}
               clearLabel={`Clear ${placed.label}`}
+              firstLine={lineBox}
               onClear={
                 placed.clear && canClear(column, row)
                   ? () => {
@@ -2047,7 +2050,7 @@ function GridCellImpl<T>({
               placed.cellClass,
               placed.offset == null && "relative",
               // A contact's Copy stands at the cell's end: it moves in beside the ×.
-              clearing && "[&_[data-slot=contact-value-actions]]:me-6",
+              clearing && "[&_[data-slot=contact-value-actions]]:me-4.5",
             )
           : placed.cellClass
       }
@@ -2320,7 +2323,10 @@ const GridSelectCell = React.memo(function GridSelectCell({
       style={
         lineBox == null
           ? stickyStyle(offset)
-          : { ...stickyStyle(offset), paddingBlock: (lineBox - LINE_PX) / 2 }
+          : {
+              ...stickyStyle(offset),
+              paddingBlock: (lineBox - CHECKBOX_PX) / 2,
+            }
       }
       checked={selected}
       onPointerDownCapture={(event) => {

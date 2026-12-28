@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.216.0 sha256-X6SkcK6d1b1U2yU4EtUKH5YjDRAtOyaTq/Rv7C5fneY=
+// @vegastack field-cell@0.216.0 sha256-a6udsFIJyLbhEoHndKCik+X4GTSqF967l6r5nTNJrWo=
 
 "use client";
 
@@ -48,6 +48,7 @@ import {
   useInlineChipResolver,
   type InlineChipResolver,
 } from "@/components/ui/inline-chip";
+import { useCellClear } from "@/components/ui/floating-cell-editor";
 import { Input } from "@/components/ui/input";
 import { NumberField } from "@/components/ui/number-field";
 import {
@@ -2460,6 +2461,7 @@ function ChoiceCellEditor({
   /** The list closed without a key or a pick ending the edit (a click outside, the cell again). */
   onClose: () => void;
 }) {
+  const cellClear = useCellClear();
   // The list opens with the editor.
   const [open, setOpen] = React.useState(true);
   // ...and its search field takes focus as soon as it is there, so the first keys search and
@@ -2554,9 +2556,8 @@ function ChoiceCellEditor({
     <Select<FieldChoiceOption>
       search
       {...common}
-      // A single choice is cleared from its own list: the cell is the trigger, so there is no
-      // clear control to put on it.
-      clearOption
+      // In a grid's floating editor the cell's own × clears it; anywhere else the list does.
+      clearOption={!cellClear}
       value={chosen[0] ?? null}
       onValueChange={(next) => onChange(next?.id ?? null)}
     />
@@ -3745,6 +3746,8 @@ function FieldCellEditorBody({
             mentionHref={config.mentionHref}
             mentionImage={config.mentionImage}
             minHeight="6rem"
+            // On touch the grip would stand on the first letter: the box has no room beside it.
+            touchBlockMenu="longPress"
           />
           <LongTextLimit id={longTextLimitId} text={text} config={config} />
         </PopoverContent>

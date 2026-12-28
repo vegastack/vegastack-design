@@ -3764,6 +3764,7 @@
         "@vegastack/number-format",
         "@vegastack/editable-cell",
         "@vegastack/field",
+        "@vegastack/floating-cell-editor",
         "@vegastack/file-kind",
         "@vegastack/inline-chip",
         "@vegastack/input",

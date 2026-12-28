@@ -28464,7 +28464,8 @@
         "@vegastack/email-input",
         "@vegastack/phone-input",
         "@vegastack/contact-values",
-        "@vegastack/select"
+        "@vegastack/select",
+        "@vegastack/floating-cell-editor"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -31078,6 +31079,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "useCellClear",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/floating-cell-editor.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -31168,6 +31178,7 @@
           "cssVariables": [
             "--editor-cell",
             "--editor-height",
+            "--editor-line",
             "--editor-room",
             "--editor-width"
           ]
