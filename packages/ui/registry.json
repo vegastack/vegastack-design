@@ -19631,7 +19631,7 @@
       "meta": {
         "whenToUse": "Long values in constrained layouts — table cells, nav labels, IDs/paths.",
         "whenNotToUse": "Essential action text or content that must be fully visible.",
-        "version": "0.215.0"
+        "version": "0.217.2"
       }
     },
     {

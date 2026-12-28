@@ -9,6 +9,21 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.217.2] — December 28, 2026
+
+<!-- assembled from 1 changeset: 7a42b92879d9 -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.217.1 → 0.217.2.
+
+### 🐛 Fixed
+
+- `TruncatedText`: a heading's last letter is no longer cut at its right edge
+
+  - Large headings are set tighter, which made the clip box narrower than its last letter. Inside a heading the box now ends a little after it (2 to 3px on a page title); the text's start and where the "…" falls are unchanged. `PageHeader` and `RecordHeader` titles get it without a change.
+    [`114691c`](https://github.com/VegaStack/vegastack-design/commit/114691c)
+
 ## [0.217.1] — December 28, 2026
 
 <!-- assembled from 1 changeset: 8914198212ab -->
