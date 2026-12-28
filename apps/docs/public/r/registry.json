@@ -2791,7 +2791,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.215.0",
-        "integrity": "sha256-MF79VlGMiEaGWiK73mcKq72HuDRdL9BfSklBq72aMb4="
+        "integrity": "sha256-wZjngpU+eaaI9yhm3GGYXYTriNlJ180vm9YUEsIKjOw="
       }
     },
     {
@@ -2873,7 +2873,7 @@
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
         "version": "0.215.0",
-        "integrity": "sha256-SM/V6yNkbdRESnI3occUvCC7PZuNuXPZFj8NrsYc7vY="
+        "integrity": "sha256-48DYy1WR24iSwmo2EzfjhKBfIzbReuom0L/IEJtHULY="
       }
     },
     {
@@ -4591,7 +4591,8 @@
         "@vegastack/panel-row",
         "@vegastack/dropdown-menu",
         "@vegastack/toggle-group",
-        "@vegastack/panel-search"
+        "@vegastack/panel-search",
+        "@vegastack/list-toolbar"
       ],
       "files": [
         {
@@ -4604,7 +4605,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.215.0",
-        "integrity": "sha256-SMYLeQlFK4bhxCAWQ9q7Q/vLdXG4zVAkmZKscj8jbUc="
+        "integrity": "sha256-nwOkWfty3FrkFQlMMpb7g/EpUkVOWwkYlxPM30/n7Fc="
       }
     },
     {
@@ -20171,7 +20172,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.215.0",
-        "integrity": "sha256-BDzr5k4lo2504ieXrhz0R2U9Wbe3yFV9RVLq6ZGJuCM="
+        "integrity": "sha256-d1GWqzinLHv0Ba954fYFKFG3sJXCjZa8Yd2BUNE97i0="
       }
     },
     {
