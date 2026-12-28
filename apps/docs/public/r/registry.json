@@ -2123,7 +2123,7 @@
         "whenToUse": "Choosing from a large or dynamic set that benefits from typing to narrow it down — searchable pickers, tag/label multi-select, async-loaded results. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
         "whenNotToUse": "A small, fixed set with no need to search (Select), boolean on/off (Switch), or a few always-visible options (radios/checkboxes).",
         "version": "0.218.0",
-        "integrity": "sha256-C+rjv/a/Qp3nIQuRetMbr1ID6OBwTDOMq01CK8W6pgc="
+        "integrity": "sha256-q3pr/vXciRkjNir1MM7CS0LlyZMvac0LiwuBrrRJvjQ="
       }
     },
     {
@@ -2162,7 +2162,7 @@
         "whenToUse": "A keyboard-first command palette — global ⌘K, action launchers, a filtered list of things to do or go to — including a large palette over server results, with a loading status, two-line results and a footer of key hints.",
         "whenNotToUse": "Picking a form value, and never a multi-select — Command's check mark is visual only (Select, with search for a long list, or Combobox) — or a small static action menu (DropdownMenu).",
         "version": "0.218.0",
-        "integrity": "sha256-medFQGKK5h2ywAchXxRNA6J71Hf7nJxYPKyIodK/b2Y="
+        "integrity": "sha256-R0MH9ZPjNn9w1GsNY1YEcAG0XeGwkvgi2ul889wDUTI="
       }
     },
     {
@@ -2791,7 +2791,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.218.0",
-        "integrity": "sha256-hRRGC94PyXOY5oS6nYOA6EJaXhFMmt0fZgMS89U3r5k="
+        "integrity": "sha256-6a/aROaiafrHla+z53wcULpEbhXb0w7C4YZWHQ76NL4="
       }
     },
     {
@@ -2819,9 +2819,10 @@
         "@vegastack/relative-time",
         "@vegastack/toast",
         "@vegastack/use-media-query",
-        "@vegastack/add-filter-menu",
         "@vegastack/select",
         "@vegastack/panel-row",
+        "@vegastack/dropdown-menu",
+        "@vegastack/toggle",
         "@vegastack/load-part",
         "@vegastack/list-error"
       ],
@@ -2836,7 +2837,7 @@
         "whenToUse": "The filters a ListToolbar's Filter tool opens: facets, applied chips, the AI note.",
         "whenNotToUse": "A single search box, or a condition builder (FilterBuilder in a dialog).",
         "version": "0.218.0",
-        "integrity": "sha256-wvPaWmJZsJgthY+C1GkKkwVvrBOnol9ovIkNXCHISCw="
+        "integrity": "sha256-Vv0RnbsCSUEfnAwVFpwTIxpZfY89/FbA+tgXSmAZnCA="
       }
     },
     {
@@ -2855,9 +2856,13 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/field",
-        "@vegastack/input-group",
         "@vegastack/list-toolbar",
-        "@vegastack/spinner"
+        "@vegastack/spinner",
+        "@vegastack/filter-builder",
+        "@vegastack/select",
+        "@vegastack/input",
+        "@vegastack/panel-search",
+        "@vegastack/panel-row"
       ],
       "files": [
         {
@@ -2870,7 +2875,7 @@
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
         "version": "0.218.0",
-        "integrity": "sha256-xhVTRFj1J0+xX7mmvi2Eh88/SuApYKV+O/nlUfTsHAc="
+        "integrity": "sha256-J2pVElzQezT6B0XqTSKo/AFpSINplygyoBkQjClkckc="
       }
     },
     {
@@ -2937,7 +2942,7 @@
         "whenToUse": "How a list's rows look and which lifecycle states it includes, from a ListToolbar.",
         "whenNotToUse": "Actions on the view (ListToolbarMenu), or filters on rows (FilterRow).",
         "version": "0.218.0",
-        "integrity": "sha256-JWfB9RaLWdkibIc3nk9OUxX7AlmuqJTlwEiFPTY4gvE="
+        "integrity": "sha256-P/4zzdJ8E+EqIG7q+N/uIL7WJMPAGnW4HgxUBp+D+A4="
       }
     },
     {
@@ -4075,7 +4080,7 @@
         "whenToUse": "Every form and record editor, and every side panel over a page: a detail or research view, a record peek, a panel the user drags.",
         "whenNotToUse": "A short confirmation or choice (ConfirmDialog, ResponsiveDialog), a quick pick (DropdownMenu, Popover), or a panel docked beside the page with no backdrop (the shell's panel, RecordPanel).",
         "version": "0.218.0",
-        "integrity": "sha256-y/hL9dKAWO+n+26ruXWabCnD9WMJsnDk/0VFtT89Mec="
+        "integrity": "sha256-BB5v0HAWbM/ftNVlBqOWeeMj/pqDNUNpRUkqywZnFfc="
       }
     },
     {
@@ -4109,7 +4114,7 @@
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
         "version": "0.218.0",
-        "integrity": "sha256-hyxlin09AL4mQeFEXHll4J2Ntgpswnofpi5YfE1bjpg="
+        "integrity": "sha256-NWE/drM1Mo6U8KkSjcKiyfnYLWyUSOiiTYCsScHDpJ8="
       }
     },
     {
@@ -4353,7 +4358,7 @@
         "whenToUse": "A popover whose lines are buttons, borderless selects or switches: pad the panel p-1.25 and give each line panelRowClasses, so it reads as a menu.",
         "whenNotToUse": "A list of actions or choices — DropdownMenu, Select and Combobox bring their own rows; a popover of text or a form — PopoverContent's own padding.",
         "version": "0.213.0",
-        "integrity": "sha256-dhCYJRWiwCA5PPN8/2W4cYd6j+YwwauRVXednGf0lxs="
+        "integrity": "sha256-mh3iN36B1H99yuAq3WiC0SG8BtC7kNWZbsb4cvy3ojI="
       }
     },
     {
@@ -4456,7 +4461,7 @@
         "whenToUse": "Installed automatically with EmojiPicker or ShortcutOverlay; import it directly when building another popup that filters its own contents.",
         "whenNotToUse": "A standalone search field on a page — that is Input, or InputGroup with a leading addon. A command palette is Command, which brings its own input.",
         "version": "0.218.0",
-        "integrity": "sha256-8ac5mI4ey+eZsCJItaFRreCg+WgfqwtIduP481xPk9A="
+        "integrity": "sha256-U8gmnndVNEZ8JzBz8xwUfY6TCOq1t0kowvFssLoHDj0="
       }
     },
     {
@@ -4611,7 +4616,11 @@
         "@vegastack/select",
         "@vegastack/sortable-list",
         "@vegastack/use-async-search",
-        "@vegastack/panel-row"
+        "@vegastack/panel-row",
+        "@vegastack/dropdown-menu",
+        "@vegastack/toggle-group",
+        "@vegastack/panel-search",
+        "@vegastack/list-toolbar"
       ],
       "files": [
         {
@@ -4624,7 +4633,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.218.0",
-        "integrity": "sha256-0/6FLshUkQxNMBh7UqrDfOq8N615aEx5L1nENaMcpcY="
+        "integrity": "sha256-ONiUtud7eBzPqE+OW318eiGfzeLf3CyOqAcAF+VxSmw="
       }
     },
     {
@@ -19154,7 +19163,7 @@
         "whenToUse": "Rich, interactive content anchored to a control — a small form, a picker, a details card.",
         "whenNotToUse": "A short label (Tooltip), a list of actions (DropdownMenu), or anything that must block the page (Dialog).",
         "version": "0.218.0",
-        "integrity": "sha256-zVo5t4lJWgrA9Gzq2HRfMOggVcPnHabKUNK9CLbXG6I="
+        "integrity": "sha256-R990D9C9jvavx2VOhFf2owfjRZiFXcxl1+e92fE9oXQ="
       }
     },
     {
@@ -20165,6 +20174,9 @@
         "@vegastack/design-tokens@^0.59.0"
       ],
       "registryDependencies": [
+        "@vegastack/drawer",
+        "@vegastack/use-media-query",
+        "@vegastack/page-layout",
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/combobox",
@@ -20175,7 +20187,6 @@
         "@vegastack/person-avatar",
         "@vegastack/quiet-focus",
         "@vegastack/select",
-        "@vegastack/skeleton",
         "@vegastack/spinner"
       ],
       "files": [
@@ -20189,7 +20200,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.218.0",
-        "integrity": "sha256-lNjab6ftfCo32AmKARwebKLCe1qCysMCcJxrT8q/FHo="
+        "integrity": "sha256-Npi+BpXQc+b4KPIHZ+Y61q2sc6KbWj/98DkUKnyHhKY="
       }
     },
     {
@@ -20237,7 +20248,8 @@
       ],
       "registryDependencies": [
         "@vegastack/input-group",
-        "@vegastack/button"
+        "@vegastack/button",
+        "@vegastack/spinner"
       ],
       "files": [
         {
@@ -20250,7 +20262,7 @@
         "whenToUse": "A reusable search field with a consistent token-colored clear action, and a settled (debounced, Enter-flushed) value for sending the query.",
         "whenNotToUse": "A general text field without search semantics, or a command palette with result navigation.",
         "version": "0.218.0",
-        "integrity": "sha256-HR/tyvf2uT7bgmuOOCNZFdO6sWymcV2SGEm9csSSbSk="
+        "integrity": "sha256-YWRT4Djra32MOnan4kFikZWkFBDJWIx05JiFHo/pr2E="
       }
     },
     {
@@ -20275,7 +20287,8 @@
         "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
         "@vegastack/searchable-select",
-        "@vegastack/spinner"
+        "@vegastack/spinner",
+        "@vegastack/skeleton"
       ],
       "files": [
         {
@@ -20288,7 +20301,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), or free-text/async search (Combobox).",
         "version": "0.218.0",
-        "integrity": "sha256-ttZIL38o5aESeQ48LR2HX1tOAK61pLmDzpyoKhme74M="
+        "integrity": "sha256-y1W9NnR+eioXcWvvOEZ8OcM1AVk8Z2+v22w3ltpYz5c="
       }
     },
     {
@@ -21855,7 +21868,7 @@
         "whenToUse": "A binary on/off control that persists — bold/italic, mute, pin.",
         "whenNotToUse": "One-shot action (Button) or mutually-exclusive options (ToggleGroup/RadioGroup).",
         "version": "0.218.0",
-        "integrity": "sha256-IASLBKydtQL1b5+bCq5RRi5pogAPorMxNjxWpqU0mzQ="
+        "integrity": "sha256-iv2Fhl3CAlDrywvX5UNYuwK0ERL+ZviYZOHSb/HkeJk="
       }
     },
     {
@@ -21886,7 +21899,7 @@
         "whenToUse": "An immediate view or scope switch over the same content (Mine | Team, Grid | List) — pass deselectable={false} so one item always stays pressed — or related toggle buttons such as formatting; wrap lets a long option set fall onto rows on a narrow screen.",
         "whenNotToUse": "A form value (RadioGroup), swapping page regions (Tabs), moving between URLs (links), or a single on/off control (Toggle/Switch).",
         "version": "0.218.0",
-        "integrity": "sha256-0xerLrbLVvvIfW5HnKrT17kh6Wl8pKV1otp24T73vW0="
+        "integrity": "sha256-hi1PFbHlDsBu5COhnaq3Hp/AxB/QtkXGcz9I8RMB+Xg="
       }
     },
     {
@@ -23903,7 +23916,7 @@
         "whenToUse": "Deciding something only when content is ACTUALLY clipped — offering a reveal affordance for truncated text, or making a scroll viewport focusable only while it can scroll. Called with { fold: true }, it folds a row into one control when it does not fit (the switcher's fold).",
         "whenNotToUse": "Layout CSS can express on its own (line-clamp, overflow) with no JavaScript branch hanging off the measurement.",
         "version": "0.212.0",
-        "integrity": "sha256-wdEs5WkVjcFrAQPFvL0e8IzyB4tn94BG+zdNTwDyJZc="
+        "integrity": "sha256-yUY1K1tVgjuUUh55Y3po5+YJyAC+OPMa4UTUP4F14oQ="
       }
     },
     {
@@ -28290,7 +28303,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.218.0",
-        "integrity": "sha256-yoiyEpqF96+SpOw0fgLDYCrP1xK8PdSI2yYhpRC6ax4="
+        "integrity": "sha256-3xz0gPBFqqm3tHKK7Jev6b5PprAhB2IyM3P23z+0X9U="
       }
     },
     {

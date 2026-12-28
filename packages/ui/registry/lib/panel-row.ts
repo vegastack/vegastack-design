@@ -1,4 +1,4 @@
-// @vegastack panel-row@0.213.0 sha256-dhCYJRWiwCA5PPN8/2W4cYd6j+YwwauRVXednGf0lxs=
+// @vegastack panel-row@0.213.0 sha256-mh3iN36B1H99yuAq3WiC0SG8BtC7kNWZbsb4cvy3ojI=
 
 /**
  * panel-row — the ONE row of a panel that is made of rows: a menu's 28px line, for a popover whose
@@ -12,19 +12,22 @@
  * Every class is a literal so a consumer's Tailwind scanner sees it.
  */
 
-/** A row, 44px on a touch screen. `ps`/`pe`, not `px`: a `SelectTrigger` states its own padding so, and `px` would lose to it. */
+/** A row, 44px with 16px words on a touch screen. `ps`/`pe`, not `px`: a `SelectTrigger` states its own padding so, and `px` would lose to it.
+ *  At 44px the row is its own touch target: a small button's wider hit area is taken back, so the
+ *  last row of a list doesn't reach past it and make the list scroll. */
 export const panelRowClasses =
-  "h-7 pointer-coarse:h-11 min-w-0 rounded-item border-0 ps-2 pe-2 text-sm font-normal [&_svg:not([class*='size-'])]:size-4";
+  "h-7 pointer-coarse:h-11 pointer-coarse:after:inset-0 min-w-0 rounded-item border-0 ps-2 pe-2 text-sm pointer-coarse:text-base font-normal [&_svg:not([class*='size-'])]:size-4";
 
-/** A flush `SortableList` of rows: they stand one under the other, 44px each on a touch
- *  screen (a `SelectTrigger` in one keeps its own height). */
+/** A flush `SortableList` of rows: they stand one under the other, 28px apart (TBH-6), 44px each on a touch
+ *  screen (a `SelectTrigger` in one keeps its own height). The gap rule names the group twice, so it
+ *  outranks `SortableList`'s own `has-data-[size=*]:gap-0.5` without `!`. */
 export const panelRowListClasses =
-  "**:data-[slot=sortable-list-item]:py-0 pointer-coarse:**:data-[slot=sortable-list-item]:min-h-11";
+  "[&_[data-slot=item-group][role=list]]:gap-0 **:data-[slot=sortable-list-item]:py-0 pointer-coarse:**:data-[slot=sortable-list-item]:min-h-11";
 
 /** The last row, "Add sort": its + where the rows' text or grips start, its words 36px in
  *  (44px on touch, past a grip's touch area). */
 export const panelAddRowClasses =
-  "w-full justify-start gap-1.5 pointer-coarse:gap-3.5 text-muted-foreground";
+  "w-full justify-start gap-1.5 pointer-coarse:gap-3.5 text-xs font-medium pointer-coarse:text-base pointer-coarse:font-normal text-muted-foreground";
 
 /** A row's words 36px in (44px on touch), on the title's and the add row's, while it has no grip. */
 export const panelRowWordsClasses = "ps-7.5 pointer-coarse:ps-9.5";
@@ -41,7 +44,12 @@ export const panelLabelClasses =
 /** A panel's search (OVL-11): a row as wide as the panel, its glyph on the rows' line, a hairline
  *  between it and what it filters. No box of its own. Every popup that searches draws this one. */
 export const panelSearchClasses =
-  "flex h-9 pointer-coarse:h-11 shrink-0 items-center gap-1.5 border-b border-border px-3.25 text-sm text-muted-foreground [&>svg]:size-4 [&>svg]:shrink-0";
+  "flex h-9 pointer-coarse:h-11 shrink-0 items-center gap-1.5 border-b border-border px-3.25 pointer-coarse:px-4.25 text-sm text-muted-foreground [&>svg]:size-4 [&>svg]:shrink-0";
+
+/** A checkbox's look inside a row of a list with several choices (the row takes the press):
+ *  Filter's value list and a select's phone rows. `data-checked` fills it. */
+export const checkMarkClasses =
+  "flex size-4 shrink-0 items-center justify-center rounded-mark border border-control-boundary text-primary-foreground dark:bg-input/30 data-checked:border-primary data-checked:bg-primary dark:data-checked:bg-primary [&>svg]:size-3.5";
 
 /** The field in it: the rows' own size of words, and only the caret for a focus cue. */
 export const panelSearchFieldClasses =

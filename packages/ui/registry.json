@@ -2515,9 +2515,10 @@
         "@vegastack/relative-time",
         "@vegastack/toast",
         "@vegastack/use-media-query",
-        "@vegastack/add-filter-menu",
         "@vegastack/select",
         "@vegastack/panel-row",
+        "@vegastack/dropdown-menu",
+        "@vegastack/toggle",
         "@vegastack/load-part",
         "@vegastack/list-error"
       ],
@@ -2548,9 +2549,13 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/field",
-        "@vegastack/input-group",
         "@vegastack/list-toolbar",
-        "@vegastack/spinner"
+        "@vegastack/spinner",
+        "@vegastack/filter-builder",
+        "@vegastack/select",
+        "@vegastack/input",
+        "@vegastack/panel-search",
+        "@vegastack/panel-row"
       ],
       "files": [
         {
@@ -4091,7 +4096,11 @@
         "@vegastack/select",
         "@vegastack/sortable-list",
         "@vegastack/use-async-search",
-        "@vegastack/panel-row"
+        "@vegastack/panel-row",
+        "@vegastack/dropdown-menu",
+        "@vegastack/toggle-group",
+        "@vegastack/panel-search",
+        "@vegastack/list-toolbar"
       ],
       "files": [
         {
@@ -16582,6 +16591,9 @@
         "@vegastack/design-tokens@^0.59.0"
       ],
       "registryDependencies": [
+        "@vegastack/drawer",
+        "@vegastack/use-media-query",
+        "@vegastack/page-layout",
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/combobox",
@@ -16592,7 +16604,6 @@
         "@vegastack/person-avatar",
         "@vegastack/quiet-focus",
         "@vegastack/select",
-        "@vegastack/skeleton",
         "@vegastack/spinner"
       ],
       "files": [
@@ -16644,7 +16655,11 @@
         "@vegastack/design@^0.59.0",
         "@vegastack/design-tokens@^0.59.0"
       ],
-      "registryDependencies": ["@vegastack/input-group", "@vegastack/button"],
+      "registryDependencies": [
+        "@vegastack/input-group",
+        "@vegastack/button",
+        "@vegastack/spinner"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/search-input.tsx",
@@ -16678,7 +16693,8 @@
         "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
         "@vegastack/searchable-select",
-        "@vegastack/spinner"
+        "@vegastack/spinner",
+        "@vegastack/skeleton"
       ],
       "files": [
         {

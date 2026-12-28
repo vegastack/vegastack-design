@@ -2,8 +2,13 @@ import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 // Real layout: the toolbar and its tools measure and size themselves from the compiled classes.
 import geometryCss from "../../test/geometry.css?inline";
+import * as React from "react";
 import { expect, test, vi } from "vitest";
-import { AddFilterMenu } from "./add-filter-menu";
+import {
+  AddFilterMenu,
+  FilterValueInput,
+  FilterValueList,
+} from "./add-filter-menu";
 
 const sheet = document.createElement("style");
 sheet.textContent = geometryCss;
@@ -26,7 +31,7 @@ test("without AI: one input narrows the fields; Enter picks; no ✦ anywhere", a
   );
   await screen.getByRole("button", { name: "Filter" }).click();
   const input = screen.getByRole("combobox", { name: "Filter" });
-  await expect.element(input).toHaveAttribute("placeholder", "Filter by…");
+  await expect.element(input).toHaveAttribute("placeholder", "Search fields");
   await userEvent.type(input, "own");
   await expect
     .element(screen.getByRole("option", { name: "Assignee" }))
@@ -163,4 +168,116 @@ test("ai.maxLength: nothing is cut; past it the AI waits with the host's message
   await expect
     .poll(() => message()?.textContent)
     .toBe("That request was refused.");
+});
+
+test("TBH-4: a field's page takes the keys at once; Back returns to the search on that field", async () => {
+  const onOwners = vi.fn();
+  const onAmount = vi.fn();
+  function Harness() {
+    const [owners, setOwners] = React.useState<string[]>([]);
+    const [amount, setAmount] = React.useState("");
+    return (
+      <AddFilterMenu
+        fields={[
+          {
+            key: "owner",
+            label: "Owner",
+            editor: (
+              <FilterValueList
+                options={[
+                  { value: "a", label: "Ana" },
+                  { value: "b", label: "Ben" },
+                ]}
+                value={owners}
+                onValueChange={(next) => {
+                  setOwners(next);
+                  onOwners(next);
+                }}
+              />
+            ),
+          },
+          {
+            key: "amount",
+            label: "Amount",
+            editor: (
+              <FilterValueInput
+                type="number"
+                aria-label="Amount"
+                value={amount}
+                onValueChange={(next) => {
+                  setAmount(next);
+                  onAmount(next);
+                }}
+              />
+            ),
+          },
+        ]}
+      />
+    );
+  }
+  const screen = await render(<Harness />);
+  await screen.getByRole("button", { name: "Filter" }).click();
+  // By keyboard: the field list, Enter on Owner, then the arrows and Space pick at once.
+  await userEvent.keyboard("{ArrowDown}{ArrowUp}{Enter}");
+  await userEvent.keyboard("{ArrowDown} ");
+  await expect.poll(() => onOwners.mock.lastCall?.[0]).toEqual(["b"]);
+  // Back by its button: focus in the search, Owner still highlighted.
+  await screen.getByRole("button", { name: "Back" }).click();
+  const search = screen.getByRole("combobox", { name: "Filter" });
+  await expect.poll(() => document.activeElement).toBe(search.element());
+  const activeId = search.element().getAttribute("aria-activedescendant");
+  expect(document.getElementById(activeId ?? "")?.textContent).toContain(
+    "Owner",
+  );
+  // By pointer: Amount's input takes the typing straight away.
+  await screen.getByRole("option", { name: /Amount/ }).click();
+  await userEvent.keyboard("12");
+  await expect.poll(() => onAmount.mock.lastCall?.[0]).toBe("12");
+});
+
+test("Enter while the list is loading chooses nothing it is not showing", async () => {
+  const onValueChange = vi.fn();
+  const screen = await render(
+    <FilterValueList
+      loading
+      options={[
+        { value: "a", label: "Ana" },
+        { value: "b", label: "Ben" },
+      ]}
+      value={[]}
+      onValueChange={onValueChange}
+    />,
+  );
+  await screen.getByRole("combobox", { name: "Search" }).click();
+  await userEvent.keyboard("{ArrowDown}{Enter}");
+  await new Promise((done) => setTimeout(done, 100));
+  expect(onValueChange).not.toHaveBeenCalled();
+});
+
+test("a search typed while loading stays in view when the answer is short", async () => {
+  function Harness({ loading }: { loading: boolean }) {
+    return (
+      <FilterValueList
+        loading={loading}
+        options={
+          loading
+            ? []
+            : [
+                { value: "a", label: "Ana" },
+                { value: "b", label: "Ben" },
+                { value: "c", label: "Cal" },
+              ]
+        }
+        value={[]}
+        onValueChange={() => {}}
+      />
+    );
+  }
+  const screen = await render(<Harness loading />);
+  await screen.getByRole("combobox", { name: "Search" }).click();
+  await userEvent.keyboard("zzz");
+  await screen.rerender(<Harness loading={false} />);
+  const search = screen.getByRole("combobox", { name: "Search" });
+  await expect.element(search).toBeVisible();
+  await expect.element(search).toHaveValue("zzz");
 });

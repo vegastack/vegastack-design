@@ -2101,10 +2101,21 @@
         "filterBy": "Filter by…",
         "fields": "Fields",
         "working": "Working…",
-        "noMatch": "No field matches",
+        "noMatch": "No fields match",
         "nothingAdded": "No filters added.",
         "back": "Back",
-        "advanced": "Advanced filter"
+        "advanced": "Advanced filter",
+        "placeholder": "Search fields",
+        "allInUse": "Every filter is in use",
+        "unavailable": "AI filters aren't available right now; pick a field instead.",
+        "operator": "Condition",
+        "done": "Done",
+        "valuesSearch": "Search",
+        "valuesNoMatch": "No matches",
+        "valuesLoading": "Loading…",
+        "valuesError": "Couldn't load the options",
+        "valuesRetry": "Try again",
+        "valuesList": "Values"
       },
       "registryType": "registry:ui",
       "title": "Add Filter Menu",
@@ -2177,6 +2188,60 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "FilterValueInput",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/add-filter-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FilterValueInputProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/add-filter-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FilterValueList",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/add-filter-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FilterValueListLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/add-filter-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FilterValueListProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/add-filter-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FilterValueOption",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/add-filter-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -2224,9 +2289,13 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/field",
-        "@vegastack/input-group",
         "@vegastack/list-toolbar",
-        "@vegastack/spinner"
+        "@vegastack/spinner",
+        "@vegastack/filter-builder",
+        "@vegastack/select",
+        "@vegastack/input",
+        "@vegastack/panel-search",
+        "@vegastack/panel-row"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -2263,6 +2332,7 @@
                 "add-filter-menu-advanced",
                 "add-filter-menu-advanced-body",
                 "add-filter-menu-advanced-page",
+                "add-filter-menu-advanced-switch",
                 "add-filter-menu-ai",
                 "add-filter-menu-body",
                 "add-filter-menu-content",
@@ -2273,12 +2343,53 @@
                 "add-filter-menu-input",
                 "add-filter-menu-list",
                 "add-filter-menu-message",
+                "add-filter-menu-operator",
+                "add-filter-menu-page-body",
+                "add-filter-menu-summary",
                 "add-filter-menu-trigger"
               ]
             },
             {
               "name": "data-state",
               "values": ["error"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "FilterValueList": {
+          "attributes": [
+            {
+              "name": "data-autofocus",
+              "values": [""]
+            },
+            {
+              "name": "data-highlighted",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "filter-value-divider",
+                "filter-value-error",
+                "filter-value-list",
+                "filter-value-loading",
+                "filter-value-option",
+                "filter-value-options",
+                "filter-value-search"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "FilterValueInput": {
+          "attributes": [
+            {
+              "name": "data-autofocus",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["filter-value-input"]
             }
           ],
           "cssVariables": []
@@ -17744,7 +17855,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["combobox-item"]
+              "values": ["combobox-item", "combobox-item-indicator"]
             }
           ],
           "cssVariables": []
@@ -18120,6 +18231,10 @@
       "dataAttributes": {
         "Command": {
           "attributes": [
+            {
+              "name": "data-any-checked",
+              "values": [""]
+            },
             {
               "name": "data-slot",
               "values": ["command"]
@@ -23921,14 +24036,17 @@
         "board": "Board",
         "grid": "Grid",
         "timeline": "Timeline",
-        "display": "Display",
+        "display": "View options",
         "layout": "Layout",
-        "sortBy": "Sort by",
+        "sortBy": "Sort",
         "rowHeight": "Row height",
         "groupBy": "Group by",
         "back": "Back",
         "showAll": "Show all",
-        "resetLabel": "Reset to default"
+        "resetLabel": "Reset to default",
+        "group": "Group",
+        "none": "None",
+        "newField": "New field"
       },
       "registryType": "registry:ui",
       "title": "Display Menu",
@@ -24001,6 +24119,42 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "DisplayMenuGroup",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/display-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DisplayMenuGroupOption",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/display-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DisplayMenuPage",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/display-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DisplayMenuSelect",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/display-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -24059,8 +24213,9 @@
         "@vegastack/design-tokens@^0.59.0"
       ],
       "invariants": [
-        "A column row toggles its column by pointer on the label and by Enter/Space",
-        "Columns drill-in toggles, shows the count change and returns with Back"
+        "A field's whole row is its switch, by pointer and by Enter/Space; a locked field can't turn off; the Fields count follows and Back returns",
+        "Group reports the field picked, and None",
+        "On a phone the sheet has one head: a page's back and name take the close button's and title's place"
       ],
       "testFiles": ["packages/ui/registry/ui/display-menu.test.tsx"],
       "coverage": {
@@ -24081,8 +24236,14 @@
                 "display-menu-columns",
                 "display-menu-columns-list",
                 "display-menu-content",
+                "display-menu-drills",
+                "display-menu-group",
                 "display-menu-group-by",
                 "display-menu-layout",
+                "display-menu-new-field",
+                "display-menu-new-field-divider",
+                "display-menu-page",
+                "display-menu-page-body",
                 "display-menu-reset",
                 "display-menu-row-height",
                 "display-menu-rows",
@@ -26257,6 +26418,10 @@
             {
               "name": "data-density",
               "values": ["compact"]
+            },
+            {
+              "name": "data-field-focus",
+              "values": [""]
             },
             {
               "name": "data-slot",
@@ -30132,12 +30297,9 @@
         "minimum": "Minimum",
         "maximum": "Maximum",
         "minimumCantBeMoreThan": "Minimum can't be more than maximum.",
-        "choose": "Choose…",
         "searchLabel": "Search options",
         "matchType": "Match type",
         "removeGroup": "Remove group",
-        "groupsCanNest": "Groups can nest",
-        "levelsDeepAtMost": "levels deep at most",
         "from": "From",
         "to": "To",
         "on": "Exact date",
@@ -30156,11 +30318,25 @@
         "descending": "Descending",
         "groupBy": "Group by",
         "addLevel": "Add level",
-        "group": "Group"
+        "group": "Group",
+        "matchAllShort": "Match all",
+        "matchAnyShort": "Match any",
+        "duplicate": "Duplicate",
+        "turnIntoGroup": "Turn into group",
+        "ungroup": "Ungroup",
+        "conditionActions": "Condition actions",
+        "groupActions": "Group actions",
+        "condition": "Condition",
+        "value": "Value",
+        "remove": "Remove",
+        "back": "Back",
+        "chooseValue": "Choose a value",
+        "conditions": "Conditions",
+        "noFieldsMatch": "No fields match"
       },
       "registryType": "registry:ui",
       "title": "Filter Builder",
-      "summary": "The controlled nested and/or filter builder — host-injected field grammar (vocabulary + per-type value editors), depth and condition caps, focus-managed removal, and a removable FilterChip summary.",
+      "summary": "The controlled filter builder — one condition list (TBH-5 A): a Match all / Match any head, conditions in aligned columns, groups made from a row menu one level deep, saved deeper groups shown and edited whole, summaries with an edit page below 448px, host-injected field grammar and value editors, caps, focus-managed removal, and a removable FilterChip summary.",
       "status": "stable",
       "since": "0.4.0",
       "family": "data",
@@ -30455,6 +30631,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "FilterBuilderHeadContext",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/filter-builder.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -30522,7 +30707,11 @@
         "@vegastack/select",
         "@vegastack/sortable-list",
         "@vegastack/use-async-search",
-        "@vegastack/panel-row"
+        "@vegastack/panel-row",
+        "@vegastack/dropdown-menu",
+        "@vegastack/toggle-group",
+        "@vegastack/panel-search",
+        "@vegastack/list-toolbar"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -30567,6 +30756,10 @@
               "values": [""]
             },
             {
+              "name": "data-narrow",
+              "values": [""]
+            },
+            {
               "name": "data-op",
               "values": []
             },
@@ -30578,13 +30771,33 @@
               "name": "data-slot",
               "values": [
                 "filter-builder",
-                "filter-builder-add-group",
+                "filter-builder-actions",
+                "filter-builder-add",
                 "filter-builder-cap-reason",
+                "filter-builder-clear",
                 "filter-builder-condition",
                 "filter-builder-condition-error",
+                "filter-builder-edit",
+                "filter-builder-edit-action",
+                "filter-builder-edit-back",
+                "filter-builder-edit-remove",
+                "filter-builder-edit-row",
+                "filter-builder-edit-step",
+                "filter-builder-empty",
+                "filter-builder-foot",
                 "filter-builder-group",
-                "filter-builder-sentence"
+                "filter-builder-head",
+                "filter-builder-match",
+                "filter-builder-row-menu",
+                "filter-builder-rows",
+                "filter-builder-sentence",
+                "filter-builder-summary",
+                "filter-builder-value"
               ]
+            },
+            {
+              "name": "data-step",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -30605,6 +30818,10 @@
               "values": [""]
             },
             {
+              "name": "data-picking",
+              "values": [""]
+            },
+            {
               "name": "data-read-only",
               "values": [""]
             },
@@ -30613,14 +30830,15 @@
               "values": [
                 "sort-builder",
                 "sort-builder-add",
+                "sort-builder-back",
                 "sort-builder-clear",
+                "sort-builder-direction",
+                "sort-builder-field",
+                "sort-builder-foot",
                 "sort-builder-header",
-                "sort-builder-limit"
+                "sort-builder-limit",
+                "sort-builder-remove"
               ]
-            },
-            {
-              "name": "data-worded",
-              "values": [""]
             }
           ],
           "cssVariables": []
@@ -30647,7 +30865,9 @@
         "Field and operator changes reset or clear stale values; a same-shape switch keeps the value",
         "Value editors round-trip options, lists, numbers, ranges, dates, people, checkboxes and links",
         "Missing values are invalid once touched or on submit; min greater than max is an error; caps hold",
-        "Removing focuses the next sibling; keyboard-only building works; sort and group-by pickers keep fields unique"
+        "Removing focuses the next sibling; keyboard-only building works; sort and group-by pickers keep fields unique",
+        "A saved filter with groups inside groups opens with every group and condition, stays editable at every level, and reports nothing until a value changes; an edit changes only its own path",
+        "Turn into group wraps one root condition in a group that reads the other way; Ungroup puts it back as it was"
       ],
       "testFiles": ["packages/ui/registry/ui/filter-builder.test.tsx"]
     },
@@ -30679,7 +30899,12 @@
         "applyLabel": "Apply",
         "backLabel": "Back",
         "fromLabel": "From",
-        "untilLabel": "Until"
+        "untilLabel": "Until",
+        "saveView": "Save view",
+        "saveForEveryone": "Save for everyone",
+        "savePersonal": "Save as personal view",
+        "copyLink": "Copy link",
+        "reset": "Reset"
       },
       "registryType": "registry:ui",
       "title": "Filter Row",
@@ -30888,6 +31113,42 @@
             "status": "not-applicable",
             "rationale": "A context provider; it renders no element of its own."
           }
+        },
+        {
+          "name": "FilterRowSaveView",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/filter-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FilterRowSort",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/filter-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FilterToggleChip",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/filter-row.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "The toggle button takes ref through its props (React 19 ref-as-prop)."
+          }
+        },
+        {
+          "name": "FilterToggleChipProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/filter-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -30952,9 +31213,10 @@
         "@vegastack/relative-time",
         "@vegastack/toast",
         "@vegastack/use-media-query",
-        "@vegastack/add-filter-menu",
         "@vegastack/select",
         "@vegastack/panel-row",
+        "@vegastack/dropdown-menu",
+        "@vegastack/toggle",
         "@vegastack/load-part",
         "@vegastack/list-error"
       ],
@@ -30965,6 +31227,10 @@
       ],
       "invariants": [
         "Clear hands focus to + Filter, and a chip editor returns focus to its trigger on Escape",
+        "A chip's × removes it and moves the focus to the next ×",
+        "Clear shows from two items, sorts counted, and with a saved view only while it is changed; Save view shows only while changed",
+        "Save view reports Save for everyone, Save as personal view, Copy link and Reset; without the right, only a personal view is offered",
+        "An on/off chip counts as set while on and clears when pressed again",
         "AI-applied filters offer Undo; Clear clears and closes the toolbar's filter row",
         "Date presets resolve to the right ranges (overdue open-ended, week start honoured) and commit on pick",
         "Facets toggle values without reordering rows, clear from their own dropdown, report AI facet edits"
@@ -30987,13 +31253,28 @@
               "values": []
             },
             {
+              "name": "data-fold-key",
+              "values": []
+            },
+            {
+              "name": "data-folded",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": [
                 "filter-row",
                 "filter-row-add",
                 "filter-row-clear",
+                "filter-row-end",
+                "filter-row-more",
+                "filter-row-more-content",
                 "filter-row-scroll"
               ]
+            },
+            {
+              "name": "data-sort-id",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -31011,6 +31292,15 @@
             {
               "name": "data-state",
               "values": ["unset"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "FilterToggleChip": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["filter-toggle-chip"]
             }
           ],
           "cssVariables": []
@@ -37079,7 +37369,9 @@
         "grid": "Grid",
         "timeline": "Timeline",
         "backLabel": "Back",
-        "more": "More"
+        "more": "More",
+        "done": "Done",
+        "clear": "Clear"
       },
       "registryType": "registry:ui",
       "title": "List Toolbar",
@@ -37281,6 +37573,60 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "ListToolbarAnswer",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/list-toolbar.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "The root element takes ref through its props (React 19 ref-as-prop)."
+          }
+        },
+        {
+          "name": "ListToolbarAnswerProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/list-toolbar.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "useInListToolbarSheet",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ListToolbarSheetDone",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ListToolbarSheetAction",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ListToolbarSheetClear",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -37350,7 +37696,10 @@
         "An icon search opens with focus, stays while it holds text, and closes on Escape or when left empty, focus never lost; a press beside it is heard before it closes",
         "Search suggestion: Enter searches unless reached, Escape hides then clears, leaving forgets the row",
         "Tabbing through tools shows one tooltip at a time and leaving closes it",
-        "phonePrimary float: on a phone the main button shows, and makes way for the bar of picked rows"
+        "phonePrimary float: on a phone the main button shows, and makes way for the bar of picked rows",
+        "A set tool shows a dot, never a number: its count is in its tooltip and its name",
+        "From 300 to 360px, with a short or long primary, a dot, the second row, Save view and an open icon search never change which tools are folded or move the first line",
+        "With a filter menu the second row shows only while it holds something, the first row never moves, and the last chip's × hands focus back to Filter"
       ],
       "testFiles": ["packages/ui/registry/ui/list-toolbar.test.tsx"],
       "coverage": {
@@ -37366,12 +37715,34 @@
         "ListToolbarButton": {
           "attributes": [
             {
+              "name": "data-count",
+              "values": []
+            },
+            {
               "name": "data-dot",
               "values": [""]
             },
             {
               "name": "data-slot",
-              "values": ["list-toolbar-count", "list-toolbar-dot"]
+              "values": ["list-toolbar-dot", "list-toolbar-mark"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ListToolbarSheetClear": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["list-toolbar-sheet-clear"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ListToolbarSheetDone": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["list-toolbar-sheet-done"]
             }
           ],
           "cssVariables": []
@@ -37380,7 +37751,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["list-toolbar-sheet-body", "list-toolbar-sheet-header"]
+              "values": ["list-toolbar-sheet-body"]
             }
           ],
           "cssVariables": []
@@ -37389,7 +37760,11 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["list-toolbar-drill-back", "list-toolbar-drill-header"]
+              "values": [
+                "list-toolbar-drill-action",
+                "list-toolbar-drill-back",
+                "list-toolbar-drill-header"
+              ]
             }
           ],
           "cssVariables": []
@@ -37399,6 +37774,19 @@
             {
               "name": "data-slot",
               "values": ["list-toolbar-more"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ListToolbarAnswer": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["list-toolbar-answer"]
+            },
+            {
+              "name": "data-state",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -37418,6 +37806,10 @@
               "values": []
             },
             {
+              "name": "data-selecting",
+              "values": [""]
+            },
+            {
               "name": "data-size",
               "values": []
             },
@@ -37425,6 +37817,7 @@
               "name": "data-slot",
               "values": [
                 "list-toolbar",
+                "list-toolbar-answer-slot",
                 "list-toolbar-cluster",
                 "list-toolbar-edit",
                 "list-toolbar-filter",
@@ -45026,6 +45419,10 @@
           "attributes": [
             {
               "name": "data-field-group",
+              "values": [""]
+            },
+            {
+              "name": "data-panel-search",
               "values": [""]
             },
             {
@@ -53998,7 +54395,11 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/search-input",
-      "registryDependencies": ["@vegastack/input-group", "@vegastack/button"],
+      "registryDependencies": [
+        "@vegastack/input-group",
+        "@vegastack/button",
+        "@vegastack/spinner"
+      ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.59.0",
@@ -54029,8 +54430,16 @@
               "values": [""]
             },
             {
+              "name": "data-pending",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
-              "values": ["search-input-clear", "search-input-close"]
+              "values": [
+                "search-input-clear",
+                "search-input-close",
+                "search-input-pending"
+              ]
             }
           ],
           "cssVariables": []
@@ -54046,7 +54455,7 @@
         "selectAnOption": "Select an option",
         "searchPlaceholder": "Search…",
         "searchLabel": "Search",
-        "emptyMessage": "No results found.",
+        "emptyMessage": "No results found",
         "clearLabel": "Clear selection"
       },
       "registryType": "registry:ui",
@@ -54179,12 +54588,14 @@
         "@vegastack/item",
         "@vegastack/load-more",
         "@vegastack/person-avatar",
-        "@vegastack/skeleton",
         "@vegastack/spinner",
         "@vegastack/select",
         "@vegastack/field-trigger",
         "@vegastack/panel-row",
-        "@vegastack/quiet-focus"
+        "@vegastack/quiet-focus",
+        "@vegastack/drawer",
+        "@vegastack/use-media-query",
+        "@vegastack/page-layout"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -54225,6 +54636,10 @@
             },
             {
               "name": "data-indeterminate",
+              "values": [""]
+            },
+            {
+              "name": "data-inline",
               "values": [""]
             },
             {
@@ -54408,6 +54823,33 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "LIST_SEARCH_FROM",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/select.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "LIST_VISIBLE_ROWS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/select.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OptionSkeletons",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/select.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -54481,7 +54923,8 @@
         "@vegastack/searchable-select",
         "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
-        "@vegastack/field-trigger"
+        "@vegastack/field-trigger",
+        "@vegastack/skeleton"
       ],
       "npmDependencies": [
         "class-variance-authority@^0.7.1",
@@ -54554,6 +54997,15 @@
             {
               "name": "data-wrap",
               "values": [""]
+            }
+          ],
+          "cssVariables": []
+        },
+        "OptionSkeletons": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["option-skeleton"]
             }
           ],
           "cssVariables": []
@@ -84393,6 +84845,24 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "TabsFoldContext",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/use-overflow.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "TabsNeedContext",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/use-overflow.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -90946,6 +91416,15 @@
         },
         {
           "name": "panelSearchFieldClasses",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/panel-row.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "checkMarkClasses",
           "kind": "constant",
           "source": "packages/ui/registry/lib/panel-row.ts",
           "ref": {

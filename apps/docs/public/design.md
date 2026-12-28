@@ -3190,9 +3190,10 @@ A11Y-26 · FRM-4 · FRM-15`
   `pointer-coarse:` `::after` hit area, inset per size from the padding box, so nothing moves
   visually. It never grows into an interactive neighbour — beside a sibling control that side stays
   flush — so a dense row never overlaps; the geometry lane probes every pixel of a 2px-gap row.
-  A row of a menu, a select, a combobox or a command list is drawn at least 44px tall instead, with 17px text (the
-  `touch-row` utility; the design file's phone menu, coordinator, 2026-12-23): by the pointer, never
-  the width. A mouse keeps its 28px.
+  A row of a menu, a select, a combobox or a command list is drawn at least 44px tall instead, with 16px text (the
+  `touch-row` utility; the Regent table drawings TBH-7 and TBH-14, the newest approved, coordinator,
+  2026-12-28, replacing the phone menu's 17px of 2026-12-23): by the pointer, never the width. A
+  mouse keeps its 28px.
 - **A11Y-26** (coordinator ruling, 2026-12-15) — a disabled or booked calendar day carries
   `aria-disabled`, so it is announced as unavailable and its dimmed digits are an inactive
   control's, not body text under the contrast floor.
@@ -3873,7 +3874,9 @@ utilities: `h-8`, `size-4`, `shadow-md`, `z-50`, `bg-foreground/10`, `opacity-50
 MOT-16 (2026-12-15) every duration and easing in a component reads a motion token
 (`duration-instant|quick|quick-exit|state|state-exit|layout`, `ease-standard|enter|exit|emphasized|spring`),
 never `duration-<number>`, `ease-[…]`, a literal `cubic-bezier` or `transition-all`; transform and
-opacity only; exits faster than entries. Menus, popovers, tooltips and dialogs enter on `quick`
+opacity only; exits faster than entries. Menus, selects, comboboxes and popovers enter on
+`instant` (100ms, the dropdown standard TBH-7, so a menu is there as the finger lifts; their
+`quick-exit` leave is the one exit not faster than its entry); tooltips and dialogs enter on `quick`
 (scale .98→1, 4px from the trigger) and leave on `quick-exit`; sheets enter on `layout`/`enter`
 and leave on `state-exit`; toasts enter on `layout` and leave on `quick-exit`; a switch knob moves
 on `instant`; a check glyph arrives scale .9→1 on `quick`; tabs share one sliding `TabsIndicator`

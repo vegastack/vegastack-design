@@ -1,6 +1,6 @@
 ---
 title: List Toolbar
-description: The one header row of every list and table — the search left, icon tools right, scope tabs in their own row above — collapsing in a fixed, measured order.
+description: The header of every list and table — views and search, quiet icon tools, the primary, and a second row only while a filter or sort is set.
 audience: public
 registry: list-toolbar
 status: stable
@@ -161,26 +161,72 @@ icon; so does leaving it empty. Its name is the field's, `aria-label` or the pla
   file="components/preview/list-toolbar.tsx"
 />
 
-### A table with saved views
+### A table: views, tools and the second row
 
-`tabsPlacement="inline"`: the views and the tools stand on one row, so the rows start higher.
-`ScopeTabs` with a dot on a changed view at the start, "Save view" as the `state` button, undo/redo
-as the `edit` group, a multi-key `SortBuilder` showing its key count, and Fields in Display. The
-search's icon and the tools stand side by side, 32px apart (34px on a phone). Give the views
-`overflow="rest"`, so those that fit stay in the row.
+`tabsPlacement="inline"`: the views and the tools stand on one row. The views lead — tabs, the
+ones without room in their menu (`overflow="rest"`), and `+` — and Search, Filter, Sort and View
+options follow at the end as quiet icons, then the page's primary. A set tool carries a dot; its
+count is in its tooltip and name only ("Filter (2)"). A tool the list can't use is left out, and the
+others keep their places.
 
-With under 40rem beside the primary, the room is the tabs': Layout and Sort are in Display. `phonePrimary="float"` takes the
-primary off the row on a phone and floats it, round and at a button's normal height, at the window's
-bottom end above the shell's bottom bar. Keep it for a page that is one list, and leave room under the last row.
+`filter.menu` makes Filter open the filter menu (the fields, then a field's values) instead of a
+row. The second row, `FilterRow`, then shows only while something is set: the filters as chips
+("Status is Ordered ×"), the sorts after them ("↑ Due ×"), `Clear` from two items, and `Save view`
+with its menu (Save for everyone, Save as personal view, Copy link, Reset) while the view differs
+from what is saved. Chips that don't fit fold into "+2". The row comes and goes under the first
+line, which never moves; only the rows below move down.
 
-The search is an icon here at every width. The tabs take the row's free room and fold into their own
-menu; Layout and Sort move into Display before the tabs get less than that menu needs. An open
-search is 320px wide beside the tabs while both fit. In less room it covers the tabs while you use
-it; a query left in it stands beside them, so the views stay in reach. The tools keep their places
-either way. The filter row stays full width under the row.
+Search opens in place, 280px wide, beside the views (over them only when the row is too narrow);
+its × and Escape close it. A question offers "Ask about this table": while it runs the field shows
+a spinner (`search.pending`) and the rows dim; the answer is one line above the rows
+(`ListToolbarAnswer`), and the filters it set are chips in the second row.
 
 <ComponentPreview
   name="listToolbarTable"
+  file="components/preview/list-toolbar.tsx"
+/>
+
+### What each view adds
+
+View options is one menu for every view. What a view needs leads it as its own page: a board's
+Group (`group.lead`), a calendar's Date and Colour (`pages`). A calendar has no Sort. A page with
+`select` is a named select: the same row as Group (its name, the chosen value, ›), opening its
+options with the chosen one checked; picking one goes back.
+
+<ComponentPreview
+  name="listToolbarViews"
+  file="components/preview/list-toolbar.tsx"
+/>
+
+### The header's other states
+
+View only leaves out `onCreate` and `primary`. Many views keep those that fit and fold the rest into
+"+N" (`ScopeTabs` folds this way in a toolbar by default). A calendar puts its month and Today in
+`state`.
+
+<ComponentPreview
+  name="listToolbarHeaderStates"
+  file="components/preview/list-toolbar.tsx"
+/>
+
+### The second row's states
+
+Chips that don't fit fold into "+N" (its menu lists the rest). While `saveView.onSave`'s promise
+runs, Save view is busy; when it fails, Save view stays and the page says so in a toast with Try
+again. A question the table can't answer gets `ListToolbarAnswer state="none"` with a hint.
+
+<ComponentPreview
+  name="listToolbarSecondRow"
+  file="components/preview/list-toolbar.tsx"
+/>
+
+### A list that isn't a table
+
+Members: a visible search field, Filter and Sort, and Invite. No views, no View options, no Save
+view. Tasks, Sales, Products, Library and Recordings use the same parts through the same props.
+
+<ComponentPreview
+  name="listToolbarMembers"
   file="components/preview/list-toolbar.tsx"
 />
 
@@ -193,6 +239,12 @@ still searches, and only ↓ then Enter, or a click, picks the row, which hands 
 `onSelect`. The row has its own place between the toolbar and the list and stays while the words do;
 Escape hides it until the query changes. With `opensFilter`, the filter row opens
 once `onSelect`'s promise settles (unless it resolves to `false`).
+
+Give a list to offer several, in order — a table's "Ask about this table", then "Go to Due" when the
+words name a field. Each shows once its own `minWords` are met. With more than one showing, the
+first is highlighted: ↓ and ↑ move, ↑ past the first is back in the field (Enter searches again),
+Enter takes the highlighted one and Escape hides them until the words change. One offer works as
+above.
 
 ```tsx
 <ListToolbar
@@ -303,6 +355,17 @@ The head of a page drilled into inside a toolbar surface — Display › Sort, D
 <ApiTable
   path="../../packages/ui/registry/ui/list-toolbar.tsx"
   name="ListToolbarDrillHeaderProps"
+/>
+
+### ListToolbarAnswer
+
+The answer to a question asked in the search, as one line above the rows: muted, its key words
+`<strong>`. `state="none"` when the table holds no answer, with a hint of what to ask. Pass it as
+`answer`; it is read out when it arrives.
+
+<ApiTable
+  path="../../packages/ui/registry/ui/list-toolbar.tsx"
+  name="ListToolbarAnswerProps"
 />
 
 ### Page rhythm

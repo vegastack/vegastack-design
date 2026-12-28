@@ -1,4 +1,4 @@
-// @vegastack command@0.218.0 sha256-medFQGKK5h2ywAchXxRNA6J71Hf7nJxYPKyIodK/b2Y=
+// @vegastack command@0.218.0 sha256-R0MH9ZPjNn9w1GsNY1YEcAG0XeGwkvgi2ul889wDUTI=
 
 "use client";
 
@@ -218,6 +218,24 @@ function Command({
     return () => setActions((n) => n - 1);
   }, []);
   const [loading, setLoading] = React.useState<string | null>(null);
+  // Whether any row is checked: the check column exists only then. Read from what the list draws,
+  // so no style rule has to ask the root what it holds.
+  const [anyChecked, setAnyChecked] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const node = rootRef.current;
+    if (!node) return;
+    const read = () =>
+      setAnyChecked(node.querySelector('[data-checked="true"]') != null);
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(node, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["data-checked"],
+    });
+    return () => observer.disconnect();
+  }, []);
   const registry = React.useMemo<CommandActionsRegistry>(
     () => ({ count: actions, add, say: setLoading }),
     [actions, add],
@@ -226,6 +244,7 @@ function Command({
     <CommandRegistryContext.Provider value={registry}>
       <CommandPrimitive
         data-slot="command"
+        data-any-checked={anyChecked ? "" : undefined}
         className={cn(
           "flex min-h-0 size-full flex-col overflow-hidden rounded-bubble! bg-popover p-1 text-popover-foreground in-data-[slot=popover-positioner]:p-0",
           className,
@@ -791,7 +810,7 @@ function CommandItem({
           checkable list) without a shortcut keeps it, and only while some row is checked, so a plain row's trailing text reaches the row's end. */}
       <CheckIcon
         data-slot="command-item-check"
-        className="ms-auto hidden size-4 opacity-0 group-data-[checked=true]/command-item:opacity-100 [[data-slot=command]:has([data-checked=true])_[data-checked]:not(:has([data-slot=command-shortcut]))>&]:block"
+        className="ms-auto hidden size-4 opacity-0 group-data-[checked=true]/command-item:opacity-100 in-data-any-checked:group-data-checked/command-item:block [[data-slot=command-shortcut]~&]:hidden"
       />
     </CommandPrimitive.Item>
   );
