@@ -285,6 +285,7 @@ function useKindFields(
           onValueChange={setAmount}
           onSubmit={done}
           placeholder="Amount"
+          aria-label="Amount"
         />
       ),
     },
@@ -305,6 +306,7 @@ function useKindFields(
           onValueChange={setName}
           onSubmit={done}
           placeholder="Name"
+          aria-label="Name"
         />
       ),
     },

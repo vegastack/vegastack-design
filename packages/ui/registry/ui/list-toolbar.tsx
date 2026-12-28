@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.215.0 sha256-DfSQ9u+fdgi/jK5xBNoQefw/qsBuasMjHr3Dt7pS/H8=
+// @vegastack list-toolbar@0.215.0 sha256-maiyAqDpkiIval/UfwL9mKFdnMiqfkMBK+cogHTA6jE=
 
 "use client";
 
@@ -39,6 +39,7 @@ import {
   Drawer,
   DrawerAction,
   DrawerBody,
+  DrawerClose,
   DrawerContent,
   DrawerHeader,
   DrawerTitle,
@@ -614,6 +615,12 @@ export interface ListToolbarPopoverProps {
    */
   onOpenChange?: (open: boolean) => void;
   /**
+   * On a phone: the end of the sheet's head on its first page — the surface's **Clear** while
+   * something is set (filter390). A page drilled into takes the head's end over.
+   * @default undefined
+   */
+  sheetAction?: React.ReactNode;
+  /**
    * The surface's `data-slot`.
    * @default "list-toolbar-popover"
    */
@@ -639,8 +646,11 @@ export interface ListToolbarPopoverProps {
  */
 /** What a page inside a phone's sheet puts in the sheet's one head. */
 export interface ListToolbarSheetHead {
-  /** The page's name, in place of the sheet's title. */
-  title: React.ReactNode;
+  /**
+   * The page's name, in place of the sheet's title.
+   * @default the sheet's own title
+   */
+  title?: React.ReactNode;
   /** Back to the page before: a 44px ‹ at the start, in place of the ×. */
   onBack?: () => void;
   /**
@@ -688,6 +698,32 @@ let sheetHeadSeq = 0;
  *  `ListToolbarDrillHeader` takes over. */
 export function useInListToolbarSheet(): boolean {
   return React.useContext(ListToolbarSheetStackContext) != null;
+}
+
+/**
+ * A page's "Done" in a phone sheet's head: closes the sheet. The one Done every drilled-in page
+ * puts at the head's end (a `ListToolbarDrillHeader`'s `sheetAction`), so a field's page reads
+ * "‹ Status · Done" whichever part drew it.
+ */
+export function ListToolbarSheetDone({
+  children = "Done",
+}: {
+  /** @default "Done" */
+  children?: React.ReactNode;
+}) {
+  return (
+    <DrawerClose
+      render={
+        <Button
+          variant="ghost"
+          data-slot="list-toolbar-sheet-done"
+          className="font-medium"
+        />
+      }
+    >
+      {children}
+    </DrawerClose>
+  );
 }
 
 /** The phone sheet's head: ‹ or ×, the title, and what the page puts at the end. */
@@ -751,6 +787,7 @@ export function ListToolbarPopover({
   align = "end",
   open,
   onOpenChange,
+  sheetAction,
   "data-slot": dataSlot = "list-toolbar-popover",
   className,
 }: ListToolbarPopoverProps) {
@@ -780,7 +817,9 @@ export function ListToolbarPopover({
   );
   const head: ListToolbarSheetHead | null = topClaim
     ? { ...topClaim.head, end: ownHead?.end }
-    : ownHead;
+    : ownHead?.end != null || sheetAction == null
+      ? ownHead
+      : { ...ownHead, end: sheetAction };
   const [endNode, setEndNode] = React.useState<HTMLElement | null>(null);
   // Beside an anchor there is no trigger for Base UI to tab on to: Tab past the last control
   // closes the panel and goes to what follows the opener, Shift+Tab past the first back to the

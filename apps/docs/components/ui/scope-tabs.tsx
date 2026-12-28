@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.215.0 sha256-z9jzhYb55u2UIxOsmCKMm89bRkfUN/4Upt4Z7p/tYIA=
+// @vegastack scope-tabs@0.215.0 sha256-SNDmQ7DurR/7u+QI9KvSyASCg8B9wjYqhlECJT68BpU=
 
 "use client";
 
@@ -1333,7 +1333,9 @@ export function ScopeTabs<K extends string = string>({
       value={item.value}
       disabled={item.disabled}
     >
-      <span className="flex min-w-0 items-center gap-1.5">
+      {/* Its words where a touch row's words stand (12px after the icon), so they line up with
+          "New view" under them. */}
+      <span className="flex min-w-0 items-center gap-1.5 pointer-coarse:gap-3">
         <ScopeTabsLabel
           item={item}
           formatCount={formatCount}
@@ -1443,7 +1445,7 @@ export function ScopeTabs<K extends string = string>({
                   },
                 })}
               >
-                <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                <span className="flex min-w-0 flex-1 items-center gap-1.5 pointer-coarse:gap-3">
                   <ScopeTabsLabel
                     item={item}
                     formatCount={formatCount}

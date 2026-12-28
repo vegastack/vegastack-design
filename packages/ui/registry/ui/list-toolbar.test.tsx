@@ -14,7 +14,12 @@ import {
   type ListToolbarLayoutValue,
 } from "./list-toolbar";
 import { AddFilterMenu } from "./add-filter-menu";
-import { SortBuilder } from "./filter-builder";
+import {
+  FilterBuilder,
+  SortBuilder,
+  type FilterField,
+  type FilterNode,
+} from "./filter-builder";
 import { DataGrid } from "./data-grid";
 import { DisplayMenu } from "./display-menu";
 import { FilterRow } from "./filter-row";
@@ -1489,9 +1494,10 @@ test("from 300 to 360px, with a short or a long primary, a dot, the second row, 
     }
 });
 
-// A page's search row in a phone's sheet runs from edge to edge, its glyph on the rows' words:
-// Filter's (which names the row with a slot of its own) and SortBuilder's field list.
-test("a search row in a toolbar's phone sheet reaches the sheet's edges, its glyph on the rows' words", async () => {
+// Every line in a toolbar's phone sheet runs from edge to edge, and a search row's glyph stands
+// on the rows' words: Filter's list (which names its search row with a slot of its own), Advanced
+// filter, SortBuilder's field list and its sorts with the foot over Add sort.
+test("every line in a toolbar's phone sheet reaches the sheet's edges; a search glyph stands on the rows' words", async () => {
   const sheet = document.createElement("style");
   sheet.textContent = geometryCss;
   document.head.append(sheet);
@@ -1501,12 +1507,42 @@ test("a search row in a toolbar's phone sheet reaches the sheet's edges, its gly
   const fields = [
     { key: "name", label: "Name" },
     { key: "due", label: "Due" },
+    { key: "qty", label: "Qty" },
   ];
+  const conditions: FilterField<string>[] = [
+    {
+      key: "name",
+      label: "Name",
+      type: "text",
+      operators: [{ value: "is", label: "is" }],
+    },
+    {
+      key: "due",
+      label: "Due",
+      type: "text",
+      operators: [{ value: "is", label: "is" }],
+    },
+  ];
+  const tree = {
+    type: "group",
+    op: "and",
+    children: [
+      { type: "condition", field: "name", operator: "is", value: "a" },
+      { type: "condition", field: "due", operator: "is", value: "b" },
+    ],
+  } as FilterNode<string> & { type: "group" };
   const screen = await render(
     <div>
       <AddFilterMenu
         fields={fields}
         trigger={<button type="button">Open filter</button>}
+        advanced={
+          <FilterBuilder
+            vocabulary={conditions}
+            value={tree}
+            onValueChange={() => {}}
+          />
+        }
       />
       <ListToolbarPopover
         title="Sort"
@@ -1514,43 +1550,113 @@ test("a search row in a toolbar's phone sheet reaches the sheet's edges, its gly
       >
         <SortBuilder vocabulary={fields} value={[]} onChange={() => {}} />
       </ListToolbarPopover>
+      <ListToolbarPopover
+        title="Sorts"
+        trigger={<button type="button">Open sorts</button>}
+      >
+        <SortBuilder
+          vocabulary={fields}
+          value={[
+            { key: "due", dir: "asc" },
+            { key: "qty", dir: "desc" },
+          ]}
+          onChange={() => {}}
+        />
+      </ListToolbarPopover>
     </div>,
   );
-  for (const name of ["Open filter", "Open sort"]) {
-    await screen.getByRole("button", { name }).click();
-    const content = () =>
-      [
-        ...document.querySelectorAll<HTMLElement>(
-          '[data-slot="drawer-content"]',
-        ),
-      ].find((el) => el.checkVisibility());
-    await expect
-      .poll(() => content()?.querySelector("[data-panel-search]"))
-      .toBeTruthy();
-    await expect
-      .poll(() => {
-        const box = content()!;
-        const search = box.querySelector<HTMLElement>("[data-panel-search]")!;
-        const glyph = search.querySelector("svg")!.getBoundingClientRect();
-        const row = box.querySelector<HTMLElement>('[role="option"]')!;
-        const words = document.createRange();
-        const text = [...row.querySelectorAll("*")]
-          .concat(row)
-          .flatMap((el) => [...el.childNodes])
-          .find((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim())!;
-        words.selectNodeContents(text);
-        const b = box.getBoundingClientRect();
-        const s = search.getBoundingClientRect();
-        return [
-          Math.round(s.left - b.left),
-          Math.round(b.right - s.right),
-          Math.abs(
-            Math.round(glyph.left - words.getBoundingClientRect().left),
-          ) <= 1,
-        ];
+  const content = () =>
+    [
+      ...document.querySelectorAll<HTMLElement>('[data-slot="drawer-content"]'),
+    ].find((el) => el.checkVisibility());
+  // Every hairline across the sheet's body (a seen top or bottom border on a box with no side
+  // borders, so a bordered card or a ghost button's clear border is none): how far it stops short
+  // of either edge.
+  const seen = (cs: CSSStyleDeclaration, side: string) =>
+    parseFloat(cs.getPropertyValue(`border-${side.toLowerCase()}-width`)) > 0 &&
+    !/rgba\(.*,\s*0\)$|transparent/.test(
+      cs.getPropertyValue(`border-${side.toLowerCase()}-color`),
+    );
+  const lines = () => {
+    const box = content()!;
+    const b = box.getBoundingClientRect();
+    const body = box.querySelector<HTMLElement>(
+      '[data-slot="list-toolbar-sheet-body"]',
+    )!;
+    return [body, ...body.querySelectorAll<HTMLElement>("*")]
+      .filter((el) => {
+        const cs = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        return (
+          el.checkVisibility() &&
+          r.width > b.width / 2 &&
+          ["Top", "Bottom"].some((side) => seen(cs, side)) &&
+          !["Left", "Right"].some((side) => seen(cs, side))
+        );
       })
-      .toEqual([0, 0, true]);
+      .map((el) => {
+        const r = el.getBoundingClientRect();
+        return `${el.dataset.slot ?? el.tagName} ${Math.round(r.left - b.left)}/${Math.round(b.right - r.right)}`;
+      });
+  };
+  const glyphOnWords = () => {
+    const box = content()!;
+    const search = box.querySelector<HTMLElement>("[data-panel-search]")!;
+    const glyph = search.querySelector("svg")!.getBoundingClientRect();
+    const row = box.querySelector<HTMLElement>('[role="option"]')!;
+    const text = [row, ...row.querySelectorAll("*")]
+      .flatMap((el) => [...el.childNodes])
+      .find((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim())!;
+    const words = document.createRange();
+    words.selectNodeContents(text);
+    return Math.abs(glyph.left - words.getBoundingClientRect().left) <= 1;
+  };
+  const check = async (search: boolean, atLeast: number) => {
+    await expect.poll(() => lines().length).toBeGreaterThanOrEqual(atLeast);
+    await expect
+      .poll(() => lines().filter((line) => !/ 0\/0$/.test(line)))
+      .toEqual([]);
+    if (search) await expect.poll(glyphOnWords).toBe(true);
+  };
+  const close = async () => {
     await userEvent.keyboard("{Escape}");
     await expect.poll(() => content()).toBeUndefined();
-  }
+  };
+  await screen.getByRole("button", { name: "Open filter" }).click();
+  await expect
+    .poll(() => content()?.querySelector("[data-panel-search]"))
+    .toBeTruthy();
+  await check(true, 1);
+  (
+    content()!.querySelector(
+      '[data-slot="add-filter-menu-advanced"]',
+    ) as HTMLElement
+  ).click();
+  await expect
+    .poll(() =>
+      content()?.querySelector('[data-slot="filter-builder-summary"]'),
+    )
+    .toBeTruthy();
+  await check(false, 0);
+  await close();
+  await screen.getByRole("button", { name: "Open sort" }).click();
+  await expect
+    .poll(() => content()?.querySelector("[data-panel-search]"))
+    .toBeTruthy();
+  await check(true, 1);
+  await close();
+  await screen.getByRole("button", { name: "Open sorts" }).click();
+  // sort390: no line over Add sort; the sheet's title is the only "Sort" and Clear is in its head.
+  await expect
+    .poll(() =>
+      content()?.querySelector(
+        '[data-slot="list-toolbar-sheet-header"] [data-slot="sort-builder-clear"]',
+      ),
+    )
+    .toBeTruthy();
+  expect(
+    content()!.querySelector('[data-slot="sort-builder-header"]'),
+  ).toBeNull();
+  await check(false, 0);
+  await close();
 });

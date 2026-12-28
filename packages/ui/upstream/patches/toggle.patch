@@ -51,10 +51,10 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/toggle.tsx b/toggle.tsx
-index 1651768..735a7e7 100644
+index 1651768..ee27431 100644
 --- a/toggle.tsx
 +++ b/toggle.tsx
-@@ -1,44 +1,103 @@
+@@ -1,44 +1,104 @@
 -"use client"
 +"use client";
  
@@ -91,7 +91,7 @@ index 1651768..735a7e7 100644
 +        // track — panel fill, a hairline, a small shadow, the words in full ink — and the other
 +        // words stay muted. In dark the segment is a lighter step instead of a shadow (TBH-5).
 +        segmented:
-+          "border border-transparent bg-transparent font-normal text-muted-foreground aria-pressed:border-border aria-pressed:bg-popover aria-pressed:text-foreground aria-pressed:shadow-xs dark:aria-pressed:border-transparent dark:aria-pressed:bg-foreground/10 dark:aria-pressed:shadow-none",
++          "border border-transparent bg-transparent font-medium text-muted-foreground aria-pressed:border-border aria-pressed:bg-popover aria-pressed:text-foreground aria-pressed:shadow-xs dark:aria-pressed:border-transparent dark:aria-pressed:bg-foreground/10 dark:aria-pressed:shadow-none",
        },
        size: {
          default:
@@ -102,11 +102,12 @@ index 1651768..735a7e7 100644
        },
      },
 +    compoundVariants: [
-+      // One height for the segments at every size: 22px on a 2px track inset, 26px in all.
++      // One height for the segments at every size: 22px on a 2px track inset, 26px in all, with
++      // 12px medium words (TBH-5); 16px under a finger.
 +      {
 +        variant: "segmented",
 +        class:
-+          "h-5.5 min-w-0 rounded-segment px-2 text-sm pointer-coarse:h-10 pointer-coarse:text-base",
++          "h-5.5 min-w-0 rounded-segment px-2 text-xs pointer-coarse:h-10 pointer-coarse:text-base",
 +      },
 +    ],
      defaultVariants: {

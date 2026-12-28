@@ -2791,7 +2791,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.215.0",
-        "integrity": "sha256-DfSQ9u+fdgi/jK5xBNoQefw/qsBuasMjHr3Dt7pS/H8="
+        "integrity": "sha256-maiyAqDpkiIval/UfwL9mKFdnMiqfkMBK+cogHTA6jE="
       }
     },
     {
@@ -2873,7 +2873,7 @@
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
         "version": "0.215.0",
-        "integrity": "sha256-48DYy1WR24iSwmo2EzfjhKBfIzbReuom0L/IEJtHULY="
+        "integrity": "sha256-Jbnd+Xku6xlXeBH0bjMF9zcDNvoRcH+2o43d6bORDxY="
       }
     },
     {
@@ -4605,7 +4605,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.215.0",
-        "integrity": "sha256-/Pb7iEHN2SyE96maYzXPNXF5+OEpgfOLQqHPNDdSh3c="
+        "integrity": "sha256-VuXpAZxhZRtGdRYCI2N0+3istvzKvv4V3Oho68w9iHE="
       }
     },
     {
@@ -28272,7 +28272,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.215.0",
-        "integrity": "sha256-z9jzhYb55u2UIxOsmCKMm89bRkfUN/4Upt4Z7p/tYIA="
+        "integrity": "sha256-SNDmQ7DurR/7u+QI9KvSyASCg8B9wjYqhlECJT68BpU="
       }
     },
     {

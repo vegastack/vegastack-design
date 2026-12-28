@@ -38,6 +38,7 @@ import {
   ListToolbarDrillHeader,
   ListToolbarMenu,
   ListToolbarPopover,
+  ListToolbarSheetDone,
   type ListToolbarLayoutValue,
 } from "@/components/ui/list-toolbar";
 import { toast } from "@/components/ui/toast";
@@ -482,10 +483,12 @@ function RequestFilterMenu({
   trigger,
   filters,
   onPick,
+  onClear,
 }: {
   trigger: React.ReactElement;
   filters: readonly RequestFilter[];
   onPick: (filter: RequestFilter) => void;
+  onClear?: () => void;
 }) {
   const [open, setOpen] = React.useState(false);
   const [field, setField] = React.useState<"status" | "owner" | null>(null);
@@ -494,6 +497,14 @@ function RequestFilterMenu({
     <ListToolbarPopover
       title="Filter"
       trigger={trigger}
+      // On a phone, Clear at the head's end while a filter is set (filter390).
+      sheetAction={
+        onClear && filters.length > 0 ? (
+          <Button variant="ghost" className="font-medium" onClick={onClear}>
+            Clear
+          </Button>
+        ) : undefined
+      }
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
@@ -520,6 +531,7 @@ function RequestFilterMenu({
           <ListToolbarDrillHeader
             title={field === "status" ? "Status" : "Owner"}
             onBack={() => setField(null)}
+            sheetAction={<ListToolbarSheetDone />}
           />
           {values.map((value) => {
             const on = filters.some(
@@ -806,6 +818,7 @@ export function listToolbarTable(): ReactNode {
                 trigger={trigger}
                 filters={filters}
                 onPick={addFilter}
+                onClear={() => setFilters([])}
               />
             ),
           }}
@@ -850,9 +863,10 @@ export function listToolbarTable(): ReactNode {
             count: sorts.length,
             content: (
               <SortBuilder
-                vocabulary={REQUEST_FIELDS.map(({ key, label }) => ({
+                vocabulary={REQUEST_FIELDS.map(({ key, label, icon }) => ({
                   key,
                   label,
+                  icon,
                 }))}
                 value={sorts}
                 onChange={setSorts}

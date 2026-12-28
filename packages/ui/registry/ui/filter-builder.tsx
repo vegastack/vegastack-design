@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.215.0 sha256-/Pb7iEHN2SyE96maYzXPNXF5+OEpgfOLQqHPNDdSh3c=
+// @vegastack filter-builder@0.215.0 sha256-VuXpAZxhZRtGdRYCI2N0+3istvzKvv4V3Oho68w9iHE=
 
 "use client";
 
@@ -27,6 +27,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { FilterChip } from "@/components/ui/filter-row";
 import {
   ListToolbarDrillHeader,
+  ListToolbarSheetHeadContext,
   useInListToolbarSheet,
 } from "@/components/ui/list-toolbar";
 import {
@@ -2830,6 +2831,35 @@ export function SortBuilder({
       ?.querySelector<HTMLElement>('[data-slot="sort-builder-add"]')
       ?.focus();
   });
+  const atMax = value.length >= max || free.length === 0;
+  const listing =
+    !disabled && (value.length === 0 || (picking && !atMax)) && max > 0;
+  // In a phone's sheet (sort390) the sheet's title says "Sort", so the list draws no title of its
+  // own, and Clear stands at the head's end while a sort is set.
+  const inSheet = useInListToolbarSheet();
+  const setSheetHead = React.useContext(ListToolbarSheetHeadContext);
+  const clearAll = React.useRef(() => onChange([]));
+  React.useLayoutEffect(() => {
+    clearAll.current = () => onChange([]);
+  });
+  const sheetClear =
+    inSheet && !readOnly && !disabled && !listing && value.length > 0;
+  React.useLayoutEffect(() => {
+    if (!setSheetHead || !sheetClear) return;
+    setSheetHead({
+      end: (
+        <Button
+          variant="ghost"
+          data-slot="sort-builder-clear"
+          className="font-medium"
+          onClick={() => clearAll.current()}
+        >
+          {labels.clear}
+        </Button>
+      ),
+    });
+    return () => setSheetHead(null);
+  }, [setSheetHead, sheetClear, labels.clear]);
   if (readOnly)
     return (
       <div
@@ -2870,7 +2900,6 @@ export function SortBuilder({
     id: rows.ids[index]!,
     label: labelOf(entry.key),
   }));
-  const atMax = value.length >= max || free.length === 0;
   const add = (key: string) => {
     // `max` holds on every way in: a full list takes no more.
     if (value.length >= max) return;
@@ -2880,7 +2909,7 @@ export function SortBuilder({
   };
   // TBH-6: with no sort the menu is the field list — one click sorts. "Add sort" opens the same
   // list in place, of the fields still free.
-  if (!disabled && (value.length === 0 || (picking && !atMax)) && max > 0)
+  if (listing)
     return (
       <div
         ref={rootRef}
@@ -2888,7 +2917,14 @@ export function SortBuilder({
         data-picking={value.length > 0 ? "" : undefined}
         className={cn("flex min-w-0 flex-col", className)}
       >
-        {value.length > 0 ? (
+        {value.length > 0 && inSheet ? (
+          // A phone's sheet: "‹ Add sort" is the sheet's one head.
+          <ListToolbarDrillHeader
+            title={labels.addSort}
+            backLabel={labels.back}
+            onBack={stopPicking}
+          />
+        ) : value.length > 0 ? (
           <Button
             variant="ghost"
             aria-label={labels.back}
@@ -2916,7 +2952,7 @@ export function SortBuilder({
       data-slot="sort-builder"
       className={cn("flex min-w-0 flex-col", className)}
     >
-      {header ? (
+      {header && !inSheet ? (
         <div
           data-slot="sort-builder-header"
           className="flex h-7 items-center px-2 text-sm font-medium pointer-coarse:h-11"
@@ -3012,14 +3048,21 @@ export function SortBuilder({
       {disabled ? null : (
         <div
           data-slot="sort-builder-foot"
-          className="-mx-1.25 mt-1.25 flex items-center gap-2 border-t border-border px-1.25 pt-1.25"
+          // A line from the popover's edge to edge over Add sort; a phone's sheet draws none
+          // (sort390), Add sort is one more row under the sorts.
+          className={cn(
+            "flex items-center gap-2",
+            !inSheet &&
+              "-mx-1.25 mt-1.25 border-t border-border px-1.25 pt-1.25",
+          )}
         >
           {!atMax ? (
             <Button
               variant="ghost"
               size="sm"
-              // Phone: a 44px row of 16px words with an 18px plus (sort390).
-              className="h-7 w-fit gap-1.5 px-2 text-sm font-normal pointer-coarse:h-11 pointer-coarse:w-full pointer-coarse:justify-start pointer-coarse:gap-3 pointer-coarse:text-base"
+              // Phone: a 44px row of 16px words with an 18px plus (sort390). At 1440 12px medium,
+              // as Add condition (TBH-6).
+              className="h-7 w-fit gap-1.5 px-2 font-medium pointer-coarse:h-11 pointer-coarse:font-normal pointer-coarse:w-full pointer-coarse:justify-start pointer-coarse:gap-3 pointer-coarse:text-base"
               data-slot="sort-builder-add"
               onClick={() => setPicking(true)}
             >
@@ -3035,7 +3078,7 @@ export function SortBuilder({
             </span>
           ) : null}
           {/* One key's own × clears it already: Clear from two keys on (RULES.md). */}
-          {value.length > 1 ? (
+          {value.length > 1 && !inSheet ? (
             <Button
               variant="ghost"
               size="sm"

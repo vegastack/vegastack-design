@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.215.0 sha256-48DYy1WR24iSwmo2EzfjhKBfIzbReuom0L/IEJtHULY=
+// @vegastack add-filter-menu@0.215.0 sha256-Jbnd+Xku6xlXeBH0bjMF9zcDNvoRcH+2o43d6bORDxY=
 
 "use client";
 
@@ -30,6 +30,7 @@ import {
   ListToolbarDrillHeader,
   ListToolbarPopover,
   type ListToolbarPopoverProps,
+  ListToolbarSheetDone,
 } from "@/components/ui/list-toolbar";
 import { FieldCounter } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
@@ -182,6 +183,8 @@ export interface AddFilterMenuLabels {
   operator?: string;
   /** On a phone, a page's head end: closes the sheet, the choices already applied. */
   done?: string;
+  /** On a phone, the list's head end while `onClear` is given. */
+  clear?: string;
 }
 
 const DEFAULT_LABELS: Required<AddFilterMenuLabels> = {
@@ -200,6 +203,7 @@ const DEFAULT_LABELS: Required<AddFilterMenuLabels> = {
   advanced: "Advanced filter",
   operator: "Condition",
   done: "Done",
+  clear: "Clear",
 };
 
 /* ------------------------------------------------------------------------------------------------
@@ -256,6 +260,12 @@ export interface AddFilterMenuProps {
    */
   initialQuery?: string;
   /**
+   * Clears every filter. On a phone, **Clear** stands at the end of the sheet's head on the list
+   * (filter390); pass it only while a filter is set.
+   * @default undefined
+   */
+  onClear?: () => void;
+  /**
    * The component's words.
    * @default English
    */
@@ -303,6 +313,7 @@ export function AddFilterMenu({
   trigger: triggerProp,
   anchor,
   initialQuery = "",
+  onClear,
   labels: labelsProp,
 }: AddFilterMenuProps) {
   const labels = {
@@ -566,14 +577,7 @@ export function AddFilterMenu({
             backLabel={labels.back}
             onBack={() => setPage(null)}
             sheetAction={
-              <Button
-                variant="ghost"
-                data-slot="add-filter-menu-done"
-                onClick={done}
-                className="font-medium"
-              >
-                {labels.done}
-              </Button>
+              <ListToolbarSheetDone>{labels.done}</ListToolbarSheetDone>
             }
             action={
               page === ADVANCED ? (
@@ -813,6 +817,18 @@ export function AddFilterMenu({
       size={page === ADVANCED ? "lg" : "default"}
       open={open}
       onOpenChange={setOpen}
+      sheetAction={
+        onClear ? (
+          <Button
+            variant="ghost"
+            data-slot="add-filter-menu-clear"
+            className="font-medium"
+            onClick={onClear}
+          >
+            {labels.clear}
+          </Button>
+        ) : undefined
+      }
       data-slot="add-filter-menu-content"
       anchor={anchor}
       trigger={

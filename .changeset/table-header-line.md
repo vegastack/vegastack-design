@@ -2,7 +2,7 @@
 "@vegastack/ui": minor
 ---
 
-🧭 **One header for every list and table.** The views lead the row, and Search, Filter, Sort and View options follow as quiet icons before the page's primary. A set tool carries a dot, and its count is in its tooltip ("Filter (2)") and its accessible name; the number no longer shows on the button.
+🔧 **One header for every list and table.** The views lead the row, and Search, Filter, Sort and View options follow as quiet icons before the page's primary. A set tool carries a dot, and its count is in its tooltip ("Filter (2)") and its accessible name; the number no longer shows on the button.
 
 - `ListToolbar` `filter.menu`: Filter opens the page's filter menu (it receives the Filter button as its trigger). The filter row then shows only while a filter or sort is set and goes with the last chip; the first row never moves.
 - `FilterRow`: chips read "Status is Ordered" (`operator`) and carry their ×; the focus moves to the next ×, and back to Filter after the last one. New `sorts` ("↑ Due ×") and `saveView` (Save view with Save for everyone, Save as personal view, Copy link and Reset, shown while the view is changed; `canSaveForEveryone: false` offers only a personal view). Chips that don't fit fold into "+2" on a wide screen; on a phone they scroll and Save view stays at the end. Clear is a text button, shown from two items.

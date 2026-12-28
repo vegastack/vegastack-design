@@ -2324,10 +2324,10 @@
                 "add-filter-menu-advanced-switch",
                 "add-filter-menu-ai",
                 "add-filter-menu-body",
+                "add-filter-menu-clear",
                 "add-filter-menu-content",
                 "add-filter-menu-counter",
                 "add-filter-menu-divider",
-                "add-filter-menu-done",
                 "add-filter-menu-editor",
                 "add-filter-menu-field",
                 "add-filter-menu-input",
@@ -37553,6 +37553,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "ListToolbarSheetDone",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -37651,6 +37660,15 @@
             {
               "name": "data-slot",
               "values": ["list-toolbar-dot", "list-toolbar-mark"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ListToolbarSheetDone": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["list-toolbar-sheet-done"]
             }
           ],
           "cssVariables": []
