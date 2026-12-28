@@ -1,11 +1,13 @@
-// @vegastack floating-cell-editor@0.216.0 sha256-Ay3SDJttYp2tjoEaPyS/X1KJT+NGCMX/dQcovb4332c=
+// @vegastack floating-cell-editor@0.216.0 sha256-i3RfH8dqoXxOQo1JPq+4QqE6vPHiWxPp2WoNAkZ+jU0=
 
 "use client";
 
 import * as React from "react";
 import { createPortal } from "react-dom";
+import { X } from "lucide-react";
 import { cn, FLOATING } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
+import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent } from "@/components/ui/popover";
 
 /* ---
@@ -38,8 +40,10 @@ const MIN_WIDTH: Record<FloatingCellEditorSize, number> = {
   picker: 0,
 };
 
-/** The selection line, both sides. */
-const FRAME_PX = 4;
+/** The current cell's line, both sides. */
+const FRAME_PX = 2;
+/** How far inside the cell the line runs, as at rest. */
+const INSET_PX = 1;
 /** How long after it opens a press on the lock is taken for the end of a double-click. */
 const SETTLE_MS = 350;
 
@@ -169,6 +173,17 @@ export interface FloatingCellEditorProps {
    */
   onDismiss?: () => void;
   /**
+   * Empty the cell and close: shows a × at the editor's end (44px on touch). Leave it unset while
+   * the cell is empty or may not be cleared.
+   * @default undefined
+   */
+  onClear?: () => void;
+  /**
+   * The ×'s accessible name.
+   * @default "Clear"
+   */
+  clearLabel?: string;
+  /**
    * The editor surface's extra classes.
    * @default undefined
    */
@@ -193,6 +208,8 @@ export function FloatingCellEditor({
   children,
   size = "cell",
   onDismiss,
+  onClear,
+  clearLabel = "Clear",
   className,
 }: FloatingCellEditorProps) {
   const host = React.useRef<HTMLSpanElement>(null);
@@ -216,10 +233,11 @@ export function FloatingCellEditor({
       const view = window.visualViewport;
       const top = view?.offsetTop ?? 0;
       setAnchor({
-        left: r.left + startLine,
-        top: r.top,
-        width: r.width - startLine - line(style.borderRightWidth),
-        height: r.height - line(style.borderBottomWidth),
+        left: r.left + startLine + INSET_PX,
+        top: r.top + INSET_PX,
+        width:
+          r.width - startLine - line(style.borderRightWidth) - 2 * INSET_PX,
+        height: r.height - line(style.borderBottomWidth) - 2 * INSET_PX,
         row: r.height,
         sight: { top, bottom: top + (view?.height ?? window.innerHeight) },
         weight: style.fontWeight,
@@ -272,7 +290,7 @@ export function FloatingCellEditor({
   const width = anchor ? Math.max(anchor.width, MIN_WIDTH[size]) : undefined;
   // The row's lines the editor reaches over (a pixel of its own padding never counts as one).
   const rows = anchor
-    ? Math.max(1, Math.ceil((content.height + FRAME_PX - 2) / anchor.row))
+    ? Math.max(1, Math.ceil((content.height + FRAME_PX) / anchor.row))
     : 1;
   const height = anchor ? anchor.height + (rows - 1) * anchor.row : 0;
   // It opens upwards where it has no room under its cell and more above, and stays there: what is
@@ -314,9 +332,9 @@ export function FloatingCellEditor({
               initialFocus={false}
               finalFocus={false}
               className={cn(
-                // The cell itself, being typed in: its selection line, its place, its square corners.
+                // The cell itself, being typed in: its line and its place.
                 // At once: faded in or out, the value would show twice.
-                "group/cell-editor z-50 h-(--editor-height) gap-0 rounded-none border-2 border-info bg-popover bg-none p-0 has-data-refused:border-destructive data-open:animate-none data-closed:animate-none",
+                "group/cell-editor z-50 h-(--editor-height) gap-0 rounded-item border border-muted-foreground bg-popover bg-none p-0 has-data-refused:border-destructive data-open:animate-none data-closed:animate-none",
                 size === "text"
                   ? "w-fit max-w-80 min-w-(--editor-width)"
                   : "w-(--editor-width)",
@@ -338,10 +356,28 @@ export function FloatingCellEditor({
                 } as React.CSSProperties
               }
             >
+              {onClear ? (
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  tabIndex={-1}
+                  aria-label={clearLabel}
+                  data-slot="floating-cell-editor-clear"
+                  // The editor keeps the focus: leaving it would save what is typed first.
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={onClear}
+                  className="absolute end-1 top-[calc((var(--editor-cell)-1.5rem)/2)] z-1 text-muted-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5 pointer-coarse:before:content-['']"
+                >
+                  <X />
+                </Button>
+              ) : null}
               <div
                 ref={measure}
                 // Opened upwards, what the box is taller by is above it: the last line stays on the cell.
-                className="flex min-h-(--editor-cell) min-w-0 shrink-0 flex-col group-data-[side=top]/cell-editor:mt-auto"
+                className={cn(
+                  "flex min-h-(--editor-cell) min-w-0 shrink-0 flex-col group-data-[side=top]/cell-editor:mt-auto",
+                  onClear && "pe-6",
+                )}
                 style={{ paddingInlineStart: anchor.inset }}
               >
                 {children}

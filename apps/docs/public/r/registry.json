@@ -2278,7 +2278,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.216.0",
-        "integrity": "sha256-4hqrSdEhkaIgh1lhCsyhxB9pdNb1xsYiYEilixX5bnI="
+        "integrity": "sha256-vlqIMfr/VfLzBA0I5hYDWh51oqXjSH+gw4ieKA7cTNc="
       }
     },
     {
@@ -2291,9 +2291,11 @@
       ],
       "dependencies": [
         "@vegastack/design@^0.58.0",
-        "@vegastack/design-tokens@^0.58.0"
+        "@vegastack/design-tokens@^0.58.0",
+        "lucide-react"
       ],
       "registryDependencies": [
+        "@vegastack/button",
         "@vegastack/popover"
       ],
       "files": [
@@ -2307,7 +2309,7 @@
         "whenToUse": "An editor too big for its cell (a long text, a picker, a date) that should open over the cell and keep the cell's own face visible; DataGrid uses it for `editing=\"floating\"`.",
         "whenNotToUse": "A pop-up that is not tied to a cell (Popover), or an editor that fits the cell (EditableCell inline).",
         "version": "0.216.0",
-        "integrity": "sha256-Ay3SDJttYp2tjoEaPyS/X1KJT+NGCMX/dQcovb4332c="
+        "integrity": "sha256-i3RfH8dqoXxOQo1JPq+4QqE6vPHiWxPp2WoNAkZ+jU0="
       }
     },
     {
@@ -4105,7 +4107,7 @@
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
         "version": "0.215.0",
-        "integrity": "sha256-hspxh7RlAC96ucN1+3UKfxn5G/AmIruu4R5zpQYWqxc="
+        "integrity": "sha256-NrxhGEvLykZxlhfrs17dAWFi3pof1gF6zkbkXCh+DJY="
       }
     },
     {
@@ -4220,7 +4222,7 @@
         "whenToUse": "Any optimistic inline edit of a single value — grid cells (focusMode=managed), record-page property lists, settings rows — where the write is async and can fail.",
         "whenNotToUse": "Debounced save-as-you-type on a standing form field (AutoSaveInput), or whole forms (Field).",
         "version": "0.215.0",
-        "integrity": "sha256-nBHC2U9VVTDQvsTTWfMOe77CNvEiiIoJGQVb6n72khQ="
+        "integrity": "sha256-zOeZqPlUjIi/nPCo/U4jKLWDxNDZp7bRdkRO14r+Pbo="
       }
     },
     {
@@ -4291,7 +4293,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.216.0",
-        "integrity": "sha256-ny31R8PfuEwxBsm5o/e2VvFxyfKMJfJsqBQUDKgzX/o="
+        "integrity": "sha256-X6SkcK6d1b1U2yU4EtUKH5YjDRAtOyaTq/Rv7C5fneY="
       }
     },
     {
@@ -23588,7 +23590,7 @@
         "whenToUse": "Long values in constrained layouts — table cells, nav labels, IDs/paths.",
         "whenNotToUse": "Essential action text or content that must be fully visible.",
         "version": "0.215.0",
-        "integrity": "sha256-homZGJ9caJeDfXV8ObINJRd/OymXZOL4P1doD6NThi4="
+        "integrity": "sha256-uaFEKSJV/9kdkJ1H0ve1raJszvLOAsbjOvARa0PB/lc="
       }
     },
     {

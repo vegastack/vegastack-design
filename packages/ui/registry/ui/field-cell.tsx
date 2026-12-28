@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.216.0 sha256-ny31R8PfuEwxBsm5o/e2VvFxyfKMJfJsqBQUDKgzX/o=
+// @vegastack field-cell@0.216.0 sha256-X6SkcK6d1b1U2yU4EtUKH5YjDRAtOyaTq/Rv7C5fneY=
 
 "use client";
 
@@ -94,6 +94,7 @@ import { toast } from "@/components/ui/toast";
 import {
   TruncatedText,
   TruncationFocusProvider,
+  useTextLines,
   useTruncationFocusable,
 } from "@/components/ui/truncated-text";
 import { useAnnouncer } from "@/components/ui/use-announcer";
@@ -1268,6 +1269,32 @@ function MentionLine({
   );
 }
 
+/** A long text's lines as they were typed, blank ones left out, each mention its chip. */
+function WrappedMarkdown({ text, lines }: { text: string; lines: number }) {
+  // One line more than shows, so a longer text still ends in its ellipsis.
+  const shown = text
+    .split("\n")
+    .filter((line) => line.trim() !== "")
+    .slice(0, lines + 1);
+  return shown.map((line, at) => (
+    <React.Fragment key={at}>
+      {at > 0 ? "\n" : null}
+      {typedFirstLineParts(line).map((part, index) =>
+        typeof part === "string" ? (
+          part
+        ) : (
+          <InlineChip
+            key={index}
+            kind={part.kind}
+            targetId={part.id}
+            label={part.label}
+          />
+        ),
+      )}
+    </React.Fragment>
+  ));
+}
+
 /** A small adornment on a displayed value: who filled it, where it came from. */
 export interface FieldCellMark {
   /** What it draws (an avatar, an icon), in a 12px box. */
@@ -1374,6 +1401,7 @@ export function FieldCellDisplay({
   const dateFormat = useDateFormat();
   const numbers = useNumberFormat();
   const contact = useContactKit(CONTACT_TYPES.has(type));
+  const lines = useTextLines();
   const cell = variant === "cell";
   // Inside a grid the cell is the tab stop (`TruncationFocusProvider focusable={false}`); a
   // standalone display's checkbox and links are reachable themselves.
@@ -1436,6 +1464,18 @@ export function FieldCellDisplay({
     case "text":
     case "long_text": {
       if (typeof value !== "string" || value === "") return empty;
+      // A grid's wrapped column: every line as it was typed, as many as the row grows to.
+      if (cell && lines > 1)
+        return root(
+          <TruncatedText className="min-h-5 whitespace-pre-wrap wrap-anywhere">
+            {type === "long_text" ? (
+              <WrappedMarkdown text={value} lines={lines} />
+            ) : (
+              value
+            )}
+          </TruncatedText>,
+          "h-auto items-start",
+        );
       // A long text is Markdown: its first line shows as it was typed. In a grid cell each mention
       // is its chip, the line clips at the cell's edge and the whole line shows on hover; anywhere
       // else mentions read as their names.

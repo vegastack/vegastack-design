@@ -1,4 +1,4 @@
-// @vegastack truncated-text@0.215.0 sha256-homZGJ9caJeDfXV8ObINJRd/OymXZOL4P1doD6NThi4=
+// @vegastack truncated-text@0.215.0 sha256-uaFEKSJV/9kdkJ1H0ve1raJszvLOAsbjOvARa0PB/lc=
 
 "use client";
 
@@ -80,6 +80,28 @@ export function TruncationFocusProvider({
       {children}
     </TruncationFocusContext>
   );
+}
+
+const TextLinesContext = React.createContext(1);
+
+/**
+ * How many lines the `TruncatedText`s inside show before they are cut, unless one says so itself:
+ * a grid's wrapped column gives its cells several.
+ */
+export function TextLinesProvider({
+  lines,
+  children,
+}: {
+  /** The lines a text may take. */
+  lines: number;
+  children: React.ReactNode;
+}) {
+  return <TextLinesContext value={lines}>{children}</TextLinesContext>;
+}
+
+/** The lines a text may take here: 1, unless a `TextLinesProvider` gives more. */
+export function useTextLines(): number {
+  return React.useContext(TextLinesContext);
 }
 
 /**
@@ -229,7 +251,7 @@ export interface TruncatedTextProps extends Omit<
    * Number of lines to show before truncating with an ellipsis. `1` truncates
    * to a single line (`truncate`); `>1` clamps to that many lines
    * (`line-clamp-N`, supported up to 6).
-   * @default 1
+   * @default 1, or what a `TextLinesProvider` around it gives
    */
   lines?: number;
   /**
@@ -305,7 +327,7 @@ export interface TruncatedTextProps extends Omit<
  * <TruncatedText position="middle">{email}</TruncatedText>
  */
 export function TruncatedText({
-  lines = 1,
+  lines: linesProp,
   tooltipSide = "top",
   position = "end",
   as: Component = "span",
@@ -315,6 +337,8 @@ export function TruncatedText({
   ref,
   ...props
 }: TruncatedTextProps) {
+  const ambientLines = useTextLines();
+  const lines = linesProp ?? ambientLines;
   // Track the measured node as STATE (not a ref) so the effect re-runs when the element
   // remounts — e.g. when overflow flips it from a bare element into <TooltipTrigger render=>,
   // React mounts a fresh node; a deps-gated ref effect would keep observing the detached one.

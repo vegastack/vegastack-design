@@ -1,4 +1,4 @@
-// @vegastack editable-cell@0.215.0 sha256-nBHC2U9VVTDQvsTTWfMOe77CNvEiiIoJGQVb6n72khQ=
+// @vegastack editable-cell@0.215.0 sha256-zOeZqPlUjIi/nPCo/U4jKLWDxNDZp7bRdkRO14r+Pbo=
 
 "use client";
 
@@ -957,14 +957,17 @@ function InlineTextBody({
         aria-hidden={isEditing ? true : undefined}
         className={cn(
           "min-w-0 has-data-[slot=contact-value]:flex-1",
-          wrapping
-            ? "wrap-break-word whitespace-pre-wrap"
-            : isEditing
-              ? "overflow-hidden whitespace-pre"
-              : // A squeezed DataList wraps its cells rather than clipping them, and a value in a
-                // `PropertyValue` wraps: a record's Details never cut a value. The pixel above and
-                // below is a choice's 22px tag on the 20px line, which `truncate` would cut.
-                "-my-px truncate py-px in-data-squeezed:wrap-anywhere in-data-squeezed:whitespace-normal in-data-[slot=property-value]:wrap-break-word in-data-[slot=property-value]:whitespace-normal",
+          wrapping && measureOnContact && !isEditing
+            ? // A grid's wrapped column: its rows grow to six lines.
+              "line-clamp-6 wrap-anywhere whitespace-pre-wrap"
+            : wrapping
+              ? "wrap-break-word whitespace-pre-wrap"
+              : isEditing
+                ? "overflow-hidden whitespace-pre"
+                : // A squeezed DataList wraps its cells rather than clipping them, and a value in a
+                  // `PropertyValue` wraps: a record's Details never cut a value. The pixel above and
+                  // below is a choice's 22px tag on the 20px line, which `truncate` would cut.
+                  "-my-px truncate py-px in-data-squeezed:wrap-anywhere in-data-squeezed:whitespace-normal in-data-[slot=property-value]:wrap-break-word in-data-[slot=property-value]:whitespace-normal",
           // While editing the text is the field's invisible sizer: it holds the draft.
           isEditing && "invisible",
           !isEditing && !hasDisplayValue && "text-muted-foreground",
@@ -1640,6 +1643,8 @@ export interface EditableCellRestProps {
    * @default false
    */
   readOnlyHint?: boolean;
+  /** A long value wraps, up to six lines, as `EditableCell`'s in a grid. @default false */
+  wrap?: boolean;
   /** Extra classes for the root. @default undefined */
   className?: string;
   /** The display element (a callback ref may return a cleanup). @default undefined */
@@ -1660,6 +1665,8 @@ const REST_TEXT_CLASS = cn(
   "min-w-0 has-data-[slot=contact-value]:flex-1",
   "-my-px truncate py-px in-data-squeezed:wrap-anywhere in-data-squeezed:whitespace-normal in-data-[slot=property-value]:wrap-break-word in-data-[slot=property-value]:whitespace-normal",
 );
+const REST_WRAP_CLASS =
+  "min-w-0 line-clamp-6 wrap-anywhere whitespace-pre-wrap has-data-[slot=contact-value]:flex-1";
 const REST_TEXT_EMPTY_CLASS = cn(REST_TEXT_CLASS, "text-muted-foreground");
 
 /** Whether the value is clipped, published the way the full cell publishes it: as the title. */
@@ -1696,6 +1703,7 @@ export function EditableCellRest({
   onStartEditing,
   emptyText = "Edit value",
   readOnlyHint = false,
+  wrap = false,
   className,
   ref: forwardedRef,
 }: EditableCellRestProps) {
@@ -1776,7 +1784,13 @@ export function EditableCellRest({
       <span
         id={id}
         data-slot="editable-cell-text"
-        className={hasDisplayValue ? REST_TEXT_CLASS : REST_TEXT_EMPTY_CLASS}
+        className={
+          !hasDisplayValue
+            ? REST_TEXT_EMPTY_CLASS
+            : wrap
+              ? REST_WRAP_CLASS
+              : REST_TEXT_CLASS
+        }
       >
         {hasDisplayValue
           ? renderValue

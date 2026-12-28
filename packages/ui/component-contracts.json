@@ -31122,10 +31122,11 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/floating-cell-editor",
-      "registryDependencies": ["@vegastack/popover"],
+      "registryDependencies": ["@vegastack/popover", "@vegastack/button"],
       "npmDependencies": [
         "@vegastack/design@^0.58.0",
-        "@vegastack/design-tokens@^0.58.0"
+        "@vegastack/design-tokens@^0.58.0",
+        "lucide-react"
       ],
       "invariants": [
         "The double-click that opens a cell editor never dismisses it; only a settled press does"
@@ -31158,7 +31159,10 @@
             },
             {
               "name": "data-slot",
-              "values": ["floating-cell-editor-face"]
+              "values": [
+                "floating-cell-editor-clear",
+                "floating-cell-editor-face"
+              ]
             }
           ],
           "cssVariables": [
@@ -67002,6 +67006,24 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Hooks render nothing and expose no ref contract."
+          }
+        },
+        {
+          "name": "TextLinesProvider",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/truncated-text.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "useTextLines",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/truncated-text.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],

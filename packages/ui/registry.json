@@ -2043,9 +2043,10 @@
       "categories": ["data"],
       "dependencies": [
         "@vegastack/design@^0.58.0",
-        "@vegastack/design-tokens@^0.58.0"
+        "@vegastack/design-tokens@^0.58.0",
+        "lucide-react"
       ],
-      "registryDependencies": ["@vegastack/popover"],
+      "registryDependencies": ["@vegastack/button", "@vegastack/popover"],
       "files": [
         {
           "path": "packages/ui/registry/ui/floating-cell-editor.tsx",

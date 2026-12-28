@@ -86,7 +86,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/dropdown-menu.tsx b/dropdown-menu.tsx
-index 13d14a6..be450b9 100644
+index 13d14a6..e5bdd81 100644
 --- a/dropdown-menu.tsx
 +++ b/dropdown-menu.tsx
 @@ -1,20 +1,91 @@
@@ -391,7 +391,7 @@ index 13d14a6..be450b9 100644
  }
  
  function DropdownMenuSubContent({
-@@ -134,14 +271,17 @@ function DropdownMenuSubContent({
+@@ -134,14 +271,42 @@ function DropdownMenuSubContent({
    return (
      <DropdownMenuContent
        data-slot="dropdown-menu-sub-content"
@@ -408,15 +408,48 @@ index 13d14a6..be450b9 100644
      />
 -  )
 +  );
++}
++
++/** `Switch`'s look in a row that is itself the control. */
++function MenuSwitch({ on }: { on: boolean }) {
++  return (
++    <span
++      aria-hidden
++      data-slot="dropdown-menu-checkbox-item-switch"
++      className={cn(
++        "ms-auto inline-flex h-4.5 w-8 shrink-0 items-center rounded-full border border-transparent transition-colors duration-instant ease-standard",
++        on
++          ? "bg-primary"
++          : "border-control-boundary bg-control-boundary bg-clip-padding dark:bg-transparent",
++      )}
++    >
++      <span
++        className={cn(
++          "block size-4 rounded-full bg-background transition-transform duration-instant ease-standard",
++          on
++            ? "translate-x-3.5 rtl:-translate-x-3.5 dark:bg-primary-foreground"
++            : "dark:bg-muted-foreground",
++        )}
++      />
++    </span>
++  );
  }
  
  function DropdownMenuCheckboxItem({
-@@ -151,31 +291,48 @@ function DropdownMenuCheckboxItem({
+@@ -149,33 +314,65 @@ function DropdownMenuCheckboxItem({
+   children,
+   checked,
    inset,
++  indicator = "check",
    ...props
  }: MenuPrimitive.CheckboxItem.Props & {
 -  inset?: boolean
 +  inset?: boolean;
++  /**
++   * What shows that it is on: a ✓, or a switch that shows both states (one setting among actions).
++   * @default "check"
++   */
++  indicator?: "check" | "switch";
  }) {
 +  const description = useItemDescriptionId(props["aria-describedby"]);
 +  const density = React.useContext(DropdownMenuDensityContext);
@@ -442,6 +475,7 @@ index 13d14a6..be450b9 100644
 +        className={cn(
 +          "relative flex min-w-0 items-center gap-1.5 rounded-item py-1 pe-8 ps-2 text-sm pointer-coarse:touch-row pointer-coarse:ps-3 pointer-coarse:pe-10 pointer-coarse:data-inset:ps-11 outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7.5 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
 +          density === "compact" && "min-h-8 gap-3",
++          indicator === "switch" && "pe-2 pointer-coarse:pe-3",
 +          className,
 +        )}
 +        checked={checked}
@@ -455,34 +489,42 @@ index 13d14a6..be450b9 100644
 -      {children}
 -    </MenuPrimitive.CheckboxItem>
 -  )
-+        <span
-+          className={cn(
-+            "pointer-events-none absolute end-2 top-1.5 flex items-center justify-center pointer-coarse:inset-y-0 pointer-coarse:end-3",
-+            // Compact rows are 32px: the ✓ stays centred.
-+            density === "compact" && "top-2",
-+          )}
-+          data-slot="dropdown-menu-checkbox-item-indicator"
-+        >
-+          <MenuPrimitive.CheckboxItemIndicator>
-+            {density === "compact" ? (
-+              <CheckIcon
-+                data-icon-tone=""
-+                strokeWidth={1.5}
-+                className="size-4 text-check"
-+              />
-+            ) : (
-+              <CheckIcon className="size-4" />
++        {indicator === "switch" ? (
++          <>
++            {children}
++            <MenuSwitch on={checked === true} />
++          </>
++        ) : null}
++        {indicator === "switch" ? null : (
++          <span
++            className={cn(
++              "pointer-events-none absolute end-2 top-1.5 flex items-center justify-center pointer-coarse:inset-y-0 pointer-coarse:end-3",
++              // Compact rows are 32px: the ✓ stays centred.
++              density === "compact" && "top-2",
 +            )}
-+          </MenuPrimitive.CheckboxItemIndicator>
-+        </span>
-+        {children}
++            data-slot="dropdown-menu-checkbox-item-indicator"
++          >
++            <MenuPrimitive.CheckboxItemIndicator>
++              {density === "compact" ? (
++                <CheckIcon
++                  data-icon-tone=""
++                  strokeWidth={1.5}
++                  className="size-4 text-check"
++                />
++              ) : (
++                <CheckIcon className="size-4" />
++              )}
++            </MenuPrimitive.CheckboxItemIndicator>
++          </span>
++        )}
++        {indicator === "switch" ? null : children}
 +      </MenuPrimitive.CheckboxItem>
 +    </ItemDescriptionContext.Provider>
 +  );
  }
  
  function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
-@@ -184,39 +341,67 @@ function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
+@@ -184,39 +381,67 @@ function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
        data-slot="dropdown-menu-radio-group"
        {...props}
      />
@@ -572,7 +614,7 @@ index 13d14a6..be450b9 100644
  }
  
  function DropdownMenuSeparator({
-@@ -226,26 +411,66 @@ function DropdownMenuSeparator({
+@@ -226,26 +451,66 @@ function DropdownMenuSeparator({
    return (
      <MenuPrimitive.Separator
        data-slot="dropdown-menu-separator"
@@ -582,8 +624,8 @@ index 13d14a6..be450b9 100644
      />
 -  )
 +  );
- }
- 
++}
++
 +/** Named keys that are one cap ("Esc"), as `Kbd` writes them. */
 +const NAMED_KEY =
 +  /^(?:esc|escape|tab|enter|return|space|del|delete|backspace|home|end|f\d{1,2})$/i;
@@ -599,8 +641,8 @@ index 13d14a6..be450b9 100644
 +  return glyphs.length === 1 || /[^\p{L}\p{N}\p{P}\s]/u.test(text)
 +    ? glyphs
 +    : null;
-+}
-+
+ }
+ 
 +/**
 + * OVL-24: the item's keyboard shortcut as `Kbd` chips, the same hint the tooltip draws. Pass
 + * `keys` (a binding such as `"mod+k"`, shown in the reader's platform glyphs through
@@ -646,7 +688,7 @@ index 13d14a6..be450b9 100644
  }
  
  export {
-@@ -264,4 +489,4 @@ export {
+@@ -264,4 +529,4 @@ export {
    DropdownMenuSub,
    DropdownMenuSubTrigger,
    DropdownMenuSubContent,
