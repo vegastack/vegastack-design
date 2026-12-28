@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu-form@0.219.0 sha256-hTFlni/nViMbifd+Ce2ZjskZ0cjyHwz46hm2J3i4UHU=
+// @vegastack dropdown-menu-form@0.221.0 sha256-KECCiplozmYtnjIltAIs28J5z1U1kP07DYE4xHLQJLk=
 
 "use client";
 
@@ -176,6 +176,17 @@ export interface DropdownMenuInputProps extends React.ComponentProps<
    * @default undefined
    */
   error?: React.ReactNode;
+  /**
+   * A control at the field's end, inside its border (a dictation mic): it keeps its own keys.
+   * @default undefined
+   */
+  trailing?: React.ReactNode;
+  /**
+   * `accent`: the field of an AI action, 38px high with a purple border (50px with 16px text on a
+   * coarse pointer, as in a phone's sheet).
+   * @default "default"
+   */
+  tone?: "default" | "accent";
 }
 
 /**
@@ -183,7 +194,8 @@ export interface DropdownMenuInputProps extends React.ComponentProps<
  * with the rows in a `role="menu"` of their own): its keys stay its own (typing,
  * arrows, Home and End), apart from Escape and Tab, and with `passArrows` the vertical arrows.
  * An `error` shows under it. When a pointer passes over the rows and leaves them, the field that
- * had the focus gets it back.
+ * had the focus gets it back. `trailing` puts a control at its end; `tone="accent"` is the purple
+ * field of an AI action ("Describe the change", with its mic).
  *
  * @example
  * <DropdownMenuInput passArrows aria-label="Name" value={name} onChange={(e) => setName(e.target.value)} error={nameError} />
@@ -192,6 +204,8 @@ export function DropdownMenuInput({
   passArrows = false,
   onKeyDown,
   error,
+  trailing,
+  tone = "default",
   ref,
   className,
   ...props
@@ -206,22 +220,52 @@ export function DropdownMenuInput({
     [props["aria-describedby"], hasError ? errorId : null]
       .filter(Boolean)
       .join(" ") || undefined;
+  const field = (
+    <Input
+      ref={inputRef}
+      data-slot="dropdown-menu-input"
+      data-tone={tone === "accent" ? "accent" : undefined}
+      onKeyDown={(event) => {
+        stopMenuTyping(event, passArrows);
+        onKeyDown?.(event);
+      }}
+      {...props}
+      aria-invalid={hasError ? true : props["aria-invalid"]}
+      aria-describedby={describedBy}
+      // As wide as a row's fill, its text on the rows' own left line.
+      className={cn(
+        "px-1.75",
+        tone === "accent" &&
+          // One purple edge at rest, under the pointer and with the caret: the field's own steps
+          // take the accent's ink.
+          "h-9.5 px-2.75 not-aria-invalid:border-tag-purple-text in-[[data-slot=dropdown-menu-input-group]]:mb-0 mb-1.5 [--input-hover:var(--tag-purple-text)] [--input-focus:var(--tag-purple-text)] pointer-coarse:h-12.5 pointer-coarse:px-3.5 pointer-coarse:text-base",
+        trailing != null && "pe-10 pointer-coarse:pe-12",
+        className,
+      )}
+    />
+  );
   // A fragment, so the error coming and going never remounts the field (focus and caret stay).
   return (
     <>
-      <Input
-        ref={inputRef}
-        data-slot="dropdown-menu-input"
-        onKeyDown={(event) => {
-          stopMenuTyping(event, passArrows);
-          onKeyDown?.(event);
-        }}
-        {...props}
-        aria-invalid={hasError ? true : props["aria-invalid"]}
-        aria-describedby={describedBy}
-        // As wide as a row's fill, its text on the rows' own left line.
-        className={cn("px-1.75", className)}
-      />
+      {trailing != null ? (
+        <div
+          data-slot="dropdown-menu-input-group"
+          // The accent field stands 6px over the rows under it.
+          className={cn("relative w-full", tone === "accent" && "mb-1.5")}
+        >
+          {field}
+          <span
+            data-slot="dropdown-menu-input-trailing"
+            // Its keys are its own, never the menu's typeahead.
+            onKeyDown={(event) => event.stopPropagation()}
+            className="absolute inset-y-0 end-1 flex items-center pointer-coarse:end-2"
+          >
+            {trailing}
+          </span>
+        </div>
+      ) : (
+        field
+      )}
       {hasError ? (
         <p
           id={errorId}

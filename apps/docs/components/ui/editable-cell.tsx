@@ -1,4 +1,4 @@
-// @vegastack editable-cell@0.220.0 sha256-h1G+nVJGGgcvL5lZWK4c1+7MaLZHVPLYUyOZm5KG47g=
+// @vegastack editable-cell@0.221.0 sha256-F6rsq4YYpRv2lDM102oYftnToCsqzrUv/sVnm7hpZJI=
 
 "use client";
 
@@ -29,6 +29,7 @@ import {
   type DateFormat,
 } from "@/lib/date-time";
 import { decimalMark, readNumber } from "@/lib/number-format";
+import { useHydrated } from "@/lib/server-label";
 import { useDateFormat } from "@/components/ui/relative-time";
 import type { AutoSaveStatus } from "@/components/ui/auto-save-input";
 import {
@@ -821,6 +822,35 @@ function InlineTextBody({
   };
 
   const press = useHintPress();
+  // Rendered on the server, the value shows before its code is here: until then a press can't
+  // open the field. The pointer shows progress and a pressed value greys; once live, the press
+  // opens the field with the caret where it landed (the browser's selection keeps that point).
+  const live = useHydrated();
+  const waiting = interactive && !disabled && !readOnlyHint && !live;
+  const displayNode = React.useRef<HTMLSpanElement | null>(null);
+  const setDisplay = React.useMemo(
+    () => mergeRefs(displayNode, edit.displayRef),
+    [edit.displayRef],
+  );
+  React.useLayoutEffect(() => {
+    const node = displayNode.current;
+    if (!live || !node || document.activeElement !== node) return;
+    if (readOnly || disabled || readOnlyHint) return;
+    const selection = document.getSelection();
+    if (!selection?.isCollapsed || !selection.focusNode) return;
+    if (!node.contains(selection.focusNode)) return;
+    const range = document.createRange();
+    range.setStart(selection.focusNode, selection.focusOffset);
+    const rect = range.getClientRects()[0];
+    if (!rect) return;
+    edit.start({
+      clientX: rect.left,
+      clientY: rect.top + rect.height / 2,
+      detail: 1,
+    });
+    // Once, when the part goes live.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [live]);
   const activate = (event: React.MouseEvent<HTMLElement>, open: boolean) => {
     // `cell`: only the text starts an edit; a click beside it bubbles on to the row.
     const textNode = textRef.current;
@@ -865,8 +895,10 @@ function InlineTextBody({
 
   return (
     <span
-      ref={edit.displayRef}
+      ref={setDisplay}
       data-slot="editable-cell-display"
+      data-waiting={waiting ? "" : undefined}
+      aria-busy={waiting || undefined}
       data-editing={isEditing ? "" : undefined}
       data-read-only-hint={readOnlyHint && interactive ? "" : undefined}
       data-variant={fill ? "cell" : wrapping ? "wrap" : "inline"}
@@ -942,7 +974,9 @@ function InlineTextBody({
         // No fill at rest, on hover or while editing: the text cursor is the only pointer
         // affordance. Keyboard focus on the resting value keeps base.css's focus tint (FOC-13) —
         // the one cue a keyboard user has; a click goes straight to the transparent field.
-        interactive && !disabled && !readOnlyHint && "cursor-text",
+        interactive && !disabled && !readOnlyHint && !waiting && "cursor-text",
+        waiting &&
+          "cursor-progress focus:text-muted-foreground focus:transition-colors focus:duration-quick",
         // Not the browser's `auto`, which is a text cursor over text.
         interactive && !disabled && readOnlyHint && "cursor-default",
         // FRM-4: no `pointer-events-none` for disabled. A disabled cell stays hoverable so a

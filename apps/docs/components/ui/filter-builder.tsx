@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.219.0 sha256-/o3pOMcu4OVbbcezO52cVks6LoTxUzUTwv4qqzgJ0pw=
+// @vegastack filter-builder@0.221.0 sha256-yNpXgJfqLUmTpaCHJCHMulpkviVJYQmTHrp8iqT4Ltw=
 
 "use client";
 
@@ -66,15 +66,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-
-/**
- * Where a surface that holds a `FilterBuilder` wants its "Match all | Match any" switch: the
- * element at the end of its own header (Filter › Advanced filter's drill header). Unset, the
- * builder draws the switch in its own head.
- */
-export const FilterBuilderHeadContext = React.createContext<HTMLElement | null>(
-  null,
-);
+import { FilterBuilderHeadContext } from "@/components/ui/list-toolbar-context";
 
 /* ---
 `FilterBuilder` (the `filter-bar-managed` item) is the condition builder a list's

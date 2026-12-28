@@ -1,4 +1,4 @@
-// @vegastack comments@0.219.0 sha256-jDFskTa62Etlx1sGpGBNi2CWB5VW3qPR+50HqNHZMdk=
+// @vegastack comments@0.221.0 sha256-sqAAmRFNffDIYloSv/Jl7nyuLw4d/KYJyz0G5ocG83E=
 
 "use client";
 
@@ -350,7 +350,7 @@ export interface CommentItemProps {
   editDefaultValue?: string;
   /**
    * Called with the comment's id and the edit box's text on every change while editing, and with
-   * `null` when editing ends (the save succeeded, or Cancel/Escape) — e.g. to guard an unsaved
+   * `null` when editing ends (the save succeeded, Cancel, or Escape with nothing changed) — e.g. to guard an unsaved
    * edit. @default undefined
    */
   onEditValueChange?: (commentId: string, value: string | null) => void;
@@ -429,7 +429,7 @@ const CommentRowContext = React.createContext<
  * with hover actions at its end (✓ Resolve with `onResolve`, add reaction, and a ⋯ menu — Reply on
  * a touch screen, Copy link, Copy text, Edit, Delete — for what the viewer may do), then the
  * Markdown body, its files and its reaction pills. Edit turns the body into a compact box and the header actions into ✕ Cancel and
- * ✓ Save (disabled while empty or unchanged); Cmd/Ctrl+Enter saves and Escape cancels. Delete is
+ * ✓ Save (disabled while empty or unchanged); Cmd/Ctrl+Enter saves; Escape keeps changed words, and only Cancel throws them away. Delete is
  * immediate — the host offers Undo.
  *
  * @example
@@ -928,7 +928,7 @@ export function CommentItem({
                 >
                   <X aria-hidden />
                 </TooltipTrigger>
-                <TooltipContent>Cancel · Esc</TooltipContent>
+                <TooltipContent>Cancel</TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger
@@ -1049,7 +1049,12 @@ export function CommentItem({
                   onEditValueChange?.(comment.id, value);
                 }}
                 onSubmit={(value) => void save(value)}
-                onRevert={cancel}
+                // Escape keeps changed words in the box; with nothing changed (and nothing typed
+                // still waiting for the editor) it ends the edit.
+                onEscape={() => {
+                  if (editBox.current?.pendingInput()) return;
+                  if (draft.trim() === comment.body.trim()) cancel();
+                }}
                 sending={saving}
                 invalid={shownError !== null}
                 describedBy={
@@ -1415,8 +1420,10 @@ function CommentBox({
   const ownHandle = React.useRef<TextEditHandle>(null);
   const handle = handleRef ?? ownHandle;
   React.useEffect(() => {
-    // Through the handle: it keeps the caret after the text while the editor loads.
-    if (autoFocus) handle.current?.focus("end");
+    // Through the handle: it keeps the caret after the text while the editor loads. A press made
+    // in the box before it was live already put the caret where the person wants it.
+    if (autoFocus && !ref.current?.contains(document.activeElement))
+      handle.current?.focus("end");
   }, [autoFocus, handle]);
   // Read-only while saving drops the caret: a failed save (the box stays) puts it back.
   const hadFocus = React.useRef(false);
@@ -1511,8 +1518,8 @@ function CommentBox({
     onValueChange,
     onSubmit,
     onRevert,
-    // Escape never throws away an unsent comment or reply; editing a posted one reverts.
-    escapeBehavior: layout === "edit" ? ("revert" as const) : ("blur" as const),
+    // Escape never throws away typed words, an edit's neither: only Cancel does.
+    escapeBehavior: "blur" as const,
     saving: busy || sending,
     readOnly: sending,
     disabled,
@@ -3248,7 +3255,7 @@ export function CommentThread({
                 generation === 0 ? composer?.defaultValue : undefined
               }
               placeholder={
-                composer?.placeholder ?? (panel ? "Reply" : "Leave a reply…")
+                composer?.placeholder ?? (panel ? "Reply" : "Reply…")
               }
               onValueChange={(value) => {
                 setDraft(value);

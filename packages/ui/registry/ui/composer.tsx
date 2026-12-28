@@ -1,4 +1,4 @@
-// @vegastack composer@0.219.0 sha256-ndKO9U6OvyH+LG8s7xta76pNEvR1Cp1edfR6FYdx++c=
+// @vegastack composer@0.221.0 sha256-6xnkTti+HpV/eK6BXzvrNh2U0SFAOlTU0btjFxgmKpw=
 
 "use client";
 
@@ -492,6 +492,12 @@ export interface ComposerProps extends Omit<
   lead?: React.ReactNode;
   /** `sm` beside a page's text: 28px controls and a tighter card. @default "default" */
   size?: ComposerSize;
+  /**
+   * A line only, no drop: for a box that stands in a row with other controls (a start page's ask
+   * beside its button).
+   * @default false
+   */
+  flat?: boolean;
   /** The starting text, as Markdown: a restored draft. @default undefined */
   defaultValue?: string;
   /** Every change of the text, as Markdown, and `""` once it sent. @default undefined */
@@ -579,6 +585,7 @@ export function Composer({
   maxLengthMessage,
   lead,
   size = "default",
+  flat = false,
   defaultValue,
   onValueChange,
   autoFocus = false,
@@ -1126,7 +1133,7 @@ export function Composer({
               // One radius; the hairline darkens a little while the text has focus (FOC-14's
               // text-entry cue). Nothing on it ever turns red: a failed send says so under it.
               "group/composer @container/composer relative flex min-w-0 flex-col justify-end overflow-clip rounded-overlay corner-scope",
-              composerSurfaceVariants(),
+              composerSurfaceVariants({ flat }),
               disabled && "bg-muted/40",
             )}
             onFocus={(event) => {
@@ -2187,6 +2194,12 @@ export interface ComposerInputProps {
   onFileUpload?: TextEditProps["onFileUpload"];
   /** An upload into the text failed. @default undefined */
   onUploadError?: TextEditProps["onUploadError"];
+  /**
+   * The words' size: `sm` (14px, a thread's reply box), `base` (16px) or `lg` (18px, a start page's
+   * one big ask). Its placeholder and its line height follow.
+   * @default "sm"
+   */
+  textSize?: "sm" | "base" | "lg";
   /** Extra classes on the text's container. @default undefined */
   className?: string;
 }
@@ -2219,6 +2232,7 @@ export function ComposerInput({
   onImageUpload,
   onFileUpload,
   onUploadError,
+  textSize = "sm",
   className,
 }: ComposerInputProps) {
   const composer = useComposer("ComposerInput");
@@ -2311,6 +2325,11 @@ export function ComposerInput({
             // Turned off, its words say why ("William is paused"): the box's muted wash carries the
             // state, and the words stay in the muted ink at full strength, never faded (C24).
             composer.disabled && "opacity-100",
+            // The words carry the prose root's own size: set on the read view and the editor.
+            textSize === "base" &&
+              "[&_.tiptap]:text-base [&_[data-slot=text-edit-read]]:text-base",
+            textSize === "lg" &&
+              "[&_.tiptap]:text-lg [&_[data-slot=text-edit-read]]:text-lg",
             className,
           )}
         />
@@ -2462,6 +2481,12 @@ export interface ComposerIconButtonProps extends Omit<
   "aria-label": string;
   /** Shows on hover and focus. Leave it off when a menu renders the button. @default undefined */
   tooltip?: React.ReactNode;
+  /**
+   * Where the tooltip shows: `bottom` keeps it off the box's words (a box that opens empty on a
+   * start page).
+   * @default "top"
+   */
+  tooltipSide?: "top" | "bottom";
 }
 
 /**
@@ -2473,6 +2498,7 @@ export interface ComposerIconButtonProps extends Omit<
  */
 export function ComposerIconButton({
   tooltip,
+  tooltipSide = "top",
   disabled,
   className,
   ...props
@@ -2493,7 +2519,7 @@ export function ComposerIconButton({
   return (
     <Tooltip>
       <TooltipTrigger render={button} />
-      <TooltipContent>{tooltip}</TooltipContent>
+      <TooltipContent side={tooltipSide}>{tooltip}</TooltipContent>
     </Tooltip>
   );
 }
@@ -2907,7 +2933,7 @@ export interface ComposerMicProps {
   disabled?: boolean;
   /**
    * The buttons' names, and what a screen reader hears once as it starts listening.
-   * @default { speak: "Speak", stop: "Stop", cancel: "Discard what you said", listening: "Listening" }
+   * @default { speak: "Speak", stop: "Stop", cancel: "Discard recording", listening: "Listening" }
    */
   labels?: {
     speak?: string;
@@ -2950,7 +2976,7 @@ export function ComposerMic({
     latest.current = { onToggle, onCancel };
   });
   const cancels = !!onCancel;
-  const cancelLabel = labels?.cancel ?? "Discard what you said";
+  const cancelLabel = labels?.cancel ?? "Discard recording";
   React.useLayoutEffect(() => {
     report({
       state,
@@ -3046,10 +3072,10 @@ function ActionButton({
             onClick={onClick}
             className={cn(
               "relative shrink-0 overflow-hidden group-data-[size=sm]/composer:size-7 [&_svg:not([class*='size-'])]:size-4.5 group-data-[size=sm]/composer:[&_svg:not([class*='size-'])]:size-4",
-              // An empty box's Send is the row's quiet circle, not a faded primary, so Button's own
-              // disabled fade is turned off here.
+              // An empty box's Send is the row's quiet circle (a pale disc, a grey arrow), not a
+              // faded primary, so Button's own disabled fade is turned off here.
               !primary &&
-                "bg-state-selected text-foreground data-disabled:not-data-loading:opacity-100",
+                "bg-muted text-muted-foreground data-disabled:not-data-loading:opacity-100",
             )}
           />
         }

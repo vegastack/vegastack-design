@@ -1,4 +1,4 @@
-// @vegastack data-list@0.219.0 sha256-n4z/NtVZoGOGVVpekCcHW3GLKOR/MDV1xSrgmtc5fWk=
+// @vegastack data-list@0.221.0 sha256-XcWW0gQ5a4xdrC1FpQTRlUpNU0PPZcNqJWzE7rUuDHg=
 
 "use client";
 
@@ -1811,12 +1811,9 @@ export type DataListLoadMoreProps = Omit<LoadMoreProps, "className" | "ref">;
  */
 const PHONE_HEADER_CLASS =
   "pointer-coarse:@max-[30rem]/data-list:[&>thead:not(:focus-within)]:sr-only";
-/**
- * The checkboxes, likewise; a keyboard's focus on one shows its cell. A grey row's box cell is hidden
- * the same way, so it keeps its column: gone, the next page's grey rows would shift the rows above.
- */
+/** The checkboxes, likewise; a keyboard's focus on one shows its cell. */
 const PHONE_BOXES_CLASS =
-  "pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-table-selection-cell]:not(:focus-within)]:sr-only pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-list-skeleton-row]>td:first-child]:sr-only";
+  "pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-table-selection-cell]:not(:focus-within)]:sr-only pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-list-skeleton-row]>td:first-child]:hidden";
 /** The hidden checkboxes' row starts at the next cell: on the page's edge, its fill rounded there. */
 const PHONE_BOXES_EDGE_CLASS =
   "pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-table-selection-cell]:not(:focus-within)+:is(td,th)]:ps-0 pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-table-selection-cell]:not(:focus-within)+td]:before:rounded-s-item pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-list-skeleton-row]>td:first-child+td]:ps-0";
@@ -4172,7 +4169,6 @@ export function DataList<T>({
                 rowButton={visibleColumns.some((col) => col.interactive)}
                 lines={loadingLines}
                 cell={skeletonCell}
-                fit
               />
             </TableBody>
           ) : null}

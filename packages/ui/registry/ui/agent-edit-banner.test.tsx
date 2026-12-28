@@ -204,6 +204,6 @@ test("more agents: the line ends with +N more agents, a popover with each one's 
   expect(items[2]!.dataset.status).toBe("refused");
   expect(items[2]!.querySelector(ACTION)).toBeNull();
   expect(items[2]!.textContent).toContain(
-    "Couldn't undo only Gemini's changes because people edited the page since.",
+    "Couldn't undo Gemini's changes. The page was edited since.",
   );
 });

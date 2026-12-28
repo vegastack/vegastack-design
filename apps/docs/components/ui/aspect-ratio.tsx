@@ -1,4 +1,4 @@
-// @vegastack aspect-ratio@0.219.0 sha256-PNghnfG91CJvYiwG5zpzSsDOnt0tRtTSxitZQ+mpu3U=
+// @vegastack aspect-ratio@0.221.0 sha256-k52flfVbd04t4NX/x/qHSNr5mtXthJz6vUc0IBYVetk=
 
 import { cn } from "@vegastack/design";
 

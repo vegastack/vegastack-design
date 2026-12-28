@@ -1,4 +1,4 @@
-// @vegastack document-layout@0.219.0 sha256-6nIlQ3k+mIok52s/XtQb2xdjncMSEpvp8eHkwCi8230=
+// @vegastack document-layout@0.221.0 sha256-ipMdrWH/KWYqTOm6lIurockWhGEYG6LM/rAppDrJsWw=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -397,7 +397,7 @@ export type DocumentLayoutColumnProps = React.ComponentPropsWithRef<"aside">;
  * of the scroll container (default 2rem), and stacks above the text and the comment margin, so
  * an open panel over them takes the pointer. Put a `TableOfContents variant="rail" side="start"`
  * in it: a column of short dashes that opens into the labelled list over the text. Below M it is
- * `display: none`; the host offers "On this page" in its own menu.
+ * `display: none`; the host offers "Contents" in its own menu.
  *
  * @example
  * <DocumentLayoutContents>
@@ -433,7 +433,7 @@ export function DocumentLayoutContents({
 }
 
 /**
- * `DocumentLayoutContentsButton` — "On this page" where the contents rail has no room: a round
+ * `DocumentLayoutContentsButton` — "Contents" where the contents rail has no room: a round
  * button floating at the window's bottom end, below the S tier only (from M the rail shows), clear
  * of the home indicator. Give it to `TableOfContents` as its `trigger`, so it opens the outline in
  * a sheet. Fixed, so it moves nothing when the headings arrive. Hidden in print.
@@ -443,7 +443,7 @@ export function DocumentLayoutContents({
  */
 export function DocumentLayoutContentsButton({
   className,
-  "aria-label": ariaLabel = "On this page",
+  "aria-label": ariaLabel = "Contents",
   ...props
 }: React.ComponentProps<typeof Button>) {
   return (

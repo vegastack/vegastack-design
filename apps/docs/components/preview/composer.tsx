@@ -1025,6 +1025,71 @@ export function composerAsk(): ReactNode {
   );
 }
 
+/**
+ * A start page's one big ask: larger words (`textSize="lg"`), a flat box in a row with other
+ * controls (`flat`), the +'s hint below it (`tooltipSide="bottom"`), and the black button beside
+ * outlined ones, all one height.
+ */
+export function composerStart(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-center justify-center gap-4">
+      <ChatComposer
+        flat
+        holdOpen
+        className="w-full max-w-140"
+        onSubmit={() => {}}
+      >
+        <ComposerInput
+          textSize="lg"
+          placeholder="A handover note for the clinic, one page"
+        />
+        <ComposerActions>
+          <ComposerActionsStart>
+            <ComposerAddButton
+              aria-label="Import a file"
+              tooltipSide="bottom"
+              onClick={() => {}}
+            />
+          </ComposerActionsStart>
+          <ComposerActionsEnd>
+            <ComposerMic state="idle" onToggle={() => {}} />
+            <ComposerSubmit />
+          </ComposerActionsEnd>
+        </ComposerActions>
+      </ChatComposer>
+      <div className="flex w-full flex-wrap items-center justify-center gap-2">
+        <Button>Start blank</Button>
+        <Button variant="outline">From a recording</Button>
+        <Button variant="outline">Import a file</Button>
+      </div>
+    </Wrapper>
+  );
+}
+
+/** A flat box at rest in a row with a button, its words at 16px (`textSize="base"`). */
+export function composerFlatRow(): ReactNode {
+  return (
+    <Wrapper className="items-center justify-center gap-2">
+      <ChatComposer flat className="w-full max-w-120" onSubmit={() => {}}>
+        <ComposerInput textSize="base" placeholder="Ask about this record" />
+        <ComposerActions>
+          <ComposerActionsStart>
+            <ComposerAddButton
+              aria-label="Import a file"
+              tooltipSide="bottom"
+              onClick={() => {}}
+            />
+          </ComposerActionsStart>
+          <ComposerActionsEnd>
+            <ComposerSubmit />
+          </ComposerActionsEnd>
+        </ComposerActions>
+      </ChatComposer>
+      <Button variant="outline">Create</Button>
+    </Wrapper>
+  );
+}
+
 /** An invented thread, long enough to run behind the composer at every size. */
 const TALK: readonly { from: "you" | "agent"; text: string; time: string }[] = [
   {

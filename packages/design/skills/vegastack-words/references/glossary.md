@@ -15,7 +15,7 @@ The web app's copy guard fails on these.
 - Retry → Try again — only: A button or action label
 - Reconnect → Sign in again when a sign-in failed; Try again when it retries — only: A button or action label
 - Something went wrong → Couldn't {verb} {object} + the reason
-- Create task, Create variant → New task, New variant
+- Create task, Create variant → New task, New variant — only: Starting an empty one; text selected in a page becomes a task with **Create task**
 - New attribute → New spec
 - Product Master → Products
 - Add Contributor, Add Contributors → Add contributor
@@ -176,7 +176,7 @@ The web app's copy guard fails on these.
 
 ## Work and records
 
-- **New task** · **New variant** · **New spec** — never: Create task, Create variant, New attribute — where: Everywhere
+- **New task** · **New variant** · **New spec** — never: Create task, Create variant, New attribute — where: Everywhere; Create task stays for text selected in a page
 - **Products** — never: Product Master — where: Everywhere
 - **Contributor** · "Add contributor" — never: delegate (for work on a task), Add Contributor — where: Tasks
 - **Send reminder** — never: nudge — where: Tasks

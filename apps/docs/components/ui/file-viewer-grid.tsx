@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.219.0 sha256-UpuohsA18OuoX566QHrl49UbkpZ/knIpPIbbdxJHUAg=
+// @vegastack file-viewer@0.221.0 sha256-05NKANEs+Ivc8ibynRhmFJ86v0WvvCb4P8WDrXQCu1U=
 
 "use client";
 
@@ -1069,7 +1069,7 @@ export function FileViewerGrid({
     ...(info.moreColumns
       ? [`the first ${info.columns.toLocaleString()} columns`]
       : []),
-    ...(info.morePictures ? ["some of the pictures"] : []),
+    ...(info.morePictures ? ["some of the images"] : []),
   ];
   return (
     <div
