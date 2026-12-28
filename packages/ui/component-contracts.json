@@ -19094,9 +19094,13 @@
         "A stream keeps its replies and composer through the Changes filter and a refetch; an agent at work shows while the replies are folded",
         "focusReply opens the reply with the caret in it once, and never takes it from a field in use",
         "On touch every action of a plain comment is in the ⋯ its long press opens; from any thread's ⋯, Reply leaves the caret in the box",
-        "A plain comment's text can always be copied on touch, and a mouse there reaches the ⋯"
+        "A plain comment's text can always be copied on touch, and a mouse there reaches the ⋯",
+        "Edit in the ⋯ keeps the caret in the edit box while its editor loads, inside a popover too"
       ],
-      "testFiles": ["packages/ui/registry/ui/comments.test.tsx"],
+      "testFiles": [
+        "packages/ui/registry/ui/comments-focus.test.tsx",
+        "packages/ui/registry/ui/comments.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "invariants",
@@ -63529,6 +63533,7 @@
         "A restricted mention (id prefix or the provider's state) is never named or linked on any surface — chips, heading ids, outline, live rows and status, comment names and anchors, the clipboard — and its opaque token round-trips on save",
         "Text typed on the read view is committed when the reader moves on before the editor comes in",
         "The press that brings the editor in is heard outside, and what it selects stays selected",
+        "Select all before the editor is in holds for the editor: what is typed replaces the text",
         "Words one record refused or never answered reach only its own onCommit; a new recordId starts clean, and an id that arrives keeps the editor",
         "With citation, the read view shows what the editor holds once a waiting value is in, and a host’s echo never closes an open editor",
         "A failed save reaches reportError once"
