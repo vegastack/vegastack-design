@@ -3159,7 +3159,7 @@
         "whenToUse": "Modal interactions requiring full attention — confirmations, focused forms, destructive-action prompts. size sm/default/lg/xl steps the width; put long content in DialogBody so the header and footer stay in view.",
         "whenNotToUse": "Non-blocking feedback (Toast), inline contextual content (Popover/Tooltip), or a swipeable bottom panel (Drawer).",
         "version": "0.215.0",
-        "integrity": "sha256-UyMUojzGRQkmqnOKQZjFNSYmajaIsHeWgo9sdngNy54="
+        "integrity": "sha256-1HXcaKuoFpQ5qB2O1zUhz6ai2zzOqsHwV7aSsRPzUyI="
       }
     },
     {

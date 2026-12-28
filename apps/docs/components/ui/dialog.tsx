@@ -1,4 +1,4 @@
-// @vegastack dialog@0.215.0 sha256-UyMUojzGRQkmqnOKQZjFNSYmajaIsHeWgo9sdngNy54=
+// @vegastack dialog@0.215.0 sha256-1HXcaKuoFpQ5qB2O1zUhz6ai2zzOqsHwV7aSsRPzUyI=
 
 "use client";
 
@@ -90,14 +90,12 @@ function placeOverContent(
         r.width > 0 &&
         bottom > top,
     );
-    const set = (name: string, value: string) =>
-      node.style.setProperty(`--dialog-${name}`, value);
-    set("top", `${top}px`);
-    set("left", `${r.left}px`);
-    set("x", `${r.left + r.width / 2}px`);
-    set("y", `${(top + bottom) / 2}px`);
-    set("width", `${r.width}px`);
-    set("height", `${bottom - top}px`);
+    node.style.setProperty("--dialog-top", `${top}px`);
+    node.style.setProperty("--dialog-left", `${r.left}px`);
+    node.style.setProperty("--dialog-x", `${r.left + r.width / 2}px`);
+    node.style.setProperty("--dialog-y", `${(top + bottom) / 2}px`);
+    node.style.setProperty("--dialog-width", `${r.width}px`);
+    node.style.setProperty("--dialog-height", `${bottom - top}px`);
     // The scrim ends in the page card's own corners.
     const box = card?.getBoundingClientRect();
     const at = (side: "left" | "right" | "bottom") =>
