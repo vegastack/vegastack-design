@@ -1,4 +1,4 @@
-// @vegastack popover@0.215.0 sha256-80MEACgYb+KTp0LzU3tZfNvs8edmaVIlgGqptDN9JVA=
+// @vegastack popover@0.215.0 sha256-G62zjKLtrJnegHHA8fyWHNBZ0aNa8QEgaIzavSsd1YU=
 
 "use client";
 
@@ -78,12 +78,21 @@ function PopoverContent({
         collisionAvoidance={collisionAvoidance}
         collisionBoundary={collisionBoundary}
         collisionPadding={collisionPadding}
-        className={cn("isolate z-50", themeScope)}
+        // A panel that holds more room than it fills (`data-held`, a cell's editor) lets presses on the
+        // rest through.
+        className={cn(
+          "isolate z-50 has-[>[data-held]]:pointer-events-none",
+          themeScope,
+        )}
       >
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(
             POPOVER_SIZES[size],
+            // It moves by its opening and closing animation alone. Their duration would otherwise run
+            // every other change too: a box given a height grew into it, and a panel whose content
+            // comes a moment later (`empty:invisible`) was still hidden as that content took focus.
+            "transition-none",
             // Never taller than the part of the screen that is in sight: above a phone's keyboard a
             // list in it scrolls and its search field stays, and a panel without a list of its own
             // scrolls whole. With more room on the trigger's other side it opens there.

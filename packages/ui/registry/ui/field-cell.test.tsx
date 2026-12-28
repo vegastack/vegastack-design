@@ -5,6 +5,7 @@ import { expect, onTestFinished, test, vi } from "vitest";
 import geometryCss from "../../test/geometry.css?inline";
 import { DataGrid } from "./data-grid";
 import { DataList } from "./data-list";
+import { FloatingCellEditor } from "./floating-cell-editor";
 import { InlineChipProvider } from "./inline-chip";
 import { TimeZoneProvider } from "./relative-time";
 import { PropertyList } from "./property-list";
@@ -3400,4 +3401,138 @@ test("a number is typed as the chosen number style writes it, in a cell and in a
     await userEvent.keyboard(`${typed}{Tab}`);
   }
   expect(saved).toEqual(forms);
+});
+
+test("a cell shows every choice that fits whole, counts the rest, and follows its column's width", async () => {
+  injectCompiledCss();
+  const cell = (value: string[]) => (
+    <div data-testid="cell" style={{ width: 600 }}>
+      <FieldCellDisplay
+        type="multi_choice"
+        value={value}
+        config={{ options: OPTIONS }}
+        variant="cell"
+      />
+    </div>
+  );
+  const screen = await render(cell(["req", "sent", "recv", "closed"]));
+  const box = screen.getByTestId("cell").element() as HTMLElement;
+  const shown = () =>
+    [...box.querySelectorAll<HTMLElement>("[data-choice]")].filter(
+      (badge) => getComputedStyle(badge).visibility === "visible",
+    );
+  const count = () =>
+    box.querySelector('[data-slot="field-cell-more"] [aria-hidden]')
+      ?.textContent ?? null;
+  await expect.poll(() => shown().length).toBe(4);
+  expect(count()).toBeNull();
+  const widths = shown().map((badge) => badge.getBoundingClientRect().width);
+
+  // A pixel short of all four: the last goes into the count, and none is cut.
+  box.style.width = `${widths.reduce((a, b) => a + b + 4, -4) - 1}px`;
+  await expect.poll(count).toBe("+1");
+  expect(shown().map((b) => b.getBoundingClientRect().width)).toEqual(
+    widths.slice(0, 3),
+  );
+  const more = box.querySelector('[data-slot="field-cell-more"]')!;
+  expect(more.getBoundingClientRect().right).toBeLessThanOrEqual(
+    box.getBoundingClientRect().right,
+  );
+
+  // Not even one fits: it alone is cut, beside the count.
+  box.style.width = "80px";
+  await expect.poll(count).toBe("+3");
+  expect(shown()).toHaveLength(1);
+  expect(shown()[0]!.getBoundingClientRect().width).toBeLessThan(widths[0]!);
+  // No room for a letter of it: the count alone.
+  box.style.width = "50px";
+  await expect.poll(count).toBe("+4");
+  expect(shown()).toHaveLength(0);
+  box.style.width = "80px";
+  await expect.poll(count).toBe("+3");
+
+  // A value taken off in the same column is counted anew; a wider one shows them again.
+  await screen.rerender(cell(["req", "sent"]));
+  await expect.poll(count).toBe("+1");
+  box.style.width = "600px";
+  await expect.poll(() => shown().length).toBe(2);
+  expect(count()).toBeNull();
+});
+
+test("the first date opened on a page takes the keys at once, though its calendar is still loading", async () => {
+  injectCompiledCss();
+  const onCommit = vi.fn();
+  await render(
+    <FieldCellEditor
+      variant="cell"
+      type="date"
+      label="Due"
+      value="2027-01-05"
+      onCommit={onCommit}
+      onCancel={() => {}}
+    />,
+  );
+  await expect
+    .poll(() => document.activeElement?.getAttribute("data-day"))
+    .toBeTruthy();
+  await userEvent.keyboard("{ArrowRight}{Enter}");
+  await expect.poll(() => onCommit.mock.calls[0]?.[0]).toBe("2027-01-06");
+});
+
+test("a calendar's focus goes back to its own cell, never to one edited before", async () => {
+  injectCompiledCss();
+  const CELLS = [
+    ["first", "date", "2027-01-05"],
+    ["second", "datetime", "2027-01-05T09:00:00.000Z"],
+    ["third", "date", "2027-01-05"],
+    ["fourth", "datetime", "2027-01-05T09:00:00.000Z"],
+  ] as const;
+  function Cells() {
+    const [open, setOpen] = React.useState<string | null>(null);
+    const close = (id: string) => {
+      setOpen(null);
+      // As a grid does: the cell takes the focus nothing else holds.
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body)
+          document.querySelector<HTMLElement>(`[data-testid=${id}]`)?.focus();
+      });
+    };
+    return CELLS.map(([id, type, value]) => (
+      <div
+        key={id}
+        role="gridcell"
+        data-testid={id}
+        tabIndex={0}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" || open) return;
+          event.preventDefault();
+          setOpen(id);
+        }}
+      >
+        {open === id ? (
+          <FloatingCellEditor face={null} size="wide">
+            <FieldCellEditor
+              variant="cell"
+              type={type}
+              label={id}
+              value={value}
+              onCommit={() => close(id)}
+              onCancel={() => close(id)}
+            />
+          </FloatingCellEditor>
+        ) : null}
+      </div>
+    ));
+  }
+  const screen = await render(<Cells />);
+  for (const [id] of CELLS) {
+    const cell = screen.getByTestId(id).element() as HTMLElement;
+    cell.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect
+      .poll(() => document.activeElement?.getAttribute("data-day"))
+      .toBeTruthy();
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => document.activeElement).toBe(cell);
+  }
 });

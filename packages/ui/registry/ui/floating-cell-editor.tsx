@@ -1,10 +1,10 @@
-// @vegastack floating-cell-editor@0.215.0 sha256-zmx2vH/js1L5609fgsP5K/KbqeNNAKW0Lj5o6hgxkzo=
+// @vegastack floating-cell-editor@0.215.0 sha256-dlNKvwB0KEwKpO1axhjgwnmU+nvjYDR3RqdnzE7ZrSg=
 
 "use client";
 
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { cn } from "@vegastack/design";
+import { cn, FLOATING } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 import { Popover, PopoverContent } from "@/components/ui/popover";
 
@@ -80,6 +80,8 @@ type Anchor = {
   height: number;
   /** From one row's line to the next. */
   row: number;
+  /** The part of the page in sight: less above a phone's keyboard or while it is zoomed in. */
+  sight: { top: number; bottom: number };
   /** The cell's own weight (a page's names are medium): typed text keeps it. */
   weight: string;
   /** What the cell stands further in than others (the first one of a grid in a page). */
@@ -195,6 +197,7 @@ export function FloatingCellEditor({
 }: FloatingCellEditorProps) {
   const host = React.useRef<HTMLSpanElement>(null);
   const [anchor, setAnchor] = React.useState<Anchor | null>(null);
+  const [above, setAbove] = React.useState(false);
   React.useLayoutEffect(() => {
     const node = host.current;
     const cell =
@@ -210,12 +213,15 @@ export function FloatingCellEditor({
       const style = getComputedStyle(cell);
       const line = (side: string) => parseFloat(side) || 0;
       const startLine = line(style.borderLeftWidth);
+      const view = window.visualViewport;
+      const top = view?.offsetTop ?? 0;
       setAnchor({
         left: r.left + startLine,
         top: r.top,
         width: r.width - startLine - line(style.borderRightWidth),
         height: r.height - line(style.borderBottomWidth),
         row: r.height,
+        sight: { top, bottom: top + (view?.height ?? window.innerHeight) },
         weight: style.fontWeight,
         inset: cell.closest("[data-embedded]")
           ? style.paddingInlineStart
@@ -223,9 +229,21 @@ export function FloatingCellEditor({
       });
     };
     place();
-    // A browser zoom reflows the page under the open editor: it follows its cell.
-    window.addEventListener("resize", place);
-    return () => window.removeEventListener("resize", place);
+    // A browser zoom reflows the page under the open editor, a phone's keyboard or a pinch changes
+    // what is in sight: it follows its cell, and chooses its side again.
+    const again = () => {
+      setAbove(false);
+      place();
+    };
+    const view = window.visualViewport;
+    window.addEventListener("resize", again);
+    view?.addEventListener("resize", again);
+    view?.addEventListener("scroll", again);
+    return () => {
+      window.removeEventListener("resize", again);
+      view?.removeEventListener("resize", again);
+      view?.removeEventListener("scroll", again);
+    };
   }, []);
   // What the editor asks for, measured as it opens and as it grows.
   const [content, setContent] = React.useState({ width: 0, height: 0 });
@@ -256,6 +274,18 @@ export function FloatingCellEditor({
   const rows = anchor
     ? Math.max(1, Math.ceil((content.height + FRAME_PX - 2) / anchor.row))
     : 1;
+  const height = anchor ? anchor.height + (rows - 1) * anchor.row : 0;
+  // It opens upwards where it has no room under its cell and more above, and stays there: what is
+  // typed or chosen never jumps to the other side as the content gets shorter (people arriving after
+  // their placeholders). Decided here, before it is placed: the positioner would only learn a new
+  // height a frame after it was drawn.
+  const gutter = FLOATING.collisionPadding;
+  const roomAbove = anchor
+    ? anchor.top + anchor.height - anchor.sight.top - gutter
+    : 0;
+  const roomBelow = anchor ? anchor.sight.bottom - gutter - anchor.top : 0;
+  if (anchor && !above && height > roomBelow && roomAbove > roomBelow)
+    setAbove(true);
   const over =
     !!anchor && (rows > 1 || content.width + FRAME_PX > anchor.width + 1);
   return (
@@ -275,17 +305,23 @@ export function FloatingCellEditor({
             <PopoverContent
               anchor={at}
               align="start"
-              side="bottom"
+              side={above ? "top" : "bottom"}
+              collisionAvoidance={{ side: "none", fallbackAxisSide: "none" }}
+              // Upwards, the room it could take is always part of its place (the free part lets
+              // presses through): getting taller or shorter moves its top edge and nothing else.
+              data-held={above ? "" : undefined}
               sideOffset={-anchor.height}
               initialFocus={false}
               finalFocus={false}
               className={cn(
                 // The cell itself, being typed in: its selection line, its place, its square corners.
                 // At once: faded in or out, the value would show twice.
-                "z-50 h-(--editor-height) gap-0 rounded-none border-2 border-info bg-popover bg-none p-0 has-data-refused:border-destructive data-open:animate-none data-closed:animate-none",
+                "group/cell-editor z-50 h-(--editor-height) gap-0 rounded-none border-2 border-info bg-popover bg-none p-0 has-data-refused:border-destructive data-open:animate-none data-closed:animate-none",
                 size === "text"
                   ? "w-fit max-w-80 min-w-(--editor-width)"
                   : "w-(--editor-width)",
+                above &&
+                  "pointer-events-auto mt-[max(0px,calc(var(--editor-room)-var(--editor-height)))]",
                 !over && "shadow-none",
                 className,
               )}
@@ -293,7 +329,8 @@ export function FloatingCellEditor({
                 {
                   "--editor-width": `${width}px`,
                   "--editor-cell": `${anchor.height - FRAME_PX}px`,
-                  "--editor-height": `${anchor.height + (rows - 1) * anchor.row}px`,
+                  "--editor-height": `${height}px`,
+                  "--editor-room": `${roomAbove}px`,
                   fontWeight:
                     size === "cell" || size === "text"
                       ? anchor.weight
@@ -303,7 +340,8 @@ export function FloatingCellEditor({
             >
               <div
                 ref={measure}
-                className="flex min-h-(--editor-cell) min-w-0 shrink-0 flex-col"
+                // Opened upwards, what the box is taller by is above it: the last line stays on the cell.
+                className="flex min-h-(--editor-cell) min-w-0 shrink-0 flex-col group-data-[side=top]/cell-editor:mt-auto"
                 style={{ paddingInlineStart: anchor.inset }}
               >
                 {children}
