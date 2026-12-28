@@ -931,7 +931,11 @@ export function commentsGuest(): ReactNode {
 export function commentsPanel(): ReactNode {
   const [thread, setThread] = React.useState<CommentThreadData>({
     id: "p1",
-    root: { ...COMMENTS[0]!, reactions: undefined },
+    root: {
+      ...COMMENTS[0]!,
+      author: { name: "Priya Nair", hue: "pink" },
+      reactions: undefined,
+    },
     replies: [
       ["Both ends. The corridor is 40 metres long.", ARJUN],
       ["Then we need two more.", ME],
@@ -969,7 +973,16 @@ export function commentsPanel(): ReactNode {
               ],
             }));
           }}
-          composer={{ mentions: { search: async () => [] } }}
+          composer={{
+            mentions: {
+              kinds: [
+                { id: "user", noun: "Person", plural: "People", order: 0 },
+              ],
+              search: async () => [
+                { kind: "user", id: "arjun", label: "Arjun Mehta" },
+              ],
+            },
+          }}
         />
       </div>
     </Demo>

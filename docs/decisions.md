@@ -88,7 +88,8 @@ vocabulary: `skills/internal/component/references/tokens.md`. Rule by rule:
 - **Paper mark** (COL-37, 2026-12-27) — `paper-mark` is the marked line on a picture of a paper (a scan, a
   photo, a PDF page). Paper stays light in both themes, so the token has one value in both and is
   painted with `mix-blend-multiply`. The tag yellow mixed onto white turned khaki; `mark` is for words
-  on the page's own ground.
+  on the page's own ground. Amended 2026-12-28: in light, the words of the open comment thread take it too,
+  for the same reason, plain and with the page's ink on it; dark keeps the tag yellow.
 - **No focus rings anywhere, Tabs included** (FOC-13, MK 2026-09-25) — `base.css` owns the one focus cue: a
   subtle `accent`/50 background tint on every focusable element EXCEPT text entry, which takes no
   fill (FOC-14's text-entry exception below), and a solid primary fill, which steps to

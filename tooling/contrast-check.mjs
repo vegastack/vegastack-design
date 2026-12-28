@@ -54,14 +54,18 @@ function readAnnotation() {
     "utf8",
   );
   const classes = /annotationActiveClassName =\s*"([^"]*)"/u.exec(source)?.[1];
-  const m = /^bg-([a-z-]+)\/(\d+) /u.exec(classes ?? "");
+  const light = /(?:^| )bg-([a-z-]+)(?: |$)/u.exec(classes ?? "");
+  const dark = /(?:^| )dark:bg-([a-z-]+)\/(\d+)(?: |$)/u.exec(classes ?? "");
   // Quiet ink and links can't be read on it: it must give every word the page's ink.
   const inked = ["text-foreground", "**:text-foreground"].every((name) =>
     classes?.split(" ").includes(name),
   );
-  if (!m || !inked)
+  if (!light || !dark || !inked)
     throw new Error("contrast-check: cannot read annotationActiveClassName");
-  return { color: m[1], mix: Number(m[2]) / 100 };
+  return {
+    light: { color: light[1], mix: 1 },
+    dark: { color: dark[1], mix: Number(dark[2]) / 100 },
+  };
 }
 
 /** The state fills under an empty filled chip's placeholder, as `record-chip.tsx` stacks them. */
@@ -610,6 +614,16 @@ const TABBAR_VEIL = (() => {
     saturate: Number(/saturate\(([\d.]+)\)/.exec(block)?.[1] ?? 0),
   };
 })();
+/** The clear glass (`chrome-clear`): how much of the popover's colour it lays over the page. */
+const CLEAR_GLASS =
+  Number(
+    /@utility chrome-clear \{\s*--glass-fill: color-mix\(in srgb, var\(--popover\) (\d+)%/.exec(
+      readFileSync(
+        new URL("../packages/design-tokens/src/utilities.css", import.meta.url),
+        "utf8",
+      ),
+    )?.[1],
+  ) / 100;
 const chromeContent = (vars) => [
   ...SRGB_CORNERS.map((corner) => [`rgb(${corner.join(" ")})`, corner]),
   ...TAG_HUES.map((hue) => [`tag-${hue}`, solidLin(vars[`tag-${hue}`])]),
@@ -1411,8 +1425,8 @@ export function checkTheme(
           onWash(
             wordInk,
             "foreground",
-            annotation.color,
-            annotation.mix,
+            annotation[theme].color,
+            annotation[theme].mix,
             "the active annotation",
             vars[over],
             over,
@@ -1555,6 +1569,15 @@ export function checkTheme(
             ink,
             compositeOver(fill, fill[3], under),
           );
+          const clear = contrastCompositeBg(
+            ink,
+            compositeOver(vars.popover, CLEAR_GLASS, under),
+          );
+          // Written so a mix that couldn't be read (NaN) fails too.
+          if (!(clear >= AA_NORMAL))
+            fail(
+              `${theme}: ${inkName} on the clear glass over ${content} = ${clear.toFixed(2)}:1 (needs ${AA_NORMAL}:1)`,
+            );
           if (ratio < AA_NORMAL)
             fail(
               `${theme}: ${inkName} on the phone chrome over ${content} = ${ratio.toFixed(2)}:1 (needs ${AA_NORMAL}:1)`,
@@ -1785,8 +1808,12 @@ function selfTest(themePath) {
   );
   claim(
     "an active annotation too deep for the page's ink is rejected",
-    checkTheme(base, { annotation: { color: "tag-yellow", mix: 1 } }).failures
-      .length > 0,
+    checkTheme(base, {
+      annotation: {
+        light: { color: "foreground", mix: 0.5 },
+        dark: { color: "tag-yellow", mix: 1 },
+      },
+    }).failures.length > 0,
   );
   claim(
     "an open filled chip that lays the selected step over its rest fill is rejected",

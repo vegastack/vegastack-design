@@ -1,4 +1,4 @@
-// @vegastack comments@0.215.0 sha256-DBC59CXuqeoep2AaKlJHJKn4g09lUTLjPZVRNy1TN3k=
+// @vegastack comments@0.215.0 sha256-G5KC1rKuzHQjyvs03mxXwON817I8GO3Ktzt3IV8vwz8=
 
 "use client";
 
@@ -243,6 +243,36 @@ const PLAIN_AVATAR = "data-[size=sm]:size-6";
 
 /** A panel thread's avatar: 26px, one column for every comment. */
 const PANEL_AVATAR = "data-[size=sm]:size-6.5";
+
+/** The @ button of a grey reply or comment pill: it opens the names, as typing @ does. */
+function MentionButton({
+  className,
+  ...props
+}: Omit<React.ComponentProps<typeof Button>, "size" | "variant">) {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            data-slot="comment-mention"
+            aria-label="Mention someone"
+            className={cn(
+              "text-muted-foreground hover:text-foreground",
+              TOUCH_TARGET,
+              className,
+            )}
+            {...props}
+          />
+        }
+      >
+        <AtSign aria-hidden />
+      </TooltipTrigger>
+      <TooltipContent>Mention someone</TooltipContent>
+    </Tooltip>
+  );
+}
 
 /** Where a reply was started, for focus to return to: Reply, or the ⋯ that holds it on touch. */
 const REPLY_FROM = '[data-slot="comment-reply"],[data-slot="comment-actions"]';
@@ -781,6 +811,8 @@ export function CommentItem({
           className={cn(
             "flex min-h-6 min-w-0 items-start",
             plain ? "gap-3" : "gap-2",
+            // One height with and without the ⋯, so every comment of a panel stands 56px apart.
+            panel && "min-h-7",
           )}
         >
           <span
@@ -1715,6 +1747,12 @@ export interface CommentComposerProps {
   /** `sm` beside a page's text: smaller controls and a tighter card. @default "default" */
   size?: "default" | "sm";
   /**
+   * `quiet`: at rest a grey 40px pill without a line, for the foot of a floating list. + and Send come
+   * once it is open; with `mentions` it has an @ button, and `attachments` stand beside that one.
+   * @default "default"
+   */
+  variant?: "default" | "quiet";
+  /**
    * A row at the top of the open card: what goes with the text (an update's health, `HealthPicker`).
    * @default undefined
    */
@@ -1798,6 +1836,7 @@ export function CommentComposer({
   onRemoveFile,
   onRetryFile,
   size = "default",
+  variant = "default",
   lead,
   onCancel,
   hint,
@@ -1841,6 +1880,7 @@ export function CommentComposer({
       (document.activeElement as HTMLElement | null)?.blur();
     onCancel?.();
   };
+  const quiet = variant === "quiet";
   const guestLine = guest && (guest.name?.trim() || guest.signInHref);
 
   return (
@@ -1850,6 +1890,12 @@ export function CommentComposer({
         // It stands in the page as part of what it answers: the edge alone. Only a box that floats
         // over the page (the Assistant's) has the drop.
         "min-w-0 [&_[data-slot=composer-box]]:shadow-none",
+        // The grey pill: 6px less than the usual line at each side, its text on the pill's own curve.
+        quiet && [
+          "[&_[data-slot=composer-box]]:rounded-bubble [&_[data-slot=composer-box]]:bg-muted [&_[data-slot=composer-box][data-rest]]:border-transparent",
+          "[&_[data-slot=composer-box][data-rest]>div]:min-h-9.5 [&_[data-slot=composer-box][data-rest]>div]:py-0 [&_[data-slot=composer-box][data-rest]>div]:ps-2.5 [&_[data-slot=composer-box][data-rest]>div]:pe-2.5",
+          "[&_[data-slot=composer-box][data-rest]_:is([data-slot=composer-add],[data-slot=composer-send])]:hidden",
+        ],
         className,
       )}
     >
@@ -1951,9 +1997,21 @@ export function CommentComposer({
                 onClick={() => fileInput.current?.click()}
               />
             ) : null}
-            {attachments}
+            {quiet ? null : attachments}
           </ComposerActionsStart>
           <ComposerActionsEnd>
+            {quiet && mentions && !guest ? (
+              <MentionButton
+                data-rest-keep=""
+                disabled={disabled}
+                onClick={() => handle.current?.openMentionMenu()}
+              />
+            ) : null}
+            {quiet && attachments ? (
+              <span data-rest-keep="" className="contents">
+                {attachments}
+              </span>
+            ) : null}
             {onCancel ? <ComposerCancel onClick={cancel} /> : null}
             <ComposerSubmit>
               {submitVariant === "text" ? submitLabel : undefined}
@@ -3035,16 +3093,16 @@ export function CommentThread({
             {plain ? (
               repliesFolded ? (
                 workingRow ? (
-                  <li className={panel ? "mt-1" : "mt-3 ps-9"}>
+                  <li className={panel ? undefined : "mt-3 ps-9"}>
                     <ul>{workingRow}</ul>
                   </li>
                 ) : null
               ) : hasRepliesColumn ? (
-                <li className={panel ? "mt-1" : "mt-3 ps-9"}>
+                <li className={panel ? undefined : "mt-3 ps-9"}>
                   <ul
                     aria-label="Replies"
                     data-slot="comment-thread-replies"
-                    className={cn("flex flex-col", panel ? "gap-1" : "gap-3")}
+                    className={cn("flex flex-col", !panel && "gap-3")}
                   >
                     {repliesRows}
                   </ul>
@@ -3107,7 +3165,7 @@ export function CommentThread({
         <div
           ref={comments}
           data-slot="comment-thread-scroll"
-          className="relative min-h-0 flex-auto overflow-y-auto overscroll-contain px-4 py-3"
+          className="relative min-h-0 flex-auto scroll-fade-y overflow-y-auto overscroll-contain px-4 py-3"
         >
           {content}
         </div>
@@ -3187,27 +3245,10 @@ export function CommentThread({
               extraActions={
                 panel && composer?.mentions ? (
                   <>
-                    <Tooltip>
-                      <TooltipTrigger
-                        render={
-                          <Button
-                            variant="ghost"
-                            size="icon-xs"
-                            data-slot="comment-mention"
-                            aria-label="Mention someone"
-                            disabled={composer.disabled || pending}
-                            className={cn(
-                              "text-muted-foreground hover:text-foreground",
-                              TOUCH_TARGET,
-                            )}
-                            onClick={() => box.current?.openMentionMenu()}
-                          />
-                        }
-                      >
-                        <AtSign aria-hidden />
-                      </TooltipTrigger>
-                      <TooltipContent>Mention someone</TooltipContent>
-                    </Tooltip>
+                    <MentionButton
+                      disabled={composer.disabled || pending}
+                      onClick={() => box.current?.openMentionMenu()}
+                    />
                     {composer.attachments}
                   </>
                 ) : (

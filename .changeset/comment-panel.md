@@ -1,7 +1,13 @@
 ---
 "@vegastack/ui": minor
+"@vegastack/design-tokens": minor
 ---
 
-🔧 **`CommentThread` fills a card of its own with `variant="panel"`.** Every comment stands in one column with a 26px face and no lines. The reply box is a grey pill at the foot that says "Reply", with an @ button when the thread has `composer.mentions`. With a height limit only the comments scroll, so one can always write, and a posted reply is scrolled into sight.
+🔧 **A page's comments can stand beside its text.** New looks for it; what you already use stays as it is.
 
-The words of the open thread (`activeAnnotation`) are now clearly stronger than the other marked words, in dark too, and always in the page's ink.
+- `CommentThread variant="panel"` fills a card of its own: every comment in one column with a 26px face and no lines, and a grey pill that says "Reply", with an @ button when the thread has `composer.mentions`. With a height limit only the comments scroll, so the reply box is always in sight, and so is a reply just posted.
+- `CommentPopover variant="panel"` is 364px wide with 20px corners and a wide, soft shadow. With `side="inline-end"` it stands beside the words and moves up only as far as the window needs. `CommentPopoverHeader` is its head, and `sideOffset` the space to the text.
+- `CommentComposer variant="quiet"` is a grey 40px pill at rest.
+- `PopoverContent size="panel"` (392px), `PopoverTitle size="lg"` and `ScopeTabs variant="pill"` make the list of comments; `surface-chrome chrome-clear` is the glass of the button that opens it.
+
+The words of the open thread (`activeAnnotationId`) are now clearly stronger than the other marked words, in dark too, and always in the page's ink.

@@ -18611,6 +18611,25 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "CommentPopoverHeader",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/comment-margin.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "div",
+            "rationale": "Source forwards the ref to this JSX/Base UI render target."
+          }
+        },
+        {
+          "name": "CommentPopoverHeaderProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/comment-margin.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
@@ -18626,7 +18645,13 @@
       "states": {
         "behavior": {
           "status": "covered",
-          "values": ["stacked", "active-aligned", "orphan-skipped", "popover"],
+          "values": [
+            "stacked",
+            "active-aligned",
+            "orphan-skipped",
+            "popover",
+            "beside"
+          ],
           "evidence": "packages/ui/registry/ui/comment-margin.tsx + packages/ui/registry/ui/comment-margin.test.tsx"
         },
         "accessibility": {
@@ -18697,6 +18722,15 @@
             {
               "name": "data-slot",
               "values": ["comment-popover"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "CommentPopoverHeader": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["comment-popover-header"]
             }
           ],
           "cssVariables": []
@@ -19193,6 +19227,10 @@
         "CommentComposer": {
           "attributes": [
             {
+              "name": "data-rest-keep",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": [
                 "comment-composer",
@@ -19245,7 +19283,6 @@
             {
               "name": "data-slot",
               "values": [
-                "comment-mention",
                 "comment-thread",
                 "comment-thread-comments",
                 "comment-thread-fold",

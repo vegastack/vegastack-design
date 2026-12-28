@@ -597,7 +597,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.215.0",
-        "integrity": "sha256-DBC59CXuqeoep2AaKlJHJKn4g09lUTLjPZVRNy1TN3k="
+        "integrity": "sha256-G5KC1rKuzHQjyvs03mxXwON817I8GO3Ktzt3IV8vwz8="
       }
     },
     {
@@ -660,7 +660,7 @@
         "whenToUse": "Inline comment threads beside a document (TextEdit annotations + onAnnotationsLayout) on wide screens; the popover below the margin breakpoint.",
         "whenNotToUse": "A plain comments section under a record (CommentList), or touch-sized screens (a bottom Drawer).",
         "version": "0.215.0",
-        "integrity": "sha256-E3de/8CCeDOrxQvUwNGoOdlsW7p5anhQrAaGsEXL31o="
+        "integrity": "sha256-Pj2iK2Eo6Za2V6aDBoYeA7f+FhMJDGc6vKnMfHlsCzc="
       }
     },
     {
@@ -18298,7 +18298,7 @@
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
         "version": "0.215.0",
-        "integrity": "sha256-ZidoHkpF1AGX714XnIlWGhcAteT3n9XgtAgPOAJHAoc="
+        "integrity": "sha256-qMr24uBBVub679J3NZj7eQ8sIfY5aFzZOYSgYiuJ1F8="
       }
     },
     {
@@ -19154,7 +19154,7 @@
         "whenToUse": "Rich, interactive content anchored to a control — a small form, a picker, a details card.",
         "whenNotToUse": "A short label (Tooltip), a list of actions (DropdownMenu), or anything that must block the page (Dialog).",
         "version": "0.216.0",
-        "integrity": "sha256-HmBJF4W0WxmVNUrIiM1uNw45bTOAPiGPCdjawBlwFYA="
+        "integrity": "sha256-ehf/OOoyvYaYCzRHHnf6EHL1LGCKjWbPMoA2v7C4Yis="
       }
     },
     {
@@ -28290,7 +28290,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.215.0",
-        "integrity": "sha256-lA6+wWLaKVtXOtgSmq+M+dxWmTGkZKOMlnSLXEwllQc="
+        "integrity": "sha256-ll99c3mVsgzwnWRTPF6MmJ767A8F4ShUXbKTFaD6gzI="
       }
     },
     {

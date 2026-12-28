@@ -22,8 +22,8 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 102816
-      sha256: "253a9dcdfc74a5b053dbae37c86a05d4aa63aaf7e42d42ddb8ed4a0a9b7c3736"
+      bytes: 102870
+      sha256: "5dcc70b764eca3fb14fb2c695e0f95e3ffc053fd87b9f105b8cab85071f5094b"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 45022
@@ -964,7 +964,7 @@ themes:
     paper-mark:
       type: "color"
       value: "oklch(0.922 0.087 94.2)"
-      description: "COL-37: the marked line on a picture of a paper (a scan, a photo, a PDF page): a highlighter's yellow. Paper stays light in both themes, so it is the same value in both; painted with `mix-blend-multiply`, the words under it keep their black. Words on the page's own ground take `mark`."
+      description: "COL-37: the marked line on a picture of a paper (a scan, a photo, a PDF page): a highlighter's yellow. Paper stays light in both themes, so it is the same value in both; painted with `mix-blend-multiply`, the words under it keep their black. Words on the page's own ground take `mark`; only an open comment's words take this one, in light."
     pattern-aurora-grain:
       type: "string"
       value: "0.18"

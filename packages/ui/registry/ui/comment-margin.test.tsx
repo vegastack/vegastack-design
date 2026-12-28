@@ -1,5 +1,6 @@
 import { render } from "vitest-browser-react";
-import { beforeAll, expect, test, vi } from "vitest";
+import { beforeAll, expect, onTestFinished, test, vi } from "vitest";
+import { page } from "vitest/browser";
 import { CommentPopover } from "./comment-margin";
 import { preloadTextEdit } from "./text-edit";
 
@@ -77,4 +78,27 @@ test("CommentPopover opens above a live anchor and hands back why it would close
     ),
   );
   expect(popup()).not.toBeNull();
+});
+
+test("CommentPopover beside the words moves up only as far as the window needs, and never lies over them", async () => {
+  await page.viewport(1000, 600);
+  onTestFinished(() => page.viewport(414, 896));
+  await render(
+    <CommentPopover
+      open
+      side="inline-end"
+      sideOffset={20}
+      onOpenChange={() => {}}
+      anchorRect={new DOMRect(40, 400, 400, 20)}
+    >
+      <div style={{ height: 300, width: 300 }}>Thread</div>
+    </CommentPopover>,
+  );
+  await vi.waitFor(() => {
+    const box = popup().getBoundingClientRect();
+    expect(box.left).toBeGreaterThanOrEqual(460);
+    expect(box.top).toBeGreaterThan(250);
+    expect(box.top).toBeLessThan(400);
+    expect(box.bottom).toBeLessThanOrEqual(600);
+  });
 });
