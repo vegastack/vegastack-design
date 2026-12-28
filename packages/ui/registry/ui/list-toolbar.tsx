@@ -696,7 +696,8 @@ function ListToolbarSheetHeader({
             onClick={head.onBack}
             className="size-11 rounded-full"
           >
-            <ChevronLeft aria-hidden />
+            {/* The ×'s size and ink: one weight for the head's start control on every page. */}
+            <ChevronLeft aria-hidden className="size-5 text-foreground" />
           </Button>
         </div>
       ) : null}
@@ -1039,7 +1040,7 @@ export function ListToolbarAnswer({
         // `text-lg` brings 600: the words are 400 and what they point at 500.
         "min-w-0 text-lg font-normal text-pretty text-muted-foreground [&_strong]:font-medium [&_strong]:text-foreground",
         // No answer: the hint is all grey, its field names too.
-        "data-[state=none]:[&_strong]:text-muted-foreground",
+        "data-[state=none]:[&_strong]:font-normal data-[state=none]:[&_strong]:text-muted-foreground",
         className,
       )}
       {...props}
@@ -2124,7 +2125,8 @@ export function ListToolbar({
           onClick={() => pickSuggestion(index)}
           className={cn(
             SUGGESTION_MENU_ROW,
-            "cursor-pointer",
+            // A phone's rows are 16px.
+            "cursor-pointer pointer-coarse:text-base",
             !inline && !several && "w-fit",
           )}
         >

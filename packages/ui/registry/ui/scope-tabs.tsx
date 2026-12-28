@@ -1102,7 +1102,11 @@ export function ScopeTabs<K extends string = string>({
     ? kinds.map((kind) => (
         <React.Fragment key={kind.value}>
           {kind.apart ? <DropdownMenuSeparator /> : null}
-          <DropdownMenuItem onClick={() => onCreate(kind.value)}>
+          <DropdownMenuItem
+            onClick={() => onCreate(kind.value)}
+            // Its + on the views' icons, not pulled in as a lone "+ New" row's is.
+            className="pointer-coarse:[&>svg.lucide-plus:first-child]:ms-0"
+          >
             {/* A lone kind is "New view" itself: its +, where the views' icons stand. */}
             {kind.icon ?? (kinds.length === 1 ? <Plus aria-hidden /> : null)}
             {kind.description ? (

@@ -918,11 +918,7 @@ export function listToolbarTable(): ReactNode {
                 <span className="font-medium text-foreground">
                   No rows match “{query.trim()}”
                 </span>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => changeQuery("")}
-                >
+                <Button variant="secondary" onClick={() => changeQuery("")}>
                   Clear search
                 </Button>
               </>
@@ -1459,7 +1455,7 @@ export function listToolbarHeaderStates(): ReactNode {
             <Button variant="ghost" size="icon-sm" aria-label="Next month">
               <ChevronRight aria-hidden />
             </Button>
-            <Button variant="outline" size="sm">
+            <Button variant="outline">
               Today
             </Button>
           </span>
