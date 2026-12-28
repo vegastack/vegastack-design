@@ -955,6 +955,8 @@ export function listToolbarViews(): ReactNode {
     <Wrapper className="block p-4">
       <PageFrame title="Requests">
         <ListToolbar
+          // A table's own page: on a phone New row floats in the thumb's reach.
+          phonePrimary="float"
           primary={
             <Button>
               <Plus aria-hidden />
