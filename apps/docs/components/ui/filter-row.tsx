@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.221.0 sha256-AUFgmzdQZS3GOJu7Wft6XegTxKtyMqA1bul9MSztBZc=
+// @vegastack filter-row@0.221.0 sha256-xbT5a4I8Fsy/PyLAkEmvC32DKhzU8nmHExwi3PCYdc0=
 
 "use client";
 
@@ -1643,12 +1643,14 @@ export function ListFacet<Item, Multiple extends boolean | undefined = false>({
           }
           // A leading item outside the selection must not put "More" above "Selected".
           groupOrder={pinSelected ? [selectedGroupLabel] : undefined}
-          // The select's own chevron gives way to the facet's ▾.
+          // The select's own chevron gives way to the facet's ▾: beside the trigger, or inside it
+          // when a short list opens as a plain Select (`className`).
           containerClassName="w-fit [&>svg]:hidden"
           // ONE chip shape for unset and set (a pill, the row's height, the same border box
           // and the same 28px trailing reserve); a set chip is tinted, never reshaped.
           className={cn(
             facetChipClass(hasValue || named),
+            "[&>svg]:hidden",
             named && !hasValue && "bg-transparent dark:bg-transparent",
             ai && "ps-6.5",
           )}
