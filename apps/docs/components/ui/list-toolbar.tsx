@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.212.0 sha256-bVkcYpVp36z94yr5vP1sDCNDg8I/FUKegqMCuJaXi6c=
+// @vegastack list-toolbar@0.215.0 sha256-4xhIAoJ+rJ1ADMsTm5tspjv518+MOXjG0McaaKVDUe8=
 
 "use client";
 
@@ -664,6 +664,31 @@ export const ListToolbarSheetHeadContext = React.createContext<
 const ListToolbarSheetEndContext = React.createContext<HTMLElement | null>(
   null,
 );
+/**
+ * Pages inside pages (Advanced filter › a condition › its value): each drill header claims the
+ * sheet's one head while it is shown, the newest on top, and leaving gives the head back to the
+ * page under it. `end` says the header has something for the head's end; the topmost such header
+ * draws it.
+ */
+interface SheetHeadStack {
+  claim: (
+    id: number,
+    head: (ListToolbarSheetHead & { hasEnd: boolean }) | null,
+  ) => void;
+  /** Whose title and ‹ the head shows, and whose action stands at its end. */
+  top: number | null;
+  endOwner: number | null;
+}
+const ListToolbarSheetStackContext = React.createContext<SheetHeadStack | null>(
+  null,
+);
+let sheetHeadSeq = 0;
+
+/** Whether this part is inside a `ListToolbarPopover`'s phone sheet, whose one head its
+ *  `ListToolbarDrillHeader` takes over. */
+export function useInListToolbarSheet(): boolean {
+  return React.useContext(ListToolbarSheetStackContext) != null;
+}
 
 /** The phone sheet's head: ‹ or ×, the title, and what the page puts at the end. */
 function ListToolbarSheetHeader({
@@ -706,7 +731,8 @@ function ListToolbarSheetHeader({
         // Always there under a page's head: its own `end`, or a drill header's action drawn in.
         <DrawerAction
           ref={endRef}
-          data-slot="list-toolbar-sheet-end"
+          // Keeps DrawerAction's own slot, which puts it in the head's end column.
+          data-sheet-end=""
           className="empty:hidden [&_button]:h-11 [&_button]:px-2.5"
         >
           {head.end}
@@ -732,7 +758,29 @@ export function ListToolbarPopover({
   const phoneWindow = useMediaQuery(layoutTierQuery(undefined, "tablet"));
   const phone = toolbar?.phone ?? phoneWindow;
   // One head per sheet: a page inside sets it, never a second head in the body.
-  const [head, setHead] = React.useState<ListToolbarSheetHead | null>(null);
+  const [ownHead, setHead] = React.useState<ListToolbarSheetHead | null>(null);
+  // The drill headers' claims, by the order they first came in (a page inside a page is newer).
+  const [claims, setClaims] = React.useState<
+    { id: number; head: ListToolbarSheetHead & { hasEnd: boolean } }[]
+  >([]);
+  const claim = React.useCallback<SheetHeadStack["claim"]>((id, next) => {
+    setClaims((list) => {
+      const rest = list.filter((entry) => entry.id !== id);
+      return next
+        ? [...rest, { id, head: next }].sort((a, b) => a.id - b.id)
+        : rest;
+    });
+  }, []);
+  const topClaim = claims[claims.length - 1];
+  const endOwner =
+    [...claims].reverse().find((entry) => entry.head.hasEnd)?.id ?? null;
+  const stack = React.useMemo<SheetHeadStack>(
+    () => ({ claim, top: topClaim?.id ?? null, endOwner }),
+    [claim, topClaim?.id, endOwner],
+  );
+  const head: ListToolbarSheetHead | null = topClaim
+    ? { ...topClaim.head, end: ownHead?.end }
+    : ownHead;
   const [endNode, setEndNode] = React.useState<HTMLElement | null>(null);
   // Beside an anchor there is no trigger for Base UI to tab on to: Tab past the last control
   // closes the panel and goes to what follows the opener, Shift+Tab past the first back to the
@@ -778,15 +826,20 @@ export function ListToolbarPopover({
             data-slot="list-toolbar-sheet-body"
             className={cn(
               "gap-0 px-2.5 pb-4 [&_[data-slot$=-divider]]:-mx-2.5",
+              // A page's search row too: its line to the sheet's edges, its glyph on the rows'
+              // text (10px + a row's inset, judge 7 and 11).
+              "[&_[data-slot=panel-search]]:-mx-2.5 [&_[data-slot=panel-search]]:px-4.5",
               // The sheet's title says "Sort": the menu's own heading is only read out.
               "[&_[data-slot=sort-menu-header]>span]:sr-only",
               className,
             )}
           >
             <ListToolbarSheetHeadContext.Provider value={setHead}>
-              <ListToolbarSheetEndContext.Provider value={endNode}>
-                {children}
-              </ListToolbarSheetEndContext.Provider>
+              <ListToolbarSheetStackContext.Provider value={stack}>
+                <ListToolbarSheetEndContext.Provider value={endNode}>
+                  {children}
+                </ListToolbarSheetEndContext.Provider>
+              </ListToolbarSheetStackContext.Provider>
             </ListToolbarSheetHeadContext.Provider>
           </DrawerBody>
         </DrawerContent>
@@ -872,6 +925,12 @@ export interface ListToolbarDrillHeaderProps {
    * @default undefined
    */
   action?: React.ReactNode;
+  /**
+   * In a phone's sheet: what the sheet head's end shows in place of `action` (a page's "Done");
+   * `action` then stands at the top of the page, on the rows' edge.
+   * @default undefined — `action` goes into the head's end
+   */
+  sheetAction?: React.ReactNode;
 }
 
 /**
@@ -887,24 +946,43 @@ export function ListToolbarDrillHeader({
   onBack,
   backLabel = "Back",
   action,
+  sheetAction,
 }: ListToolbarDrillHeaderProps) {
   // In a phone's sheet the page's name and ‹ go into the sheet's one head; its action is drawn
-  // into the head's end from here, so it stays as live as the page.
-  const setHead = React.useContext(ListToolbarSheetHeadContext);
+  // into the head's end from here, so it stays as live as the page. A page inside it takes the
+  // head over while it is shown, and gives it back.
+  const stack = React.useContext(ListToolbarSheetStackContext);
   const endNode = React.useContext(ListToolbarSheetEndContext);
+  const [id] = React.useState(() => ++sheetHeadSeq);
   const back = React.useRef(onBack);
   React.useLayoutEffect(() => {
     back.current = onBack;
   });
+  const end = sheetAction ?? action;
+  const hasEnd = end != null;
+  const claim = stack?.claim;
   React.useLayoutEffect(() => {
-    if (!setHead) return;
-    setHead({ title, backLabel, onBack: () => back.current() });
-    return () => setHead(null);
-  }, [setHead, title, backLabel]);
-  if (setHead)
-    return endNode != null && action != null
-      ? createPortal(action, endNode)
-      : null;
+    if (!claim) return;
+    claim(id, { title, backLabel, onBack: () => back.current(), hasEnd });
+    return () => claim(id, null);
+  }, [claim, id, title, backLabel, hasEnd]);
+  if (stack) {
+    return (
+      <>
+        {endNode != null && end != null && stack.endOwner === id
+          ? createPortal(end, endNode)
+          : null}
+        {sheetAction != null && action != null ? (
+          <div
+            data-slot="list-toolbar-drill-action"
+            className="flex min-w-0 items-center empty:hidden"
+          >
+            {action}
+          </div>
+        ) : null}
+      </>
+    );
+  }
   return (
     <div
       data-slot="list-toolbar-drill-header"

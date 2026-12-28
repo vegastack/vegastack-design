@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.213.0 sha256-vEstyH4iKWNqAJerhSGxgrurGQsVTo2j5RE/BCUT2tc=
+// @vegastack searchable-select@0.215.0 sha256-d1GWqzinLHv0Ba954fYFKFG3sJXCjZa8Yd2BUNE97i0=
 
 "use client";
 
@@ -664,10 +664,30 @@ export function SearchableSelect<
     () => new Set((leadingItems ?? []).map(itemToKey)),
     [leadingItems, itemToKey],
   );
-  const allItems = React.useMemo(() => {
+  // The options, the one list every part of the picker reads: rows, search, the add row, Select
+  // all, counts and the empty line. The host's options (leading ones first, no repeats), then —
+  // in a list the picker holds itself — any chosen value they no longer hold, a row of its own:
+  // so it stays registered (Base UI drops what it cannot find), can be taken off like any other,
+  // and is never offered to be created again (TBH-5). A list searched on the host lists what the
+  // host sends.
+  const supplied = React.useMemo(() => {
     const lead = leadingItems ?? [];
     return [...lead, ...items.filter((i) => !leadingKeys.has(itemToKey(i)))];
   }, [items, leadingItems, leadingKeys, itemToKey]);
+  const allItems = React.useMemo(() => {
+    if (remote) return supplied;
+    // Held by an option under the rows' own equality (`isItemEqualToValue(item, value)`, else
+    // the key), so a value an option answers for is no second row.
+    const keys = new Set(supplied.map(itemToKey));
+    const held = (v: Item) =>
+      isItemEqualToValue
+        ? supplied.some((item) => isItemEqualToValue(item, v))
+        : keys.has(itemToKey(v));
+    const missing = selectedList.filter((v) => !held(v));
+    return missing.length > 0 ? [...supplied, ...missing] : supplied;
+    // `selectedList` is rebuilt each render from `value`; the value itself is the dependency.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [supplied, remote, value, itemToKey, isItemEqualToValue]);
   const grouped = React.useMemo(() => {
     if (!groupBy) return null;
     const order: string[] = [];
@@ -797,16 +817,6 @@ export function SearchableSelect<
     isItemEqualToValue
       ? isItemEqualToValue(a, b)
       : a === b || itemToKey(a) === itemToKey(b);
-  // The plain rows (a short list, the phone's rows): the options, then any chosen value they no
-  // longer hold, a row of its own — so it stays registered (Base UI drops what it cannot find)
-  // and can be taken off like any other, until the person does (TBH-5).
-  const plainRows = React.useMemo(() => {
-    const keys = new Set(allItems.map(itemToKey));
-    const missing = selectedList.filter((v) => !keys.has(itemToKey(v)));
-    return missing.length > 0 ? [...allItems, ...missing] : allItems;
-    // `selectedList` is rebuilt each render from `value`; the value itself is the dependency.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allItems, value, itemToKey]);
   const isSelected = (item: Item) =>
     selectedList.some((value) => sameItem(item, value));
   const selectedCount = selectable.filter(isSelected).length;
@@ -849,18 +859,15 @@ export function SearchableSelect<
       ...(clearRow ? [clearRow] : []),
     ];
     const lead = selectAllRow ? [selectAllRow] : [];
-    // A list searched on the host lists what the host sends; a local one keeps every chosen value
-    // a row, as the plain head does.
-    const own = remote ? allItems : plainRows;
-    if (rows.length === 0 && lead.length === 0) return grouped ?? own;
+    if (rows.length === 0 && lead.length === 0) return grouped ?? allItems;
     return grouped
       ? [
           ...(lead.length > 0 ? [{ value: "", items: lead }] : []),
           ...grouped,
           ...(rows.length > 0 ? [{ value: "", items: rows }] : []),
         ]
-      : [...lead, ...own, ...rows];
-  }, [selectAllRow, createRow, clearRow, grouped, allItems, plainRows, remote]);
+      : [...lead, ...allItems, ...rows];
+  }, [selectAllRow, createRow, clearRow, grouped, allItems]);
   // Base UI's own matcher (`Intl.Collator`: case- and accent-insensitive), kept when the list
   // needs its own filter for the rows it adds.
   const match = BaseCombobox.useFilter();
@@ -1170,6 +1177,8 @@ export function SearchableSelect<
           wrap && "wrap-anywhere",
           boxed &&
             "gap-3 pe-3 pointer-coarse:pe-3 [&>[data-slot=combobox-item-indicator]]:hidden",
+          // A finger's list: a status's name reads at the rows' 16px, as every option's does.
+          touchList && "[&_[data-slot=status-chip]]:text-base",
         )}
       >
         {boxed ? (
@@ -1614,7 +1623,7 @@ export function SearchableSelect<
       </span>
       {failedFirst ? failedRow : null}
       {loading && !loadMore?.loading ? loadingRows : null}
-      {(failedFirst || (loading && !loadMore?.loading) ? [] : plainRows).map(
+      {(failedFirst || (loading && !loadMore?.loading) ? [] : allItems).map(
         (item) => {
           const on = isSelected(item);
           return (
@@ -1626,7 +1635,7 @@ export function SearchableSelect<
               disabled={disabled || itemToDisabledReason?.(item) !== undefined}
               onClick={() => pickRow(item)}
               // 44px rows of 16px words (drop390); a 44px row needs no touch overhang past it.
-              className="h-auto min-h-11 w-full min-w-0 justify-start gap-3 rounded-item px-3 py-2 text-start text-base font-normal aria-pressed:bg-transparent hover:aria-pressed:bg-state-hover pointer-coarse:after:inset-0"
+              className="h-auto min-h-11 w-full min-w-0 justify-start gap-3 rounded-item px-3 py-2 text-start text-base font-normal aria-pressed:bg-transparent hover:aria-pressed:bg-state-hover pointer-coarse:after:inset-0 [&_[data-slot=status-chip]]:text-base"
             >
               {isMultiple ? (
                 <span
@@ -1651,7 +1660,7 @@ export function SearchableSelect<
       )}
       {pagingTail}
       {failureFooter}
-      {plainRows.length === 0 && !loading && !failedFirst ? (
+      {allItems.length === 0 && !loading && !failedFirst ? (
         <p className="flex min-h-11 items-center px-3 text-base text-muted-foreground">
           {emptyMessage}
         </p>
@@ -1803,14 +1812,12 @@ export function SearchableSelect<
       {plain ? (
         <PlainSelect<Item | ActionRow, Multiple>
           // The labels come from here, so a closed list mounts nothing to read them from.
-          items={[...plainRows, ...(clearRow ? [clearRow] : [])].map(
-            (item) => ({
-              value: item,
-              label: isClearRow(item)
-                ? clearLabel
-                : itemToStringLabel(item as Item),
-            }),
-          )}
+          items={[...allItems, ...(clearRow ? [clearRow] : [])].map((item) => ({
+            value: item,
+            label: isClearRow(item)
+              ? clearLabel
+              : itemToStringLabel(item as Item),
+          }))}
           value={value as never}
           multiple={multiple}
           onValueChange={(next: unknown) => {
@@ -1877,7 +1884,7 @@ export function SearchableSelect<
             retryLabel={retryLabel}
           >
             {/* While it loads afresh no row from before can be taken. */}
-            {loading && !loadMore?.loading ? null : plainRows.map(renderOption)}
+            {loading && !loadMore?.loading ? null : allItems.map(renderOption)}
             {pagingTail}
             {clearRow ? (
               <PlainSelectItem

@@ -994,6 +994,34 @@ test("SortBuilder: add up to the max, change direction, reorder from the keyboar
   expect(onChange.mock.lastCall![0]).toHaveLength(2);
 });
 
+// A host that answers later: the new sort's direction takes the keys when its row lands, unless
+// the person has gone elsewhere meanwhile.
+test("SortBuilder: a sort the host adds late takes no focus from where the person went", async () => {
+  const picked: SortBuilderEntry[][] = [];
+  const view = (value: SortBuilderEntry[]) => (
+    <div>
+      <SortBuilder
+        vocabulary={SORT_FIELDS}
+        value={value}
+        onChange={(next) => picked.push(next)}
+      />
+      <button type="button">Elsewhere</button>
+    </div>
+  );
+  const first: SortBuilderEntry[] = [{ key: "due", dir: "asc" }];
+  const screen = await render(view(first));
+  await screen.getByRole("button", { name: "Add sort" }).click();
+  await screen.getByRole("option", { name: "Name" }).click();
+  expect(picked.at(-1)).toEqual([...first, { key: "name", dir: "asc" }]);
+  // Before the host answers, the person presses something else.
+  await screen.getByRole("button", { name: "Elsewhere" }).click();
+  await screen.rerender(view(picked.at(-1)!));
+  await expect
+    .element(screen.getByRole("combobox", { name: "Name direction" }))
+    .toBeVisible();
+  expect(document.activeElement?.textContent).toBe("Elsewhere");
+});
+
 test("SortBuilder: with no sort the menu is the field list; typing narrows it, Enter sorts", async () => {
   const onChange = vi.fn();
   await render(

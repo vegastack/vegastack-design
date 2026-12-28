@@ -1,4 +1,4 @@
-// @vegastack panel-search@0.213.0 sha256-l5WaCItWezcvesKMjuvC09+G9laiNCSFY02A/0Q2rLo=
+// @vegastack panel-search@0.215.0 sha256-E+ufLiHMCiNWVm+Z1n+PTa2/89L8Y9+KyhiJ+8Pjea8=
 
 "use client";
 

@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.211.0 sha256-JxLzfIr3a8dMRFZqyLNt4ZetTb3bEk56FFMCz4NHIgE=
+// @vegastack add-filter-menu@0.215.0 sha256-48DYy1WR24iSwmo2EzfjhKBfIzbReuom0L/IEJtHULY=
 
 "use client";
 
@@ -180,6 +180,8 @@ export interface AddFilterMenuLabels {
   advanced: string;
   /** The comparison picker's accessible name on a field's page. */
   operator?: string;
+  /** On a phone, a page's head end: closes the sheet, the choices already applied. */
+  done?: string;
 }
 
 const DEFAULT_LABELS: Required<AddFilterMenuLabels> = {
@@ -197,6 +199,7 @@ const DEFAULT_LABELS: Required<AddFilterMenuLabels> = {
   back: "Back",
   advanced: "Advanced filter",
   operator: "Condition",
+  done: "Done",
 };
 
 /* ------------------------------------------------------------------------------------------------
@@ -554,13 +557,24 @@ export function AddFilterMenu({
         }
         className="flex min-w-0 flex-col"
       >
-        {/* The header stands over a hairline, as the search row does on the first page. On a
-            phone it is the sheet's own head, and this box is empty and gone. */}
-        <div className="-mx-1.25 -mt-1.25 mb-1.25 border-b border-border px-1.25 py-1 empty:hidden">
+        {/* The header draws its own hairline (adv: one line under the head). On a phone it is
+            the sheet's own head, with Done at its end (filter390, adv390), and this box holds at
+            most the comparison picker, at the top of the page. */}
+        <div className="empty:hidden">
           <ListToolbarDrillHeader
             title={drilledTitle}
             backLabel={labels.back}
             onBack={() => setPage(null)}
+            sheetAction={
+              <Button
+                variant="ghost"
+                data-slot="add-filter-menu-done"
+                onClick={done}
+                className="font-medium"
+              >
+                {labels.done}
+              </Button>
+            }
             action={
               page === ADVANCED ? (
                 <span
