@@ -1,8 +1,19 @@
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
-import { expect, test } from "vitest";
+import { beforeEach, expect, test } from "vitest";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "./hover-card";
 import { NoNameCards, PersonName } from "./person-hover-card";
+
+// The pointer rests where the test file before this one left it, which can be on a name here, and
+// its card then opens first. It starts in a far corner instead.
+beforeEach(async () => {
+  const corner = document.createElement("div");
+  corner.style.cssText =
+    "position:fixed;right:0;bottom:0;width:8px;height:8px;";
+  document.body.append(corner);
+  await userEvent.hover(corner);
+  corner.remove();
+});
 
 test("NoNameCards makes every name inside it plain text", async () => {
   const screen = await render(
