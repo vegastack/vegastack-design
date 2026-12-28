@@ -91,6 +91,7 @@ describe("affected component closure", () => {
     expect(result.componentTestFiles).toEqual([
       "packages/ui/registry/ui/attachment.test.tsx",
       "packages/ui/registry/ui/block-view.test.tsx",
+      "packages/ui/registry/ui/comments-focus.test.tsx",
       "packages/ui/registry/ui/comments.test.tsx",
       "packages/ui/registry/ui/composer-loading.test.tsx",
       "packages/ui/registry/ui/composer.test.tsx",
