@@ -13,12 +13,12 @@ import {
 // with nothing under it.
 afterEach(async () => {
   const corner = document.createElement("div");
-  corner.style.cssText = "position:fixed;right:0;bottom:0;width:8px;height:8px;";
+  corner.style.cssText =
+    "position:fixed;right:0;bottom:0;width:8px;height:8px;";
   document.body.append(corner);
   await userEvent.hover(corner);
   corner.remove();
 });
-
 
 // TruncatedText wraps its content in a Tooltip when the text overflows, and
 // Base UI's Tooltip reads its shared delay from a Provider. Even though the

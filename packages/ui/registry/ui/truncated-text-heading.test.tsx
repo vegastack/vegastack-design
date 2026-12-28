@@ -10,12 +10,12 @@ import { TruncatedText } from "./truncated-text";
 // with nothing under it.
 afterEach(async () => {
   const corner = document.createElement("div");
-  corner.style.cssText = "position:fixed;right:0;bottom:0;width:8px;height:8px;";
+  corner.style.cssText =
+    "position:fixed;right:0;bottom:0;width:8px;height:8px;";
   document.body.append(corner);
   await userEvent.hover(corner);
   corner.remove();
 });
-
 
 // Negative tracking is taken off the last letter's width too, so a clip box as wide as its text
 // cuts that letter. The box has to reach past the text by at least the tracking, and never past
@@ -110,6 +110,8 @@ test("a heading with an editor inside keeps it across the cut, never scrolls sid
   const range = document.createRange();
   range.selectNodeContents(span.firstChild!);
   const tracking = -parseFloat(getComputedStyle(box).letterSpacing);
-  expect(box.getBoundingClientRect().right - range.getBoundingClientRect().right).toBeGreaterThan(tracking);
+  expect(
+    box.getBoundingClientRect().right - range.getBoundingClientRect().right,
+  ).toBeGreaterThan(tracking);
   expect(frame().scrollWidth).toBe(frame().clientWidth);
 });
