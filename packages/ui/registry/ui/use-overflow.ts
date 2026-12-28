@@ -148,6 +148,14 @@ export const FoldHysteresisContext = React.createContext(24);
  * that fit and folds only the others ("+2"); `menu` folds them all into one menu, with the `+`
  * inside it (a phone). A row's own `overflow` wins. `null`: the row's own default.
  */
+/**
+ * Set by a host that can give its tabs room (a toolbar's open search gives up to 40px): the width
+ * the tabs need to keep every one in place, the "+" included, as `ScopeTabs` measures it.
+ */
+export const TabsNeedContext = React.createContext<
+  ((px: number) => void) | null
+>(null);
+
 export const TabsFoldContext = React.createContext<"rest" | "menu" | null>(
   null,
 );

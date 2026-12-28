@@ -53,6 +53,7 @@ import { useMediaQuery } from "@/components/ui/use-media-query";
 import {
   FoldHysteresisContext,
   TabsFoldContext,
+  TabsNeedContext,
 } from "@/components/ui/use-overflow";
 import { layoutTierQuery } from "@/lib/page-layout";
 import {
@@ -1337,7 +1338,7 @@ const INLINE_FIELD_ROOM = 408;
  * toolbar's state (`covering`). The field's end never moves.
  */
 const INLINE_FIELD_CLASS =
-  "w-70 shrink-0 @max-[25.5rem]/list-toolbar-start:w-2/5 @max-[25.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:absolute @max-[25.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:inset-x-0 @max-[25.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:w-auto";
+  "w-70 min-w-60 shrink @max-[25.5rem]/list-toolbar-start:w-2/5 @max-[25.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:absolute @max-[25.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:inset-x-0 @max-[25.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:w-auto";
 /** The room covered tabs keep: the one beside the search's icon, so they never fold behind it. */
 const COVERED_TABS_ROOM = {
   7: "me-7",
@@ -1910,6 +1911,8 @@ export function ListToolbar({
   const [searchFocused, setSearchFocused] = React.useState(false);
   // Any focus in the field beside inline tabs: while it is used there, a narrow row's field covers them.
   const [searchHasFocus, setSearchHasFocus] = React.useState(false);
+  // What the inline views need to keep every one in place ("+" included), as they measure it.
+  const [tabsNeed, setTabsNeed] = React.useState(0);
   const searchInUse = searchOpen || searchValue !== "" || searchHasFocus;
   // On a phone (CSS) an open search is the whole row, 40px, the tools away until it closes.
   const coversRow = inline && search != null && searchInUse;
@@ -2320,8 +2323,20 @@ export function ListToolbar({
               >
                 <div
                   data-slot="list-toolbar-tabs"
+                  style={
+                    tabsNeed > 0
+                      ? ({
+                          "--list-toolbar-tabs-need": `${tabsNeed}px`,
+                        } as React.CSSProperties)
+                      : undefined
+                  }
                   className={cn(
                     "flex min-w-0 flex-1 items-center *:min-w-0 *:flex-1",
+                    // Beside an open field the views keep their places while the field can give
+                    // way: it stands 280px, down to 240, before a view folds into "+N".
+                    tabsNeed > 0 &&
+                      stateNode == null &&
+                      "min-w-[min(var(--list-toolbar-tabs-need),calc(100%-15.5rem))]",
                     !live && "overflow-x-clip",
                     // Covered by the open search: out of sight and reach.
                     covering && "invisible",
@@ -2340,7 +2355,9 @@ export function ListToolbar({
                     {/* The views keep their places and fold only those without room ("+2");
                         a phone has one views menu with "New view" in it. */}
                     <TabsFoldContext.Provider value="rest">
-                      {tabs}
+                      <TabsNeedContext.Provider value={setTabsNeed}>
+                        {tabs}
+                      </TabsNeedContext.Provider>
                     </TabsFoldContext.Provider>
                   </FoldHysteresisContext.Provider>
                 </div>

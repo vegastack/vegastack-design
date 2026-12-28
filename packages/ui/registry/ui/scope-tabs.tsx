@@ -38,7 +38,11 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useAnnouncer } from "@/components/ui/use-announcer";
-import { TabsFoldContext, useOverflow } from "@/components/ui/use-overflow";
+import {
+  TabsFoldContext,
+  TabsNeedContext,
+  useOverflow,
+} from "@/components/ui/use-overflow";
 
 /* ---
 `ScopeTabs` is the one switcher (API-50, DS-2.29): a list page's scope ("Mine · Created · Shared ·
@@ -589,8 +593,11 @@ function useRestTabs(
 ) {
   const [rest, setRest] = React.useState<readonly string[] | null>(null);
   const latest = React.useRef(items);
+  const reportNeed = React.useContext(TabsNeedContext);
+  const report = React.useRef(reportNeed);
   React.useLayoutEffect(() => {
     latest.current = items;
+    report.current = reportNeed;
   });
   React.useLayoutEffect(() => {
     const list = strip.current;
@@ -641,6 +648,8 @@ function useRestTabs(
             : 0;
           return sum + width(tabs[all.indexOf(item)]) + gap + section;
         }, -gap);
+      // What every tab in place needs, with the buttons after them: a host may make that room.
+      report.current?.(Math.ceil(need(all) + root.clientWidth + 0.5 - room));
       let kept = all;
       for (let first = all.length - 1; first >= 0; first--) {
         if (need(kept) + (kept.length < all.length ? more : 0) <= room) break;
