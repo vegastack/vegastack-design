@@ -4074,7 +4074,8 @@
         "@vegastack/panel-row",
         "@vegastack/dropdown-menu",
         "@vegastack/toggle-group",
-        "@vegastack/panel-search"
+        "@vegastack/panel-search",
+        "@vegastack/list-toolbar"
       ],
       "files": [
         {

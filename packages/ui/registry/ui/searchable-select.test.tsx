@@ -879,3 +879,43 @@ for (const [kind, all] of [
       .element(screen.getByRole("option", { name: "Atlas" }))
       .toBeVisible();
   });
+
+// One list of options: a chosen value the host no longer lists is an option like the others, so
+// its label is no new option to add, and Select all counts and clears it.
+test("a kept chosen value is no option to add again", async () => {
+  const onCreateOption = vi.fn(async () => PROJECTS[0]!);
+  const screen = await render(
+    <Picker
+      items={PROJECTS.slice(1)}
+      value={PROJECTS[0]!}
+      onCreateOption={onCreateOption}
+    />,
+  );
+  await screen.getByRole("combobox").click();
+  await screen.getByPlaceholder("Search projects…").fill("Atlas");
+  await expect
+    .element(screen.getByRole("option", { name: "Atlas" }))
+    .toBeVisible();
+  await expect
+    .poll(() => document.querySelector("[data-slot=searchable-select-create]"))
+    .toBeNull();
+});
+
+test("Select all counts and clears a kept chosen value", async () => {
+  const onValueChange = vi.fn();
+  const screen = await render(
+    <Picker
+      {...({
+        multiple: true,
+        items: PROJECTS.slice(1),
+        value: PROJECTS,
+        onValueChange,
+        selectAll: { label: (total: number) => `Select all (${total})` },
+        "aria-label": "Projects",
+      } as unknown as Partial<SearchableSelectProps<Project>>)}
+    />,
+  );
+  await screen.getByRole("combobox", { name: "Projects" }).click();
+  await screen.getByRole("option", { name: "Select all (3)" }).click();
+  expect(onValueChange.mock.lastCall![0]).toEqual([]);
+});

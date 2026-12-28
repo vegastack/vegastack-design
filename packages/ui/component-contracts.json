@@ -2327,6 +2327,7 @@
                 "add-filter-menu-content",
                 "add-filter-menu-counter",
                 "add-filter-menu-divider",
+                "add-filter-menu-done",
                 "add-filter-menu-editor",
                 "add-filter-menu-field",
                 "add-filter-menu-input",
@@ -30653,7 +30654,8 @@
         "@vegastack/panel-row",
         "@vegastack/dropdown-menu",
         "@vegastack/toggle-group",
-        "@vegastack/panel-search"
+        "@vegastack/panel-search",
+        "@vegastack/list-toolbar"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -37542,6 +37544,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "useInListToolbarSheet",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -37657,7 +37668,11 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["list-toolbar-drill-back", "list-toolbar-drill-header"]
+              "values": [
+                "list-toolbar-drill-action",
+                "list-toolbar-drill-back",
+                "list-toolbar-drill-header"
+              ]
             }
           ],
           "cssVariables": []
