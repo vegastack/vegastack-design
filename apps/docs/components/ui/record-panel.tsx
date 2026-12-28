@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.218.0 sha256-qUFsM4LzIKNvrLWNYUhAc4b0jp9hIOeQ7dr2fis5qBU=
+// @vegastack record-layout@0.218.0 sha256-8bh3lNiHQWEDwKpYjUCJnbTerS0n6mWwcsA2YInvW70=
 
 "use client";
 
@@ -648,14 +648,16 @@ export function RecordPanel({
     };
   }, [setDocked, sheet, dockAt]);
 
-  // Floating over the page: it takes focus when it opens, and Escape or a click on the page
-  // closes it (never a click in a menu or dialog it opened).
+  // Floating over the page: it takes focus when it opens (unless a field in it already has it, a
+  // comment box among them), and Escape or a click on the page closes it (never a click in a menu
+  // or dialog it opened).
   const latestDismiss = React.useRef(dismiss);
   latestDismiss.current = dismiss;
   React.useEffect(() => {
     if (mode !== "overlay" || !overlay) return;
     const panel = ref.current;
-    panel?.focus({ preventScroll: true });
+    if (!panel?.contains(document.activeElement))
+      panel?.focus({ preventScroll: true });
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented || event.isComposing)
         return;

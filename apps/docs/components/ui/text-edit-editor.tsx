@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.218.0 sha256-8N41EC3kNGTnqr0oTaYhsvtIXMHyhZLo366JMKrwJ1U=
+// @vegastack text-edit@0.218.0 sha256-KUXrsZ6ADbnSJW6+oEgsV/ANu8WUffObqDVGgdDtweA=
 
 "use client";
 
@@ -1176,6 +1176,65 @@ function editableWatchers(editor: Editor): Set<() => void> {
   let set = EDITABLE_WATCHERS.get(editor);
   if (!set) EDITABLE_WATCHERS.set(editor, (set = new Set()));
   return set;
+}
+
+const heldSelectionKey = new PluginKey<boolean>("textEditHeldSelection");
+/** What a selection's own menus and bars are: focus in one keeps the selection drawn. */
+const SELECTION_MENUS =
+  "[data-text-edit-menu],[data-slot=text-edit-bubble-menu],[data-slot=text-edit-dock]";
+
+/**
+ * The selected words stay drawn while the focus is in a menu they opened (the bubble, a host's
+ * menu marked `data-text-edit-menu`): the browser draws no selection in a text that lost focus.
+ */
+function heldSelectionExtension() {
+  return Extension.create({
+    name: "textEditHeldSelection",
+    addProseMirrorPlugins() {
+      return [
+        new Plugin<boolean>({
+          key: heldSelectionKey,
+          state: {
+            init: () => false,
+            apply: (tr, held) => {
+              const next = tr.getMeta(heldSelectionKey);
+              return typeof next === "boolean" ? next : held;
+            },
+          },
+          props: {
+            decorations: (state) => {
+              const { from, to, empty } = state.selection;
+              if (!heldSelectionKey.getState(state) || empty) return null;
+              return DecorationSet.create(state.doc, [
+                PMDecoration.inline(from, to, {
+                  class: "text-edit-held-selection",
+                }),
+              ]);
+            },
+          },
+          view: (view) => {
+            const sync = () => {
+              const active = document.activeElement;
+              const held =
+                !!active &&
+                !view.dom.contains(active) &&
+                !!active.closest(SELECTION_MENUS);
+              if (heldSelectionKey.getState(view.state) !== held)
+                view.dispatch(view.state.tr.setMeta(heldSelectionKey, held));
+            };
+            document.addEventListener("focusin", sync);
+            document.addEventListener("focusout", sync);
+            return {
+              destroy: () => {
+                document.removeEventListener("focusin", sync);
+                document.removeEventListener("focusout", sync);
+              },
+            };
+          },
+        }),
+      ];
+    },
+  });
 }
 
 /**
@@ -8317,6 +8376,25 @@ const LINK_INVALID =
  */
 const MENU_SURFACE =
   "z-50 rounded-card border border-popover-border surface-popup bg-popover p-1.75 text-popover-foreground shadow-md";
+/** A word in the phone's action bar (Copy, Comment): a quiet button, 32px, at 14px. */
+function TextEditBarButton({
+  className,
+  onMouseDown,
+  ...props
+}: React.ComponentProps<typeof Button>) {
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      onMouseDown={(event) => {
+        event.preventDefault();
+        onMouseDown?.(event);
+      }}
+      className={cn("h-8 px-2.5 text-sm", className)}
+      {...props}
+    />
+  );
+}
 /**
  * A single-line floating toolbar (the paste offers, the link card): a capsule (`rounded-capsule`, it
  * floats) whose controls are capsules and circles (`corner-scope`). The selection bubble can wrap
@@ -9321,7 +9399,9 @@ function SelectionMenu({
   onImageLink,
   makeTask,
   bubbleActions,
+  bubbleLead,
   docked = false,
+  actionsOnly = false,
 }: {
   editor: Editor;
   panel: Panel | null;
@@ -9339,8 +9419,12 @@ function SelectionMenu({
   makeTask?: () => TextEditProps["onMakeTask"];
   /** The host's own selection actions (`bubbleActions`). */
   bubbleActions?: TextEditProps["bubbleActions"];
+  /** The host's first action (`bubbleLead`), before everything else. */
+  bubbleLead?: TextEditProps["bubbleLead"];
   /** Drawn in the bottom dock (`toolbar="dock"` on touch), not floating over the selection. */
   docked?: boolean;
+  /** The phone's action bar (`toolbar="actions"`): the host's lead, Copy, Comment, its actions. */
+  actionsOnly?: boolean;
 }) {
   const chipResolver = useInlineChipResolver();
   const state = useEditorState({
@@ -9351,14 +9435,15 @@ function SelectionMenu({
         : 0,
       // For the host's actions. From here, not read as they are drawn: a compiled component would
       // hand them the words of the selection before.
-      text: bubbleActions
-        ? ed.state.doc.textBetween(
-            ed.state.selection.from,
-            ed.state.selection.to,
-            "\n",
-            " ",
-          )
-        : "",
+      text:
+        bubbleActions || bubbleLead
+          ? ed.state.doc.textBetween(
+              ed.state.selection.from,
+              ed.state.selection.to,
+              "\n",
+              " ",
+            )
+          : "",
       bold: ed.isActive("bold"),
       italic: ed.isActive("italic"),
       strike: ed.isActive("strike"),
@@ -9438,18 +9523,28 @@ function SelectionMenu({
   const surface = docked
     ? "flex h-full min-w-max items-center px-1"
     : cn(MENU_SURFACE, "flex-wrap");
+  const bubbleContext = {
+    text: state.text,
+    close: () => {
+      const { to } = editor.state.selection;
+      editor.chain().focus().setTextSelection(to).run();
+    },
+  };
   const hostActions = bubbleActions ? (
     <span
       data-slot="text-edit-bubble-actions"
       className="flex items-center gap-0.5"
     >
-      {bubbleActions({
-        text: state.text,
-        close: () => {
-          const { to } = editor.state.selection;
-          editor.chain().focus().setTextSelection(to).run();
-        },
-      })}
+      {bubbleActions(bubbleContext)}
+    </span>
+  ) : null;
+  // The host's first action: before the formatting, Comment and everything else.
+  const hostLead = bubbleLead ? (
+    <span
+      data-slot="text-edit-bubble-lead"
+      className="flex shrink-0 items-center gap-0.5"
+    >
+      {bubbleLead(bubbleContext)}
     </span>
   ) : null;
   const tasksButton =
@@ -9485,7 +9580,42 @@ function SelectionMenu({
         aria-label="Selection actions"
         className={cn(surface, "flex items-center gap-0.5")}
       >
+        {hostLead}
         {commentButton}
+        {hostActions}
+      </Toolbar.Root>
+    );
+  // The phone's action bar: what can be done with the words, no formatting.
+  if (actionsOnly)
+    return (
+      <Toolbar.Root
+        data-slot="text-edit-bubble-menu"
+        data-actions=""
+        aria-label="Selection actions"
+        className={cn(
+          MENU_SURFACE,
+          "flex items-center gap-0.5 rounded-capsule p-1.25 shadow-lg corner-scope",
+        )}
+      >
+        {hostLead}
+        <Toolbar.Button
+          render={
+            <TextEditBarButton
+              onClick={() => {
+                // The editor's own copy: the words with their formatting, as ⌘C copies them.
+                editor.view.focus();
+                document.execCommand("copy");
+              }}
+            />
+          }
+        >
+          Copy
+        </Toolbar.Button>
+        {onComment ? (
+          <Toolbar.Button render={<TextEditBarButton onClick={onComment} />}>
+            Comment
+          </Toolbar.Button>
+        ) : null}
         {hostActions}
       </Toolbar.Root>
     );
@@ -9498,6 +9628,7 @@ function SelectionMenu({
       style={columnWidth ? { maxWidth: columnWidth } : undefined}
       className={cn(surface, "flex items-center gap-0.5")}
     >
+      {hostLead}
       {state?.cell ? null : (
         <>
           <Toolbar.Button
@@ -14298,6 +14429,8 @@ export function TextEditEditor({
   menuPresentation = "popover",
   bookmarks: bookmarksProp = false,
   bubbleActions,
+  bubbleLead,
+  bubblePlacement = "above",
   toolbar = "bubble",
   touchBlockMenu = "handle",
   blocks,
@@ -15339,6 +15472,7 @@ export function TextEditEditor({
         ...(fixedSections ? [fixedSectionsExtension(fixedSections)] : []),
         taskOffersExtension(),
         editableWatchExtension(),
+        heldSelectionExtension(),
         ...(blockList
           ? [
               allowedBlocksExtension({
@@ -17687,10 +17821,15 @@ export function TextEditEditor({
       },
       // A link or media panel opens under its line, at the caret's start, like the slash menu that
       // opened it — never over the text above (the title, the previous block). The formatting
-      // toolbar sits above the selection.
+      // toolbar sits above the selection, or below it at its left edge (`bubblePlacement`, and the
+      // phone's action bar).
       placement: coarse
-        ? ("bottom" as const)
-        : (panel !== null && panel !== "turnInto") || caretInLink
+        ? bubblePlacement === "below" || toolbar === "actions"
+          ? ("bottom-start" as const)
+          : ("bottom" as const)
+        : (panel !== null && panel !== "turnInto") ||
+            caretInLink ||
+            bubblePlacement === "below"
           ? ("bottom-start" as const)
           : ("top" as const),
       // `-2`: a collapsed caret (a link or media panel opened from the slash menu) is a zero-width
@@ -17705,9 +17844,19 @@ export function TextEditEditor({
         },
       },
     };
-  }, [safeTop, safeBottom, panel, caretInLink, editor]);
+  }, [
+    safeTop,
+    safeBottom,
+    panel,
+    caretInLink,
+    editor,
+    bubblePlacement,
+    toolbar,
+  ]);
   // `toolbar="dock"` on touch: the selection's formatting is the bottom dock, not the bubble.
   const docked = toolbar === "dock" && coarsePointer;
+  // `toolbar="actions"` on touch: a bar of actions below the selection, no formatting.
+  const actionsBar = toolbar === "actions" && coarsePointer;
   const showBubble = React.useCallback(
     ({ editor: ed, from, to, state }: MenuShowProps) =>
       // A panel asked for opens; Find stepping onto a match brings no toolbar over the find bar.
@@ -17742,6 +17891,36 @@ export function TextEditEditor({
       getClientRects: () => [rect()],
       contextElement: view.dom,
     };
+  }, [editor]);
+  // Alt+F10 moves from the selected words into their bar (or the dock), as other editors' toolbars
+  // are reached; Escape there goes back to the words.
+  React.useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    const dom = editor.view.dom;
+    const onKey = (event: KeyboardEvent) => {
+      if (
+        !event.altKey ||
+        event.key !== "F10" ||
+        event.metaKey ||
+        event.ctrlKey
+      )
+        return;
+      const bar =
+        bubbleRef.current?.querySelector<HTMLElement>(
+          "[data-slot=text-edit-bubble-menu]",
+        ) ??
+        document.querySelector<HTMLElement>(
+          "[data-slot=text-edit-dock] [data-slot=text-edit-bubble-menu]",
+        );
+      const first = bar?.querySelector<HTMLElement>(
+        "button:not([disabled]),[role=button]:not([aria-disabled=true])",
+      );
+      if (!first) return;
+      event.preventDefault();
+      first.focus();
+    };
+    dom.addEventListener("keydown", onKey);
+    return () => dom.removeEventListener("keydown", onKey);
   }, [editor]);
   // The plugin repositions on WINDOW scroll only, so inside a scrolling dialog or panel the menu
   // stayed put while the text moved under it. Any scroll (captured, so a nested scroller counts)
@@ -17832,6 +18011,8 @@ export function TextEditEditor({
             onComment={canComment ? comment : undefined}
             makeTask={onMakeTask ? () => makeTaskRef.current : undefined}
             bubbleActions={bubbleActions}
+            bubbleLead={bubbleLead}
+            actionsOnly={actionsBar && panel === null && !caretInLink}
           />
         </BubbleMenu>
       ) : null}
@@ -17850,6 +18031,7 @@ export function TextEditEditor({
             onComment={canComment ? comment : undefined}
             makeTask={onMakeTask ? () => makeTaskRef.current : undefined}
             bubbleActions={bubbleActions}
+            bubbleLead={bubbleLead}
             docked
           />
         </SelectionDock>
@@ -18177,9 +18359,8 @@ export function TextEditEditor({
               answerSuggestions(answer);
             }}
           />
-          {shownSuggestion &&
-          shownSuggestion.state !== "working" &&
-          shownSuggestion.state !== "arriving" ? (
+          {/* While its words are made or coming it holds only Stop. */}
+          {shownSuggestion ? (
             <FloatingLayer>
               <TextEditSuggestionCapsule
                 editor={editor}

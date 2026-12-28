@@ -26612,7 +26612,16 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["dropdown-menu-input", "dropdown-menu-input-error"]
+              "values": [
+                "dropdown-menu-input",
+                "dropdown-menu-input-error",
+                "dropdown-menu-input-group",
+                "dropdown-menu-input-trailing"
+              ]
+            },
+            {
+              "name": "data-tone",
+              "values": ["accent"]
             }
           ],
           "cssVariables": []
@@ -63446,6 +63455,24 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "TextEditAction",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "TextEditActionProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -63619,6 +63646,19 @@
       },
       "previewModule": "text-edit",
       "dataAttributes": {
+        "TextEditAction": {
+          "attributes": [
+            {
+              "name": "data-accent",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["text-edit-action"]
+            }
+          ],
+          "cssVariables": []
+        },
         "ImageViewerScope": {
           "attributes": [
             {

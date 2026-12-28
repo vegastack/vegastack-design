@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.218.0 sha256-8N41EC3kNGTnqr0oTaYhsvtIXMHyhZLo366JMKrwJ1U=
+// @vegastack text-edit@0.218.0 sha256-KUXrsZ6ADbnSJW6+oEgsV/ANu8WUffObqDVGgdDtweA=
 
 "use client";
 
@@ -25,6 +25,7 @@ import type { Gap, LiveBlockKind, MentionKind } from "@/lib/text-edit-grammar";
 import type { AppEmbed, EmbedProviders } from "@/lib/embed-providers";
 import type { FileViewerItem } from "@/components/ui/file-viewer";
 import type { AvatarHue } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { useInlineChipResolver } from "@/components/ui/inline-chip";
 import { ListError } from "@/components/ui/list-error";
 import { loadPart, type LoadPartMiss } from "@/lib/load-part";
@@ -781,6 +782,12 @@ export interface TextEditSuggestion {
    */
   state?: "working" | "arriving" | "ready";
   /**
+   * Words of `to` a person should check (names, numbers, dates the answer put in), each drawn under a
+   * dotted blue line inside the new words. Matched as written, within a line.
+   * @default undefined
+   */
+  check?: readonly string[];
+  /**
    * Why it could not be kept, in a few words ("Someone changed this line"), after
    * `onSuggestionsKeep` asked for it: it shows in the reason's place, and it can be kept again. Give the
    * suggestion back as a new object that has it; one made anew at every render leaves it out while it is
@@ -1020,6 +1027,9 @@ export interface TextEditCollaboration {
 const editorBaseClassName = cn(
   proseClassName,
   "tiptap min-h-6 min-w-0 max-w-full outline-none",
+  // The selected words: a pale blue under text that keeps its own ink, and the same while the focus
+  // is in a menu the selection opened (`text-edit-held-selection`).
+  "selection:bg-info/20 selection:text-current [&_.text-edit-held-selection]:bg-info/20",
   // Dictation's unsettled words stand in an empty line instead of its hint.
   "[&_p.is-editor-empty:has([data-slot=text-edit-interim])]:before:hidden",
   "[&_p.is-editor-empty:first-child]:before:pointer-events-none [&_p.is-editor-empty:first-child]:before:float-start [&_p.is-editor-empty:first-child]:before:h-0 [&_p.is-editor-empty:first-child]:before:text-muted-foreground [&_p.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]",
@@ -1240,6 +1250,71 @@ export function preloadTextEdit(): Promise<void> {
 
 function prefetchEditor() {
   void loadEditor().catch(() => {});
+}
+
+/** Props of `TextEditAction`. */
+export interface TextEditActionProps extends Omit<
+  React.ComponentProps<typeof Button>,
+  "variant" | "size"
+> {
+  /** Its icon, drawn in the action's own ink. @default undefined */
+  icon?: React.ReactElement<{ "aria-hidden"?: boolean; className?: string }>;
+  /**
+   * The one action that stands out (an AI edit): purple words on a lavender ground, solid purple
+   * with white words while its menu is open (`aria-expanded` or `data-popup-open`).
+   * @default false
+   */
+  accent?: boolean;
+}
+
+/**
+ * `TextEditAction` — a host's action in the selection's bubble, the dock and the phone's action bar
+ * (`bubbleLead`, `bubbleActions`): 34px high at 14px in the bubble, 32px on a coarse pointer. A
+ * press keeps the selection where it is.
+ *
+ * @example
+ * bubbleLead={() => (
+ *   <TextEditAction accent icon={<Sparkles />} onClick={openEdit}>Edit</TextEditAction>
+ * )}
+ */
+export function TextEditAction({
+  icon,
+  accent = false,
+  className,
+  children,
+  onMouseDown,
+  ...props
+}: TextEditActionProps) {
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      data-slot="text-edit-action"
+      data-accent={accent ? "" : undefined}
+      onMouseDown={(event) => {
+        // The selection stays while the action takes the press.
+        event.preventDefault();
+        onMouseDown?.(event);
+      }}
+      className={cn(
+        "h-8.5 gap-1.5 px-2.5 text-sm pointer-coarse:h-8",
+        accent &&
+          "bg-tag-purple-subtle text-tag-purple-text hover:text-tag-purple-text aria-expanded:bg-tag-purple-text aria-expanded:text-background data-popup-open:bg-tag-purple-text data-popup-open:text-background",
+        className,
+      )}
+      {...props}
+    >
+      {icon
+        ? React.cloneElement(icon, {
+            "aria-hidden": true,
+            className: cn("size-4", icon.props.className),
+            // Its own tone: the action's ink, not a ghost button's muted icon.
+            ...({ "data-icon-tone": "" } as object),
+          })
+        : null}
+      {children}
+    </Button>
+  );
 }
 
 /* ------------------------------------------------------------------------------------------------
@@ -2083,12 +2158,27 @@ export interface TextEditProps {
    */
   bubbleActions?: (context: TextEditBubbleContext) => React.ReactNode;
   /**
+   * The host's first selection action ("Edit"), before everything else in the bubble, the dock and
+   * the phone's action bar (`toolbar="actions"`). Return a `TextEditAction` (`accent` for one that
+   * stands out). Called with the selection's text each time the bubble draws.
+   * @default undefined
+   */
+  bubbleLead?: (context: TextEditBubbleContext) => React.ReactNode;
+  /**
+   * Where the selection's bubble floats: `above` the selection, centred; `below` it, at its left
+   * edge, so it never covers the line before.
+   * @default "above"
+   */
+  bubblePlacement?: "above" | "below";
+  /**
    * Where the selection's formatting shows on a coarse pointer: `bubble` floats it over the
    * selection; `dock` puts it in a 44px bar at the bottom of the window (above the on-screen
-   * keyboard), as phone editors do. A fine pointer always gets the bubble.
+   * keyboard), as phone editors do; `actions` floats a bar of actions below the selection in place
+   * of the formatting: `bubbleLead`, Copy, Comment, then `bubbleActions`. A fine pointer always gets
+   * the bubble.
    * @default "bubble"
    */
-  toolbar?: "bubble" | "dock";
+  toolbar?: "bubble" | "dock" | "actions";
   /**
    * The block menu on a coarse pointer: `handle` shows the ⋮⋮ grip beside the caret's block (a tap
    * opens the menu); `longPress` shows no grip — a long press on a block (half a second, held

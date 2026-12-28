@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu@0.218.0 sha256-hyxlin09AL4mQeFEXHll4J2Ntgpswnofpi5YfE1bjpg=
+// @vegastack dropdown-menu@0.218.0 sha256-PDn3D+8EWcfjtqFxfdwioIir/N5UriWFsmc/+oWQA8s=
 
 "use client";
 
@@ -21,8 +21,10 @@ import {
  * `compact` is the one-column picker of a composer or a card (a model, an effort, a scope): rows
  * at 32px with a wider gap, the ✓ of a radio or checkbox row in `check` (COL-25), and number keys
  * that pick: a row with `aria-keyshortcuts="1"` is chosen by pressing 1 while its menu is open.
+ * `comfortable` is the roomier menu of an action that opens over text (an AI edit's choices): rows
+ * at 34px, a deeper shadow.
  */
-type DropdownMenuDensity = "default" | "compact";
+type DropdownMenuDensity = "default" | "compact" | "comfortable";
 const DropdownMenuDensityContext =
   React.createContext<DropdownMenuDensity>("default");
 
@@ -137,6 +139,7 @@ function DropdownMenuContent({
           className={cn(
             "relative z-50 max-h-(--available-height) w-max max-w-(--available-width) min-w-[max(--spacing(32),var(--anchor-width))] origin-(--transform-origin) flex flex-col overflow-hidden rounded-card bg-popover p-1.25 text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit outline-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98 data-closed:fill-mode-forwards",
             compact && "min-w-56",
+            density === "comfortable" && "shadow-lg",
             className,
           )}
           aria-busy={loading || undefined}
@@ -220,6 +223,7 @@ function DropdownMenuItem({
         className={cn(
           "group/dropdown-menu-item relative flex min-w-0 items-center gap-1.5 rounded-item px-2 py-1 text-sm pointer-coarse:touch-row pointer-coarse:px-3 pointer-coarse:data-inset:ps-11 outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground not-data-[variant=destructive]:focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7.5 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive-text dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg:not([data-icon-tone])]:text-destructive [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
           density === "compact" && "min-h-8 gap-3",
+          density === "comfortable" && "min-h-8.5 gap-2",
           // Only while the menu's field has the focus: a hovered row takes it, and leaving that row
           // gives it to the popup, where Enter does nothing. An open sub-menu has a wash of its own.
           preferred &&
@@ -252,6 +256,7 @@ function DropdownMenuSubTrigger({
       className={cn(
         "flex min-w-0 items-center gap-1.5 rounded-item px-2 py-1 text-sm pointer-coarse:touch-row pointer-coarse:px-3 pointer-coarse:data-inset:ps-11 outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground not-data-[variant=destructive]:focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7.5 data-popup-open:bg-state-selected data-popup-open:text-accent-foreground data-open:bg-state-selected data-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
         density === "compact" && "min-h-8 gap-3",
+        density === "comfortable" && "min-h-8.5 gap-2",
         className,
       )}
       {...props}
@@ -306,6 +311,7 @@ function DropdownMenuCheckboxItem({
         className={cn(
           "relative flex min-w-0 items-center gap-1.5 rounded-item py-1 pe-8 ps-2 text-sm pointer-coarse:touch-row pointer-coarse:ps-3 pointer-coarse:pe-10 pointer-coarse:data-inset:ps-11 outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7.5 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
           density === "compact" && "min-h-8 gap-3",
+          density === "comfortable" && "min-h-8.5 gap-2",
           className,
         )}
         checked={checked}
@@ -375,6 +381,7 @@ function DropdownMenuRadioItem({
         className={cn(
           "relative flex min-w-0 items-center gap-1.5 rounded-item py-1 pe-8 ps-2 text-sm pointer-coarse:touch-row pointer-coarse:ps-3 pointer-coarse:pe-10 pointer-coarse:data-inset:ps-11 outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7.5 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
           density === "compact" && "min-h-8 gap-3",
+          density === "comfortable" && "min-h-8.5 gap-2",
           className,
         )}
         closeOnClick={closeOnClick}

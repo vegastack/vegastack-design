@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.218.0 sha256-8N41EC3kNGTnqr0oTaYhsvtIXMHyhZLo366JMKrwJ1U=
+// @vegastack text-edit@0.218.0 sha256-KUXrsZ6ADbnSJW6+oEgsV/ANu8WUffObqDVGgdDtweA=
 
 "use client";
 
@@ -534,9 +534,10 @@ const OLD_CLASS =
 const OLD_HIDDEN_CLASS = "not-print:not-in-data-copying:hidden";
 /** While someone else writes it: no colour of its own, and nothing to press. */
 const KEEPING_CLASS = "opacity-60";
+// The ground covers the whole line's height, not only the letters.
 const NEW_CLASS =
-  "rounded-mark bg-tag-purple/14 box-decoration-clone text-foreground";
-const NEW_ACTIVE_CLASS = "bg-tag-purple/22";
+  "rounded-mark bg-tag-purple/14 box-decoration-clone py-0.75 text-foreground";
+const NEW_ACTIVE_CLASS = "bg-tag-purple/18 dark:bg-tag-purple/12";
 const UNSURE_CLASS =
   "underline decoration-tag-purple decoration-dotted decoration-2 underline-offset-4";
 /** The words while their new ones are made: the working shimmer, in the suggestions' own ink. */
@@ -627,6 +628,44 @@ function arrive(grounds: HTMLElement[], tint: string, born: number[]) {
   });
 }
 
+/** Words of the new text to check, each under a dotted blue line, as Proofread marks its finds. */
+const CHECK_CLASS =
+  "underline decoration-tag-blue-text decoration-dotted decoration-2 underline-offset-4";
+
+/** Wraps every place `phrases` stand in `root`'s text (within one text node) in a check mark. */
+function markToCheck(root: HTMLElement, phrases: readonly string[]) {
+  const wanted = phrases.map((phrase) => phrase.trim()).filter(Boolean);
+  if (wanted.length === 0) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const texts: Text[] = [];
+  for (let node = walker.nextNode(); node; node = walker.nextNode())
+    if (!(node.parentElement?.classList.contains("sr-only") ?? false))
+      texts.push(node as Text);
+  for (const text of texts) {
+    let rest: Text | null = text;
+    while (rest) {
+      const data: string = rest.data;
+      let at = -1;
+      let phrase = "";
+      for (const each of wanted) {
+        const found = data.indexOf(each);
+        if (found >= 0 && (at < 0 || found < at)) {
+          at = found;
+          phrase = each;
+        }
+      }
+      if (at < 0) break;
+      const hit: Text = rest.splitText(at);
+      rest = hit.splitText(phrase.length);
+      const mark = document.createElement("span");
+      mark.dataset.slot = "text-edit-suggestion-check";
+      mark.className = CHECK_CLASS;
+      hit.replaceWith(mark);
+      mark.append(hit);
+    }
+  }
+}
+
 const hidden = (text: string) => {
   const span = document.createElement("span");
   span.className = "sr-only";
@@ -694,6 +733,7 @@ function newWords(
     }
     (lines[0]?.firstChild ?? root).before(hidden("Suggested: "));
   }
+  if (item.check?.length) markToCheck(root, item.check);
   arrive(
     grounds,
     options.active ? NEW_ACTIVE_CLASS : "bg-tag-purple-subtle",
@@ -828,7 +868,7 @@ function decorate(
             }),
           {
             id,
-            key: `suggestion:${id}:${index}:${on ? 1 : 0}:${keeping ? 1 : 0}:${item.sure ?? ""}:${item.to}`,
+            key: `suggestion:${id}:${index}:${on ? 1 : 0}:${keeping ? 1 : 0}:${item.sure ?? ""}:${item.check?.join("\u0001") ?? ""}:${item.to}`,
             // Before a caret at the words' end: what is typed there comes after them.
             side: -1 + index / 1000,
             marks: [],
@@ -1459,6 +1499,15 @@ export function usePlacedUnder(
   editor: Editor,
   selector: string,
   safeArea: { top: number; bottom: number },
+  {
+    gap = 6,
+    phoneBar = false,
+  }: {
+    /** Px between the words and the part. */
+    gap?: number;
+    /** Below 640px wide it is a bar along the window's bottom, its full width, while in view. */
+    phoneBar?: boolean;
+  } = {},
 ) {
   const { top: safeTop, bottom: safeBottom } = safeArea;
   React.useLayoutEffect(() => {
@@ -1479,12 +1528,19 @@ export function usePlacedUnder(
       const shown = rects.length > 0 && bottom > over && top < under;
       node.style.visibility = shown ? "" : "hidden";
       if (!shown) return;
+      if (phoneBar && window.innerWidth < 640) {
+        node.style.left = "8px";
+        node.style.width = `${window.innerWidth - 16}px`;
+        node.style.top = `${floor - 8 - node.offsetHeight}px`;
+        return;
+      }
+      node.style.removeProperty("width");
       const { offsetHeight: height, offsetWidth: width } = node;
       const left = Math.min(...rects.map((rect) => rect.left));
       // It floats over the page: the window is its room, not the box the text scrolls in.
-      const below = bottom + 6 + height <= floor - 8;
+      const below = bottom + gap + height <= floor - 8;
       node.style.left = `${Math.max(8, Math.min(left, window.innerWidth - width - 8))}px`;
-      node.style.top = `${Math.max(safeTop + 8, below ? bottom + 6 : top - 6 - height)}px`;
+      node.style.top = `${Math.max(safeTop + 8, below ? bottom + gap : top - gap - height)}px`;
     };
     // Once a frame: a transaction and the scroll it causes come together.
     const soon = () => {
@@ -1500,7 +1556,7 @@ export function usePlacedUnder(
       window.removeEventListener("scroll", soon, true);
       window.removeEventListener("resize", soon);
     };
-  }, [ref, editor, selector, safeTop, safeBottom]);
+  }, [ref, editor, selector, safeTop, safeBottom, gap, phoneBar]);
 }
 
 /** Props of `TextEditSuggestionCapsule`. */
@@ -1548,6 +1604,9 @@ export function TextEditSuggestionCapsule({
   const openLink = useOpenLink();
   const { id, why, source, sure, refused } = suggestion;
   const writes = isReady(suggestion);
+  // Its words are still being made or still coming: the bar offers Stop, nothing else.
+  const coming =
+    suggestion.state === "working" || suggestion.state === "arriving";
   const keeping = useEditorState({
     editor,
     selector: ({ editor: ed }) => suggestionKeepingIn(ed.state, id),
@@ -1557,6 +1616,7 @@ export function TextEditSuggestionCapsule({
     editor,
     `[data-suggestion="${CSS.escape(id)}"]`,
     safeArea,
+    { gap: 13, phoneBar: true },
   );
 
   React.useEffect(() => {
@@ -1573,7 +1633,7 @@ export function TextEditSuggestionCapsule({
     <Toolbar.Button
       ref={first}
       disabled={keeping}
-      render={<Button onClick={answer("keep")} />}
+      render={<Button size="lg" onClick={answer("keep")} />}
     >
       Keep
     </Toolbar.Button>
@@ -1582,9 +1642,9 @@ export function TextEditSuggestionCapsule({
     <Toolbar.Button
       ref={writes ? undefined : first}
       disabled={keeping}
-      render={<Button variant="secondary" onClick={answer("undo")} />}
+      render={<Button variant="secondary" size="lg" onClick={answer("undo")} />}
     >
-      {writes ? "Undo" : "Leave it"}
+      {coming ? "Stop" : writes ? "Undo" : "Leave it"}
     </Toolbar.Button>
   );
 
@@ -1616,11 +1676,11 @@ export function TextEditSuggestionCapsule({
       }}
       className={cn(
         SUGGESTION_SURFACE,
-        "z-50 max-w-[calc(100vw-1rem)] animate-in duration-quick ease-enter fade-in-0 print:hidden",
+        "z-50 max-w-[calc(100vw-1rem)] p-1.25 shadow-lg animate-in duration-quick ease-enter fade-in-0 print:hidden",
       )}
     >
-      <span className="flex min-w-0 items-center gap-1.5 ps-2.5 pe-2 font-medium">
-        {keeping ? (
+      <span className="flex min-w-0 items-center gap-1.5 ps-2.5 pe-2 font-medium max-sm:me-auto">
+        {keeping || coming ? (
           <Spinner aria-hidden role={undefined} aria-label={undefined} />
         ) : (
           <Sparkles
@@ -1632,9 +1692,11 @@ export function TextEditSuggestionCapsule({
         <span role="status" className="truncate">
           {keeping
             ? "Keeping"
-            : (refused ??
-              why ??
-              (sure === "unknown" ? "Is this right?" : "Suggested"))}
+            : coming
+              ? (why ?? "Suggesting")
+              : (refused ??
+                why ??
+                (sure === "unknown" ? "Is this right?" : "Suggested"))}
         </span>
       </span>
       {source ? (
@@ -1660,9 +1722,14 @@ export function TextEditSuggestionCapsule({
           </span>
         )
       ) : null}
-      {actions ? (
+      {coming ? (
+        undo
+      ) : actions ? (
         <>
-          {actions}
+          {/* The host's own buttons stay quiet beside Undo and Keep. */}
+          <span className="contents [&>[data-variant=ghost]]:text-muted-foreground">
+            {actions}
+          </span>
           {undo}
           {keep}
         </>
