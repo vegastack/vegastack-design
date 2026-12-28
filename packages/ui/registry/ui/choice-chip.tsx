@@ -1,4 +1,4 @@
-// @vegastack choice-chip@0.215.0 sha256-eKOVFeemm/hk26i5bYPUpxz839qo4P3IdDGK96wJrqw=
+// @vegastack choice-chip@0.218.0 sha256-QX+i1/qEfFbkIBdPel0Po9YRT0QIyTXYYaT8lXmQEq4=
 
 "use client";
 

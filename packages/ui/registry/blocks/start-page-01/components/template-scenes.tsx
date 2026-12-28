@@ -1,4 +1,4 @@
-// @vegastack start-page-01@0.215.0 sha256-4fwRwuwjk+zSA0cH7CGgTCTbnginJI0/gH5hBAseSF0=
+// @vegastack start-page-01@0.218.0 sha256-wiRQd1FJ/qyACgTLb3Tq28IuQAv3x5G/IjPsRHcLRzg=
 
 import { Check } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";

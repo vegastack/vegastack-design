@@ -1,4 +1,4 @@
-// @vegastack scroll-area@0.215.0 sha256-JZE6RNMZGR63OH0eNbgYJWcDtShAJTfk5Gxi4xlzdIs=
+// @vegastack scroll-area@0.218.0 sha256-h9BOlrOma+XY3wEbKB4g77WbcuGmmJwpUtl1kNYif9Q=
 
 "use client";
 
