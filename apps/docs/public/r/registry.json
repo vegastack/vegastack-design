@@ -596,8 +596,8 @@
       "meta": {
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
-        "version": "0.215.0",
-        "integrity": "sha256-G5KC1rKuzHQjyvs03mxXwON817I8GO3Ktzt3IV8vwz8="
+        "version": "0.217.3",
+        "integrity": "sha256-E5GuVNw2E/Ydi/RSbv1q0SMznHvXfxwlaQzoOMFratU="
       }
     },
     {
@@ -21758,8 +21758,8 @@
       "meta": {
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
-        "version": "0.215.0",
-        "integrity": "sha256-3p4hjyKN48LDzcS7ddx8MKP83ztGaOLwgvbsZ/RyDlc="
+        "version": "0.217.3",
+        "integrity": "sha256-8QIOAp57/1n9p+rQp+ocmcleANY8qsXFps+xxc9c280="
       }
     },
     {
@@ -23619,7 +23619,7 @@
         "whenToUse": "Long values in constrained layouts — table cells, nav labels, IDs/paths.",
         "whenNotToUse": "Essential action text or content that must be fully visible.",
         "version": "0.217.2",
-        "integrity": "sha256-Hda9L/cP2lytYuiGM1WhLBYEZXzLSJnwvMJK33euNn0="
+        "integrity": "sha256-/04ey9JbEydkQJHZdyBBhMW96PtnbPoCYIzk1BaNJAk="
       }
     },
     {
