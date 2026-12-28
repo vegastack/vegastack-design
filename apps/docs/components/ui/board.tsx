@@ -1,4 +1,4 @@
-// @vegastack board@0.215.0 sha256-sV9pDoJjrdRRsCf4ZltljQuND0VN/31oqn7mBA6YvUw=
+// @vegastack board@0.217.0 sha256-8pcuDQxPULHiLl5EaXptlT0KNsEX6K6OctKSFTDlPP8=
 
 "use client";
 
@@ -15,7 +15,10 @@ import {
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cn, mergeRefs } from "@vegastack/design";
-import { BoardCardSkeleton } from "@/components/ui/board-card";
+import {
+  BoardCardSkeleton,
+  type BoardCardLines,
+} from "@/components/ui/board-card";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -84,7 +87,8 @@ announced. `canMoveItem` locks single cards (view-only records): they open but n
 
 Moves are optimistic: the card lands at once and the lane counts move with it, `onMove` runs, and
 when its promise rejects the card and the counts snap back, the rejection is announced and an error
-toast says so (the app mounts `Toaster`).
+toast says so (the app mounts `Toaster`). The move ends at the host's first change of `columns`
+(an undo that puts the lists back shows as it is).
 
 Deliberately NOT done here:
 - No data behaviour: ordering, persistence and the move command are the host's.
@@ -503,6 +507,12 @@ export interface BoardProps<T> {
    */
   loadingLanes?: number;
   /**
+   * The lines the cards have (`BoardCardSkeleton`'s `lines`): the grey cards a lane shows while it
+   * loads are as tall as the real ones, so the board doesn't jump when they arrive.
+   * @default a task's or a deal's card: place, title, foot and face
+   */
+  cardLines?: BoardCardLines;
+  /**
    * Accessible name for the board.
    * @default "Board"
    */
@@ -801,6 +811,7 @@ export function Board<T>({
   noValueLane,
   loading: boardLoading = false,
   loadingLanes = 4,
+  cardLines,
   "aria-label": ariaLabel = "Board",
   className,
   ref,
@@ -926,11 +937,17 @@ export function Board<T>({
   };
 
   // An optimistic move holds until the host's data changes (it applied the move, or something
-  // newer arrived) or the move is rejected.
+  // newer arrived) or the move is rejected. It ends for good then: lists that later come back to
+  // what they were before the move (an undo) show as they are, never the move again.
   const [optimistic, setOptimistic] = React.useState<{
     lists: Lists;
     base: string;
   } | null>(null);
+  const [seenBase, setSeenBase] = React.useState(baseSignature);
+  if (seenBase !== baseSignature) {
+    setSeenBase(baseSignature);
+    if (optimistic) setOptimistic(null);
+  }
   const lists =
     optimistic && optimistic.base === baseSignature
       ? optimistic.lists
@@ -2300,7 +2317,7 @@ export function Board<T>({
               className="flex flex-col gap-2"
             >
               {[0, 1, 2].map((key) => (
-                <BoardCardSkeleton key={key} />
+                <BoardCardSkeleton key={key} lines={cardLines} />
               ))}
             </div>
           ) : null}
@@ -2390,7 +2407,7 @@ export function Board<T>({
                       cards, not an empty one (C21); lanes differ in length like real ones. */}
                   <div className="mt-1 flex flex-col gap-2">
                     {Array.from({ length: index % 2 ? 1 : 2 }, (_, card) => (
-                      <BoardCardSkeleton key={card} />
+                      <BoardCardSkeleton key={card} lines={cardLines} />
                     ))}
                   </div>
                 </div>
