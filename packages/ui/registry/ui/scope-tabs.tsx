@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.215.0 sha256-gybaRmMzsGTWJLpOiT4JVdACMvqHwYWThMEkaRtDM38=
+// @vegastack scope-tabs@0.218.0 sha256-3xz0gPBFqqm3tHKK7Jev6b5PprAhB2IyM3P23z+0X9U=
 
 "use client";
 
@@ -284,9 +284,11 @@ export interface ScopeTabsProps<K extends string = string> {
    * General), the secondary level under a page's own tabs. `track`: a segmented control — small
    * tabs on a soft 28px track, the current one a raised thumb: tabs inside a panel or a column (the
    * Inbox's For you · Updates) and a switch between views.
+   * `pill`: 35px tiles for the head of a floating list (Open · Resolved over a page's comments), the
+   * count in the word's own ink.
    * @default "default"
    */
-  variant?: "default" | "capsule" | "line" | "track";
+  variant?: "default" | "capsule" | "line" | "track" | "pill";
   /**
    * Extra classes on the root.
    * @default undefined
@@ -315,6 +317,16 @@ const LOOK = {
     "[&_[data-slot=tabs-indicator]]:rounded-capsule [&_[data-slot=tabs-indicator]]:bg-foreground/7 [&_[data-slot=tabs-indicator]]:shadow-none dark:[&_[data-slot=tabs-indicator]]:bg-foreground/10",
     "[&_[data-slot=tabs-trigger]]:rounded-capsule [&_[data-slot=tabs-trigger]]:px-3.5 [&_[data-slot=tabs-trigger][data-active]]:font-medium",
     "[&_[data-slot=scope-tabs-tab]]:rounded-capsule [&_[data-slot=scope-tabs-tab]]:px-3.5 [&_[data-slot=scope-tabs-tab][data-active]]:font-medium",
+  ].join(" "),
+  // The capsule's quiet twin for a floating list's head: a 35px tile, the count in the word's ink.
+  pill: [
+    "[&_[data-slot=tabs-list]]:h-8.75 [&_[data-slot=tabs-list]]:gap-1 [&_[data-slot=tabs-list]]:bg-transparent [&_[data-slot=tabs-list]]:p-0",
+    "corner-scope [--corner-outer:var(--corner-composer-inner)]",
+    "[&_[data-slot=tabs-list]:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-muted [&_[data-slot=tabs-list]:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:shadow-none",
+    "[&_[data-slot=tabs-indicator]]:rounded-segment [&_[data-slot=tabs-indicator]]:bg-muted [&_[data-slot=tabs-indicator]]:shadow-none",
+    "[&_[data-slot=tabs-trigger]]:rounded-segment [&_[data-slot=tabs-trigger]]:px-3 [&_[data-slot=tabs-trigger]]:text-small [&_[data-slot=tabs-trigger]]:text-muted-foreground [&_[data-slot=tabs-trigger][data-active]]:text-foreground",
+    "[&_[data-slot=scope-tabs-tab]]:rounded-segment [&_[data-slot=scope-tabs-tab]]:px-3 [&_[data-slot=scope-tabs-tab]]:text-small [&_[data-slot=scope-tabs-tab]]:text-muted-foreground [&_[data-slot=scope-tabs-tab][data-active]]:text-foreground",
+    "[&_[data-slot=scope-tabs-count]]:font-medium [&_[data-slot=scope-tabs-count]]:text-current",
   ].join(" "),
   // The `tabs` primitive's small segmented track and raised thumb: its own corners, small type.
   track: [
@@ -1362,7 +1374,9 @@ export function ScopeTabs<K extends string = string>({
           render={
             <Button
               variant="ghost"
-              size={variant === "capsule" ? "default" : "sm"}
+              size={
+                variant === "capsule" || variant === "pill" ? "default" : "sm"
+              }
               data-slot="scope-tabs-rest"
               aria-label={labels.rest(rest.length)}
               className={cn(
@@ -1370,7 +1384,9 @@ export function ScopeTabs<K extends string = string>({
                 phoneMenu && "max-sm:hidden",
                 variant === "capsule"
                   ? "h-8 rounded-capsule px-3.5 text-sm"
-                  : "h-7 rounded-segment px-2.5 text-small",
+                  : variant === "pill"
+                    ? "h-8.75 rounded-segment px-3 text-small"
+                    : "h-7 rounded-segment px-2.5 text-small",
               )}
             >
               +{formatCount(rest.length)}
@@ -1415,7 +1431,9 @@ export function ScopeTabs<K extends string = string>({
                     ? // A phone toolbar's views: the current one, filled, at a button's 36px, its
                       // icon in ink (more specific than the ghost button's grey).
                       "h-9 rounded-control bg-state-tile ps-3 pe-2 text-sm [&_span_svg:not([class*='text-']):not([data-icon-tone])]:text-foreground"
-                    : "h-7 rounded-segment px-2.5 text-small",
+                    : variant === "pill"
+                      ? "h-8.75 rounded-segment px-3 text-small"
+                      : "h-7 rounded-segment px-2.5 text-small",
               )}
             >
               {currentItem ? (

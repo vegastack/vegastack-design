@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.217.3 sha256-twZnOxpfCddlYHCEKmkX1AuGzwNbx+/eyjEpY8UnEgE=
+// @vegastack text-edit@0.218.0 sha256-uWZJiUUljfd53/5Ov5JFwxJMX8nqtntuUKOhQxc+uzQ=
 
 "use client";
 
@@ -26,6 +26,8 @@ import type { AppEmbed, EmbedProviders } from "@/lib/embed-providers";
 import type { FileViewerItem } from "@/components/ui/file-viewer";
 import type { AvatarHue } from "@/components/ui/avatar";
 import { useInlineChipResolver } from "@/components/ui/inline-chip";
+import { ListError } from "@/components/ui/list-error";
+import { loadPart, type LoadPartMiss } from "@/lib/load-part";
 import type { TextAnchor } from "@/lib/text-anchor";
 import type { TextEditBlock } from "@/lib/text-edit-schema";
 import type { TaskInlinePerson } from "@/components/ui/task-inline";
@@ -875,6 +877,11 @@ export interface TextEditHandle {
   /** How many uploads are still landing: a host shows "Uploading…" and guards leaving while any are. */
   pendingUploads: () => number;
   /**
+   * What was typed or pasted before the editor is in still waits for it, so `value` lacks it (the
+   * editor loads slowly, or couldn't): don't send or save yet.
+   */
+  pendingInput: () => boolean;
+  /**
    * Type `@` at the caret and focus the editor, which opens the mention menu; a space goes first
    * when the caret follows a word, since `@` starts a mention only after a space. While the menu
    * is open it closes it, and an `@` already at the caret is used again. Needs `mentions`; mounts the editor first when it is not in yet.
@@ -1412,9 +1419,98 @@ export function clearMentionCache(): void {
   mentionAnswers.clear();
 }
 
-const LazyEditor = React.lazy(() =>
-  loadEditor().then((module) => ({ default: module.TextEditEditor })),
-);
+const LazyEditor = loadPart<
+  React.ComponentProps<EditorModule["TextEditEditor"]> & {
+    /** What was typed on the read view so far: it goes in with the editor. */
+    typed: React.RefObject<ReadInput[]>;
+    /** The reader edits this one, or misses what only the editor shows. */
+    asked: boolean;
+  }
+>(() => loadEditor().then((module) => module.TextEditEditor), {
+  failed: (miss, { rootRef, typed, asked }) => (
+    <EditorMissed {...miss} rootRef={rootRef} typed={typed} asked={asked} />
+  ),
+});
+
+/**
+ * Under the read view when the editor couldn't load: Try again, and what was typed meanwhile, which
+ * the read view can't show. Back online, it tries by itself. A message box nobody has touched
+ * says nothing.
+ */
+function EditorMissed({
+  again,
+  busy,
+  rootRef,
+  typed,
+  asked,
+}: LoadPartMiss & {
+  rootRef: React.RefObject<HTMLElement | null>;
+  typed: React.RefObject<ReadInput[]>;
+  asked: boolean;
+}) {
+  const [words, setWords] = React.useState("");
+  const read = React.useEffectEvent(() => {
+    // A Select all took what came before it in: the next words replace that.
+    const kept = typed.current
+      .map((input) => "key" in input && input.key === "Mod-a")
+      .lastIndexOf(true);
+    setWords(
+      typed.current
+        .slice(kept + 1)
+        .map((input) => {
+          if ("key" in input) return input.key === "Enter" ? "\n" : "";
+          const files = "files" in input ? input.files : [];
+          return [input.text, ...files.map((file) => file.name)].join(" ");
+        })
+        .join(""),
+    );
+  });
+  // The host may have put another text in place, which drops them.
+  React.useEffect(() => read());
+  React.useEffect(() => {
+    const root = rootRef.current;
+    // Once the read view has kept it.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const kept = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => read());
+    };
+    const events = ["beforeinput", "paste", "drop"];
+    for (const type of events) root?.addEventListener(type, kept);
+    return () => {
+      clearTimeout(timer);
+      for (const type of events) root?.removeEventListener(type, kept);
+    };
+  }, [rootRef]);
+  const retry = React.useEffectEvent(again);
+  React.useEffect(() => {
+    const online = () => retry();
+    window.addEventListener("online", online);
+    return () => window.removeEventListener("online", online);
+  }, []);
+  // Asked for only now: it may have failed long ago. A new miss mounts anew, asked from the start.
+  const before = React.useRef(asked);
+  React.useEffect(() => {
+    if (asked && !before.current) retry();
+    before.current = asked;
+  }, [asked]);
+  if (!asked) return null;
+  return (
+    <div className="col-span-full pt-1">
+      <ListError
+        size="inline"
+        things="the editor"
+        onRetry={again}
+        retrying={busy}
+      />
+      {words.trim() ? (
+        <p className="ps-6 text-sm break-words whitespace-pre-wrap text-muted-foreground">
+          Added once it loads: {words}
+        </p>
+      ) : null}
+    </div>
+  );
+}
 
 /* ------------------------------------------------------------------------------------------------
  * Images in the viewer
@@ -3135,6 +3231,10 @@ function TextEditRecord(props: TextEditProps) {
         }
       },
       clearHistory: () => editorHandle.current?.clearHistory(),
+      pendingInput: () =>
+        inputRef.current.some(
+          (input) => !("key" in input && input.key === "Mod-a"),
+        ),
       pendingUploads: () =>
         (editorHandle.current?.pendingUploads() ?? 0) +
         pendingFilesRef.current.length,
@@ -3629,53 +3729,54 @@ function TextEditRecord(props: TextEditProps) {
         </div>
       ) : null}
       {active ? (
-        <React.Suspense fallback={null}>
-          <LazyEditor
-            {...editorProps}
-            format={format}
-            value={value}
-            defaultValue={defaultValue}
-            placeholder={placeholder}
-            slashCommands={slashCommands}
-            saving={saving}
-            readOnly={readOnly || diffing}
-            disabled={disabled}
-            aria-label={ariaLabel}
-            aria={{
-              id: resolvedId,
-              "aria-labelledby": resolvedLabelledBy,
-              "aria-describedby": resolvedDescribedBy,
-              "aria-invalid": ariaInvalidAttribute,
-            }}
-            variant={variant}
-            surfaceClassName={surfaceClassName}
-            hintClassName={slashHint ? slashHintClassName : ""}
-            contentClassName={contentClassName}
-            contentStyle={contentStyle}
-            rootRef={rootRef}
-            hidden={!ready}
-            onReady={onReady}
-            onLeaveView={readFirst ? onLeaveView : undefined}
-            onReadDoc={readFirst ? onReadDoc : undefined}
-            editorHandle={editorHandle}
-            onOpenImage={imageViewer.open}
-            onOpenFile={(
-              href: string,
-              name: string,
-              event: React.MouseEvent | MouseEvent,
-            ) => {
-              const contentType = props.fileContentType?.(href);
-              // The app opens its own files, as it does from the same chip in a rendered body: it
-              // knows where each one is read from. Without one, the link itself is the file.
-              const opened = chips?.onOpen?.(
-                { kind: "file", id: href, label: name, href, contentType },
-                event,
-              );
-              if (!chips?.onOpen || opened === false)
-                imageViewer.openFile(fileItem(href, name, contentType));
-            }}
-          />
-        </React.Suspense>
+        <LazyEditor
+          typed={inputRef}
+          // Comments, suggestions or a diff show in the editor alone: their absence is said at once.
+          asked={engaged || (eager && !composer)}
+          {...editorProps}
+          format={format}
+          value={value}
+          defaultValue={defaultValue}
+          placeholder={placeholder}
+          slashCommands={slashCommands}
+          saving={saving}
+          readOnly={readOnly || diffing}
+          disabled={disabled}
+          aria-label={ariaLabel}
+          aria={{
+            id: resolvedId,
+            "aria-labelledby": resolvedLabelledBy,
+            "aria-describedby": resolvedDescribedBy,
+            "aria-invalid": ariaInvalidAttribute,
+          }}
+          variant={variant}
+          surfaceClassName={surfaceClassName}
+          hintClassName={slashHint ? slashHintClassName : ""}
+          contentClassName={contentClassName}
+          contentStyle={contentStyle}
+          rootRef={rootRef}
+          hidden={!ready}
+          onReady={onReady}
+          onLeaveView={readFirst ? onLeaveView : undefined}
+          onReadDoc={readFirst ? onReadDoc : undefined}
+          editorHandle={editorHandle}
+          onOpenImage={imageViewer.open}
+          onOpenFile={(
+            href: string,
+            name: string,
+            event: React.MouseEvent | MouseEvent,
+          ) => {
+            const contentType = props.fileContentType?.(href);
+            // The app opens its own files, as it does from the same chip in a rendered body: it
+            // knows where each one is read from. Without one, the link itself is the file.
+            const opened = chips?.onOpen?.(
+              { kind: "file", id: href, label: name, href, contentType },
+              event,
+            );
+            if (!chips?.onOpen || opened === false)
+              imageViewer.openFile(fileItem(href, name, contentType));
+          }}
+        />
       ) : null}
       {composer && leading ? (
         <div data-slot="text-edit-leading" className={COMPOSER_LEADING}>

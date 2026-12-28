@@ -9,6 +9,37 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.218.0] — December 28, 2026
+
+<!-- assembled from 4 changesets: c78c9e516568 -->
+
+### 🔧 Changed components
+
+- **A page's comments can stand beside its text.** New looks for it; what you already use stays as it is.
+
+  - `CommentThread variant="panel"` fills a card of its own: every comment in one column with a 26px face and no lines, and a grey pill that says "Reply", with an @ button when the thread has `composer.mentions`. With a height limit only the comments scroll, so the reply box is always in sight, and so is a reply just posted.
+  - `CommentPopover variant="panel"` is 364px wide with 20px corners and a wide, soft shadow. With `side="inline-end"` it stands beside the words and moves up only as far as the window needs. `CommentPopoverHeader` is its head, and `sideOffset` the space to the text.
+  - `CommentComposer variant="quiet"` is a grey 40px pill at rest.
+  - `PopoverContent size="panel"` (392px), `PopoverTitle size="lg"` and `ScopeTabs variant="pill"` make the list of comments; `surface-chrome chrome-clear` is the glass of the button that opens it.
+
+  Commented words now lie on amber, the new `comment-mark` token, in light and dark. Those of the open thread (`activeAnnotationId`) are clearly stronger than the others and always in the page's ink.
+  [`6d892db`](https://github.com/VegaStack/vegastack-design/commit/6d892db)
+
+### 📦 npm
+
+- **The page covers come to the phone.** The tokens build writes the 54 drawings of `cover-art` into the phone's pull: `assets/covers/<name>.svg` (the four soft glows as `.jpg`, whose blur `flutter_svg` can't run), one grain tile, and `lib/ds/covers.g.dart` with each drawing's name, label, group, tone, ground, strip cut and grain. Written from the drawings' own code (`tooling/gen-covers.mjs`), so the phone draws exactly the web's.
+  [`6d892db`](https://github.com/VegaStack/vegastack-design/commit/6d892db)
+- **`@vegastack/design-tokens`** → **`0.59.0`** (was `0.58.0`).
+- **`@vegastack/design`** → **`0.59.0`** (was `0.58.0`).
+- The design-system registry (`@vegastack/ui`) bumps 0.217.4 → 0.218.0.
+
+### 🐛 Fixed
+
+- **An `Item` that is a button shows hover and press.** Only one rendered as a link did; a button row stayed as it was under the pointer and the finger. Both now take the shared step, and a disabled button takes none.
+  [`6d892db`](https://github.com/VegaStack/vegastack-design/commit/6d892db)
+- **A part that can't load no longer blanks the page.** When the code of the calendar (`DatePicker`, `DateRangePicker`, `FilterRow`, `MilestoneList`) or of the `TextEdit` editor couldn't be fetched, the whole page went away with everything typed on it. Now "Couldn’t load the calendar" stands in its place with **Try again**. An editor's text stays readable, and what was typed meanwhile goes in once it loads. `loadPart` does the same for your own parts.
+  [`6d892db`](https://github.com/VegaStack/vegastack-design/commit/6d892db)
+
 ## [0.217.4] — December 28, 2026
 
 <!-- assembled from 1 changeset: d08be463f47b -->

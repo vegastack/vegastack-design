@@ -927,6 +927,68 @@ export function commentsGuest(): ReactNode {
   );
 }
 
+/** A thread that fills a card: one column, no lines, and only the comments scroll. */
+export function commentsPanel(): ReactNode {
+  const [thread, setThread] = React.useState<CommentThreadData>({
+    id: "p1",
+    root: {
+      ...COMMENTS[0]!,
+      author: { name: "Priya Nair", hue: "pink" },
+      reactions: undefined,
+    },
+    replies: [
+      ["Both ends. The corridor is 40 metres long.", ARJUN],
+      ["Then we need two more.", ME],
+      ["Ordered. They come on Thursday with the rest.", ARJUN],
+      ["Can someone be there at nine to take them in?", ME],
+      ["I will.", ARJUN],
+    ].map(([body, author], i) => ({
+      id: `p1r${i}`,
+      author: author as typeof ARJUN,
+      body: body as string,
+      createdAt: NOW - (60 - i * 9) * 60_000,
+    })),
+  });
+  return (
+    <Demo className="flex items-center justify-center">
+      <div className="flex max-h-96 w-91 max-w-full flex-col overflow-hidden rounded-bubble surface-popup">
+        <CommentThread
+          variant="panel"
+          thread={thread}
+          viewer={ME}
+          now={NOW}
+          onReactionToggle={() => {}}
+          onReply={async (body) => {
+            await wait(300);
+            setThread((was) => ({
+              ...was,
+              replies: [
+                ...was.replies,
+                {
+                  id: `p1r${was.replies.length}`,
+                  author: ME,
+                  body,
+                  createdAt: NOW,
+                },
+              ],
+            }));
+          }}
+          composer={{
+            mentions: {
+              kinds: [
+                { id: "user", noun: "Person", plural: "People", order: 0 },
+              ],
+              search: async () => [
+                { kind: "user", id: "arjun", label: "Arjun Mehta" },
+              ],
+            },
+          }}
+        />
+      </div>
+    </Demo>
+  );
+}
+
 const STREAM: CommentStreamEntry[] = [
   {
     type: "change",

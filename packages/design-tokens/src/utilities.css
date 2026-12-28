@@ -2603,6 +2603,35 @@
     0 8px 24px -8px var(--glass-shadow);
 }
 
+/* A clearer piece of the same glass for the round button that floats over a desktop page (its
+ * comments): `surface-chrome chrome-clear`, never with `chrome-float`. Light stays near white; dark
+ * stands a step above the page with a light rim, and both have a wider drop. Its inks hold 4.5:1 over
+ * any content (tooling/contrast-check.mjs §9b). */
+@utility chrome-clear {
+  --glass-fill: color-mix(in srgb, var(--popover) 72%, transparent);
+
+  /* While what it opened stands, it stays glass: a button's grey for "open" would be the heaviest thing there. */
+  &&[aria-expanded="true"]:not(:hover) {
+    background-color: var(--glass-fill);
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    --glass-fill: var(--glass-solid);
+  }
+  box-shadow:
+    0 0 0 var(--glass-edge-width) var(--glass-edge),
+    inset 0 1px 0 var(--glass-highlight),
+    0 12px 30px -10px oklch(0 0 0 / 0.34);
+  @variant dark {
+    box-shadow:
+      0 0 0 1px oklch(1 0 0 / 0.14),
+      inset 0 1px 0 oklch(1 0 0 / 0.2),
+      0 12px 30px -10px oklch(0 0 0 / 0.7);
+  }
+  @media (forced-colors: active) {
+    box-shadow: none;
+  }
+}
+
 /* The lift of a floating piece of `surface-chrome`: the light along its top edge and a soft drop. */
 @utility chrome-lift {
   box-shadow:
@@ -4339,6 +4368,12 @@
   @variant dark {
     box-shadow: 0 0 0 1px var(--thread-hairline);
   }
+}
+/* A panel that floats over a page while one goes on reading it (a comment beside its words, the list
+   of comments): wide and soft, so it stands clear of the text without a scrim. Wear it with the
+   popup's own `border-popover-border`. */
+@utility shadow-panel {
+  box-shadow: 0 30px 70px -20px oklch(0 0 0 / 0.42);
 }
 @utility shadow-drawer {
   box-shadow: var(--drawer-shadow);

@@ -376,6 +376,19 @@ also describes it, such as who sees replies here.
   file="components/preview/comments.tsx"
 />
 
+### A thread that fills a card
+
+`variant="panel"` is a thread with a card or popover of its own, which gives the edge and the ground: every
+comment in one column with a 26px face, no lines, and a grey pill that says "Reply". Give the thread a height
+limit (`className`), or stand it in a flex column that has one: then only the comments scroll and the pill
+stays at the foot. A posted reply is scrolled into sight. With `composer.mentions` the pill has an @ button, and
+`composer.attachments` puts your own beside it. Send comes with the caret or the first letter.
+
+<ComponentPreview name="commentsPanel" file="components/preview/comments.tsx" />
+
+`CommentComposer variant="quiet"` is the same pill for a new comment, 40px high at rest, at the foot of a list that
+floats over the page: + and Send come once it is open.
+
 ### Comments and changes in one stream
 
 `CommentStream` is a record's comments and changes in one column: a project's, a space's, a
