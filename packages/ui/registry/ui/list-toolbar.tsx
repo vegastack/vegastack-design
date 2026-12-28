@@ -828,7 +828,7 @@ export function ListToolbarPopover({
               "gap-0 px-2.5 pb-4 [&_[data-slot$=-divider]]:-mx-2.5",
               // A page's search row too: its line to the sheet's edges, its glyph on the rows'
               // text (10px + a row's inset, judge 7 and 11).
-              "[&_[data-slot=panel-search]]:-mx-2.5 [&_[data-slot=panel-search]]:px-4.5",
+              "[&_[data-panel-search]]:-mx-2.5 [&_[data-panel-search]]:px-4.5",
               // The sheet's title says "Sort": the menu's own heading is only read out.
               "[&_[data-slot=sort-menu-header]>span]:sr-only",
               className,

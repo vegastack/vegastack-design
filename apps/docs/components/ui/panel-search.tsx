@@ -1,4 +1,4 @@
-// @vegastack panel-search@0.215.0 sha256-E+ufLiHMCiNWVm+Z1n+PTa2/89L8Y9+KyhiJ+8Pjea8=
+// @vegastack panel-search@0.215.0 sha256-gL43sC1BFT0El88DNblmfJ2+0O6eWCDMhhvRKI6SfUU=
 
 "use client";
 
@@ -64,6 +64,9 @@ export function PanelSearch({
   return (
     <div
       data-slot="panel-search"
+      // Kept when a caller names the row with a data-slot of its own: what a surface around it
+      // (a toolbar's sheet) finds it by.
+      data-panel-search=""
       data-field-group=""
       className={cn(
         "sticky top-0 z-10 bg-popover",
