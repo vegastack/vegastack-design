@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.216.0 sha256-a6udsFIJyLbhEoHndKCik+X4GTSqF967l6r5nTNJrWo=
+// @vegastack field-cell@0.216.0 sha256-TdlWBDQJXh2LnMxrTgnY+wpkeR4FGB29OBaHw8b1fJ0=
 
 "use client";
 
@@ -1270,13 +1270,16 @@ function MentionLine({
   );
 }
 
+/** The most lines of a wrapped long text its tooltip shows; the rest is read in the editor. */
+const DISCLOSED_LINES = 30;
+
 /** A long text's lines as they were typed, blank ones left out, each mention its chip. */
-function WrappedMarkdown({ text, lines }: { text: string; lines: number }) {
-  // One line more than shows, so a longer text still ends in its ellipsis.
-  const shown = text
-    .split("\n")
-    .filter((line) => line.trim() !== "")
-    .slice(0, lines + 1);
+function WrappedMarkdown({ text }: { text: string }) {
+  const all = text.split("\n").filter((line) => line.trim() !== "");
+  const shown =
+    all.length > DISCLOSED_LINES
+      ? [...all.slice(0, DISCLOSED_LINES), "…"]
+      : all;
   return shown.map((line, at) => (
     <React.Fragment key={at}>
       {at > 0 ? "\n" : null}
@@ -1469,11 +1472,7 @@ export function FieldCellDisplay({
       if (cell && lines > 1)
         return root(
           <TruncatedText className="min-h-5 whitespace-pre-wrap wrap-anywhere">
-            {type === "long_text" ? (
-              <WrappedMarkdown text={value} lines={lines} />
-            ) : (
-              value
-            )}
+            {type === "long_text" ? <WrappedMarkdown text={value} /> : value}
           </TruncatedText>,
           "h-auto items-start",
         );
@@ -3152,6 +3151,7 @@ export function FieldCellEditor(props: FieldCellEditorProps) {
   const contact = useContactKit(contactType);
   // The text typed while the contact part loads, or on an open calendar: the editor's new seed.
   const [typed, setTyped] = React.useState<string | undefined>(undefined);
+  const cellClear = useCellClear();
   if (contactType && !contact)
     return <ContactEditorLoading {...props} onTyped={setTyped} />;
   return (
@@ -3159,6 +3159,10 @@ export function FieldCellEditor(props: FieldCellEditorProps) {
       // A date typed on its open calendar starts again as the typed field.
       key={props.type === "date" && typed ? "typed" : "opened"}
       {...props}
+      // The cell's × emptied it: a draft on its way out must not fill it again.
+      onCommit={(value, move) => {
+        if (!cellClear?.current) props.onCommit(value, move);
+      }}
       seed={typed ?? props.seed}
       contact={contact}
       onTyped={setTyped}

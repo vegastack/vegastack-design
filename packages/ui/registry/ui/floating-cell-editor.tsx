@@ -1,4 +1,4 @@
-// @vegastack floating-cell-editor@0.216.0 sha256-QB8HgFrv4gvYXTzrqvSqagNNkEA4O6JP9+eNYFGVgdE=
+// @vegastack floating-cell-editor@0.216.0 sha256-2DeDiXjmN7zAC2njDBO/PLcJKuXfqjNZPmIrskV6rD4=
 
 "use client";
 
@@ -154,10 +154,15 @@ export function CellLock({ onDismiss }: { onDismiss?: () => void }) {
   );
 }
 
-const CellClearContext = React.createContext(false);
+const CellClearContext = React.createContext<React.RefObject<boolean> | null>(
+  null,
+);
 
-/** Whether the floating editor around this control shows a × that empties the cell. */
-export function useCellClear(): boolean {
+/**
+ * The × of the floating editor around this control: `null` when it shows none, else whether it was
+ * pressed. An editor that saves its draft on the way out saves nothing then: the cell is empty.
+ */
+export function useCellClear(): React.RefObject<boolean> | null {
   return React.useContext(CellClearContext);
 }
 
@@ -227,6 +232,7 @@ export function FloatingCellEditor({
   className,
 }: FloatingCellEditorProps) {
   const host = React.useRef<HTMLSpanElement>(null);
+  const cleared = React.useRef(false);
   const [anchor, setAnchor] = React.useState<Anchor | null>(null);
   const [above, setAbove] = React.useState(false);
   React.useLayoutEffect(() => {
@@ -383,7 +389,10 @@ export function FloatingCellEditor({
                   data-slot="floating-cell-editor-clear"
                   // The editor keeps the focus: leaving it would save what is typed first.
                   onMouseDown={(event) => event.preventDefault()}
-                  onClick={onClear}
+                  onClick={() => {
+                    cleared.current = true;
+                    onClear();
+                  }}
                   className="absolute end-1 top-[calc((var(--editor-line)-1.5rem)/2)] z-1 text-muted-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-[11px] pointer-coarse:before:content-['']"
                 >
                   <X />
@@ -400,7 +409,7 @@ export function FloatingCellEditor({
                 )}
                 style={{ paddingInlineStart: anchor.inset }}
               >
-                <CellClearContext value={onClear !== undefined}>
+                <CellClearContext value={onClear ? cleared : null}>
                   {children}
                 </CellClearContext>
               </div>

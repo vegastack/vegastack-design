@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu@0.215.0 sha256-NrxhGEvLykZxlhfrs17dAWFi3pof1gF6zkbkXCh+DJY=
+// @vegastack dropdown-menu@0.215.0 sha256-Jd8bFcyQMOS4iJOZUiOHHs/UKhYJw39Da8qVMNcWcLA=
 
 "use client";
 
@@ -287,24 +287,20 @@ function DropdownMenuSubContent({
 }
 
 /** `Switch`'s look in a row that is itself the control. */
-function MenuSwitch({ on }: { on: boolean }) {
+function MenuSwitch() {
   return (
     <span
       aria-hidden
       data-slot="dropdown-menu-checkbox-item-switch"
       className={cn(
-        "ms-auto inline-flex h-4.5 w-8 shrink-0 items-center rounded-full border border-transparent transition-colors duration-instant ease-standard",
-        on
-          ? "bg-primary"
-          : "border-control-boundary bg-control-boundary bg-clip-padding dark:bg-transparent",
+        "ms-auto inline-flex h-4.5 w-8 shrink-0 items-center rounded-full border border-control-boundary bg-control-boundary bg-clip-padding transition-colors duration-instant ease-standard dark:bg-transparent",
+        "group-data-checked/checkbox-item:border-transparent group-data-checked/checkbox-item:bg-primary dark:group-data-checked/checkbox-item:bg-primary",
       )}
     >
       <span
         className={cn(
-          "block size-4 rounded-full bg-background transition-transform duration-instant ease-standard",
-          on
-            ? "translate-x-3.5 rtl:-translate-x-3.5 dark:bg-primary-foreground"
-            : "dark:bg-muted-foreground",
+          "block size-4 rounded-full bg-background transition-transform duration-instant ease-standard dark:bg-muted-foreground",
+          "group-data-checked/checkbox-item:translate-x-3.5 rtl:group-data-checked/checkbox-item:-translate-x-3.5 dark:group-data-checked/checkbox-item:bg-primary-foreground",
         )}
       />
     </span>
@@ -337,7 +333,8 @@ function DropdownMenuCheckboxItem({
         className={cn(
           "relative flex min-w-0 items-center gap-1.5 rounded-item py-1 pe-8 ps-2 text-sm pointer-coarse:touch-row pointer-coarse:ps-3 pointer-coarse:pe-10 pointer-coarse:data-inset:ps-11 outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7.5 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
           density === "compact" && "min-h-8 gap-3",
-          indicator === "switch" && "pe-2 pointer-coarse:pe-3",
+          indicator === "switch" &&
+            "group/checkbox-item pe-2 pointer-coarse:pe-3",
           className,
         )}
         checked={checked}
@@ -346,7 +343,7 @@ function DropdownMenuCheckboxItem({
         {indicator === "switch" ? (
           <>
             {children}
-            <MenuSwitch on={checked === true} />
+            <MenuSwitch />
           </>
         ) : null}
         {indicator === "switch" ? null : (

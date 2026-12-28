@@ -3536,3 +3536,47 @@ test("a calendar's focus goes back to its own cell, never to one edited before",
     await expect.poll(() => document.activeElement).toBe(cell);
   }
 });
+
+test("the ×: a draft picked before it is not saved after it", async () => {
+  const saved: unknown[] = [];
+  function Cell() {
+    const [open, setOpen] = React.useState(true);
+    return (
+      <table>
+        <tbody>
+          <tr>
+            <td data-slot="data-grid-cell" style={{ width: 240, height: 36 }}>
+              {open ? (
+                <FloatingCellEditor
+                  face="Requested"
+                  size="picker"
+                  onClear={() => {
+                    saved.push("cleared");
+                    setOpen(false);
+                  }}
+                >
+                  <FieldCellEditor
+                    variant="cell"
+                    type="multi_choice"
+                    label="Status"
+                    value={["req"]}
+                    config={{ options: OPTIONS }}
+                    onCommit={(value) => saved.push(value)}
+                    onCancel={() => setOpen(false)}
+                  />
+                </FloatingCellEditor>
+              ) : null}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    );
+  }
+  const screen = await render(<Cell />);
+  await userEvent.click(screen.getByRole("option").nth(1));
+  document
+    .querySelector<HTMLElement>('[data-slot="floating-cell-editor-clear"]')!
+    .click();
+  await new Promise((done) => setTimeout(done, 100));
+  expect(saved).toEqual(["cleared"]);
+});

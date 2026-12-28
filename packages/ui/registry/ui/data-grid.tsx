@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.216.0 sha256-XzMhPlnKZiUAcrkCj4mYWrVPmA8RdBMDhWjRaz46J1I=
+// @vegastack data-grid@0.216.0 sha256-QqYVf+KSwK9kN4hgp6sqCO+Bp+0xFfBSLHVCmy7ho3s=
 
 "use client";
 
@@ -2064,8 +2064,9 @@ function GridCellImpl<T>({
             }
       }
     >
-      <FirstLine box={oneLine}>
-        {openLabel != null ? (
+      {firstLine(
+        oneLine,
+        openLabel != null ? (
           // The value and the Open button share one flex row, the value taking what is left:
           // side by side as inline boxes, a full-width value (an editable cell's display is
           // `max-w-full`) overflowed the cell by the button's width, and the cell's own
@@ -2111,8 +2112,8 @@ function GridCellImpl<T>({
           </div>
         ) : (
           content
-        )}
-      </FirstLine>
+        ),
+      )}
       {tabStop ? CELL_LINE : null}
       {clearing && !editing ? (
         <Button
@@ -2203,13 +2204,7 @@ function GridCellImpl<T>({
 }
 
 /** Beside a wrapped column: a cell's value, centred on the row's first line. */
-function FirstLine({
-  box,
-  children,
-}: {
-  box: number | null;
-  children: React.ReactNode;
-}) {
+function firstLine(box: number | null, children: React.ReactNode) {
   if (box == null) return children;
   return (
     <div
@@ -3356,34 +3351,58 @@ function GridBody<T>({
   const { wrapped } = w;
   const signature = wrapped?.signature ?? "";
   const estimates = React.useMemo(
-    () => (signature === "" ? null : new Map<string, number>()),
+    () =>
+      signature === ""
+        ? null
+        : new Map<string, { size: number; text: string }>(),
     [signature],
   );
+  const wrappedText = (row: T) =>
+    wrapped!.columns
+      .map(({ column }) => {
+        const value = readValue(column, row);
+        return typeof value === "string" ? value : "";
+      })
+      .join("\0");
   const estimate = (index: number): number => {
     const least = rowPx ?? 40;
     const item = items[index];
     if (!wrapped || !estimates || item?.kind !== "row") return least;
     // One estimate a row: a row out of sight whose text changes moves nothing until it is drawn.
-    let size = estimates.get(item.id);
-    if (size === undefined) {
-      let lines = 1;
-      for (const { column, width } of wrapped.columns) {
-        const value = readValue(column, item.row.original);
-        if (typeof value === "string")
-          lines = Math.max(lines, estimateLines(value, width - 20));
-      }
-      size = Math.max(
-        least,
-        LINE_BOX_PX[w.rowHeight ?? "medium"] + (lines - 1) * LINE_PX + 1,
+    const known = estimates.get(item.id);
+    if (known) return known.size;
+    const text = wrappedText(item.row.original);
+    const lines = text
+      .split("\0")
+      .map((value, at) =>
+        estimateLines(value, wrapped.columns[at]!.width - 20),
       );
-      estimates.set(item.id, size);
-    }
+    const size = Math.max(
+      least,
+      LINE_BOX_PX[w.rowHeight ?? "medium"] +
+        (Math.max(1, ...lines) - 1) * LINE_PX +
+        1,
+    );
+    estimates.set(item.id, { size, text });
     return size;
   };
   // A wrapped column out of the column window: its text isn't there to hold the row open.
   const wrapsOutside =
     wrapped != null &&
     !wrapped.columns.every((p) => p.offset != null || w.center.includes(p));
+  /**
+   * The height such a row keeps: the one it was measured at, until one of its wrapped texts is
+   * another. Held at the old one it could never be measured shorter.
+   */
+  const heldHeight = (index: number, id: string, row: T) => {
+    estimate(index);
+    const known = estimates?.get(id);
+    if (known && known.text !== wrappedText(row)) {
+      estimates!.delete(id);
+      rowVirtualizer.itemSizeCache.delete(id);
+    }
+    return rowVirtualizer.itemSizeCache.get(id) ?? estimate(index);
+  };
   const rowVirtualizer = useVirtualizer({
     count: virtualize ? items.length : 0,
     getScrollElement: () => viewport,
@@ -3428,8 +3447,13 @@ function GridBody<T>({
     if (held && viewport) {
       keep.current = null;
       const index = items.findIndex((item) => item.id === held.id);
-      const start = rowVirtualizer.measurementsCache[index]?.start;
-      if (start != null) viewport.scrollTop = start - headerPx + held.into;
+      const row = rowVirtualizer.measurementsCache[index];
+      // A row that got shorter than what was scrolled past of it still shows its last line.
+      if (row)
+        viewport.scrollTop =
+          row.start -
+          headerPx +
+          Math.min(held.into, Math.max(0, row.size - LINE_PX));
     }
     if (sizedFor.current === signature) return;
     sizedFor.current = signature;
@@ -3821,7 +3845,7 @@ function GridBody<T>({
             dataIndex={dataIndex}
             height={
               wrapsOutside
-                ? (rowVirtualizer.itemSizeCache.get(item.id) ?? estimate(index))
+                ? heldHeight(index, item.id, item.row.original)
                 : undefined
             }
           />
@@ -5959,6 +5983,9 @@ export function DataGrid<T>({
         latest.current.openRow(rowId, event);
       },
       clear(rowId, key) {
+        // The cell holds the focus before its row can go (a filter on this very value): from there
+        // the grid knows where to put it next. In an open editor it would go with the editor.
+        nodes.current.get(nodeKey(rowId, key))?.focus({ preventScroll: true });
         latest.current.clearCell(rowId, key);
       },
       toggleGroup(groupId, expanded) {
