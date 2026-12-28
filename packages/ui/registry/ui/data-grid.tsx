@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.220.0 sha256-LblE5uCCE/pajAzG0VQVnk1JcbcUVT9IWsvmzSfkMJY=
+// @vegastack data-grid@0.220.0 sha256-yBrtIim2p5E1Kj37YZ9FsXFo9eciucTOnrIZ93GihQg=
 
 "use client";
 
@@ -3443,8 +3443,7 @@ function GridSkeletonRows<T>({
         <div
           className={cn(
             "flex items-center",
-            !isNarrowColumn(column) && (column.editable ? "h-8" : "h-5"),
-            column.editable && "px-2.5",
+            column.editable ? "h-8 px-2.5" : !isNarrowColumn(column) && "h-5",
           )}
           style={lineBox == null ? undefined : { height: lineBox }}
         >
@@ -3458,6 +3457,21 @@ function GridSkeletonRows<T>({
             style={auto?.style}
           />
         </div>
+        {/* What a narrow grid folds under the value: a short bar in each line's place. */}
+        {placed.primary && !w.fixed && w.merged.length > 0 ? (
+          <div
+            className={cn(
+              "mt-0.5 flex flex-col gap-0.5 text-xs",
+              column.editable && "ps-2.5",
+            )}
+          >
+            {w.merged.map(({ key }) => (
+              <span key={key} className="flex h-lh items-center">
+                <Skeleton className="h-3 w-2/5" />
+              </span>
+            ))}
+          </div>
+        ) : null}
       </td>
     );
   };
@@ -3477,8 +3491,14 @@ function GridSkeletonRows<T>({
                 "w-0",
                 w.selectOffset != null && FROZEN_CELL_CLASS,
                 PAGE_SELECT_CLASS,
+                w.rowHeight && "py-0",
+                lineBox != null && "align-top",
               )}
-              style={stickyStyle(w.selectOffset)}
+              style={{
+                ...stickyStyle(w.selectOffset),
+                paddingBlock:
+                  lineBox == null ? undefined : (lineBox - CHECKBOX_PX) / 2,
+              }}
             >
               <Skeleton className="size-4 rounded-mark" />
             </td>
