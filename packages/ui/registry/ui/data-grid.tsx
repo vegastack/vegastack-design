@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.216.0 sha256-QqYVf+KSwK9kN4hgp6sqCO+Bp+0xFfBSLHVCmy7ho3s=
+// @vegastack data-grid@0.216.0 sha256-g53kOat1PF5oRSMROIc+fdKcd2IbS7w1uJfTpooc8Z0=
 
 "use client";
 
@@ -3354,16 +3354,14 @@ function GridBody<T>({
     () =>
       signature === ""
         ? null
-        : new Map<string, { size: number; text: string }>(),
+        : new Map<string, { size: number; texts: string[] }>(),
     [signature],
   );
-  const wrappedText = (row: T) =>
-    wrapped!.columns
-      .map(({ column }) => {
-        const value = readValue(column, row);
-        return typeof value === "string" ? value : "";
-      })
-      .join("\0");
+  const wrappedTexts = (row: T) =>
+    wrapped!.columns.map(({ column }) => {
+      const value = readValue(column, row);
+      return typeof value === "string" ? value : "";
+    });
   const estimate = (index: number): number => {
     const least = rowPx ?? 40;
     const item = items[index];
@@ -3371,19 +3369,17 @@ function GridBody<T>({
     // One estimate a row: a row out of sight whose text changes moves nothing until it is drawn.
     const known = estimates.get(item.id);
     if (known) return known.size;
-    const text = wrappedText(item.row.original);
-    const lines = text
-      .split("\0")
-      .map((value, at) =>
-        estimateLines(value, wrapped.columns[at]!.width - 20),
-      );
+    const texts = wrappedTexts(item.row.original);
+    const lines = texts.map((text, at) =>
+      estimateLines(text, wrapped.columns[at]!.width - 20),
+    );
     const size = Math.max(
       least,
       LINE_BOX_PX[w.rowHeight ?? "medium"] +
         (Math.max(1, ...lines) - 1) * LINE_PX +
         1,
     );
-    estimates.set(item.id, { size, text });
+    estimates.set(item.id, { size, texts });
     return size;
   };
   // A wrapped column out of the column window: its text isn't there to hold the row open.
@@ -3397,7 +3393,8 @@ function GridBody<T>({
   const heldHeight = (index: number, id: string, row: T) => {
     estimate(index);
     const known = estimates?.get(id);
-    if (known && known.text !== wrappedText(row)) {
+    const texts = wrappedTexts(row);
+    if (known?.texts.some((text, at) => text !== texts[at])) {
       estimates!.delete(id);
       rowVirtualizer.itemSizeCache.delete(id);
     }
