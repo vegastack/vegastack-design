@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.216.0 sha256-F6rR2RNZFP5zYKioqNbNFz3G4gAJ/VV9OYzIp7dLztE=
+// @vegastack data-grid@0.216.0 sha256-kRAcLRfqNbB9PojawAgCBrPLwEt19rECxCRbalAaY4U=
 
 "use client";
 
@@ -4919,7 +4919,7 @@ export function DataGrid<T>({
       ? null
       : {
           columns: wrapping,
-          signature: `${rowHeight}|${wrapping.map((p) => `${p.key}:${p.width}`).join("|")}`,
+          signature: `${rowHeight}|${wrapping.map((p) => `${p.key}:${wrappedWidth(p)}`).join("|")}`,
         };
   }, [placed, rowHeight]);
 
@@ -6606,6 +6606,7 @@ export function DataGrid<T>({
     }
     if (event.key === "Enter" || event.key === "F2") {
       event.preventDefault();
+      current.showColumn(key, nodes.current.get(nodeKey(rowId, key)));
       setEditingState({ rowId, key });
       announce(`Editing ${placedColumn.label}`);
       return;
@@ -6613,6 +6614,7 @@ export function DataGrid<T>({
     if (isTypingKey(event)) {
       const type = column.editable.type;
       event.preventDefault();
+      current.showColumn(key, nodes.current.get(nodeKey(rowId, key)));
       setEditingState({
         rowId,
         key,
@@ -6870,7 +6872,9 @@ export function DataGrid<T>({
     // not extra tab stops. It owns the live region too: a cell's save status is spoken through
     // the grid's one `Announcer`, not a region per mounted cell (`EditableCell` opts in).
     <TruncationFocusProvider focusable={false}>
-      <TextLinesProvider lines={1}>
+      {/* A tap on a cell is the grid's, and a row of a set height has no room for a text to unfold in.
+          Rows as tall as their text, only read, keep the unfolding. */}
+      <TextLinesProvider lines={cellsMode || (fixed && rowHeight) ? 1 : null}>
         <AnnouncerScope announce={announce}>
           <table
             ref={setTableNode}

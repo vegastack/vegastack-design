@@ -1,4 +1,4 @@
-// @vegastack floating-cell-editor@0.216.0 sha256-LWq8EJ4FaTw+HqdwBPonYQCJnt0uLRISw14bAxy8K+U=
+// @vegastack floating-cell-editor@0.216.0 sha256-lywDtSYffxO66pgeENpCuFZ5OCXsTps6iV2pfwJcND4=
 
 "use client";
 
@@ -88,6 +88,8 @@ type Anchor = {
   row: number;
   /** From the cell's start to the window's far edge. */
   room: number;
+  /** The widest an editor may be: the window, less its margins. */
+  most: number;
   /** How far the cell itself stands from the window's sides. */
   beside: { left: number; right: number };
   /** The part of the page in sight: less above a phone's keyboard or while it is zoomed in. */
@@ -279,6 +281,7 @@ export function FloatingCellEditor({
         room:
           (style.direction === "rtl" ? r.right : across - r.left) -
           FLOATING.collisionPadding,
+        most: across - 2 * FLOATING.collisionPadding,
         beside: { left: r.left, right: across - r.right },
         sight: { top, bottom: top + (view?.height ?? window.innerHeight) },
         weight: style.fontWeight,
@@ -331,10 +334,11 @@ export function FloatingCellEditor({
   );
   // It opens where the value stands: beside the window's edge it is as wide as the room there, and
   // moves over only where that is too narrow to write in.
-  const limit =
-    anchor && anchor.room >= ROOM_PX
-      ? Math.max(anchor.width, anchor.room)
-      : Infinity;
+  const limit = !anchor
+    ? 0
+    : anchor.room >= ROOM_PX
+      ? Math.min(Math.max(anchor.width, anchor.room), anchor.most)
+      : anchor.most;
   const width = anchor
     ? Math.min(Math.max(anchor.width, MIN_WIDTH[size]), limit)
     : undefined;

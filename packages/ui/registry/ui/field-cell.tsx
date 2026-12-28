@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.216.0 sha256-um3CtOcI6BBcly62ZdumChMbv6b2O3k99MlSEnqFrJU=
+// @vegastack field-cell@0.216.0 sha256-v5ZId4DvbF0BFM0tEBy6yS8htl6GtSgKF3F6S7dX3hg=
 
 "use client";
 
@@ -2483,14 +2483,21 @@ function ChoiceCellEditor({
     focusSearch();
     return () => cancelAnimationFrame(frame);
   }, []);
-  // The list closes under a press on the cell's ×: that press ends the edit itself, once released.
+  // A press on the cell's × ends the edit itself, once released: the list stays open under it.
   const clearing = React.useRef(false);
   React.useEffect(() => {
     const press = (event: PointerEvent) => {
       clearing.current = onCellClear(event.target);
     };
+    const key = () => {
+      clearing.current = false;
+    };
     window.addEventListener("pointerdown", press, true);
-    return () => window.removeEventListener("pointerdown", press, true);
+    window.addEventListener("keydown", key, true);
+    return () => {
+      window.removeEventListener("pointerdown", press, true);
+      window.removeEventListener("keydown", key, true);
+    };
   }, []);
   // Options made here stay listed (and chosen) until the host's `config.options` carries them.
   const [made, setMade] = React.useState<FieldChoiceOption[]>([]);
@@ -2528,8 +2535,9 @@ function ChoiceCellEditor({
     ref: trigger,
     open,
     onOpenChange: (next: boolean) => {
+      if (!next && clearing.current) return;
       setOpen(next);
-      if (!next && !clearing.current) onClose();
+      if (!next) onClose();
     },
     // The cell itself is the trigger: its badges as they are, no field chrome around them, in
     // the resting cell's box (`EditableCell`'s padding), so opening the editor moves nothing.
@@ -3723,6 +3731,7 @@ function FieldCellEditorBody({
           // The editor's own floating parts (the @ mention menu, its toolbars) live in a layer
           // portalled outside the popover: a press or focus there is inside the edit.
           const at = (details?.event as Event | undefined)?.target;
+          if (onCellClear(at)) return;
           if (
             at instanceof Element &&
             at.closest('[data-slot="text-edit-layer"]')
@@ -3990,6 +3999,7 @@ function FieldCellEditorBody({
             commit(next, pickMove.current);
           }}
           onOpenChange={(open, details) => {
+            if (!open && onCellClear(details?.event?.target)) return;
             setCalendarOpen(open);
             // The × beside the day closes the calendar as a press or focus outside it, then
             // clears: that press is the clear, not a dismissal. (After a pick the edit is done:
@@ -4003,7 +4013,7 @@ function FieldCellEditorBody({
               at instanceof Element &&
               root.current?.contains(at) === true &&
               !at.closest('[data-slot="date-picker-trigger"]');
-            if (!open && !onClear && !onCellClear(event?.target)) cancel();
+            if (!open && !onClear) cancel();
           }}
         />
       ) : type === "datetime" ? (
@@ -4032,8 +4042,9 @@ function FieldCellEditorBody({
             change(iso);
           }}
           onOpenChange={(open, details) => {
+            if (!open && onCellClear(details?.event?.target)) return;
             setCalendarOpen(open);
-            if (open || onCellClear(details?.event?.target)) return;
+            if (open) return;
             if (picked()) commit(latest.current, pickMove.current);
             else cancel();
           }}

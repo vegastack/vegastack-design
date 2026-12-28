@@ -1,4 +1,4 @@
-// @vegastack truncated-text@0.215.0 sha256-T9x0X2fxaE5oRQaI4xXs/O7/aG51ILiULgBZF+koadE=
+// @vegastack truncated-text@0.215.0 sha256-R18zRXoZ6Kd4m0z7XViNHKDhMo6bZH2oR/6AXbTvXFw=
 
 "use client";
 
@@ -96,8 +96,8 @@ export function TextLinesProvider({
   lines,
   children,
 }: {
-  /** The lines a text may take. */
-  lines: number;
+  /** The lines a text may take; `null` leaves the texts inside to themselves. */
+  lines: number | null;
   children: React.ReactNode;
 }) {
   return <TextLinesContext value={lines}>{children}</TextLinesContext>;
@@ -341,8 +341,8 @@ export function TruncatedText({
   ref,
   ...props
 }: TruncatedTextProps) {
-  const ambientLines = useTextLines();
-  const lines = linesProp ?? ambientLines;
+  const ambientLines = React.useContext(TextLinesContext);
+  const lines = linesProp ?? ambientLines ?? 1;
   // Track the measured node as STATE (not a ref) so the effect re-runs when the element
   // remounts — e.g. when overflow flips it from a bare element into <TooltipTrigger render=>,
   // React mounts a fresh node; a deps-gated ref effect would keep observing the detached one.
@@ -382,8 +382,7 @@ export function TruncatedText({
     onContact: !isFocusable && !noHover && props.tabIndex === undefined,
   });
   const isTruncated = truncation.truncated;
-  const tapIsHosts = React.useContext(TextLinesContext) !== null;
-  const touchToggleActive = isTruncated && noHover && !tapIsHosts;
+  const touchToggleActive = isTruncated && noHover && ambientLines === null;
   const touchToggleProps = getTouchToggleProps(
     touchToggleActive,
     expanded,

@@ -2,7 +2,7 @@
 "@vegastack/ui": minor
 ---
 
-✨ `DataGrid`: a × empties a cell in place, and text wraps per column
+🔧 `DataGrid`: a × empties a cell in place, and text wraps per column
 
 - The cell under the pointer, the focused one and the open one show a × that empties that cell alone (`clearable` on a column takes it away or decides per row). Not where one may only read.
 - The current cell has a thin grey line instead of the thick blue one, at rest and while it is edited.
