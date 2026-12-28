@@ -180,7 +180,15 @@
       "colorSpace": "oklch",
       "components": [0.922, 0.087, 94.2]
     },
-    "$description": "COL-37: the marked line on a picture of a paper (a scan, a photo, a PDF page): a highlighter's yellow. Paper stays light in both themes, so it is the same value in both; painted with `mix-blend-multiply`, the words under it keep their black. Words on the page's own ground take `mark`; only an open comment's words take this one, in light."
+    "$description": "COL-37: the marked line on a picture of a paper (a scan, a photo, a PDF page): a highlighter's yellow. Paper stays light in both themes, so it is the same value in both; painted with `mix-blend-multiply`, the words under it keep their black. Words on the page's own ground take `mark`, a comment's `comment-mark`."
+  },
+  "comment-mark": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.786, 0.15, 84.3]
+    },
+    "$description": "COL-37: the amber a comment lays under its words, one value in both themes, always mixed: 21% at rest, 53% while its thread is open. The words on it keep their ink; on the open one all take `foreground`."
   },
   "ink": {
     "$type": "color",

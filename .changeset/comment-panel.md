@@ -10,4 +10,4 @@
 - `CommentComposer variant="quiet"` is a grey 40px pill at rest.
 - `PopoverContent size="panel"` (392px), `PopoverTitle size="lg"` and `ScopeTabs variant="pill"` make the list of comments; `surface-chrome chrome-clear` is the glass of the button that opens it.
 
-The words of the open thread (`activeAnnotationId`) are now clearly stronger than the other marked words, in dark too, and always in the page's ink.
+Commented words now lie on amber, the new `comment-mark` token, in light and dark. Those of the open thread (`activeAnnotationId`) are clearly stronger than the others and always in the page's ink.

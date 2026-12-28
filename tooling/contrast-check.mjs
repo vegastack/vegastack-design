@@ -47,32 +47,48 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-/** The active highlight of a comment's words, as `annotationActiveClassName` lays it. */
+/**
+ * The washes under a comment's words, at rest and while its thread is open, as `markdown-view.tsx`
+ * lays them: each one ground and its hover, and no other.
+ */
 function readAnnotation() {
   const source = readFileSync(
     new URL("../packages/ui/registry/ui/markdown-view.tsx", import.meta.url),
     "utf8",
   );
-  const classes = /annotationActiveClassName =\s*"([^"]*)"/u.exec(source)?.[1];
-  const light = /(?:^| )bg-([a-z-]+)(?: |$)/u.exec(classes ?? "");
-  const dark = /(?:^| )dark:bg-([a-z-]+)\/(\d+)(?: |$)/u.exec(classes ?? "");
+  const read = (name) => {
+    const classes =
+      new RegExp(`${name} =\\s*"([^"]*)"`, "u").exec(source)?.[1].split(" ") ??
+      [];
+    const washes = classes
+      .filter((part) => part.includes("bg-"))
+      .map((part) => /^(hover:)?bg-([a-z-]+)\/(\d+)$/u.exec(part));
+    if (
+      washes.length !== 2 ||
+      !washes.every(Boolean) ||
+      washes[0][1] ||
+      !washes[1][1]
+    )
+      throw new Error(`contrast-check: cannot read ${name}`);
+    return {
+      classes,
+      washes: washes.map(([, , color, mix]) => ({
+        color,
+        mix: Number(mix) / 100,
+      })),
+    };
+  };
+  const open = read("annotationActiveClassName");
   // Quiet ink and links can't be read on it: it must give every word the page's ink.
-  const inked = ["text-foreground", "**:text-foreground"].every((name) =>
-    classes?.split(" ").includes(name),
-  );
-  // The pointer over it changes nothing, so what is checked here is what is drawn: these four
-  // grounds and no other.
-  const still =
-    classes?.split(" ").filter((name) => name.includes("bg-")).length === 4 &&
-    light &&
-    dark &&
-    classes.split(" ").includes(`hover:bg-${light[1]}`) &&
-    classes.split(" ").includes(`dark:hover:bg-${dark[1]}/${dark[2]}`);
-  if (!still || !inked)
+  if (
+    !["text-foreground", "**:text-foreground"].every((part) =>
+      open.classes.includes(part),
+    )
+  )
     throw new Error("contrast-check: cannot read annotationActiveClassName");
   return {
-    light: { color: light[1], mix: 1 },
-    dark: { color: dark[1], mix: Number(dark[2]) / 100 },
+    rest: read("annotationHighlightClassName").washes,
+    open: open.washes,
   };
 }
 
@@ -1427,18 +1443,25 @@ export function checkTheme(
           }
         }
       }
-      const wordInk = need(theme, vars, "foreground", "ink on an annotation");
-      for (const over of ["background", "card", "surface"])
-        if (wordInk)
-          onWash(
-            wordInk,
-            "foreground",
-            annotation[theme].color,
-            annotation[theme].mix,
-            "the active annotation",
-            vars[over],
-            over,
-          );
+      for (const [state, inks] of [
+        ["rest", ["foreground", "muted-foreground", "link"]],
+        ["open", ["foreground"]],
+      ])
+        for (const inkName of inks) {
+          const ink = need(theme, vars, inkName, "ink on an annotation");
+          if (!ink) continue;
+          for (const { color, mix } of annotation[state])
+            for (const over of ["background", "card", "surface"])
+              onWash(
+                ink,
+                inkName,
+                color,
+                mix,
+                `the ${state} annotation`,
+                vars[over],
+                over,
+              );
+        }
       for (const inkName of ["hero-ink", "hero-ink-muted"]) {
         const ink = need(theme, vars, inkName, "a hero ink");
         if (!ink || !surface) continue;
@@ -1818,8 +1841,8 @@ function selfTest(themePath) {
     "an active annotation too deep for the page's ink is rejected",
     checkTheme(base, {
       annotation: {
-        light: { color: "foreground", mix: 0.5 },
-        dark: { color: "tag-yellow", mix: 1 },
+        rest: [],
+        open: [{ color: "foreground", mix: 0.5 }],
       },
     }).failures.length > 0,
   );
