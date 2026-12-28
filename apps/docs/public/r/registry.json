@@ -2791,7 +2791,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.212.0",
-        "integrity": "sha256-J7XmGqvhmiVGDh0hINwnIhUQImkAT2hspLmVcuA+zD4="
+        "integrity": "sha256-bVkcYpVp36z94yr5vP1sDCNDg8I/FUKegqMCuJaXi6c="
       }
     },
     {
@@ -4075,7 +4075,7 @@
         "whenToUse": "Every form and record editor, and every side panel over a page: a detail or research view, a record peek, a panel the user drags.",
         "whenNotToUse": "A short confirmation or choice (ConfirmDialog, ResponsiveDialog), a quick pick (DropdownMenu, Popover), or a panel docked beside the page with no backdrop (the shell's panel, RecordPanel).",
         "version": "0.208.1",
-        "integrity": "sha256-lihS5ujuKlSgVovdVfVpozyCT+okb/cOdKVBleTHY5Q="
+        "integrity": "sha256-f7v8l8Ivy/8rLLjIx5qq/zEbof0uUzvXEkHvYHyYpfI="
       }
     },
     {

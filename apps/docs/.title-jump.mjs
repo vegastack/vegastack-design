@@ -10,6 +10,8 @@ await tb.scrollIntoViewIfNeeded();
 await tb.getByRole("button", { name: /View options/ }).click();
 await page.waitForTimeout(700);
 const head = async (label) => {
+  await page.locator("[data-slot=drawer-content]").first().waitFor();
+  await page.waitForTimeout(400);
   const r = await page.evaluate(() => {
     const d = document.querySelector("[data-slot=drawer-content]");
     const t = d?.querySelector("[data-slot=drawer-title]");
@@ -18,7 +20,7 @@ const head = async (label) => {
     const top = d.getBoundingClientRect().top;
     const rel = (e) => e ? Math.round((e.getBoundingClientRect().top - top) * 10) / 10 : null;
     const row = t?.parentElement;
-    return { title: t?.textContent, rel: rel(t), relRow: rel(row), rowH: row?.getBoundingClientRect().height, rowCls: row?.className, sibs: [...(row?.children ?? [])].map((c) => [c.tagName, c.getAttribute("data-slot"), rel(c), c.getBoundingClientRect().height]), btns: [...(h?.querySelectorAll("button") ?? [])].map((b) => [b.getAttribute("aria-label") ?? b.textContent, box(b)]) };
+    return { title: t?.textContent, rel: rel(t), relRow: rel(row), rowH: row?.getBoundingClientRect().height, gap: row && getComputedStyle(row).rowGap, rows: row && getComputedStyle(row).gridTemplateRows, hasGap0: row?.className.includes("gap-y-0 "), rowCls: row?.className, sibs: [...(row?.children ?? [])].map((c) => [c.tagName, c.getAttribute("data-slot"), rel(c), c.getBoundingClientRect().height]), btns: [...(h?.querySelectorAll("button") ?? [])].map((b) => [b.getAttribute("aria-label") ?? b.textContent, box(b)]) };
   });
   console.log(label, JSON.stringify(r));
 };

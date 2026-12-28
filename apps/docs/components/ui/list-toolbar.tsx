@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.212.0 sha256-J7XmGqvhmiVGDh0hINwnIhUQImkAT2hspLmVcuA+zD4=
+// @vegastack list-toolbar@0.212.0 sha256-bVkcYpVp36z94yr5vP1sDCNDg8I/FUKegqMCuJaXi6c=
 
 "use client";
 
@@ -686,7 +686,7 @@ function ListToolbarSheetHeader({
         // keeps its title column for everything but an action, so this one is an action too.
         <div
           data-slot="drawer-action"
-          className="col-start-1 row-span-2 row-start-1 -my-3 flex h-13 items-center self-start justify-self-start ps-1"
+          className="col-start-1 row-span-2 row-start-1 -mt-3 -mb-10 flex h-13 items-center self-start justify-self-start ps-1"
         >
           <Button
             variant="ghost"

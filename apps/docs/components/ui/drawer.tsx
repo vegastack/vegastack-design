@@ -1,4 +1,4 @@
-// @vegastack drawer@0.208.1 sha256-lihS5ujuKlSgVovdVfVpozyCT+okb/cOdKVBleTHY5Q=
+// @vegastack drawer@0.208.1 sha256-f7v8l8Ivy/8rLLjIx5qq/zEbof0uUzvXEkHvYHyYpfI=
 
 "use client";
 
@@ -674,7 +674,7 @@ function DrawerAction({ className, ...props }: React.ComponentProps<"div">) {
       className={cn(
         phone
           ? // Beside the title's first line, across from the ×.
-            "col-start-3 row-span-2 row-start-1 -my-3 flex h-13 items-center gap-1 self-start justify-self-end ps-2 pe-2.5 @max-[17rem]/drawer:absolute @max-[17rem]/drawer:col-auto @max-[17rem]/drawer:row-auto @max-[17rem]/drawer:end-0 @max-[17rem]/drawer:top-0 @max-[17rem]/drawer:my-0"
+            "col-start-3 row-span-2 row-start-1 -mt-3 -mb-10 flex h-13 items-center gap-1 self-start justify-self-end ps-2 pe-2.5 @max-[17rem]/drawer:absolute @max-[17rem]/drawer:col-auto @max-[17rem]/drawer:row-auto @max-[17rem]/drawer:end-0 @max-[17rem]/drawer:top-0 @max-[17rem]/drawer:mt-0"
           : "col-start-2 row-span-2 row-start-1 -my-1 flex items-center gap-1 self-start justify-self-end in-data-close-button:me-8",
         className,
       )}
