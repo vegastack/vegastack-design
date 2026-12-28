@@ -925,9 +925,9 @@ export function listToolbarTable(): ReactNode {
             ) : (
               <>
                 <span className="font-medium text-foreground">
-                  No rows match
+                  No rows match these filters
                 </span>
-                <Button variant="secondary" size="sm" onClick={clearAll}>
+                <Button variant="secondary" onClick={clearAll}>
                   Clear filters
                 </Button>
               </>
