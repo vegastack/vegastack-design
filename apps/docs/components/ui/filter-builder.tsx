@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.215.0 sha256-VuXpAZxhZRtGdRYCI2N0+3istvzKvv4V3Oho68w9iHE=
+// @vegastack filter-builder@0.215.0 sha256-b49iCffZ6r/wMvzY+C74oJqOAAhGy98slCEH9OnlZ20=
 
 "use client";
 
@@ -27,7 +27,8 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { FilterChip } from "@/components/ui/filter-row";
 import {
   ListToolbarDrillHeader,
-  ListToolbarSheetHeadContext,
+  ListToolbarSheetAction,
+  ListToolbarSheetClear,
   useInListToolbarSheet,
 } from "@/components/ui/list-toolbar";
 import {
@@ -2837,29 +2838,8 @@ export function SortBuilder({
   // In a phone's sheet (sort390) the sheet's title says "Sort", so the list draws no title of its
   // own, and Clear stands at the head's end while a sort is set.
   const inSheet = useInListToolbarSheet();
-  const setSheetHead = React.useContext(ListToolbarSheetHeadContext);
-  const clearAll = React.useRef(() => onChange([]));
-  React.useLayoutEffect(() => {
-    clearAll.current = () => onChange([]);
-  });
   const sheetClear =
     inSheet && !readOnly && !disabled && !listing && value.length > 0;
-  React.useLayoutEffect(() => {
-    if (!setSheetHead || !sheetClear) return;
-    setSheetHead({
-      end: (
-        <Button
-          variant="ghost"
-          data-slot="sort-builder-clear"
-          className="font-medium"
-          onClick={() => clearAll.current()}
-        >
-          {labels.clear}
-        </Button>
-      ),
-    });
-    return () => setSheetHead(null);
-  }, [setSheetHead, sheetClear, labels.clear]);
   if (readOnly)
     return (
       <div
@@ -2942,7 +2922,8 @@ export function SortBuilder({
           searchLabel={labels.searchFields}
           noMatch={labels.noMatch}
           onEscape={value.length > 0 ? stopPicking : undefined}
-          top={value.length === 0}
+          // In a sheet "‹ Add sort" is the sheet's head: the search starts the page, no line over it.
+          top={value.length === 0 || inSheet}
         />
       </div>
     );
@@ -2952,6 +2933,13 @@ export function SortBuilder({
       data-slot="sort-builder"
       className={cn("flex min-w-0 flex-col", className)}
     >
+      {sheetClear ? (
+        <ListToolbarSheetAction>
+          <ListToolbarSheetClear onClear={() => onChange([])}>
+            {labels.clear}
+          </ListToolbarSheetClear>
+        </ListToolbarSheetAction>
+      ) : null}
       {header && !inSheet ? (
         <div
           data-slot="sort-builder-header"
@@ -2987,7 +2975,8 @@ export function SortBuilder({
                   "[&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground pointer-coarse:[&>svg]:size-5",
                 )}
               >
-                {field?.icon}
+                {/* sort390: a phone's rows are the field's name alone; 1440 keeps its icon. */}
+                {inSheet ? null : field?.icon}
                 <span className="min-w-0 truncate text-sm pointer-coarse:text-base">
                   {item.label}
                 </span>
@@ -3017,6 +3006,8 @@ export function SortBuilder({
                   className={cn(
                     panelRowClasses,
                     "w-fit shrink-0 gap-1 state-layer",
+                    // sort390: the direction in grey under the field's name in ink.
+                    inSheet && "text-muted-foreground",
                   )}
                 >
                   <SelectValue />
@@ -3197,7 +3188,13 @@ function FieldPickList({
             onClick={() => onPick(field.key)}
             className="flex h-7 min-w-0 shrink-0 cursor-default items-center gap-2 rounded-item px-2 text-sm data-highlighted:bg-state-hover pointer-coarse:touch-row [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
           >
-            {field.icon}
+            {/* A box that states its size: the icon stays 16px under a finger too, as in
+                Filter's list (a touch row's own glyph is 20px). */}
+            {field.icon ? (
+              <span className="flex size-4 shrink-0 items-center justify-center">
+                {field.icon}
+              </span>
+            ) : null}
             <span className="min-w-0 flex-1 truncate">{field.label}</span>
           </div>
         ))}

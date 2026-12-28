@@ -11,7 +11,7 @@
 - On a phone: the views are one filled 36px menu with New view inside it, the tools are 36px, and an open search takes the whole 40px row until it closes.
 - A view that differs from what is saved keeps the filter row open, also with no filter left, so Save view and Reset stay in reach.
 - New `FilterToggleChip`: an on/off filter in the row ("Include deactivated"), set while on.
-- On a phone, `ListToolbarPopover`'s sheet has one head: a page inside sets it through `ListToolbarSheetHeadContext` (back, title, Clear or Done); `ListToolbarDrillHeader` does so by itself.
+- On a phone, `ListToolbarPopover`'s sheet has one head. A page drilled into (`ListToolbarDrillHeader`) sets its title and ‹, and gives the head back when it goes; what stands at the head's end (Clear, Done) is a `ListToolbarSheetAction`, which belongs to the page it came in on. With `filter.menu`, the filter row's Clear stands in the Filter sheet's head and the row draws none on a phone; without a filter menu the row keeps its Clear.
 - `DisplayMenu` is "View options" by default. Fields are rows with the field's icon and a switch, with `columns.onAdd` for New field; new `group` (Group as its own page, `lead` for a board) and `pages` (what a view adds, such as a calendar's Date and Colour). Row height is a segmented choice.
 - `search.suggestion` takes a list of offers ("Ask about this table", "Go to Due"): the first is highlighted, ↑ ↓ move, Enter takes the highlighted one, Escape hides them. One offer works as before.
 - A `DisplayMenu` page takes `select` (`DisplayMenuSelect`): a named select row, the same as Group's, that opens its options with the chosen one checked.

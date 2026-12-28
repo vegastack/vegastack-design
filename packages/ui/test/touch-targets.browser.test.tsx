@@ -229,7 +229,7 @@ const rows = () =>
   }));
 
 test.each(Object.entries(menus))(
-  "%s: a finger's rows are 44px at least, in 17px, and show their words; a mouse's are as they were",
+  "%s: a finger's rows are 44px at least, in 16px, and show their words; a mouse's are as they were",
   async (name, menu) => {
     pointer("mouse");
     await render(menu);
@@ -241,7 +241,7 @@ test.each(Object.entries(menus))(
     pointer("finger");
     await expect
       .poll(() =>
-        rows().filter((r) => r.height < 44 || r.text !== "17px" || r.cut),
+        rows().filter((r) => r.height < 44 || r.text !== "16px" || r.cut),
       )
       .toEqual([]);
   },
@@ -369,9 +369,10 @@ test.each([
 
 test("with room below, a mouse's select still lies over its field", async () => {
   pointer("mouse");
-  await render(<div className="p-4 pt-40">{reasons(12)}</div>);
+  // The dropdown standard (TBH-7): a list shows ten whole rows; a longer one opens under its field.
+  await render(<div className="p-4 pt-40">{reasons(10)}</div>);
   await openSelect("mouse");
-  await expect.poll(inSight).toBe(12);
+  await expect.poll(inSight).toBe(10);
   expect(
     document.querySelector<HTMLElement>('[data-slot="select-content"]')!.dataset
       .side,

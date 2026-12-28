@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.215.0 sha256-SNDmQ7DurR/7u+QI9KvSyASCg8B9wjYqhlECJT68BpU=
+// @vegastack scope-tabs@0.215.0 sha256-gybaRmMzsGTWJLpOiT4JVdACMvqHwYWThMEkaRtDM38=
 
 "use client";
 
@@ -367,6 +367,12 @@ function ScopeTabsLabel({
             aria-hidden
             className="absolute opacity-0 transition-opacity duration-instant ease-standard group-hover/view-tab:opacity-100 group-focus-visible/view-tab:opacity-100 group-aria-expanded/view-tab:opacity-100"
           />
+        </span>
+      ) : wrap && item.icon ? (
+        // The folded menu's rows: a box that states its size keeps the icon 16px under a finger,
+        // as Filter's and View options' rows (a touch row's own glyph is 20px).
+        <span className="flex size-4 shrink-0 items-center justify-center">
+          {item.icon}
         </span>
       ) : (
         item.icon
@@ -1102,13 +1108,15 @@ export function ScopeTabs<K extends string = string>({
     ? kinds.map((kind) => (
         <React.Fragment key={kind.value}>
           {kind.apart ? <DropdownMenuSeparator /> : null}
-          <DropdownMenuItem
-            onClick={() => onCreate(kind.value)}
-            // Its + on the views' icons, not pulled in as a lone "+ New" row's is.
-            className="pointer-coarse:[&>svg.lucide-plus:first-child]:ms-0"
-          >
-            {/* A lone kind is "New view" itself: its +, where the views' icons stand. */}
-            {kind.icon ?? (kinds.length === 1 ? <Plus aria-hidden /> : null)}
+          <DropdownMenuItem onClick={() => onCreate(kind.value)}>
+            {/* A lone kind is "New view" itself: its +, where the views' icons stand and as large
+                (16px in a box that states its size). */}
+            {(kind.icon ??
+              (kinds.length === 1 ? <Plus aria-hidden /> : null)) != null ? (
+              <span className="flex size-4 shrink-0 items-center justify-center">
+                {kind.icon ?? <Plus aria-hidden />}
+              </span>
+            ) : null}
             {kind.description ? (
               <ItemContent>
                 <ItemTitle>{kind.label}</ItemTitle>

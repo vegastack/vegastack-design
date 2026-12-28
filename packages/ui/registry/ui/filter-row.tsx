@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.215.0 sha256-Lb+VViFIqIkysHPEXKks4N92NrRvWmyhpTqaWgymXOA=
+// @vegastack filter-row@0.215.0 sha256-LM4DhP1yaRHEIlwe5KEKWwrRTHB+ZaCyr/ZaeSDyLxY=
 
 "use client";
 
@@ -389,7 +389,22 @@ export function FilterRow({
   const mergedRef = React.useMemo(() => mergeRefs(rowRef, ref), [ref]);
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const saved = saveView != null && !saveView.changed;
-  const showClear = onClear != null && items >= 2 && !saved;
+  // On a phone whose toolbar's Filter opens a sheet, Clear stands in that sheet's head while a
+  // filter is set, and the row draws none (sorts clear in Sort's head, or by their ×). Without
+  // such a sheet the row keeps its own.
+  const clearInSheet = phone && toolbar?.filterSheet === true;
+  const showClear = onClear != null && items >= 2 && !saved && !clearInSheet;
+  const reportClear = toolbar?.reportFilterClear;
+  const clearRef = React.useRef(onClear);
+  React.useLayoutEffect(() => {
+    clearRef.current = onClear;
+  });
+  const sheetClear = clearInSheet && onClear != null && activeCount > 0;
+  React.useEffect(() => {
+    if (!reportClear || !sheetClear) return;
+    reportClear({ onClear: () => clearRef.current?.(), label: labels.clear });
+    return () => reportClear(null);
+  }, [reportClear, sheetClear, labels.clear]);
   const showSave = saveView != null && saveView.changed;
   const clear = () => {
     onClear?.();

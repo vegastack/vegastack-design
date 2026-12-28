@@ -483,12 +483,10 @@ function RequestFilterMenu({
   trigger,
   filters,
   onPick,
-  onClear,
 }: {
   trigger: React.ReactElement;
   filters: readonly RequestFilter[];
   onPick: (filter: RequestFilter) => void;
-  onClear?: () => void;
 }) {
   const [open, setOpen] = React.useState(false);
   const [field, setField] = React.useState<"status" | "owner" | null>(null);
@@ -497,14 +495,6 @@ function RequestFilterMenu({
     <ListToolbarPopover
       title="Filter"
       trigger={trigger}
-      // On a phone, Clear at the head's end while a filter is set (filter390).
-      sheetAction={
-        onClear && filters.length > 0 ? (
-          <Button variant="ghost" className="font-medium" onClick={onClear}>
-            Clear
-          </Button>
-        ) : undefined
-      }
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
@@ -523,6 +513,13 @@ function RequestFilterMenu({
           >
             <span className="flex text-muted-foreground">{option.icon}</span>
             <span className="flex-1 text-start">{option.label}</span>
+            {/* A field with a filter shows its value (filter390: "Ordered ›"). */}
+            <span className="min-w-0 truncate text-muted-foreground">
+              {filters
+                .filter((filter) => filter.key === option.key)
+                .map((filter) => filter.value)
+                .join(", ")}
+            </span>
             <ChevronRight aria-hidden className="text-muted-foreground" />
           </Button>
         ))
@@ -818,7 +815,6 @@ export function listToolbarTable(): ReactNode {
                 trigger={trigger}
                 filters={filters}
                 onPick={addFilter}
-                onClear={() => setFilters([])}
               />
             ),
           }}

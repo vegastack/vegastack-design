@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.215.0 sha256-maiyAqDpkiIval/UfwL9mKFdnMiqfkMBK+cogHTA6jE=
+// @vegastack list-toolbar@0.215.0 sha256-Kn41D8POBnCp8J/DzKDwXrCg1HWQIKbP1crlkqmCpeQ=
 
 "use client";
 
@@ -58,6 +58,15 @@ export interface ListToolbarContextValue {
    * moves (the row still holds a changed view's Save view).
    */
   closeFilterRow: (keepOpen?: boolean) => void;
+  /**
+   * Whether Filter opens a filter menu (`filter.menu`): on a phone a sheet whose head carries the
+   * row's Clear, so the row draws none.
+   */
+  filterSheet: boolean;
+  /** A FilterRow hands its Clear to the Filter sheet's head while a filter is set (`null`: none). */
+  reportFilterClear: (
+    clear: { onClear: () => void; label: string } | null,
+  ) => void;
 }
 
 export const ListToolbarContext =

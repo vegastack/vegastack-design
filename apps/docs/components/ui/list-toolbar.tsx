@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.215.0 sha256-maiyAqDpkiIval/UfwL9mKFdnMiqfkMBK+cogHTA6jE=
+// @vegastack list-toolbar@0.215.0 sha256-Kn41D8POBnCp8J/DzKDwXrCg1HWQIKbP1crlkqmCpeQ=
 
 "use client";
 
@@ -581,7 +581,10 @@ export function ListToolbarButton({
 
 /** Props accepted by `ListToolbarPopover`. */
 export interface ListToolbarPopoverProps {
-  /** The trigger — usually a `ListToolbarButton`. Leave it out with `anchor`. */
+  /**
+   * The trigger — usually a `ListToolbarButton`. Leave it out with `anchor`.
+   * @default undefined
+   */
   trigger?: React.ReactElement;
   /**
    * Open beside this element instead of a trigger of its own — a table column's menu opening
@@ -615,12 +618,6 @@ export interface ListToolbarPopoverProps {
    */
   onOpenChange?: (open: boolean) => void;
   /**
-   * On a phone: the end of the sheet's head on its first page — the surface's **Clear** while
-   * something is set (filter390). A page drilled into takes the head's end over.
-   * @default undefined
-   */
-  sheetAction?: React.ReactNode;
-  /**
    * The surface's `data-slot`.
    * @default "list-toolbar-popover"
    */
@@ -632,64 +629,38 @@ export interface ListToolbarPopoverProps {
   className?: string;
 }
 
-/**
- * `ListToolbarPopover` — the one surface every toolbar tool opens: on a tablet or wider a popover
- * with the `DropdownMenu`'s own rhythm — a 4px inset, 28px rows at a 6px inset, 24px section
- * labels, hairlines edge to edge — and on a phone a bottom sheet with the same rows: the title
- * at 16px, the rows' text on the title's edge, an 8px step from the title to the first row (no
- * empty band). One surface, no fills inside it.
- *
- * @example
- * <ListToolbarPopover title="Sort" trigger={<ListToolbarButton icon={<ArrowUpDown />} label="Sort" />}>
- *   <SortMenu … />
- * </ListToolbarPopover>
- */
-/** What a page inside a phone's sheet puts in the sheet's one head. */
-export interface ListToolbarSheetHead {
-  /**
-   * The page's name, in place of the sheet's title.
-   * @default the sheet's own title
-   */
-  title?: React.ReactNode;
+/** What a drilled-in page puts in a phone sheet's one head. */
+interface ListToolbarSheetHead {
+  /** The page's name, in place of the sheet's title. */
+  title: React.ReactNode;
   /** Back to the page before: a 44px ‹ at the start, in place of the ×. */
-  onBack?: () => void;
-  /**
-   * The back control's accessible name.
-   * @default "Back"
-   */
-  backLabel?: string;
-  /** At the end: the page's Clear or Done, ghost text buttons with 44px targets. */
-  end?: React.ReactNode;
+  onBack: () => void;
+  /** The back control's accessible name. */
+  backLabel: string;
 }
 
 /**
- * Inside a `ListToolbarPopover` on a phone: set the sheet's one head from the page shown (`null`
- * gives the sheet's own × and title back). `null` on a wider screen, where pages draw their own
- * `ListToolbarDrillHeader`. Set it from an effect, with a stable `onBack`.
+ * A phone sheet's one head has two kinds of owner, each registering and removing only its own:
+ * pages (a `ListToolbarDrillHeader`: title and ‹; the newest page is on top, and leaving gives the
+ * head back to the page under it) and actions (a `ListToolbarSheetAction`: what stands at the
+ * head's end). An action belongs to a page — the one on top when it came in, or the sheet's first
+ * page (`root`). The head's end shows the newest action of the top page, else of the nearest page
+ * under it, so a condition's page keeps Advanced filter's Done; the first page's actions (Filter's
+ * Clear) never show on a page drilled into.
  */
-export const ListToolbarSheetHeadContext = React.createContext<
-  null | ((head: ListToolbarSheetHead | null) => void)
->(null);
-/** The sheet head's end, for a `ListToolbarDrillHeader`'s action. */
-const ListToolbarSheetEndContext = React.createContext<HTMLElement | null>(
-  null,
-);
-/**
- * Pages inside pages (Advanced filter › a condition › its value): each drill header claims the
- * sheet's one head while it is shown, the newest on top, and leaving gives the head back to the
- * page under it. `end` says the header has something for the head's end; the topmost such header
- * draws it.
- */
-interface SheetHeadStack {
-  claim: (
-    id: number,
-    head: (ListToolbarSheetHead & { hasEnd: boolean }) | null,
-  ) => void;
-  /** Whose title and ‹ the head shows, and whose action stands at its end. */
-  top: number | null;
+interface SheetHeadRegistry {
+  page: (id: number, head: ListToolbarSheetHead | null) => void;
+  action: (id: number, page: number | null | undefined) => void;
+  release: (id: number) => void;
+}
+interface SheetHeadState {
+  registry: SheetHeadRegistry;
+  /** The head's end, where the action that shows is drawn. */
+  endNode: HTMLElement | null;
+  /** The action that shows now. */
   endOwner: number | null;
 }
-const ListToolbarSheetStackContext = React.createContext<SheetHeadStack | null>(
+const ListToolbarSheetStackContext = React.createContext<SheetHeadState | null>(
   null,
 );
 let sheetHeadSeq = 0;
@@ -701,9 +672,121 @@ export function useInListToolbarSheet(): boolean {
 }
 
 /**
+ * Inside a `ListToolbarPopover`'s phone sheet: `children` stand at the end of the sheet's one head
+ * while this is mounted — a page's Clear or Done — and leave with it. Elsewhere it draws nothing.
+ * It belongs to the page on top when it mounts (`root`: the sheet's first page), and gives way to a
+ * page drilled into from there.
+ *
+ * @example
+ * {sorted ? (
+ *   <ListToolbarSheetAction>
+ *     <ListToolbarSheetClear onClear={clearSorts} />
+ *   </ListToolbarSheetAction>
+ * ) : null}
+ */
+export function ListToolbarSheetAction({
+  children,
+  root = false,
+}: {
+  children: React.ReactNode;
+  /**
+   * Belongs to the sheet's first page, whatever page is on top when it mounts.
+   * @default false
+   */
+  root?: boolean;
+}) {
+  const endNode = useSheetEnd(true, root ? null : undefined);
+  return endNode ? createPortal(children, endNode) : null;
+}
+
+/** Claims the head's end for the page given (`undefined`: the page on top now) while `active`;
+ *  the end's node while this claim is the one that shows. */
+function useSheetEnd(
+  active: boolean,
+  page: number | null | undefined,
+): HTMLElement | null {
+  const state = React.useContext(ListToolbarSheetStackContext);
+  const registry = state?.registry;
+  const [id] = React.useState(() => ++sheetHeadSeq);
+  React.useLayoutEffect(() => {
+    if (!registry || !active) return;
+    registry.action(id, page);
+    return () => registry.release(id);
+  }, [registry, active, page, id]);
+  return state && active && state.endOwner === id ? state.endNode : null;
+}
+
+/**
+ * A phone sheet head's Clear: clears, and the keys go to the page's first field (its search), or
+ * its first control, while the sheet stays open.
+ *
+ * @example
+ * <ListToolbarSheetClear onClear={() => setFilters([])}>Clear</ListToolbarSheetClear>
+ */
+export function ListToolbarSheetClear({
+  onClear,
+  children = "Clear",
+}: {
+  onClear: () => void;
+  /** @default "Clear" */
+  children?: React.ReactNode;
+}) {
+  return (
+    <Button
+      variant="ghost"
+      data-slot="list-toolbar-sheet-clear"
+      className="font-medium"
+      onClick={(event) => {
+        const sheet = event.currentTarget.closest<HTMLElement>(
+          '[data-slot="drawer-content"]',
+        );
+        // The button leaves with what it cleared: the keys go into the page first, so the sheet's
+        // focus guard never sends them to the sheet itself, then to the page's search once drawn.
+        const page = sheet?.querySelector<HTMLElement>(
+          '[data-slot="list-toolbar-sheet-body"]',
+        );
+        if (page) {
+          page.tabIndex = -1;
+          page.focus({ preventScroll: true });
+        }
+        onClear();
+        const land = (tries: number) =>
+          requestAnimationFrame(() => {
+            const body = sheet?.querySelector<HTMLElement>(
+              '[data-slot="list-toolbar-sheet-body"]',
+            );
+            if (!body) return;
+            const field = body.querySelector<HTMLElement>(
+              "input:not([disabled]):not([type=hidden])",
+            );
+            const target = field ?? tabbables(body)[0];
+            target?.focus();
+            if (tries > 0 && document.activeElement !== target) land(tries - 1);
+          });
+        land(3);
+      }}
+    >
+      {children}
+    </Button>
+  );
+}
+
+/**
+ * The filter row's Clear, handed by `ListToolbar` to its Filter sheet's head on a phone: the row
+ * then draws none of its own.
+ */
+const ListToolbarFilterClearContext = React.createContext<{
+  onClear: () => void;
+  label: string;
+} | null>(null);
+
+/**
  * A page's "Done" in a phone sheet's head: closes the sheet. The one Done every drilled-in page
  * puts at the head's end (a `ListToolbarDrillHeader`'s `sheetAction`), so a field's page reads
  * "‹ Status · Done" whichever part drew it.
+ *
+ * @example
+ * <ListToolbarDrillHeader title="Status" onBack={back} sheetAction={<ListToolbarSheetDone />} />
  */
 export function ListToolbarSheetDone({
   children = "Done",
@@ -763,21 +846,29 @@ function ListToolbarSheetHeader({
         </div>
       ) : null}
       <DrawerTitle>{head?.title ?? title}</DrawerTitle>
-      {head != null ? (
-        // Always there under a page's head: its own `end`, or a drill header's action drawn in.
-        <DrawerAction
-          ref={endRef}
-          // Keeps DrawerAction's own slot, which puts it in the head's end column.
-          data-sheet-end=""
-          className="empty:hidden [&_button]:h-11 [&_button]:px-2.5"
-        >
-          {head.end}
-        </DrawerAction>
-      ) : null}
+      {/* Always there: the action that shows is drawn into it (`ListToolbarSheetAction`). */}
+      <DrawerAction
+        ref={endRef}
+        // Keeps DrawerAction's own slot, which puts it in the head's end column.
+        data-sheet-end=""
+        className="empty:hidden [&_button]:h-11 [&_button]:px-2.5"
+      />
     </DrawerHeader>
   );
 }
 
+/**
+ * `ListToolbarPopover` — the one surface every toolbar tool opens: on a tablet or wider a popover
+ * with the `DropdownMenu`'s own rhythm — a 4px inset, 28px rows at a 6px inset, 24px section
+ * labels, hairlines edge to edge — and on a phone a bottom sheet with the same rows: the title
+ * at 16px, the rows' text on the title's edge, an 8px step from the title to the first row (no
+ * empty band). One surface, no fills inside it.
+ *
+ * @example
+ * <ListToolbarPopover title="Sort" trigger={<ListToolbarButton icon={<ArrowUpDown />} label="Sort" />}>
+ *   <SortMenu … />
+ * </ListToolbarPopover>
+ */
 export function ListToolbarPopover({
   trigger,
   anchor,
@@ -787,40 +878,64 @@ export function ListToolbarPopover({
   align = "end",
   open,
   onOpenChange,
-  sheetAction,
   "data-slot": dataSlot = "list-toolbar-popover",
   className,
 }: ListToolbarPopoverProps) {
   const toolbar = React.useContext(ListToolbarContext);
   const phoneWindow = useMediaQuery(layoutTierQuery(undefined, "tablet"));
   const phone = toolbar?.phone ?? phoneWindow;
-  // One head per sheet: a page inside sets it, never a second head in the body.
-  const [ownHead, setHead] = React.useState<ListToolbarSheetHead | null>(null);
-  // The drill headers' claims, by the order they first came in (a page inside a page is newer).
-  const [claims, setClaims] = React.useState<
-    { id: number; head: ListToolbarSheetHead & { hasEnd: boolean } }[]
+  // One head per sheet: pages and actions inside claim it, never a second head in the body.
+  const pagesRef = React.useRef<({ id: number } & ListToolbarSheetHead)[]>([]);
+  const [pages, setPages] = React.useState(pagesRef.current);
+  const [actions, setActions] = React.useState<
+    { id: number; page: number | null }[]
   >([]);
-  const claim = React.useCallback<SheetHeadStack["claim"]>((id, next) => {
-    setClaims((list) => {
-      const rest = list.filter((entry) => entry.id !== id);
-      return next
-        ? [...rest, { id, head: next }].sort((a, b) => a.id - b.id)
-        : rest;
-    });
-  }, []);
-  const topClaim = claims[claims.length - 1];
-  const endOwner =
-    [...claims].reverse().find((entry) => entry.head.hasEnd)?.id ?? null;
-  const stack = React.useMemo<SheetHeadStack>(
-    () => ({ claim, top: topClaim?.id ?? null, endOwner }),
-    [claim, topClaim?.id, endOwner],
+  const registry = React.useMemo<SheetHeadRegistry>(
+    () => ({
+      page: (id, head) => {
+        const rest = pagesRef.current.filter((entry) => entry.id !== id);
+        pagesRef.current = head
+          ? [...rest, { id, ...head }].sort((a, b) => a.id - b.id)
+          : rest;
+        setPages(pagesRef.current);
+      },
+      action: (id, page) => {
+        const owner =
+          page === undefined
+            ? (pagesRef.current[pagesRef.current.length - 1]?.id ?? null)
+            : page;
+        setActions((list) => [
+          ...list.filter((entry) => entry.id !== id),
+          { id, page: owner },
+        ]);
+      },
+      release: (id) =>
+        setActions((list) => list.filter((entry) => entry.id !== id)),
+    }),
+    [],
   );
-  const head: ListToolbarSheetHead | null = topClaim
-    ? { ...topClaim.head, end: ownHead?.end }
-    : ownHead?.end != null || sheetAction == null
-      ? ownHead
-      : { ...ownHead, end: sheetAction };
+  const top = pages[pages.length - 1];
+  const newestOf = (page: number | null) =>
+    actions
+      .filter((entry) => entry.page === page)
+      .reduce<number | null>(
+        (max, entry) => Math.max(max ?? 0, entry.id),
+        null,
+      );
+  let endOwner: number | null = null;
+  if (pages.length === 0) endOwner = newestOf(null);
+  else
+    for (const entry of [...pages].reverse()) {
+      endOwner = newestOf(entry.id);
+      if (endOwner != null) break;
+    }
+  const head: ListToolbarSheetHead | null = top ?? null;
+  const filterClear = React.useContext(ListToolbarFilterClearContext);
   const [endNode, setEndNode] = React.useState<HTMLElement | null>(null);
+  const sheetState = React.useMemo<SheetHeadState>(
+    () => ({ registry, endNode, endOwner }),
+    [registry, endNode, endOwner],
+  );
   // Beside an anchor there is no trigger for Base UI to tab on to: Tab past the last control
   // closes the panel and goes to what follows the opener, Shift+Tab past the first back to the
   // opener. Escape returns the keys to the opener (`finalFocus`).
@@ -873,13 +988,16 @@ export function ListToolbarPopover({
               className,
             )}
           >
-            <ListToolbarSheetHeadContext.Provider value={setHead}>
-              <ListToolbarSheetStackContext.Provider value={stack}>
-                <ListToolbarSheetEndContext.Provider value={endNode}>
-                  {children}
-                </ListToolbarSheetEndContext.Provider>
-              </ListToolbarSheetStackContext.Provider>
-            </ListToolbarSheetHeadContext.Provider>
+            <ListToolbarSheetStackContext.Provider value={sheetState}>
+              {filterClear ? (
+                <ListToolbarSheetAction root>
+                  <ListToolbarSheetClear onClear={filterClear.onClear}>
+                    {filterClear.label}
+                  </ListToolbarSheetClear>
+                </ListToolbarSheetAction>
+              ) : null}
+              {children}
+            </ListToolbarSheetStackContext.Provider>
           </DrawerBody>
         </DrawerContent>
       </Drawer>
@@ -987,30 +1105,28 @@ export function ListToolbarDrillHeader({
   action,
   sheetAction,
 }: ListToolbarDrillHeaderProps) {
-  // In a phone's sheet the page's name and ‹ go into the sheet's one head; its action is drawn
-  // into the head's end from here, so it stays as live as the page. A page inside it takes the
-  // head over while it is shown, and gives it back.
-  const stack = React.useContext(ListToolbarSheetStackContext);
-  const endNode = React.useContext(ListToolbarSheetEndContext);
+  // In a phone's sheet the page's name and ‹ go into the sheet's one head, and its action into the
+  // head's end, drawn from here so it stays as live as the page. A page inside it takes the head
+  // over while it is shown, and gives it back.
+  const state = React.useContext(ListToolbarSheetStackContext);
+  const registry = state?.registry;
   const [id] = React.useState(() => ++sheetHeadSeq);
   const back = React.useRef(onBack);
   React.useLayoutEffect(() => {
     back.current = onBack;
   });
   const end = sheetAction ?? action;
-  const hasEnd = end != null;
-  const claim = stack?.claim;
   React.useLayoutEffect(() => {
-    if (!claim) return;
-    claim(id, { title, backLabel, onBack: () => back.current(), hasEnd });
-    return () => claim(id, null);
-  }, [claim, id, title, backLabel, hasEnd]);
-  if (stack) {
+    if (!registry) return;
+    registry.page(id, { title, backLabel, onBack: () => back.current() });
+    return () => registry.page(id, null);
+  }, [registry, id, title, backLabel]);
+  // Its action belongs to its own page.
+  const endNode = useSheetEnd(registry != null && end != null, id);
+  if (state) {
     return (
       <>
-        {endNode != null && end != null && stack.endOwner === id
-          ? createPortal(end, endNode)
-          : null}
+        {endNode != null && end != null ? createPortal(end, endNode) : null}
         {sheetAction != null && action != null ? (
           <div
             data-slot="list-toolbar-drill-action"
@@ -1909,6 +2025,13 @@ export function ListToolbar({
       ?.focus();
   }, []);
 
+  const [filterClear, setFilterClear] = React.useState<{
+    onClear: () => void;
+    label: string;
+  } | null>(null);
+  const reportFilterClear = React.useCallback<
+    ListToolbarContextValue["reportFilterClear"]
+  >((clear) => setFilterClear(clear), []);
   const [tooltip] = React.useState(() => createTooltipHandle<ListToolbarTip>());
   const context = React.useMemo<ListToolbarContextValue>(
     () => ({
@@ -1922,6 +2045,8 @@ export function ListToolbar({
       reportFilterCount,
       reportRowItems,
       closeFilterRow,
+      filterSheet: filterMenu != null,
+      reportFilterClear,
     }),
     [
       tooltip,
@@ -1937,20 +2062,25 @@ export function ListToolbar({
       reportFilterCount,
       reportRowItems,
       closeFilterRow,
+      filterMenu != null,
+      reportFilterClear,
     ],
   );
 
   /* --- Tools ------------------------------------------------------------------------------- */
   const filterTool = !hasFilter ? null : filterMenu != null ? (
-    filterMenu(
-      <ListToolbarButton
-        data-slot="list-toolbar-filter"
-        icon={<ListFilter aria-hidden />}
-        label={filter?.label ?? "Filter"}
-        count={filterCount}
-        shortcut={shortcutsOn ? "F" : undefined}
-      />,
-    )
+    // On a phone the filter row's Clear stands in the Filter sheet's head (filter390).
+    <ListToolbarFilterClearContext.Provider value={phone ? filterClear : null}>
+      {filterMenu(
+        <ListToolbarButton
+          data-slot="list-toolbar-filter"
+          icon={<ListFilter aria-hidden />}
+          label={filter?.label ?? "Filter"}
+          count={filterCount}
+          shortcut={shortcutsOn ? "F" : undefined}
+        />,
+      )}
+    </ListToolbarFilterClearContext.Provider>
   ) : (
     <ListToolbarButton
       data-slot="list-toolbar-filter"

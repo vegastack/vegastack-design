@@ -2104,7 +2104,18 @@
         "noMatch": "No fields match",
         "nothingAdded": "No filters added.",
         "back": "Back",
-        "advanced": "Advanced filter"
+        "advanced": "Advanced filter",
+        "placeholder": "Search fields",
+        "allInUse": "Every filter is in use",
+        "unavailable": "AI filters aren't available right now; pick a field instead.",
+        "operator": "Condition",
+        "done": "Done",
+        "valuesSearch": "Search",
+        "valuesNoMatch": "No matches",
+        "valuesLoading": "Loading…",
+        "valuesError": "Couldn't load the options",
+        "valuesRetry": "Try again",
+        "valuesList": "Values"
       },
       "registryType": "registry:ui",
       "title": "Add Filter Menu",
@@ -2324,7 +2335,6 @@
                 "add-filter-menu-advanced-switch",
                 "add-filter-menu-ai",
                 "add-filter-menu-body",
-                "add-filter-menu-clear",
                 "add-filter-menu-content",
                 "add-filter-menu-counter",
                 "add-filter-menu-divider",
@@ -23983,14 +23993,17 @@
         "board": "Board",
         "grid": "Grid",
         "timeline": "Timeline",
-        "display": "Display",
+        "display": "View options",
         "layout": "Layout",
-        "sortBy": "Sort by",
+        "sortBy": "Sort",
         "rowHeight": "Row height",
         "groupBy": "Group by",
         "back": "Back",
         "showAll": "Show all",
-        "resetLabel": "Reset to default"
+        "resetLabel": "Reset to default",
+        "group": "Group",
+        "none": "None",
+        "newField": "New field"
       },
       "registryType": "registry:ui",
       "title": "Display Menu",
@@ -30241,12 +30254,9 @@
         "minimum": "Minimum",
         "maximum": "Maximum",
         "minimumCantBeMoreThan": "Minimum can't be more than maximum.",
-        "choose": "Choose…",
         "searchLabel": "Search options",
         "matchType": "Match type",
         "removeGroup": "Remove group",
-        "groupsCanNest": "Groups can nest",
-        "levelsDeepAtMost": "levels deep at most",
         "from": "From",
         "to": "To",
         "on": "Exact date",
@@ -30276,7 +30286,10 @@
         "condition": "Condition",
         "value": "Value",
         "remove": "Remove",
-        "back": "Back"
+        "back": "Back",
+        "chooseValue": "Choose a value",
+        "conditions": "Conditions",
+        "noFieldsMatch": "No fields match"
       },
       "registryType": "registry:ui",
       "title": "Filter Builder",
@@ -30843,7 +30856,12 @@
         "applyLabel": "Apply",
         "backLabel": "Back",
         "fromLabel": "From",
-        "untilLabel": "Until"
+        "untilLabel": "Until",
+        "saveView": "Save view",
+        "saveForEveryone": "Save for everyone",
+        "savePersonal": "Save as personal view",
+        "copyLink": "Copy link",
+        "reset": "Reset"
       },
       "registryType": "registry:ui",
       "title": "Filter Row",
@@ -37306,7 +37324,9 @@
         "grid": "Grid",
         "timeline": "Timeline",
         "backLabel": "Back",
-        "more": "More"
+        "more": "More",
+        "done": "Done",
+        "clear": "Clear"
       },
       "registryType": "registry:ui",
       "title": "List Toolbar",
@@ -37528,24 +37548,6 @@
           }
         },
         {
-          "name": "ListToolbarSheetHead",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/list-toolbar.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "ListToolbarSheetHeadContext",
-          "kind": "component-constant",
-          "source": "packages/ui/registry/ui/list-toolbar.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
           "name": "useInListToolbarSheet",
           "kind": "hook",
           "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
@@ -37556,6 +37558,24 @@
         },
         {
           "name": "ListToolbarSheetDone",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ListToolbarSheetAction",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ListToolbarSheetClear",
           "kind": "component",
           "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
           "ref": {
@@ -37660,6 +37680,15 @@
             {
               "name": "data-slot",
               "values": ["list-toolbar-dot", "list-toolbar-mark"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ListToolbarSheetClear": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["list-toolbar-sheet-clear"]
             }
           ],
           "cssVariables": []
@@ -54380,7 +54409,7 @@
         "selectAnOption": "Select an option",
         "searchPlaceholder": "Search…",
         "searchLabel": "Search",
-        "emptyMessage": "No results found.",
+        "emptyMessage": "No results found",
         "clearLabel": "Clear selection"
       },
       "registryType": "registry:ui",

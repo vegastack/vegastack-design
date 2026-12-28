@@ -2791,7 +2791,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.215.0",
-        "integrity": "sha256-maiyAqDpkiIval/UfwL9mKFdnMiqfkMBK+cogHTA6jE="
+        "integrity": "sha256-Kn41D8POBnCp8J/DzKDwXrCg1HWQIKbP1crlkqmCpeQ="
       }
     },
     {
@@ -2835,7 +2835,7 @@
         "whenToUse": "The filters a ListToolbar's Filter tool opens: facets, applied chips, the AI note.",
         "whenNotToUse": "A single search box, or a condition builder (FilterBuilder in a dialog).",
         "version": "0.215.0",
-        "integrity": "sha256-Lb+VViFIqIkysHPEXKks4N92NrRvWmyhpTqaWgymXOA="
+        "integrity": "sha256-LM4DhP1yaRHEIlwe5KEKWwrRTHB+ZaCyr/ZaeSDyLxY="
       }
     },
     {
@@ -2873,7 +2873,7 @@
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
         "version": "0.215.0",
-        "integrity": "sha256-Jbnd+Xku6xlXeBH0bjMF9zcDNvoRcH+2o43d6bORDxY="
+        "integrity": "sha256-0IRwEe+2zYQRcHUI/SlqISe8bzrRySr261NhSddYAAg="
       }
     },
     {
@@ -4354,7 +4354,7 @@
         "whenToUse": "A popover whose lines are buttons, borderless selects or switches: pad the panel p-1.25 and give each line panelRowClasses, so it reads as a menu.",
         "whenNotToUse": "A list of actions or choices — DropdownMenu, Select and Combobox bring their own rows; a popover of text or a form — PopoverContent's own padding.",
         "version": "0.213.0",
-        "integrity": "sha256-2rq9poz+F4tMXaLVLBMzGrL/XLkX7J7W7PsWh6sZcuM="
+        "integrity": "sha256-mh3iN36B1H99yuAq3WiC0SG8BtC7kNWZbsb4cvy3ojI="
       }
     },
     {
@@ -4605,7 +4605,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.215.0",
-        "integrity": "sha256-VuXpAZxhZRtGdRYCI2N0+3istvzKvv4V3Oho68w9iHE="
+        "integrity": "sha256-b49iCffZ6r/wMvzY+C74oJqOAAhGy98slCEH9OnlZ20="
       }
     },
     {
@@ -28272,7 +28272,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.215.0",
-        "integrity": "sha256-SNDmQ7DurR/7u+QI9KvSyASCg8B9wjYqhlECJT68BpU="
+        "integrity": "sha256-gybaRmMzsGTWJLpOiT4JVdACMvqHwYWThMEkaRtDM38="
       }
     },
     {

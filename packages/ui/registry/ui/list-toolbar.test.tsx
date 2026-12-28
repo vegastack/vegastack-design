@@ -9,14 +9,17 @@ import { expect, onTestFinished, test, vi } from "vitest";
 import { Redo2, Undo2 } from "lucide-react";
 import {
   ListToolbar,
+  ListToolbarDrillHeader,
   ListToolbarMenu,
   ListToolbarPopover,
+  ListToolbarSheetDone,
   type ListToolbarLayoutValue,
 } from "./list-toolbar";
 import { AddFilterMenu } from "./add-filter-menu";
 import {
   FilterBuilder,
   SortBuilder,
+  type SortBuilderEntry,
   type FilterField,
   type FilterNode,
 } from "./filter-builder";
@@ -1494,6 +1497,20 @@ test("from 300 to 360px, with a short or a long primary, a dot, the second row, 
     }
 });
 
+function StatefulSorts({
+  vocabulary,
+}: {
+  vocabulary: { key: string; label: string }[];
+}) {
+  const [value, setValue] = React.useState<SortBuilderEntry[]>([
+    { key: "due", dir: "asc" },
+    { key: "qty", dir: "desc" },
+  ]);
+  return (
+    <SortBuilder vocabulary={vocabulary} value={value} onChange={setValue} />
+  );
+}
+
 // Every line in a toolbar's phone sheet runs from edge to edge, and a search row's glyph stands
 // on the rows' words: Filter's list (which names its search row with a slot of its own), Advanced
 // filter, SortBuilder's field list and its sorts with the foot over Add sort.
@@ -1554,14 +1571,7 @@ test("every line in a toolbar's phone sheet reaches the sheet's edges; a search 
         title="Sorts"
         trigger={<button type="button">Open sorts</button>}
       >
-        <SortBuilder
-          vocabulary={fields}
-          value={[
-            { key: "due", dir: "asc" },
-            { key: "qty", dir: "desc" },
-          ]}
-          onChange={() => {}}
-        />
+        <StatefulSorts vocabulary={fields} />
       </ListToolbarPopover>
     </div>,
   );
@@ -1650,7 +1660,7 @@ test("every line in a toolbar's phone sheet reaches the sheet's edges; a search 
   await expect
     .poll(() =>
       content()?.querySelector(
-        '[data-slot="list-toolbar-sheet-header"] [data-slot="sort-builder-clear"]',
+        '[data-slot="list-toolbar-sheet-header"] [data-slot="list-toolbar-sheet-clear"]',
       ),
     )
     .toBeTruthy();
@@ -1658,5 +1668,155 @@ test("every line in a toolbar's phone sheet reaches the sheet's edges; a search 
     content()!.querySelector('[data-slot="sort-builder-header"]'),
   ).toBeNull();
   await check(false, 0);
+  // Clear by keys: the sorts go, the sheet stays, and the keys land on the field list's search.
+  content()!
+    .querySelector<HTMLElement>('[data-slot="list-toolbar-sheet-clear"]')!
+    .focus();
+  await userEvent.keyboard("{Enter}");
+  await expect
+    .poll(() => document.activeElement?.closest("[data-panel-search]"))
+    .toBeTruthy();
+  expect(content()).toBeTruthy();
   await close();
+});
+
+// A phone's filter row hands its Clear to the Filter sheet's head (filter390) and draws none; the
+// first page's Clear never stands on a page drilled into from there, where the page's own Done is.
+test("on a phone the filter row's Clear is the Filter sheet's, on its first page only", async () => {
+  await page.viewport(390, 844);
+  onTestFinished(() => page.viewport(414, 896));
+  const cleared = vi.fn();
+  function Page() {
+    const [chips, setChips] = React.useState([
+      { id: "status", label: "Status", operator: "is", value: "Ordered" },
+      { id: "owner", label: "Owner", operator: "is", value: "Sam" },
+    ]);
+    return (
+      <ListToolbar
+        filter={{
+          menu: (trigger) => (
+            <AddFilterMenu
+              trigger={trigger}
+              fields={[
+                {
+                  key: "status",
+                  label: "Status",
+                  editor: <span>Status values</span>,
+                },
+              ]}
+            />
+          ),
+        }}
+        filterRow={
+          <FilterRow
+            chips={chips.map((chip) => ({
+              ...chip,
+              onRemove: () =>
+                setChips((all) => all.filter((c) => c.id !== chip.id)),
+            }))}
+            onClear={() => {
+              cleared();
+              setChips([]);
+            }}
+          />
+        }
+        sort={{ content: null }}
+      />
+    );
+  }
+  const screen = await render(<Page />);
+  // Two filters set: no Clear in the row on a phone.
+  await expect
+    .poll(() => document.querySelectorAll('[data-slot="filter-chip"]').length)
+    .toBe(2);
+  expect(document.querySelector('[data-slot="filter-row-clear"]')).toBeNull();
+  const sheetClear = () =>
+    document.querySelector<HTMLElement>(
+      '[data-slot="list-toolbar-sheet-header"] [data-slot="list-toolbar-sheet-clear"]',
+    );
+  await screen.getByRole("button", { name: /^Filter/ }).click();
+  await expect.poll(sheetClear).toBeTruthy();
+  // A field's page: its Done, and the first page's Clear gone from the head.
+  (
+    document.querySelector(
+      '[data-slot="drawer-content"] [data-slot="add-filter-menu-field"]',
+    ) as HTMLElement
+  ).click();
+  await expect
+    .poll(() =>
+      document.querySelector(
+        '[data-slot="list-toolbar-sheet-header"] [data-slot="list-toolbar-sheet-done"]',
+      ),
+    )
+    .toBeTruthy();
+  expect(sheetClear()).toBeNull();
+  (
+    document.querySelector(
+      '[data-slot="list-toolbar-sheet-back"]',
+    ) as HTMLElement
+  ).click();
+  await expect.poll(sheetClear).toBeTruthy();
+  sheetClear()!.click();
+  expect(cleared).toHaveBeenCalledOnce();
+  await expect
+    .poll(() => document.querySelectorAll('[data-slot="filter-chip"]').length)
+    .toBe(0);
+  await expect.poll(sheetClear).toBeNull();
+});
+
+// A part's action in the head (SortBuilder's Clear) leaves the page's title and ‹ as they are, and
+// gives the page's own action back when it goes: one action at the head's end at a time.
+test("a sort's Clear in a drilled-in page keeps the page's head, and the page's Done comes back", async () => {
+  await page.viewport(390, 844);
+  onTestFinished(() => page.viewport(414, 896));
+  function Sorts() {
+    const [value, setValue] = React.useState<SortBuilderEntry[]>([
+      { key: "due", dir: "asc" },
+    ]);
+    return (
+      <ListToolbarPopover
+        title="View options"
+        trigger={<button type="button">Open options</button>}
+      >
+        <ListToolbarDrillHeader
+          title="Sort"
+          onBack={() => {}}
+          sheetAction={<ListToolbarSheetDone />}
+        />
+        <SortBuilder
+          vocabulary={[
+            { key: "due", label: "Due" },
+            { key: "qty", label: "Qty" },
+          ]}
+          value={value}
+          onChange={setValue}
+        />
+      </ListToolbarPopover>
+    );
+  }
+  const screen = await render(<Sorts />);
+  await screen.getByRole("button", { name: "Open options" }).click();
+  const head = () =>
+    document.querySelector<HTMLElement>(
+      '[data-slot="list-toolbar-sheet-header"]',
+    );
+  const end = () =>
+    [...head()!.querySelectorAll<HTMLElement>("[data-sheet-end] button")].map(
+      (button) => button.dataset.slot,
+    );
+  await expect
+    .poll(() => head() && end())
+    .toEqual(["list-toolbar-sheet-clear"]);
+  expect(
+    head()!.querySelector('[data-slot="list-toolbar-sheet-back"]'),
+  ).toBeTruthy();
+  expect(head()!.textContent).toContain("Sort");
+  head()!
+    .querySelector<HTMLElement>('[data-slot="list-toolbar-sheet-clear"]')!
+    .click();
+  await expect.poll(end).toEqual(["list-toolbar-sheet-done"]);
+  expect(
+    head()!.querySelector('[data-slot="list-toolbar-sheet-back"]'),
+  ).toBeTruthy();
+  expect(head()!.textContent).toContain("Sort");
 });
