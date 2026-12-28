@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.214.0 sha256-8jr7twUbBkjdt/tF0rNcF80I5UTN0RV3RWA0lz+R8/I=
+// @vegastack text-edit@0.215.0 sha256-gispvBRdgWvGN7+CeySwzGJhGbdBC+pxXQb52/9eAMk=
 
 "use client";
 
@@ -1445,8 +1445,13 @@ function EditorMissed({
 }) {
   const [words, setWords] = React.useState("");
   const read = React.useEffectEvent(() => {
+    // A Select all took what came before it in: the next words replace that.
+    const kept = typed.current.findLastIndex(
+      (input) => "key" in input && input.key === "Mod-a",
+    );
     setWords(
       typed.current
+        .slice(kept + 1)
         .map((input) => {
           if ("key" in input) return input.key === "Enter" ? "\n" : "";
           const files = "files" in input ? input.files : [];
@@ -1784,10 +1789,32 @@ function selectionPoints(
   return anchor && head && { anchor, head };
 }
 
+/** What stood selected in the read view, for the editor: `all` when a Select all covers its text. */
+type ReadSelection = {
+  /** How far the text was scrolled then. */
+  scrolled: number;
+  points: ReturnType<typeof selectionPoints>;
+  all: boolean;
+};
+
+/** Whether the selection covers every word of `root`, wherever they are scrolled to, or it has none. */
+function coversText(root: HTMLElement): boolean {
+  if (root.querySelector(":scope > .is-editor-empty")) return true;
+  const selection = root.ownerDocument.getSelection();
+  if (!selection || selection.isCollapsed) return false;
+  if (!root.contains(selection.anchorNode)) return false;
+  const whole = root.ownerDocument.createRange();
+  whole.selectNodeContents(root);
+  return selection.getRangeAt(0).toString().trim() === whole.toString().trim();
+}
+
+/** Keys that move or change a selection: a Select all before one no longer stands. */
+const SELECTION_KEYS = /^(Arrow|Home$|End$|Page)/;
+
 /** An edit made on the read view while the editor loaded, kept to replay into it. */
 type ReadInput =
   | { text: string }
-  | { key: "Enter" | "Shift-Enter" | "Backspace" | "Delete" }
+  | { key: "Enter" | "Shift-Enter" | "Backspace" | "Delete" | "Mod-a" }
   | { html: string; text: string; files: File[] };
 
 /** Keep a cancelled `beforeinput`: text joins the text before it, a deletion trims it first. */
@@ -1864,6 +1891,10 @@ function replayInput(editor: Editor, input: ReadInput) {
     });
     if (editor.view.dom.dispatchEvent(typed))
       editor.commands.insertContent({ type: "text", text: input.text });
+    return;
+  }
+  if (input.key === "Mod-a") {
+    editor.commands.selectAll();
     return;
   }
   // Through the key handlers themselves: Tiptap's `keyboardShortcut` holds every step back until
@@ -2878,11 +2909,12 @@ function TextEditRecord(props: TextEditProps) {
   } | null>(null);
   const editorRef = React.useRef<Editor | null>(null);
   const intentRef = React.useRef<Intent | null>(null);
-  // How far the read view was scrolled, and where on screen its selection began and ended, as it went.
-  const leftRef = React.useRef<{
-    scrolled: number;
-    selected: ReturnType<typeof selectionPoints>;
-  } | null>(null);
+  // The read view's selection as it went, and as it stood at the first edit made on it: that edit
+  // is what replaces it.
+  const leftRef = React.useRef<ReadSelection | null>(null);
+  const editedRef = React.useRef<ReadSelection | null>(null);
+  // Select all was pressed on the read view: before anything was typed there, or after.
+  const selectAllRef = React.useRef<"text" | "typed" | null>(null);
   // The reader left the read view for another control while the editor loaded: the swap keeps what
   // they typed and leaves their focus where it is.
   const movedOnRef = React.useRef(false);
@@ -3094,6 +3126,8 @@ function TextEditRecord(props: TextEditProps) {
           return editorHandle.current.setValue(next);
         // Typed or dictated on the text this one replaces.
         inputRef.current = [];
+        editedRef.current = null;
+        selectAllRef.current = null;
         pendingDictationRef.current = [];
         if (pendingFilesRef.current.length === 0) handOver();
         pendingValueRef.current = next;
@@ -3254,6 +3288,7 @@ function TextEditRecord(props: TextEditProps) {
     intentRef.current = null;
     const left = leftRef.current;
     leftRef.current = null;
+    editedRef.current = null;
     if (!editor || editor.isDestroyed) return;
     if (pendingValueRef.current !== null) {
       editorHandle.current?.setValue(pendingValueRef.current);
@@ -3330,22 +3365,27 @@ function TextEditRecord(props: TextEditProps) {
         );
       if (!movedOn) editor.commands.scrollIntoView();
     };
+    // The same lines in sight, so a point on screen is the same place in the text.
+    const area = editor.view.dom.closest("[data-slot=text-edit-content]");
+    if (area && left) area.scrollTop = left.scrolled;
+    const at = (point: Point) =>
+      editor.view.posAtCoords({ left: point.x, top: point.y })?.pos;
     if (typeof intent === "object") {
-      // The same lines in sight, so a point on screen is the same place in the text.
-      const area = editor.view.dom.closest("[data-slot=text-edit-content]");
-      if (area && left) area.scrollTop = left.scrolled;
-      const selected = left?.selected;
-      const at = (point: Point) =>
-        editor.view.posAtCoords({ left: point.x, top: point.y })?.pos;
+      const selected = left?.points;
       if (intent.checkbox) {
         const box = document
           .elementFromPoint(intent.x, intent.y)
           ?.closest<HTMLElement>("[data-slot=checkbox]");
         if (box) {
           box.click();
-          if (inputRef.current.length > 0) place(at(intent) ?? "end");
+          if (left?.all) editor.commands.selectAll();
+          else if (inputRef.current.length > 0) place(at(intent) ?? "end");
           return finish();
         }
+      }
+      if (left?.all) {
+        editor.commands.selectAll();
+        return finish();
       }
       // A press on a gap, before the editor was here, selects it as a press in the editor does.
       const gap = document
@@ -3364,7 +3404,12 @@ function TextEditRecord(props: TextEditProps) {
       if (from != null && to != null && from !== to) place({ from, to });
       // Its beginning has scrolled away: the caret stands at its end, not where the press began.
       else place(to ?? at(intent) ?? "end");
-    } else place(intent);
+    } else if (left?.all) editor.commands.selectAll();
+    else {
+      const from = left?.points && at(left.points.anchor);
+      const to = left?.points && at(left.points.head);
+      place(from != null && to != null && from !== to ? { from, to } : intent);
+    }
     finish();
   }, [ready, handOver, readFirst]);
 
@@ -3400,23 +3445,59 @@ function TextEditRecord(props: TextEditProps) {
 
   // Nothing edits the read view itself (React owns its DOM): every native edit is cancelled, and
   // kept — typing, Enter, deletions, a paste or a drop — to replay into the editor once it is in.
+  const keepEdit = (view: HTMLElement, keep: (queue: ReadInput[]) => void) => {
+    const queue = inputRef.current;
+    if (queue.length === 0) editedRef.current = readSelection(view);
+    else if (selectAllRef.current === "typed" && coversText(view))
+      queue.push({ key: "Mod-a" });
+    selectAllRef.current = null;
+    const waiting = queue.length;
+    keep(queue);
+    if (queue.length > 0) return;
+    // Typed over a selection and taken back again: the selection is gone all the same.
+    if (waiting > 0 && (editedRef.current?.points || editedRef.current?.all))
+      queue.push({ key: "Backspace" });
+    else editedRef.current = null;
+  };
+  const readSelection = (view: HTMLElement): ReadSelection => ({
+    scrolled: view.closest("[data-slot=text-edit-content]")?.scrollTop ?? 0,
+    points: selectionPoints(view),
+    all: selectAllRef.current === "text" && coversText(view),
+  });
   const guardReadView = React.useCallback((node: HTMLDivElement | null) => {
     if (!node) return;
     const onBeforeInput = (event: InputEvent) => {
       event.preventDefault();
-      keepInput(inputRef.current, event);
+      keepEdit(node, (queue) => keepInput(queue, event));
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        !event.altKey &&
+        event.key.toLowerCase() === "a"
+      )
+        selectAllRef.current = inputRef.current.length > 0 ? "typed" : "text";
+      else if (SELECTION_KEYS.test(event.key)) selectAllRef.current = null;
+    };
+    const onPress = (event: MouseEvent) => {
+      if (event.button === 0) selectAllRef.current = null;
     };
     node.addEventListener("beforeinput", onBeforeInput);
+    node.addEventListener("keydown", onKeyDown);
+    node.addEventListener("mousedown", onPress);
     return () => {
       node.removeEventListener("beforeinput", onBeforeInput);
+      node.removeEventListener("keydown", onKeyDown);
+      node.removeEventListener("mousedown", onPress);
+      if (!intentRef.current) return;
       // Still in the document here, where the editor is about to stand.
-      if (intentRef.current && typeof intentRef.current === "object")
-        leftRef.current = {
-          scrolled:
-            node.closest("[data-slot=text-edit-content]")?.scrollTop ?? 0,
-          selected: selectionPoints(node),
-        };
+      leftRef.current = editedRef.current ?? readSelection(node);
+      if (selectAllRef.current === "typed" && coversText(node))
+        inputRef.current.push({ key: "Mod-a" });
+      selectAllRef.current = null;
     };
+    // `keepEdit` and `readSelection` read only refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const html = format !== "markdown";
@@ -3484,11 +3565,17 @@ function TextEditRecord(props: TextEditProps) {
     ref: guardReadView,
     onPaste: (event: React.ClipboardEvent) => {
       event.preventDefault();
-      keepTransfer(inputRef.current, event.clipboardData);
+      const { clipboardData } = event;
+      keepEdit(event.currentTarget as HTMLElement, (queue) =>
+        keepTransfer(queue, clipboardData),
+      );
     },
     onDrop: (event: React.DragEvent) => {
       event.preventDefault();
-      keepTransfer(inputRef.current, event.dataTransfer);
+      const { dataTransfer } = event;
+      keepEdit(event.currentTarget as HTMLElement, (queue) =>
+        keepTransfer(queue, dataTransfer),
+      );
     },
     // A link click places the caret, as in the editor, instead of navigating.
     onClick: (event: React.MouseEvent) => {

@@ -1,4 +1,4 @@
-// @vegastack people-picker@0.213.0 sha256-3ypU9SBsOSZlSAXBkduJK+cZMj8RguC5YrsDXJ+SUno=
+// @vegastack people-picker@0.216.0 sha256-7YzCrx9zeS52wrG55KiyEsW58eNUp40Up9UbxxhSf8A=
 
 "use client";
 
@@ -583,7 +583,8 @@ export function PeoplePickerContent({
   const groups = groupRows(rows, heading, list.groupOrder);
   const q = query.trim().toLowerCase();
   // The first row as drawn that answers the words typed. A leading option ("Me") is always listed,
-  // so once something is typed it counts only when its own words match.
+  // so once something is typed it counts only when its own words match. So does everyone while a
+  // search runs: the rows still listed answer the words before it.
   const first = groups
     .flatMap((group) => group.rows)
     .find(
@@ -591,7 +592,8 @@ export function PeoplePickerContent({
         !row.disabledReason &&
         (!q ||
           says(row, q) ||
-          !list.leadingOptions?.some((leading) => leading.id === row.id)),
+          (settled &&
+            !list.leadingOptions?.some((leading) => leading.id === row.id))),
     );
   // The cursor stands on that row until the reader moves it, by a key or the pointer.
   const [moved, setMoved] = React.useState<string | null>(null);
@@ -609,8 +611,9 @@ export function PeoplePickerContent({
   // The list keeps a cursor of its own and reads ours only when it changes. A space, which it
   // trims, changes it, so a move of its own is taken back. Counted, as it can move twice at once.
   const [nudge, setNudge] = React.useState(0);
-  // Enter typed right after a name waits for the people it finds: the rows still listed answer
-  // the words before it. Anything else the reader does, or a search that fails, lets it go.
+  // Enter typed right after a name waits for the people it finds, also when an arrow or the pointer
+  // went over the rows still listed. It then takes the row the cursor is on. Anything else the
+  // reader does, or a search that fails, lets it go.
   const awaiting = React.useRef(false);
   React.useEffect(() => {
     const drop = () => (awaiting.current = false);
@@ -620,8 +623,9 @@ export function PeoplePickerContent({
   React.useEffect(() => {
     if (!awaiting.current || (!settled && !error)) return;
     awaiting.current = false;
-    if (settled && first && document.activeElement === field.current)
-      onSelect(first);
+    const found = rows.find((row) => row.id === cursor && !row.disabledReason);
+    if (settled && found && document.activeElement === field.current)
+      onSelect(found);
   });
   const paging = usePaging(loadMore, error, rows.length);
   // A host that loads this list only when its popover opens gets it around the moment the popover
@@ -661,7 +665,7 @@ export function PeoplePickerContent({
         if (event.key !== "Enter") return move();
         if (
           settled ||
-          kept ||
+          (kept && (!q || moved.startsWith(ACTION_VALUE))) ||
           event.nativeEvent.isComposing ||
           // Safari's Enter that ends a composition.
           event.keyCode === 229 ||

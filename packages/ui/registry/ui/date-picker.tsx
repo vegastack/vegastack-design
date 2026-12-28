@@ -1,4 +1,4 @@
-// @vegastack date-picker@0.213.0 sha256-ZTH09hJws5gk4GB8x5gDyyEDqpRzv+ZbWF+RnJ7pF2Q=
+// @vegastack date-picker@0.216.0 sha256-YN7i8qUSEuwsPS3jYmP4GClqVnpEFhQJt6u/n2AuQ3M=
 
 "use client";
 
@@ -587,7 +587,7 @@ const GHOST_TRIGGER =
  * removed under `data-flat` too, so it outranks Button's own `aria-expanded:layer-selected`.
  */
 const FLAT_TRIGGER =
-  "border-transparent bg-transparent shadow-none hover:border-transparent data-flat:aria-expanded:bg-none dark:border-transparent dark:bg-transparent";
+  "border-transparent bg-transparent shadow-none hover:border-transparent data-flat:aria-expanded:bg-none dark:border-transparent dark:bg-transparent dark:hover:border-transparent";
 
 /**
  * `DatePicker` — pick a single date. Renders an outline `Button` showing the formatted date (or the
@@ -943,6 +943,11 @@ export interface DateTimePickerProps {
    * @default "start"
    */
   align?: React.ComponentProps<typeof PopoverContent>["align"];
+  /**
+   * Where focus goes when the popup closes, as `DatePicker`'s.
+   * @default undefined
+   */
+  finalFocus?: React.ComponentProps<typeof PopoverContent>["finalFocus"];
   /** Extra classes for the trigger button.
    * @default undefined
    */
@@ -990,6 +995,12 @@ export interface DateTimePickerProps {
    * @default "Clear date and time"
    */
   clearLabel?: string;
+  /**
+   * Renders the selected moment on the trigger in place of the formatted one, as `DatePicker`'s
+   * does: a cell that keeps the text it shows at rest.
+   * @default undefined
+   */
+  renderValue?: (date: Date) => React.ReactNode;
   /** Replace the time column's strings (`DateTimePickerLabels`).
    * @default undefined
    */
@@ -1045,6 +1056,7 @@ export function DateTimePicker({
   disabled,
   side = "bottom",
   align = "start",
+  finalFocus,
   className,
   "aria-label": ariaLabel,
   id,
@@ -1055,6 +1067,7 @@ export function DateTimePicker({
   flat = false,
   clearable = false,
   clearLabel = "Clear date and time",
+  renderValue,
   labels: labelsProp,
   ref,
 }: DateTimePickerProps) {
@@ -1201,7 +1214,9 @@ export function DateTimePicker({
                   className="size-4 text-muted-foreground"
                   aria-hidden
                 />
-                <span className="min-w-0 truncate">{face}</span>
+                <span className="min-w-0 truncate">
+                  {(valid && renderValue?.(valid)) ?? face}
+                </span>
               </Button>
             }
           />
@@ -1209,6 +1224,7 @@ export function DateTimePicker({
       />
       <PopoverContent
         data-slot="date-time-picker-content"
+        finalFocus={finalFocus}
         side={side}
         align={align}
         // A phone stacks the time list under the calendar: the popup is capped at the room the

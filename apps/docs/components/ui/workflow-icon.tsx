@@ -1,4 +1,4 @@
-// @vegastack workflow-icon@0.208.1 sha256-qu9C1y8uwbS+iI/mRL1u4b6W+OXrcEpgBY/PDUQ7k1w=
+// @vegastack workflow-icon@0.215.0 sha256-ziYncgMmyHrH41igoYIJ6hdwKzgkCElarLfwKX+CW+k=
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";

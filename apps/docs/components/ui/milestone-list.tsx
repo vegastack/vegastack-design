@@ -1,4 +1,4 @@
-// @vegastack milestone-list@0.208.1 sha256-cgy7IK4IeNXa5fkvwoh8yyMnWqXtbGiG7u1Caj7U8lA=
+// @vegastack milestone-list@0.215.0 sha256-eXpJS7smHB27YXRfeoCN9rI0zkqrYrdX5nsSpbdLm1w=
 
 "use client";
 

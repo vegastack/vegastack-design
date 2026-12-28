@@ -1,4 +1,4 @@
-// @vegastack terminal@0.208.1 sha256-1y0K/fPqRywxwj+KwDoBpc2DEG6GcVjruzMPtC7uMOU=
+// @vegastack terminal@0.215.0 sha256-WugtGUbvJZg+QXGKRaUd2soVZWoJsrjRO9goucv+tKo=
 
 "use client";
 
