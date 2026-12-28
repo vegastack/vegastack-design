@@ -1,8 +1,9 @@
-// @vegastack field-cell@0.215.0 sha256-s6UXGAZ1XIV7SvIQEZTC8XjIq1VJ5OLtUa7fojEiBvg=
+// @vegastack field-cell@0.216.0 sha256-ny31R8PfuEwxBsm5o/e2VvFxyfKMJfJsqBQUDKgzX/o=
 
 "use client";
 
 import * as React from "react";
+import { flushSync } from "react-dom";
 import { Select } from "@/components/ui/select";
 import { cn } from "@vegastack/design";
 import { FieldCounter } from "@/components/ui/field";
@@ -516,7 +517,7 @@ const END_ALIGNED_FIELD_TYPES: ReadonlySet<FieldType> = new Set([
 /** The most chips, avatars or thumbnails a cell shows before a count. */
 const SHOWN = 3;
 
-/** The most choice badges a cell shows before a count. */
+/** The most choice badges a value outside a grid shows before a count; a cell shows what fits. */
 const CHOICES_SHOWN = 2;
 
 /**
@@ -861,6 +862,174 @@ function Overflow({
       </TooltipTrigger>
       <TooltipContent>{names}</TooltipContent>
     </Tooltip>
+  );
+}
+
+/** A day or a moment as a cell reads it, at rest and while its calendar is open. */
+function momentText(
+  type: FieldType,
+  value: string,
+  place: { timeZone?: string; dateFormat?: DateFormat },
+): string {
+  return type === "date"
+    ? formatCalendarDate(value, { ...place, year: "other" })
+    : formatDateTime(value, place);
+}
+
+/** The space between two choice badges on a cell's line (`gap-1`). */
+const CHOICE_GAP = 4;
+/** The narrowest a badge is cut to: its padding and a letter or two before the "…". */
+const CHOICE_MIN = 40;
+const choiceLines = new Map<Element, () => void>();
+let choiceObserver: ResizeObserver | undefined;
+
+/**
+ * Reads a cell's choice line now and whenever its width changes, before the browser paints. One
+ * observer for all of them: a column being dragged is one pass over its cells.
+ */
+function observeChoiceLine(node: Element, read: () => void) {
+  if (typeof ResizeObserver === "undefined") return;
+  if (!choiceObserver) {
+    const readAll = (reads: Iterable<(() => void) | undefined>) =>
+      flushSync(() => {
+        for (const each of reads) each?.();
+      });
+    choiceObserver = new ResizeObserver((entries) =>
+      readAll(entries.map((entry) => choiceLines.get(entry.target))),
+    );
+    // Badges measured in a fallback font are measured again in their own, whenever it arrives.
+    document.fonts?.addEventListener("loadingdone", () =>
+      readAll(choiceLines.values()),
+    );
+  }
+  choiceLines.set(node, read);
+  choiceObserver.observe(node);
+  return () => {
+    choiceLines.delete(node);
+    choiceObserver?.unobserve(node);
+  };
+}
+
+/**
+ * How many of a cell's choices show whole, left to right, with "+n" after them for the rest. `cut`
+ * is the first one's width where not even it fits beside the count: the only one ever cut. With no
+ * room for its first letters the count stands alone.
+ */
+function fitChoices(
+  widths: readonly number[],
+  room: number,
+): { shown: number; cut?: number } {
+  let used = 0;
+  const ends = widths.map((width, i) => (used += width + (i ? CHOICE_GAP : 0)));
+  // Half a pixel of rounding is not a badge too many.
+  const fits = (end: number, beside: number) => end + beside <= room + 0.5;
+  if (widths.length === 0 || fits(ends[ends.length - 1]!, 0))
+    return { shown: widths.length };
+  // "+n" as wide as `Overflow` draws it: 24px, a little more from three figures on.
+  const count = CHOICE_GAP + (widths.length > 100 ? 32 : 24);
+  let shown = widths.length - 1;
+  while (shown > 0 && !fits(ends[shown - 1]!, count)) shown--;
+  if (shown > 0) return { shown };
+  const cut = room - count;
+  return cut >= CHOICE_MIN ? { shown: 1, cut } : { shown: 0 };
+}
+
+/**
+ * Several choices on a cell's line: as many whole badges as the column has room for, then "+n". The
+ * line and an open editor's trigger are this one part, so opening moves nothing.
+ */
+function CellChoices({
+  chosen,
+  tabIndex,
+  plain = false,
+}: {
+  chosen: FieldChoiceOption[];
+  tabIndex?: number;
+  /** In a button: the names and the count are text, with no disclosure of their own. */
+  plain?: boolean;
+}) {
+  const line = React.useRef<HTMLSpanElement>(null);
+  // Not measured yet (a server's render): every badge, clipped at the cell's edge.
+  const [fit, setFit] = React.useState<{ shown: number; cut?: number }>({
+    shown: Infinity,
+  });
+  const key = chosen.map((option) => `${option.id}:${option.label}`).join("|");
+  React.useLayoutEffect(() => {
+    const node = line.current;
+    if (!node) return;
+    return observeChoiceLine(node, () => {
+      const room = node.clientWidth;
+      if (room === 0) return;
+      const widths = Array.from(
+        node.querySelectorAll<HTMLElement>("[data-choice]"),
+        (badge) => {
+          // The badge being cut still counts whole.
+          const name = badge.firstElementChild!;
+          return (
+            badge.getBoundingClientRect().width +
+            Math.max(name.scrollWidth - name.clientWidth, 0)
+          );
+        },
+      );
+      const next = fitChoices(widths, room);
+      // The count goes once everything fits: the focus on it goes to its cell, not to the page.
+      if (next.shown === widths.length && node.contains(document.activeElement))
+        node
+          .closest<HTMLElement>(
+            '[data-slot="data-grid-cell"], [role="gridcell"]',
+          )
+          ?.focus({ preventScroll: true });
+      setFit((now) =>
+        now.shown === next.shown && now.cut === next.cut ? now : next,
+      );
+    });
+  }, [key]);
+  const shown = Math.min(fit.shown, chosen.length);
+  const rest = chosen.slice(shown);
+  const badge = (option: FieldChoiceOption, i: number) => (
+    <FieldChoiceBadge
+      key={option.id}
+      hue={option.hue}
+      data-choice=""
+      className="shrink-0"
+      style={i === 0 && fit.cut != null ? { maxWidth: fit.cut } : undefined}
+    >
+      {plain || i >= shown ? (
+        <span className="min-w-0 truncate">{option.label}</span>
+      ) : (
+        <TruncatedText>{option.label}</TruncatedText>
+      )}
+    </FieldChoiceBadge>
+  );
+  return (
+    <span
+      ref={line}
+      data-slot="field-cell-choices"
+      // As high as the count, also without one: a height that changed with it would be measured again.
+      className="relative flex min-h-6 min-w-0 flex-1 items-center gap-1 overflow-x-clip whitespace-nowrap [justify-content:inherit]"
+    >
+      {chosen.slice(0, shown).map(badge)}
+      {plain ? (
+        rest.length > 0 && (
+          // The display's "+n" box, so the row keeps its height.
+          <span className="inline-block min-h-6 min-w-6 shrink-0 text-center text-xs leading-6 text-muted-foreground tabular-nums">
+            +{rest.length}
+          </span>
+        )
+      ) : (
+        <Overflow
+          count={rest.length}
+          labels={rest.map((option) => option.label)}
+          tabIndex={tabIndex}
+        />
+      )}
+      {/* Kept at their own width, off the line: a wider column knows at once how many more fit. */}
+      {rest.length > 0 ? (
+        <span aria-hidden className="invisible absolute start-0 flex">
+          {rest.map((option, i) => badge(option, shown + i))}
+        </span>
+      ) : null}
+    </span>
   );
 }
 
@@ -1328,10 +1497,7 @@ export function FieldCellDisplay({
     case "created_at":
     case "updated_at": {
       if (typeof value !== "string" || !value) return empty;
-      const text =
-        type === "date"
-          ? formatCalendarDate(value, { dateFormat, timeZone, year: "other" })
-          : formatDateTime(value, { timeZone, dateFormat });
+      const text = momentText(type, value, { timeZone, dateFormat });
       return root(
         cell ? (
           <span className="min-w-0 overflow-hidden text-clip whitespace-nowrap tabular-nums">
@@ -1346,6 +1512,8 @@ export function FieldCellDisplay({
     case "multi_choice": {
       const chosen = chosenOptions(value, config);
       if (chosen.length === 0) return empty;
+      if (cell && chosen.length > 1)
+        return root(<CellChoices chosen={chosen} tabIndex={tabIndex} />);
       return root(
         <>
           {chosen.slice(0, CHOICES_SHOWN).map((option) => (
@@ -2322,16 +2490,12 @@ function ChoiceCellEditor({
         // No wash: the cell is what is being edited, not a button on it.
         className="h-auto min-h-8 w-full min-w-0 shrink justify-start gap-1 px-1.75 py-0.5 text-start font-normal hover:not-focus-visible:bg-none aria-expanded:bg-transparent"
       >
-        {chosen.slice(0, CHOICES_SHOWN).map((option) => (
-          <FieldChoiceBadge key={option.id} hue={option.hue}>
-            <span className="min-w-0 truncate">{option.label}</span>
+        {chosen.length > 1 ? (
+          <CellChoices chosen={chosen} plain />
+        ) : chosen[0] ? (
+          <FieldChoiceBadge hue={chosen[0].hue}>
+            <span className="min-w-0 truncate">{chosen[0].label}</span>
           </FieldChoiceBadge>
-        ))}
-        {chosen.length > CHOICES_SHOWN ? (
-          // The display's "+N" box (`Overflow`), so the row keeps its height.
-          <span className="inline-block min-h-6 min-w-6 shrink-0 text-center text-xs leading-6 text-muted-foreground tabular-nums">
-            +{chosen.length - CHOICES_SHOWN}
-          </span>
         ) : null}
       </Button>
     ),
@@ -2415,7 +2579,9 @@ function PersonCellEditor({
       ref={host}
       data-slot="field-person-editor"
       tabIndex={-1}
-      className="flex w-full min-w-0 flex-col outline-hidden"
+      // Opened upwards, it stands the other way round: who is chosen stays on the cell and the list
+      // rises above it.
+      className="flex w-full min-w-0 flex-col outline-hidden group-data-[side=top]/cell-editor:flex-col-reverse"
       onKeyDownCapture={(event) => {
         // Held down, it would open the cell and add the next person again and again.
         if (event.key === "Enter" && (event.repeat || removed.current)) {
@@ -2439,7 +2605,7 @@ function PersonCellEditor({
         <span
           role="list"
           aria-label={`${label}, chosen`}
-          className="flex flex-wrap gap-1 border-b px-1.75 py-1 select-none"
+          className="flex flex-wrap gap-1 border-b px-1.75 py-1 select-none group-data-[side=top]/cell-editor:border-t group-data-[side=top]/cell-editor:border-b-0"
         >
           {chosen.map((person) => (
             <Chip
@@ -2471,6 +2637,7 @@ function PersonCellEditor({
         </span>
       ) : null}
       <PeoplePickerContent
+        className="group-data-[side=top]/cell-editor:flex-col-reverse group-data-[side=top]/cell-editor:**:data-[slot=command-input-wrapper]:border-t group-data-[side=top]/cell-editor:**:data-[slot=command-input-wrapper]:border-b-0"
         search={config.searchPeople}
         options={config.people?.map((person) => ({ ...person }))}
         exclude={chosen.map((person) => person.id)}
@@ -3120,8 +3287,6 @@ function FieldCellEditorBody({
   const root = React.useRef<HTMLSpanElement | null>(null);
   const longText = React.useRef<TextEditHandle | null>(null);
   const addressForm = React.useRef<HTMLDivElement | null>(null);
-  // A date being typed on its calendar: the typed field takes the focus, the closing calendar not.
-  const typing = React.useRef(false);
   const longTextLimitId = React.useId();
   const commit = (next: FieldValue, move?: EditableCellMove) => {
     if (done.current) return;
@@ -3192,7 +3357,6 @@ function FieldCellEditorBody({
           return;
         event.preventDefault();
         event.stopPropagation();
-        typing.current = true;
         onTyped(event.key);
       };
       document.addEventListener("keydown", onKey, true);
@@ -3292,6 +3456,11 @@ function FieldCellEditorBody({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const drafted = DRAFT_TYPES.has(type) || typedDate;
+  // A cell's calendar keeps the text the cell shows at rest.
+  const cellMoment =
+    cell && typeof draft === "string" && draft
+      ? momentText(type, draft, { timeZone, dateFormat })
+      : undefined;
   // The text a save was refused for: the cell's line is red until it is changed.
   const [refusedDraft, setRefusedDraft] = React.useState<FieldValue>(null);
   // The move a picker's choice carries: Enter (down, Shift+Enter up) chose it, a click didn't.
@@ -3417,12 +3586,30 @@ function FieldCellEditorBody({
           data-type={type}
           // Nor does it take the focus from the form it opened.
           onMouseDown={(event) => event.preventDefault()}
-          className="relative flex min-w-0 flex-1 items-center"
+          // In a cell the value keeps its place, flag and all, and the form starts under the cell.
+          className={cn(
+            "relative flex min-w-0 flex-1 items-center",
+            cell && "px-2",
+          )}
         >
-          <PopoverAnchor />
-          <span className="min-w-0 truncate">
-            {address && contact ? <contact.AddressText value={address} /> : ""}
-          </span>
+          <PopoverAnchor className={cn(cell && "inset-0 size-auto")} />
+          {cell ? (
+            <FieldCellDisplay
+              type="address"
+              value={address ?? null}
+              config={config}
+              variant="cell"
+              className="pointer-events-none"
+            />
+          ) : (
+            <span className="min-w-0 truncate">
+              {address && contact ? (
+                <contact.AddressText value={address} />
+              ) : (
+                ""
+              )}
+            </span>
+          )}
         </span>
         <PopoverContent
           ref={addressForm}
@@ -3714,9 +3901,13 @@ function FieldCellEditorBody({
           // Clearing is the × beside the day: pressing the chosen day again (Enter on it) keeps it.
           clearable
           calendarProps={{ required: true }}
-          className="w-full"
+          renderValue={cell ? () => cellMoment : undefined}
+          // Figures as wide as the resting cell's: the text keeps its width too.
+          className="w-full tabular-nums"
           open={calendarOpen}
-          finalFocus={() => !typing.current}
+          // The host gives its cell the focus back. The picker would look for what had it before,
+          // find that gone with the editor, and take an older cell instead.
+          finalFocus={false}
           value={
             typeof draft === "string" ? parseCalendarDay(draft) : undefined
           }
@@ -3753,8 +3944,11 @@ function FieldCellEditorBody({
           variant={cell ? "ghost" : "outline"}
           // A grid cell is the trigger's box: no border, fill or open tint inside it.
           flat={cell}
-          className="w-full"
+          renderValue={cell ? () => cellMoment : undefined}
+          // Figures as wide as the resting cell's: the text keeps its width too.
+          className="w-full tabular-nums"
           open={calendarOpen}
+          finalFocus={false}
           value={
             typeof draft === "string" && !Number.isNaN(Date.parse(draft))
               ? new Date(draft)
