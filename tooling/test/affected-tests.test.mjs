@@ -129,6 +129,7 @@ describe("affected component closure", () => {
       // chart-card's preview shows a chart's provenance with SourceList.
       "chart-card",
       "code-block",
+      "comment-margin",
       "comments",
       "composer",
       // composer-chip's preview shows the pasted look in a ChatComposer's attachments row (main chat).
