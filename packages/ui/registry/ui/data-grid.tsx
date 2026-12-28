@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.216.0 sha256-kRAcLRfqNbB9PojawAgCBrPLwEt19rECxCRbalAaY4U=
+// @vegastack data-grid@0.216.0 sha256-UbKa4WmvLbaY2k9QOfqDNOpYKzD/e3GEyfs4W53tDTo=
 
 "use client";
 
@@ -6872,9 +6872,11 @@ export function DataGrid<T>({
     // not extra tab stops. It owns the live region too: a cell's save status is spoken through
     // the grid's one `Announcer`, not a region per mounted cell (`EditableCell` opts in).
     <TruncationFocusProvider focusable={false}>
-      {/* A tap on a cell is the grid's, and a row of a set height has no room for a text to unfold in.
+      {/* A tap on a cell is the grid's, and a row of a set height (or beside a wrapped column) has no room for a text to unfold in.
           Rows as tall as their text, only read, keep the unfolding. */}
-      <TextLinesProvider lines={cellsMode || (fixed && rowHeight) ? 1 : null}>
+      <TextLinesProvider
+        lines={cellsMode || wraps || (fixed && rowHeight) ? 1 : null}
+      >
         <AnnouncerScope announce={announce}>
           <table
             ref={setTableNode}
