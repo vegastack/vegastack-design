@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.216.0 sha256-ny31R8PfuEwxBsm5o/e2VvFxyfKMJfJsqBQUDKgzX/o=
+// @vegastack field-cell@0.217.1 sha256-i/lv+MBUFDjz7ocfe/2iEkJdwCSHzUBH8I1o9TkjXL8=
 
 "use client";
 
@@ -3614,7 +3614,7 @@ function FieldCellEditorBody({
         <PopoverContent
           ref={addressForm}
           align="start"
-          className="w-96"
+          size="lg"
           onKeyDown={(event) => {
             if (event.key !== "Enter" || event.defaultPrevented) return;
             // IME composition never commits: the key stays with the input.
@@ -3682,7 +3682,7 @@ function FieldCellEditorBody({
             {firstLineText(text, chipResolver)}
           </span>
         </span>
-        <PopoverContent align="start" className="w-96">
+        <PopoverContent align="start" size="lg">
           {/* TextEdit owns ⌘/Ctrl+Enter (onSubmit) and its own Escape (find bar, menus). */}
           <TextEdit
             handleRef={longText}

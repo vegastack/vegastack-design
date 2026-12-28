@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.216.0 sha256-4hqrSdEhkaIgh1lhCsyhxB9pdNb1xsYiYEilixX5bnI=
+// @vegastack data-grid@0.217.1 sha256-a1YkeMV6cVR5UO6XXdttW06GdewZeqQVg2nRA5Tkz+4=
 
 "use client";
 
@@ -1144,16 +1144,12 @@ const ROW_CLASS: Record<DataGridRowHeight, string> = {
   medium: LIST_ROW_HEIGHT_CLASS.comfortable,
   tall: "h-20",
 };
-// The cell's padding plus one line of text add up to the row height, so a fixed row matches the
-// virtualiser's sums. One-line cells truncate on the cell itself — no wrapper element, because
-// every element a scroll tick inserts pays the page's whole style sheet; `tall` wraps up to
-// three lines inside a clamped block.
-const CELL_PAD_CLASS: Record<DataGridRowHeight, string> = {
-  compact: "py-1.5",
-  short: "py-1.5",
-  medium: "py-2",
-  tall: "py-2",
-};
+// A cell has no vertical padding of its own: the row's height is the one measure, for a value that
+// is edited and one that is only read, and the content stands centred in it. Padding on top of a
+// 24px value and the line a `page` cell draws came to 37px in a 36px row, against the virtualiser's
+// sums. One-line cells truncate on the cell itself — no wrapper element, because every element a
+// scroll tick inserts pays the page's whole style sheet; `tall` wraps up to three lines inside a
+// clamped block.
 const TALL_CONTENT_CLASS =
   "max-h-16 min-w-0 line-clamp-3 whitespace-normal wrap-anywhere";
 /** `TableHead`'s `h-10`. */
@@ -1231,6 +1227,8 @@ interface PlacedColumn<T> {
   edge: boolean;
   /** The primary (first visible) column — its cells are row headers. */
   primary: boolean;
+  /** `page`, fixed layout: it stands at the page's edge, with no checkboxes before it. */
+  lead: boolean;
   ariaColIndex: number;
   /** Position among the data columns (cells-mode ranges are in this order). */
   dataIndex: number;
@@ -1400,6 +1398,19 @@ const HEAD_BASE_CLASS =
  * touching it. The column keeps its width.
  */
 const PAGE_SELECT_CLASS = "group-data-page/grid:ps-3.5";
+/**
+ * `page` in the fixed layout without checkboxes (a reader who may only view): the first column's name, values and foot
+ * start on that same line.
+ */
+const PAGE_LEAD_INSET = {
+  /** A value read as it is, and the foot. */
+  read: "ps-3.5",
+  /** An edited value's own box brings 10px. */
+  edited: "ps-1",
+  /** A header's sort button brings 6px, its menu 8px. */
+  sort: "ps-2",
+  menu: "ps-1.5",
+} as const;
 /** `page`: the foot's row count starts under the checkboxes, over their column's empty foot. */
 const PAGE_COUNT_CLASS =
   "group-data-page/grid:[&>[data-slot=data-grid-summary-select]+td_[data-slot=grid-summary-leading]]:-ms-9 group-data-page/grid:[&>[data-slot=data-grid-summary-select]+td_[data-slot=data-grid-summary-label]]:-ms-8.5";
@@ -2108,7 +2119,7 @@ const GridSelectCell = React.memo(function GridSelectCell({
       onFocus={() => api.focused(rowId, SELECT)}
       className={cn(
         offset != null && FROZEN_CELL_CLASS,
-        rowHeight && CELL_PAD_CLASS[rowHeight],
+        rowHeight && "py-0",
         PAGE_SELECT_CLASS,
       )}
       style={stickyStyle(offset)}
@@ -2524,6 +2535,10 @@ function GridHeadCellImpl<T>({
               sortable && "group/sort-head px-1 in-data-embedded:first:ps-1.5",
               column.headerMenu &&
                 "group/sort-head p-0.5 in-data-embedded:first:ps-1",
+              p.lead &&
+                PAGE_LEAD_INSET[
+                  column.headerMenu ? "menu" : sortable ? "sort" : "read"
+                ],
               p.offset != null && "sticky z-30 bg-(--data-grid-bg)",
               p.edge && FROZEN_EDGE_CLASS,
             )
@@ -2613,7 +2628,11 @@ function GridFooterCellImpl<T>({
     return (
       <GridSummaryCell
         {...common}
-        className={cn(common.className, "[--summary-bg:var(--data-grid-bg)]")}
+        className={cn(
+          common.className,
+          "[--summary-bg:var(--data-grid-bg)]",
+          p.lead && PAGE_LEAD_INSET.menu,
+        )}
         ref={register}
         tabIndex={tabStop ? 0 : -1}
         leading={p.primary ? summaryRow.label : undefined}
@@ -2634,7 +2653,11 @@ function GridFooterCellImpl<T>({
       {...common}
       ref={register}
       tabIndex={tabStop ? 0 : -1}
-      className={cn(common.className, "py-1 text-xs text-muted-foreground")}
+      className={cn(
+        common.className,
+        "py-1 text-xs text-muted-foreground",
+        p.lead && PAGE_LEAD_INSET.read,
+      )}
     >
       {p.primary && summaryRow?.label != null ? (
         <span
@@ -2687,7 +2710,7 @@ function GroupRowImpl<T>({
     [api, itemId],
   );
   const under = w.fixed && w.frozen.length > 0 && totals != null;
-  const lined = w.page && w.selectable;
+  const lined = w.page && (w.selectable || w.fixed);
   const fitted = !under && totals != null && !w.fixed;
   // The name keeps to the checkboxes and the first column; the other frozen ones show totals.
   const lead = (w.selectable ? 1 : 0) + 1;
@@ -2746,7 +2769,8 @@ function GroupRowImpl<T>({
             <SectionToggle
               ref={ref}
               look={lined ? "grid" : undefined}
-              over={groupOver(w)}
+              // Without checkboxes its words follow the chevron: no cell stands under them.
+              over={!lined || w.selectable ? groupOver(w) : undefined}
               countText={countText}
               tabIndex={tabStop ? 0 : -1}
               label={label}
@@ -2829,7 +2853,7 @@ function GroupAddRow<T>({
     (node: HTMLElement | null) => api.register(itemId, GROUP, node),
     [api, itemId],
   );
-  const lined = w.page && w.selectable;
+  const lined = w.page && (w.selectable || w.fixed);
   return (
     <tr
       ref={measure}
@@ -4480,6 +4504,7 @@ export function DataGrid<T>({
         column.frozen !== false &&
         (column.frozen === true || index < frozenColumns);
       if (!frozen) frozenRun = false;
+      const lead = fixed && page && !selectable && index === 0;
       const ariaColIndex =
         ordered.findIndex((c) => c.key === column.key) + (selectable ? 2 : 1);
       out.push({
@@ -4490,6 +4515,7 @@ export function DataGrid<T>({
         offset: frozen ? offset : undefined,
         edge: false,
         primary,
+        lead,
         ariaColIndex,
         dataIndex: index,
         dividers: columnLines,
@@ -4500,12 +4526,10 @@ export function DataGrid<T>({
               column.editable
                 ? "px-0 in-data-embedded:first:ps-0.5"
                 : cn(FIXED_INSET_CLASS, "in-data-embedded:first:ps-3"),
+              lead && PAGE_LEAD_INSET[column.editable ? "edited" : "read"],
               "overflow-hidden text-ellipsis",
               alignClass(column.align),
-              // An editable cell's display is a padded 32px box: the cell drops its own vertical
-              // padding and the box sits centred in a short (36px) or medium (40px) row.
-              rowHeight &&
-                (column.editable ? "py-0" : CELL_PAD_CLASS[rowHeight]),
+              rowHeight && "py-0",
               column.mono && "font-mono text-sm tabular-nums",
               column.numeric && "tabular-nums",
               frozen && FROZEN_CELL_CLASS,
@@ -4548,6 +4572,7 @@ export function DataGrid<T>({
     columnLines,
     editingTint,
     editingMode,
+    page,
   ]);
 
   const frozenPlaced = React.useMemo(
@@ -5716,7 +5741,7 @@ export function DataGrid<T>({
     // the name: the header's inset; the sort glyph or the menu chevron when the header has one, and
     // the type icon when it has that.
     const chrome =
-      (viewport.closest("[data-embedded]") ? 22 : 20) +
+      (viewport.closest("[data-embedded]") ? 22 : p.lead ? 24 : 20) +
       (p.column.sortable || p.column.headerMenu ? 24 : 0) +
       (p.column.icon != null ? 18 : 0);
     const around = (cell: HTMLElement) => {
