@@ -2793,7 +2793,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.219.0",
-        "integrity": "sha256-m50ckvkiQtBStfA4d5YFDh2c0zYKPYe6JxRQpGRkrOg="
+        "integrity": "sha256-p7AtB/iLmH5Ynx/5lmXpg1/TdkWV1Ym7VhC8d6kvlC0="
       }
     },
     {
@@ -2856,6 +2856,8 @@
         "@vegastack/design-tokens@^0.60.0"
       ],
       "registryDependencies": [
+        "@vegastack/load-more",
+        "@vegastack/use-async-search",
         "@vegastack/button",
         "@vegastack/field",
         "@vegastack/list-toolbar",
@@ -2877,7 +2879,7 @@
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
         "version": "0.219.0",
-        "integrity": "sha256-H7+BVywW9dBC7n3WBvXuYIDMM4h4DQvGRqZkWBJer48="
+        "integrity": "sha256-FFOtnfIwL3mQofyIpxT6Fa82f/JNuQz3/ICMdDelCUg="
       }
     },
     {
@@ -2989,7 +2991,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.219.0",
-        "integrity": "sha256-R2x+VgRdg/dy+HDEqQ3DioqDpjWkghPlbGS7hDKTd8A="
+        "integrity": "sha256-TrKKQAZH/9uVHv20lB2jz42npktRZU/FuXCgiocZ0Cg="
       }
     },
     {
@@ -3168,7 +3170,7 @@
         "whenToUse": "Modal interactions requiring full attention — confirmations, focused forms, destructive-action prompts. size sm/default/lg/xl steps the width; put long content in DialogBody so the header and footer stay in view.",
         "whenNotToUse": "Non-blocking feedback (Toast), inline contextual content (Popover/Tooltip), or a swipeable bottom panel (Drawer).",
         "version": "0.219.0",
-        "integrity": "sha256-I74xVvEKfVWbjq4WYxfpVawqOINO7ygiRM7v49a77hY="
+        "integrity": "sha256-dDas+hQ8pfT+UcQ6DeuquwEwRaj4cuNJl9Jg9ZTzDXk="
       }
     },
     {
@@ -4636,7 +4638,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.219.0",
-        "integrity": "sha256-/o3pOMcu4OVbbcezO52cVks6LoTxUzUTwv4qqzgJ0pw="
+        "integrity": "sha256-h53Tm2pahmKyZXDU5OwyXf/gZj4owt8kjNrE9BLGMqY="
       }
     },
     {
@@ -18162,7 +18164,7 @@
         "whenToUse": "A row of structured content in a feed, list, or panel — a person, file, notification, or settings link — with optional media and trailing actions. Rows rendered as links or buttons can sit inside an ItemGroup (the list item moves to a wrapper), and ItemGroupLabel names a group. ItemGroup size=\"xs\": a short list of plain entries in a sheet, dialog or popover.",
         "whenNotToUse": "Tabular/sortable data with columns (use Table or DataList) or a zero-data placeholder (use Empty).",
         "version": "0.219.0",
-        "integrity": "sha256-A9sLX+P6k7HJ7kCOlUW7xDVm19PvV5eoRGtM/RH5Z48="
+        "integrity": "sha256-QSlw3V2UAm8yUrMZyBFYzqBoV9OR25dyGBikqm8x7qs="
       }
     },
     {

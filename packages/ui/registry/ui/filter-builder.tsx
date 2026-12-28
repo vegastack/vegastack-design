@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.219.0 sha256-/o3pOMcu4OVbbcezO52cVks6LoTxUzUTwv4qqzgJ0pw=
+// @vegastack filter-builder@0.219.0 sha256-h53Tm2pahmKyZXDU5OwyXf/gZj4owt8kjNrE9BLGMqY=
 
 "use client";
 
@@ -2143,10 +2143,10 @@ export const FILTER_ME = "@me";
 
 /** A relative date a `DateValueEditor` stores instead of a day. */
 export interface FilterRelativeDate {
-  /** Today, this week (Monday to Sunday in the reader's week), or the last `days` days. */
-  relative: "today" | "this_week" | "last_days";
+  /** Today, this week (Monday to Sunday in the reader's week), or the last or next `days` days. */
+  relative: "today" | "this_week" | "last_days" | "next_days";
   /**
-   * How many days `last_days` covers.
+   * How many days `last_days` or `next_days` covers.
    * @default 7
    */
   days?: number;
@@ -2183,12 +2183,18 @@ function shapeFor<V>(field: FilterField<V>, operator: string) {
   return valueShapeOf(field.operators.find((op) => op.value === operator));
 }
 
-const DATE_MODES = ["on", "today", "this_week", "last_days"] as const;
+const DATE_MODES = [
+  "on",
+  "today",
+  "this_week",
+  "last_days",
+  "next_days",
+] as const;
 type DateMode = (typeof DATE_MODES)[number];
 
 /**
  * A date value editor. A single-day operator ("is", "before", "after") offers a day from the
- * calendar or a relative date — Today, This week, Last N days; a `range` operator ("between")
+ * calendar or a relative date — Today, This week, Last or Next N days; a `range` operator ("between")
  * takes two days. Days are ISO calendar days, so a reader's time zone never moves them.
  *
  * @example
@@ -2259,6 +2265,7 @@ export function DateValueEditor<V>({
     today: "Today",
     this_week: "This week",
     last_days: "Last N days",
+    next_days: "Next N days",
   };
   return (
     <span
@@ -2273,8 +2280,8 @@ export function DateValueEditor<V>({
         onValueChange={(next) => {
           const chosen = (next ?? "on") as DateMode;
           if (chosen === "on") commit(undefined);
-          else if (chosen === "last_days")
-            commit({ relative: "last_days", days: relative?.days ?? 7 });
+          else if (chosen === "last_days" || chosen === "next_days")
+            commit({ relative: chosen, days: relative?.days ?? 7 });
           else commit({ relative: chosen });
         }}
         disabled={disabled}
@@ -2309,7 +2316,7 @@ export function DateValueEditor<V>({
             commit(date ? toCalendarDay(date) : undefined)
           }
         />
-      ) : mode === "last_days" ? (
+      ) : mode === "last_days" || mode === "next_days" ? (
         <NumberField
           id={id}
           aria-label="Days"
@@ -2320,7 +2327,7 @@ export function DateValueEditor<V>({
           className="w-24"
           value={relative?.days ?? 7}
           onValueChange={(days) =>
-            commit({ relative: "last_days", days: Math.max(1, days ?? 1) })
+            commit({ relative: mode, days: Math.max(1, days ?? 1) })
           }
         />
       ) : null}

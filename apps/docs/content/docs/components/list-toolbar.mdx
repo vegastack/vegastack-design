@@ -241,10 +241,10 @@ Escape hides it until the query changes. With `opensFilter`, the filter row open
 once `onSelect`'s promise settles (unless it resolves to `false`).
 
 Give a list to offer several, in order — a table's "Ask about this table", then "Go to Due" when the
-words name a field. Each shows once its own `minWords` are met. With more than one showing, the
-first is highlighted: ↓ and ↑ move, ↑ past the first is back in the field (Enter searches again),
-Enter takes the highlighted one and Escape hides them until the words change. One offer works as
-above.
+words name a field. Each shows once its own `minWords` are met. None is highlighted, so Enter still
+searches: ↓ and ↑ move, Enter takes the one reached, ↑ past the first is back in the field, and
+Escape hides them until the words change. Only an offer whose `isQuestion` says the words ask it is
+highlighted by itself.
 
 ```tsx
 <ListToolbar

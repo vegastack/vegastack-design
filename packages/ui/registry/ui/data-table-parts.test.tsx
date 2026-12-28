@@ -1,7 +1,9 @@
 import * as React from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { Table, TableBody, TableHeader, TableRow } from "@/components/ui/table";
 import {
   ColumnResizeHandle,
@@ -11,6 +13,7 @@ import {
   cycleSort,
   SelectAllHead,
   SelectionCell,
+  useContainerWidth,
   useControlledState,
   useRowSelection,
   type SortDirection,
@@ -469,4 +472,43 @@ test("GridSummaryCell standalone keeps its picker mounted, so Tab reaches it", a
   await expect
     .element(screen.getByRole("combobox", { name: "Summarize Qty" }))
     .toBeInTheDocument();
+});
+
+test("measuring a server's page keeps a part whose code is still on its way", async () => {
+  type Code = Promise<string>;
+  const Part = ({ code }: { code: Code }) => <p>{React.use(code)}</p>;
+  function Page({ code }: { code: Code }) {
+    const [measureRef, width] = useContainerWidth();
+    return (
+      <div ref={measureRef} data-width={width ?? undefined}>
+        <React.Suspense fallback="Loading">
+          <Part code={code} />
+        </React.Suspense>
+      </div>
+    );
+  }
+  // The server has the part: a promise React reads at once.
+  const ready: Code = Object.assign(Promise.resolve("Cards"), {
+    status: "fulfilled",
+    value: "Cards",
+  });
+  const host = document.createElement("div");
+  host.innerHTML = renderToString(<Page code={ready} />);
+  document.body.append(host);
+  let arrive = (_: string) => {};
+  const code: Code = new Promise((done) => {
+    arrive = done;
+  });
+  const root = hydrateRoot(host, <Page code={code} />);
+  onTestFinished(() => {
+    root.unmount();
+    host.remove();
+  });
+  await new Promise((done) => setTimeout(done, 200));
+  expect(host.textContent).toBe("Cards");
+  arrive("Cards");
+  await expect
+    .poll(() => host.firstElementChild!.getAttribute("data-width"))
+    .toBe(String(host.firstElementChild!.clientWidth));
+  expect(host.textContent).toBe("Cards");
 });

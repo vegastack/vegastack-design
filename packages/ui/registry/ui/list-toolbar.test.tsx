@@ -1013,7 +1013,7 @@ test("search suggestion: shows for a phrase, Enter still searches, ↓ Enter pic
   expect(document.querySelector('[role="listbox"]')).toBeNull();
 });
 
-test("search offers in a list: the first is highlighted, ↓ ↑ move in order, Enter takes the highlighted one, Escape hides them", async () => {
+test("search offers in a list: none is taken by Enter alone, ↓ ↑ move in order, Enter takes the one reached, Escape hides them", async () => {
   const ask = vi.fn();
   const go = vi.fn();
   function Offers() {
@@ -1041,6 +1041,10 @@ test("search offers in a list: the first is highlighted, ↓ ↑ move in order, 
   const options = () => [...document.querySelectorAll('[role="option"]')];
   await vi.waitFor(() => expect(options()).toHaveLength(2));
   const active = () => field.element().getAttribute("aria-activedescendant");
+  expect(active()).toBeNull();
+  await userEvent.keyboard("{Enter}");
+  expect(ask).not.toHaveBeenCalled();
+  await userEvent.keyboard("{ArrowDown}");
   expect(active()).toBe(options()[0]!.id);
   await userEvent.keyboard("{ArrowDown}");
   expect(active()).toBe(options()[1]!.id);
@@ -1058,10 +1062,10 @@ test("search offers in a list: the first is highlighted, ↓ ↑ move in order, 
   await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
   expect(go).toHaveBeenCalledWith("status");
   expect(ask).not.toHaveBeenCalled();
-  // A new word shows them again, the first highlighted; Escape hides them.
+  // A new word shows them again, none reached; Escape hides them.
   await userEvent.keyboard(" open");
   await vi.waitFor(() => expect(options()).toHaveLength(2));
-  expect(active()).toBe(options()[0]!.id);
+  expect(active()).toBeNull();
   await userEvent.keyboard("{Escape}");
   expect(document.querySelector('[role="listbox"]')).toBeNull();
 });
@@ -1128,7 +1132,7 @@ test("when the offers get fewer, Enter on a highlight that is gone searches as u
   const screen = await render(<Shrinking />);
   const field = screen.getByRole("combobox", { name: "Search tasks" });
   await userEvent.click(field);
-  await userEvent.keyboard("status{ArrowDown}{ArrowDown}");
+  await userEvent.keyboard("status{ArrowDown}{ArrowDown}{ArrowDown}");
   await vi.waitFor(() =>
     expect(field.element().getAttribute("aria-activedescendant")).toBe(
       document.querySelectorAll('[role="option"]')[2]!.id,

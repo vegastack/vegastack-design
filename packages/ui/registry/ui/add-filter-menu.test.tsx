@@ -281,3 +281,40 @@ test("a search typed while loading stays in view when the answer is short", asyn
   await expect.element(search).toBeVisible();
   await expect.element(search).toHaveValue("zzz");
 });
+
+test("a value list searched on the server asks for the words typed and picks only their answers", async () => {
+  const onValueChange = vi.fn();
+  const answers: ((page: {
+    items: { value: string; label: string }[];
+  }) => void)[] = [];
+  const search = vi.fn(
+    () =>
+      new Promise<{ items: { value: string; label: string }[] }>((done) => {
+        answers.push(done);
+      }),
+  );
+  const screen = await render(
+    <FilterValueList
+      search={search}
+      value={[]}
+      onValueChange={onValueChange}
+    />,
+  );
+  await vi.waitFor(() => expect(answers).toHaveLength(1));
+  answers[0]!({ items: [{ value: "a", label: "Ana" }] });
+  await expect
+    .element(screen.getByRole("option", { name: "Ana" }))
+    .toBeVisible();
+  await screen.getByRole("combobox", { name: "Search" }).click();
+  await userEvent.keyboard("be{Enter}");
+  // Ana still stands there, but answers no words: she isn't picked.
+  expect(onValueChange).not.toHaveBeenCalled();
+  await vi.waitFor(() => expect(answers).toHaveLength(2));
+  expect(search).toHaveBeenLastCalledWith("be", expect.anything());
+  answers[1]!({ items: [{ value: "b", label: "Ben" }] });
+  await expect
+    .element(screen.getByRole("option", { name: "Ben" }))
+    .toBeVisible();
+  await userEvent.keyboard("{Enter}");
+  expect(onValueChange).toHaveBeenCalledWith(["b"]);
+});

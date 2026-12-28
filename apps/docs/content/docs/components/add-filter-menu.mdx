@@ -85,7 +85,8 @@ that added filters, the popover closes and `ai.onApplied(result, text)` fires: t
 The table header's Filter: a searchable list of every field, each opening its values. Date has
 presets with a check, "Choose a date…" and "No date"; Person has checkboxes with faces, "(you)" and
 "No owner"; Number and Text take a condition in the header ("is at least", "contains") and an
-input. Values apply as they are picked (`FilterValueList`, `FilterValueInput`). Advanced filter is
+input. Values apply as they are picked (`FilterValueList`, `FilterValueInput`). A long list, such as the
+people of a large workspace, takes `search` and asks the server for the words typed, page by page. Advanced filter is
 at the foot.
 
 <ComponentPreview

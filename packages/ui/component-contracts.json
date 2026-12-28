@@ -2295,7 +2295,9 @@
         "@vegastack/select",
         "@vegastack/input",
         "@vegastack/panel-search",
-        "@vegastack/panel-row"
+        "@vegastack/panel-row",
+        "@vegastack/load-more",
+        "@vegastack/use-async-search"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",

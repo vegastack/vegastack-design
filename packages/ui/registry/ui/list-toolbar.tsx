@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.219.0 sha256-m50ckvkiQtBStfA4d5YFDh2c0zYKPYe6JxRQpGRkrOg=
+// @vegastack list-toolbar@0.219.0 sha256-p7AtB/iLmH5Ynx/5lmXpg1/TdkWV1Ym7VhC8d6kvlC0=
 
 "use client";
 
@@ -152,7 +152,7 @@ export interface ListToolbarSearch {
    * still searches; ↓ then Enter, or a click, picks it. It has a row of its own, never over the
    * list, and stays while the words do, so a click on a result finds it where it was. A list
    * offers several, in its order ("Ask: …", "Go to Status"): each shows once its `minWords` are
-   * met, the first is highlighted, ↑ ↓ move, Enter takes the highlighted one, Escape hides them.
+   * met, ↑ ↓ move, Enter takes the one reached (none is until then), Escape hides them.
    * @default undefined
    */
   suggestion?:
@@ -2180,12 +2180,11 @@ export function ListToolbar({
     searchUsed &&
     (searchFocused || !inline) &&
     dismissedAt !== searchValue;
-  // Where the highlight starts: a question's own offer; in a list, the first; one offer that
-  // isn't asked waits for ↓, so Enter still searches.
-  const askedAt = shownOffers.findIndex(
+  // Where the highlight starts: a question's own offer, else nowhere. However many there are, an
+  // offer waits for ↓ or a press: Enter searches, and nothing goes to an assistant unasked.
+  const startActive = shownOffers.findIndex(
     (offer) => offer.isQuestion?.(searchValue) ?? false,
   );
-  const startActive = askedAt >= 0 ? askedAt : shownOffers.length > 1 ? 0 : -1;
   React.useLayoutEffect(() => {
     setSuggestionActive(startActive);
     setSuggestionHovered(-1);
@@ -2236,7 +2235,7 @@ export function ListToolbar({
         onFocus={() => {
           setSearchUsed(true);
           setSearchFocused(true);
-          // Back in a question or a list: its highlight is where it starts.
+          // Back in a question: its highlight is where it starts.
           if (startActive >= 0) setSuggestionActive(startActive);
         }}
         onBlur={() => {

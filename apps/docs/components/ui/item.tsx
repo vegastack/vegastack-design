@@ -1,4 +1,4 @@
-// @vegastack item@0.219.0 sha256-A9sLX+P6k7HJ7kCOlUW7xDVm19PvV5eoRGtM/RH5Z48=
+// @vegastack item@0.219.0 sha256-QSlw3V2UAm8yUrMZyBFYzqBoV9OR25dyGBikqm8x7qs=
 
 "use client";
 
@@ -349,7 +349,7 @@ function ItemDescription({
       aria-hidden={register ? true : undefined}
       data-slot="item-description"
       className={cn(
-        "line-clamp-2 text-start text-sm leading-normal font-normal text-muted-foreground group-data-[size=xs]/item:text-xs [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary-text accented:[&>a]:text-link accented:[&>a:hover]:text-link-hover",
+        "line-clamp-2 text-start text-sm leading-normal font-normal text-muted-foreground group-data-[size=xs]/item:text-xs in-[[data-slot=dialog-content][data-size=choice]]:text-small in-[[data-slot=dialog-content][data-size=choice]]:leading-4.5 [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary-text accented:[&>a]:text-link accented:[&>a:hover]:text-link-hover",
         className,
       )}
       {...props}

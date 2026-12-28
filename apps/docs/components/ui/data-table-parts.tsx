@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.219.0 sha256-R2x+VgRdg/dy+HDEqQ3DioqDpjWkghPlbGS7hDKTd8A=
+// @vegastack data-table-parts@0.219.0 sha256-TrKKQAZH/9uVHv20lB2jz42npktRZU/FuXCgiocZ0Cg=
 
 "use client";
 
@@ -594,14 +594,18 @@ export function revealColumns<C extends DataTableColumnLayout>(
   };
 }
 
+const NEVER_CHANGES = () => () => {};
+
 /**
  * `useContainerWidth` — measure an element's width and follow it with a
  * `ResizeObserver`. Returns a STABLE callback ref (attach it, or call it with
  * the element to measure) and the width, which is `null` until the first
  * measurement — the server answer `revealColumns` expects.
  *
- * Measured in a layout effect, so a client render corrects the column split
- * before first paint rather than flashing a horizontally-scrolling table.
+ * Measured as the element mounts, so a client render corrects the column split
+ * before first paint rather than flashing a horizontally-scrolling table. Over
+ * a server's page the first width is a transition instead (nothing flashes: the
+ * page is painted), so it never discards a part that is still hydrating.
  * By default it is the integer `clientWidth`, quantized to 1px: hiding or
  * showing a column changes the table's own width and re-fires the observer,
  * and sub-pixel oscillation must not re-render the table in a loop. With
@@ -624,29 +628,47 @@ export function useContainerWidth(
   } = {},
 ): [(element: HTMLElement | null) => void, number | null] {
   const exact = options.exact ?? false;
-  const [element, setElement] = React.useState<HTMLElement | null>(null);
   const [width, setWidth] = React.useState<number | null>(null);
-  const measureRef = React.useCallback(
-    (next: HTMLElement | null) => setElement(next),
-    [],
+  const fromServer = React.useRef(false);
+  React.useSyncExternalStore(
+    NEVER_CHANGES,
+    () => null,
+    // Asked only by the server and a hydrating render: how this mount knows it is one.
+    () => {
+      fromServer.current = true;
+      return null;
+    },
   );
-  React.useLayoutEffect(() => {
-    if (!element) return;
-    const update = () =>
-      setWidth((prev) => {
-        if (exact) {
-          // The used width, fractional and unaffected by transforms.
-          const used = parseFloat(getComputedStyle(element).width);
-          return Number.isFinite(used) ? used : element.clientWidth;
-        }
-        const next = element.clientWidth;
-        return prev !== null && Math.abs(prev - next) <= 1 ? prev : next;
+  const measureRef = React.useCallback(
+    (element: HTMLElement | null) => {
+      if (!element) return;
+      const update = () =>
+        setWidth((prev) => {
+          if (exact) {
+            // The used width, fractional and unaffected by transforms.
+            const used = parseFloat(getComputedStyle(element).width);
+            return Number.isFinite(used) ? used : element.clientWidth;
+          }
+          const next = element.clientWidth;
+          return prev !== null && Math.abs(prev - next) <= 1 ? prev : next;
+        });
+      // A page the server drew is on screen already. An urgent update now would throw away every
+      // part of it whose code is still on its way, and show that part's loading shape instead.
+      let quiet = fromServer.current;
+      fromServer.current = false;
+      if (quiet) React.startTransition(update);
+      else update();
+      // The observer reports once by itself as it starts: that report is still the first width.
+      const observer = new ResizeObserver(() => {
+        if (quiet) React.startTransition(update);
+        else update();
+        quiet = false;
       });
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [element, exact]);
+      observer.observe(element);
+      return () => observer.disconnect();
+    },
+    [exact],
+  );
   return [measureRef, width];
 }
 

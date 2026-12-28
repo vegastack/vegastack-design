@@ -830,7 +830,7 @@ function R4Builder({
   );
 }
 
-test("DateValueEditor: a relative date or an exact day; last N days keeps its count", async () => {
+test("DateValueEditor: a relative date or an exact day; last and next N days keep their count", async () => {
   const onChange = vi.fn();
   const screen = await render(
     <R4Builder
@@ -847,6 +847,15 @@ test("DateValueEditor: a relative date or an exact day; last N days keeps its co
   expect(onChange.mock.lastCall![0].children[0].value).toEqual({
     relative: "last_days",
     days: 7,
+  });
+  const days = screen.getByRole("textbox", { name: "Days" });
+  await userEvent.fill(days, "3");
+  await userEvent.keyboard("{Tab}");
+  await screen.getByRole("combobox", { name: /kind of date/ }).click();
+  await screen.getByRole("option", { name: "Next N days" }).click();
+  expect(onChange.mock.lastCall![0].children[0].value).toEqual({
+    relative: "next_days",
+    days: 3,
   });
 });
 

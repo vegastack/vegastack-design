@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.219.0 sha256-H7+BVywW9dBC7n3WBvXuYIDMM4h4DQvGRqZkWBJer48=
+// @vegastack add-filter-menu@0.219.0 sha256-FFOtnfIwL3mQofyIpxT6Fa82f/JNuQz3/ICMdDelCUg=
 
 "use client";
 
@@ -33,7 +33,12 @@ import {
   ListToolbarSheetDone,
 } from "@/components/ui/list-toolbar";
 import { FieldCounter } from "@/components/ui/field";
+import { LoadMore } from "@/components/ui/load-more";
 import { Spinner } from "@/components/ui/spinner";
+import {
+  useAsyncSearch,
+  type AsyncSearchLoader,
+} from "@/components/ui/use-async-search";
 
 /**
  * + Filter and Clear: the row's ghost chips — the same 28px pill and 12px type as the facets, no
@@ -890,10 +895,24 @@ const VALUE_LIST_LABELS: FilterValueListLabels = {
   list: "Values",
 };
 
+const NO_VALUES: readonly FilterValueOption[] = [];
+const NO_SEARCH: AsyncSearchLoader<FilterValueOption> = () =>
+  Promise.resolve({ items: [] });
+
 /** Props accepted by `FilterValueList`. */
 export interface FilterValueListProps {
-  /** The values, in the order offered. */
-  options: readonly FilterValueOption[];
+  /**
+   * The values, in the order offered. Not with `search`, which brings them.
+   * @default []
+   */
+  options?: readonly FilterValueOption[];
+  /**
+   * The values come from the server: a page for the words typed (debounced; an answer that comes
+   * late is dropped), the next as the list nears its end. The search row always shows. Loading, a
+   * failure and Try again are then the list's own, without `loading`, `error` and `onRetry`.
+   * @default undefined
+   */
+  search?: AsyncSearchLoader<FilterValueOption>;
   /**
    * Rows after a hairline, after the options: "No owner", "Choose a date…", "No date".
    * @default []
@@ -968,20 +987,37 @@ function CheckMark({ checked }: { checked: boolean }) {
  * />
  */
 export function FilterValueList({
-  options,
+  options: given = NO_VALUES,
+  search,
   extra = [],
   value,
   onValueChange,
   multiple = true,
-  loading = false,
-  error,
-  onRetry,
+  loading: loadingProp = false,
+  error: errorProp,
+  onRetry: onRetryProp,
   searchable,
   skeleton = "plain",
   labels: labelsProp,
 }: FilterValueListProps) {
   const labels = { ...VALUE_LIST_LABELS, ...labelsProp };
   const [query, setQuery] = React.useState("");
+  const remote = useAsyncSearch(search ?? NO_SEARCH, {
+    enabled: search != null,
+    errorMessage: () => labels.error,
+  });
+  const options = search ? remote.items : given;
+  // Rows already there stay while the next words are asked; only an empty list shows the skeleton.
+  const loading = search
+    ? remote.items.length === 0 && !remote.settled && remote.error == null
+    : loadingProp;
+  // A failed next page keeps the rows above it.
+  const error = search
+    ? remote.items.length > 0 && remote.settled
+      ? undefined
+      : remote.error
+    : errorProp;
+  const onRetry = search ? remote.reload : onRetryProp;
   const [active, setActive] = React.useState(0);
   const listId = React.useId();
   const inputRef = React.useRef<HTMLInputElement | null>(null);
@@ -997,11 +1033,14 @@ export function FilterValueList({
   React.useEffect(() => {
     if (wantsSearch) setSearchShown(true);
   }, [wantsSearch]);
-  const showSearch = searchable ?? (wantsSearch || searchShown);
+  const showSearch =
+    search != null || (searchable ?? (wantsSearch || searchShown));
   const needle = query.trim().toLowerCase();
-  const shown = options.filter(
-    (o) => needle === "" || o.label.toLowerCase().includes(needle),
-  );
+  const shown = search
+    ? options
+    : options.filter(
+        (o) => needle === "" || o.label.toLowerCase().includes(needle),
+      );
   const tail = needle === "" ? extra : [];
   const rows = [...shown, ...tail];
   const busy = loading || error != null;
@@ -1036,7 +1075,8 @@ export function FilterValueList({
   }, [activeId]);
 
   const choose = (option: FilterValueOption | undefined) => {
-    if (!option || busy) return;
+    // Rows that still answer the words before are looked at, never picked.
+    if (!option || busy || (search && !remote.settled)) return;
     if (option.onSelect) return option.onSelect();
     const on = value.includes(option.value);
     if (multiple)
@@ -1108,7 +1148,7 @@ export function FilterValueList({
 
   return (
     <div data-slot="filter-value-list" className="flex min-w-0 flex-col">
-      {showSearch && error == null ? (
+      {showSearch && (error == null || search) ? (
         <PanelSearch
           data-slot="filter-value-search"
           // The list scrolls on its own, so the search stands still without sticking (and keeps
@@ -1120,7 +1160,10 @@ export function FilterValueList({
             data-autofocus=""
             type="search"
             value={query}
-            onChange={(event) => setQuery(event.currentTarget.value)}
+            onChange={(event) => {
+              setQuery(event.currentTarget.value);
+              if (search) remote.onSearchChange(event.currentTarget.value);
+            }}
             placeholder={labels.search}
             aria-label={labels.search}
             role="combobox"
@@ -1181,6 +1224,20 @@ export function FilterValueList({
             <p className="flex h-7 shrink-0 items-center px-2 text-sm text-muted-foreground pointer-coarse:h-11">
               {labels.noMatch}
             </p>
+          ) : null}
+          {search && remote.loadMore.hasMore ? (
+            <LoadMore
+              {...remote.loadMore}
+              retryLabel={labels.retry}
+              rootMargin="0px 0px 96px 0px"
+              skeleton={
+                <OptionSkeletons
+                  count={2}
+                  leading={multiple ? <CheckMark checked={false} /> : null}
+                  face={skeleton === "people"}
+                />
+              }
+            />
           ) : null}
           {tail.length > 0 ? (
             <>

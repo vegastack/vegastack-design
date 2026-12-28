@@ -124,15 +124,16 @@ its own `overflow-y-auto` element so the header stays in view.
 as `data-size`, the same axis `AlertDialogContent` carries. Below `sm` every size fills the viewport
 less a 1rem gutter.
 
-| Size         | Cap                                                                                | Use it for                                                            |
-| ------------ | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `sm`         | `max-w-xs` (320px)                                                                 | A one-field prompt                                                    |
-| `default`    | `max-w-sm` (384px)                                                                 | A short form or a confirmation with a little context                  |
-| `md`         | `max-w-lg` (512px)                                                                 | Share and settings dialogs: people rows with a level menu, tabs       |
-| `lg`         | `max-w-2xl` (672px)                                                                | A two-column form, a long create flow                                 |
-| `xl`         | `max-w-5xl` (1024px)                                                               | A bulk-edit table or an attribute editor                              |
-| `page`       | `min(1200px, 100% − 64px)`, the viewport less a 32px inset (fullscreen on a phone) | A document-sized sheet over the page: a space's memory, a long record |
-| `fullscreen` | The viewport less a 16px inset (none on a phone)                                   | A full-screen surface — a document's version history beside its text  |
+| Size         | Cap                                                                                | Use it for                                                                    |
+| ------------ | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `sm`         | `max-w-xs` (320px)                                                                 | A one-field prompt                                                            |
+| `default`    | `max-w-sm` (384px)                                                                 | A short form or a confirmation with a little context                          |
+| `choice`     | `max-w-105` (420px)                                                                | One question answered by a few two-line rows (`Item`), their second line 13px |
+| `md`         | `max-w-lg` (512px)                                                                 | Share and settings dialogs: people rows with a level menu, tabs               |
+| `lg`         | `max-w-2xl` (672px)                                                                | A two-column form, a long create flow                                         |
+| `xl`         | `max-w-5xl` (1024px)                                                               | A bulk-edit table or an attribute editor                                      |
+| `page`       | `min(1200px, 100% − 64px)`, the viewport less a 32px inset (fullscreen on a phone) | A document-sized sheet over the page: a space's memory, a long record         |
+| `fullscreen` | The viewport less a 16px inset (none on a phone)                                   | A full-screen surface — a document's version history beside its text          |
 
 `fullscreen` is also a height: the popup is `h-[calc(100dvh-2rem)]`, a flex column whose header and
 footer stay put while a `DialogBody` (or a `VersionCompare`) between them scrolls. Below `sm` it is
@@ -268,11 +269,12 @@ Upstream's file plus `packages/ui/upstream/patches/dialog.patch`. Every hunk:
   [Elevation](/docs/foundations/elevation); nothing else about the surface moves.
 - **OVL-16** — `DialogContent over="content"` places the dialog and its scrim over a `Shell`'s page
   (`shell-content`) instead of the window; `xl` is 804px there. The default is unchanged.
-- **OVL-16** — `DialogContent` takes `size?: "sm" | "default" | "md" | "lg" | "xl" | "page" | "fullscreen"` (default
+- **OVL-16** — `DialogContent` takes `size?: "sm" | "default" | "choice" | "md" | "lg" | "xl" | "page" | "fullscreen"` (default
   `"default"`) and reflects it as `data-size`, the axis `AlertDialogContent` already carries.
   `default` keeps upstream's `sm:max-w-sm` unconditionally; `sm`, `md`, `lg` and `xl` step it to
   `max-w-xs`, `max-w-lg`, `max-w-2xl` and `max-w-5xl` through `data-[size=…]`. Approved by MK
   23-09-2026 for a consumer gap; `md` added 03-10-2026 for share and settings dialogs.
+  `choice` (420px) is the width the approved drawing of the drop question shows.
   `fullscreen` (MK 27-10-2026, Regent product-cohesion W1-DS3, UXP-14) fills the viewport less a
   16px inset (none on a phone), `h-[calc(100dvh-2rem)]`, with the header and footer pinned and the
   body scrolling. `page` (operator 23-11-2026, the large sheet a space's memory opens in) is at most

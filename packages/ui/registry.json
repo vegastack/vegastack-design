@@ -2548,6 +2548,8 @@
         "@vegastack/design-tokens@^0.60.0"
       ],
       "registryDependencies": [
+        "@vegastack/load-more",
+        "@vegastack/use-async-search",
         "@vegastack/button",
         "@vegastack/field",
         "@vegastack/list-toolbar",

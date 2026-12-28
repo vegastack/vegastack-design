@@ -202,7 +202,7 @@ fields on the server (every field it offers must also be in `vocabulary`).
 ### Dates, people, checkboxes and links
 
 Four more editors cover a table's field types. `DateValueEditor` takes an exact day from the
-calendar or a relative date — Today, This week, Last N days (`{ relative, days }`), stored as ISO
+calendar or a relative date — Today, This week, Last N days, Next N days (`{ relative, days }`), stored as ISO
 calendar days so no time zone moves them; for a `range` operator it takes two days (`{ from, to }`).
 `PersonValueEditor` offers the field's `people` (or its `search`) on `PeoplePicker`, with **Me**
 first, stored as `FILTER_ME` so a saved view means whoever opens it; a `list` operator picks several.

@@ -1,4 +1,4 @@
-// @vegastack dialog@0.219.0 sha256-I74xVvEKfVWbjq4WYxfpVawqOINO7ygiRM7v49a77hY=
+// @vegastack dialog@0.219.0 sha256-dDas+hQ8pfT+UcQ6DeuquwEwRaj4cuNJl9Jg9ZTzDXk=
 
 "use client";
 
@@ -132,7 +132,13 @@ function DialogContent({
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean;
-  size?: "sm" | "default" | "md" | "lg" | "xl" | "page" | "fullscreen";
+  /**
+   * Its width from `sm` up. `choice` (420px) asks one question whose answers are a few rows of two
+   * lines (`Item`): the second line is 13px on 18px there.
+   * @default "default"
+   */
+  size?:
+    "sm" | "default" | "choice" | "md" | "lg" | "xl" | "page" | "fullscreen";
   closeLabel?: string;
   /**
    * Holds the ✕, as while a save runs: it looks and reads as unavailable, keeps the focus and does
@@ -183,7 +189,7 @@ function DialogContent({
         data-slot="dialog-content"
         data-size={size}
         className={cn(
-          "fixed top-1/2 start-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] grid-cols-1 -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 gap-4 rounded-overlay bg-popover p-4 text-sm wrap-break-word text-popover-foreground border border-border data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit outline-none sm:max-w-sm data-[size=sm]:sm:max-w-xs data-[size=md]:sm:max-w-lg data-[size=lg]:sm:max-w-2xl data-[size=xl]:sm:max-w-5xl has-data-[slot=dialog-body]:flex has-data-[slot=dialog-body]:max-h-[calc(100%-2rem)] has-data-[slot=dialog-body]:flex-col data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
+          "fixed top-1/2 start-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] grid-cols-1 -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 gap-4 rounded-overlay bg-popover p-4 text-sm wrap-break-word text-popover-foreground border border-border data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit outline-none sm:max-w-sm data-[size=sm]:sm:max-w-xs data-[size=choice]:sm:max-w-105 data-[size=md]:sm:max-w-lg data-[size=lg]:sm:max-w-2xl data-[size=xl]:sm:max-w-5xl has-data-[slot=dialog-body]:flex has-data-[slot=dialog-body]:max-h-[calc(100%-2rem)] has-data-[slot=dialog-body]:flex-col data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
           // OVL-16 fullscreen: the viewport less a 16px inset (none on a phone), a flex column whose
           // header and footer stay put while the content between them scrolls.
           // OVL-16 page: a document-sized sheet that leaves the page visible around it — at most
