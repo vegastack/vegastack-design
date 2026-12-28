@@ -1,5 +1,20 @@
 # @vegastack/design-tokens
 
+## 0.59.0
+
+### Minor Changes
+
+- [#1347](https://github.com/vegastack/vegastack-design/pull/1347) [`6d892db`](https://github.com/vegastack/vegastack-design/commit/6d892db8571cf98efdc00e613816bc50d15a28de) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **A page's comments can stand beside its text.** New looks for it; what you already use stays as it is.
+
+  - `CommentThread variant="panel"` fills a card of its own: every comment in one column with a 26px face and no lines, and a grey pill that says "Reply", with an @ button when the thread has `composer.mentions`. With a height limit only the comments scroll, so the reply box is always in sight, and so is a reply just posted.
+  - `CommentPopover variant="panel"` is 364px wide with 20px corners and a wide, soft shadow. With `side="inline-end"` it stands beside the words and moves up only as far as the window needs. `CommentPopoverHeader` is its head, and `sideOffset` the space to the text.
+  - `CommentComposer variant="quiet"` is a grey 40px pill at rest.
+  - `PopoverContent size="panel"` (392px), `PopoverTitle size="lg"` and `ScopeTabs variant="pill"` make the list of comments; `surface-chrome chrome-clear` is the glass of the button that opens it.
+
+  Commented words now lie on amber, the new `comment-mark` token, in light and dark. Those of the open thread (`activeAnnotationId`) are clearly stronger than the others and always in the page's ink.
+
+- [#1347](https://github.com/vegastack/vegastack-design/pull/1347) [`6d892db`](https://github.com/vegastack/vegastack-design/commit/6d892db8571cf98efdc00e613816bc50d15a28de) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 📦 **The page covers come to the phone.** The tokens build writes the 54 drawings of `cover-art` into the phone's pull: `assets/covers/<name>.svg` (the four soft glows as `.jpg`, whose blur `flutter_svg` can't run), one grain tile, and `lib/ds/covers.g.dart` with each drawing's name, label, group, tone, ground, strip cut and grain. Written from the drawings' own code (`tooling/gen-covers.mjs`), so the phone draws exactly the web's.
+
 ## 0.58.0
 
 ### Minor Changes

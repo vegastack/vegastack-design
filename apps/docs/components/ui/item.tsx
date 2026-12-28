@@ -1,4 +1,4 @@
-// @vegastack item@0.215.0 sha256-vvqijc4glF9u9T1/SOjrwujCeKi7WzIbHPsVEw4BiLA=
+// @vegastack item@0.218.0 sha256-1WLiRmCEN81xP2RWQNCHsRoNRNxoMiJkQDAJPaOiMzI=
 
 "use client";
 
@@ -119,7 +119,7 @@ function ItemSeparator({
 }
 
 const itemVariants = cva(
-  "group/item flex w-full flex-wrap items-center border text-sm transition-colors duration-instant ease-standard [a]:transition-colors [a]:state-layer group-data-[variant=flush]/item-group:rounded-item",
+  "group/item flex w-full flex-wrap items-center border text-sm transition-colors duration-instant ease-standard [a,button]:transition-colors [a,button]:state-layer group-data-[variant=flush]/item-group:rounded-item",
   {
     variants: {
       variant: {

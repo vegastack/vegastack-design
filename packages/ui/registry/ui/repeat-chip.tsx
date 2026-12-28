@@ -1,4 +1,4 @@
-// @vegastack repeat-chip@0.215.0 sha256-K6vKWFLFQVBCF5oMMYP972YO4yvHHirdW16Kq84K9Do=
+// @vegastack repeat-chip@0.218.0 sha256-BuIMvsly0OJ68KvyMdnfmj15iWXQwXbzY7HcDssNGdk=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

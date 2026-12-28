@@ -1,4 +1,4 @@
-// @vegastack assistant-panel@0.215.0 sha256-e1ozcvkMRTsJEFarlvQcX0CU7yLj1MtZL2JpfaLY9zQ=
+// @vegastack assistant-panel@0.218.0 sha256-HeMJdbDFJKD6PBWYPTj4fjnENDC1UTEOMt+8Ljvgk94=
 
 "use client";
 

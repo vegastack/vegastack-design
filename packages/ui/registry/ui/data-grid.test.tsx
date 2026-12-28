@@ -8,6 +8,7 @@ import { ContextMenuItem } from "./context-menu";
 import { DataGrid, gridCellKey, type DataGridColumn } from "./data-grid";
 import { DropdownMenuItem } from "./dropdown-menu";
 import { FieldCellDisplay } from "./field-cell";
+import { TruncatedText } from "./truncated-text";
 
 interface Deal {
   id: string;
@@ -3637,4 +3638,71 @@ test("×: empties the cell it is in and nothing else; a cell one may only read h
   ).toBeNull();
   button.click();
   expect(written).toHaveLength(1);
+});
+
+test("page: rows are as high as rowHeight says and start at one edge, whether the reader may edit or only view", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  for (const [rowHeight, px] of [
+    ["short", 36],
+    ["medium", 40],
+    ["tall", 80],
+  ] as const)
+    for (const canEdit of [true, false]) {
+      const screen = await render(
+        <DataGrid
+          page
+          aria-label="Deals"
+          rowHeight={rowHeight}
+          selectable={canEdit}
+          readOnly={!canEdit}
+          columnPicker={false}
+          data={DEALS}
+          getRowId={(d) => d.id}
+          columns={[
+            {
+              key: "name",
+              header: "Name",
+              width: 200,
+              frozen: true,
+              editable: { type: "text" },
+            },
+            {
+              key: "stage",
+              header: "Stage",
+              width: 160,
+              render: (d) => <TruncatedText>{d.stage}</TruncatedText>,
+            },
+          ]}
+        />,
+      );
+      const rows = [
+        ...screen.container.querySelectorAll('[data-slot="data-grid-row"]'),
+      ];
+      const start = (node: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return (
+          range.getBoundingClientRect().left -
+          screen.container.getBoundingClientRect().left
+        );
+      };
+      const first = canEdit
+        ? rows[0]!.querySelector('[role="checkbox"]')!.getBoundingClientRect()
+            .left - screen.container.getBoundingClientRect().left
+        : start(screen.getByText(DEALS[0]!.name, { exact: true }).element());
+      expect([
+        rowHeight,
+        canEdit,
+        ...new Set(rows.map((row) => row.getBoundingClientRect().height)),
+      ]).toEqual([rowHeight, canEdit, px]);
+      expect(first).toBeCloseTo(14, 0);
+      if (!canEdit)
+        expect(
+          start(screen.getByText("Name", { exact: true }).element()),
+        ).toBeCloseTo(14, 0);
+      await screen.unmount();
+    }
 });

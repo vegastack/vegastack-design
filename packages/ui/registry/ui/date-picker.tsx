@@ -1,4 +1,4 @@
-// @vegastack date-picker@0.216.0 sha256-d05cBU/cSt84dlVxsK9dePLi10IxgHbqlYrgGhJd710=
+// @vegastack date-picker@0.218.0 sha256-lBABiJRa+hHn3Z658lB7jaSP6yvD2CkCV0Px3QwZPJk=
 
 "use client";
 
@@ -28,6 +28,7 @@ import {
 import { Field as FieldPrimitive } from "@base-ui/react/field";
 import { cn, mergeRefs } from "@vegastack/design";
 import { fieldTriggerClasses } from "@/lib/field-trigger";
+import { loadPart } from "@/lib/load-part";
 import { Button } from "@/components/ui/button";
 import type { Calendar } from "@/components/ui/calendar";
 import {
@@ -36,6 +37,7 @@ import {
   PopoverContent,
 } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
+import { ListError } from "@/components/ui/list-error";
 import {
   useDateFormat,
   useDateTimeNow,
@@ -113,14 +115,26 @@ export function prefetchCalendar() {
 }
 
 /** Renders its children (a render function) once the engine has loaded. */
-const CalendarReady = React.lazy(() =>
-  loadCalendar().then((parts) => ({
-    default: ({
-      children,
-    }: {
-      children: (parts: CalendarParts) => React.ReactNode;
-    }) => children(parts),
-  })),
+const CalendarReady = loadPart<{
+  children: (parts: CalendarParts) => React.ReactNode;
+}>(
+  () =>
+    loadCalendar().then(
+      (parts) =>
+        ({ children }) =>
+          children(parts),
+    ),
+  {
+    failed: ({ again, busy }) => (
+      <ListError
+        size="inline"
+        things="the calendar"
+        onRetry={again}
+        retrying={busy}
+        className="p-2"
+      />
+    ),
+  },
 );
 
 /**
@@ -135,11 +149,7 @@ export function CalendarBody({
 }: {
   children: (parts: CalendarParts) => React.ReactNode;
 }) {
-  return (
-    <React.Suspense fallback={null}>
-      <CalendarReady>{children}</CalendarReady>
-    </React.Suspense>
-  );
+  return <CalendarReady>{children}</CalendarReady>;
 }
 
 /* ------------------------------------------------------------------------------------------------

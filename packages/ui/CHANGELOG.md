@@ -1,5 +1,60 @@
 # @vegastack/ui
 
+## 0.218.0
+
+### Minor Changes
+
+- [#1347](https://github.com/vegastack/vegastack-design/pull/1347) [`6d892db`](https://github.com/vegastack/vegastack-design/commit/6d892db8571cf98efdc00e613816bc50d15a28de) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **A page's comments can stand beside its text.** New looks for it; what you already use stays as it is.
+
+  - `CommentThread variant="panel"` fills a card of its own: every comment in one column with a 26px face and no lines, and a grey pill that says "Reply", with an @ button when the thread has `composer.mentions`. With a height limit only the comments scroll, so the reply box is always in sight, and so is a reply just posted.
+  - `CommentPopover variant="panel"` is 364px wide with 20px corners and a wide, soft shadow. With `side="inline-end"` it stands beside the words and moves up only as far as the window needs. `CommentPopoverHeader` is its head, and `sideOffset` the space to the text.
+  - `CommentComposer variant="quiet"` is a grey 40px pill at rest.
+  - `PopoverContent size="panel"` (392px), `PopoverTitle size="lg"` and `ScopeTabs variant="pill"` make the list of comments; `surface-chrome chrome-clear` is the glass of the button that opens it.
+
+  Commented words now lie on amber, the new `comment-mark` token, in light and dark. Those of the open thread (`activeAnnotationId`) are clearly stronger than the others and always in the page's ink.
+
+- [#1347](https://github.com/vegastack/vegastack-design/pull/1347) [`6d892db`](https://github.com/vegastack/vegastack-design/commit/6d892db8571cf98efdc00e613816bc50d15a28de) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **A part that can't load no longer blanks the page.** When the code of the calendar (`DatePicker`, `DateRangePicker`, `FilterRow`, `MilestoneList`) or of the `TextEdit` editor couldn't be fetched, the whole page went away with everything typed on it. Now "Couldn’t load the calendar" stands in its place with **Try again**. An editor's text stays readable, and what was typed meanwhile goes in once it loads. `loadPart` does the same for your own parts.
+
+### Patch Changes
+
+- [#1347](https://github.com/vegastack/vegastack-design/pull/1347) [`6d892db`](https://github.com/vegastack/vegastack-design/commit/6d892db8571cf98efdc00e613816bc50d15a28de) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **An `Item` that is a button shows hover and press.** Only one rendered as a link did; a button row stayed as it was under the pointer and the finger. Both now take the shared step, and a disabled button takes none.
+
+- Updated dependencies [[`6d892db`](https://github.com/vegastack/vegastack-design/commit/6d892db8571cf98efdc00e613816bc50d15a28de), [`6d892db`](https://github.com/vegastack/vegastack-design/commit/6d892db8571cf98efdc00e613816bc50d15a28de)]:
+  - @vegastack/design-tokens@0.59.0
+  - @vegastack/design@0.59.0
+
+## 0.217.4
+
+### Patch Changes
+
+- [#1344](https://github.com/vegastack/vegastack-design/pull/1344) [`097b357`](https://github.com/vegastack/vegastack-design/commit/097b3574b350ba27c4de0ad818fd952d721ae5fc) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **TruncatedText: what's inside stays mounted when it's cut.** Rich content (not plain text) keeps its Tooltip wrapper, so when the text gets cut, or stops being cut, only props change and the element and its children stay mounted. A title renamed in place keeps its draft and focus while it grows past its lines. No tooltip opens while something inside is being edited. Plain text still gets the Tooltip only when it's cut.
+
+## 0.217.3
+
+### Patch Changes
+
+- [#1345](https://github.com/vegastack/vegastack-design/pull/1345) [`c6e5266`](https://github.com/vegastack/vegastack-design/commit/c6e5266b83e481b52dc42232ee559b33180c40bb) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **Edit in a comment’s ⋯ keeps the caret in the edit box.** While the box’s editor came in, focus stood nowhere for a moment. The closing menu took that as its cue and gave focus to a button, inside a popover to the one that opened it, and typed letters were lost. The menu now leaves focus with the box, and the caret stands after the text on a page’s first edit too.
+
+- [#1345](https://github.com/vegastack/vegastack-design/pull/1345) [`c6e5266`](https://github.com/vegastack/vegastack-design/commit/c6e5266b83e481b52dc42232ee559b33180c40bb) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **The first press in a `TextEdit` counts like any other.** The editor replaced the text while the mouse button was still down, so the browser sent no click: an open popover stayed open, and what the first drag selected was lost. The text now stays until the press is over. The click is heard outside, and the selection carries over into the editor. <kbd>⌘ A</kbd> pressed before the editor is in holds too, wherever the text begins and ends: what you type replaces it instead of standing beside it.
+
+## 0.217.2
+
+### Patch Changes
+
+- [#1340](https://github.com/vegastack/vegastack-design/pull/1340) [`114691c`](https://github.com/vegastack/vegastack-design/commit/114691c33037cbf8c9990081b4c5e9df8abe9345) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 `TruncatedText`: a heading's last letter is no longer cut at its right edge
+
+  - Large headings are set tighter, which made the clip box narrower than its last letter. Inside a heading the box now ends a little after it (2 to 3px on a page title); the text's start and where the "…" falls are unchanged. `PageHeader` and `RecordHeader` titles get it without a change.
+
+## 0.217.1
+
+### Patch Changes
+
+- [#1342](https://github.com/vegastack/vegastack-design/pull/1342) [`69765f0`](https://github.com/vegastack/vegastack-design/commit/69765f074959d971a16dd88cb75cd37208193e65) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 `DataGrid`: a table someone may only view stands exactly like the one they may edit
+
+  - A row is as high as `rowHeight` says, for values that are only read too: they came to 37px in a 36px row and 41px in a 40px one.
+  - On a `page` grid without checkboxes the first column's name, values, foot and groups start 14px from the edge, where the checkboxes start otherwise.
+  - `FieldCell`: the address and long text forms stay inside a narrow window.
+
 ## 0.217.0
 
 ### Minor Changes

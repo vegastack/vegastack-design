@@ -1,4 +1,4 @@
-// @vegastack comment-margin@0.215.0 sha256-E3de/8CCeDOrxQvUwNGoOdlsW7p5anhQrAaGsEXL31o=
+// @vegastack comment-margin@0.218.0 sha256-vf+Um0JBjLPFA80lLnXNoK/btuIO68dJ8LUXFmDy+SE=
 
 "use client";
 
@@ -220,10 +220,22 @@ export interface CommentPopoverProps {
   /** The content — a `CommentThread`, usually. */
   children: React.ReactNode;
   /**
-   * Which side of the anchor it opens on: below a highlight in text, above a media scrubber.
+   * Which side of the anchor it opens on: below a highlight in text, above a media scrubber, or
+   * beside the text (`inline-end`, `inline-start`). Beside, it starts on the anchor's line and moves
+   * up only as far as the window needs, so it never lies over the words; without room on either
+   * side it opens below them. Take the text column's edges and the words' top and height as its `anchorRect`.
    * @default "bottom"
    */
-  side?: "top" | "bottom";
+  side?: "top" | "bottom" | "inline-end" | "inline-start";
+  /**
+   * `panel`: a card one keeps open while reading: 364px, 20px corners and a wide, soft shadow. It is
+   * a column no taller than the window: under a `CommentPopoverHeader`, a `CommentThread
+   * variant="panel"` scrolls its comments and keeps its reply box in sight.
+   * @default "default"
+   */
+  variant?: "default" | "panel";
+  /** The space between it and the anchor, in px. @default 6 */
+  sideOffset?: number;
   /** How it lines up with the anchor. @default "start" */
   align?: "start" | "center" | "end";
   /**
@@ -265,6 +277,8 @@ export function CommentPopover({
   children,
   side = "bottom",
   align = "start",
+  variant = "default",
+  sideOffset = 6,
   container,
   label = "Comment",
   anchorElement,
@@ -301,7 +315,13 @@ export function CommentPopover({
           anchor={anchor}
           side={side}
           align={align}
-          sideOffset={6}
+          sideOffset={sideOffset}
+          // Beside the words: up along them as needed, never across.
+          collisionAvoidance={
+            side === "inline-end" || side === "inline-start"
+              ? { side: "flip", align: "shift", fallbackAxisSide: "end" }
+              : undefined
+          }
           collisionPadding={FLOATING.collisionPadding}
           className={cn("isolate z-50", themeScope)}
         >
@@ -312,6 +332,8 @@ export function CommentPopover({
               "z-50 w-80 max-w-[calc(100vw-1rem)] origin-(--transform-origin) outline-hidden data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
               // `PopoverContent`'s surface: a thread's card in the margin is see-through on purpose.
               "rounded-card border border-popover-border surface-popup bg-popover text-popover-foreground shadow-md",
+              variant === "panel" &&
+                "flex max-h-(--available-height) w-91 flex-col overflow-hidden rounded-bubble shadow-panel",
               // One border, one fill, one shadow: the surface is the popup's, not the card's too.
               "[&_:is([data-slot=comment-thread],[data-slot=comment-thread-skeleton])]:border-0 [&_[data-slot=comment-thread]]:bg-transparent [&_[data-slot=comment-thread][data-active]]:shadow-none",
               // A composer alone: its box is its own border, and text entry's focus cue, so the
@@ -328,5 +350,35 @@ export function CommentPopover({
         </PopoverPrimitive.Positioner>
       </PopoverPrimitive.Portal>
     </PopoverPrimitive.Root>
+  );
+}
+
+/** Props for `CommentPopoverHeader`. */
+export type CommentPopoverHeaderProps = React.ComponentPropsWithRef<"div">;
+
+/**
+ * `CommentPopoverHeader` — the 48px head of a `CommentPopover variant="panel"`: a quiet line ("3 of 4")
+ * at the start and its icon buttons (`Button variant="ghost" size="icon"`) at the end, in the page's ink.
+ *
+ * @example
+ * <CommentPopoverHeader>
+ *   <span>3 of 4</span>
+ *   <div><Button variant="ghost" size="icon" aria-label="Next comment"><ChevronDown /></Button></div>
+ * </CommentPopoverHeader>
+ */
+export function CommentPopoverHeader({
+  className,
+  ...props
+}: CommentPopoverHeaderProps) {
+  return (
+    <div
+      data-slot="comment-popover-header"
+      className={cn(
+        "flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border ps-4 pe-2 text-small text-muted-foreground tabular-nums",
+        "[&>:last-child:not(:first-child)]:flex [&>:last-child:not(:first-child)]:shrink-0 [&&&_[data-slot=button]_svg]:text-foreground",
+        className,
+      )}
+      {...props}
+    />
   );
 }

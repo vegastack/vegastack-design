@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.215.0 sha256-6+V09lMAuZfNxYfNWJvyzVcZfdm5O/BMziB6HJ/K3Lc=
+// @vegastack list-toolbar@0.218.0 sha256-6a/aROaiafrHla+z53wcULpEbhXb0w7C4YZWHQ76NL4=
 
 "use client";
 
@@ -47,8 +47,26 @@ export interface ListToolbarContextValue {
   foldedEdit: readonly ListToolbarMenuItem[] | null;
   /** A FilterRow reports how many filters are applied. */
   reportFilterCount: (count: number | null) => void;
-  /** Close the filter row and hand focus back to the Filter tool — `FilterRow`'s Clear. */
-  closeFilterRow: () => void;
+  /**
+   * A FilterRow reports everything it holds (filters, sorts, set facets): with a filter menu the
+   * row shows while that is above 0.
+   */
+  reportRowItems: (count: number | null) => void;
+  /**
+   * Close the filter row and hand focus back to the Filter tool — `FilterRow`'s Clear. With a filter
+   * menu the row goes by itself once it is empty; only the focus moves. `keepOpen`: only the focus
+   * moves (the row still holds a changed view's Save view).
+   */
+  closeFilterRow: (keepOpen?: boolean) => void;
+  /**
+   * Whether Filter opens a filter menu (`filter.menu`): on a phone a sheet whose head carries the
+   * row's Clear, so the row draws none.
+   */
+  filterSheet: boolean;
+  /** A FilterRow hands its Clear to the Filter sheet's head while a filter is set (`null`: none). */
+  reportFilterClear: (
+    clear: { onClear: () => void; label: string } | null,
+  ) => void;
 }
 
 export const ListToolbarContext =

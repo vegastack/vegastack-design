@@ -1,4 +1,4 @@
-// @vegastack panel-search@0.215.0 sha256-J28/GYvJzZLbBY8c20vKjrs4x7tvzMpqJTaDzZSFanU=
+// @vegastack panel-search@0.218.0 sha256-U8gmnndVNEZ8JzBz8xwUfY6TCOq1t0kowvFssLoHDj0=
 
 "use client";
 
@@ -64,6 +64,9 @@ export function PanelSearch({
   return (
     <div
       data-slot="panel-search"
+      // Kept when a caller names the row with a data-slot of its own: what a surface around it
+      // (a toolbar's sheet) finds it by.
+      data-panel-search=""
       data-field-group=""
       className={cn(
         "sticky top-0 z-10 bg-popover",
@@ -108,7 +111,7 @@ export type PanelListProps = React.ComponentProps<"div">;
 
 /**
  * `PanelList` — the scrolling list under a `PanelSearch` row in a menu or popup. It scrolls on its
- * own (capped at 16rem), so the search row above it and the `PanelActions` footer below it stay
+ * own after ten whole rows (TBH-7; 44px rows on touch), so the search row above it and the `PanelActions` footer below it stay
  * put, and its `py-1` keeps the first and last rows' highlight off the hairlines around it.
  *
  * @example
@@ -122,7 +125,7 @@ export function PanelList({ className, ...props }: PanelListProps) {
     <div
       data-slot="panel-list"
       className={cn(
-        "relative max-h-64 min-h-0 overflow-y-auto overscroll-contain py-1",
+        "relative max-h-72 min-h-0 overflow-y-auto overscroll-contain py-1 pointer-coarse:max-h-112",
         className,
       )}
       {...props}

@@ -9,6 +9,97 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.218.0] — December 28, 2026
+
+<!-- assembled from 4 changesets: c78c9e516568 -->
+
+### 🔧 Changed components
+
+- **A page's comments can stand beside its text.** New looks for it; what you already use stays as it is.
+
+  - `CommentThread variant="panel"` fills a card of its own: every comment in one column with a 26px face and no lines, and a grey pill that says "Reply", with an @ button when the thread has `composer.mentions`. With a height limit only the comments scroll, so the reply box is always in sight, and so is a reply just posted.
+  - `CommentPopover variant="panel"` is 364px wide with 20px corners and a wide, soft shadow. With `side="inline-end"` it stands beside the words and moves up only as far as the window needs. `CommentPopoverHeader` is its head, and `sideOffset` the space to the text.
+  - `CommentComposer variant="quiet"` is a grey 40px pill at rest.
+  - `PopoverContent size="panel"` (392px), `PopoverTitle size="lg"` and `ScopeTabs variant="pill"` make the list of comments; `surface-chrome chrome-clear` is the glass of the button that opens it.
+
+  Commented words now lie on amber, the new `comment-mark` token, in light and dark. Those of the open thread (`activeAnnotationId`) are clearly stronger than the others and always in the page's ink.
+  [`6d892db`](https://github.com/VegaStack/vegastack-design/commit/6d892db)
+
+### 📦 npm
+
+- **The page covers come to the phone.** The tokens build writes the 54 drawings of `cover-art` into the phone's pull: `assets/covers/<name>.svg` (the four soft glows as `.jpg`, whose blur `flutter_svg` can't run), one grain tile, and `lib/ds/covers.g.dart` with each drawing's name, label, group, tone, ground, strip cut and grain. Written from the drawings' own code (`tooling/gen-covers.mjs`), so the phone draws exactly the web's.
+  [`6d892db`](https://github.com/VegaStack/vegastack-design/commit/6d892db)
+- **`@vegastack/design-tokens`** → **`0.59.0`** (was `0.58.0`).
+- **`@vegastack/design`** → **`0.59.0`** (was `0.58.0`).
+- The design-system registry (`@vegastack/ui`) bumps 0.217.4 → 0.218.0.
+
+### 🐛 Fixed
+
+- **An `Item` that is a button shows hover and press.** Only one rendered as a link did; a button row stayed as it was under the pointer and the finger. Both now take the shared step, and a disabled button takes none.
+  [`6d892db`](https://github.com/VegaStack/vegastack-design/commit/6d892db)
+- **A part that can't load no longer blanks the page.** When the code of the calendar (`DatePicker`, `DateRangePicker`, `FilterRow`, `MilestoneList`) or of the `TextEdit` editor couldn't be fetched, the whole page went away with everything typed on it. Now "Couldn’t load the calendar" stands in its place with **Try again**. An editor's text stays readable, and what was typed meanwhile goes in once it loads. `loadPart` does the same for your own parts.
+  [`6d892db`](https://github.com/VegaStack/vegastack-design/commit/6d892db)
+
+## [0.217.4] — December 28, 2026
+
+<!-- assembled from 1 changeset: d08be463f47b -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.217.3 → 0.217.4.
+
+### 🐛 Fixed
+
+- **TruncatedText: what's inside stays mounted when it's cut.** Rich content (not plain text) keeps its Tooltip wrapper, so when the text gets cut, or stops being cut, only props change and the element and its children stay mounted. A title renamed in place keeps its draft and focus while it grows past its lines. No tooltip opens while something inside is being edited. Plain text still gets the Tooltip only when it's cut.
+  [`097b357`](https://github.com/VegaStack/vegastack-design/commit/097b357)
+
+## [0.217.3] — December 28, 2026
+
+<!-- assembled from 2 changesets: 5c79a92572d4 -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.217.2 → 0.217.3.
+
+### 🐛 Fixed
+
+- **Edit in a comment’s ⋯ keeps the caret in the edit box.** While the box’s editor came in, focus stood nowhere for a moment. The closing menu took that as its cue and gave focus to a button, inside a popover to the one that opened it, and typed letters were lost. The menu now leaves focus with the box, and the caret stands after the text on a page’s first edit too.
+  [`c6e5266`](https://github.com/VegaStack/vegastack-design/commit/c6e5266)
+- **The first press in a `TextEdit` counts like any other.** The editor replaced the text while the mouse button was still down, so the browser sent no click: an open popover stayed open, and what the first drag selected was lost. The text now stays until the press is over. The click is heard outside, and the selection carries over into the editor. <kbd>⌘ A</kbd> pressed before the editor is in holds too, wherever the text begins and ends: what you type replaces it instead of standing beside it.
+  [`c6e5266`](https://github.com/VegaStack/vegastack-design/commit/c6e5266)
+
+## [0.217.2] — December 28, 2026
+
+<!-- assembled from 1 changeset: 7a42b92879d9 -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.217.1 → 0.217.2.
+
+### 🐛 Fixed
+
+- `TruncatedText`: a heading's last letter is no longer cut at its right edge
+
+  - Large headings are set tighter, which made the clip box narrower than its last letter. Inside a heading the box now ends a little after it (2 to 3px on a page title); the text's start and where the "…" falls are unchanged. `PageHeader` and `RecordHeader` titles get it without a change.
+    [`114691c`](https://github.com/VegaStack/vegastack-design/commit/114691c)
+
+## [0.217.1] — December 28, 2026
+
+<!-- assembled from 1 changeset: 8914198212ab -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.217.0 → 0.217.1.
+
+### 🐛 Fixed
+
+- `DataGrid`: a table someone may only view stands exactly like the one they may edit
+
+  - A row is as high as `rowHeight` says, for values that are only read too: they came to 37px in a 36px row and 41px in a 40px one.
+  - On a `page` grid without checkboxes the first column's name, values, foot and groups start 14px from the edge, where the checkboxes start otherwise.
+  - `FieldCell`: the address and long text forms stay inside a narrow window.
+    [`69765f0`](https://github.com/VegaStack/vegastack-design/commit/69765f0)
+
 ## [0.217.0] — December 28, 2026
 
 <!-- assembled from 2 changesets: 6e3071f8a224 -->

@@ -1,4 +1,4 @@
-// @vegastack use-overflow@0.212.0 sha256-wdEs5WkVjcFrAQPFvL0e8IzyB4tn94BG+zdNTwDyJZc=
+// @vegastack use-overflow@0.212.0 sha256-yUY1K1tVgjuUUh55Y3po5+YJyAC+OPMa4UTUP4F14oQ=
 
 "use client";
 
@@ -142,6 +142,23 @@ export interface UseOverflowFoldOptions {
  * soon as they fit. A row's own `hysteresis` wins.
  */
 export const FoldHysteresisContext = React.createContext(24);
+
+/**
+ * How a row of tabs folds inside a host that holds it (a toolbar's views): `rest` keeps the tabs
+ * that fit and folds only the others ("+2"); `menu` folds them all into one menu, with the `+`
+ * inside it (a phone). A row's own `overflow` wins. `null`: the row's own default.
+ */
+/**
+ * Set by a host that can give its tabs room (a toolbar's open search gives up to 40px): the width
+ * the tabs need to keep every one in place, the "+" included, as `ScopeTabs` measures it.
+ */
+export const TabsNeedContext = React.createContext<
+  ((px: number) => void) | null
+>(null);
+
+export const TabsFoldContext = React.createContext<"rest" | "menu" | null>(
+  null,
+);
 
 /** What `useOverflow({ fold: true })` returns. */
 export interface UseOverflowFoldResult<

@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.215.0 sha256-lA6+wWLaKVtXOtgSmq+M+dxWmTGkZKOMlnSLXEwllQc=
+// @vegastack scope-tabs@0.218.0 sha256-3xz0gPBFqqm3tHKK7Jev6b5PprAhB2IyM3P23z+0X9U=
 
 "use client";
 
@@ -38,7 +38,11 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useAnnouncer } from "@/components/ui/use-announcer";
-import { useOverflow } from "@/components/ui/use-overflow";
+import {
+  TabsFoldContext,
+  TabsNeedContext,
+  useOverflow,
+} from "@/components/ui/use-overflow";
 
 /* ---
 `ScopeTabs` is the one switcher (API-50, DS-2.29): a list page's scope ("Mine · Created · Shared ·
@@ -187,7 +191,8 @@ export interface ScopeTabsProps<K extends string = string> {
   /**
    * `menu`: fold into one menu when the row does not fit the room it is given. `rest` (state mode):
    * the tabs that fit stay, the current one always among them, and the rest fold into a menu (+2).
-   * `none`: never fold.
+   * `none`: never fold. In a `ListToolbar`'s views: `rest`, and on a phone one menu with the `+`
+   * in it.
    * @default "menu"
    */
   overflow?: "menu" | "rest" | "none";
@@ -279,9 +284,11 @@ export interface ScopeTabsProps<K extends string = string> {
    * General), the secondary level under a page's own tabs. `track`: a segmented control — small
    * tabs on a soft 28px track, the current one a raised thumb: tabs inside a panel or a column (the
    * Inbox's For you · Updates) and a switch between views.
+   * `pill`: 35px tiles for the head of a floating list (Open · Resolved over a page's comments), the
+   * count in the word's own ink.
    * @default "default"
    */
-  variant?: "default" | "capsule" | "line" | "track";
+  variant?: "default" | "capsule" | "line" | "track" | "pill";
   /**
    * Extra classes on the root.
    * @default undefined
@@ -310,6 +317,16 @@ const LOOK = {
     "[&_[data-slot=tabs-indicator]]:rounded-capsule [&_[data-slot=tabs-indicator]]:bg-foreground/7 [&_[data-slot=tabs-indicator]]:shadow-none dark:[&_[data-slot=tabs-indicator]]:bg-foreground/10",
     "[&_[data-slot=tabs-trigger]]:rounded-capsule [&_[data-slot=tabs-trigger]]:px-3.5 [&_[data-slot=tabs-trigger][data-active]]:font-medium",
     "[&_[data-slot=scope-tabs-tab]]:rounded-capsule [&_[data-slot=scope-tabs-tab]]:px-3.5 [&_[data-slot=scope-tabs-tab][data-active]]:font-medium",
+  ].join(" "),
+  // The capsule's quiet twin for a floating list's head: a 35px tile, the count in the word's ink.
+  pill: [
+    "[&_[data-slot=tabs-list]]:h-8.75 [&_[data-slot=tabs-list]]:gap-1 [&_[data-slot=tabs-list]]:bg-transparent [&_[data-slot=tabs-list]]:p-0",
+    "corner-scope [--corner-outer:var(--corner-composer-inner)]",
+    "[&_[data-slot=tabs-list]:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-muted [&_[data-slot=tabs-list]:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:shadow-none",
+    "[&_[data-slot=tabs-indicator]]:rounded-segment [&_[data-slot=tabs-indicator]]:bg-muted [&_[data-slot=tabs-indicator]]:shadow-none",
+    "[&_[data-slot=tabs-trigger]]:rounded-segment [&_[data-slot=tabs-trigger]]:px-3 [&_[data-slot=tabs-trigger]]:text-small [&_[data-slot=tabs-trigger]]:text-muted-foreground [&_[data-slot=tabs-trigger][data-active]]:text-foreground",
+    "[&_[data-slot=scope-tabs-tab]]:rounded-segment [&_[data-slot=scope-tabs-tab]]:px-3 [&_[data-slot=scope-tabs-tab]]:text-small [&_[data-slot=scope-tabs-tab]]:text-muted-foreground [&_[data-slot=scope-tabs-tab][data-active]]:text-foreground",
+    "[&_[data-slot=scope-tabs-count]]:font-medium [&_[data-slot=scope-tabs-count]]:text-current",
   ].join(" "),
   // The `tabs` primitive's small segmented track and raised thumb: its own corners, small type.
   track: [
@@ -362,6 +379,12 @@ function ScopeTabsLabel({
             aria-hidden
             className="absolute opacity-0 transition-opacity duration-instant ease-standard group-hover/view-tab:opacity-100 group-focus-visible/view-tab:opacity-100 group-aria-expanded/view-tab:opacity-100"
           />
+        </span>
+      ) : wrap && item.icon ? (
+        // The folded menu's rows: a box that states its size keeps the icon 16px under a finger,
+        // as Filter's and View options' rows (a touch row's own glyph is 20px).
+        <span className="flex size-4 shrink-0 items-center justify-center">
+          {item.icon}
         </span>
       ) : (
         item.icon
@@ -588,8 +611,11 @@ function useRestTabs(
 ) {
   const [rest, setRest] = React.useState<readonly string[] | null>(null);
   const latest = React.useRef(items);
+  const reportNeed = React.useContext(TabsNeedContext);
+  const report = React.useRef(reportNeed);
   React.useLayoutEffect(() => {
     latest.current = items;
+    report.current = reportNeed;
   });
   React.useLayoutEffect(() => {
     const list = strip.current;
@@ -640,6 +666,8 @@ function useRestTabs(
             : 0;
           return sum + width(tabs[all.indexOf(item)]) + gap + section;
         }, -gap);
+      // What every tab in place needs, with the buttons after them: a host may make that room.
+      report.current?.(Math.ceil(need(all) + root.clientWidth + 0.5 - room));
       let kept = all;
       for (let first = all.length - 1; first >= 0; first--) {
         if (need(kept) + (kept.length < all.length ? more : 0) <= room) break;
@@ -954,7 +982,7 @@ function useFoldFocus(
 export function ScopeTabs<K extends string = string>({
   items,
   mode: modeProp,
-  overflow = "menu",
+  overflow: overflowProp,
   value,
   defaultValue,
   onValueChange,
@@ -974,10 +1002,15 @@ export function ScopeTabs<K extends string = string>({
   className,
 }: ScopeTabsProps<K>) {
   const labels = { ...DEFAULT_LABELS, ...labelOverrides };
+  // A toolbar's views keep what fits ("+2"); on a phone they are one menu with the `+` in it.
+  const hostFold = React.useContext(TabsFoldContext);
+  const overflow = overflowProp ?? hostFold ?? "menu";
   const mode =
     modeProp ??
     (items.length > 0 && items.every((item) => item.href) ? "links" : "state");
   const links = mode === "links";
+  /** A toolbar's views on a phone (CSS, so the server's HTML already has it): one filled menu. */
+  const phoneMenu = overflowProp == null && hostFold === "rest" && !links;
 
   // State mode's value: controlled, or held here so the folded menu can pick too.
   const [own, setOwn] = React.useState(defaultValue ?? items[0]?.value);
@@ -1030,8 +1063,9 @@ export function ScopeTabs<K extends string = string>({
   const folded = fold.folded;
   /** Not measured yet: a phone gets the folded row, a wider page the tabs. */
   const foldedOnPhone =
-    !fold.measured &&
-    foldsOnPhone(items, variant === "default" || variant === "track");
+    phoneMenu ||
+    (!fold.measured &&
+      foldsOnPhone(items, variant === "default" || variant === "track"));
   const strip = React.useRef<HTMLDivElement>(null);
   const restTabs = useRestTabs(
     strip,
@@ -1087,7 +1121,14 @@ export function ScopeTabs<K extends string = string>({
         <React.Fragment key={kind.value}>
           {kind.apart ? <DropdownMenuSeparator /> : null}
           <DropdownMenuItem onClick={() => onCreate(kind.value)}>
-            {kind.icon}
+            {/* A lone kind is "New view" itself: its +, where the views' icons stand and as large
+                (16px in a box that states its size). */}
+            {(kind.icon ??
+              (kinds.length === 1 ? <Plus aria-hidden /> : null)) != null ? (
+              <span className="flex size-4 shrink-0 items-center justify-center">
+                {kind.icon ?? <Plus aria-hidden />}
+              </span>
+            ) : null}
             {kind.description ? (
               <ItemContent>
                 <ItemTitle>{kind.label}</ItemTitle>
@@ -1122,6 +1163,8 @@ export function ScopeTabs<K extends string = string>({
           aria-label={single.label}
           data-slot="scope-tabs-create"
           data-fold-reserve=""
+          // On a phone in a toolbar the + is "New view" in the views menu.
+          className={phoneMenu ? "max-sm:hidden" : undefined}
           onClick={() => onCreate(single.value)}
         >
           <Plus />
@@ -1136,6 +1179,7 @@ export function ScopeTabs<K extends string = string>({
                 aria-label={labels.create}
                 data-slot="scope-tabs-create"
                 data-fold-reserve=""
+                className={phoneMenu ? "max-sm:hidden" : undefined}
               >
                 <Plus />
               </Button>
@@ -1309,7 +1353,9 @@ export function ScopeTabs<K extends string = string>({
       value={item.value}
       disabled={item.disabled}
     >
-      <span className="flex min-w-0 items-center gap-1.5">
+      {/* Its words where a touch row's words stand (12px after the icon), so they line up with
+          "New view" under them. */}
+      <span className="flex min-w-0 items-center gap-1.5 pointer-coarse:gap-3">
         <ScopeTabsLabel
           item={item}
           formatCount={formatCount}
@@ -1328,14 +1374,19 @@ export function ScopeTabs<K extends string = string>({
           render={
             <Button
               variant="ghost"
-              size={variant === "capsule" ? "default" : "sm"}
+              size={
+                variant === "capsule" || variant === "pill" ? "default" : "sm"
+              }
               data-slot="scope-tabs-rest"
               aria-label={labels.rest(rest.length)}
               className={cn(
                 "shrink-0 font-normal text-muted-foreground tabular-nums",
+                phoneMenu && "max-sm:hidden",
                 variant === "capsule"
                   ? "h-8 rounded-capsule px-3.5 text-sm"
-                  : "h-7 rounded-segment px-2.5 text-small",
+                  : variant === "pill"
+                    ? "h-8.75 rounded-segment px-3 text-small"
+                    : "h-7 rounded-segment px-2.5 text-small",
               )}
             >
               +{formatCount(rest.length)}
@@ -1376,7 +1427,13 @@ export function ScopeTabs<K extends string = string>({
                 foldedOnPhone && !folded && "sm:hidden",
                 variant === "capsule"
                   ? "h-8 rounded-capsule px-3.5 text-sm"
-                  : "h-7 rounded-segment px-2.5 text-small",
+                  : phoneMenu
+                    ? // A phone toolbar's views: the current one, filled, at a button's 36px, its
+                      // icon in ink (more specific than the ghost button's grey).
+                      "h-9 rounded-control bg-state-tile ps-3 pe-2 text-sm [&_span_svg:not([class*='text-']):not([data-icon-tone])]:text-foreground"
+                    : variant === "pill"
+                      ? "h-8.75 rounded-segment px-3 text-small"
+                      : "h-7 rounded-segment px-2.5 text-small",
               )}
             >
               {currentItem ? (
@@ -1414,7 +1471,7 @@ export function ScopeTabs<K extends string = string>({
                   },
                 })}
               >
-                <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                <span className="flex min-w-0 flex-1 items-center gap-1.5 pointer-coarse:gap-3">
                   <ScopeTabsLabel
                     item={item}
                     formatCount={formatCount}
@@ -1439,6 +1496,12 @@ export function ScopeTabs<K extends string = string>({
             <>
               <DropdownMenuSeparator />
               {tabMenu}
+            </>
+          ) : null}
+          {phoneMenu && createGroup && !createInTab && !merged ? (
+            <>
+              <DropdownMenuSeparator />
+              {createGroup}
             </>
           ) : null}
         </DropdownMenuContent>
