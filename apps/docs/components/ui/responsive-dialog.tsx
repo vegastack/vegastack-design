@@ -1,4 +1,4 @@
-// @vegastack responsive-dialog@0.215.0 sha256-Aan2S7Z020jXneTeKZ+IS3t2CwCC+XFD8Vp/OaIBF3k=
+// @vegastack responsive-dialog@0.215.0 sha256-FnGClTLBUJlcdAU4Yrl3fsvcrWOge5zkoFz6eJ4w20k=
 
 "use client";
 
@@ -205,6 +205,7 @@ export type ResponsiveDialogContentProps = React.ComponentProps<
  */
 export function ResponsiveDialogContent({
   size,
+  over,
   className,
   children,
   ref,
@@ -232,6 +233,7 @@ export function ResponsiveDialogContent({
     <DialogContent
       ref={ref}
       size={size}
+      over={over}
       data-responsive-dialog=""
       className={cn(DIALOG_MOTION, className)}
       {...props}

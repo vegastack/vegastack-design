@@ -3638,3 +3638,58 @@ test("×: empties the cell it is in and nothing else; a cell one may only read h
   button.click();
   expect(written).toHaveLength(1);
 });
+
+test("a header's end icon stays whole beside a cut name, and a name gets no new place with its menu", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const grid = (menu: boolean) => {
+    const headerMenu = menu ? (
+      <DropdownMenuItem>Hide</DropdownMenuItem>
+    ) : undefined;
+    const columns: DataGridColumn<Deal>[] = [
+      { key: "name", header: "Name", width: 200, headerMenu },
+      {
+        key: "stage",
+        header: "A stage with a long name",
+        width: 110,
+        icon: <svg />,
+        iconEnd: <svg />,
+        headerMenu,
+      },
+    ];
+    return (
+      <div style={{ width: 800 }}>
+        <DataGrid
+          aria-label="Deals"
+          page
+          columns={columns}
+          data={DEALS}
+          getRowId={(d) => d.id}
+          columnPicker={false}
+        />
+      </div>
+    );
+  };
+  const screen = await render(grid(false));
+  const read = () => {
+    const head = document.querySelector<HTMLElement>(
+      '[data-slot="data-grid-head"][data-grid-key="stage"]',
+    )!;
+    const cell = head.getBoundingClientRect();
+    const label = head.querySelector('[data-slot="data-grid-head-label"]')!;
+    const name = label.getBoundingClientRect();
+    const icon = head
+      .querySelector('[data-slot="data-grid-head-icon-end"]')!
+      .getBoundingClientRect();
+    expect(name.width).toBeLessThan(label.scrollWidth);
+    expect(icon.left).toBeGreaterThanOrEqual(name.right);
+    expect(icon.width).toBe(14);
+    expect(icon.right).toBeLessThanOrEqual(cell.right);
+    return [name.left, name.top, getComputedStyle(label).fontSize];
+  };
+  const before = read();
+  await screen.rerender(grid(true));
+  expect(read()).toEqual(before);
+});

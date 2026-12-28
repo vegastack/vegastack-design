@@ -1,4 +1,4 @@
-// @vegastack floating-cell-editor@0.216.0 sha256-tSudxStRLf78caB9hU+6R+P7O/gB0NR9u1WpSRkocTs=
+// @vegastack floating-cell-editor@0.216.0 sha256-g8N4SbquvKkVfOxaFocLG2CL1inZvap2FhGkuDDs1+Y=
 
 "use client";
 
@@ -174,6 +174,23 @@ export function useCellClear(): React.RefObject<boolean> | null {
   return React.useContext(CellClearContext);
 }
 
+/**
+ * Strips the box a control draws around itself (an input, a number field, a combobox): the cell
+ * editor's host is that box. The text stands exactly where the resting cell has it (the display's
+ * 10px, less the host's line), so opening the editor moves nothing. `FieldCellEditor` wears it in a
+ * cell; a grid's own editor gets it with `FloatingCellEditor`'s `bare`.
+ */
+export const cellBareClassName =
+  "[&_[data-slot=input]]:px-2 [&_[data-slot$=picker-trigger]]:ps-1.75 [&_[data-slot$=picker-trigger]>svg]:hidden " +
+  "[&_[data-slot=input]]:border-0 [&_[data-slot=input]]:bg-transparent [&_[data-slot=input]]:shadow-none dark:[&_[data-slot=input]]:bg-transparent " +
+  "[&_[data-slot=input-group]]:border-0 [&_[data-slot=input-group]]:bg-transparent [&_[data-slot=input-group]]:shadow-none dark:[&_[data-slot=input-group]]:bg-transparent " +
+  "[&_[data-slot=input]]:aria-invalid:text-destructive [&_[data-slot=input-group-control]]:aria-invalid:text-destructive " +
+  "[&_[data-slot=input-group-addon]:has([data-slot^=number-field-])]:hidden";
+
+/** `bare`'s own share: a combobox's words start where the cell's do, on the cell's line. */
+const BARE =
+  "[&_[data-slot=input-group-control]]:ps-2 [&>[data-slot=input-group]]:h-(--editor-line)";
+
 /** Props accepted by `FloatingCellEditor`. */
 export interface FloatingCellEditorProps {
   /** The cell as it rests: it keeps drawing while its editor floats over it. */
@@ -216,6 +233,13 @@ export interface FloatingCellEditorProps {
    */
   firstLine?: number;
   /**
+   * The control inside draws no box of its own, and its words start where the cell's do: for an
+   * editor made of a `ComboboxInput` or an `Input`, which would stand as a second frame inside this
+   * one. A `FieldCellEditor` does it itself.
+   * @default false
+   */
+  bare?: boolean;
+  /**
    * The editor surface's extra classes.
    * @default undefined
    */
@@ -244,6 +268,7 @@ export function FloatingCellEditor({
   clearLabel = "Clear",
   clearAt = "end",
   firstLine,
+  bare = false,
   className,
 }: FloatingCellEditorProps) {
   const host = React.useRef<HTMLSpanElement>(null);
@@ -454,6 +479,7 @@ export function FloatingCellEditor({
                 // Opened upwards, what the box is taller by is above it: the last line stays on the cell.
                 className={cn(
                   "flex min-h-(--editor-cell) min-w-0 shrink-0 flex-col group-data-[side=top]/cell-editor:mt-auto",
+                  bare && cn(cellBareClassName, BARE),
                   firstLine !== undefined &&
                     "*:min-h-(--editor-line) *:flex-none",
                   // As much as the resting cell leaves beside its value.

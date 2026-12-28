@@ -23485,9 +23485,14 @@
         }
       ],
       "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "Upstream ships no variant dimension for this component."
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "over",
+            "values": ["window", "content"],
+            "evidence": "packages/ui/registry/ui/dialog.tsx: over prop (OVL-16)"
+          }
+        ]
       },
       "sizes": {
         "status": "observed",
@@ -31092,6 +31097,15 @@
         {
           "name": "useCellClear",
           "kind": "hook",
+          "source": "packages/ui/registry/ui/floating-cell-editor.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "cellBareClassName",
+          "kind": "constant",
           "source": "packages/ui/registry/ui/floating-cell-editor.tsx",
           "ref": {
             "status": "not-applicable",

@@ -2278,7 +2278,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.216.0",
-        "integrity": "sha256-4UtmxGAJ7ELdtt+zWtXOIa6+bhWMgvETEGVUJx+U7D8="
+        "integrity": "sha256-b/RESke/rnwODUEMdCC90tG6HTYVf7AF5AI1qOfAQ/w="
       }
     },
     {
@@ -2309,7 +2309,7 @@
         "whenToUse": "An editor too big for its cell (a long text, a picker, a date) that should open over the cell and keep the cell's own face visible; DataGrid uses it for `editing=\"floating\"`.",
         "whenNotToUse": "A pop-up that is not tied to a cell (Popover), or an editor that fits the cell (EditableCell inline).",
         "version": "0.216.0",
-        "integrity": "sha256-tSudxStRLf78caB9hU+6R+P7O/gB0NR9u1WpSRkocTs="
+        "integrity": "sha256-g8N4SbquvKkVfOxaFocLG2CL1inZvap2FhGkuDDs1+Y="
       }
     },
     {
@@ -3159,7 +3159,7 @@
         "whenToUse": "Modal interactions requiring full attention — confirmations, focused forms, destructive-action prompts. size sm/default/lg/xl steps the width; put long content in DialogBody so the header and footer stay in view.",
         "whenNotToUse": "Non-blocking feedback (Toast), inline contextual content (Popover/Tooltip), or a swipeable bottom panel (Drawer).",
         "version": "0.215.0",
-        "integrity": "sha256-cqcXPE8Hi5RfjZQSnjQOTYZ2iWR1NPXbFnto+gvzN2w="
+        "integrity": "sha256-BJRYnXTEfISfMya59E5xJYnZc0XGf92cnmxIsuhz4nY="
       }
     },
     {
@@ -4294,7 +4294,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.216.0",
-        "integrity": "sha256-tdV7LI9hiBQ0TOESwPK957Zs7pdZzLG3Y7gAbwMfvEw="
+        "integrity": "sha256-4ufIFoUw/0HcVb3HBSYzsBh/B6E0YI0J5X7bIxT4z9A="
       }
     },
     {
@@ -18216,7 +18216,7 @@
         "whenToUse": "A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target.",
         "whenNotToUse": "A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).",
         "version": "0.215.0",
-        "integrity": "sha256-PWL8s0N9QUdMTehQRZ4WXLdo9jw+Uf2/S7yt8PFU9QM="
+        "integrity": "sha256-a8lvBkhguM2vi/3mI6lKJ2hEiR9AY+D8Fh1jZfA/eRA="
       }
     },
     {
@@ -19484,7 +19484,7 @@
         "whenToUse": "A dialog that must also work on a phone: share, members, move, create flows.",
         "whenNotToUse": "A desktop-only modal (Dialog) or a side panel (Drawer; FormDialog takes `layout=\"drawer\"` for a form in one).",
         "version": "0.215.0",
-        "integrity": "sha256-Aan2S7Z020jXneTeKZ+IS3t2CwCC+XFD8Vp/OaIBF3k="
+        "integrity": "sha256-FnGClTLBUJlcdAU4Yrl3fsvcrWOge5zkoFz6eJ4w20k="
       }
     },
     {

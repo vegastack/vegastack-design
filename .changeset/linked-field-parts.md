@@ -1,0 +1,11 @@
+---
+"@vegastack/ui": minor
+---
+
+🔧 `DataGrid`: linked fields
+
+- `iconEnd` on a column: an icon after its name, for where the values come from. A long name is cut before it.
+- `editable.floating.bare` (`FloatingCellEditor bare`): a `ComboboxInput` or an `Input` that is a cell's editor draws no second frame inside the cell's, and its words start where the cell's do.
+- `InlineChip cell`: a chip that is a cell's own value has the values' regular weight and stands on their line. `FieldCell`'s links in a grid use it.
+- `DialogContent over="content"` (and `ResponsiveDialogContent`): in a `Shell`, the dialog and its scrim stand over the page alone; `xl` is 804px wide there.
+- In a `page` grid a column's name has one size with or without a menu or a sort button, so a new column doesn't move once it is added.

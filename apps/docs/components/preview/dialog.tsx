@@ -5,6 +5,14 @@ import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/dialog` (dogfoods the registry) → auto-scanned.
 import { Button } from "@/components/ui/button";
 import {
+  Shell,
+  ShellColumn,
+  ShellColumnHeader,
+  ShellMain,
+  ShellTopBar,
+  ShellTopBarTitle,
+} from "@/components/ui/shell";
+import {
   Dialog,
   DialogBody,
   DialogClose,
@@ -416,6 +424,52 @@ export function dialogLongNames(): ReactNode {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    </Wrapper>
+  );
+}
+
+/** Over the page inside a shell: the side list and the page's bar stay as they are. */
+export function dialogOverContent(): ReactNode {
+  return (
+    <Wrapper
+      className="block h-120 overflow-hidden p-0"
+      style={{ contain: "paint" }}
+    >
+      <Shell
+        fill="parent"
+        column={
+          <ShellColumn label="Library">
+            <ShellColumnHeader title="Library" />
+            <p className="px-2 text-sm">Projects</p>
+          </ShellColumn>
+        }
+      >
+        <ShellTopBar>
+          <ShellTopBarTitle>Projects</ShellTopBarTitle>
+        </ShellTopBar>
+        <ShellMain>
+          <div className="p-4">
+            <Dialog>
+              <DialogTrigger render={<Button variant="outline" />}>
+                Linked tables
+              </DialogTrigger>
+              <DialogContent over="content" size="xl">
+                <DialogHeader>
+                  <DialogTitle>Linked tables</DialogTitle>
+                  <DialogDescription>
+                    The dialog and its scrim stand over the page alone.
+                  </DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                  <DialogClose render={<Button variant="secondary" />}>
+                    Close
+                  </DialogClose>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </div>
+        </ShellMain>
+      </Shell>
     </Wrapper>
   );
 }

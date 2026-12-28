@@ -1,7 +1,8 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
-import { expect, test } from "vitest";
+import { page as browser, userEvent } from "vitest/browser";
+import { expect, onTestFinished, test } from "vitest";
+import geometryCss from "../../test/geometry.css?inline";
 import { Button } from "./button";
 import {
   Dialog,
@@ -200,4 +201,58 @@ test("focus is trapped in a long dialog and returns to the trigger on Escape", a
   await userEvent.keyboard("{Escape}");
   await waitForClosed();
   await expect.poll(() => document.activeElement).toBe(trigger.element());
+});
+
+test('over="content": the scrim and the popup stand over the page alone, and follow it', async () => {
+  await browser.viewport(1200, 800);
+  onTestFinished(() => browser.viewport(414, 896));
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  const page = document.createElement("div");
+  page.dataset.slot = "shell-content";
+  page.style.cssText =
+    "position:fixed;top:60px;left:120px;right:0;bottom:0;overflow:auto";
+  document.body.append(page);
+  onTestFinished(() => {
+    sheet.remove();
+    page.remove();
+  });
+  await render(
+    <Subject defaultOpen contentProps={{ over: "content", size: "xl" }} />,
+  );
+  const over = () => {
+    const scrim = bySlot("dialog-overlay")!.getBoundingClientRect();
+    const popup = bySlot("dialog-content")!.getBoundingClientRect();
+    const at = page.getBoundingClientRect();
+    return (
+      [
+        scrim.left - at.left,
+        scrim.top - at.top,
+        scrim.width - at.width,
+        scrim.height - at.height,
+        popup.left + popup.right - at.left - at.right,
+        popup.width - Math.min(804, at.width - 32),
+      ].every((off) => Math.abs(off) <= 1) || [scrim, popup, at]
+    );
+  };
+  await expect.poll(over).toBe(true);
+  page.style.left = "500px";
+  await expect.poll(over).toBe(true);
+});
+
+test('over="content" without a shell stands over the window', async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  await render(<Subject defaultOpen contentProps={{ over: "content" }} />);
+  const scrim = bySlot("dialog-overlay")!.getBoundingClientRect();
+  // Less the strip a scroll lock may keep for the page's scrollbar.
+  expect(scrim.left).toBe(0);
+  expect(scrim.width).toBeGreaterThan(window.innerWidth - 20);
+  expect(scrim.height).toBe(window.innerHeight);
+  const popup = bySlot("dialog-content")!.getBoundingClientRect();
+  expect(popup.width).toBeGreaterThan(200);
+  expect(popup.top).toBeGreaterThan(0);
 });

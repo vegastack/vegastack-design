@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.216.0 sha256-4UtmxGAJ7ELdtt+zWtXOIa6+bhWMgvETEGVUJx+U7D8=
+// @vegastack data-grid@0.216.0 sha256-b/RESke/rnwODUEMdCC90tG6HTYVf7AF5AI1qOfAQ/w=
 
 "use client";
 
@@ -289,6 +289,12 @@ export type DataGridEditor<T> =
          * leaves it.
          */
         dismissOnPress?: boolean;
+        /**
+         * The control draws no box of its own inside the cell's: for an editor made of a
+         * `ComboboxInput` or an `Input` (`FloatingCellEditor bare`). A `FieldCellEditor` needs none.
+         * @default false
+         */
+        bare?: boolean;
       };
     };
 
@@ -302,6 +308,12 @@ export interface DataGridColumn<T> extends DataTableColumnLayout {
    * @default undefined
    */
   icon?: React.ReactNode;
+  /**
+   * An icon after the header label: where the column's values come from (another table's own glyph,
+   * in its colour). It never gives way to a long name, which is cut before it. Decorative, as `icon`.
+   * @default undefined
+   */
+  iconEnd?: React.ReactNode;
   /**
    * Cell content. Rendered as a component ELEMENT (hooks are safe here —
    * unlike `DataList.render`, which is invoked as a plain function).
@@ -1973,6 +1985,7 @@ function GridCellImpl<T>({
           render: (props) => (
             <FloatingCellEditor
               size={floating.size}
+              bare={floating.bare}
               onDismiss={floating.dismissOnPress ? props.cancel : undefined}
               clearLabel={`Clear ${placed.label}`}
               clearAt={columnAlign(column) === "end" ? "start" : "end"}
@@ -2726,26 +2739,30 @@ function GridHeadCellImpl<T>({
     () => (itemRef ? mergeRefs(itemRef, register) : register),
     [itemRef, register],
   );
-  const icon =
-    column.icon != null ? (
+  const glyph = (slot: string, node: React.ReactNode) =>
+    node != null ? (
       <span
         aria-hidden
-        data-slot="data-grid-head-icon"
+        data-slot={slot}
         className="inline-flex shrink-0 text-muted-foreground [&_svg]:size-3.5"
       >
-        {column.icon}
+        {node}
       </span>
     ) : null;
+  const icon = glyph("data-grid-head-icon", column.icon);
   const text = (
-    <span
-      data-slot="data-grid-head-label"
-      className={cn(fixed && "min-w-0 truncate")}
-      title={
-        fixed && typeof column.header === "string" ? column.header : undefined
-      }
-    >
-      {column.header}
-    </span>
+    <>
+      <span
+        data-slot="data-grid-head-label"
+        className={cn(fixed && "min-w-0 truncate")}
+        title={
+          fixed && typeof column.header === "string" ? column.header : undefined
+        }
+      >
+        {column.header}
+      </span>
+      {glyph("data-grid-head-icon-end", column.iconEnd)}
+    </>
   );
   // A header with a menu is ONE button (UX-12): the whole label opens the menu, which holds the
   // sort. The active sort still shows as a glyph; a chevron fades in on hover and focus.
@@ -2770,9 +2787,9 @@ function GridHeadCellImpl<T>({
       aria-hidden
       data-slot="data-grid-head-chevron"
       className={cn(
-        // Over the name in either order; a sorted column's arrow is never covered.
+        // Over the name in either order; a sorted column's arrow or an end icon is never covered.
         "relative z-1 flex min-w-0 basis-4.5 pointer-coarse:shrink-0",
-        direction ? "shrink-0" : "shrink-[9999]",
+        direction || column.iconEnd != null ? "shrink-0" : "shrink-[9999]",
         align === "end" ? "-me-1 justify-start" : "-ms-1 justify-end",
       )}
     >
@@ -2862,7 +2879,10 @@ function GridHeadCellImpl<T>({
       align={align}
       label={typeof column.header === "string" ? column.header : undefined}
       tabIndex={-1}
-      className={cn(fixed && "min-w-0 max-w-full")}
+      className={cn(
+        fixed && "min-w-0 max-w-full",
+        "group-data-page/grid:text-small",
+      )}
     >
       {icon}
       {text}
@@ -2932,6 +2952,9 @@ function GridHeadCellImpl<T>({
         ref={handleRef}
         className={cn(
           "flex min-w-0 items-center gap-1",
+          // A name with no button is set as one with a menu: a column that gets its menu later (a
+          // field still being added) doesn't move.
+          !menuButton && !sortable && "gap-1.5 group-data-page/grid:text-small",
           align === "end" && "justify-end",
           align === "center" && "justify-center",
           // An editable column's values sit inside the editor's 10px inset: its name takes the
@@ -6278,11 +6301,12 @@ export function DataGrid<T>({
     const { min, max } = columnResizeBounds(p.column);
     // Around a value: its cell's own inset and lines (none where the value brings its inset). Around
     // the name: the header's inset; the sort glyph or the menu chevron when the header has one, and
-    // the type icon when it has that.
+    // the icons it has at either end.
     const chrome =
       (viewport.closest("[data-embedded]") ? 22 : 20) +
       (p.column.sortable || p.column.headerMenu ? 24 : 0) +
-      (p.column.icon != null ? 18 : 0);
+      (p.column.icon != null ? 18 : 0) +
+      (p.column.iconEnd != null ? 20 : 0);
     const around = (cell: HTMLElement) => {
       const style = getComputedStyle(cell);
       return [

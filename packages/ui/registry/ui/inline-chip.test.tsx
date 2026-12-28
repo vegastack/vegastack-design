@@ -1,6 +1,7 @@
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
+import geometryCss from "../../test/geometry.css?inline";
 import {
   InlineChip,
   InlineChipProvider,
@@ -235,4 +236,35 @@ test("inlineChipHeadingText: a renamed record reads its current name, not the st
       resolver,
     ),
   ).toBe("Plan @Launch plan");
+});
+
+test("cell: a chip's words stand on the line of the cells beside it, and its row grows by nothing", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const base = (text: string) => (
+    <span>
+      {text}
+      <i data-base={text} className="inline-block size-0" />
+    </span>
+  );
+  await render(
+    <div data-testid="row" className="flex items-center gap-4 py-1.5 text-sm">
+      {base("plain")}
+      <span className="flex items-center">
+        <InlineChip
+          cell
+          kind="record"
+          label={base("chip") as unknown as string}
+        />
+      </span>
+    </div>,
+  );
+  const line = (name: string) =>
+    document.querySelector(`[data-base="${name}"]`)!.getBoundingClientRect()
+      .bottom;
+  expect(line("chip")).toBeCloseTo(line("plain"), 1);
+  const row = document.querySelector<HTMLElement>("[data-testid=row]")!;
+  expect(row.offsetHeight).toBeLessThanOrEqual(35);
 });
