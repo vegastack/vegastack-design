@@ -833,7 +833,14 @@ function tabbables(root: HTMLElement): HTMLElement[] {
     ...root.querySelectorAll<HTMLElement>(
       "a[href], button:not(:disabled), input:not(:disabled):not([type=hidden]), select:not(:disabled), textarea:not(:disabled), [tabindex]",
     ),
-  ].filter((node) => node.tabIndex >= 0 && node.checkVisibility());
+  ].filter(
+    (node) =>
+      node.tabIndex >= 0 &&
+      // A disabled or inert control takes no keys, whatever its tabindex says.
+      !node.matches(":disabled, [aria-disabled='true']") &&
+      !node.closest("[inert]") &&
+      node.checkVisibility(),
+  );
 }
 
 /** The element behind an `anchor`, for the focus to come back to (a point has none). */
