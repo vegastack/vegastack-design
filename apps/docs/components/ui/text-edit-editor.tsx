@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.218.0 sha256-GkXkg1GOu7wpo3eee3x01wu+VGoYC9AhgSMZglS89/E=
+// @vegastack text-edit@0.218.0 sha256-zn4ecTTGniuJVSmOG8ex00b/rbAbMIShOueK63yupaI=
 
 "use client";
 
@@ -17976,7 +17976,13 @@ export function TextEditEditor({
         document.querySelector<HTMLElement>(
           "[data-slot=text-edit-dock] [data-slot=text-edit-bubble-menu]",
         ),
-      ].find((each) => each?.isConnected && each.getClientRects().length > 0);
+      ].find(
+        (each) =>
+          each?.isConnected &&
+          each.getClientRects().length > 0 &&
+          // The plugin hides a clipped bubble without taking it away (visibility inherits).
+          getComputedStyle(each).visibility !== "hidden",
+      );
       const first = bar?.querySelector<HTMLElement>(
         "button:not([disabled]),[role=button]:not([aria-disabled=true])",
       );
