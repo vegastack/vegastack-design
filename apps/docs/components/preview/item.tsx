@@ -506,6 +506,46 @@ export function itemLink(): ReactNode {
   );
 }
 
+export function itemStates(): ReactNode {
+  const row = (title: string, description: string) => (
+    <>
+      <ItemContent>
+        <ItemTitle>{title}</ItemTitle>
+        <ItemDescription>{description}</ItemDescription>
+      </ItemContent>
+      <ItemActions>
+        <ChevronRightIcon className="size-4" />
+      </ItemActions>
+    </>
+  );
+  // The pointer's own hover and press; the second of each pair holds that step for the eye.
+  return (
+    <Wrapper className="flex-col items-stretch">
+      <div className="mx-auto flex w-full max-w-md flex-col gap-2">
+        <Item render={<a href="#item-states" />}>
+          {row("A link", "At rest. Hover and press lay the shared step on it.")}
+        </Item>
+        <Item render={<a href="#item-states" />} className="layer-hover">
+          {row("A link, hovered or pressed", "The same step for both.")}
+        </Item>
+        <Item render={<button type="button" />} className="text-start">
+          {row("A button", "At rest. It answers as a link does.")}
+        </Item>
+        <Item
+          render={<button type="button" />}
+          className="text-start layer-hover"
+        >
+          {row("A button, hovered or pressed", "The same step for both.")}
+        </Item>
+        <Item render={<button type="button" disabled />} className="text-start">
+          {row("A disabled button", "No step.")}
+        </Item>
+        <Item>{row("A plain row", "Nothing to press, so no step.")}</Item>
+      </div>
+    </Wrapper>
+  );
+}
+
 const CHECKLIST = [
   { id: "profile", title: "Complete your profile", done: true },
   { id: "invite", title: "Invite your team", done: true },

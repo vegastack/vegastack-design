@@ -1,4 +1,4 @@
-// @vegastack milestone-list@0.215.0 sha256-BVDvgTbcG1D71q/UHabbLnMSEa7h/bR90+3T9jbub+s=
+// @vegastack milestone-list@0.215.0 sha256-eXpJS7smHB27YXRfeoCN9rI0zkqrYrdX5nsSpbdLm1w=
 
 "use client";
 
@@ -6,11 +6,13 @@ import * as React from "react";
 import { Plus, TriangleAlert } from "lucide-react";
 import { cn, mergeRefs } from "@vegastack/design";
 import { addRowButtonProps, addRowHangClasses } from "@/lib/add-row";
+import { loadPart } from "@/lib/load-part";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { RowAction } from "@/components/ui/data-table-parts";
+import type { DatePickerProps } from "@/components/ui/date-picker";
 import { SortableList } from "@/components/ui/sortable-list";
 import { TruncatedText } from "@/components/ui/truncated-text";
 import {
@@ -43,10 +45,36 @@ No data here: the host owns the order, the names and the empty state's words (`e
 --- */
 
 /** The calendar loads with the first editable list, never with a plain one. */
-const LazyDatePicker = React.lazy(async () => {
-  const { DatePicker } = await import("@/components/ui/date-picker");
-  return { default: DatePicker };
-});
+const LazyDatePicker = loadPart(
+  async () => (await import("@/components/ui/date-picker")).DatePicker,
+  {
+    loading: (props) => <DateText {...props} />,
+    // The date stays readable beside it.
+    failed: ({ again, busy }, props) => (
+      <span className="flex shrink-0 items-center">
+        <DateText {...props} />
+        <Button
+          variant="ghost"
+          size="xs"
+          loading={busy}
+          aria-label="Couldn’t load the calendar. Try again"
+          onClick={again}
+        >
+          Try again
+        </Button>
+      </span>
+    ),
+  },
+);
+
+/** The date alone, while its picker isn't there. */
+function DateText({ value, renderValue, placeholder }: DatePickerProps) {
+  return (
+    <span className="flex h-7 shrink-0 items-center px-2 text-muted-foreground tabular-nums">
+      {value ? renderValue?.(value) : placeholder}
+    </span>
+  );
+}
 
 /** Where a milestone stands: done, still open, or open past its date. */
 export type MilestoneState = "done" | "open" | "late";
@@ -456,27 +484,19 @@ function DateChip({
   labels: MilestoneListLabels;
 }) {
   return (
-    <React.Suspense
-      fallback={
-        <span className="flex h-7 shrink-0 items-center px-2 text-muted-foreground tabular-nums">
-          {date ? formatDate(date) : labels.setDate}
-        </span>
+    <LazyDatePicker
+      variant="chip"
+      align="end"
+      clearable
+      aria-label={
+        date ? `${labels.date(name)}, ${formatDate(date)}` : labels.date(name)
       }
-    >
-      <LazyDatePicker
-        variant="chip"
-        align="end"
-        clearable
-        aria-label={
-          date ? `${labels.date(name)}, ${formatDate(date)}` : labels.date(name)
-        }
-        placeholder={labels.setDate}
-        value={toDay(date)}
-        onValueChange={(day) => onChange(day ? toIso(day) : null)}
-        renderValue={(day) => formatDate(toIso(day))}
-        className="shrink-0 text-muted-foreground tabular-nums"
-      />
-    </React.Suspense>
+      placeholder={labels.setDate}
+      value={toDay(date)}
+      onValueChange={(day) => onChange(day ? toIso(day) : null)}
+      renderValue={(day) => formatDate(toIso(day))}
+      className="shrink-0 text-muted-foreground tabular-nums"
+    />
   );
 }
 

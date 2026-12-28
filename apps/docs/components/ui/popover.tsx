@@ -1,4 +1,4 @@
-// @vegastack popover@0.216.0 sha256-HmBJF4W0WxmVNUrIiM1uNw45bTOAPiGPCdjawBlwFYA=
+// @vegastack popover@0.216.0 sha256-ehf/OOoyvYaYCzRHHnf6EHL1LGCKjWbPMoA2v7C4Yis=
 
 "use client";
 
@@ -23,11 +23,13 @@ function PopoverTrigger({ onFocus, ...props }: PopoverPrimitive.Trigger.Props) {
   );
 }
 
-/** A popover's width: 288px by default, 320 (`md`), 384 within the window (`lg`), or its content's own up to 320 (`fit`). */
+/** A popover's width: 288px by default, 320 (`md`), 384 within the window (`lg`), 392 for a floating list (`panel`), or its content's own up to 320 (`fit`). */
 const POPOVER_SIZES = {
   default: "w-72",
   md: "w-80",
   lg: "w-96 max-w-[calc(100vw-2rem)]",
+  // A list one reads beside the page: rounder corners and the wide drop.
+  panel: "w-98 max-w-[calc(100vw-2rem)]",
   fit: "w-auto max-w-80",
 } as const;
 
@@ -57,7 +59,8 @@ function PopoverContent({
   > & {
     /**
      * The popover's width: `default` 288px, `md` 320px, `lg` 384px (never wider than the window
-     * less 2rem), `fit` its content's own width up to 320px.
+     * less 2rem), `panel` 392px with 20px corners and a wide, soft shadow (a list that floats over
+     * the page), `fit` its content's own width up to 320px.
      * @default "default"
      */
     size?: keyof typeof POPOVER_SIZES;
@@ -98,6 +101,7 @@ function PopoverContent({
             // scrolls whole. With more room on the trigger's other side it opens there.
             "relative empty:invisible max-h-(--available-height) overflow-x-hidden overflow-y-auto",
             "z-50 flex origin-(--transform-origin) flex-col gap-2.5 overscroll-contain rounded-card bg-popover p-2.5 text-sm wrap-break-word text-popover-foreground shadow-md border border-popover-border surface-popup outline-hidden data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
+            size === "panel" && "rounded-bubble shadow-panel",
             className,
           )}
           {...props}
@@ -167,11 +171,21 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
+function PopoverTitle({
+  className,
+  size = "default",
+  ...props
+}: PopoverPrimitive.Title.Props & {
+  /** `lg`: the title of a `panel`, 16px and semibold. @default "default" */
+  size?: "default" | "lg";
+}) {
   return (
     <PopoverPrimitive.Title
       data-slot="popover-title"
-      className={cn("font-medium", className)}
+      className={cn(
+        size === "lg" ? "text-base font-semibold" : "font-medium",
+        className,
+      )}
       {...props}
     />
   );

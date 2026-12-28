@@ -41,6 +41,7 @@ shadcn's `neutral` base, verbatim except for the two rows the register marks **o
 | `bg-nav-selected` / `text-nav-selected-foreground` / `-icon`                     | the selected row of navigation only                                |
 | `text-check` / `bg-mark` / `bg-ink text-ink-foreground`                          | done checks, highlights, neutral solids: no accent changes them    |
 | `bg-paper-mark mix-blend-multiply`                                               | the marked line on a picture of a paper, one yellow in both themes |
+| `bg-comment-mark/21`, open `/53`                                                 | the amber under a comment's words                                  |
 | `bg-secondary` / `text-secondary-foreground`                                     | the soft neutral fill                                              |
 | `bg-muted` / `text-muted-foreground`                                             | wells, tracks, skeletons; and the secondary ink                    |
 | `bg-accent` / `text-accent-foreground`                                           | the hover wash                                                     |

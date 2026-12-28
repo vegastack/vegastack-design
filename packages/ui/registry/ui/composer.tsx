@@ -1,4 +1,4 @@
-// @vegastack composer@0.215.0 sha256-vrkgZR56MZNNvlBs5SigBr9qFpP4+tBjGw5PonVhuDw=
+// @vegastack composer@0.215.0 sha256-0NPyhYe2MgMiiYzsFB3PSpgyd0SZUqo8y3Xg33KXY2g=
 
 "use client";
 
@@ -792,6 +792,8 @@ export function Composer({
     if (!sendOpen || (behind && !queues)) return;
     if (!sendable(text) && (behind || !filesSend)) return;
     if (box.current?.pendingUploads()) return;
+    // Beside a restored draft: words the editor hasn't taken yet would be lost with it.
+    if (box.current?.pendingInput()) return;
     const value = sendable(text);
     // What failed goes back ahead of what came after it, and the caret with it, unless the person
     // has gone on to another field.

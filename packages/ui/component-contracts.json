@@ -12,12 +12,12 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 959,
+    "totalRegistryItems": 960,
     "components": 343,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
-    "libs": 46,
+    "libs": 47,
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
@@ -18611,6 +18611,25 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "CommentPopoverHeader",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/comment-margin.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "div",
+            "rationale": "Source forwards the ref to this JSX/Base UI render target."
+          }
+        },
+        {
+          "name": "CommentPopoverHeaderProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/comment-margin.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
@@ -18626,7 +18645,13 @@
       "states": {
         "behavior": {
           "status": "covered",
-          "values": ["stacked", "active-aligned", "orphan-skipped", "popover"],
+          "values": [
+            "stacked",
+            "active-aligned",
+            "orphan-skipped",
+            "popover",
+            "beside"
+          ],
           "evidence": "packages/ui/registry/ui/comment-margin.tsx + packages/ui/registry/ui/comment-margin.test.tsx"
         },
         "accessibility": {
@@ -18697,6 +18722,15 @@
             {
               "name": "data-slot",
               "values": ["comment-popover"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "CommentPopoverHeader": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["comment-popover-header"]
             }
           ],
           "cssVariables": []
@@ -19026,6 +19060,7 @@
             "compact",
             "stream",
             "plain-thread",
+            "panel-thread",
             "folded-replies",
             "resting"
           ],
@@ -19104,7 +19139,8 @@
         "focusReply opens the reply with the caret in it once, and never takes it from a field in use",
         "On touch every action of a plain comment is in the ⋯ its long press opens; from any thread's ⋯, Reply leaves the caret in the box",
         "A plain comment's text can always be copied on touch, and a mouse there reaches the ⋯",
-        "Edit in the ⋯ keeps the caret in the edit box while its editor loads, inside a popover too"
+        "Edit in the ⋯ keeps the caret in the edit box while its editor loads, inside a popover too",
+        "In a panel thread with a height limit only the comments scroll: the reply box is always in sight, and so is one's own new reply"
       ],
       "testFiles": [
         "packages/ui/registry/ui/comments-focus.test.tsx",
@@ -19191,6 +19227,10 @@
         "CommentComposer": {
           "attributes": [
             {
+              "name": "data-rest-keep",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": [
                 "comment-composer",
@@ -19254,6 +19294,7 @@
                 "comment-thread-reply-hint",
                 "comment-thread-reply-note",
                 "comment-thread-resolved",
+                "comment-thread-scroll",
                 "comment-thread-working"
               ]
             },
@@ -22847,7 +22888,9 @@
         "@vegastack/relative-time",
         "@vegastack/input",
         "@vegastack/toggle-group",
-        "@vegastack/field-trigger"
+        "@vegastack/field-trigger",
+        "@vegastack/load-part",
+        "@vegastack/list-error"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -30911,7 +30954,9 @@
         "@vegastack/use-media-query",
         "@vegastack/add-filter-menu",
         "@vegastack/select",
-        "@vegastack/panel-row"
+        "@vegastack/panel-row",
+        "@vegastack/load-part",
+        "@vegastack/list-error"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -42603,7 +42648,8 @@
         "@vegastack/truncated-text",
         "@vegastack/use-drag-reorder",
         "@vegastack/input",
-        "@vegastack/date-picker"
+        "@vegastack/date-picker",
+        "@vegastack/load-part"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -63524,7 +63570,9 @@
         "@vegastack/use-overflow",
         "@vegastack/icon-tile",
         "@vegastack/skeleton",
-        "@vegastack/spinner"
+        "@vegastack/spinner",
+        "@vegastack/load-part",
+        "@vegastack/list-error"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -90958,6 +91006,91 @@
         "preview": "exempt",
         "vrt": "exempt"
       }
+    },
+    {
+      "name": "load-part",
+      "registryType": "registry:lib",
+      "title": "Load Part",
+      "summary": "A part whose code loads when it first renders: a failed load stays in its place with a way to try again, instead of taking the page with it.",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/load-part.ts"],
+      "publicSymbols": [
+        {
+          "name": "loadPart",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/load-part.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "function symbols do not expose a rendered DOM instance or ref contract."
+          }
+        },
+        {
+          "name": "LoadPartMiss",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/load-part.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": [],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["loading", "loaded", "failed", "retrying"],
+          "evidence": "One lazy per attempt; a failed one resolves to the caller's stand-in."
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "The stand-in is the caller's (ListError announces itself)."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM of its own."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": [],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      },
+      "testFiles": ["packages/ui/registry/lib/load-part.test.tsx"],
+      "invariants": [
+        "A part that couldn't load leaves the page and what was typed, and loads on Try again"
+      ]
     },
     {
       "name": "quiet-focus",
