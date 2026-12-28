@@ -1,4 +1,4 @@
-// @vegastack page-editor-01@0.208.1 sha256-7j+1bVWX1/Z8ITj8eotW18vsq71C+KolSNLjaJwmMz0=
+// @vegastack page-editor-01@0.215.0 sha256-gvFyTj4Grb/LYjOcKU60BtLnjrwOatHdI2DecuBZD58=
 
 "use client";
 

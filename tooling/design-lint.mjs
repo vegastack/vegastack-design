@@ -490,8 +490,10 @@ function importantModifierTokens(lit) {
 // `media-dock-timeline` draws the recording's waveform as one path: a data graphic, not an icon.
 // `status-glyph` draws two state marks lucide has no glyph for: the done disc with its check cut out,
 // in the phone app's own geometry (operator, 2026-12-24), and the needs-you ring with its dot.
+// `toast` draws a progress toast's ring as it fills (API-29, table header review TBH-13): a data
+// graphic like `project-ring`'s, not an icon.
 const SVG_GRAPHIC_ALLOWLIST =
-  /(?:^|\/)(?:empty|workflow-icon|qr-code|kpi-card|status-glyph|text-spinner|agent-face|chart-view|stack-bar|project-ring|illustration|media-dock-timeline)\.tsx$/;
+  /(?:^|\/)(?:empty|workflow-icon|qr-code|kpi-card|status-glyph|text-spinner|agent-face|chart-view|stack-bar|project-ring|illustration|media-dock-timeline|toast)\.tsx$/;
 
 /**
  * `icon-button-name`'s host escape hatch (Batch 4 of the shadcn reset, 2026-09-18).

@@ -4366,6 +4366,15 @@
   }
 }
 
+/* API-29 (table header review TBH-13): a toast stands clear of the page, white on white included: a
+   near 9% drop and a deeper 28% one pulled in by its spread. The same in dark, where the toast's
+   own edge already draws it and the drop only deepens the ground under it. */
+@utility shadow-toast {
+  box-shadow:
+    0 10px 15px -3px oklch(0 0 0 / 0.09),
+    0 14px 34px -14px oklch(0 0 0 / 0.28);
+}
+
 /* DS-2.15: a pinned footer lifts the Toaster so a toast never covers it. A footer that stays on
    screen carries `data-toaster-lift` (MultiStepForm's sticky actions count); the Toaster reads
    `--toaster-offset-bottom`. */

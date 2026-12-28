@@ -366,6 +366,37 @@ test("Enter typed right after a name picks who it finds, never a row of the list
     .toEqual([[DIRECTORY.find((person) => person.name === "Asha Rao")]]);
 });
 
+test("while a search runs no earlier person is highlighted, and an arrow then Enter waits for who it finds", async () => {
+  const onChange = vi.fn();
+  let answer = () => {};
+  const slow: PeoplePickerSearch = async (query, context) => {
+    if (query) await new Promise<void>((done) => (answer = done));
+    return search(query, context);
+  };
+  const screen = await render(<Single searchFn={slow} onChange={onChange} />);
+  await screen.getByRole("button", { name: "Owner" }).click();
+  const earlier = screen.getByRole("option", { name: /Asha Rao/ });
+  await expect.element(earlier).toBeVisible();
+  await screen.getByRole("combobox", { name: "Search people" }).click();
+  await userEvent.keyboard("dev");
+  await expect.element(earlier).toBeVisible();
+  const highlighted = () =>
+    [...document.querySelectorAll('[role="option"][data-selected="true"]')].map(
+      (row) => row.textContent,
+    );
+  await expect
+    .poll(() => highlighted().filter((name) => !/dev/i.test(name!)))
+    .toEqual([]);
+  await userEvent.keyboard("{ArrowDown}{Enter}");
+  expect(onChange).not.toHaveBeenCalled();
+  await expect
+    .poll(() => {
+      answer();
+      return onChange.mock.calls.map(([person]) => person.name);
+    })
+    .toEqual([expect.stringMatching(/^Dev/)]);
+});
+
 test("Enter picks nobody when the search fails, or finds nobody beside a leading option", async () => {
   const onChange = vi.fn();
   const me: PeoplePickerOption = { id: "me", name: "Me" };

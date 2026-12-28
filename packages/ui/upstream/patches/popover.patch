@@ -10,6 +10,10 @@
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
 #     `PopoverContent`'s `collisionPadding` prop defaults to it.
+#   OVL-29: a popup that holds more room than it fills (`data-held`, a cell's editor opened upwards) lets
+#     presses on the rest through its positioner.
+#   MOT-16: `transition-none`, so the opening and closing durations run those animations alone and not every
+#     other change of the popup's size or visibility.
 #   MOT-16 (Regent operator 2026-12-15, polish L6): the popup enters on `instant` (100ms, TBH-7) with `enter` and
 #     leaves on `quick-exit` with `exit` (upstream's `duration-100`), scales from .98 not .95 and
 #     slides 4px (`-1`, not `-2`) from its trigger, about `--transform-origin`.
@@ -148,7 +152,12 @@ index 3e7ac5f..02bc4cc 100644
 +          collisionBoundary === "page" ? pageBoundary() : collisionBoundary
 +        }
 +        collisionPadding={collisionPadding}
-+        className={cn("isolate z-50", themeScope)}
++        // A panel that holds more room than it fills (`data-held`, a cell's editor) lets presses on the
++        // rest through.
++        className={cn(
++          "isolate z-50 has-[>[data-held]]:pointer-events-none",
++          themeScope,
++        )}
        >
          <PopoverPrimitive.Popup
            data-slot="popover-content"
@@ -156,6 +165,10 @@ index 3e7ac5f..02bc4cc 100644
 -            "z-50 flex w-72 origin-(--transform-origin) flex-col gap-2.5 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
 -            className
 +            POPOVER_SIZES[size],
++            // It moves by its opening and closing animation alone. Their duration would otherwise run
++            // every other change too: a box given a height grew into it, and a panel whose content
++            // comes a moment later (`empty:invisible`) was still hidden as that content took focus.
++            "transition-none",
 +            // Never taller than the part of the screen that is in sight: above a phone's keyboard a
 +            // list in it scrolls and its search field stays, and a panel without a list of its own
 +            // scrolls whole. With more room on the trigger's other side it opens there.
