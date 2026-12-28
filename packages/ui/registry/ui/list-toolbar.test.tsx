@@ -510,6 +510,46 @@ test.each([
   },
 );
 
+test.each([390, 600, 768])(
+  "a query left in the field at %i: the field stays inside the start box, two fifths of it where there is no room for 240",
+  async (width) => {
+    await page.viewport(1440, 900);
+    onTestFinished(() => page.viewport(414, 896));
+    const views = ["All requests", "Open", "By status", "My requests"].map(
+      (label) => ({ value: label, label }),
+    );
+    const screen = await render(
+      <div style={{ width }}>
+        <ListToolbar
+          tabsPlacement="inline"
+          tabs={<ScopeTabs label="Views" items={views} onCreate={() => {}} />}
+          // A query holds the field open; the focus is elsewhere.
+          search={{ value: "oak", onValueChange: () => {}, placeholder: "Search" }}
+          filter={{}}
+          sort={{ content: null }}
+          display={<span />}
+          primary={<button type="button">New row</button>}
+        />
+      </div>,
+    );
+    const q = (slot: string) =>
+      document.querySelector<HTMLElement>(`[data-slot="${slot}"]`);
+    await expect.poll(() => q("list-toolbar-search")?.offsetWidth).toBeGreaterThan(0);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    const start = q("list-toolbar-start")!.getBoundingClientRect();
+    const field = q("list-toolbar-search")!.getBoundingClientRect();
+    expect(field.right).toBeLessThanOrEqual(start.right + 0.5);
+    expect(field.left).toBeGreaterThanOrEqual(start.left - 0.5);
+    if (start.width < 408) {
+      expect(field.width).toBeLessThanOrEqual(start.width * 0.4 + 0.5);
+    } else {
+      expect(field.width).toBeGreaterThanOrEqual(240);
+    }
+    await screen.unmount();
+  },
+);
+
 test("inline views keep their places when the search opens: only those without room go into +N, and come back", async () => {
   await page.viewport(1440, 900);
   onTestFinished(() => page.viewport(414, 896));
