@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu@0.215.0 sha256-rbCYdizxzYc15MLKFySaLiKkrxYfUesA7dO+3Zvy1zM=
+// @vegastack dropdown-menu@0.215.0 sha256-ly4bA/uw1Bl5GGM3xd4zkjmxw5hUaxVWkH5EvG7mtIc=
 
 "use client";
 
@@ -161,7 +161,9 @@ function DropdownMenuContent({
             onBlur={(event) => {
               if (isField(event.target)) setFieldFocused(false);
             }}
-            className="relative min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain scroll-fade-y scroll-py-6"
+            // Across the menu's inset, which it gives back inside: a separator's line reaches the
+            // menu's edges instead of being clipped 5px short of them.
+            className="relative -mx-1.25 min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain px-1.25 scroll-fade-y scroll-py-6"
           >
             {children}
             {loading ? (

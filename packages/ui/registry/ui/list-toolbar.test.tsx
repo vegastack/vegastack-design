@@ -524,7 +524,11 @@ test.each([390, 600, 768])(
           tabsPlacement="inline"
           tabs={<ScopeTabs label="Views" items={views} onCreate={() => {}} />}
           // A query holds the field open; the focus is elsewhere.
-          search={{ value: "oak", onValueChange: () => {}, placeholder: "Search" }}
+          search={{
+            value: "oak",
+            onValueChange: () => {},
+            placeholder: "Search",
+          }}
           filter={{}}
           sort={{ content: null }}
           display={<span />}
@@ -534,7 +538,9 @@ test.each([390, 600, 768])(
     );
     const q = (slot: string) =>
       document.querySelector<HTMLElement>(`[data-slot="${slot}"]`);
-    await expect.poll(() => q("list-toolbar-search")?.offsetWidth).toBeGreaterThan(0);
+    await expect
+      .poll(() => q("list-toolbar-search")?.offsetWidth)
+      .toBeGreaterThan(0);
     await new Promise((resolve) => requestAnimationFrame(resolve));
     await new Promise((resolve) => requestAnimationFrame(resolve));
     const start = q("list-toolbar-start")!.getBoundingClientRect();

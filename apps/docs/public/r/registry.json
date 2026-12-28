@@ -2791,7 +2791,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.215.0",
-        "integrity": "sha256-H2HdGJOGcC77Q75Ua6I6z07Imygl2oUs5Y+OCsjE3IA="
+        "integrity": "sha256-MF79VlGMiEaGWiK73mcKq72HuDRdL9BfSklBq72aMb4="
       }
     },
     {
@@ -4110,7 +4110,7 @@
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
         "version": "0.215.0",
-        "integrity": "sha256-rbCYdizxzYc15MLKFySaLiKkrxYfUesA7dO+3Zvy1zM="
+        "integrity": "sha256-ly4bA/uw1Bl5GGM3xd4zkjmxw5hUaxVWkH5EvG7mtIc="
       }
     },
     {
