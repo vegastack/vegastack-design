@@ -9,6 +9,21 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.217.3] — December 28, 2026
+
+<!-- assembled from 2 changesets: 5c79a92572d4 -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.217.2 → 0.217.3.
+
+### 🐛 Fixed
+
+- **Edit in a comment’s ⋯ keeps the caret in the edit box.** While the box’s editor came in, focus stood nowhere for a moment. The closing menu took that as its cue and gave focus to a button, inside a popover to the one that opened it, and typed letters were lost. The menu now leaves focus with the box, and the caret stands after the text on a page’s first edit too.
+  [`c6e5266`](https://github.com/VegaStack/vegastack-design/commit/c6e5266)
+- **The first press in a `TextEdit` counts like any other.** The editor replaced the text while the mouse button was still down, so the browser sent no click: an open popover stayed open, and what the first drag selected was lost. The text now stays until the press is over. The click is heard outside, and the selection carries over into the editor. <kbd>⌘ A</kbd> pressed before the editor is in holds too, wherever the text begins and ends: what you type replaces it instead of standing beside it.
+  [`c6e5266`](https://github.com/VegaStack/vegastack-design/commit/c6e5266)
+
 ## [0.217.2] — December 28, 2026
 
 <!-- assembled from 1 changeset: 7a42b92879d9 -->

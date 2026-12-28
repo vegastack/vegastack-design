@@ -1,5 +1,13 @@
 # @vegastack/ui
 
+## 0.217.3
+
+### Patch Changes
+
+- [#1345](https://github.com/vegastack/vegastack-design/pull/1345) [`c6e5266`](https://github.com/vegastack/vegastack-design/commit/c6e5266b83e481b52dc42232ee559b33180c40bb) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **Edit in a comment’s ⋯ keeps the caret in the edit box.** While the box’s editor came in, focus stood nowhere for a moment. The closing menu took that as its cue and gave focus to a button, inside a popover to the one that opened it, and typed letters were lost. The menu now leaves focus with the box, and the caret stands after the text on a page’s first edit too.
+
+- [#1345](https://github.com/vegastack/vegastack-design/pull/1345) [`c6e5266`](https://github.com/vegastack/vegastack-design/commit/c6e5266b83e481b52dc42232ee559b33180c40bb) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **The first press in a `TextEdit` counts like any other.** The editor replaced the text while the mouse button was still down, so the browser sent no click: an open popover stayed open, and what the first drag selected was lost. The text now stays until the press is over. The click is heard outside, and the selection carries over into the editor. <kbd>⌘ A</kbd> pressed before the editor is in holds too, wherever the text begins and ends: what you type replaces it instead of standing beside it.
+
 ## 0.217.2
 
 ### Patch Changes
