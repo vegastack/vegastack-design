@@ -2123,7 +2123,7 @@
         "whenToUse": "Choosing from a large or dynamic set that benefits from typing to narrow it down — searchable pickers, tag/label multi-select, async-loaded results. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
         "whenNotToUse": "A small, fixed set with no need to search (Select), boolean on/off (Switch), or a few always-visible options (radios/checkboxes).",
         "version": "0.213.0",
-        "integrity": "sha256-UxrxJst/sif4IHLvztXvuU1IQOcyN9XKnaXn5bxiXTo="
+        "integrity": "sha256-YKJ2BklmyYFwttyGEk7/8J2UwK4NewkjG2rd3k3LtoI="
       }
     },
     {
@@ -2859,7 +2859,8 @@
         "@vegastack/filter-builder",
         "@vegastack/select",
         "@vegastack/input",
-        "@vegastack/panel-search"
+        "@vegastack/panel-search",
+        "@vegastack/panel-row"
       ],
       "files": [
         {
@@ -2872,7 +2873,7 @@
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
         "version": "0.211.0",
-        "integrity": "sha256-+ZpEXEueVoxoookk++JuRNrsdswSSwoFq7K2hewiJTU="
+        "integrity": "sha256-JxLzfIr3a8dMRFZqyLNt4ZetTb3bEk56FFMCz4NHIgE="
       }
     },
     {
@@ -4353,7 +4354,7 @@
         "whenToUse": "A popover whose lines are buttons, borderless selects or switches: pad the panel p-1.25 and give each line panelRowClasses, so it reads as a menu.",
         "whenNotToUse": "A list of actions or choices — DropdownMenu, Select and Combobox bring their own rows; a popover of text or a form — PopoverContent's own padding.",
         "version": "0.213.0",
-        "integrity": "sha256-7KgrkM//M8oewL/vS8B7r4iBXaK6EPcX9I3WvDdQnS8="
+        "integrity": "sha256-2rq9poz+F4tMXaLVLBMzGrL/XLkX7J7W7PsWh6sZcuM="
       }
     },
     {
@@ -4603,7 +4604,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.211.0",
-        "integrity": "sha256-LS2qwHGX1tpvW7/NT82gl2Al+iHSQbJ8pavWgxiAAgY="
+        "integrity": "sha256-+1E7cvhOTJbR17NNrY2C3YWgTJfZ4abXFOrV6JASD54="
       }
     },
     {
@@ -20170,7 +20171,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.213.0",
-        "integrity": "sha256-7wLPh1AcI03RHBRFPBN8ajCjz5KV5aaxOT2AEEugRlU="
+        "integrity": "sha256-vEstyH4iKWNqAJerhSGxgrurGQsVTo2j5RE/BCUT2tc="
       }
     },
     {
@@ -21836,7 +21837,7 @@
         "whenToUse": "A binary on/off control that persists — bold/italic, mute, pin.",
         "whenNotToUse": "One-shot action (Button) or mutually-exclusive options (ToggleGroup/RadioGroup).",
         "version": "0.208.1",
-        "integrity": "sha256-wNrYMNAR3kpBf23sz330t8/1VkQ2aH5mtPGIPwK+hMk="
+        "integrity": "sha256-CSeubZwC89a1DnA5MwtYwLXfIzscGAeBPp49lTr0qLY="
       }
     },
     {
