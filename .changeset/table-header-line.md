@@ -17,3 +17,4 @@
 - A `DisplayMenu` page takes `select` (`DisplayMenuSelect`): a named select row, the same as Group's, that opens its options with the chosen one checked.
 - A set tool's dot hangs on its icon, the same distance at every button size.
 - On a phone, a drawer head with an action (or the sheet's back button) is as tall as one without: the title stays in place between a sheet and its pages.
+- A dropdown menu's separator reaches the menu's edges: its scroller no longer clips the line 5px short.
