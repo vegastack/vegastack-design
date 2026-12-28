@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.221.0 sha256-czEdLaG0j3YY5upGwPyK9hbHEhyOgHD5DaoYe8Ba7o4=
+// @vegastack searchable-select@0.221.0 sha256-E46ddq1eWtV+zX5Vggrpvxkkih3F20CV4t3b56jPNGA=
 
 "use client";
 
@@ -1584,6 +1584,8 @@ export function SearchableSelect<
               // `pe-9` is the trailing reserve the chevron AND the clear control share, so the
               // label's box is identical whether or not something is selected. The `sm` tier
               // keeps the 14px text of `Select size="sm"`, so an inline row reads as one type.
+              // The field look's touch-screen type size reads the tier from here.
+              data-size={size}
               className={triggerButtonClass}
               data-slot={`${slot}-trigger`}
               data-flat={flat ? "" : undefined}
@@ -1757,6 +1759,8 @@ export function SearchableSelect<
               <Button
                 variant="outline"
                 size={size === "sm" ? "sm" : "default"}
+                // The field look's touch-screen type size reads the tier from here.
+                data-size={size}
                 className={triggerButtonClass}
               />
             }
