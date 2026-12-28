@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.218.0 sha256-7NajxcBE8lTRKRnxa5ypfYB/imWatzMBN0N/LbigtiU=
+// @vegastack text-edit@0.218.0 sha256-RlkmTcTkOmN04vSHT7N5tsiRjY5lwoYR1GIkB4yWYuU=
 
 "use client";
 
@@ -367,6 +367,7 @@ import {
 import {
   anchorText,
   displayAnchor,
+  leafText,
   mentionNodeToken,
   offsetsToRange,
   rangeToOffsets,
@@ -15519,6 +15520,12 @@ export function TextEditEditor({
           locate: locateWords,
           read: (state, refs) => resolveY(state, refs as YRefs) ?? null,
           rebuilt: isChangeOrigin,
+          display: (state, { from, to }) =>
+            state.doc.textBetween(from, to, "\n", (node) =>
+              node.type.name === "mention"
+                ? `@${mentionDisplay(mentionNodeToken(node), chipResolverRef.current).label}`
+                : leafText(node),
+            ),
         }),
         ...(fixedSections ? [fixedSectionsExtension(fixedSections)] : []),
         taskOffersExtension(),

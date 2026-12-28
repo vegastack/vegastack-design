@@ -1057,7 +1057,7 @@ export function composerStart(): ReactNode {
           </ComposerActionsEnd>
         </ComposerActions>
       </ChatComposer>
-      <div className="flex items-center gap-2">
+      <div className="flex w-full flex-wrap items-center justify-center gap-2">
         <Button>Start blank</Button>
         <Button variant="outline">From a recording</Button>
         <Button variant="outline">Import a file</Button>

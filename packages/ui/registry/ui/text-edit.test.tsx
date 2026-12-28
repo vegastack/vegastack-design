@@ -10906,3 +10906,12 @@ test("suggestions: words holding a mention, unchanged since they were picked, ar
   expect(text).toContain("which is until Wednesday");
   expect(text).not.toContain("wich");
 });
+
+test("suggestions: words holding a mention that a colleague cut a word from after they were picked are never written over on Keep", async () => {
+  const text = await keepOverMention((ben) => {
+    const at = placeOf(ben, "wich ");
+    ben.view.dispatch(ben.state.tr.delete(at, at + "wich ".length));
+  });
+  expect(text).not.toContain("which");
+  expect(text).toContain("untill wensday");
+});
