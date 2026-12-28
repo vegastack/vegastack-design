@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.215.0 sha256-WUt+g735J43YqVcpoR+d72nH5cbvEWVbI0IicTkxoe4=
+// @vegastack markdown-view@0.215.0 sha256-ZidoHkpF1AGX714XnIlWGhcAteT3n9XgtAgPOAJHAoc=
 
 import * as React from "react";
 import { Lexer, Marked, Tokenizer, type Token, type Tokens } from "marked";
@@ -1145,8 +1145,12 @@ export interface MarkdownAnnotation {
 /** The highlight over a comment's words: a marker's yellow wash over a 2px yellow underline, deeper on hover. */
 export const annotationHighlightClassName =
   "cursor-pointer rounded-mark bg-tag-yellow/14 underline decoration-tag-yellow decoration-2 underline-offset-4 transition-colors duration-quick ease-standard hover:bg-tag-yellow/17";
-/** The active highlight (its thread is open): the wash at the deepest that muted text and links still read on. */
-export const annotationActiveClassName = "bg-tag-yellow/20";
+/**
+ * The active highlight (its thread is open): clearly stronger than the others, so one sees which
+ * words are open. Muted text and links wouldn't read on it, so every word on it takes the page's ink.
+ */
+export const annotationActiveClassName =
+  "bg-tag-yellow/45 text-foreground hover:bg-tag-yellow/45 **:text-foreground";
 /**
  * The count pill after a highlight: a 16px warning-tinted pill (the highlight's own hue) with a
  * 24px invisible hit area. `annotationCountVisibilityClassName.auto` shows it only on a coarse

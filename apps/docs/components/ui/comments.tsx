@@ -1,4 +1,4 @@
-// @vegastack comments@0.215.0 sha256-foll9+imblMzNg9UUPsoO0biOhwz7cel3xTMsPxQtjA=
+// @vegastack comments@0.215.0 sha256-DBC59CXuqeoep2AaKlJHJKn4g09lUTLjPZVRNy1TN3k=
 
 "use client";
 
@@ -7,6 +7,7 @@ import { dayDelta, formatDate, formatTooltip } from "@/lib/date-time";
 import {
   ArrowUp,
   ArrowUpDown,
+  AtSign,
   Check,
   ChevronDown,
   ChevronRight,
@@ -240,6 +241,9 @@ const AVATAR = "data-[size=sm]:size-5";
 /** A plain thread's avatar: 24px, the column its replies and the stream's changes line up on. */
 const PLAIN_AVATAR = "data-[size=sm]:size-6";
 
+/** A panel thread's avatar: 26px, one column for every comment. */
+const PANEL_AVATAR = "data-[size=sm]:size-6.5";
+
 /** Where a reply was started, for focus to return to: Reply, or the ⋯ that holds it on touch. */
 const REPLY_FROM = '[data-slot="comment-reply"],[data-slot="comment-actions"]';
 
@@ -386,7 +390,9 @@ export interface CommentItemProps {
  * resting surface of its own, so it draws no surface edge (BRD-14) — the edge would read as a
  * second box inside the card and double every hairline between rows.
  */
-const CommentRowContext = React.createContext<false | "card" | "plain">(false);
+const CommentRowContext = React.createContext<
+  false | "card" | "plain" | "panel"
+>(false);
 
 /**
  * `CommentItem` — one comment: a header row (avatar, name and badge, relative time, "(edited)")
@@ -437,7 +443,8 @@ export function CommentItem({
   // A visitor's comment (guest mode) is never edited, replied to or copied as Markdown.
   const guest = comment.guest === true;
   const asRow = React.useContext(CommentRowContext);
-  const plain = asRow === "plain";
+  const panel = asRow === "panel";
+  const plain = asRow === "plain" || panel;
   const canEditThis =
     !!onEdit && !!comment.canEdit && !comment.deleted && !guest;
   const editingRequested = onEditingChange ? !!editingProp : editingState;
@@ -782,7 +789,13 @@ export function CommentItem({
           >
             <PersonAvatar
               person={author}
-              className={plain && variant === "root" ? PLAIN_AVATAR : AVATAR}
+              className={
+                panel
+                  ? PANEL_AVATAR
+                  : plain && variant === "root"
+                    ? PLAIN_AVATAR
+                    : AVATAR
+              }
             />
           </span>
           {/* The row wraps, so the name keeps its own width and the badge and time drop to their own line when they
@@ -792,7 +805,7 @@ export function CommentItem({
               person={author}
               className={cn(
                 "-my-0.5 flex max-w-full min-w-0 items-center gap-2 py-1 text-sm [&>[data-slot=agent-name-for]]:-ms-2 [&>[data-slot=agent-name-for]]:whitespace-nowrap font-medium text-foreground [&>[data-slot^=name-card]]:min-w-0 [&>[data-slot^=name-card]]:truncate",
-                plain && variant === "root" && "font-semibold",
+                plain && !panel && variant === "root" && "font-semibold",
               )}
             />
             {/* An agent's comment: its face and "for Manoj" say so; no label (U11). */}
@@ -967,13 +980,15 @@ export function CommentItem({
           ) : null}
         </div>
         {/* 4px under the header; a reply's body lines up with the name (20px avatar + 8px), and
-            every body of a plain thread does (24px + 12px, a reply's 20px + 12px). */}
+            every body of a plain thread does (24px + 12px, a reply's 20px + 12px; a panel's 26px + 12px). */}
         <div
           data-slot="comment-body"
           className={cn(
             "flex min-w-0 flex-col gap-1.5",
             plain
-              ? cn("mt-0.5", variant === "root" ? "ps-9" : "ps-8")
+              ? panel
+                ? "ps-9.5"
+                : cn("mt-0.5", variant === "root" ? "ps-9" : "ps-8")
               : "mt-1 in-data-[variant=reply]:ps-7 in-data-[slot=comment-replies]:ps-7",
             quiet &&
               cn(
@@ -1031,7 +1046,7 @@ export function CommentItem({
               data-slot="comment-content"
               className={cn(
                 "min-w-0 wrap-anywhere",
-                plain ? "text-chat" : "text-sm",
+                plain && !panel ? "text-chat" : "text-sm",
               )}
             >
               {comment.content}
@@ -1042,7 +1057,7 @@ export function CommentItem({
               data-slot="comment-guest-body"
               className={cn(
                 "wrap-break-word whitespace-pre-wrap",
-                plain ? "text-chat" : "text-sm",
+                plain && !panel ? "text-chat" : "text-sm",
               )}
             >
               {comment.body}
@@ -1051,7 +1066,7 @@ export function CommentItem({
             // A posted comment's images open in the `FileViewer`.
             <ImageViewerScope>
               <MarkdownView
-                className={plain ? "text-chat" : "text-sm"}
+                className={plain && !panel ? "text-chat" : "text-sm"}
                 mentionHref={mentionHref}
                 mentionImage={mentionImage}
                 fileContentType={fileContentType}
@@ -2318,9 +2333,13 @@ export interface CommentThreadProps {
   /**
    * `card` — one bordered card. `plain` — no card: the first comment sits flat on the page, its
    * text under the name at the thread size (15/24), its replies in one column under it;
-   * a comment stream's and a posted update's look. @default "card"
+   * a comment stream's and a posted update's look. `panel` — the whole of a card or popover of its
+   * own, which gives the edge: every comment in one column, no lines, and a grey pill to reply in.
+   * With a height limit on it (`className`), or in a flex column that has one, only the comments
+   * scroll and the pill stays at the foot.
+   * @default "card"
    */
-  variant?: "card" | "plain";
+  variant?: "card" | "plain" | "panel";
   /**
    * The replies start folded to one line, "2 replies · last Tue": the faces, the count and the
    * last reply's day. A press opens them (`aria-expanded`), and so do starting a reply and a link
@@ -2522,6 +2541,15 @@ export function CommentThread({
   time = "relative",
   className,
 }: CommentThreadProps) {
+  // A panel scrolls its comments: one's own reply is shown once it stands there.
+  const comments = React.useRef<HTMLDivElement>(null);
+  const posted = React.useRef(false);
+  const { length: replyTotal } = thread.replies;
+  React.useEffect(() => {
+    if (!posted.current) return;
+    posted.current = false;
+    comments.current?.scrollTo({ top: comments.current.scrollHeight });
+  }, [replyTotal]);
   const editingProps = editingPropsFor(
     editingId,
     onEditingIdChange,
@@ -2571,7 +2599,10 @@ export function CommentThread({
   // A deleted first comment keeps its thread open for replies (the host's `onReply` decides).
   const canReply = !collapsed && !folded && !!onReply;
   const compact = density === "compact";
-  const plain = variant === "plain";
+  const panel = variant === "panel";
+  const plain = variant === "plain" || panel;
+  // The signed-in person's face leads the reply row; a panel's pill has none.
+  const face = panel ? undefined : viewer;
   // A link to a reply opens the fold it is in, also when it arrives after the thread: once for each
   // link, so a reader can fold it again.
   const linkedReply =
@@ -2708,6 +2739,7 @@ export function CommentThread({
     setPending(true);
     setError(null);
     try {
+      posted.current = true;
       await onReply?.(body);
       setGeneration((g) => g + 1);
       setOpenedHere(true);
@@ -2716,6 +2748,7 @@ export function CommentThread({
       composer?.onValueChange?.("");
       if (compact) closeReply(true);
     } catch (e) {
+      posted.current = false;
       setError(errorMessage(e, "Couldn't post the reply."));
     } finally {
       setPending(false);
@@ -2910,55 +2943,15 @@ export function CommentThread({
     </>
   );
 
-  return (
-    <article
-      ref={card}
-      data-slot="comment-thread"
-      data-density={density}
-      data-variant={variant}
-      data-active={active ? "" : undefined}
-      data-resolved={resolved ? "" : undefined}
-      data-collapsed={collapsed ? "" : undefined}
-      data-folded={folded ? "" : undefined}
-      aria-label={`Comment by ${root.author.name}`}
-      onFocus={(event) => {
-        // A menu opened from a comment is outside the thread: it keeps what its comment said.
-        if (event.currentTarget.contains(event.target))
-          lastFocusInside.current = !!event.target.closest(
-            '[data-slot="comment-item"][data-variant="reply"], [data-slot="comment-thread-reply"]',
-          );
-        setFocusInside(lastFocusInside.current);
-        lineFocused.current = !!event.target.closest(
-          '[data-slot="comment-replies-fold"]',
-        );
-      }}
-      onBlur={(event) => {
-        // Another window took the focus: it comes back to the same place.
-        if (!event.relatedTarget && !document.hasFocus()) return;
-        setFocusInside(false);
-        lineFocused.current = false;
-      }}
-      onKeyDown={(event) => {
-        // Back from the first reply is the line: it is there again before the focus moves.
-        if (event.key === "Tab" && event.shiftKey) setFocusInside(false);
-      }}
-      className={cn(
-        // One card: a hairline border and the light fill; its comments are rows (a descendant
-        // rule beats the item's own card classes).
-        plain
-          ? "flex min-w-0 flex-col"
-          : "flex min-w-0 flex-col overflow-hidden rounded-card border border-border bg-muted/30 text-card-foreground transition-shadow duration-quick data-active:shadow-md",
-        "[&_[data-slot=comment-item]]:overflow-visible [&_[data-slot=comment-item]]:rounded-none [&_[data-slot=comment-item]]:border-x-0 [&_[data-slot=comment-item]]:border-b-0 [&_[data-slot=comment-item]]:bg-transparent [&_[data-slot=comment-item][data-variant=root]]:border-t-0",
-        className,
-      )}
-    >
+  const content = (
+    <>
       {ownerRow}
       {hasHeader ? (
         <div
           data-slot="comment-thread-header"
           className={cn(
             "flex min-w-0 items-start gap-2",
-            plain ? "ps-9 pb-1" : "px-4 pt-3",
+            panel ? "pb-1" : plain ? "ps-9 pb-1" : "px-4 pt-3",
           )}
         >
           <div className="min-w-0 flex-1">
@@ -3032,24 +3025,26 @@ export function CommentThread({
       ) : null}
       {folded ? null : (
         <ul data-slot="comment-thread-comments" className="flex flex-col">
-          <CommentRowContext.Provider value={plain ? "plain" : "card"}>
+          <CommentRowContext.Provider value={variant}>
             {item(root, true)}
             {foldLine ? (
-              <li className={plain ? "ps-9" : "px-3 pb-2"}>{foldLine}</li>
+              <li className={panel ? "ps-9.5" : plain ? "ps-9" : "px-3 pb-2"}>
+                {foldLine}
+              </li>
             ) : null}
             {plain ? (
               repliesFolded ? (
                 workingRow ? (
-                  <li className="mt-3 ps-9">
+                  <li className={panel ? "mt-1" : "mt-3 ps-9"}>
                     <ul>{workingRow}</ul>
                   </li>
                 ) : null
               ) : hasRepliesColumn ? (
-                <li className="mt-3 ps-9">
+                <li className={panel ? "mt-1" : "mt-3 ps-9"}>
                   <ul
                     aria-label="Replies"
                     data-slot="comment-thread-replies"
-                    className="flex flex-col gap-3"
+                    className={cn("flex flex-col", panel ? "gap-1" : "gap-3")}
                   >
                     {repliesRows}
                   </ul>
@@ -3063,6 +3058,62 @@ export function CommentThread({
           </CommentRowContext.Provider>
         </ul>
       )}
+    </>
+  );
+
+  return (
+    <article
+      ref={card}
+      data-slot="comment-thread"
+      data-density={density}
+      data-variant={variant}
+      data-active={active ? "" : undefined}
+      data-resolved={resolved ? "" : undefined}
+      data-collapsed={collapsed ? "" : undefined}
+      data-folded={folded ? "" : undefined}
+      aria-label={`Comment by ${root.author.name}`}
+      onFocus={(event) => {
+        // A menu opened from a comment is outside the thread: it keeps what its comment said.
+        if (event.currentTarget.contains(event.target))
+          lastFocusInside.current = !!event.target.closest(
+            '[data-slot="comment-item"][data-variant="reply"], [data-slot="comment-thread-reply"]',
+          );
+        setFocusInside(lastFocusInside.current);
+        lineFocused.current = !!event.target.closest(
+          '[data-slot="comment-replies-fold"]',
+        );
+      }}
+      onBlur={(event) => {
+        // Another window took the focus: it comes back to the same place.
+        if (!event.relatedTarget && !document.hasFocus()) return;
+        setFocusInside(false);
+        lineFocused.current = false;
+      }}
+      onKeyDown={(event) => {
+        // Back from the first reply is the line: it is there again before the focus moves.
+        if (event.key === "Tab" && event.shiftKey) setFocusInside(false);
+      }}
+      className={cn(
+        // One card: a hairline border and the light fill; its comments are rows (a descendant
+        // rule beats the item's own card classes).
+        plain
+          ? cn("flex min-w-0 flex-col", panel && "min-h-0")
+          : "flex min-w-0 flex-col overflow-hidden rounded-card border border-border bg-muted/30 text-card-foreground transition-shadow duration-quick data-active:shadow-md",
+        "[&_[data-slot=comment-item]]:overflow-visible [&_[data-slot=comment-item]]:rounded-none [&_[data-slot=comment-item]]:border-x-0 [&_[data-slot=comment-item]]:border-b-0 [&_[data-slot=comment-item]]:bg-transparent [&_[data-slot=comment-item][data-variant=root]]:border-t-0",
+        className,
+      )}
+    >
+      {panel ? (
+        <div
+          ref={comments}
+          data-slot="comment-thread-scroll"
+          className="relative min-h-0 flex-auto overflow-y-auto overscroll-contain px-4 py-3"
+        >
+          {content}
+        </div>
+      ) : (
+        content
+      )}
       {showReplyRow ? (
         <div
           ref={replyBox}
@@ -3070,9 +3121,12 @@ export function CommentThread({
           className={cn(
             "flex min-w-0 flex-col gap-1",
             // A plain thread's box is a field of its own: there is no card around it.
-            plain
-              ? "ms-9 mt-3 rounded-control border border-border/70 px-3 py-1.5"
-              : "border-t border-border/50 px-4 py-3",
+            // A panel's is a pill at its foot; a long reply scrolls in it, not over the comments.
+            panel
+              ? "relative mx-3 mb-3 max-h-48 shrink-0 overflow-y-auto rounded-bubble bg-muted px-3.5 py-1.75"
+              : plain
+                ? "ms-9 mt-3 rounded-control border border-border/70 px-3 py-1.5"
+                : "border-t border-border/50 px-4 py-3",
           )}
           onFocus={() => setReplyOpen(true)}
           onBlur={(event) => {
@@ -3094,14 +3148,14 @@ export function CommentThread({
           {replyNote != null ? (
             <p
               data-slot="comment-thread-reply-note"
-              className={cn("text-xs text-muted-foreground", viewer && "ps-7")}
+              className={cn("text-xs text-muted-foreground", face && "ps-7")}
             >
               {replyNote}
             </p>
           ) : null}
           <div className="flex min-w-0 items-start gap-2">
-            {viewer ? (
-              <PersonAvatar person={viewer} className={cn(AVATAR, "my-0.5")} />
+            {face ? (
+              <PersonAvatar person={face} className={cn(AVATAR, "my-0.5")} />
             ) : null}
             <CommentBox
               key={generation}
@@ -3111,7 +3165,9 @@ export function CommentThread({
               defaultValue={
                 generation === 0 ? composer?.defaultValue : undefined
               }
-              placeholder={composer?.placeholder ?? "Leave a reply…"}
+              placeholder={
+                composer?.placeholder ?? (panel ? "Reply" : "Leave a reply…")
+              }
               onValueChange={(value) => {
                 setDraft(value);
                 composer?.onValueChange?.(value);
@@ -3128,7 +3184,36 @@ export function CommentThread({
               }
               maxLength={composer?.maxLength}
               value={draft}
-              extraActions={composer?.attachments}
+              extraActions={
+                panel && composer?.mentions ? (
+                  <>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <Button
+                            variant="ghost"
+                            size="icon-xs"
+                            data-slot="comment-mention"
+                            aria-label="Mention someone"
+                            disabled={composer.disabled || pending}
+                            className={cn(
+                              "text-muted-foreground hover:text-foreground",
+                              TOUCH_TARGET,
+                            )}
+                            onClick={() => box.current?.openMentionMenu()}
+                          />
+                        }
+                      >
+                        <AtSign aria-hidden />
+                      </TooltipTrigger>
+                      <TooltipContent>Mention someone</TooltipContent>
+                    </Tooltip>
+                    {composer.attachments}
+                  </>
+                ) : (
+                  composer?.attachments
+                )
+              }
               mentions={composer?.mentions}
               mentionHref={composer?.mentionHref}
               mentionImage={composer?.mentionImage}
@@ -3148,19 +3233,22 @@ export function CommentThread({
               }
               onPendingUploadsChange={setUploading}
               handleRef={box}
+              // A panel's pill at rest says "Reply" alone; Send comes with the caret or the words.
               actions={
-                <SendButton
-                  label={composer?.submitLabel ?? "Send reply"}
-                  loading={posting}
-                  disabled={
-                    !!composer?.disabled ||
-                    uploading > 0 ||
-                    filesOnTheWay(composer?.files) ||
-                    overLimit !== null ||
-                    (!postable(draft).trim() && !composer?.files?.length)
-                  }
-                  onClick={() => void reply(draft)}
-                />
+                panel && idle && !replyOpen ? null : (
+                  <SendButton
+                    label={composer?.submitLabel ?? "Send reply"}
+                    loading={posting}
+                    disabled={
+                      !!composer?.disabled ||
+                      uploading > 0 ||
+                      filesOnTheWay(composer?.files) ||
+                      overLimit !== null ||
+                      (!postable(draft).trim() && !composer?.files?.length)
+                    }
+                    onClick={() => void reply(draft)}
+                  />
+                )
               }
             />
           </div>
@@ -3168,7 +3256,7 @@ export function CommentThread({
             <p
               id={errorId}
               role="alert"
-              className={cn("text-xs text-destructive", viewer && "ps-7")}
+              className={cn("text-xs text-destructive", face && "ps-7")}
             >
               {error}
             </p>
@@ -3177,7 +3265,7 @@ export function CommentThread({
             <p
               id={hintId}
               data-slot="comment-thread-reply-hint"
-              className={cn("text-xs text-muted-foreground", viewer && "ps-7")}
+              className={cn("text-xs text-muted-foreground", face && "ps-7")}
             >
               {composer.hint}
             </p>

@@ -19026,6 +19026,7 @@
             "compact",
             "stream",
             "plain-thread",
+            "panel-thread",
             "folded-replies",
             "resting"
           ],
@@ -19104,7 +19105,8 @@
         "focusReply opens the reply with the caret in it once, and never takes it from a field in use",
         "On touch every action of a plain comment is in the ⋯ its long press opens; from any thread's ⋯, Reply leaves the caret in the box",
         "A plain comment's text can always be copied on touch, and a mouse there reaches the ⋯",
-        "Edit in the ⋯ keeps the caret in the edit box while its editor loads, inside a popover too"
+        "Edit in the ⋯ keeps the caret in the edit box while its editor loads, inside a popover too",
+        "In a panel thread with a height limit only the comments scroll: the reply box is always in sight, and so is one's own new reply"
       ],
       "testFiles": [
         "packages/ui/registry/ui/comments-focus.test.tsx",
@@ -19243,6 +19245,7 @@
             {
               "name": "data-slot",
               "values": [
+                "comment-mention",
                 "comment-thread",
                 "comment-thread-comments",
                 "comment-thread-fold",
@@ -19254,6 +19257,7 @@
                 "comment-thread-reply-hint",
                 "comment-thread-reply-note",
                 "comment-thread-resolved",
+                "comment-thread-scroll",
                 "comment-thread-working"
               ]
             },

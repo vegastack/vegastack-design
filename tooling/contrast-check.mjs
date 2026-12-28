@@ -53,8 +53,13 @@ function readAnnotation() {
     new URL("../packages/ui/registry/ui/markdown-view.tsx", import.meta.url),
     "utf8",
   );
-  const m = /annotationActiveClassName = "bg-([a-z-]+)\/(\d+)"/u.exec(source);
-  if (!m)
+  const classes = /annotationActiveClassName =\s*"([^"]*)"/u.exec(source)?.[1];
+  const m = /^bg-([a-z-]+)\/(\d+) /u.exec(classes ?? "");
+  // Quiet ink and links can't be read on it: it must give every word the page's ink.
+  const inked = ["text-foreground", "**:text-foreground"].every((name) =>
+    classes?.split(" ").includes(name),
+  );
+  if (!m || !inked)
     throw new Error("contrast-check: cannot read annotationActiveClassName");
   return { color: m[1], mix: Number(m[2]) / 100 };
 }
@@ -1399,17 +1404,19 @@ export function checkTheme(
               );
           }
         }
-        for (const over of ["background", "card", "surface"])
+      }
+      const wordInk = need(theme, vars, "foreground", "ink on an annotation");
+      for (const over of ["background", "card", "surface"])
+        if (wordInk)
           onWash(
-            ink,
-            inkName,
+            wordInk,
+            "foreground",
             annotation.color,
             annotation.mix,
             "the active annotation",
             vars[over],
             over,
           );
-      }
       for (const inkName of ["hero-ink", "hero-ink-muted"]) {
         const ink = need(theme, vars, inkName, "a hero ink");
         if (!ink || !surface) continue;
@@ -1777,9 +1784,9 @@ function selfTest(themePath) {
     }).failures.length > 0,
   );
   claim(
-    "an active annotation at its old depth is rejected",
-    checkTheme(base, { annotation: { color: "tag-yellow", mix: 0.32 } })
-      .failures.length > 0,
+    "an active annotation too deep for the page's ink is rejected",
+    checkTheme(base, { annotation: { color: "tag-yellow", mix: 1 } }).failures
+      .length > 0,
   );
   claim(
     "an open filled chip that lays the selected step over its rest fill is rejected",

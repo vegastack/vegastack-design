@@ -2246,3 +2246,50 @@ test("Cancel from the keyboard leaves the caret in the resting line; the next ke
   await userEvent.keyboard("{Enter}");
   await vi.waitFor(() => expect(card.hasAttribute("data-rest")).toBe(false));
 });
+
+test("a panel thread with a height limit scrolls its comments alone: the reply box stays, and a posted reply is in sight", async () => {
+  withStyles();
+  function Panel() {
+    const [replies, setReplies] = React.useState(
+      Array.from({ length: 12 }, (_, i) => ({
+        ...rootComment,
+        id: `r${i}`,
+        body: `Reply ${i}`,
+      })),
+    );
+    return (
+      <CommentThread
+        variant="panel"
+        className="max-h-80"
+        thread={{ id: "t1", root: rootComment, replies }}
+        now={0}
+        onReply={async (body) =>
+          setReplies((was) => [...was, { ...rootComment, id: "new", body }])
+        }
+      />
+    );
+  }
+  const screen = await render(<Panel />);
+  const inSight = (element: Element) => {
+    const card = screen.container.querySelector("article")!;
+    const [box, edge] = [element, card].map((e) => e.getBoundingClientRect());
+    return box!.top >= edge!.top && box!.bottom <= edge!.bottom + 1;
+  };
+  const card = screen.container.querySelector("article")!;
+  await vi.waitFor(() =>
+    expect(card.getBoundingClientRect().height).toBeLessThanOrEqual(321),
+  );
+  const box = card.querySelector('[data-slot="comment-thread-reply"]')!;
+  expect(inSight(box)).toBe(true);
+  await userEvent.click(screen.getByRole("textbox", { name: "Reply" }));
+  await vi.waitFor(() =>
+    expect(surfaceOf(screen).contains(document.activeElement)).toBe(true),
+  );
+  await userEvent.keyboard("On my way");
+  await userEvent.click(screen.getByRole("button", { name: "Send reply" }));
+  await vi.waitFor(() => {
+    const own = screen.container.querySelector("#comment-new");
+    expect(own && inSight(own)).toBe(true);
+  });
+  expect(inSight(box)).toBe(true);
+});
