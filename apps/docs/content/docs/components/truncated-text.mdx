@@ -69,7 +69,9 @@ Set `lines` greater than `1` to clamp to that many lines with CSS `line-clamp`
 
 `lines={1}` truncates to a single line (`truncate`); `2`–`6` clamp to that many
 lines (`line-clamp-N`). Values above `6` fall back to `line-clamp-6`. The same
-overflowing copy is clamped at three line budgets below.
+overflowing copy is clamped at three line budgets below. A `TextLinesProvider` around several sets
+the number for those that don't say one themselves (a wrapped `DataGrid` column does); on touch a tap inside belongs to its host and never unfolds
+the text.
 
 <ComponentPreview
   name="truncatedTextLines"

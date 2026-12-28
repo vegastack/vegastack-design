@@ -22,7 +22,10 @@ import {
 } from "@/components/ui/data-grid";
 import { ActionBarButton } from "@/components/ui/action-bar";
 import { Button } from "@/components/ui/button";
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenuCheckboxItem,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { StatusChip, type StatusOption } from "@/components/ui/status-chip";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -608,6 +611,7 @@ interface Sample {
   name: string;
   status: string;
   qty: number;
+  note?: string;
 }
 
 const SAMPLES: Sample[] = Array.from({ length: 8 }, (_, index) => ({
@@ -615,10 +619,17 @@ const SAMPLES: Sample[] = Array.from({ length: 8 }, (_, index) => ({
   name: `Sample request ${index + 1}`,
   status: ["Requested", "Sent", "Received", "Closed"][index % 4]!,
   qty: (index + 1) * 2,
+  note: [
+    "Two colours, matt",
+    "Send it with the brochure and call once it has arrived, before Friday if the carrier allows",
+    "",
+    "Return the box",
+  ][index % 4]!,
 }));
 
 export function dataGridCells(): ReactNode {
   const [rows, setRows] = useState(SAMPLES);
+  const [wrap, setWrap] = useState(true);
   const [history, setHistory] = useState<Sample[][]>([]);
   const [future, setFuture] = useState<Sample[][]>([]);
   const apply = (next: Sample[]) => {
@@ -655,6 +666,22 @@ export function dataGridCells(): ReactNode {
       numeric: true,
       // A pasted cell's exact number when the source had one, else its text read as a number.
       parse: (cell) => cell.number ?? Number(cell.text.replace(/,/g, "")),
+    },
+    {
+      key: "note",
+      header: "Note",
+      width: 220,
+      wrap,
+      editable: { type: "text" },
+      headerMenu: (
+        <DropdownMenuCheckboxItem
+          indicator="switch"
+          checked={wrap}
+          onCheckedChange={setWrap}
+        >
+          Wrap text
+        </DropdownMenuCheckboxItem>
+      ),
     },
   ];
   return (

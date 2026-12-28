@@ -1,4 +1,4 @@
-// @vegastack contact-value@0.219.0 sha256-BkzzjkD63vo+pM2DMSRJNEqV/HytZHUEUmme03CWn3o=
+// @vegastack contact-value@0.220.0 sha256-cIvDdHdwwh+tR5fJwaNLJbUWD388REpfyhtH96el/9Y=
 
 "use client";
 
@@ -328,13 +328,15 @@ export function ContactValue(props: ContactValueProps) {
         </span>
       ) : null}
       <span
+        data-slot="contact-value-text"
         className={cn(
           "flex min-w-0 flex-col gap-0.5",
-          // In a cell the value makes room for Copy: shortened with "…", never cut under it.
+          // In a cell the value makes room for Copy: shortened with "…", never cut under it. A grid
+          // shows Copy on hover only beside a value that leaves it the room (`data-copy`).
           cell &&
             (flag
-              ? "group-focus-within/contact-value:max-w-[calc(100%-3.25rem)] group-hover/contact-value:max-w-[calc(100%-3.25rem)]"
-              : "group-focus-within/contact-value:max-w-[calc(100%-1.75rem)] group-hover/contact-value:max-w-[calc(100%-1.75rem)]"),
+              ? "group-focus-within/contact-value:max-w-[calc(100%-3rem)] group-hover/contact-value:not-in-data-[slot=data-grid-cell]:max-w-[calc(100%-3rem)]"
+              : "group-focus-within/contact-value:max-w-[calc(100%-1.5rem)] group-hover/contact-value:not-in-data-[slot=data-grid-cell]:max-w-[calc(100%-1.5rem)]"),
         )}
       >
         {href ? (
@@ -371,7 +373,13 @@ export function ContactValue(props: ContactValueProps) {
           and take no pointer until shown, so a press on the value's end never hits one unseen. */}
       <span
         data-slot="contact-value-actions"
-        className="pointer-events-none absolute end-0 top-0 flex h-6 items-center gap-0.5 rounded-item bg-raised px-0.5 opacity-0 shadow-sm transition-opacity duration-state ease-standard group-focus-within/contact-value:pointer-events-auto group-focus-within/contact-value:opacity-100 group-hover/contact-value:pointer-events-auto group-hover/contact-value:opacity-100"
+        className={cn(
+          "pointer-events-none absolute end-0 flex items-center gap-0.5 opacity-0 transition-opacity duration-state ease-standard group-focus-within/contact-value:pointer-events-auto group-focus-within/contact-value:opacity-100",
+          // A cell cuts what is taller than its text's line: Copy is 20px there, like the ×.
+          cell
+            ? "inset-y-0 my-auto h-5 in-data-copy:pointer-events-auto in-data-copy:opacity-100 group-hover/contact-value:not-in-data-[slot=data-grid-cell]:pointer-events-auto group-hover/contact-value:not-in-data-[slot=data-grid-cell]:opacity-100"
+            : "top-0 h-6 rounded-item bg-raised px-0.5 shadow-sm group-hover/contact-value:pointer-events-auto group-hover/contact-value:opacity-100",
+        )}
       >
         {(cell ? [] : list).map((action) =>
           action.handler ? (
@@ -407,6 +415,11 @@ export function ContactValue(props: ContactValueProps) {
           size="icon-xs"
           tabIndex={tabIndex}
           onCopied={handlers?.copy}
+          className={
+            cell
+              ? "size-5 rounded-segment bg-state-hover text-muted-foreground hover:text-foreground dark:bg-state-selected [&_svg]:size-3.25"
+              : undefined
+          }
         />
       </span>
       <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>

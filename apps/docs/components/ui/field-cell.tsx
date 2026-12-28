@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.219.0 sha256-r/fiLVnGB+SdO8s6itjRDYbrqUPpqMJM9fhl2vGhICQ=
+// @vegastack field-cell@0.220.0 sha256-zMd3EHKpSfowOe4j57ESVp7nxzep/GoW1e5NJ6hoNuw=
 
 "use client";
 
@@ -48,6 +48,7 @@ import {
   useInlineChipResolver,
   type InlineChipResolver,
 } from "@/components/ui/inline-chip";
+import { useCellClear } from "@/components/ui/floating-cell-editor";
 import { Input } from "@/components/ui/input";
 import { NumberField } from "@/components/ui/number-field";
 import {
@@ -94,6 +95,7 @@ import { toast } from "@/components/ui/toast";
 import {
   TruncatedText,
   TruncationFocusProvider,
+  useTextLines,
   useTruncationFocusable,
 } from "@/components/ui/truncated-text";
 import { useAnnouncer } from "@/components/ui/use-announcer";
@@ -1268,6 +1270,35 @@ function MentionLine({
   );
 }
 
+/** The most lines of a wrapped long text its tooltip shows; the rest is read in the editor. */
+const DISCLOSED_LINES = 30;
+
+/** A long text's lines as they were typed, blank ones left out, each mention its chip. */
+function WrappedMarkdown({ text }: { text: string }) {
+  const all = text.split("\n").filter((line) => line.trim() !== "");
+  const shown =
+    all.length > DISCLOSED_LINES
+      ? [...all.slice(0, DISCLOSED_LINES), "…"]
+      : all;
+  return shown.map((line, at) => (
+    <React.Fragment key={at}>
+      {at > 0 ? "\n" : null}
+      {typedFirstLineParts(line).map((part, index) =>
+        typeof part === "string" ? (
+          part
+        ) : (
+          <InlineChip
+            key={index}
+            kind={part.kind}
+            targetId={part.id}
+            label={part.label}
+          />
+        ),
+      )}
+    </React.Fragment>
+  ));
+}
+
 /** A small adornment on a displayed value: who filled it, where it came from. */
 export interface FieldCellMark {
   /** What it draws (an avatar, an icon), in a 12px box. */
@@ -1374,6 +1405,7 @@ export function FieldCellDisplay({
   const dateFormat = useDateFormat();
   const numbers = useNumberFormat();
   const contact = useContactKit(CONTACT_TYPES.has(type));
+  const lines = useTextLines();
   const cell = variant === "cell";
   // Inside a grid the cell is the tab stop (`TruncationFocusProvider focusable={false}`); a
   // standalone display's checkbox and links are reachable themselves.
@@ -1436,6 +1468,14 @@ export function FieldCellDisplay({
     case "text":
     case "long_text": {
       if (typeof value !== "string" || value === "") return empty;
+      // A grid's wrapped column: every line as it was typed, as many as the row grows to.
+      if (cell && lines > 1)
+        return root(
+          <TruncatedText className="min-h-5 whitespace-pre-wrap wrap-anywhere">
+            {type === "long_text" ? <WrappedMarkdown text={value} /> : value}
+          </TruncatedText>,
+          "h-auto items-start",
+        );
       // A long text is Markdown: its first line shows as it was typed. In a grid cell each mention
       // is its chip, the line clips at the cell's edge and the whole line shows on hover; anywhere
       // else mentions read as their names.
@@ -2420,6 +2460,7 @@ function ChoiceCellEditor({
   /** The list closed without a key or a pick ending the edit (a click outside, the cell again). */
   onClose: () => void;
 }) {
+  const cellClear = useCellClear();
   // The list opens with the editor.
   const [open, setOpen] = React.useState(true);
   // ...and its search field takes focus as soon as it is there, so the first keys search and
@@ -2441,6 +2482,22 @@ function ChoiceCellEditor({
     };
     focusSearch();
     return () => cancelAnimationFrame(frame);
+  }, []);
+  // A press on the cell's × ends the edit itself, once released: the list stays open under it.
+  const clearing = React.useRef(false);
+  React.useEffect(() => {
+    const press = (event: PointerEvent) => {
+      clearing.current = onCellClear(event.target);
+    };
+    const key = () => {
+      clearing.current = false;
+    };
+    window.addEventListener("pointerdown", press, true);
+    window.addEventListener("keydown", key, true);
+    return () => {
+      window.removeEventListener("pointerdown", press, true);
+      window.removeEventListener("keydown", key, true);
+    };
   }, []);
   // Options made here stay listed (and chosen) until the host's `config.options` carries them.
   const [made, setMade] = React.useState<FieldChoiceOption[]>([]);
@@ -2478,6 +2535,7 @@ function ChoiceCellEditor({
     ref: trigger,
     open,
     onOpenChange: (next: boolean) => {
+      if (!next && clearing.current) return;
       setOpen(next);
       if (!next) onClose();
     },
@@ -2488,7 +2546,10 @@ function ChoiceCellEditor({
         variant="ghost"
         data-slot="field-cell-choice-trigger"
         // No wash: the cell is what is being edited, not a button on it.
-        className="h-auto min-h-8 w-full min-w-0 shrink justify-start gap-1 px-1.75 py-0.5 text-start font-normal hover:not-focus-visible:bg-none aria-expanded:bg-transparent"
+        className={cn(
+          "h-auto min-h-8 w-full min-w-0 shrink justify-start gap-1 px-1.75 py-0.5 text-start font-normal hover:not-focus-visible:bg-none aria-expanded:bg-transparent",
+          UNDER_CLEAR,
+        )}
       >
         {chosen.length > 1 ? (
           <CellChoices chosen={chosen} plain />
@@ -2514,9 +2575,8 @@ function ChoiceCellEditor({
     <Select<FieldChoiceOption>
       search
       {...common}
-      // A single choice is cleared from its own list: the cell is the trigger, so there is no
-      // clear control to put on it.
-      clearOption
+      // In a grid's floating editor the cell's own × clears it; anywhere else the list does.
+      clearOption={!cellClear}
       value={chosen[0] ?? null}
       onValueChange={(next) => onChange(next?.id ?? null)}
     />
@@ -2767,6 +2827,21 @@ const SEARCHED_TYPES: ReadonlySet<FieldType> = new Set([
 
 /** How long after an editor with a popup opens its trigger ignores a press (a double-click's second). */
 const SETTLE_MS = 350;
+
+/**
+ * A picker's trigger runs on under the cell's ×, its value ending before it: what opens from it ends
+ * where the cell does.
+ */
+const UNDER_CLEAR =
+  "in-data-clear-end:w-[calc(100%+1.375rem)] in-data-clear-end:max-w-none in-data-clear-end:shrink-0 in-data-clear-end:pe-7.5";
+
+/** A press on the floating editor's ×: it empties the cell, so it is no press outside a popup. */
+function onCellClear(target: EventTarget | null | undefined): boolean {
+  return (
+    target instanceof Element &&
+    target.closest('[data-slot="floating-cell-editor-clear"]') !== null
+  );
+}
 
 /**
  * Strips the box the DS draws around an input and a number field: the cell editor's host is it. The
@@ -3111,6 +3186,7 @@ export function FieldCellEditor(props: FieldCellEditorProps) {
   const contact = useContactKit(contactType);
   // The text typed while the contact part loads, or on an open calendar: the editor's new seed.
   const [typed, setTyped] = React.useState<string | undefined>(undefined);
+  const cellClear = useCellClear();
   if (contactType && !contact)
     return <ContactEditorLoading {...props} onTyped={setTyped} />;
   return (
@@ -3118,6 +3194,10 @@ export function FieldCellEditor(props: FieldCellEditorProps) {
       // A date typed on its open calendar starts again as the typed field.
       key={props.type === "date" && typed ? "typed" : "opened"}
       {...props}
+      // The cell's × emptied it: a draft on its way out must not fill it again.
+      onCommit={(value, move) => {
+        if (!cellClear?.current) props.onCommit(value, move);
+      }}
       seed={typed ?? props.seed}
       contact={contact}
       onTyped={setTyped}
@@ -3221,6 +3301,7 @@ function FieldCellEditorBody({
   onTyped: (text: string) => void;
 }) {
   const cell = variant === "cell";
+  const cellClear = useCellClear();
   // A cell's text and number are edited as text: a number's draft is what was typed.
   const cellText = cell && type === "text";
   // ...a currency and a percent too: the same plain editor, the symbol and the grouping are the
@@ -3569,6 +3650,7 @@ function FieldCellEditorBody({
           if (details?.reason === "escape-key") return cancel();
           // The second press of the double-click that opened it is not a press outside.
           const at = (details?.event as Event | undefined)?.target;
+          if (onCellClear(at)) return;
           if (
             performance.now() - openedAt.current < SETTLE_MS &&
             at instanceof Element &&
@@ -3592,7 +3674,13 @@ function FieldCellEditorBody({
             cell && "px-2",
           )}
         >
-          <PopoverAnchor className={cn(cell && "inset-0 size-auto")} />
+          <PopoverAnchor
+            className={cn(
+              cell && "inset-0 size-auto",
+              // The form ends where the cell does, not before its ×.
+              "in-data-clear-end:-end-5.5",
+            )}
+          />
           {cell ? (
             <FieldCellDisplay
               type="address"
@@ -3613,8 +3701,9 @@ function FieldCellEditorBody({
         </span>
         <PopoverContent
           ref={addressForm}
-          align="start"
+          align={cell ? "end" : "start"}
           size="lg"
+          className={cell ? "w-81" : undefined}
           onKeyDown={(event) => {
             if (event.key !== "Enter" || event.defaultPrevented) return;
             // IME composition never commits: the key stays with the input.
@@ -3653,6 +3742,7 @@ function FieldCellEditorBody({
           // The editor's own floating parts (the @ mention menu, its toolbars) live in a layer
           // portalled outside the popover: a press or focus there is inside the edit.
           const at = (details?.event as Event | undefined)?.target;
+          if (onCellClear(at)) return;
           if (
             at instanceof Element &&
             at.closest('[data-slot="text-edit-layer"]')
@@ -3705,6 +3795,8 @@ function FieldCellEditorBody({
             mentionHref={config.mentionHref}
             mentionImage={config.mentionImage}
             minHeight="6rem"
+            // On touch the grip would stand on the first letter: the box has no room beside it.
+            touchBlockMenu="longPress"
           />
           <LongTextLimit id={longTextLimitId} text={text} config={config} />
         </PopoverContent>
@@ -3899,11 +3991,12 @@ function FieldCellEditorBody({
           // A grid cell is the trigger's box: no border, fill or open tint inside it.
           flat={cell}
           // Clearing is the × beside the day: pressing the chosen day again (Enter on it) keeps it.
-          clearable
+          // A cell's floating editor has that × itself.
+          clearable={!cellClear}
           calendarProps={{ required: true }}
           renderValue={cell ? () => cellMoment : undefined}
           // Figures as wide as the resting cell's: the text keeps its width too.
-          className="w-full tabular-nums"
+          className={cn("w-full tabular-nums", UNDER_CLEAR)}
           open={calendarOpen}
           // The host gives its cell the focus back. The picker would look for what had it before,
           // find that gone with the editor, and take an older cell instead.
@@ -3917,6 +4010,7 @@ function FieldCellEditorBody({
             commit(next, pickMove.current);
           }}
           onOpenChange={(open, details) => {
+            if (!open && onCellClear(details?.event?.target)) return;
             setCalendarOpen(open);
             // The × beside the day closes the calendar as a press or focus outside it, then
             // clears: that press is the clear, not a dismissal. (After a pick the edit is done:
@@ -3946,7 +4040,7 @@ function FieldCellEditorBody({
           flat={cell}
           renderValue={cell ? () => cellMoment : undefined}
           // Figures as wide as the resting cell's: the text keeps its width too.
-          className="w-full tabular-nums"
+          className={cn("w-full tabular-nums", UNDER_CLEAR)}
           open={calendarOpen}
           finalFocus={false}
           value={
@@ -3958,7 +4052,8 @@ function FieldCellEditorBody({
             const iso = next ? next.toISOString() : null;
             change(iso);
           }}
-          onOpenChange={(open) => {
+          onOpenChange={(open, details) => {
+            if (!open && onCellClear(details?.event?.target)) return;
             setCalendarOpen(open);
             if (open) return;
             if (picked()) commit(latest.current, pickMove.current);

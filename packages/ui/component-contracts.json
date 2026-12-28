@@ -28695,7 +28695,8 @@
         "@vegastack/email-input",
         "@vegastack/phone-input",
         "@vegastack/contact-values",
-        "@vegastack/select"
+        "@vegastack/select",
+        "@vegastack/floating-cell-editor"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -31436,6 +31437,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "useCellClear",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/floating-cell-editor.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -31480,10 +31490,11 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/floating-cell-editor",
-      "registryDependencies": ["@vegastack/popover"],
+      "registryDependencies": ["@vegastack/popover", "@vegastack/button"],
       "npmDependencies": [
         "@vegastack/design@^0.60.0",
-        "@vegastack/design-tokens@^0.60.0"
+        "@vegastack/design-tokens@^0.60.0",
+        "lucide-react"
       ],
       "invariants": [
         "The double-click that opens a cell editor never dismisses it; only a settled press does"
@@ -31511,17 +31522,26 @@
         "FloatingCellEditor": {
           "attributes": [
             {
+              "name": "data-clear-end",
+              "values": [""]
+            },
+            {
               "name": "data-held",
               "values": [""]
             },
             {
               "name": "data-slot",
-              "values": ["floating-cell-editor-face"]
+              "values": [
+                "floating-cell-editor-clear",
+                "floating-cell-editor-face"
+              ]
             }
           ],
           "cssVariables": [
             "--editor-cell",
             "--editor-height",
+            "--editor-line",
+            "--editor-most",
             "--editor-room",
             "--editor-width"
           ]
@@ -67560,6 +67580,24 @@
             "status": "not-applicable",
             "rationale": "Hooks render nothing and expose no ref contract."
           }
+        },
+        {
+          "name": "TextLinesProvider",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/truncated-text.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "useTextLines",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/truncated-text.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -72534,7 +72572,8 @@
                 "contact-value",
                 "contact-value-action",
                 "contact-value-actions",
-                "contact-value-link"
+                "contact-value-link",
+                "contact-value-text"
               ]
             }
           ],
