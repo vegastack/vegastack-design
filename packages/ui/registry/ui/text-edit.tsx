@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.218.0 sha256-zn4ecTTGniuJVSmOG8ex00b/rbAbMIShOueK63yupaI=
+// @vegastack text-edit@0.218.0 sha256-7NajxcBE8lTRKRnxa5ypfYB/imWatzMBN0N/LbigtiU=
 
 "use client";
 
@@ -3654,8 +3654,17 @@ function TextEditRecord(props: TextEditProps) {
   // `boxed` focus cue (`:has([contenteditable=true]:focus)`) applies before the editor is there.
   // A read-only document is a document, not a field (B8): no textbox role to announce.
   const entry = editable || disabled;
+  // Before the part is live (the server's HTML, while its code is still on the way) the text can't
+  // be typed into: the pointer says it is on its way, and a press or Tab on it greys the words
+  // until the part takes over, the caret where it was pressed.
+  const waiting = editable && !live;
   const surface = {
-    className: surfaceClassName,
+    className: cn(
+      surfaceClassName,
+      waiting &&
+        "cursor-progress focus:text-muted-foreground focus:transition-colors focus:duration-quick",
+    ),
+    "data-waiting": waiting ? "" : undefined,
     "data-slot": "text-edit-read",
     "data-focus-cue": boxed || props.framed ? "border" : "caret",
     role: entry ? "textbox" : "document",
@@ -3666,7 +3675,7 @@ function TextEditRecord(props: TextEditProps) {
     "aria-describedby": resolvedDescribedBy,
     "aria-invalid":
       ariaInvalidAttribute as React.AriaAttributes["aria-invalid"],
-    "aria-busy": saving || undefined,
+    "aria-busy": saving || waiting || undefined,
     "aria-disabled": disabled || undefined,
     contentEditable: editable && live,
     tabIndex: editable && !live ? 0 : undefined,

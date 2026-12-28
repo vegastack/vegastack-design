@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.218.0 sha256-zn4ecTTGniuJVSmOG8ex00b/rbAbMIShOueK63yupaI=
+// @vegastack text-edit@0.218.0 sha256-7NajxcBE8lTRKRnxa5ypfYB/imWatzMBN0N/LbigtiU=
 
 "use client";
 
@@ -118,6 +118,24 @@ const squash = (text: string) => text.replace(/\s+/g, " ").trim();
 
 const reads = (doc: PMNode, { from, to }: Words) =>
   doc.textBetween(from, to, "\n", leafText);
+
+/**
+ * Whether the words in `range` are `quote` apart from the names (mentions) in them, which each
+ * reader reads in their own way: every piece of text between the names stands in the quote, in
+ * order, from its start to its end.
+ */
+function aroundNamesMatch(doc: PMNode, range: Words, quote: string) {
+  const NAME = "\u0000";
+  const bare = doc.textBetween(range.from, range.to, "\n", (node) =>
+    node.type.name === "mention" ? NAME : leafText(node),
+  );
+  const pieces = squash(bare.replaceAll(NAME, ` ${NAME} `))
+    .split(NAME)
+    .map((piece) => piece.trim());
+  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = pieces.map(escape).join("\\s*\\S.*?\\s*");
+  return new RegExp(`^${pattern}$`, "s").test(squash(quote));
+}
 
 /** The words a place names, and how the suggestion stands to them. */
 function wordsOf(item: TextEditSuggestion): {
@@ -977,14 +995,18 @@ export function textEditSuggestions(runtime: TextEditSuggestionRuntime) {
           if (node.type.name === "mention") named = true;
         });
         const old = tracked.item.from;
-        const expected =
-          !named && squash(reads(doc, found)) !== squash(words.quote)
-            ? words.quote
-            : old !== undefined &&
-                !named &&
-                wordsOf(tracked.item).side === "instead"
-              ? old
-              : reads(doc, found);
+        // A name reads differently to each person, the words around it don't: those must still
+        // be the words picked, or a colleague's change in them would be written over.
+        const changed = named
+          ? !aroundNamesMatch(doc, found, words.quote)
+          : squash(reads(doc, found)) !== squash(words.quote);
+        const expected = changed
+          ? words.quote
+          : old !== undefined &&
+              !named &&
+              wordsOf(tracked.item).side === "instead"
+            ? old
+            : reads(doc, found);
         return {
           ...tracked,
           words: { from: found.from, to: found.to },

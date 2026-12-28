@@ -21764,7 +21764,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.218.0",
-        "integrity": "sha256-zn4ecTTGniuJVSmOG8ex00b/rbAbMIShOueK63yupaI="
+        "integrity": "sha256-7NajxcBE8lTRKRnxa5ypfYB/imWatzMBN0N/LbigtiU="
       }
     },
     {

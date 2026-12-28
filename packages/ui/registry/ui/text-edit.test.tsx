@@ -10855,3 +10855,54 @@ test("words typed on the server's HTML before the part is live never stand unsav
     expect(lastValue(onValueChange)).toBe("<p>Hello big world</p>"),
   );
 });
+
+const MENTION_LINE =
+  "Start teh adress [@Page](mention://page/p1) wich is untill wensday end.";
+
+/** Asha picks "teh … wensday" (a mention inside); `between` runs; then the answer comes and is kept. */
+async function keepOverMention(between: (ben: Editor) => void) {
+  const handleRef = React.createRef<TextEditHandle>();
+  const { asha, ben } = await twoPeople(MENTION_LINE, { handleRef });
+  await vi.waitFor(() =>
+    expect(
+      asha.view.dom.querySelector("[data-slot=inline-chip]"),
+    ).not.toBeNull(),
+  );
+  asha.commands.setTextSelection({
+    from: placeOf(asha, "teh"),
+    to: placeOf(asha, "wensday") + "wensday".length,
+  });
+  const place = handleRef.current!.getAnchorForSelection()!;
+  expect(place).not.toBeNull();
+  between(ben);
+  await vi.waitFor(() =>
+    expect(asha.state.doc.textContent).toBe(ben.state.doc.textContent),
+  );
+  // The answer for the words as they were picked (a Try again after a failure).
+  setSuggestionsIn(asha, [
+    {
+      id: "fix",
+      place,
+      show: "new",
+      to: "the address [@Page](mention://page/p1) which is until Wednesday",
+    },
+  ]);
+  keepSuggestionsIn(asha, undefined, (view, tr) => view.dispatch(tr));
+  await vi.waitFor(() =>
+    expect(ben.state.doc.textContent).toBe(asha.state.doc.textContent),
+  );
+  return asha.state.doc.textContent;
+}
+
+test("suggestions: words holding a mention that a colleague changed after they were picked are never written over on Keep", async () => {
+  const text = await keepOverMention((ben) =>
+    ben.view.dispatch(ben.state.tr.insertText("qzjkx ", placeOf(ben, "wich"))),
+  );
+  expect(text).toContain("qzjkx");
+});
+
+test("suggestions: words holding a mention, unchanged since they were picked, are still written on Keep", async () => {
+  const text = await keepOverMention(() => {});
+  expect(text).toContain("which is until Wednesday");
+  expect(text).not.toContain("wich");
+});

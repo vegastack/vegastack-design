@@ -775,6 +775,17 @@ still shows as a card.
   file="components/preview/text-edit.tsx"
 />
 
+### Before it is live
+
+A page renders the text on the server, so it shows before its code arrives. Until then it can't be
+typed into: the pointer shows progress, and a press or Tab greys the words (`aria-busy`) so nobody
+types words that wouldn't be kept. Once the part is live the caret stands where the press landed.
+
+<ComponentPreview
+  name="textEditFromServer"
+  file="components/preview/text-edit-early.tsx"
+/>
+
 ### Edit the words you select
 
 `bubbleLead({ text, close })` puts the host's first action before everything else in the bubble, in

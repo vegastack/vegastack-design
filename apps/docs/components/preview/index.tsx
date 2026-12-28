@@ -200,6 +200,7 @@ export * from "./data-list-pager";
 export * from "./cursor-pager";
 export * from "./load-more";
 export * from "./text-edit";
+export * from "./text-edit-early";
 export * from "./template-editor";
 export * from "./marker";
 export * from "./message";
