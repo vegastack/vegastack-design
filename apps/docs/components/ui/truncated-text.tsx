@@ -1,4 +1,4 @@
-// @vegastack truncated-text@0.215.0 sha256-homZGJ9caJeDfXV8ObINJRd/OymXZOL4P1doD6NThi4=
+// @vegastack truncated-text@0.217.2 sha256-Hda9L/cP2lytYuiGM1WhLBYEZXzLSJnwvMJK33euNn0=
 
 "use client";
 
@@ -29,6 +29,15 @@ const LINE_CLAMP: Record<number, string> = {
   5: "line-clamp-5",
   6: "line-clamp-6",
 };
+
+/**
+ * Heading type is set tighter the larger it is (to -0.06em), and that comes off the last letter's
+ * width too: the box ends before its ink does, and the clip cuts it. In a heading an empty inline
+ * end follows the last letter, so the ink stays inside the box. It lies past the cut of a clipped
+ * title, whose ellipsis stays where it is, and past nothing else: the box never outgrows its parent.
+ */
+const HEADING_END =
+  "in-[:is(h1,h2,h3,h4,h5,h6)]:after:ms-[0.125em] in-[:is(h1,h2,h3,h4,h5,h6)]:after:content-['']";
 
 /**
  * The ambient default for `focusable`, set by a host that owns its own keyboard
@@ -387,6 +396,7 @@ export function TruncatedText({
               cutInMiddle
               ? "inline-flex max-w-full min-w-0 items-center"
               : "block truncate py-[max(0px,calc((1.5rem-1lh)/2))] in-data-[slot=property-value]:wrap-break-word in-data-[slot=property-value]:whitespace-normal",
+        !expanded && !cutInMiddle && HEADING_END,
         // A pseudo-element cannot extend beyond the `overflow-hidden` required
         // by `truncate`, so the focusable single-line box itself owns the 24px
         // target floor. Multiline clamps naturally exceed this minimum.

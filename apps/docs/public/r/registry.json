@@ -23618,8 +23618,8 @@
       "meta": {
         "whenToUse": "Long values in constrained layouts — table cells, nav labels, IDs/paths.",
         "whenNotToUse": "Essential action text or content that must be fully visible.",
-        "version": "0.215.0",
-        "integrity": "sha256-homZGJ9caJeDfXV8ObINJRd/OymXZOL4P1doD6NThi4="
+        "version": "0.217.2",
+        "integrity": "sha256-Hda9L/cP2lytYuiGM1WhLBYEZXzLSJnwvMJK33euNn0="
       }
     },
     {
