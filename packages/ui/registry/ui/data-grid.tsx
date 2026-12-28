@@ -1227,7 +1227,7 @@ interface PlacedColumn<T> {
   edge: boolean;
   /** The primary (first visible) column — its cells are row headers. */
   primary: boolean;
-  /** `page`: it stands at the page's edge, with no checkboxes before it. */
+  /** `page`, fixed layout: it stands at the page's edge, with no checkboxes before it. */
   lead: boolean;
   ariaColIndex: number;
   /** Position among the data columns (cells-mode ranges are in this order). */
@@ -1399,7 +1399,7 @@ const HEAD_BASE_CLASS =
  */
 const PAGE_SELECT_CLASS = "group-data-page/grid:ps-3.5";
 /**
- * `page` without checkboxes (a reader who may only view): the first column's name, values and foot
+ * `page` in the fixed layout without checkboxes (a reader who may only view): the first column's name, values and foot
  * start on that same line.
  */
 const PAGE_LEAD_INSET = {
@@ -2710,7 +2710,7 @@ function GroupRowImpl<T>({
     [api, itemId],
   );
   const under = w.fixed && w.frozen.length > 0 && totals != null;
-  const lined = w.page;
+  const lined = w.page && (w.selectable || w.fixed);
   const fitted = !under && totals != null && !w.fixed;
   // The name keeps to the checkboxes and the first column; the other frozen ones show totals.
   const lead = (w.selectable ? 1 : 0) + 1;
@@ -2853,7 +2853,7 @@ function GroupAddRow<T>({
     (node: HTMLElement | null) => api.register(itemId, GROUP, node),
     [api, itemId],
   );
-  const lined = w.page;
+  const lined = w.page && (w.selectable || w.fixed);
   return (
     <tr
       ref={measure}
@@ -4504,7 +4504,7 @@ export function DataGrid<T>({
         column.frozen !== false &&
         (column.frozen === true || index < frozenColumns);
       if (!frozen) frozenRun = false;
-      const lead = page && !selectable && index === 0;
+      const lead = fixed && page && !selectable && index === 0;
       const ariaColIndex =
         ordered.findIndex((c) => c.key === column.key) + (selectable ? 2 : 1);
       out.push({
@@ -5741,7 +5741,7 @@ export function DataGrid<T>({
     // the name: the header's inset; the sort glyph or the menu chevron when the header has one, and
     // the type icon when it has that.
     const chrome =
-      (viewport.closest("[data-embedded]") ? 22 : 20) +
+      (viewport.closest("[data-embedded]") ? 22 : p.lead ? 24 : 20) +
       (p.column.sortable || p.column.headerMenu ? 24 : 0) +
       (p.column.icon != null ? 18 : 0);
     const around = (cell: HTMLElement) => {
