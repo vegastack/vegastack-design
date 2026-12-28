@@ -25,6 +25,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import { checkMarkClasses } from "@/lib/panel-row";
 import {
   ListToolbarDrillHeader,
   ListToolbarPopover,
@@ -938,7 +939,7 @@ function CheckMark({ checked }: { checked: boolean }) {
       aria-hidden
       data-slot="filter-value-check"
       data-checked={checked ? "" : undefined}
-      className="flex size-4 shrink-0 items-center justify-center rounded-mark border border-control-boundary text-primary-foreground dark:bg-input/30 data-checked:border-primary data-checked:bg-primary dark:data-checked:bg-primary [&>svg]:size-3.5"
+      className={checkMarkClasses}
     >
       {checked ? <Check /> : null}
     </span>

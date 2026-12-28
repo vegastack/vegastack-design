@@ -839,30 +839,43 @@ test("an inline list in a form posts its value and honours required", async () =
   expect(form.checkValidity()).toBe(true);
 });
 
-test("a short list that changes while open drops no chosen value", async () => {
-  const onValueChange = vi.fn();
-  const picker = (items: Project[]) => (
-    <Picker
-      {...({
-        searchable: undefined,
-        multiple: true,
-        items,
-        value: [PROJECTS[0]!, PROJECTS[1]!],
-        onValueChange,
-        "aria-label": "Projects",
-      } as unknown as Partial<SearchableSelectProps<Project>>)}
-    />
-  );
-  const screen = await render(picker(PROJECTS));
-  await screen.getByRole("combobox", { name: "Projects" }).click();
-  await expect
-    .element(screen.getByRole("option", { name: "Cinder" }))
-    .toBeVisible();
-  await screen.rerender(picker([PROJECTS[1]!, PROJECTS[2]!]));
-  await new Promise((done) => setTimeout(done, 200));
-  expect(onValueChange).not.toHaveBeenCalled();
-  // Still there to be taken off.
-  await expect
-    .element(screen.getByRole("option", { name: "Atlas" }))
-    .toBeVisible();
-});
+// A short list (plain) and a long one (searchable, nine options): both keep every chosen value a
+// row while the list changes, so it can still be taken off.
+const MANY: Project[] = [
+  ...PROJECTS,
+  ...["Delta", "Ember", "Fjord", "Garnet", "Harbor", "Iris"].map((name) => ({
+    id: name.toLowerCase(),
+    name,
+  })),
+];
+for (const [kind, all] of [
+  ["short", PROJECTS],
+  ["long", MANY],
+] as const)
+  test(`a ${kind} list that changes while open drops no chosen value`, async () => {
+    const onValueChange = vi.fn();
+    const picker = (items: readonly Project[]) => (
+      <Picker
+        {...({
+          searchable: undefined,
+          multiple: true,
+          items,
+          value: [all[0]!, all[1]!],
+          onValueChange,
+          "aria-label": "Projects",
+        } as unknown as Partial<SearchableSelectProps<Project>>)}
+      />
+    );
+    const screen = await render(picker(all));
+    await screen.getByRole("combobox", { name: "Projects" }).click();
+    await expect
+      .element(screen.getByRole("option", { name: "Cinder" }))
+      .toBeVisible();
+    await screen.rerender(picker(all.slice(1)));
+    await new Promise((done) => setTimeout(done, 200));
+    expect(onValueChange).not.toHaveBeenCalled();
+    // Still there to be taken off.
+    await expect
+      .element(screen.getByRole("option", { name: "Atlas" }))
+      .toBeVisible();
+  });

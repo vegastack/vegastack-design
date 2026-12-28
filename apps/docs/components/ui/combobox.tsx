@@ -1,4 +1,4 @@
-// @vegastack combobox@0.213.0 sha256-UxrxJst/sif4IHLvztXvuU1IQOcyN9XKnaXn5bxiXTo=
+// @vegastack combobox@0.213.0 sha256-YKJ2BklmyYFwttyGEk7/8J2UwK4NewkjG2rd3k3LtoI=
 
 "use client";
 
@@ -296,7 +296,10 @@ function ComboboxItem({
         {children}
         <ComboboxPrimitive.ItemIndicator
           render={
-            <span className="pointer-events-none absolute end-2 flex size-4 items-center justify-center pointer-coarse:end-3" />
+            <span
+              data-slot="combobox-item-indicator"
+              className="pointer-events-none absolute end-2 flex size-4 items-center justify-center pointer-coarse:end-3"
+            />
           }
         >
           <CheckIcon className="pointer-events-none size-4" />

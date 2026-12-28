@@ -570,7 +570,7 @@ export function filterBuilderConditionList(): ReactNode {
           onValueChange={setEmpty}
           emptyState={
             <div className="flex flex-col items-start gap-2 p-3 text-sm text-muted-foreground">
-              No conditions yet.
+              No conditions yet
               <Button
                 variant="outline"
                 size="sm"

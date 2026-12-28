@@ -2552,7 +2552,8 @@
         "@vegastack/filter-builder",
         "@vegastack/select",
         "@vegastack/input",
-        "@vegastack/panel-search"
+        "@vegastack/panel-search",
+        "@vegastack/panel-row"
       ],
       "files": [
         {

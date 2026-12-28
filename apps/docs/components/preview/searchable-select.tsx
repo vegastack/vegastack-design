@@ -53,8 +53,8 @@ export function searchableSelect(): ReactNode {
           renderItem={(repo) => repo.name}
           placeholder="Select repository"
           searchLabel="Search repositories"
-          searchPlaceholder="Search repositories…"
-          emptyMessage="No repository found."
+          searchPlaceholder="Search repositories"
+          emptyMessage="No repositories match"
         />
       </div>
     </Wrapper>
@@ -542,8 +542,8 @@ export function searchableSelectRowCounts(): ReactNode {
         renderItem={(repo) => repo.name}
         placeholder={label}
         searchLabel="Search repositories"
-        searchPlaceholder="Search repositories…"
-        emptyMessage="No repository found."
+        searchPlaceholder="Search repositories"
+        emptyMessage="No repositories match"
         {...extra}
       />
     </div>

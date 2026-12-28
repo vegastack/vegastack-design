@@ -1,4 +1,4 @@
-// @vegastack panel-row@0.213.0 sha256-7KgrkM//M8oewL/vS8B7r4iBXaK6EPcX9I3WvDdQnS8=
+// @vegastack panel-row@0.213.0 sha256-2rq9poz+F4tMXaLVLBMzGrL/XLkX7J7W7PsWh6sZcuM=
 
 /**
  * panel-row — the ONE row of a panel that is made of rows: a menu's 28px line, for a popover whose
@@ -25,7 +25,7 @@ export const panelRowListClasses =
 /** The last row, "Add sort": its + where the rows' text or grips start, its words 36px in
  *  (44px on touch, past a grip's touch area). */
 export const panelAddRowClasses =
-  "w-full justify-start gap-1.5 pointer-coarse:gap-3.5 text-muted-foreground";
+  "w-full justify-start gap-1.5 pointer-coarse:gap-3.5 text-xs font-medium pointer-coarse:text-base pointer-coarse:font-normal text-muted-foreground";
 
 /** A row's words 36px in (44px on touch), on the title's and the add row's, while it has no grip. */
 export const panelRowWordsClasses = "ps-7.5 pointer-coarse:ps-9.5";
@@ -42,7 +42,12 @@ export const panelLabelClasses =
 /** A panel's search (OVL-11): a row as wide as the panel, its glyph on the rows' line, a hairline
  *  between it and what it filters. No box of its own. Every popup that searches draws this one. */
 export const panelSearchClasses =
-  "flex h-9 pointer-coarse:h-11 shrink-0 items-center gap-1.5 border-b border-border px-3.25 text-sm text-muted-foreground [&>svg]:size-4 [&>svg]:shrink-0";
+  "flex h-9 pointer-coarse:h-11 shrink-0 items-center gap-1.5 border-b border-border px-3.25 pointer-coarse:px-4.25 text-sm text-muted-foreground [&>svg]:size-4 [&>svg]:shrink-0";
+
+/** A checkbox's look inside a row of a list with several choices (the row takes the press):
+ *  Filter's value list and a select's phone rows. `data-checked` fills it. */
+export const checkMarkClasses =
+  "flex size-4 shrink-0 items-center justify-center rounded-mark border border-control-boundary text-primary-foreground dark:bg-input/30 data-checked:border-primary data-checked:bg-primary dark:data-checked:bg-primary [&>svg]:size-3.5";
 
 /** The field in it: the rows' own size of words, and only the caret for a focus cue. */
 export const panelSearchFieldClasses =
