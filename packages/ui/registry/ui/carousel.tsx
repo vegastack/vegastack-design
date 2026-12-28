@@ -1,4 +1,4 @@
-// @vegastack carousel@0.218.0 sha256-6Yh7BAEgL3sF3vJ5M0vOa/xELxUaFofFcbcVdkg1WzI=
+// @vegastack carousel@0.219.0 sha256-0PUx/+TL14kSDajHGOMNprNl2Uab8cDQLbWfvLRmqk8=
 
 "use client";
 

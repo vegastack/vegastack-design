@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.218.0 sha256-3xz0gPBFqqm3tHKK7Jev6b5PprAhB2IyM3P23z+0X9U=
+// @vegastack scope-tabs@0.219.0 sha256-ja8Rp1oxnLpQKEv9w4WURIg5gOb19T+v3Wd4JHXdxak=
 
 "use client";
 

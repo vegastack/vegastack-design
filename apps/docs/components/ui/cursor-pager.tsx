@@ -1,4 +1,4 @@
-// @vegastack cursor-pager@0.218.0 sha256-DXaC7b7/8EWJxd7ZvUyla/1UDoxrFFys4gHDPKaA6xs=
+// @vegastack cursor-pager@0.219.0 sha256-qf+BGHqIgXhUasLn12derh4AQKUE0LIGV+m0noOHdgE=
 
 "use client";
 

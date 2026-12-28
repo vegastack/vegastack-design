@@ -1,4 +1,4 @@
-// @vegastack editable-cell@0.218.0 sha256-palSPP/XDLSbojT/4cGoCHdyoV7p8O9bDPqLCXIfUV8=
+// @vegastack editable-cell@0.219.0 sha256-KAvcpJ0djd3HGZg3bPd5kzEJJDPLYinhl5qdj5VB9n8=
 
 "use client";
 

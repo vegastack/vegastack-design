@@ -1,4 +1,4 @@
-// @vegastack placeholder@0.218.0 sha256-ovJllvSsq80tQpVjBr+WuTFjF6dGiJauadTb4exkoNE=
+// @vegastack placeholder@0.219.0 sha256-pWMi45eL0dd0LecHjZxyTUg7ERNa9fqnA3ycRhE+CMw=
 
 "use client";
 
