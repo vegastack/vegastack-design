@@ -1,5 +1,23 @@
 # @vegastack/ui
 
+## 0.217.2
+
+### Patch Changes
+
+- [#1340](https://github.com/vegastack/vegastack-design/pull/1340) [`114691c`](https://github.com/vegastack/vegastack-design/commit/114691c33037cbf8c9990081b4c5e9df8abe9345) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 `TruncatedText`: a heading's last letter is no longer cut at its right edge
+
+  - Large headings are set tighter, which made the clip box narrower than its last letter. Inside a heading the box now ends a little after it (2 to 3px on a page title); the text's start and where the "…" falls are unchanged. `PageHeader` and `RecordHeader` titles get it without a change.
+
+## 0.217.1
+
+### Patch Changes
+
+- [#1342](https://github.com/vegastack/vegastack-design/pull/1342) [`69765f0`](https://github.com/vegastack/vegastack-design/commit/69765f074959d971a16dd88cb75cd37208193e65) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 `DataGrid`: a table someone may only view stands exactly like the one they may edit
+
+  - A row is as high as `rowHeight` says, for values that are only read too: they came to 37px in a 36px row and 41px in a 40px one.
+  - On a `page` grid without checkboxes the first column's name, values, foot and groups start 14px from the edge, where the checkboxes start otherwise.
+  - `FieldCell`: the address and long text forms stay inside a narrow window.
+
 ## 0.217.0
 
 ### Minor Changes

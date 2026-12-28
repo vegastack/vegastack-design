@@ -1,4 +1,4 @@
-// @vegastack truncated-text@0.215.0 sha256-BO+GTrD+VfIGF4di1EP4K+ta5uS3GAmfOZyR0PlB7GQ=
+// @vegastack truncated-text@0.217.2 sha256-Hda9L/cP2lytYuiGM1WhLBYEZXzLSJnwvMJK33euNn0=
 
 "use client";
 
@@ -29,6 +29,15 @@ const LINE_CLAMP: Record<number, string> = {
   5: "line-clamp-5",
   6: "line-clamp-6",
 };
+
+/**
+ * Heading type is set tighter the larger it is (to -0.06em), and that comes off the last letter's
+ * width too: the box ends before its ink does, and the clip cuts it. In a heading an empty inline
+ * end follows the last letter, so the ink stays inside the box. It lies past the cut of a clipped
+ * title, whose ellipsis stays where it is, and past nothing else: the box never outgrows its parent.
+ */
+const HEADING_END =
+  "in-[:is(h1,h2,h3,h4,h5,h6)]:after:ms-[0.125em] in-[:is(h1,h2,h3,h4,h5,h6)]:after:content-['']";
 
 /**
  * The ambient default for `focusable`, set by a host that owns its own keyboard
@@ -176,48 +185,6 @@ function composeHandlers<E extends React.SyntheticEvent>(
   };
 }
 
-/** Something a person types into: an input, a text area or an editable region. */
-function isEditor(node: EventTarget | null): boolean {
-  return (
-    node instanceof HTMLElement &&
-    (node.isContentEditable || node.matches("input, textarea, select"))
-  );
-}
-
-/**
- * Whether an editor inside the element has focus, for its own focus and blur events. No tooltip
- * opens over something being edited.
- */
-function useEditingInside() {
-  const [editing, setEditing] = React.useState(false);
-  const root = React.useRef<HTMLElement | null>(null);
-  // An editor removed while focused (Enter or Escape closing it) sends no blur, and a child that
-  // closes its own editor doesn't render this part again: while editing, every change inside is
-  // checked.
-  React.useLayoutEffect(() => {
-    const node = root.current;
-    if (!editing || !node) return;
-    const check = () => {
-      const active = document.activeElement;
-      if (!node.contains(active) || !isEditor(active)) setEditing(false);
-    };
-    check();
-    const observer = new MutationObserver(check);
-    observer.observe(node, { childList: true, subtree: true });
-    return () => observer.disconnect();
-  }, [editing]);
-  const onFocus = (event: React.FocusEvent<HTMLElement>) => {
-    root.current = event.currentTarget;
-    setEditing(isEditor(event.target));
-  };
-  const onBlur = (event: React.FocusEvent<HTMLElement>) =>
-    setEditing(
-      event.currentTarget.contains(event.relatedTarget as Node | null) &&
-        isEditor(event.relatedTarget),
-    );
-  return { editing, onFocus, onBlur };
-}
-
 /**
  * Internal: the DOM attributes/handlers that turn truncated text into a tap-to-toggle
  * disclosure on devices that can't hover. Base UI's `Tooltip` is hover/focus-only
@@ -240,12 +207,8 @@ function getTouchToggleProps(
   return {
     role: "button",
     "aria-expanded": expanded,
-    // What is typed or tapped in an editor inside is the editor's.
-    onClick: (event) => {
-      if (!isEditor(event.target)) setExpanded((value) => !value);
-    },
+    onClick: () => setExpanded((value) => !value),
     onKeyDown: (event) => {
-      if (isEditor(event.target)) return;
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         setExpanded((value) => !value);
@@ -400,9 +363,7 @@ export function TruncatedText({
     onContact: !isFocusable && !noHover && props.tabIndex === undefined,
   });
   const isTruncated = truncation.truncated;
-  const editing = useEditingInside();
-  // No disclosure (a `role="button"`) around an editor in use.
-  const touchToggleActive = isTruncated && noHover && !editing.editing;
+  const touchToggleActive = isTruncated && noHover;
   const touchToggleProps = getTouchToggleProps(
     touchToggleActive,
     expanded,
@@ -435,6 +396,7 @@ export function TruncatedText({
               cutInMiddle
               ? "inline-flex max-w-full min-w-0 items-center"
               : "block truncate py-[max(0px,calc((1.5rem-1lh)/2))] in-data-[slot=property-value]:wrap-break-word in-data-[slot=property-value]:whitespace-normal",
+        !expanded && !cutInMiddle && HEADING_END,
         // A pseudo-element cannot extend beyond the `overflow-hidden` required
         // by `truncate`, so the focusable single-line box itself owns the 24px
         // target floor. Multiline clamps naturally exceed this minimum.
@@ -444,11 +406,7 @@ export function TruncatedText({
       {...props}
       onClick={composeHandlers(touchToggleProps.onClick, props.onClick)}
       onKeyDown={composeHandlers(touchToggleProps.onKeyDown, props.onKeyDown)}
-      onFocus={composeHandlers(editing.onFocus, props.onFocus)}
-      onBlur={composeHandlers(
-        composeHandlers(editing.onBlur, touchToggleProps.onBlur),
-        props.onBlur,
-      )}
+      onBlur={composeHandlers(touchToggleProps.onBlur, props.onBlur)}
       onPointerEnter={composeHandlers(
         truncation.onPointerEnter,
         props.onPointerEnter,
@@ -475,26 +433,19 @@ export function TruncatedText({
     </Component>
   );
 
-  // Plain text, clipped or not, costs no Tooltip (a grid mounts hundreds per scroll tick): the
-  // wrapper comes with the cut. Anything richer (a title renamed in place, say) keeps the
-  // wrapper always, so turning clipped (or back) changes props only: the element and its
-  // children stay mounted, and an editor inside keeps its draft and focus. The tooltip is
-  // disabled while nothing is cut, and while something inside is being edited.
-  const plain = typeof children === "string" || typeof children === "number";
-  if (plain && !isTruncated) return text;
-  // Kept on no-hover devices too — it's what wires up the focus-triggered tooltip for keyboard
-  // users (unaffected by touch). On a device that can't hover, the tooltip simply never opens
-  // from a tap (Base UI only opens on pointerenter/focus); the tap instead drives the
-  // `touchToggleProps` attributes/handlers above, which are additive and never remove it.
-  const tip = isTruncated && !editing.editing;
+  if (!isTruncated) return text;
+
+  // Always keep the Tooltip wrapper mounted, even on no-hover devices — it's what wires up
+  // the focus-triggered tooltip for keyboard users (unaffected by touch). On a device that
+  // can't hover, the tooltip simply never opens from a tap (Base UI only opens on
+  // pointerenter/focus); the tap instead drives the `touchToggleProps` attributes/handlers
+  // above, which are additive and never remove the Tooltip.
   return (
-    <Tooltip disabled={!tip}>
+    <Tooltip>
       <TooltipTrigger render={text} />
-      {tip ? (
-        <TooltipContent side={tooltipSide} className="max-w-xs break-words">
-          {children}
-        </TooltipContent>
-      ) : null}
+      <TooltipContent side={tooltipSide} className="max-w-xs break-words">
+        {children}
+      </TooltipContent>
     </Tooltip>
   );
 }
