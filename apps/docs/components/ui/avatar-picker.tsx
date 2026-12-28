@@ -1,4 +1,4 @@
-// @vegastack avatar-picker@0.218.0 sha256-P0J3eiH1OtgPmyFxtvPxl5Wq1x+tIzNtZgoynwHiV0M=
+// @vegastack avatar-picker@0.219.0 sha256-/GBqZunaJnO0lQOnMLrX1Mditq4aMoEyytK3pn7np+E=
 
 "use client";
 

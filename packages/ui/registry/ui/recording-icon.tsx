@@ -1,4 +1,4 @@
-// @vegastack recording-icon@0.218.0 sha256-ztEyIpEyoMIGXyHgJcFDAT8V9itZEfV9TrsbmR++8M8=
+// @vegastack recording-icon@0.219.0 sha256-li/pwQG6x1C6jqynZf11kJo9L/0Kh4wAz5Udu5DIYxk=
 
 import * as React from "react";
 import {
