@@ -2278,7 +2278,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.215.0",
-        "integrity": "sha256-fpGvJdoFMPjSWaRS9WqBtv7IkQ9lxI6D1l5ntOg/R8A="
+        "integrity": "sha256-fL+0mrwwXm4YMj+xjEGSgXmI7Mt7jdXBz2Cv2cg/txI="
       }
     },
     {
@@ -4291,7 +4291,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.215.0",
-        "integrity": "sha256-7fTj6HixWlKByjuwa236ONwWA2vEuzv75jVw0bamBPE="
+        "integrity": "sha256-ZIPasYnbxYRdLFlBXQuqe65SUI2XRdTSv/7wL+fk0Lk="
       }
     },
     {
