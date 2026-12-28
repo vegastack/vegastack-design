@@ -926,6 +926,77 @@ test("search offers in a list: the first is highlighted, ↓ ↑ move in order, 
   expect(document.querySelector('[role="listbox"]')).toBeNull();
 });
 
+test("search offers that arrive while the field has the focus show at once", async () => {
+  function Late() {
+    const [query, setQuery] = React.useState("");
+    return (
+      <div style={{ width: 900 }}>
+        <ListToolbar
+          search={{
+            value: query,
+            onValueChange: setQuery,
+            placeholder: "Search tasks",
+            // No offers when the field takes the focus; they come with the words, as a page's do.
+            suggestion: query
+              ? { label: "Go to Status", minWords: 1, onSelect: () => {} }
+              : undefined,
+          }}
+        />
+      </div>
+    );
+  }
+  const screen = await render(<Late />);
+  await userEvent.click(screen.getByRole("searchbox", { name: "Search tasks" }));
+  await userEvent.keyboard("status");
+  await expect
+    .element(screen.getByRole("option", { name: "Go to Status" }))
+    .toBeVisible();
+});
+
+test("when the offers get fewer, Enter on a highlight that is gone takes nothing", async () => {
+  const first = vi.fn();
+  const second = vi.fn();
+  let shrink = () => {};
+  function Shrinking() {
+    const [query, setQuery] = React.useState("");
+    const [short, setShort] = React.useState(false);
+    shrink = () => setShort(true);
+    return (
+      <div style={{ width: 900 }}>
+        <ListToolbar
+          search={{
+            value: query,
+            onValueChange: setQuery,
+            placeholder: "Search tasks",
+            suggestion: [
+              { label: "Ask", minWords: 1, onSelect: first },
+              ...(short ? [] : [{ label: "Go to Status", minWords: 1, onSelect: second }]),
+            ],
+          }}
+        />
+      </div>
+    );
+  }
+  const screen = await render(<Shrinking />);
+  const field = screen.getByRole("combobox", { name: "Search tasks" });
+  await userEvent.click(field);
+  await userEvent.keyboard("status{ArrowDown}");
+  await vi.waitFor(() =>
+    expect(field.element().getAttribute("aria-activedescendant")).toBe(
+      document.querySelectorAll('[role="option"]')[1]!.id,
+    ),
+  );
+  // The second offer goes while it is highlighted, the words unchanged.
+  React.startTransition(() => shrink());
+  await vi.waitFor(() =>
+    expect(document.querySelectorAll('[role="option"]')).toHaveLength(1),
+  );
+  expect(field.element().getAttribute("aria-activedescendant")).toBeNull();
+  await userEvent.keyboard("{Enter}");
+  expect(first).not.toHaveBeenCalled();
+  expect(second).not.toHaveBeenCalled();
+});
+
 test("search suggestion: a pointer over the row never lets Enter ask; a question's row is reached, and Enter asks", async () => {
   const onSelect = vi.fn();
   const screen = await render(
