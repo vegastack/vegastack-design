@@ -2273,8 +2273,8 @@ test("a panel thread with a height limit scrolls its comments alone: the reply b
     );
   }
   const screen = await render(<Panel />);
-  const inSight = (element: Element) => {
-    const card = screen.container.querySelector("article")!;
+  const inSight = (element: Element, within = "article") => {
+    const card = screen.container.querySelector(within)!;
     const [box, edge] = [element, card].map((e) => e.getBoundingClientRect());
     return box!.top >= edge!.top && box!.bottom <= edge!.bottom + 1;
   };
@@ -2292,7 +2292,9 @@ test("a panel thread with a height limit scrolls its comments alone: the reply b
   await userEvent.click(screen.getByRole("button", { name: "Send reply" }));
   await vi.waitFor(() => {
     const own = screen.container.querySelector("#comment-new");
-    expect(own && inSight(own)).toBe(true);
+    expect(own && inSight(own, '[data-slot="comment-thread-scroll"]')).toBe(
+      true,
+    );
   });
   expect(inSight(box)).toBe(true);
 });
