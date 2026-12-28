@@ -7,6 +7,7 @@ import { AddFilterMenu } from "@/components/ui/add-filter-menu";
 import {
   DateRangeFilter,
   FilterRow,
+  FilterToggleChip,
   ListFacet,
   type DateRangeFilterValue,
   type FilterRowChip,
@@ -22,6 +23,7 @@ const optProps = {
 export function filterRow(): ReactNode {
   const [status, setStatus] = React.useState<Opt[]>([]);
   const [due, setDue] = React.useState<DateRangeFilterValue | null>(null);
+  const [discontinued, setDiscontinued] = React.useState(false);
   const [chips, setChips] = React.useState<FilterRowChip[]>(() => [
     {
       id: "category",
@@ -80,12 +82,18 @@ export function filterRow(): ReactNode {
               value={due}
               onValueChange={setDue}
             />
+            <FilterToggleChip
+              label="Include discontinued"
+              pressed={discontinued}
+              onPressedChange={setDiscontinued}
+            />
           </>
         }
         chips={chips}
         onClear={() => {
           setStatus([]);
           setDue(null);
+          setDiscontinued(false);
           setChips([]);
         }}
       />

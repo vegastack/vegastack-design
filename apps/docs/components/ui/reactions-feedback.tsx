@@ -1,4 +1,4 @@
-// @vegastack reactions@0.210.0 sha256-aYmpZnv3YKcoTjJcUtoL2gmsnptRZkI7YnrFjOqKjng=
+// @vegastack reactions@0.221.0 sha256-34FVc+V2JGroYShsDLJap48bDotCybZ5/+TX3I/s4s4=
 
 "use client";
 
@@ -17,7 +17,12 @@ import type {
   FeedbackChoice,
   FeedbackChoicesProps,
 } from "@/components/ui/reactions";
-import type { RequestAnswer } from "@/components/ui/answer-menu";
+import type {
+  AnswerStepProps,
+  RequestAnswer,
+} from "@/components/ui/answer-menu";
+import { ListError } from "@/components/ui/list-error";
+import { loadPart } from "@/lib/load-part";
 
 /* ------------------------------------------------------------------------------------------------
  * The thumbs-down's menu, in its own file of the reactions item: `FeedbackChoices` loads it the
@@ -26,12 +31,30 @@ import type { RequestAnswer } from "@/components/ui/answer-menu";
 
 /**
  * The note step loads only when Other opens it: respond carries the pickers and dialogs of every
- * answer kind.
+ * answer kind. Its code that couldn't be fetched says so in the menu, with Try again.
  */
-const AnswerStep = /* @__PURE__ */ React.lazy(() =>
-  import("@/components/ui/answer-menu").then((m) => ({
-    default: m.AnswerStep,
-  })),
+const AnswerStep = /* @__PURE__ */ loadPart<AnswerStepProps>(
+  () => import("@/components/ui/answer-menu").then((m) => m.AnswerStep),
+  {
+    loading: () => (
+      <div
+        data-slot="feedback-choices-loading"
+        aria-hidden="true"
+        className="flex flex-col gap-2"
+      >
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="h-16 w-full" />
+      </div>
+    ),
+    failed: ({ again, busy }) => (
+      <ListError
+        size="inline"
+        things="this step"
+        onRetry={again}
+        retrying={busy}
+      />
+    ),
+  },
 );
 
 const FEEDBACK_CHOICES: readonly { id: FeedbackChoice; label: string }[] = [
@@ -127,30 +150,17 @@ export function FeedbackMenu({
         className={cn(other && "w-80 p-3")}
       >
         {other ? (
-          <React.Suspense
-            fallback={
-              <div
-                data-slot="feedback-choices-loading"
-                aria-hidden="true"
-                className="flex flex-col gap-2"
-              >
-                <Skeleton className="h-4 w-32" />
-                <Skeleton className="h-16 w-full" />
-              </div>
-            }
-          >
-            <AnswerStep
-              answer={OTHER_STEP}
-              noteMaxLength={noteMaxLength}
-              submitting={busy}
-              error={message}
-              onBack={() => {
-                setOther(false);
-                setFailed(false);
-              }}
-              onSubmit={(input) => void send("other", input.note)}
-            />
-          </React.Suspense>
+          <AnswerStep
+            answer={OTHER_STEP}
+            noteMaxLength={noteMaxLength}
+            submitting={busy}
+            error={message}
+            onBack={() => {
+              setOther(false);
+              setFailed(false);
+            }}
+            onSubmit={(input) => void send("other", input.note)}
+          />
         ) : (
           <>
             {FEEDBACK_CHOICES.map((choice) => (

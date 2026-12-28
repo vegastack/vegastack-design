@@ -19,7 +19,7 @@ be right. This skill, its evals and its negative examples quote these words on p
 | Retry                                    | Try again                                                      | A button or action label (call 6, conflict 9, P34)                                   |
 | Reconnect                                | Sign in again when a sign-in failed; Try again when it retries | A button or action label (call 6, conflict 16)                                       |
 | Something went wrong                     | Couldn't {verb} {object} + the reason                          | Everywhere (copy.md conflict 15)                                                     |
-| Create task, Create variant              | New task, New variant                                          | Everywhere                                                                           |
+| Create task, Create variant              | New task, New variant                                          | Starting an empty one; text selected in a page becomes a task with **Create task**   |
 | New attribute                            | New spec                                                       | Everywhere                                                                           |
 | Product Master                           | Products                                                       | Everywhere                                                                           |
 | Add Contributor, Add Contributors        | Add contributor                                                | Everywhere (sentence case)                                                           |
@@ -77,12 +77,12 @@ be right. This skill, its evals and its negative examples quote these words on p
 
 ### Work and records
 
-| Use this                                         | Never these                                    | Where                    |
-| ------------------------------------------------ | ---------------------------------------------- | ------------------------ |
-| **New task** · **New variant** · **New spec**    | Create task, Create variant, New attribute     | Everywhere (carried)     |
-| **Products**                                     | Product Master                                 | Everywhere (carried)     |
-| **Contributor** · "Add contributor"              | delegate (for work on a task), Add Contributor | Tasks (carried)          |
-| **Send reminder**                                | nudge                                          | Tasks (carried)          |
-| **Save to Library**                              | Save as page                                   | Threads (carried)        |
-| **Suggested** (an AI guess not yet kept)         | AI-generated, Auto, Magic, a vendor name       | Forms, records (carried) |
-| **People at {record}** · **Deals with {record}** | Team, People (as a bare section title)         | Records (carried)        |
+| Use this                                         | Never these                                    | Where                                                               |
+| ------------------------------------------------ | ---------------------------------------------- | ------------------------------------------------------------------- |
+| **New task** · **New variant** · **New spec**    | Create task, Create variant, New attribute     | Everywhere (carried); Create task stays for text selected in a page |
+| **Products**                                     | Product Master                                 | Everywhere (carried)                                                |
+| **Contributor** · "Add contributor"              | delegate (for work on a task), Add Contributor | Tasks (carried)                                                     |
+| **Send reminder**                                | nudge                                          | Tasks (carried)                                                     |
+| **Save to Library**                              | Save as page                                   | Threads (carried)                                                   |
+| **Suggested** (an AI guess not yet kept)         | AI-generated, Auto, Magic, a vendor name       | Forms, records (carried)                                            |
+| **People at {record}** · **Deals with {record}** | Team, People (as a bare section title)         | Records (carried)                                                   |

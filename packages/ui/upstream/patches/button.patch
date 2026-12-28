@@ -14,6 +14,9 @@
 #     unmerged, the base's `border-transparent` outlived `outline`'s `border-border` and an outline
 #     link drew no border (web app analytics R9, 2026-12-04).
 #   COL-27: the default variant's hover, kept through a press, is `primary-hover` (Black keeps 80%) and `link` is `ink`: an action, not a link inside text, so no accent.
+#     Every fill reaches the edge (`bg-clip-border` in the base, not upstream's `bg-clip-padding`):
+#     clipped inside the transparent border a filled button painted 2px short beside an outlined one
+#     of the same size, so black, grey and outlined buttons side by side now paint one height.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #   API-29: the root writes `data-variant`, so a tinted container (a status Alert) can give its
@@ -54,7 +57,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/button.tsx b/button.tsx
-index 1efb940..284a134 100644
+index 1efb940..3b9df27 100644
 --- a/button.tsx
 +++ b/button.tsx
 @@ -1,57 +1,117 @@
@@ -70,7 +73,7 @@ index 1efb940..284a134 100644
 +import { ButtonPending } from "@/components/ui/button-pending";
 +
 +const buttonRecipe = cva(
-+  "group/button relative inline-flex shrink-0 items-center justify-center rounded-control border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity] duration-instant ease-standard select-none pointer-coarse:after:absolute pointer-coarse:after:content-[''] pointer-coarse:[:is(button,a[href],input,select,textarea,[role=button])+&]:after:start-0 pointer-coarse:[&:has(+:is(button,a[href],input,select,textarea,[role=button]))]:after:end-0 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 data-disabled:not-data-loading:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
++  "group/button relative inline-flex shrink-0 items-center justify-center rounded-control border border-transparent bg-clip-border text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity] duration-instant ease-standard select-none pointer-coarse:after:absolute pointer-coarse:after:content-[''] pointer-coarse:[:is(button,a[href],input,select,textarea,[role=button])+&]:after:start-0 pointer-coarse:[&:has(+:is(button,a[href],input,select,textarea,[role=button]))]:after:end-0 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 data-disabled:not-data-loading:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
    {
      variants: {
        variant: {

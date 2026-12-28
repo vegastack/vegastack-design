@@ -1,4 +1,4 @@
-// @vegastack date-picker@0.213.0 sha256-KA9U8enbqzvnVERf6PFAE/y3n0wRcUj+Nxuguafozu8=
+// @vegastack date-picker@0.221.0 sha256-w9miOuN40Lj5/oM9s2gFkXHTcMYgHIrc36xKCCkJRME=
 
 "use client";
 
@@ -28,6 +28,7 @@ import {
 import { Field as FieldPrimitive } from "@base-ui/react/field";
 import { cn, mergeRefs } from "@vegastack/design";
 import { fieldTriggerClasses } from "@/lib/field-trigger";
+import { loadPart } from "@/lib/load-part";
 import { Button } from "@/components/ui/button";
 import type { Calendar } from "@/components/ui/calendar";
 import {
@@ -36,6 +37,7 @@ import {
   PopoverContent,
 } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
+import { ListError } from "@/components/ui/list-error";
 import {
   useDateFormat,
   useDateTimeNow,
@@ -113,14 +115,26 @@ export function prefetchCalendar() {
 }
 
 /** Renders its children (a render function) once the engine has loaded. */
-const CalendarReady = React.lazy(() =>
-  loadCalendar().then((parts) => ({
-    default: ({
-      children,
-    }: {
-      children: (parts: CalendarParts) => React.ReactNode;
-    }) => children(parts),
-  })),
+const CalendarReady = loadPart<{
+  children: (parts: CalendarParts) => React.ReactNode;
+}>(
+  () =>
+    loadCalendar().then(
+      (parts) =>
+        ({ children }) =>
+          children(parts),
+    ),
+  {
+    failed: ({ again, busy }) => (
+      <ListError
+        size="inline"
+        things="the calendar"
+        onRetry={again}
+        retrying={busy}
+        className="p-2"
+      />
+    ),
+  },
 );
 
 /**
@@ -135,11 +149,7 @@ export function CalendarBody({
 }: {
   children: (parts: CalendarParts) => React.ReactNode;
 }) {
-  return (
-    <React.Suspense fallback={null}>
-      <CalendarReady>{children}</CalendarReady>
-    </React.Suspense>
-  );
+  return <CalendarReady>{children}</CalendarReady>;
 }
 
 /* ------------------------------------------------------------------------------------------------
@@ -337,7 +347,9 @@ export function useZonedToday(
  * calendar at every width — which is how its `border-e` ended up drawn along the popup's own
  * edge, a doubled hairline, rather than between the two.
  */
-export const POPUP_CLASSES = "w-auto gap-0 p-0";
+// Empty until the calendar's code is there, but already as wide as a month: placed without a width it
+// would grow past the window's edge as the calendar came, and a phone then widens the whole page.
+export const POPUP_CLASSES = "w-auto gap-0 p-0 empty:min-w-53.5";
 
 /**
  * The calendar inside the popup is transparent, so it reads as the popup's own surface. Upstream's
@@ -577,7 +589,7 @@ const GHOST_TRIGGER =
  * removed under `data-flat` too, so it outranks Button's own `aria-expanded:layer-selected`.
  */
 const FLAT_TRIGGER =
-  "border-transparent bg-transparent shadow-none hover:border-transparent data-flat:aria-expanded:bg-none dark:border-transparent dark:bg-transparent";
+  "border-transparent bg-transparent shadow-none hover:border-transparent data-flat:aria-expanded:bg-none dark:border-transparent dark:bg-transparent dark:hover:border-transparent";
 
 /**
  * `DatePicker` — pick a single date. Renders an outline `Button` showing the formatted date (or the
@@ -879,7 +891,7 @@ export interface DateTimePickerProps {
   /** Fires when the popup opens or closes.
    * @default undefined
    */
-  onOpenChange?: (open: boolean) => void;
+  onOpenChange?: DatePickerProps["onOpenChange"];
   /**
    * IANA zone whose calendar and clock the picker shows. Omit it to use the reader's zone from
    * `TimeZoneProvider`, else the runtime's.
@@ -933,6 +945,11 @@ export interface DateTimePickerProps {
    * @default "start"
    */
   align?: React.ComponentProps<typeof PopoverContent>["align"];
+  /**
+   * Where focus goes when the popup closes, as `DatePicker`'s.
+   * @default undefined
+   */
+  finalFocus?: React.ComponentProps<typeof PopoverContent>["finalFocus"];
   /** Extra classes for the trigger button.
    * @default undefined
    */
@@ -980,6 +997,12 @@ export interface DateTimePickerProps {
    * @default "Clear date and time"
    */
   clearLabel?: string;
+  /**
+   * Renders the selected moment on the trigger in place of the formatted one, as `DatePicker`'s
+   * does: a cell that keeps the text it shows at rest.
+   * @default undefined
+   */
+  renderValue?: (date: Date) => React.ReactNode;
   /** Replace the time column's strings (`DateTimePickerLabels`).
    * @default undefined
    */
@@ -1035,6 +1058,7 @@ export function DateTimePicker({
   disabled,
   side = "bottom",
   align = "start",
+  finalFocus,
   className,
   "aria-label": ariaLabel,
   id,
@@ -1045,6 +1069,7 @@ export function DateTimePicker({
   flat = false,
   clearable = false,
   clearLabel = "Clear date and time",
+  renderValue,
   labels: labelsProp,
   ref,
 }: DateTimePickerProps) {
@@ -1056,9 +1081,12 @@ export function DateTimePicker({
     hourCycleProp ?? dateFormat?.hourCycle ?? localeHourCycle(locale);
   const [openState, setOpenState] = React.useState(false);
   const open = openProp ?? openState;
-  const setOpen = (next: boolean) => {
+  const setOpen: NonNullable<DatePickerProps["onOpenChange"]> = (
+    next,
+    eventDetails,
+  ) => {
     setOpenState(next);
-    onOpenChange?.(next);
+    onOpenChange?.(next, eventDetails);
   };
   const [trigger, setTrigger] = React.useState<HTMLButtonElement | null>(null);
   const triggerRef = React.useMemo(() => mergeRefs(setTrigger, ref), [ref]);
@@ -1150,9 +1178,9 @@ export function DateTimePicker({
   const picker = (
     <Popover
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={(next, eventDetails) => {
         if (!next) setDraft(null);
-        setOpen(next);
+        setOpen(next, eventDetails);
       }}
     >
       <FieldPrimitive.Control
@@ -1191,7 +1219,9 @@ export function DateTimePicker({
                   className="size-4 text-muted-foreground"
                   aria-hidden
                 />
-                <span className="min-w-0 truncate">{face}</span>
+                <span className="min-w-0 truncate">
+                  {(valid && renderValue?.(valid)) ?? face}
+                </span>
               </Button>
             }
           />
@@ -1199,6 +1229,7 @@ export function DateTimePicker({
       />
       <PopoverContent
         data-slot="date-time-picker-content"
+        finalFocus={finalFocus}
         side={side}
         align={align}
         // A phone stacks the time list under the calendar: the popup is capped at the room the

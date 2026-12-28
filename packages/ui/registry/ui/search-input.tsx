@@ -1,9 +1,10 @@
-// @vegastack search-input@0.212.0 sha256-jDN/6g0m/ylwWizvnlz99UUtjNEtZLIKPi89rEWA3wk=
+// @vegastack search-input@0.221.0 sha256-7OpKImu77d4/NQoOPPtSAxtpECqU4tnMdA6+ekP/rn4=
 
 "use client";
 
 import * as React from "react";
 import { Search, X } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
 import { mergeRefs, TIMINGS } from "@vegastack/design";
 
 import { Button } from "@/components/ui/button";
@@ -57,6 +58,12 @@ export interface SearchInputProps extends Omit<
    * @default undefined
    */
   onExpandedChange?: (expanded: boolean) => void;
+  /**
+   * Work on the query is under way (a question being answered): a spinner before the ×, and the
+   * field says it is busy. The field stays editable.
+   * @default false
+   */
+  pending?: boolean;
 }
 
 /** How long after a press ends a field waits for its click: a tap's comes a little later. */
@@ -94,6 +101,7 @@ function SearchInput({
   "data-slot": dataSlot = "search-input",
   collapsible = false,
   onExpandedChange,
+  pending = false,
   ...props
 }: SearchInputProps) {
   const controlled = value !== undefined;
@@ -276,6 +284,8 @@ function SearchInput({
       className={className}
       data-slot={dataSlot}
       data-collapsible={collapsible ? "" : undefined}
+      data-pending={pending ? "" : undefined}
+      aria-busy={pending || undefined}
       // A field reopened by its query is held open by its focus from here on: clearing it leaves the
       // person in it, not on nothing.
       onFocus={
@@ -345,6 +355,14 @@ function SearchInput({
           }
         }}
       />
+      {pending ? (
+        <InputGroupAddon align="inline-end" className="pe-0">
+          <Spinner
+            data-slot="search-input-pending"
+            className="size-3.5 text-muted-foreground"
+          />
+        </InputGroupAddon>
+      ) : null}
       {canClear || canClose ? (
         // Upstream's inline-end addon pulls a button toward the edge with `me-[-0.3rem]`, so the
         // addon's box ends ~4px OUTSIDE the group: a SearchInput filling a narrow container (a

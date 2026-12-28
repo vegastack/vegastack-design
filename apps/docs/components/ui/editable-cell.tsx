@@ -1,4 +1,4 @@
-// @vegastack editable-cell@0.214.0 sha256-VlKpa9MCN+UBXAltJLneHGF1CsC0NNXLO0bzdcICG+8=
+// @vegastack editable-cell@0.221.0 sha256-F6rsq4YYpRv2lDM102oYftnToCsqzrUv/sVnm7hpZJI=
 
 "use client";
 
@@ -29,6 +29,7 @@ import {
   type DateFormat,
 } from "@/lib/date-time";
 import { decimalMark, readNumber } from "@/lib/number-format";
+import { useHydrated } from "@/lib/server-label";
 import { useDateFormat } from "@/components/ui/relative-time";
 import type { AutoSaveStatus } from "@/components/ui/auto-save-input";
 import {
@@ -821,6 +822,35 @@ function InlineTextBody({
   };
 
   const press = useHintPress();
+  // Rendered on the server, the value shows before its code is here: until then a press can't
+  // open the field. The pointer shows progress and a pressed value greys; once live, the press
+  // opens the field with the caret where it landed (the browser's selection keeps that point).
+  const live = useHydrated();
+  const waiting = interactive && !disabled && !readOnlyHint && !live;
+  const displayNode = React.useRef<HTMLSpanElement | null>(null);
+  const setDisplay = React.useMemo(
+    () => mergeRefs(displayNode, edit.displayRef),
+    [edit.displayRef],
+  );
+  React.useLayoutEffect(() => {
+    const node = displayNode.current;
+    if (!live || !node || document.activeElement !== node) return;
+    if (readOnly || disabled || readOnlyHint) return;
+    const selection = document.getSelection();
+    if (!selection?.isCollapsed || !selection.focusNode) return;
+    if (!node.contains(selection.focusNode)) return;
+    const range = document.createRange();
+    range.setStart(selection.focusNode, selection.focusOffset);
+    const rect = range.getClientRects()[0];
+    if (!rect) return;
+    edit.start({
+      clientX: rect.left,
+      clientY: rect.top + rect.height / 2,
+      detail: 1,
+    });
+    // Once, when the part goes live.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [live]);
   const activate = (event: React.MouseEvent<HTMLElement>, open: boolean) => {
     // `cell`: only the text starts an edit; a click beside it bubbles on to the row.
     const textNode = textRef.current;
@@ -865,8 +895,10 @@ function InlineTextBody({
 
   return (
     <span
-      ref={edit.displayRef}
+      ref={setDisplay}
       data-slot="editable-cell-display"
+      data-waiting={waiting ? "" : undefined}
+      aria-busy={waiting || undefined}
       data-editing={isEditing ? "" : undefined}
       data-read-only-hint={readOnlyHint && interactive ? "" : undefined}
       data-variant={fill ? "cell" : wrapping ? "wrap" : "inline"}
@@ -942,7 +974,9 @@ function InlineTextBody({
         // No fill at rest, on hover or while editing: the text cursor is the only pointer
         // affordance. Keyboard focus on the resting value keeps base.css's focus tint (FOC-13) —
         // the one cue a keyboard user has; a click goes straight to the transparent field.
-        interactive && !disabled && !readOnlyHint && "cursor-text",
+        interactive && !disabled && !readOnlyHint && !waiting && "cursor-text",
+        waiting &&
+          "cursor-progress focus:text-muted-foreground focus:transition-colors focus:duration-quick",
         // Not the browser's `auto`, which is a text cursor over text.
         interactive && !disabled && readOnlyHint && "cursor-default",
         // FRM-4: no `pointer-events-none` for disabled. A disabled cell stays hoverable so a
@@ -957,14 +991,17 @@ function InlineTextBody({
         aria-hidden={isEditing ? true : undefined}
         className={cn(
           "min-w-0 has-data-[slot=contact-value]:flex-1",
-          wrapping
-            ? "wrap-break-word whitespace-pre-wrap"
-            : isEditing
-              ? "overflow-hidden whitespace-pre"
-              : // A squeezed DataList wraps its cells rather than clipping them, and a value in a
-                // `PropertyValue` wraps: a record's Details never cut a value. The pixel above and
-                // below is a choice's 22px tag on the 20px line, which `truncate` would cut.
-                "-my-px truncate py-px in-data-squeezed:wrap-anywhere in-data-squeezed:whitespace-normal in-data-[slot=property-value]:wrap-break-word in-data-[slot=property-value]:whitespace-normal",
+          wrapping && measureOnContact && !isEditing
+            ? // A grid's wrapped column: its rows grow to six lines.
+              "line-clamp-6 wrap-anywhere whitespace-pre-wrap"
+            : wrapping
+              ? "wrap-break-word whitespace-pre-wrap"
+              : isEditing
+                ? "overflow-hidden whitespace-pre"
+                : // A squeezed DataList wraps its cells rather than clipping them, and a value in a
+                  // `PropertyValue` wraps: a record's Details never cut a value. The pixel above and
+                  // below is a choice's 22px tag on the 20px line, which `truncate` would cut.
+                  "-my-px truncate py-px in-data-squeezed:wrap-anywhere in-data-squeezed:whitespace-normal in-data-[slot=property-value]:wrap-break-word in-data-[slot=property-value]:whitespace-normal",
           // While editing the text is the field's invisible sizer: it holds the draft.
           isEditing && "invisible",
           !isEditing && !hasDisplayValue && "text-muted-foreground",
@@ -1640,6 +1677,8 @@ export interface EditableCellRestProps {
    * @default false
    */
   readOnlyHint?: boolean;
+  /** A long value wraps, up to six lines, as `EditableCell`'s in a grid. @default false */
+  wrap?: boolean;
   /** Extra classes for the root. @default undefined */
   className?: string;
   /** The display element (a callback ref may return a cleanup). @default undefined */
@@ -1660,6 +1699,8 @@ const REST_TEXT_CLASS = cn(
   "min-w-0 has-data-[slot=contact-value]:flex-1",
   "-my-px truncate py-px in-data-squeezed:wrap-anywhere in-data-squeezed:whitespace-normal in-data-[slot=property-value]:wrap-break-word in-data-[slot=property-value]:whitespace-normal",
 );
+const REST_WRAP_CLASS =
+  "min-w-0 line-clamp-6 wrap-anywhere whitespace-pre-wrap has-data-[slot=contact-value]:flex-1";
 const REST_TEXT_EMPTY_CLASS = cn(REST_TEXT_CLASS, "text-muted-foreground");
 
 /** Whether the value is clipped, published the way the full cell publishes it: as the title. */
@@ -1696,6 +1737,7 @@ export function EditableCellRest({
   onStartEditing,
   emptyText = "Edit value",
   readOnlyHint = false,
+  wrap = false,
   className,
   ref: forwardedRef,
 }: EditableCellRestProps) {
@@ -1776,7 +1818,13 @@ export function EditableCellRest({
       <span
         id={id}
         data-slot="editable-cell-text"
-        className={hasDisplayValue ? REST_TEXT_CLASS : REST_TEXT_EMPTY_CLASS}
+        className={
+          !hasDisplayValue
+            ? REST_TEXT_EMPTY_CLASS
+            : wrap
+              ? REST_WRAP_CLASS
+              : REST_TEXT_CLASS
+        }
       >
         {hasDisplayValue
           ? renderValue

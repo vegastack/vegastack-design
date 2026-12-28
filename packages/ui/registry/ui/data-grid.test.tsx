@@ -8,6 +8,7 @@ import { ContextMenuItem } from "./context-menu";
 import { DataGrid, gridCellKey, type DataGridColumn } from "./data-grid";
 import { DropdownMenuItem } from "./dropdown-menu";
 import { FieldCellDisplay } from "./field-cell";
+import { TruncatedText } from "./truncated-text";
 
 interface Deal {
   id: string;
@@ -3498,4 +3499,210 @@ test("rows that leave are out of the list at once and fade before the others mov
   expect([...moving(), opacity("m100")]).toEqual([...still, 1]);
   await show(many);
   expect([...moving(), opacity("m0")]).toEqual([...still, 1]);
+});
+
+test("wrapped text: a row above that turns out taller, or grows, moves nothing on screen", async () => {
+  const style = document.createElement("style");
+  style.textContent = geometryCss;
+  document.head.append(style);
+  onTestFinished(() => style.remove());
+  interface Note {
+    id: string;
+    name: string;
+    note: string;
+  }
+  // Wide letters: every row is taller than its text's length says, so each one drawn corrects it.
+  const text = (words: number) => Array(words).fill("WWWWWW").join(" ");
+  const notes = Array.from({ length: 400 }, (_, index) => ({
+    id: `n${index}`,
+    name: `Row ${index}`,
+    note: text((index * 7) % 19),
+  }));
+  const columns: DataGridColumn<Note>[] = [
+    { key: "name", header: "Name", width: 160 },
+    { key: "note", header: "Note", width: 200, wrap: true },
+  ];
+  const grid = (data: Note[]) => (
+    <DataGrid
+      aria-label="Notes"
+      columns={columns}
+      data={data}
+      getRowId={(row) => row.id}
+      rowHeight="short"
+      virtualize
+      maxHeight="400px"
+    />
+  );
+  const screen = await render(grid(notes));
+  const viewport = document.querySelector<HTMLElement>(
+    '[data-slot="grid-viewport"]',
+  )!;
+  const frame = () => new Promise((done) => requestAnimationFrame(done));
+  const settled = async () => {
+    for (let at = 0; at < 4; at++) await frame();
+  };
+  const at = (id: string) =>
+    viewport.querySelector(`[data-row-id="${id}"]`)!.getBoundingClientRect()
+      .top;
+  const middle = () => {
+    const box = viewport.getBoundingClientRect();
+    return document
+      .elementFromPoint(box.left + 40, box.top + 200)!
+      .closest<HTMLElement>("[data-row-id]")!.dataset.rowId!;
+  };
+  viewport.scrollTop = 6000;
+  viewport.dispatchEvent(new Event("scroll"));
+  await settled();
+
+  // Upwards, over rows never drawn: what is on screen moves by the scroll alone.
+  const heights = new Set<number>();
+  for (let step = 0; step < 40; step++) {
+    const id = middle();
+    const before = at(id);
+    viewport.scrollTop -= 60;
+    await settled();
+    expect(Math.abs(at(id) - before - 60)).toBeLessThanOrEqual(1);
+    for (const row of viewport.querySelectorAll("[data-row-id]"))
+      heights.add(Math.round(row.getBoundingClientRect().height));
+  }
+  // Rows of every height, one line to six.
+  expect(Math.min(...heights)).toBe(36);
+  expect(Math.max(...heights)).toBe(136);
+
+  // Every row above gets another text, drawn or not.
+  const id = middle();
+  const before = at(id);
+  const from = notes.findIndex((row) => row.id === id);
+  await new Promise((done) => setTimeout(done, 300));
+  await screen.rerender(
+    grid(
+      notes.map((row, index) =>
+        index < from - 6 ? { ...row, note: text(30) } : row,
+      ),
+    ),
+  );
+  await settled();
+  expect(Math.abs(at(id) - before)).toBeLessThanOrEqual(1);
+});
+
+test("×: empties the cell it is in and nothing else; a cell one may only read has none", async () => {
+  const written: unknown[] = [];
+  const columns: DataGridColumn<Deal>[] = [
+    { key: "name", header: "Name", width: 160, editable: { type: "text" } },
+    { key: "stage", header: "Stage", width: 160, editable: { type: "text" } },
+    { key: "amount", header: "Amount", width: 160 },
+  ];
+  const grid = (readOnly: boolean) => (
+    <DataGrid
+      aria-label="Deals"
+      columns={columns}
+      data={DEALS}
+      getRowId={(row) => row.id}
+      selectionMode="cells"
+      readOnly={readOnly}
+      onCellsCommit={async (changes) => {
+        written.push(...changes);
+        return changes.map(({ value }) => ({
+          status: "ok" as const,
+          value,
+          version: 1,
+          changeId: "c",
+        }));
+      }}
+    />
+  );
+  const screen = await render(grid(false));
+  const cell = (row: string, key: string) =>
+    document.querySelector<HTMLElement>(
+      `td[data-grid-row="${row}"][data-grid-key="${key}"]`,
+    )!;
+  const cross = (row: string, key: string) =>
+    cell(row, key).querySelector<HTMLElement>(
+      '[data-slot="data-grid-cell-clear"]',
+    );
+  await userEvent.hover(cell("d2", "amount"));
+  expect(cross("d2", "amount")).toBeNull();
+  // A range over three rows: the × is its own cell's alone.
+  await userEvent.click(cell("d1", "amount"));
+  await userEvent.keyboard("{Shift>}{ArrowDown}{ArrowDown}{ArrowLeft}{/Shift}");
+  await userEvent.hover(cell("d2", "stage"));
+  const button = cross("d2", "stage")!;
+  button.click();
+  await expect
+    .poll(() => written)
+    .toEqual([{ rowId: "d2", key: "stage", value: null, previous: "Won" }]);
+  // The reader loses the right to edit while the × is under the pointer.
+  await screen.rerender(grid(true));
+  expect(
+    document.querySelector('[data-slot="data-grid-cell-clear"]'),
+  ).toBeNull();
+  button.click();
+  expect(written).toHaveLength(1);
+});
+
+test("page: rows are as high as rowHeight says and start at one edge, whether the reader may edit or only view", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  for (const [rowHeight, px] of [
+    ["short", 36],
+    ["medium", 40],
+    ["tall", 80],
+  ] as const)
+    for (const canEdit of [true, false]) {
+      const screen = await render(
+        <DataGrid
+          page
+          aria-label="Deals"
+          rowHeight={rowHeight}
+          selectable={canEdit}
+          readOnly={!canEdit}
+          columnPicker={false}
+          data={DEALS}
+          getRowId={(d) => d.id}
+          columns={[
+            {
+              key: "name",
+              header: "Name",
+              width: 200,
+              frozen: true,
+              editable: { type: "text" },
+            },
+            {
+              key: "stage",
+              header: "Stage",
+              width: 160,
+              render: (d) => <TruncatedText>{d.stage}</TruncatedText>,
+            },
+          ]}
+        />,
+      );
+      const rows = [
+        ...screen.container.querySelectorAll('[data-slot="data-grid-row"]'),
+      ];
+      const start = (node: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return (
+          range.getBoundingClientRect().left -
+          screen.container.getBoundingClientRect().left
+        );
+      };
+      const first = canEdit
+        ? rows[0]!.querySelector('[role="checkbox"]')!.getBoundingClientRect()
+            .left - screen.container.getBoundingClientRect().left
+        : start(screen.getByText(DEALS[0]!.name, { exact: true }).element());
+      expect([
+        rowHeight,
+        canEdit,
+        ...new Set(rows.map((row) => row.getBoundingClientRect().height)),
+      ]).toEqual([rowHeight, canEdit, px]);
+      expect(first).toBeCloseTo(14, 0);
+      if (!canEdit)
+        expect(
+          start(screen.getByText("Name", { exact: true }).element()),
+        ).toBeCloseTo(14, 0);
+      await screen.unmount();
+    }
 });

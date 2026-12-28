@@ -109,6 +109,17 @@ const EXPECTED_HOSTS = new Map([
   // header: they portal into a slot that header renders, inside the viewer's own popup (never
   // `<body>`), so they stay in its theme subtree and carry no scope of their own.
   ["packages/ui/registry/ui/file-viewer-stage.tsx", ["createPortal"]],
+  // FilterBuilder's Match all | Match any switch, when its host gives it a place in the panel's
+  // head: it portals into that slot, inside the same panel or sheet (never `<body>`), so it stays
+  // in the theme subtree and carries no scope of its own.
+  ["packages/ui/registry/ui/filter-builder.tsx", ["createPortal"]],
+  // A phone sheet's one head (TBH-14): ListToolbarSheetAction and a drilled-in page's action
+  // (Done, Clear) portal into the end slot of the head the sheet itself renders, inside the drawer
+  // (never `<body>`), so they stay in its theme subtree and carry no scope of their own.
+  [
+    "packages/ui/registry/ui/list-toolbar.tsx",
+    ["createPortal", "createPortal"],
+  ],
 ]);
 
 function walk(dir, out = []) {

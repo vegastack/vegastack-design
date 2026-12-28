@@ -8,14 +8,14 @@ Illustrations of the templates, not strings to reuse on another surface.
 
 - Inbox For you: "Nothing needs you right now." + action "See updates" — not: "You're all caught up"
 - Inbox Updates: "Nothing changed on what you follow."
-- Tasks: "Nothing on your plate" / "Tasks you're given, or ask an agent for, land here." + **New task** — not: "No tasks yet" with copy that only points at New task
+- Tasks: "Nothing on your plate" / "Tasks assigned to you, and those you ask an agent for, are listed here." + **New task** — not: "No tasks yet" with copy that only points at New task
 - Agents: "No agents yet" / "Agents take on a job and show you every step." + **New agent**
 - Agents (first visit): Serif "Hand work to an agent" (a first visit is a sheet on phone and the same moment in the page on web, so it counts as a sheet title) + one muted line + **New agent** — not: A three-feature marketing strip
 - Threads: "No threads yet" / "Ask Quote check for something and it shows up here." + **New thread** — not: "No activity yet."
 - Automations: "No automations yet" / "Tell Quote check in a thread, or add one here." + **New automation** — not: "No automations yet." (with a period)
 - Projects: "Start your first project" / "Give a goal a finish line, milestones and its own updates, inside a space." + **New project** — not: "No projects"
 - Spaces: "Spaces keep a team's work together" / "Tasks, recordings and pages for one team or client, in one place." + **New space**
-- Library: "Your Library is empty" / "Pages, tables and files your team makes land here." + **New page** — not: "No files yet"
+- Library: "Your Library is empty" / "Pages, tables and files your team creates are listed here." + **New page** — not: "No files yet"
 - Library Favourites: "Favourite anything to keep it here." — not: "Star anything to keep it here.", Pinned
 - Products: "No drafts. Everything's out the door." · "No missing specs. The catalogue is complete." · "Nothing waiting to go on sale."
 - Sales: "No companies yet" / "Add one, import a list, or scan a card."

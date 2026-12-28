@@ -1,11 +1,11 @@
 ---
 title: Filter Builder
-description: The stateful nested and/or filter builder — host-injected field grammar, per-type value editors, depth and condition caps, FilterChip summary.
+description: The condition list behind Advanced filter — Match all or any, one row per condition, groups from a row's menu, host field grammar, caps, chip summary.
 audience: public
 registry: filter-builder
 status: stable
 since: 0.4.0
-a11y: nested fieldset/legend groups
+a11y: fieldset per group; Match type toggle; row menus
 preview: filterBuilder
 ---
 
@@ -70,6 +70,45 @@ value with, exported so a host can register or reuse them.
 
 ## Examples
 
+### Condition list
+
+The look of every filter builder (TBH-5 A). A head with `title` at the start and **Match all |
+Match any** at the end — the switch shows from two conditions on and is named "Match type". One
+row per condition in even columns: field, condition, value, then the row's ⋯ menu (Duplicate, Turn
+into group) and its ×, always shown. The foot has **Add condition** at the start and your
+`actions` at the end. `emptyState` stands in for the rows and the foot while there is nothing. The
+builder brings its own padding: put it in a popover with `p-0`.
+
+New groups are made from a condition's ⋯ menu and go one level deep; a saved filter with deeper
+groups still opens whole, every level editable, and is reported back unchanged until something is
+edited. With nine or more fields the field picker searches.
+
+<ComponentPreview
+  name="filterBuilderConditionList"
+  file="components/preview/filter-builder.tsx"
+/>
+
+### Narrow
+
+Below 448px — a phone's sheet — each condition is a summary row ("Owner is Ben") that opens a page
+of its own with Field, Condition and Value, and Remove.
+
+<ComponentPreview
+  name="filterBuilderNarrow"
+  file="components/preview/filter-builder.tsx"
+/>
+
+### Sort
+
+`SortBuilder` with nothing sorted is the list of fields, with a search; pick one and it sorts. With
+sorts, one row each — field, Ascending or Descending, × — a grip from two rows on (drag, or Space
+and the arrow keys), and a foot with **Add sort** and, from two rows, **Clear**.
+
+<ComponentPreview
+  name="sortBuilderStates"
+  file="components/preview/filter-builder.tsx"
+/>
+
 ### Chip summary
 
 `readOnly` collapses the builder to a flat [`FilterChip`](/docs/components/filter-row#filterchip)
@@ -85,8 +124,7 @@ inert.
 
 ### One level
 
-`maxDepth={1}` is a flat list of conditions: there is no "Add condition group" control, and no
-reason to explain one.
+`maxDepth={1}` is a flat list of conditions: rows have no ⋯ menu, so nothing can be grouped.
 
 <ComponentPreview
   name="filterBuilderOneLevel"
@@ -183,7 +221,7 @@ shape defaults for that type alone, so one editor can serve a type's every opera
 
 `SortBuilder` edits up to three sort keys (`{ key, dir }`, first one first) and `GroupByPicker` up
 to two grouping levels (outermost first), both from the same field vocabulary. Rows reorder by drag
-or `SortableList`'s keyboard move mode, × removes one, "Clear" (from two keys on) removes all, and "Add sort" appends the next free field. A field with `directions` names its two orders in its own words ("A to Z", "Smallest first"); without it they read "Ascending" and "Descending".
+or `SortableList`'s keyboard move mode, × removes one, "Clear" (from two keys on) removes all, and "Add sort" appends the next free field. Every field's two orders read "Ascending" and "Descending".
 `GroupByPicker`'s button reads "Group by" while no level is set and "Add level" once one is, so it
 never shares a name with `FilterBuilder`'s "Add condition group" (both are in `labels`). With `readOnly` both show removable `FilterChip`s. They edit data; the host sorts and
 groups. In a popover pad the panel `p-1.25`: their rows are a menu's, 28px on its inset (`@/lib/panel-row`).

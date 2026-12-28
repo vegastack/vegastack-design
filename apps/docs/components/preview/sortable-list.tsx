@@ -230,6 +230,33 @@ export function sortableListWholeRow(): ReactNode {
   );
 }
 
+/** The grip after the row's words, before its × (`handleSide="end"`); both are 28px. */
+export function sortableListHandleEnd(): ReactNode {
+  const [items, setItems] = useState<SortableListItem[]>(
+    ["Rooms and fittings", "Who to call", "Open points"].map((label) => ({
+      id: label,
+      label,
+    })),
+  );
+  return (
+    <Wrapper>
+      <SortableList
+        aria-label="Sections"
+        handleSide="end"
+        className="w-full max-w-sm"
+        items={items}
+        renderItem={(item) => <span className="text-sm">{item.label}</span>}
+        onRemove={(item) =>
+          setItems((prev) => prev.filter((each) => each.id !== item.id))
+        }
+        onReorder={({ id, to }) =>
+          setItems((prev) => applyMove(prev, id, to.index))
+        }
+      />
+    </Wrapper>
+  );
+}
+
 const FIELDS = [
   { id: "site", label: "Site", type: "Single choice", icon: Tag, tone: "cyan" },
   {

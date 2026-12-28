@@ -1551,6 +1551,33 @@
   scrollbar-gutter: stable;
 }
 
+/* TBH-7 ("Long list"): a list past ten rows shows its thin bar at rest, so the person sees there is
+   more — also where the system hides bars until a scroll (macOS overlay bars). Chromium and Safari
+   draw a styled `::-webkit-scrollbar` as a classic bar that never fades, and Chromium draws it only
+   while `scrollbar-width` and `scrollbar-color` are `auto`; so this resets those two and draws
+   BRD-SCR's pill thumb (6px, `--scrollbar-thumb`, stronger on hover) itself. Firefox keeps
+   base.css's thin bar. */
+@utility scrollbar-shown {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+  &::-webkit-scrollbar {
+    width: calc(var(--spacing) * 1.5);
+    height: calc(var(--spacing) * 1.5);
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background-color: var(--scrollbar-thumb);
+  }
+  &:hover::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb-hover);
+  }
+  &::-webkit-scrollbar-track,
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
 /* ---------------------------------------------------------------------------
  * motion-* — the state-feedback animation vocabulary (VegaStack addition,
  * Phase M). Mount-triggered CSS animations for the "keyed presence" mechanism:
@@ -2574,6 +2601,35 @@
     0 0 0 var(--glass-edge-width) var(--glass-edge),
     inset 0 var(--glass-edge-width) 0 var(--glass-highlight),
     0 8px 24px -8px var(--glass-shadow);
+}
+
+/* A clearer piece of the same glass for the round button that floats over a desktop page (its
+ * comments): `surface-chrome chrome-clear`, never with `chrome-float`. Light stays near white; dark
+ * stands a step above the page with a light rim, and both have a wider drop. Its inks hold 4.5:1 over
+ * any content (tooling/contrast-check.mjs §9b). */
+@utility chrome-clear {
+  --glass-fill: color-mix(in srgb, var(--popover) 72%, transparent);
+
+  /* While what it opened stands, it stays glass: a button's grey for "open" would be the heaviest thing there. */
+  &&[aria-expanded="true"]:not(:hover) {
+    background-color: var(--glass-fill);
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    --glass-fill: var(--glass-solid);
+  }
+  box-shadow:
+    0 0 0 var(--glass-edge-width) var(--glass-edge),
+    inset 0 1px 0 var(--glass-highlight),
+    0 12px 30px -10px oklch(0 0 0 / 0.34);
+  @variant dark {
+    box-shadow:
+      0 0 0 1px oklch(1 0 0 / 0.14),
+      inset 0 1px 0 oklch(1 0 0 / 0.2),
+      0 12px 30px -10px oklch(0 0 0 / 0.7);
+  }
+  @media (forced-colors: active) {
+    box-shadow: none;
+  }
 }
 
 /* The lift of a floating piece of `surface-chrome`: the light along its top edge and a soft drop. */
@@ -3754,12 +3810,13 @@
 }
 
 /* A row of a menu or a list of options under a finger (A11Y-24), as the design draws a phone's menu:
-   44px at least, 17/24 text over a 13/18 second line, a 20px glyph. Worn as
+   44px at least, 16/24 text over a 13/18 second line, a 20px glyph (the phone lists, sheets and
+   pages of TBH-7 and TBH-14 draw every row's words at 16, as a phone's other rows). Worn as
    `pointer-coarse:touch-row`: the variant puts it after the row's own mouse sizes, which stay. */
 @utility touch-row {
   column-gap: calc(var(--spacing) * 3);
   min-height: calc(var(--spacing) * 11);
-  font-size: 1.0625rem;
+  font-size: 1rem;
   line-height: 1.5rem;
 
   /* The row's own glyph, straight in it or in its text or media. One in a box that states a size (a key,
@@ -4312,6 +4369,12 @@
     box-shadow: 0 0 0 1px var(--thread-hairline);
   }
 }
+/* A panel that floats over a page while one goes on reading it (a comment beside its words, the list
+   of comments): wide and soft, so it stands clear of the text without a scrim. Wear it with the
+   popup's own `border-popover-border`. */
+@utility shadow-panel {
+  box-shadow: 0 30px 70px -20px oklch(0 0 0 / 0.42);
+}
 @utility shadow-drawer {
   box-shadow: var(--drawer-shadow);
 }
@@ -4336,6 +4399,15 @@
   @variant dark {
     box-shadow: 0 0 0 1px var(--thread-hairline);
   }
+}
+
+/* API-29 (table header review TBH-13): a toast stands clear of the page, white on white included: a
+   near 9% drop and a deeper 28% one pulled in by its spread. The same in dark, where the toast's
+   own edge already draws it and the drop only deepens the ground under it. */
+@utility shadow-toast {
+  box-shadow:
+    0 10px 15px -3px oklch(0 0 0 / 0.09),
+    0 14px 34px -14px oklch(0 0 0 / 0.28);
 }
 
 /* DS-2.15: a pinned footer lifts the Toaster so a toast never covers it. A footer that stays on

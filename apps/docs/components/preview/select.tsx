@@ -610,8 +610,8 @@ export function selectSearch(): ReactNode {
           itemToStringLabel={(repo) => repo.name}
           placeholder="Select repository"
           searchLabel="Search repositories"
-          searchPlaceholder="Search repositories…"
-          emptyMessage="No repository found."
+          searchPlaceholder="Search repositories"
+          emptyMessage="No repositories match"
         />
       </div>
     </Wrapper>

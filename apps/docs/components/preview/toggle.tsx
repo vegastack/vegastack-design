@@ -40,6 +40,23 @@ export function toggleOutline(): ReactNode {
   );
 }
 
+export function toggleQuiet(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-stretch gap-3">
+      <div className="flex gap-2">
+        <Toggle variant="quiet" defaultPressed>
+          Start blank
+        </Toggle>
+        <Toggle variant="quiet">From a template</Toggle>
+      </div>
+      <div className="flex gap-2 rounded-card bg-muted p-3">
+        <Toggle defaultPressed>Start blank</Toggle>
+        <Toggle>From a template</Toggle>
+      </div>
+    </Wrapper>
+  );
+}
+
 export function toggleWithText(): ReactNode {
   return (
     <Wrapper>

@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 102816
-      sha256: "253a9dcdfc74a5b053dbae37c86a05d4aa63aaf7e42d42ddb8ed4a0a9b7c3736"
+      bytes: 103209
+      sha256: "86bc20524a814963a6ec57ddd98d63cecba6fbda6d0ca34aae7104e02f798a64"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 45022
-      sha256: "c6f43bbf60184276c9e227873d8ac24350b1597dc245713279ad4735b9ce66a6"
+      bytes: 45160
+      sha256: "078e08e111d0aecd5aade3f9b9570dddfc794b0b5ce55a757e606e07c2437e44"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -225,6 +225,10 @@ themes:
       type: "color"
       value: "oklch(0.205 0 0)"
       description: "COL-27: a done or success check. The ink `primary` had before accents; no accent ever changes it."
+    comment-mark:
+      type: "color"
+      value: "oklch(0.786 0.15 84.3)"
+      description: "COL-37: the amber a comment lays under its words, one value in both themes, always mixed: 21% at rest, 53% while its thread is open. The words on it keep their ink; on the open one all take `foreground`."
     container-page:
       type: "dimension"
       value: "1200px"
@@ -964,7 +968,7 @@ themes:
     paper-mark:
       type: "color"
       value: "oklch(0.922 0.087 94.2)"
-      description: "COL-37: the marked line on a picture of a paper (a scan, a photo, a PDF page): a highlighter's yellow. Paper stays light in both themes, so it is the same value in both; painted with `mix-blend-multiply`, the words under it keep their black. Words on the page's own ground take `mark`."
+      description: "COL-37: the marked line on a picture of a paper (a scan, a photo, a PDF page): a highlighter's yellow. Paper stays light in both themes, so it is the same value in both; painted with `mix-blend-multiply`, the words under it keep their black. Words on the page's own ground take `mark`, a comment's `comment-mark`."
     pattern-aurora-grain:
       type: "string"
       value: "0.18"
@@ -1712,6 +1716,9 @@ themes:
     check:
       type: "color"
       value: "oklch(0.922 0 0)"
+    comment-mark:
+      type: "color"
+      value: "oklch(0.786 0.15 84.3)"
     container-page:
       type: "dimension"
       value: "1200px"
@@ -3183,9 +3190,10 @@ A11Y-26 · FRM-4 · FRM-15`
   `pointer-coarse:` `::after` hit area, inset per size from the padding box, so nothing moves
   visually. It never grows into an interactive neighbour — beside a sibling control that side stays
   flush — so a dense row never overlaps; the geometry lane probes every pixel of a 2px-gap row.
-  A row of a menu, a select, a combobox or a command list is drawn at least 44px tall instead, with 17px text (the
-  `touch-row` utility; the design file's phone menu, coordinator, 2026-12-23): by the pointer, never
-  the width. A mouse keeps its 28px.
+  A row of a menu, a select, a combobox or a command list is drawn at least 44px tall instead, with 16px text (the
+  `touch-row` utility; the Regent table drawings TBH-7 and TBH-14, the newest approved, coordinator,
+  2026-12-28, replacing the phone menu's 17px of 2026-12-23): by the pointer, never the width. A
+  mouse keeps its 28px.
 - **A11Y-26** (coordinator ruling, 2026-12-15) — a disabled or booked calendar day carries
   `aria-disabled`, so it is announced as unavailable and its dimmed digits are an inactive
   control's, not body text under the contrast floor.
@@ -3750,6 +3758,7 @@ components painted before, and `verify-theme-parity` holds it. Each use names it
 | `nav-selected`, `-foreground`, `-icon`           | `bg-nav-selected text-nav-selected-foreground` | the selected row of navigation; tabs, chips, menus, table rows stay `state-selected`       |
 | `check`, `mark`, `ink`, `ink-foreground` (never) | `text-check`, `bg-mark`, `bg-ink`              | nothing: done checks, highlights, neutral solids                                           |
 | `paper-mark` (never)                             | `bg-paper-mark mix-blend-multiply`             | nothing: the marked line on a picture of a paper, one yellow in both themes                |
+| `comment-mark` (never)                           | `bg-comment-mark/21`, open `/53`               | nothing: the amber under a comment's words, one value in both themes                       |
 
 Status, charts, tags, mentions, focus and destructive never take it; print is neutral. A hover or
 press is a real shade, never an opacity, so a coloured label keeps AA (`design-lint` `accent-role`).
@@ -3865,7 +3874,9 @@ utilities: `h-8`, `size-4`, `shadow-md`, `z-50`, `bg-foreground/10`, `opacity-50
 MOT-16 (2026-12-15) every duration and easing in a component reads a motion token
 (`duration-instant|quick|quick-exit|state|state-exit|layout`, `ease-standard|enter|exit|emphasized|spring`),
 never `duration-<number>`, `ease-[…]`, a literal `cubic-bezier` or `transition-all`; transform and
-opacity only; exits faster than entries. Menus, popovers, tooltips and dialogs enter on `quick`
+opacity only; exits faster than entries. Menus, selects, comboboxes and popovers enter on
+`instant` (100ms, the dropdown standard TBH-7, so a menu is there as the finger lifts; their
+`quick-exit` leave is the one exit not faster than its entry); tooltips and dialogs enter on `quick`
 (scale .98→1, 4px from the trigger) and leave on `quick-exit`; sheets enter on `layout`/`enter`
 and leave on `state-exit`; toasts enter on `layout` and leave on `quick-exit`; a switch knob moves
 on `instant`; a check glyph arrives scale .9→1 on `quick`; tabs share one sliding `TabsIndicator`

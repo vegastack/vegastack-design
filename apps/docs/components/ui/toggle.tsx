@@ -1,4 +1,4 @@
-// @vegastack toggle@0.208.1 sha256-B4vZG7aInGDitmLee7nidSayDd6fqfcXi1eR6+8xUlY=
+// @vegastack toggle@0.221.0 sha256-xEKVYgGYhzIO4AeUq2JFFGJt1lXEoz2KpZdRqlzd2qU=
 
 "use client";
 
@@ -14,6 +14,9 @@ const toggleVariants = cva(
     variants: {
       variant: {
         default: "bg-transparent",
+        // Pressed on no border onto the quiet grey (`muted`) a chip stands on, on a white ground
+        // (a start page's choices). On a grey ground it would not show: there, `default`.
+        quiet: "bg-transparent aria-pressed:bg-muted data-[state=on]:bg-muted",
         outline:
           "border border-input bg-transparent aria-pressed:border-ink/30 data-[state=on]:border-ink/30",
         // A choice whose pressed state is a solid primary fill (a week's day chips). The focus tint
@@ -25,6 +28,12 @@ const toggleVariants = cva(
         // A page bar's star or bell: pressed takes no fill — the icon says it (a filled gold
         // star, a ringing bell) — and still takes the hover layer, never over the focus tint or while disabled (API-39).
         bare: "bg-transparent aria-pressed:bg-transparent data-[state=on]:bg-transparent aria-pressed:not-focus-visible:not-disabled:hover:layer-hover data-[state=on]:not-focus-visible:not-disabled:hover:layer-hover",
+        // A segmented choice inside a `ToggleGroup variant="segmented"` (Match all | Match any,
+        // a menu's Layout and Row height): the chosen segment is raised on the group's quiet
+        // track — panel fill, a hairline, a small shadow, the words in full ink — and the other
+        // words stay muted. In dark the segment is a lighter step instead of a shadow (TBH-5).
+        segmented:
+          "border border-transparent bg-transparent font-medium text-muted-foreground aria-pressed:border-border aria-pressed:bg-popover aria-pressed:text-foreground aria-pressed:shadow-xs dark:aria-pressed:border-transparent dark:aria-pressed:bg-foreground/10 dark:aria-pressed:shadow-none",
       },
       size: {
         default:
@@ -33,6 +42,15 @@ const toggleVariants = cva(
         lg: "h-9 min-w-9 px-2.5 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2",
       },
     },
+    compoundVariants: [
+      // One height for the segments at every size: 22px on a 2px track inset, 26px in all, with
+      // 12px medium words (TBH-5); 16px under a finger.
+      {
+        variant: "segmented",
+        class:
+          "h-5.5 min-w-0 rounded-segment px-2 text-xs pointer-coarse:h-10 pointer-coarse:text-base",
+      },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",

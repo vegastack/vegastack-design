@@ -1,4 +1,4 @@
-// @vegastack task-inline@0.214.0 sha256-U5YRzxQIl9f7MQm3+LCKYouiR1AJrvc0R3nBDU39MSQ=
+// @vegastack task-inline@0.221.0 sha256-0ohB7qmumaqwlwKO8opGA+MP/0athDLGgXJ+ZomjJzo=
 
 "use client";
 
@@ -115,7 +115,7 @@ export interface TaskInlineProps extends Omit<
   openLabel?: string;
   /**
    * The checkbox's accessible name, by its state.
-   * @default (done) => done ? "Mark task not done" : "Mark task done"
+   * @default (done) => done ? "Mark task as not done" : "Mark task as done"
    */
   toggleLabel?: (done: boolean) => string;
   /**
@@ -131,7 +131,7 @@ export interface TaskInlineProps extends Omit<
 }
 
 const defaultToggleLabel = (done: boolean) =>
-  done ? "Mark task not done" : "Mark task done";
+  done ? "Mark task as not done" : "Mark task as done";
 
 /** The meta items after the title: inline boxes on the text's middle, so a line wraps around them. */
 const META = "ms-1.5 inline-flex items-center gap-1 align-middle";
@@ -350,7 +350,7 @@ export interface MakeTaskPopoverProps {
   space?: React.ReactNode;
   /**
    * The heading.
-   * @default lines.length > 1 ? `Make ${n} tasks` : "Make a task"
+   * @default lines.length > 1 ? `Create ${n} tasks` : "Create task"
    */
   title?: string;
   /**
@@ -441,7 +441,7 @@ export function MakeTaskPopover({
   const several = lines.length > 1;
   const kept = rows.filter((row) => row.keep && row.title.trim() !== "");
   const heading =
-    title ?? (several ? `Make ${lines.length} tasks` : "Make a task");
+    title ?? (several ? `Create ${lines.length} tasks` : "Create task");
   const create =
     createLabel ??
     (several
@@ -506,7 +506,7 @@ export function MakeTaskPopover({
                 className="flex items-center gap-2"
               >
                 <Checkbox
-                  aria-label={`Make a task of line ${index + 1}`}
+                  aria-label={`Create a task from line ${index + 1}`}
                   checked={row.keep}
                   onCheckedChange={(keep) =>
                     setRows((now) =>

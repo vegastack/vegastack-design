@@ -1,4 +1,4 @@
-// @vegastack agent-edit-banner@0.208.1 sha256-qvwnrca+J1GZKf+whnkdJYAQa8yTktEquK3cr6AxzX4=
+// @vegastack agent-edit-banner@0.221.0 sha256-NRoedxlyPS4IteelPU09eLM2Wz+0Fj9ZKGtYeYBsfCs=
 
 "use client";
 
@@ -99,7 +99,7 @@ const DEFAULT_LABELS: AgentEditBannerLabels = {
   openVersions: "Open versions",
   dismiss: "Dismiss",
   refused: (agentShort) =>
-    `Couldn't undo only ${agentShort}'s changes because people edited the page since.`,
+    `Couldn't undo ${agentShort}'s changes. The page was edited since.`,
   moreAgents: (count) =>
     count === 1 ? "+1 more agent" : `+${count} more agents`,
   moreAgentsTitle: "More agents",
@@ -153,8 +153,8 @@ export interface AgentEditBannerProps extends Omit<
   /** Where the actions stand (`AgentEditBannerStatus`). @default "idle" */
   status?: AgentEditBannerStatus;
   /**
-   * The line `refused` shows, in place of "Couldn't undo only Scout's changes because people
-   * edited the page since." — for another reason, such as a restore. @default labels.refused(agent.name)
+   * The line `refused` shows, in place of "Couldn't undo Scout's changes. The page was edited
+   * since." — for another reason, such as a restore. @default labels.refused(agent.name)
    */
   refusedReason?: React.ReactNode;
   /** Open the diff of the agent's changes; View changes shows when set. @default undefined */

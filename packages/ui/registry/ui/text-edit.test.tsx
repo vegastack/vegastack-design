@@ -1,4 +1,6 @@
 import * as React from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import type { Editor } from "@tiptap/core";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
@@ -2919,10 +2921,296 @@ const bubble = () =>
 const cite = (n: number) => ({ label: `Source ${n}` });
 const readView = (screen: Awaited<ReturnType<typeof render>>) =>
   screen.container.querySelector<HTMLElement>('[data-slot="text-edit-read"]');
+/** `element`'s place once two frames agree on it: the test's stylesheet can land after the text. */
+const settledRect = async (element: Element) => {
+  const frame = () =>
+    new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+  let last = element.getBoundingClientRect();
+  for (let same = 0; same < 5;) {
+    await frame();
+    const now = element.getBoundingClientRect();
+    same = now.top === last.top && now.left === last.left ? same + 1 : 0;
+    last = now;
+  }
+  return last;
+};
 const visibleEditor = (screen: Awaited<ReturnType<typeof render>>) =>
   screen.container.querySelector<HTMLElement>(
     '[data-slot="text-edit-content"]:not([hidden]) .ProseMirror',
   );
+
+test("the press that brings the editor in is heard outside, and what it selects stays selected", async () => {
+  const heard = vi.fn();
+  document.addEventListener("click", heard);
+  // `citation` keeps the read view standing until it is pressed, its editor loaded behind it.
+  const mount = async () => {
+    const screen = await render(
+      <TextEdit
+        format="markdown"
+        aria-label="Summary"
+        defaultValue="The amber lamps hang low"
+        citation={cite}
+      />,
+    );
+    await vi.waitFor(() =>
+      expect(screen.container.querySelector(".ProseMirror")).not.toBeNull(),
+    );
+    const text = readView(screen)!.querySelector("p")!;
+    const node = document
+      .createTreeWalker(text, NodeFilter.SHOW_TEXT)
+      .nextNode()!;
+    const box = text.getBoundingClientRect();
+    /** Before the letter at `index`, within the paragraph. */
+    const before = (index: number) => {
+      const range = document.createRange();
+      range.setStart(node, index);
+      range.setEnd(node, index + 1);
+      const letter = range.getBoundingClientRect();
+      return {
+        x: letter.left - box.left + 1,
+        y: letter.top - box.top + letter.height / 2,
+      };
+    };
+    return { screen, text, before };
+  };
+  const write = async (
+    screen: Awaited<ReturnType<typeof render>>,
+    result: string,
+  ) => {
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(visibleEditor(screen)),
+    );
+    document.execCommand("insertText", false, "Z");
+    expect(visibleEditor(screen)!.textContent).toBe(result);
+    await screen.unmount();
+  };
+
+  const click = await mount();
+  await userEvent.click(click.text, { position: click.before(4) });
+  expect(heard).toHaveBeenCalledTimes(1);
+  await write(click.screen, "The Zamber lamps hang low");
+
+  for (const [from, to] of [
+    [4, 15],
+    [15, 4],
+  ] as const) {
+    heard.mockClear();
+    const drag = await mount();
+    await userEvent.dragAndDrop(drag.text, drag.text, {
+      sourcePosition: drag.before(from),
+      targetPosition: drag.before(to),
+    });
+    expect(heard).toHaveBeenCalledTimes(1);
+    await write(drag.screen, "The Z hang low");
+  }
+  document.removeEventListener("click", heard);
+
+  // Letters typed before the button is up go where it pressed, on a gap too, and never into a
+  // later edit; a scrolled text keeps the lines in sight.
+  const lines = Array.from({ length: 30 }, (_, i) => `Line${i} stands`);
+  for (const [value, pick, scrolled, result] of [
+    ["Dear [name](gap://n), hello", "[data-slot$=-gap]", 0, "Dear Zed, hello"],
+    [lines.join("\n\n"), "p:nth-of-type(20)", 400, "Line19 stands"],
+  ] as const) {
+    const screen = await render(
+      <>
+        <style>{geometryCss}</style>
+        <TextEdit
+          format="markdown"
+          aria-label="Summary"
+          defaultValue={value}
+          citation={cite}
+          maxHeight={120}
+        />
+      </>,
+    );
+    await vi.waitFor(() =>
+      expect(screen.container.querySelector(".ProseMirror")).not.toBeNull(),
+    );
+    const view = readView(screen)!;
+    const area = view.closest("[data-slot=text-edit-content]")!;
+    const target = view.querySelector(pick)!;
+    await settledRect(target);
+    area.scrollTop = scrolled;
+    if (scrolled) target.scrollIntoView({ block: "center" });
+    const box = await settledRect(target);
+    const at = { clientX: box.left + 4, clientY: box.top + box.height / 2 };
+    const press = { ...at, bubbles: true, cancelable: true, buttons: 1 };
+    target.dispatchEvent(new MouseEvent("mousedown", press));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(readView(screen)).toBe(view);
+    view.dispatchEvent(
+      new InputEvent("beforeinput", {
+        inputType: "insertText",
+        data: "Zed",
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    // Let go over a frame: this window hears no mouseup, only the next move.
+    window.dispatchEvent(new MouseEvent("mousemove", { ...at, buttons: 0 }));
+    await vi.waitFor(() => expect(visibleEditor(screen)).not.toBeNull());
+    const changed = [...visibleEditor(screen)!.querySelectorAll("p")].filter(
+      (line) => line.textContent!.includes("Zed"),
+    );
+    expect(changed).toHaveLength(1);
+    expect(
+      scrolled
+        ? changed[0]!.textContent!.replace("Zed", "")
+        : changed[0]!.textContent,
+    ).toBe(result);
+    await screen.unmount();
+  }
+});
+
+test("Select all before the editor is in holds for the editor: what is typed replaces the text", async () => {
+  const lines = Array.from({ length: 80 }, (_, i) => `Line${i} stands`);
+  const picture = `![Lamp](${icon})`;
+  const type = (target: Element, data: string) =>
+    target.dispatchEvent(
+      new InputEvent("beforeinput", {
+        inputType: "insertText",
+        data,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  for (const [value, early, again, result] of [
+    ["The amber lamps hang low", "", false, "Z"],
+    [lines.join("\n\n"), "", false, "Z"],
+    [`${picture}\n\nThe lamps\n\n${picture}`, "", false, "Z"],
+    // Letters typed before the swap, too, and those a second Select all takes in.
+    [lines.join("\n\n"), "New ", false, "New Z"],
+    ["The amber lamps hang low", "New ", true, "Z"],
+    ["", "New ", true, "Z"],
+    ["", "New ", "typed", "LateZ"],
+  ] as const) {
+    const screen = await render(
+      <>
+        <style>{geometryCss}</style>
+        <TextEdit
+          format="markdown"
+          aria-label="Summary"
+          defaultValue={value}
+          citation={cite}
+          maxHeight={120}
+        />
+      </>,
+    );
+    await vi.waitFor(() =>
+      expect(screen.container.querySelector(".ProseMirror")).not.toBeNull(),
+    );
+    const view = readView(screen)!;
+    const target = view.querySelector("p")!;
+    const box = await settledRect(target);
+    const at = { clientX: box.left + 4, clientY: box.top + box.height / 2 };
+    // The press holds the read view, as an editor still on its way does.
+    target.dispatchEvent(
+      new MouseEvent("mousedown", {
+        ...at,
+        bubbles: true,
+        cancelable: true,
+        buttons: 1,
+      }),
+    );
+    view.focus();
+    await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}");
+    if (early) type(view, early);
+    if (again) {
+      await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}");
+      // A shortcut of the app's own leaves the selection standing.
+      view.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "s",
+          ctrlKey: true,
+          bubbles: true,
+        }),
+      );
+    }
+    if (again === "typed") type(view, "Late");
+    expect(readView(screen)).toBe(view);
+    window.dispatchEvent(new MouseEvent("mouseup", at));
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(visibleEditor(screen)),
+    );
+    // A real key: over pictures an inserted text is not the same.
+    await userEvent.keyboard("Z");
+    await vi.waitFor(() =>
+      expect(visibleEditor(screen)!.textContent).toBe(result),
+    );
+    expect(visibleEditor(screen)!.querySelector("img[src]")).toBeNull();
+    await screen.unmount();
+  }
+});
+
+test("an edit before the editor is in replaces what was selected then, and nothing else", async () => {
+  const mount = async (value: string) => {
+    const screen = await render(
+      <>
+        <style>{geometryCss}</style>
+        <TextEdit
+          format="markdown"
+          aria-label="Summary"
+          defaultValue={value}
+          citation={cite}
+        />
+      </>,
+    );
+    await vi.waitFor(() =>
+      expect(screen.container.querySelector(".ProseMirror")).not.toBeNull(),
+    );
+    const view = readView(screen)!;
+    await vi.waitFor(() =>
+      expect(
+        [...view.querySelectorAll("img")].every((image) => image.naturalWidth),
+      ).toBe(true),
+    );
+    await settledRect(view.lastElementChild!);
+    return { screen, view };
+  };
+  const typed = (inputType: string, data: string | null) =>
+    new InputEvent("beforeinput", {
+      inputType,
+      data,
+      bubbles: true,
+      cancelable: true,
+    });
+  // Focused from the keyboard, all before React can bring the editor in.
+  for (const [undone, result] of [
+    [false, "The Zed lamps hang low"],
+    [true, "The  lamps hang low"],
+  ] as const) {
+    const { screen, view } = await mount("The amber lamps hang low");
+    const words = view.querySelector("p")!.firstChild!;
+    view.focus();
+    getSelection()!.setBaseAndExtent(words, 4, words, 9);
+    view.dispatchEvent(typed("insertText", undone ? "Z" : "Zed"));
+    if (undone) view.dispatchEvent(typed("deleteContentBackward", null));
+    // Another word selected afterwards is not what the letters replace.
+    else getSelection()!.setBaseAndExtent(words, 10, words, 15);
+    await vi.waitFor(() =>
+      expect(visibleEditor(screen)?.textContent).toBe(result),
+    );
+    await screen.unmount();
+  }
+  // Select all, then narrowed to the words: the pictures around them stay.
+  const picture = `![Lamp](${icon})`;
+  const { screen, view } = await mount(`${picture}\n\nThe lamps\n\n${picture}`);
+  const words = [...view.querySelectorAll("p")].find(
+    (line) => line.textContent === "The lamps",
+  )!.firstChild!;
+  view.focus();
+  for (const key of ["a", "ArrowLeft"])
+    view.dispatchEvent(
+      new KeyboardEvent("keydown", { key, ctrlKey: key === "a" }),
+    );
+  getSelection()!.setBaseAndExtent(words, 0, words, 9);
+  view.dispatchEvent(typed("insertText", "Zed"));
+  await vi.waitFor(() =>
+    expect(visibleEditor(screen)?.textContent).toBe("Zed"),
+  );
+  expect(visibleEditor(screen)!.querySelectorAll("img[src]")).toHaveLength(2);
+});
 
 test("citations: a loaded editor waits for a click; leaving commits, then the read view returns", async () => {
   const onCommit = vi.fn();
@@ -3713,7 +4001,7 @@ test("onTaskItemToggle: a collaborator's tick is never reported to this viewer",
   expect(toggledA).not.toHaveBeenCalled();
 });
 
-test("Make N tasks: the block menu offers the selected unlinked lines; linkTaskItems writes linked lines", async () => {
+test("Create N tasks: the block menu offers the selected unlinked lines; linkTaskItems writes linked lines", async () => {
   const onMakeTask = vi.fn();
   const onTaskItemToggle = vi.fn();
   const onValueChange = vi.fn();
@@ -3731,7 +4019,7 @@ test("Make N tasks: the block menu offers the selected unlinked lines; linkTaskI
   // From inside the first line's text into the second's.
   editorOf(box.element()).commands.setTextSelection({ from: 3, to: 31 });
   await userEvent.keyboard("{Shift>}{F10}{/Shift}");
-  await screen.getByRole("menuitem", { name: "Make 2 tasks" }).click();
+  await screen.getByRole("menuitem", { name: "Create 2 tasks" }).click();
   await vi.waitFor(() => expect(onMakeTask).toHaveBeenCalledTimes(1));
   const items = onMakeTask.mock.calls[0]![0] as { key: string; text: string }[];
   expect(items.map((item) => item.text)).toEqual([
@@ -3757,7 +4045,7 @@ test("Make N tasks: the block menu offers the selected unlinked lines; linkTaskI
     "t2",
   ]);
   expect(onTaskItemToggle).not.toHaveBeenCalled();
-  // A linked line no longer offers Make task, and linking it again does nothing.
+  // A linked line no longer offers Create task, and linking it again does nothing.
   await userEvent.click(lines[0]!);
   await userEvent.keyboard("{Shift>}{F10}{/Shift}");
   await expect
@@ -3775,7 +4063,7 @@ test("Make N tasks: the block menu offers the selected unlinked lines; linkTaskI
   ).toBe(0);
 });
 
-/** Make task on the `index`th checklist line through the block menu: the line it offered. */
+/** Create task on the `index`th checklist line through the block menu: the line it offered. */
 async function makeTaskOn(
   screen: Awaited<ReturnType<typeof markdownEditor>>,
   onMakeTask: ReturnType<typeof vi.fn>,
@@ -3785,7 +4073,7 @@ async function makeTaskOn(
   onMakeTask.mockClear();
   await userEvent.click(box.querySelectorAll("li p")[index]!);
   await userEvent.keyboard("{Shift>}{F10}{/Shift}");
-  await screen.getByRole("menuitem", { name: "Make task" }).click();
+  await screen.getByRole("menuitem", { name: "Create task" }).click();
   await vi.waitFor(() => expect(onMakeTask).toHaveBeenCalledTimes(1));
   return (onMakeTask.mock.lastCall![0] as { key: string; text: string }[])[0]!;
 }
@@ -4022,7 +4310,7 @@ test("onTaskItemToggle: a copy of the line pasted back over it after a tick is a
   await vi.waitFor(() =>
     expect(editor.view.dom.querySelectorAll("li p")).toHaveLength(1),
   );
-  // The line has an id, as one linked through Make task does.
+  // The line has an id, as one linked through Create task does.
   editor.view.dispatch(
     editor.state.tr.setNodeAttribute(itemPos(editor, 0), "blockId", "line1"),
   );
@@ -4075,7 +4363,7 @@ test("linkTaskItems: a pasted copy of an offered line is never linked through th
   expect(editor.view.dom.querySelector('[data-slot="inline-chip"]')).toBeNull();
 });
 
-test("Make task is absent without onMakeTask", async () => {
+test("Create task is absent without onMakeTask", async () => {
   const screen = await markdownEditor({ defaultValue: "- [ ] Order glass" });
   await userEvent.click(
     screen
@@ -7546,7 +7834,7 @@ test("paste from Notion: a callout whose icon is a lone emoji element keeps no s
   );
 });
 
-test('find: a regular expression that doesn\'t compile says so, not "No results"', async () => {
+test('find: a regular expression that doesn\'t compile says so, not "No matches"', async () => {
   const screen = await markdownEditor({
     findReplace: true,
     defaultValue: "apple pie",
@@ -7562,7 +7850,7 @@ test('find: a regular expression that doesn\'t compile says so, not "No results"
   ).click();
   await userEvent.keyboard("app(le");
   await vi.waitFor(() =>
-    expect(bar.element().textContent).toMatch(/Invalid pattern/),
+    expect(bar.element().textContent).toMatch(/Not a valid pattern/),
   );
   expect(
     bar.element().querySelector("input")?.getAttribute("aria-invalid"),
@@ -7711,7 +7999,7 @@ test('menuPresentation="auto" on a phone: / opens a sheet whose search filters, 
   );
 });
 
-// ---- W1-DS3 · TaskInline lines, Make task in place, bookmarks (UXP-22, UXP-09, UXP-04) --------
+// ---- W1-DS3 · TaskInline lines, Create task in place, bookmarks (UXP-22, UXP-09, UXP-04) --------
 
 // ---- Restricted mentions: one sweep over every surface that draws or hands out a mention -------
 
@@ -7823,12 +8111,12 @@ test("a restricted mention — by its id or by the provider — is never named o
   const items = box.querySelectorAll("li[data-type=taskItem]");
   await userEvent.click(items[1]!.querySelector("p")!);
   await userEvent.keyboard("{ArrowUp}{End}{Alt>}{Enter}{/Alt}");
-  // Make task on the line with a restricted mention: its name and the title handed over.
+  // Create task on the line with a restricted mention: its name and the title handed over.
   const line = items[2]!.querySelector("p")!;
   await userEvent.hover(line);
   // A change to the document hides the hover controls until the pointer moves again (by design),
   // and the keystrokes above can still be landing a transaction under load: keep moving over the
-  // line until Make task shows, as a real pointer would.
+  // line until Create task shows, as a real pointer would.
   const make = await vi.waitFor(() => {
     const found = document.querySelector<HTMLElement>(
       '[data-slot="text-edit-make-task"]',
@@ -7976,7 +8264,9 @@ test("→ Task on a hovered unlinked line calls onMakeTask with the line and its
     expect(found).not.toBeNull();
     return found!;
   });
-  expect(hint.getAttribute("aria-label")).toBe("Make a task of “Order glass”");
+  expect(hint.getAttribute("aria-label")).toBe(
+    "Create a task from “Order glass”",
+  );
   await userEvent.click(hint);
   await vi.waitFor(() => expect(onMakeTask).toHaveBeenCalledOnce());
   const [items, context] = onMakeTask.mock.lastCall! as [
@@ -7994,7 +8284,7 @@ test("→ Task on a hovered unlinked line calls onMakeTask with the line and its
   );
 });
 
-test("the block menu's Make task hands over the line's element too", async () => {
+test("the block menu's Create task hands over the line's element too", async () => {
   const onMakeTask = vi.fn();
   const screen = await markdownEditor({
     defaultValue: "- [ ] Order glass",
@@ -8237,7 +8527,7 @@ test("code blocks: ⌘↵ and ↓ on the last line leave the block for a line be
   );
 });
 
-test("the bubble: Make task(s) for selected checklist lines, and the host's bubbleActions", async () => {
+test("the bubble: Create task(s) for selected checklist lines, and the host's bubbleActions", async () => {
   const onMakeTask = vi.fn();
   const bubbleActions = vi.fn(({ text }: { text: string }) => (
     <button type="button" data-testid="ask">
@@ -8256,7 +8546,7 @@ test("the bubble: Make task(s) for selected checklist lines, and the host's bubb
     const found = document.querySelector<HTMLElement>(
       '[data-slot="text-edit-bubble-make-task"]',
     );
-    expect(found?.textContent).toBe("Make 2 tasks");
+    expect(found?.textContent).toBe("Create 2 tasks");
     return found!;
   });
   expect(document.querySelector('[data-testid="ask"]')).not.toBeNull();
@@ -10512,4 +10802,141 @@ test("a line copied here and pasted here is the same line: its mentions, values,
     }
   });
   expect(wrong).toEqual([]);
+});
+
+test("words typed on the server's HTML before the part is live never stand unsaved; the press made then carries its caret over", async () => {
+  const onValueChange = vi.fn();
+  const element = (
+    <TextEdit
+      aria-label="Notes"
+      defaultValue="<p>Hello world</p>"
+      onValueChange={onValueChange}
+    />
+  );
+  const container = document.createElement("div");
+  document.body.append(container);
+  let root: ReturnType<typeof hydrateRoot> | undefined;
+  onTestFinished(async () => {
+    await React.act(async () => root?.unmount());
+    container.remove();
+  });
+  container.innerHTML = renderToString(element);
+  const view = container.querySelector<HTMLElement>(
+    "[data-slot=text-edit-read]",
+  )!;
+  // Nothing listens yet: a press between "Hello " and "world", then a key.
+  const text = view.querySelector("p")!.firstChild!;
+  const range = document.createRange();
+  range.setStart(text, 6);
+  const caret = range.getClientRects()[0]!;
+  const box = view.getBoundingClientRect();
+  await userEvent.click(view, {
+    position: {
+      x: caret.left - box.left,
+      y: caret.top - box.top + caret.height / 2,
+    },
+  });
+  await userEvent.keyboard("X");
+  expect(view.textContent).toBe("Hello world");
+  const errors: unknown[] = [];
+  await React.act(async () => {
+    root = hydrateRoot(container, element, {
+      onRecoverableError: (error) => errors.push(error),
+    });
+  });
+  expect(errors).toEqual([]);
+  await vi.waitFor(() =>
+    expect(document.activeElement?.classList.contains("ProseMirror")).toBe(
+      true,
+    ),
+  );
+  await userEvent.keyboard("big ");
+  await vi.waitFor(() =>
+    expect(lastValue(onValueChange)).toBe("<p>Hello big world</p>"),
+  );
+});
+
+const MENTION_LINE =
+  "Start teh adress [@Page](mention://page/p1) wich is untill wensday end.";
+
+/** Asha picks "teh … wensday" (a mention inside); `between` runs; then the answer comes and is kept. */
+async function keepOverMention(between: (ben: Editor) => void) {
+  const handleRef = React.createRef<TextEditHandle>();
+  const { asha, ben } = await twoPeople(MENTION_LINE, { handleRef });
+  await vi.waitFor(() =>
+    expect(
+      asha.view.dom.querySelector("[data-slot=inline-chip]"),
+    ).not.toBeNull(),
+  );
+  asha.commands.setTextSelection({
+    from: placeOf(asha, "teh"),
+    to: placeOf(asha, "wensday") + "wensday".length,
+  });
+  const place = handleRef.current!.getAnchorForSelection()!;
+  expect(place).not.toBeNull();
+  between(ben);
+  await vi.waitFor(() =>
+    expect(asha.state.doc.textContent).toBe(ben.state.doc.textContent),
+  );
+  // The answer for the words as they were picked (a Try again after a failure).
+  setSuggestionsIn(asha, [
+    {
+      id: "fix",
+      place,
+      show: "new",
+      to: "the address [@Page](mention://page/p1) which is until Wednesday",
+    },
+  ]);
+  keepSuggestionsIn(asha, undefined, (view, tr) => view.dispatch(tr));
+  await vi.waitFor(() =>
+    expect(ben.state.doc.textContent).toBe(asha.state.doc.textContent),
+  );
+  return asha.state.doc.textContent;
+}
+
+test("suggestions: words holding a mention that a colleague changed after they were picked are never written over on Keep", async () => {
+  const text = await keepOverMention((ben) =>
+    ben.view.dispatch(ben.state.tr.insertText("qzjkx ", placeOf(ben, "wich"))),
+  );
+  expect(text).toContain("qzjkx");
+});
+
+test("suggestions: words holding a mention, unchanged since they were picked, are still written on Keep", async () => {
+  const text = await keepOverMention(() => {});
+  expect(text).toContain("which is until Wednesday");
+  expect(text).not.toContain("wich");
+});
+
+test("suggestions: words holding a mention that a colleague cut a word from after they were picked are never written over on Keep", async () => {
+  const text = await keepOverMention((ben) => {
+    const at = placeOf(ben, "wich ");
+    ben.view.dispatch(ben.state.tr.delete(at, at + "wich ".length));
+  });
+  expect(text).not.toContain("which");
+  expect(text).toContain("untill wensday");
+});
+
+test("suggestions: words still being made offer Stop only when the person asked for them; a Proofread find never answers undo while it works", async () => {
+  const onSuggestionsAnswer = vi.fn();
+  const editorWith = (asked: boolean) => (
+    <TextEdit
+      format="markdown"
+      aria-label="Doc"
+      defaultValue="It is on Tuesday at noon."
+      suggestions={[
+        { id: "day", from: "Tuesday", show: "new", state: "working", asked },
+      ]}
+      onSuggestionsAnswer={onSuggestionsAnswer}
+    />
+  );
+  const screen = await render(editorWith(false));
+  await vi.waitFor(() =>
+    expect(screen.container.querySelector(".ProseMirror")).not.toBeNull(),
+  );
+  await new Promise((next) => setTimeout(next, 300));
+  expect(document.querySelector("[data-slot=text-edit-suggestion]")).toBeNull();
+  await screen.rerender(editorWith(true));
+  const stop = screen.getByRole("button", { name: "Stop", exact: true });
+  await userEvent.click(stop);
+  expect(onSuggestionsAnswer).toHaveBeenCalledOnce();
 });

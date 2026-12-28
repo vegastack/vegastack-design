@@ -172,7 +172,9 @@ Moves are optimistic: the card lands at once and shimmers while `onMove`'s promi
 and the lane counts (the header and the lane's spoken name) move with it: the host's
 `count` plus what the move put into the lane or took out. A rejection snaps the card and the counts
 back, announces it, and raises an error toast (`moveErrorToast` sets its
-title, or `false` turns it off; the app mounts [`Toaster`](/docs/components/toast)).
+title, or `false` turns it off; the app mounts [`Toaster`](/docs/components/toast)). The move ends
+at the host's first change of `columns`: from then on the board shows the host's lists, so an undo
+that puts them back shows at once.
 
 <ComponentPreview name="boardGated" file="components/preview/board.tsx" />
 
@@ -215,7 +217,7 @@ accessible name, their menu control ("Actions for Token audit") and every announ
 
 `count` is the lane's total when it has loaded only some cards ("Open, 14 tasks", through
 `countLabel`). Above 99 the lane shows "99+" (the bell's and the Inbox's cap) while its spoken name keeps
-the number; a host that counts only up to 100 says "more than 99" in `countLabel`. `formatCount` shows it otherwise ("1,204"). `loading` shows skeleton cards and marks the lane `aria-busy`. An empty lane shows
+the number; a host that counts only up to 100 says "more than 99" in `countLabel`. `formatCount` shows it otherwise ("1,204"). `loading` shows skeleton cards and marks the lane `aria-busy`. `cardLines` gives them the lines your cards have (`BoardCardSkeleton`'s `lines`), so the lane doesn't jump when the cards arrive. An empty lane shows
 one plain box, "Nothing here". Change its words with `empty.title`; with a `description` or an `action`
 (or a `lockedReason`) it is the design-system `Empty` instead. `emptyState`
 replaces it outright. With `onAdd`, "+ Add" sits under the box; a custom

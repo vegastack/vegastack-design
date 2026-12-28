@@ -1,4 +1,4 @@
-// @vegastack drawer@0.208.1 sha256-OGva+Cjtw9XFt3J+un1mj5OtGip8LPCrOHC3SjR1zMY=
+// @vegastack drawer@0.221.0 sha256-CiFWljUpRozZLGHLtEbS8v9DGRbrLkdeAtlklwxRXWU=
 
 "use client";
 
@@ -633,7 +633,7 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
           ? cn(
               // OVL-33: the phone app's sheet header, 52px: the title centred on the sheet, moving
               // over only for an action too wide for its side, and wrapping when it is long.
-              "relative grid shrink-0 grid-cols-[minmax(var(--start),1fr)_var(--title)_minmax(var(--end),1fr)] gap-y-0.5 py-3 text-center [--end:var(--start)] [--start:--spacing(4)] [--name:minmax(0,auto)] [--title:var(--name)] has-data-[slot=drawer-action]:[--end:max-content] in-data-close-button:[--start:3.25rem]",
+              "relative grid shrink-0 grid-cols-[minmax(var(--start),1fr)_var(--title)_minmax(var(--end),1fr)] gap-y-0.5 not-has-data-[slot=drawer-description]:gap-y-0 py-3 text-center [--end:var(--start)] [--start:--spacing(4)] [--name:minmax(0,auto)] [--title:var(--name)] has-data-[slot=drawer-action]:[--end:max-content] in-data-close-button:[--start:3.25rem]",
               // Large text leaves no room beside the × or the action: the title goes under them.
               "@max-[13rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] @max-[13rem]/drawer:[--name:minmax(0,1fr)] in-data-close-button:@max-[13rem]/drawer:pt-13 has-data-[slot=drawer-action]:@max-[17rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:[--name:minmax(0,1fr)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:pt-13",
               "*:not-data-[slot=drawer-action]:col-start-2 *:not-data-[slot=drawer-action]:min-w-0",
@@ -674,7 +674,7 @@ function DrawerAction({ className, ...props }: React.ComponentProps<"div">) {
       className={cn(
         phone
           ? // Beside the title's first line, across from the ×.
-            "col-start-3 row-span-2 row-start-1 -my-3 flex h-13 items-center gap-1 self-start justify-self-end ps-2 pe-2.5 @max-[17rem]/drawer:absolute @max-[17rem]/drawer:col-auto @max-[17rem]/drawer:row-auto @max-[17rem]/drawer:end-0 @max-[17rem]/drawer:top-0 @max-[17rem]/drawer:my-0"
+            "col-start-3 row-span-2 row-start-1 -mt-3 -mb-10 flex h-13 items-center gap-1 self-start justify-self-end ps-2 pe-2.5 @max-[17rem]/drawer:absolute @max-[17rem]/drawer:col-auto @max-[17rem]/drawer:row-auto @max-[17rem]/drawer:end-0 @max-[17rem]/drawer:top-0 @max-[17rem]/drawer:mt-0"
           : "col-start-2 row-span-2 row-start-1 -my-1 flex items-center gap-1 self-start justify-self-end in-data-close-button:me-8",
         className,
       )}

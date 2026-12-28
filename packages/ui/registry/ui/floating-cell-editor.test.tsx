@@ -1,3 +1,4 @@
+import * as React from "react";
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
 import { Input } from "./input";
@@ -7,7 +8,7 @@ import {
 } from "./floating-cell-editor";
 
 function Cell(props: Partial<FloatingCellEditorProps> & { width?: number }) {
-  const { width = 120, ...rest } = props;
+  const { width = 120, children, ...rest } = props;
   return (
     <table>
       <tbody>
@@ -17,7 +18,7 @@ function Cell(props: Partial<FloatingCellEditorProps> & { width?: number }) {
             style={{ width, minWidth: width, height: 32, padding: 0 }}
           >
             <FloatingCellEditor face={<span>Resting face</span>} {...rest}>
-              <Input aria-label="Name" defaultValue="Acme" />
+              {children ?? <Input aria-label="Name" defaultValue="Acme" />}
             </FloatingCellEditor>
           </td>
         </tr>
@@ -52,4 +53,46 @@ test("the lock takes the wheel but lets a pinch through, and a press ends it onl
   await new Promise((resolve) => setTimeout(resolve, 400));
   press();
   expect(onDismiss).toHaveBeenCalledTimes(1);
+});
+
+test("an editor that had to open upwards stays there when its content gets shorter", async () => {
+  let shrink = () => {};
+  function List() {
+    const [height, setHeight] = React.useState(300);
+    shrink = () => setHeight(60);
+    return <div style={{ height }}>People</div>;
+  }
+  await render(
+    <div style={{ position: "fixed", bottom: 100, left: 20 }}>
+      <Cell>
+        <List />
+      </Cell>
+    </div>,
+  );
+  const box = () =>
+    document
+      .querySelector('[data-slot="popover-content"]')
+      ?.getBoundingClientRect();
+  const cell = document.querySelector("td")!.getBoundingClientRect();
+  // The box's last line is the cell's own, before and after.
+  await expect.poll(() => box()?.height).toBeGreaterThan(290);
+  await expect
+    .poll(() => Math.abs(box()!.bottom - cell.bottom))
+    .toBeLessThan(2);
+  // Nor in between: no frame is drawn with the box beside its cell.
+  let off = 0;
+  let watching = true;
+  const after = new MessageChannel();
+  after.port1.onmessage = () => {
+    if (!watching) return;
+    off = Math.max(off, Math.abs(box()!.bottom - cell.bottom));
+    requestAnimationFrame(() => after.port2.postMessage(0));
+  };
+  after.port2.postMessage(0);
+  shrink();
+  await expect.poll(() => box()?.height).toBeLessThan(100);
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  watching = false;
+  after.port1.close();
+  expect(off).toBeLessThan(2);
 });

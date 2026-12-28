@@ -1,4 +1,4 @@
-// @vegastack info-hint@0.208.1 sha256-fjg9l7+ZfyXwJsoMOz+pR7R3DuBoPzl1B4p1f2Upj0k=
+// @vegastack info-hint@0.221.0 sha256-RTUTMreSYEUeUkYDvNXzDsQai+gki0I2iAqN66hvuFg=
 
 "use client";
 

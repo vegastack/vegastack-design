@@ -69,7 +69,9 @@ Set `lines` greater than `1` to clamp to that many lines with CSS `line-clamp`
 
 `lines={1}` truncates to a single line (`truncate`); `2`–`6` clamp to that many
 lines (`line-clamp-N`). Values above `6` fall back to `line-clamp-6`. The same
-overflowing copy is clamped at three line budgets below.
+overflowing copy is clamped at three line budgets below. A `TextLinesProvider` around several sets
+the number for those that don't say one themselves (a wrapped `DataGrid` column does); on touch a tap inside belongs to its host and never unfolds
+the text.
 
 <ComponentPreview
   name="truncatedTextLines"
@@ -227,6 +229,9 @@ Change the line budget, tooltip side, and rendered element on an overflowing str
 - When clipped, the text becomes a Tooltip trigger and opens on **hover and
   keyboard focus** (never hover-only), so the full text is reachable without a
   pointer. The popup carries `role="tooltip"`.
+- Rich content (an element, not a string) keeps the Tooltip wrapper, clipped or not, so the
+  cut changes props only: an editor inside, such as a title renamed in place, keeps its draft
+  and focus as it grows past its lines. No tooltip opens while something inside is being edited.
 - `focusable` controls that tab stop; a `TruncationFocusProvider` turns it off for a whole
   region (the grid/list contract). This removes no information: the full string is always in
   the DOM and always read by assistive tech — the tooltip is a convenience for sighted

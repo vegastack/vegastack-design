@@ -137,7 +137,8 @@ A leading `lucide-react` icon is sized by the item itself
 ### Checkboxes
 
 `DropdownMenuCheckboxItem` renders `role="menuitemcheckbox"` with `aria-checked`, and reserves the
-inline-end indicator column whether or not it is checked.
+inline-end indicator column whether or not it is checked. `indicator="switch"` shows a switch
+instead of the ✓: for one setting among actions, where off has to be seen as well.
 
 <ComponentPreview
   name="dropdownMenuCheckboxes"
@@ -209,6 +210,9 @@ a radio or checkbox row's ✓ in `check`. A row with `aria-keyshortcuts="1"` is 
 while its menu is open; show the number with `DropdownMenuShortcut` on the rows that aren't
 chosen. A hint line is `ItemDescription` inside `ItemContent`, and a sub-menu row names its current
 choice in muted text before the chevron. It replaces `ChatMenu`.
+
+`density="comfortable"` is a menu of a few weighty choices opened from a text (an AI edit of the
+selected words): 34px rows and a deeper shadow. Give it the width it needs on `DropdownMenuContent`.
 
 <ComponentPreview
   name="dropdownMenuCompact"
@@ -357,7 +361,7 @@ min-w-32`; `DropdownMenuSubContent`'s `w-auto` becomes `w-max`. A menu is as wid
   provide Item's `ItemDescriptionContext` and point `aria-describedby` at an `ItemDescription`
   once one registers inside the row, so a two-line row reads its second line as the row's
   accessible description ([Description line](#description-line)). A one-line row is unchanged.
-- **A11Y-24** — every row is at least 44px tall with 17px text on a touch pointer, whatever the width or `density`; a mouse keeps 28px (compact 32px). Rewritten 23-12-2026 (coordinator, from the design file).
+- **A11Y-24** — every row is at least 44px tall with 16px text on a touch pointer, whatever the width or `density`; a mouse keeps 28px (compact 32px). Rewritten 23-12-2026 (coordinator, from the design file).
 - **DOC-2** — `import { cn } from "cn"` becomes `@vegastack/design`; our npm layer owns `cn`.
 - **DOC-1** — prettier reflow plus the `registry-stamp.mjs` provenance header; no decision of
   their own.

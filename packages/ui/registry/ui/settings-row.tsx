@@ -1,4 +1,4 @@
-// @vegastack settings-row@0.208.1 sha256-PDQricCCdDz+/RZrPzlc45DH7Oq/M78QJI3m5WkwFrs=
+// @vegastack settings-row@0.221.0 sha256-gaD8bplpM5dpVz1pLxsfhVEU5OUiRzuL3f/1AaC+jns=
 
 import * as React from "react";
 import { ChevronRight, ChevronsUpDown } from "lucide-react";

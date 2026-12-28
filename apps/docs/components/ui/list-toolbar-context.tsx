@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.212.0 sha256-hLaHzfDiOoGL0IT9otC7k6A7TU3prEzS+pmPGnUr72o=
+// @vegastack list-toolbar@0.221.0 sha256-LhvosfaafA/2LP0tl3tkk58MGocw8CO42DXuwjENVFQ=
 
 "use client";
 
@@ -47,8 +47,26 @@ export interface ListToolbarContextValue {
   foldedEdit: readonly ListToolbarMenuItem[] | null;
   /** A FilterRow reports how many filters are applied. */
   reportFilterCount: (count: number | null) => void;
-  /** Close the filter row and hand focus back to the Filter tool — `FilterRow`'s Clear. */
-  closeFilterRow: () => void;
+  /**
+   * A FilterRow reports everything it holds (filters, sorts, set facets): with a filter menu the
+   * row shows while that is above 0.
+   */
+  reportRowItems: (count: number | null) => void;
+  /**
+   * Close the filter row and hand focus back to the Filter tool — `FilterRow`'s Clear. With a filter
+   * menu the row goes by itself once it is empty; only the focus moves. `keepOpen`: only the focus
+   * moves (the row still holds a changed view's Save view).
+   */
+  closeFilterRow: (keepOpen?: boolean) => void;
+  /**
+   * Whether Filter opens a filter menu (`filter.menu`): on a phone a sheet whose head carries the
+   * row's Clear, so the row draws none.
+   */
+  filterSheet: boolean;
+  /** A FilterRow hands its Clear to the Filter sheet's head while a filter is set (`null`: none). */
+  reportFilterClear: (
+    clear: { onClear: () => void; label: string } | null,
+  ) => void;
 }
 
 export const ListToolbarContext =
@@ -65,3 +83,13 @@ export const ListToolbarContext =
 export function useListToolbar() {
   return React.useContext(ListToolbarContext);
 }
+
+/**
+ * Where a surface that holds a `FilterBuilder` wants its "Match all | Match any" switch: the
+ * element at the end of its own header (Filter › Advanced filter's drill header). Unset, the
+ * builder draws the switch in its own head. Here, not in `filter-builder`, so the filter menu on every
+ * list doesn't ship the builder.
+ */
+export const FilterBuilderHeadContext = React.createContext<HTMLElement | null>(
+  null,
+);
