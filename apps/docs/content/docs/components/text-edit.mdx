@@ -52,10 +52,11 @@ The editor is heavy (Tiptap and ProseMirror, ~180 KB gzipped), so `TextEdit` doe
 page's first bundle. It renders the saved value as plain read HTML first — the same
 [`MarkdownView`](/docs/components/markdown-view) tree, in the editor's exact classes, on the server
 too — and loads the editor on intent: a hover or touch starts the download, and a click, tap or
-focus swaps the editor in place before the next paint. The caret lands where the click did, a click
-on a task checkbox toggles it, and anything typed while the editor loads is kept. The swap is
-invisible: the read view is `contenteditable` with the editor's role, label and focus cue, so it
-looks, focuses and opens the keyboard exactly like the editor. `readOnly` and `disabled` never load
+focus swaps the editor in place before the next paint. A press is over before the swap: an open
+popover hears the click, the caret lands where it did, and what a drag or a double click selected
+stays selected. A click on a task checkbox toggles it, and anything typed while the editor loads is
+kept. The swap is invisible: the read view is `contenteditable` with the editor's role, label and
+focus cue, so it looks, focuses and opens the keyboard exactly like the editor. `readOnly` and `disabled` never load
 the editor at all.
 
 `citation` is [`MarkdownView`](/docs/components/markdown-view)'s: in the read view a `[[n]]`
