@@ -15,3 +15,4 @@
 - `DisplayMenu` `group.then`: a second field to group by, "Then by", inside the first.
 - `DataGrid` `loading`: the skeleton rows have the height and the inset of the loaded ones in every layout and `rowHeight`, so the page doesn't move when the rows arrive.
 - `TableSkeleton` `rowHeight`: a `DataGrid`'s row height and inset, for a placeholder where a grid follows.
+- `TruncatedText`: an `EditableCell` that is a page's title (`variant="heading"`) no longer gets an empty second line under it.

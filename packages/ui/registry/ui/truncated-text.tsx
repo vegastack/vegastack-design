@@ -1,4 +1,4 @@
-// @vegastack truncated-text@0.220.0 sha256-P1TpzQPxQ77kB3USXTCqSZD2P9XcnhRBmlXGwaPPTng=
+// @vegastack truncated-text@0.220.0 sha256-XOyBZHWPDYe6YzFx5cEbNeVIF5cUs73OnU0jrckltRs=
 
 "use client";
 
@@ -35,9 +35,10 @@ const LINE_CLAMP: Record<number, string> = {
  * width too: the box ends before its ink does, and the clip cuts it. In a heading an empty inline
  * end follows the last letter, so the ink stays inside the box. It lies past the cut of a clipped
  * title, whose ellipsis stays where it is, and past nothing else: the box never outgrows its parent.
+ * An editable title is a box of its own: after it the end would be an empty second line.
  */
 const HEADING_END =
-  "in-[:is(h1,h2,h3,h4,h5,h6)]:after:ms-[0.125em] in-[:is(h1,h2,h3,h4,h5,h6)]:after:content-['']";
+  "in-[:is(h1,h2,h3,h4,h5,h6)]:not-has-data-[slot=editable-cell]:after:ms-[0.125em] in-[:is(h1,h2,h3,h4,h5,h6)]:not-has-data-[slot=editable-cell]:after:content-['']";
 
 /**
  * The ambient default for `focusable`, set by a host that owns its own keyboard
