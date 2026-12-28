@@ -1616,6 +1616,9 @@ test("a plain comment on a touch device: a mouse over it shows the ⋯, and a pr
       now={0}
     />
   );
+  // Where the test before left the pointer, a name may come to stand, and its card would open over the
+  // comment: into the empty corner first.
+  await userEvent.hover(document.documentElement, { position: { x: 1, y: 1 } });
   const screen = await render(thread(() => {}));
   const card = document.querySelector('[data-slot="comment-card"]')!;
   const body = () => document.querySelector('[data-slot="comment-body"]')!;

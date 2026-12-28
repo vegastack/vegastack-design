@@ -1,4 +1,4 @@
-// @vegastack table@0.221.0 sha256-Lo5F7LmD45SZivRI+GLxJtCf2u9QLJhcTPkoY3ZSYBA=
+// @vegastack table@0.221.0 sha256-tIHq0GaSL0HjoodZTF1ie4n4Q7m0jhI9lqupxTnAmy8=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -125,10 +125,19 @@ function TableCaption({
 /** Bar widths for `TableSkeleton`'s cells, cycled by column so the columns read apart. */
 const CELL_WIDTHS = ["w-40", "w-24", "w-16", "w-20", "w-12"];
 
+/** A `DataGrid`'s row heights: 32, 36, 40 and 80px. */
+const GRID_ROW_HEIGHTS = {
+  compact: "h-8",
+  short: "h-9",
+  medium: "h-10",
+  tall: "h-20",
+};
+
 /**
  * `TableSkeleton` — a table's placeholder at the table's own row height (API-67, DS-2.31): a
  * header row and `rows` rows of `columns` cells, the first cell widest, hidden from assistive
- * technology. Name the loading region around it.
+ * technology. Name the loading region around it. Where a `DataGrid` follows, give it the grid's
+ * `rowHeight`: its rows and their inset are then the grid's.
  *
  * @example
  * <TableSkeleton rows={8} columns={5} />
@@ -137,6 +146,7 @@ function TableSkeleton({
   rows = 5,
   columns = 4,
   header = true,
+  rowHeight,
   className,
   ...props
 }: Omit<React.ComponentProps<"table">, "children"> & {
@@ -146,6 +156,8 @@ function TableSkeleton({
   columns?: number;
   /** Draws the header row. @default true */
   header?: boolean;
+  /** The `rowHeight` of the `DataGrid` this stands for. Without it, a row is 40px. */
+  rowHeight?: keyof typeof GRID_ROW_HEIGHTS;
 }) {
   const cols = Array.from({ length: Math.max(1, columns) }, (_, i) => i);
   return (
@@ -159,7 +171,7 @@ function TableSkeleton({
         <TableHeader>
           <TableRow>
             {cols.map((i) => (
-              <TableHead key={i}>
+              <TableHead key={i} className={cn(rowHeight && "px-2.5")}>
                 <Skeleton className={cn("h-3", i === 0 ? "w-20" : "w-12")} />
               </TableHead>
             ))}
@@ -170,7 +182,14 @@ function TableSkeleton({
         {Array.from({ length: Math.max(0, rows) }, (_, r) => (
           <TableRow key={r}>
             {cols.map((i) => (
-              <TableCell key={i} className="h-10">
+              <TableCell
+                key={i}
+                className={
+                  rowHeight
+                    ? cn(GRID_ROW_HEIGHTS[rowHeight], "px-2.5 py-0")
+                    : "h-10"
+                }
+              >
                 <Skeleton
                   className={cn(
                     "h-3.5 max-w-full",

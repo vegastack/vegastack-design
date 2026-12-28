@@ -3640,6 +3640,88 @@ test("×: empties the cell it is in and nothing else; a cell one may only read h
   expect(written).toHaveLength(1);
 });
 
+test("a header's end icon stays whole beside a cut name, and a name gets no new place with its menu", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const grid = (menu: boolean, width = 110, sorted = false) => {
+    const headerMenu = menu ? (
+      <DropdownMenuItem>Hide</DropdownMenuItem>
+    ) : undefined;
+    const columns: DataGridColumn<Deal>[] = [
+      { key: "name", header: "Name", width: 200, headerMenu },
+      {
+        key: "stage",
+        header: "A stage with a long name",
+        width,
+        icon: <svg />,
+        iconEnd: <svg />,
+        headerMenu,
+        sortable: menu,
+      },
+    ];
+    return (
+      <div style={{ width: 800 }}>
+        <DataGrid
+          aria-label="Deals"
+          page
+          columns={columns}
+          data={DEALS}
+          getRowId={(d) => d.id}
+          sort={sorted ? [{ key: "stage", direction: "asc" }] : []}
+          onSortChange={() => {}}
+          columnPicker={false}
+        />
+      </div>
+    );
+  };
+  const screen = await render(grid(false));
+  const read = () => {
+    const head = document.querySelector<HTMLElement>(
+      '[data-slot="data-grid-head"][data-grid-key="stage"]',
+    )!;
+    const cell = head.getBoundingClientRect();
+    const label = head.querySelector('[data-slot="data-grid-head-label"]')!;
+    const name = label.getBoundingClientRect();
+    const icon = head
+      .querySelector('[data-slot="data-grid-head-icon-end"]')!
+      .getBoundingClientRect();
+    expect(name.width).toBeLessThan(label.scrollWidth);
+    expect(icon.left).toBeGreaterThanOrEqual(name.right);
+    expect(icon.width).toBe(14);
+    expect(icon.right).toBeLessThanOrEqual(cell.right);
+    return [name.left, name.top, getComputedStyle(label).fontSize];
+  };
+  const before = read();
+  await screen.rerender(grid(true));
+  // Polled: the test sheet's near-zero transition holds the old padding for a frame.
+  await expect.poll(read).toEqual(before);
+  // Too narrow for all of it: the type icon goes first, then the end icon. A sorted column keeps its
+  // name's start and its arrow, and nothing reaches the next column.
+  const shown = () =>
+    ["icon", "icon-end", "sort"].filter((slot) =>
+      document.querySelector(
+        `[data-grid-key="stage"] [data-slot="data-grid-head-${slot}"]`,
+      ),
+    );
+  await screen.rerender(grid(true, 160));
+  expect(shown()).toEqual(["icon", "icon-end"]);
+  await screen.rerender(grid(true, 110));
+  expect(shown()).toEqual(["icon-end"]);
+  await screen.rerender(grid(true, 80, true));
+  expect(shown()).toEqual(["sort"]);
+  const box = (query: string) =>
+    document
+      .querySelector(`[data-grid-key="stage"]${query}`)!
+      .getBoundingClientRect();
+  const name = () => box(' [data-slot="data-grid-head-label"]').width;
+  await expect.poll(name).toBeGreaterThan(30);
+  expect(
+    box(' [data-slot="data-grid-head-chevron"]').right,
+  ).toBeLessThanOrEqual(box('[data-slot="data-grid-head"]').right);
+});
+
 test("page: rows are as high as rowHeight says and start at one edge, whether the reader may edit or only view", async () => {
   const sheet = document.createElement("style");
   sheet.textContent = geometryCss;
@@ -3703,6 +3785,49 @@ test("page: rows are as high as rowHeight says and start at one edge, whether th
         expect(
           start(screen.getByText("Name", { exact: true }).element()),
         ).toBeCloseTo(14, 0);
+      await screen.unmount();
+    }
+});
+
+test("loading rows are as tall as the loaded ones, so nothing moves when they arrive", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const pitch = (name: string) => {
+    const [first, second] = document.querySelectorAll(
+      `[data-pitch="${name}"] tbody tr:nth-child(-n+2)`,
+    );
+    return (
+      second!.getBoundingClientRect().top - first!.getBoundingClientRect().top
+    );
+  };
+  for (const width of [undefined, 180])
+    for (const editable of [undefined, { type: "text" as const }]) {
+      const columns = [
+        { key: "a", header: "A", width, editable, accessor: () => "Value" },
+      ];
+      const grid = (loading: boolean) => (
+        <div data-pitch={loading ? "loading" : "loaded"}>
+          <DataGrid
+            aria-label="Rows"
+            columns={columns}
+            data={loading ? [] : [{ id: "1" }, { id: "2" }]}
+            getRowId={(row: { id: string }) => row.id}
+            rowHeight="short"
+            loading={loading}
+          />
+        </div>
+      );
+      const screen = await render(
+        <>
+          {grid(false)}
+          {grid(true)}
+        </>,
+      );
+      await expect
+        .poll(() => [pitch("loading"), pitch("loaded") > 30])
+        .toEqual([pitch("loaded"), true]);
       await screen.unmount();
     }
 });

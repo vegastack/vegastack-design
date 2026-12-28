@@ -1,4 +1,4 @@
-// @vegastack illustration-picker@0.221.0 sha256-DSDVNJuWUuel/oyVXct0R3YUsBo930UHmC4eOrhUgHU=
+// @vegastack illustration-picker@0.221.0 sha256-P/vKU/zcBlWtjtykW82cS0wPQEZ1S3TvSiFOqWxJCE4=
 
 "use client";
 
@@ -199,12 +199,14 @@ function Tiles({
     columns: COLUMNS,
     defaultActiveIndex: Math.max(0, current),
   });
+  // Three rows and about half the fourth: a cut-off row (under the edge fade) says the panel
+  // scrolls; four whole rows ended exactly at the edge and read as all there is.
   return (
     <div
       role="group"
       aria-label={label}
       onKeyDown={nav.handleKeyDown}
-      className="relative grid min-h-0 grid-cols-3 gap-1 overflow-y-auto overscroll-contain scroll-fade-y p-1.25 max-h-80"
+      className="relative grid min-h-0 grid-cols-3 gap-1 overflow-y-auto overscroll-contain scroll-fade-y p-1.25 max-h-70"
     >
       {names.map((name, index) => (
         <Button

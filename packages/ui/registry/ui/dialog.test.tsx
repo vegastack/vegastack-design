@@ -1,7 +1,8 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
-import { expect, test } from "vitest";
+import { page as browser, userEvent } from "vitest/browser";
+import { expect, onTestFinished, test } from "vitest";
+import geometryCss from "../../test/geometry.css?inline";
 import { Button } from "./button";
 import {
   Dialog,
@@ -200,4 +201,80 @@ test("focus is trapped in a long dialog and returns to the trigger on Escape", a
   await userEvent.keyboard("{Escape}");
   await waitForClosed();
   await expect.poll(() => document.activeElement).toBe(trigger.element());
+});
+
+test('over="content": the scrim and the popup stand over the page alone, and follow it', async () => {
+  await browser.viewport(1200, 800);
+  onTestFinished(() => browser.viewport(414, 896));
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  // Another shell, first in the document and put away: never the one this dialog stands over.
+  const other = document.createElement("div");
+  other.hidden = true;
+  other.innerHTML = '<div data-slot="shell-content"></div>';
+  document.body.prepend(other);
+  const page = document.createElement("div");
+  page.dataset.slot = "shell-content";
+  page.style.cssText =
+    "position:fixed;top:60px;left:120px;right:0;bottom:0;overflow:auto";
+  document.body.append(page);
+  onTestFinished(() => {
+    sheet.remove();
+    other.remove();
+    page.remove();
+  });
+  const shell = document.createElement("div");
+  shell.dataset.slot = "shell";
+  document.body.append(shell);
+  shell.append(page);
+  onTestFinished(() => shell.remove());
+  await render(
+    <Subject defaultOpen contentProps={{ over: "content", size: "xl" }} />,
+    { container: shell.appendChild(document.createElement("div")) },
+  );
+  const over = () => {
+    const scrim = bySlot("dialog-overlay")!.getBoundingClientRect();
+    const popup = bySlot("dialog-content")!.getBoundingClientRect();
+    const at = page.getBoundingClientRect();
+    return (
+      [
+        scrim.left - at.left,
+        scrim.top - at.top,
+        scrim.width - at.width,
+        scrim.height - at.height,
+        popup.left + popup.right - at.left - at.right,
+        popup.width - Math.min(804, at.width - 32),
+      ].every((off) => Math.abs(off) <= 1) || [scrim, popup, at]
+    );
+  };
+  await expect.poll(over).toBe(true);
+  // The setup gives every element a brief transition, so a new place takes a frame to arrive.
+  page.style.left = "500px";
+  await expect.poll(() => page.offsetWidth).toBeLessThan(720);
+  await expect.poll(over).toBe(true);
+  // A shell in its phone layout inside a wide window: the ordinary dialog.
+  shell.style.width = "500px";
+  await expect.poll(() => shell.offsetWidth).toBe(500);
+  window.dispatchEvent(new Event("resize"));
+  await expect.poll(() => bySlot("dialog-content")!.offsetWidth).toBe(1024);
+});
+
+test('over="content" without a shell is the ordinary dialog over the window', async () => {
+  await browser.viewport(1200, 800);
+  onTestFinished(() => browser.viewport(414, 896));
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  await render(
+    <Subject defaultOpen contentProps={{ over: "content", size: "xl" }} />,
+  );
+  const scrim = bySlot("dialog-overlay")!.getBoundingClientRect();
+  // Less the strip a scroll lock may keep for the page's scrollbar.
+  expect(scrim.left).toBe(0);
+  expect(scrim.width).toBeGreaterThan(window.innerWidth - 20);
+  expect(scrim.height).toBe(window.innerHeight);
+  // Laid out, not drawn: it still grows into place.
+  expect(bySlot("dialog-content")!.offsetWidth).toBe(1024);
 });

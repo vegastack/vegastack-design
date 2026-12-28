@@ -2280,7 +2280,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.221.0",
-        "integrity": "sha256-197Vnq6qnDi66IALiuRe0G2lUjp5isUtDSPtKnnmqeA="
+        "integrity": "sha256-Uo2NHgz8k5MqbGGpN2sh2IpBMA8Fiwuao6zrqW/BMns="
       }
     },
     {
@@ -2311,7 +2311,7 @@
         "whenToUse": "An editor too big for its cell (a long text, a picker, a date) that should open over the cell and keep the cell's own face visible; DataGrid uses it for `editing=\"floating\"`.",
         "whenNotToUse": "A pop-up that is not tied to a cell (Popover), or an editor that fits the cell (EditableCell inline).",
         "version": "0.221.0",
-        "integrity": "sha256-EIq+7WF+KcT3hA84C8Eo5Vnrc1/KCs4zLSqX9OvtWmU="
+        "integrity": "sha256-jNkqW19cnqncckZQ7cRuNBUsvKjzeD2OKh8nd+Vc3dQ="
       }
     },
     {
@@ -2468,7 +2468,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.221.0",
-        "integrity": "sha256-XcWW0gQ5a4xdrC1FpQTRlUpNU0PPZcNqJWzE7rUuDHg="
+        "integrity": "sha256-ANrWHQ3edOh/gGSR1DJnOVEPePkV/7idosFp2tXEMoY="
       }
     },
     {
@@ -2795,7 +2795,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.221.0",
-        "integrity": "sha256-LhvosfaafA/2LP0tl3tkk58MGocw8CO42DXuwjENVFQ="
+        "integrity": "sha256-ukLxGA60etJ61aGuu2/aC9m+RSj+vuIPPIa/Euc3PuI="
       }
     },
     {
@@ -2841,7 +2841,7 @@
         "whenToUse": "The filters a ListToolbar's Filter tool opens: facets, applied chips, the AI note.",
         "whenNotToUse": "A single search box, or a condition builder (FilterBuilder in a dialog).",
         "version": "0.221.0",
-        "integrity": "sha256-AUFgmzdQZS3GOJu7Wft6XegTxKtyMqA1bul9MSztBZc="
+        "integrity": "sha256-xbT5a4I8Fsy/PyLAkEmvC32DKhzU8nmHExwi3PCYdc0="
       }
     },
     {
@@ -2945,7 +2945,7 @@
         "whenToUse": "How a list's rows look and which lifecycle states it includes, from a ListToolbar.",
         "whenNotToUse": "Actions on the view (ListToolbarMenu), or filters on rows (FilterRow).",
         "version": "0.221.0",
-        "integrity": "sha256-ge1uBxnqeVbmlC2XtW0vvQBlXX01ksiq287gljhWvFI="
+        "integrity": "sha256-jE6vhAVqJirqwzrFrr4CXjGGIFXHV8/ZrTbXB+tbfGQ="
       }
     },
     {
@@ -2990,7 +2990,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.221.0",
-        "integrity": "sha256-4tlz0u1etnHUEMhtYnXDEtAVyZb1OO9hjPAyXulPM+A="
+        "integrity": "sha256-f+0IqSUpy5fut6vfqWd4wfjJXb/R+vFDbEKNqjBktoU="
       }
     },
     {
@@ -3169,7 +3169,7 @@
         "whenToUse": "Modal interactions requiring full attention — confirmations, focused forms, destructive-action prompts. size sm/default/lg/xl steps the width; put long content in DialogBody so the header and footer stay in view.",
         "whenNotToUse": "Non-blocking feedback (Toast), inline contextual content (Popover/Tooltip), or a swipeable bottom panel (Drawer).",
         "version": "0.221.0",
-        "integrity": "sha256-+78aIhjqTSCKdDAqX8L9GRZrKe3TMKnoRnzbLQj4ozY="
+        "integrity": "sha256-uYsnY8/AgraEGLguQtdWxMu+L2ycXC4A36gHoHmdbE8="
       }
     },
     {
@@ -4305,7 +4305,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.221.0",
-        "integrity": "sha256-0LcQfkOkm/Vw8/fGgdlAUvW5BCPNrebbyrbR7rN3GL8="
+        "integrity": "sha256-VOlKi4hawXfl0VoMUThZ4oUu2Hu2fVPWbPSjQ82FRqU="
       }
     },
     {
@@ -4387,7 +4387,7 @@
         "whenToUse": "A control of ours that stands among form fields and opens a popup.",
         "whenNotToUse": "A button that opens a menu — Button; a cell or an inline value — the picker's own ghost variant.",
         "version": "0.213.0",
-        "integrity": "sha256-WnbWnimNkUnTS6osATTWcvVrefLE0tqKUh2TMlzQKtY="
+        "integrity": "sha256-mK6m8hudzRdxL5HxWTeUS5IMdFrYSiBeM3m0UvUS6vw="
       }
     },
     {
@@ -18069,7 +18069,7 @@
         "whenToUse": "Single-line text entry — email, password, search, URL/slug with a domain prefix, numbers, etc.",
         "whenNotToUse": "Multi-line text (use a textarea) or choosing from fixed options (use a select/radio).",
         "version": "0.221.0",
-        "integrity": "sha256-f8gx2P5rl4x4hKeReThKrOgUdh5yVzdUYGFVEF7zkIA="
+        "integrity": "sha256-oYRFozBzdcURZ00Wx4lKJnDMpk90jqCxe/zWsh4VpXM="
       }
     },
     {
@@ -18102,7 +18102,7 @@
         "whenToUse": "A text control that needs an affordance on the same surface — a search icon, a currency prefix, a reveal button, a character counter.",
         "whenNotToUse": "A control whose affordance belongs outside the field — use a Field description or a ButtonGroup.",
         "version": "0.221.0",
-        "integrity": "sha256-FdYpt71AMlEGId9XkWk6Au38DAS8Quy4PgyL/qOG6G0="
+        "integrity": "sha256-ijgbBdLIFRraAQyDgy2wiQ4l4WXu0tHa4GE67UIV7x8="
       }
     },
     {
@@ -18255,7 +18255,7 @@
         "whenToUse": "A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target.",
         "whenNotToUse": "A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).",
         "version": "0.221.0",
-        "integrity": "sha256-mjiNF0SUXK1yt4+DFJB5rXNCHdRO/H4irfXQJkXCr8U="
+        "integrity": "sha256-rTdbDrg6YVkYVvKEvuToJXQYBuccHxPA45OzxXTwhOc="
       }
     },
     {
@@ -19524,7 +19524,7 @@
         "whenToUse": "A dialog that must also work on a phone: share, members, move, create flows.",
         "whenNotToUse": "A desktop-only modal (Dialog) or a side panel (Drawer; FormDialog takes `layout=\"drawer\"` for a form in one).",
         "version": "0.221.0",
-        "integrity": "sha256-owsooaOMy45jss6ZXo9V64NFLTtMGuQn3+d95F141Ts="
+        "integrity": "sha256-ECWk5OUwFDnQEtdXPRcQbAgWdoA4XcIjpmQ/Eo2/blU="
       }
     },
     {
@@ -20206,7 +20206,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.221.0",
-        "integrity": "sha256-qY+ygaOHmv0mlPhh+a43Xke15Avru+XIRZ9mUHDWU+w="
+        "integrity": "sha256-E46ddq1eWtV+zX5Vggrpvxkkih3F20CV4t3b56jPNGA="
       }
     },
     {
@@ -21527,7 +21527,7 @@
         "whenToUse": "Display tabular data with header/body/footer rows — lists, comparisons, summaries.",
         "whenNotToUse": "Page layout or non-tabular content — use a grid/flex layout.",
         "version": "0.221.0",
-        "integrity": "sha256-Lo5F7LmD45SZivRI+GLxJtCf2u9QLJhcTPkoY3ZSYBA="
+        "integrity": "sha256-tIHq0GaSL0HjoodZTF1ie4n4Q7m0jhI9lqupxTnAmy8="
       },
       "registryDependencies": [
         "@vegastack/skeleton"
@@ -21811,7 +21811,7 @@
         "whenToUse": "Multi-line free text — descriptions, comments, messages, notes.",
         "whenNotToUse": "Single-line entry (input), rich text (editor), or fixed options (select).",
         "version": "0.221.0",
-        "integrity": "sha256-LUwSu9v8Yh9pt+kvlsF6TBKiqsYmnHWIMsUvl257baU="
+        "integrity": "sha256-B8s0zz7oEFt2iKY71YOy/k8DeqWNjVqwbBVTE3+Bn6Q="
       }
     },
     {
@@ -28606,7 +28606,7 @@
         "whenToUse": "A person choosing the drawing of a page they write: a form's thank-you page, a start page.",
         "whenNotToUse": "Our own empty and error states — Empty with its `art`; a space's or project's mark — PlaceIconPicker; a photo — Cover.",
         "version": "0.221.0",
-        "integrity": "sha256-DSDVNJuWUuel/oyVXct0R3YUsBo930UHmC4eOrhUgHU="
+        "integrity": "sha256-P/vKU/zcBlWtjtykW82cS0wPQEZ1S3TvSiFOqWxJCE4="
       }
     },
     {

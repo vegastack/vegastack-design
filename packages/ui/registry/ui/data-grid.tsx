@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.221.0 sha256-197Vnq6qnDi66IALiuRe0G2lUjp5isUtDSPtKnnmqeA=
+// @vegastack data-grid@0.221.0 sha256-Uo2NHgz8k5MqbGGpN2sh2IpBMA8Fiwuao6zrqW/BMns=
 
 "use client";
 
@@ -55,7 +55,9 @@ import {
   SelectAllHead,
   SelectionCell,
   SectionToggle,
-  SkeletonRows,
+  isNarrowColumn,
+  skeletonBar,
+  skeletonBarShare,
   SortHeaderButton,
   useContainerWidth,
   useControlledState,
@@ -289,6 +291,12 @@ export type DataGridEditor<T> =
          * leaves it.
          */
         dismissOnPress?: boolean;
+        /**
+         * The control draws no box of its own inside the cell's: for an editor made of a
+         * `ComboboxInput` or an `Input` (`FloatingCellEditor bare`). A `FieldCellEditor` needs none.
+         * @default false
+         */
+        bare?: boolean;
       };
     };
 
@@ -302,6 +310,12 @@ export interface DataGridColumn<T> extends DataTableColumnLayout {
    * @default undefined
    */
   icon?: React.ReactNode;
+  /**
+   * An icon after the header label: where the column's values come from (another table's own glyph,
+   * in its colour). A long name is cut before it. Decorative, as `icon`.
+   * @default undefined
+   */
+  iconEnd?: React.ReactNode;
   /**
    * Cell content. Rendered as a component ELEMENT (hooks are safe here —
    * unlike `DataList.render`, which is invoked as a plain function).
@@ -1431,6 +1445,19 @@ function columnLabel<T>(column: DataGridColumn<T>): string {
   return typeof column.header === "string" ? column.header : column.key;
 }
 
+/** What a header's glyph takes: an icon, the sort arrow or the chevron, with its gap. */
+const HEAD_GLYPH_PX = 20;
+/** What a header takes beside its name and icons: its inset, the chevron (with or without a menu: a
+ *  column that gets its menu later doesn't move), and a sorted one's arrow and place in the order. */
+const headTaken = (sorted: boolean, numbered: boolean) =>
+  20 + HEAD_GLYPH_PX + (sorted ? HEAD_GLYPH_PX : 0) + (numbered ? 10 : 0);
+/** The room a header's name keeps before an icon beside it may stand: all of it, up to 48px. */
+function headNameRoom<T>(column: DataGridColumn<T>): number {
+  return typeof column.header === "string"
+    ? Math.min(48, column.header.length * CHARACTER_PX)
+    : 48;
+}
+
 /**
  * A cell rendered as a real component ELEMENT, so column `render`
  * implementations may safely use hooks.
@@ -1984,6 +2011,7 @@ function GridCellImpl<T>({
           render: (props) => (
             <FloatingCellEditor
               size={floating.size}
+              bare={floating.bare}
               onDismiss={floating.dismissOnPress ? props.cancel : undefined}
               clearLabel={`Clear ${placed.label}`}
               clearAt={columnAlign(column) === "end" ? "start" : "end"}
@@ -2737,26 +2765,53 @@ function GridHeadCellImpl<T>({
     () => (itemRef ? mergeRefs(itemRef, register) : register),
     [itemRef, register],
   );
-  const icon =
-    column.icon != null ? (
+  const glyph = (slot: string, node: React.ReactNode, className?: string) =>
+    node != null ? (
       <span
         aria-hidden
-        data-slot="data-grid-head-icon"
-        className="inline-flex shrink-0 text-muted-foreground [&_svg]:size-3.5"
+        data-slot={slot}
+        className={cn(
+          "inline-flex shrink-0 text-muted-foreground [&_svg]:size-3.5",
+          className,
+        )}
       >
-        {column.icon}
+        {node}
       </span>
     ) : null;
+  // In a narrow column the type icon goes first, then the end icon: the name and the sort arrow
+  // stay. Told from the width the column is given, so nothing is measured.
+  const forName = headNameRoom(column);
+  const room = fixed
+    ? p.width - headTaken(direction != null, order != null)
+    : Infinity;
+  const endRoom =
+    column.iconEnd != null && room - HEAD_GLYPH_PX >= forName
+      ? HEAD_GLYPH_PX
+      : 0;
+  const iconRoom =
+    column.icon != null && room - endRoom - HEAD_GLYPH_PX >= forName
+      ? HEAD_GLYPH_PX
+      : 0;
+  // Then the chevron's own room.
+  const tight = room - endRoom - iconRoom < forName;
+  const icon = iconRoom ? glyph("data-grid-head-icon", column.icon) : null;
   const text = (
-    <span
-      data-slot="data-grid-head-label"
-      className={cn(fixed && "min-w-0 truncate")}
-      title={
-        fixed && typeof column.header === "string" ? column.header : undefined
-      }
-    >
-      {column.header}
-    </span>
+    <>
+      <span
+        data-slot="data-grid-head-label"
+        className={cn(
+          fixed && "min-w-0 truncate",
+          // Before an end icon the name is cut first, so the chevron never lies over the icon.
+          fixed && endRoom > 0 && "shrink-[99999999]",
+        )}
+        title={
+          fixed && typeof column.header === "string" ? column.header : undefined
+        }
+      >
+        {column.header}
+      </span>
+      {endRoom ? glyph("data-grid-head-icon-end", column.iconEnd) : null}
+    </>
   );
   // A header with a menu is ONE button (UX-12): the whole label opens the menu, which holds the
   // sort. The active sort still shows as a glyph; a chevron fades in on hover and focus.
@@ -2782,8 +2837,11 @@ function GridHeadCellImpl<T>({
       data-slot="data-grid-head-chevron"
       className={cn(
         // Over the name in either order; a sorted column's arrow is never covered.
-        "relative z-1 flex min-w-0 basis-4.5 pointer-coarse:shrink-0",
-        direction ? "shrink-0" : "shrink-[9999]",
+        "relative z-1 flex min-w-0 basis-4.5",
+        direction && !tight ? "shrink-0" : "shrink-[9999]",
+        // On touch it always shows, so it keeps its room, unless the name needs it.
+        tight ? "pointer-coarse:overflow-clip" : "pointer-coarse:shrink-0",
+        direction && tight && "overflow-clip",
         align === "end" ? "-me-1 justify-start" : "-ms-1 justify-end",
       )}
     >
@@ -2873,7 +2931,10 @@ function GridHeadCellImpl<T>({
       align={align}
       label={typeof column.header === "string" ? column.header : undefined}
       tabIndex={-1}
-      className={cn(fixed && "min-w-0 max-w-full")}
+      className={cn(
+        fixed && "min-w-0 max-w-full",
+        "group-data-page/grid:text-small",
+      )}
     >
       {icon}
       {text}
@@ -2947,6 +3008,9 @@ function GridHeadCellImpl<T>({
         ref={handleRef}
         className={cn(
           "flex min-w-0 items-center gap-1",
+          // A name with no button is set as one with a menu: a column that gets its menu later (a
+          // field still being added) doesn't move.
+          !menuButton && !sortable && "gap-1.5 group-data-page/grid:text-small",
           align === "end" && "justify-end",
           align === "center" && "justify-center",
           // An editable column's values sit inside the editor's 10px inset: its name takes the
@@ -3351,31 +3415,66 @@ function GroupMoreRow({
   );
 }
 
-/** Placeholder rows that follow the fixed layout's column window exactly. */
-function FixedSkeletonRows<T>({
+/**
+ * Placeholder rows on the loaded rows' own measures: their height, their cells and the box a value
+ * stands in (an editable one's is 32px with 10px at its sides), so nothing moves once they arrive.
+ */
+function GridSkeletonRows<T>({
   w,
   rows,
 }: {
   w: ColumnWindow<T>;
   rows: number;
 }) {
-  const bar = (placed: PlacedColumn<T>) => (
-    <td
-      key={placed.key}
-      className={placed.cellClass}
-      style={stickyStyle(placed.offset)}
-    >
-      <Skeleton
-        className={cn(
-          "h-4 w-3/4",
-          placed.column.editable && "mx-2.5",
-          placed.column.align === "end"
-            ? "ms-auto"
-            : placed.column.align === "center" && "mx-auto",
-        )}
-      />
-    </td>
-  );
+  // Beside a wrapped column every value stands on its row's first line.
+  const lineBox = w.wrapped ? LINE_BOX_PX[w.rowHeight ?? "medium"] : undefined;
+  const bar = (placed: PlacedColumn<T>, row: number) => {
+    const { column } = placed;
+    // Auto layout: the bar's length is what holds its column open.
+    const auto = w.fixed
+      ? null
+      : skeletonBar(column, { share: skeletonBarShare(row, placed.dataIndex) });
+    return (
+      <td
+        key={placed.key}
+        className={placed.cellClass}
+        style={stickyStyle(placed.offset)}
+      >
+        <div
+          className={cn(
+            "flex items-center",
+            column.editable ? "h-8 px-2.5" : !isNarrowColumn(column) && "h-5",
+          )}
+          style={lineBox == null ? undefined : { height: lineBox }}
+        >
+          <Skeleton
+            className={cn(
+              auto ? auto.className : "h-4 w-3/4",
+              columnAlign(column) === "end"
+                ? "ms-auto"
+                : columnAlign(column) === "center" && "mx-auto",
+            )}
+            style={auto?.style}
+          />
+        </div>
+        {/* What a narrow grid folds under the value: a short bar in each line's place. */}
+        {placed.primary && !w.fixed && w.merged.length > 0 ? (
+          <div
+            className={cn(
+              "mt-0.5 flex flex-col gap-0.5 text-xs",
+              column.editable && "ps-2.5",
+            )}
+          >
+            {w.merged.map(({ key }) => (
+              <span key={key} className="flex h-lh items-center">
+                <Skeleton className="h-3 w-2/5" />
+              </span>
+            ))}
+          </div>
+        ) : null}
+      </td>
+    );
+  };
   return (
     <>
       {Array.from({ length: rows }, (_, index) => (
@@ -3392,18 +3491,24 @@ function FixedSkeletonRows<T>({
                 "w-0",
                 w.selectOffset != null && FROZEN_CELL_CLASS,
                 PAGE_SELECT_CLASS,
+                w.rowHeight && "py-0",
+                lineBox != null && "align-top",
               )}
-              style={stickyStyle(w.selectOffset)}
+              style={{
+                ...stickyStyle(w.selectOffset),
+                paddingBlock:
+                  lineBox == null ? undefined : (lineBox - CHECKBOX_PX) / 2,
+              }}
             >
               <Skeleton className="size-4 rounded-mark" />
             </td>
           ) : null}
-          {w.frozen.map(bar)}
-          <SpacerCell />
-          {w.center.map(bar)}
-          <SpacerCell />
+          {w.frozen.map((placed) => bar(placed, index))}
+          {w.fixed ? <SpacerCell /> : null}
+          {w.center.map((placed) => bar(placed, index))}
+          {w.fixed ? <SpacerCell /> : null}
           {w.trailing ? <td aria-hidden="true" className="p-0" /> : null}
-          <FillerCell />
+          {w.fixed ? <FillerCell /> : null}
         </tr>
       ))}
     </>
@@ -6303,11 +6408,20 @@ export function DataGrid<T>({
     const { min, max } = columnResizeBounds(p.column);
     // Around a value: its cell's own inset and lines (none where the value brings its inset). Around
     // the name: the header's inset; the sort glyph or the menu chevron when the header has one, and
-    // the type icon when it has that.
+    // the icons it has at either end.
     const chrome =
       (viewport.closest("[data-embedded]") ? 22 : p.lead ? 24 : 20) +
       (p.column.sortable || p.column.headerMenu ? 24 : 0) +
-      (p.column.icon != null ? 18 : 0);
+      // A menu's header shows its sort arrow beside the chevron.
+      (p.column.headerMenu && activeSort.some((s) => s.key === p.key)
+        ? 20
+        : 0) +
+      // Sorted by several columns, the arrow carries its place in the order.
+      (activeSort.length > 1 && activeSort.some((s) => s.key === p.key)
+        ? 10
+        : 0) +
+      (p.column.icon != null ? HEAD_GLYPH_PX : 0) +
+      (p.column.iconEnd != null ? HEAD_GLYPH_PX : 0);
     const around = (cell: HTMLElement) => {
       const style = getComputedStyle(cell);
       return [
@@ -6318,7 +6432,15 @@ export function DataGrid<T>({
       ].reduce((sum, side) => sum + (Number.parseFloat(side) || 0), 0);
     };
     const range = document.createRange();
-    let widest = 0;
+    // Never so narrow that it would lose an icon.
+    const icons = [p.column.icon, p.column.iconEnd].filter((i) => i != null);
+    const sorted = activeSort.some((s) => s.key === p.key);
+    let widest =
+      icons.length > 0
+        ? headTaken(sorted, sorted && activeSort.length > 1) +
+          icons.length * HEAD_GLYPH_PX +
+          headNameRoom(p.column)
+        : 0;
     for (const node of nodes) {
       range.selectNodeContents(node);
       widest = Math.max(
@@ -7112,16 +7234,7 @@ export function DataGrid<T>({
 
             {loading ? (
               <TableBody>
-                {fixed ? (
-                  <FixedSkeletonRows w={w} rows={loadingRows} />
-                ) : (
-                  <SkeletonRows
-                    columns={visibleColumns}
-                    rows={loadingRows}
-                    selectable={selectable}
-                    slot="data-grid-skeleton-row"
-                  />
-                )}
+                <GridSkeletonRows w={w} rows={loadingRows} />
               </TableBody>
             ) : !hasItems && !hasRows ? (
               <TableBody>
@@ -7169,16 +7282,7 @@ export function DataGrid<T>({
             {/* The next page loading: skeleton rows the height of real ones, appended in place. */}
             {!loading && hasRows && loadMore?.hasMore && loadMore.loading ? (
               <TableBody data-slot="data-grid-more">
-                {fixed ? (
-                  <FixedSkeletonRows w={w} rows={3} />
-                ) : (
-                  <SkeletonRows
-                    columns={visibleColumns}
-                    rows={3}
-                    selectable={selectable}
-                    slot="data-grid-skeleton-row"
-                  />
-                )}
+                <GridSkeletonRows w={w} rows={3} />
               </TableBody>
             ) : null}
             {summary}

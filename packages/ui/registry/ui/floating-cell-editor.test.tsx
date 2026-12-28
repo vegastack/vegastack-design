@@ -1,6 +1,8 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
+import geometryCss from "../../test/geometry.css?inline";
+import { Combobox, ComboboxInput } from "./combobox";
 import { Input } from "./input";
 import {
   FloatingCellEditor,
@@ -95,4 +97,35 @@ test("an editor that had to open upwards stays there when its content gets short
   watching = false;
   after.port1.close();
   expect(off).toBeLessThan(2);
+});
+
+test("bare: a combobox inside draws no second frame, and its words start where the cell's do", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  await render(
+    <Cell bare>
+      <Combobox items={["Acme"]}>
+        <ComboboxInput aria-label="Company" showTrigger={false} />
+      </Combobox>
+    </Cell>,
+  );
+  const group = await vi.waitUntil(() =>
+    document.querySelector<HTMLElement>('[data-slot="input-group"]'),
+  );
+  expect(getComputedStyle(group).borderTopWidth).toBe("0px");
+  expect(getComputedStyle(group).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+  const input = group.querySelector("input")!;
+  const cell = document.querySelector("td")!.getBoundingClientRect();
+  // Placed a frame after it is drawn.
+  await expect
+    .poll(() =>
+      Math.round(
+        input.getBoundingClientRect().left +
+          parseFloat(getComputedStyle(input).paddingLeft) -
+          cell.left,
+      ),
+    )
+    .toBe(10);
 });

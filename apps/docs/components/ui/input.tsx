@@ -1,4 +1,4 @@
-// @vegastack input@0.221.0 sha256-f8gx2P5rl4x4hKeReThKrOgUdh5yVzdUYGFVEF7zkIA=
+// @vegastack input@0.221.0 sha256-oYRFozBzdcURZ00Wx4lKJnDMpk90jqCxe/zWsh4VpXM=
 
 "use client";
 
@@ -23,7 +23,7 @@ const inputVariants = cva(
     variants: {
       variant: {
         default:
-          "rounded-control border border-border bg-transparent hover:not-read-only:not-aria-invalid:border-input-hover focus:not-aria-invalid:not-read-only:not-[[type=file]]:border-input-focus not-[[type=file]]:read-only:border-transparent not-[[type=file]]:read-only:bg-readonly disabled:bg-input/50 aria-invalid:border-destructive dark:bg-input/30 dark:not-[[type=file]]:read-only:bg-readonly dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50",
+          "rounded-control border border-border bg-transparent bg-clip-padding hover:not-read-only:not-aria-invalid:border-input-hover focus:not-aria-invalid:not-read-only:not-[[type=file]]:border-input-focus not-[[type=file]]:read-only:border-transparent not-[[type=file]]:read-only:bg-readonly disabled:bg-input/50 aria-invalid:border-destructive dark:bg-input/30 dark:not-[[type=file]]:read-only:bg-readonly dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50",
         // A borderless, transparent field for a big title (Linear's issue title). No box and no fill
         // in any state — rest, hover, focus (text entry takes no tint, FOC-3): the text cursor marks
         // it editable and the caret is the focus cue. An invalid title turns its placeholder

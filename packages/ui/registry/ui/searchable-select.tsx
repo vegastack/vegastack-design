@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.221.0 sha256-qY+ygaOHmv0mlPhh+a43Xke15Avru+XIRZ9mUHDWU+w=
+// @vegastack searchable-select@0.221.0 sha256-E46ddq1eWtV+zX5Vggrpvxkkih3F20CV4t3b56jPNGA=
 
 "use client";
 
@@ -390,6 +390,11 @@ export interface SearchableSelectProps<
    * @default undefined
    */
   contentClassName?: string;
+  /**
+   * Pixels between the trigger and the list with a search field, for a trigger that stands inside a frame of its own.
+   * @default 6
+   */
+  contentSideOffset?: number;
   /** Open state of the panel (controlled).
    * @default undefined
    */
@@ -601,6 +606,7 @@ export function SearchableSelect<
   flat = false,
   wrap = false,
   contentClassName,
+  contentSideOffset,
   open,
   onOpenChange,
   inline: inlineProp = false,
@@ -1578,6 +1584,8 @@ export function SearchableSelect<
               // `pe-9` is the trailing reserve the chevron AND the clear control share, so the
               // label's box is identical whether or not something is selected. The `sm` tier
               // keeps the 14px text of `Select size="sm"`, so an inline row reads as one type.
+              // The field look's touch-screen type size reads the tier from here.
+              data-size={size}
               className={triggerButtonClass}
               data-slot={`${slot}-trigger`}
               data-flat={flat ? "" : undefined}
@@ -1751,6 +1759,8 @@ export function SearchableSelect<
               <Button
                 variant="outline"
                 size={size === "sm" ? "sm" : "default"}
+                // The field look's touch-screen type size reads the tier from here.
+                data-size={size}
                 className={triggerButtonClass}
               />
             }
@@ -1902,6 +1912,7 @@ export function SearchableSelect<
             {popupTrigger}
             <ComboboxContent
               align="start"
+              sideOffset={contentSideOffset}
               onKeyDown={selectAllRow ? onSpace : undefined}
               className={cn(
                 "w-(--anchor-width) p-0",

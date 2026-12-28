@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.221.0 sha256-LhvosfaafA/2LP0tl3tkk58MGocw8CO42DXuwjENVFQ=
+// @vegastack list-toolbar@0.221.0 sha256-ukLxGA60etJ61aGuu2/aC9m+RSj+vuIPPIa/Euc3PuI=
 
 "use client";
 
@@ -2526,11 +2526,7 @@ export function ListToolbar({
               ),
             wrapped || !live || inline
               ? "flex-wrap"
-              : cn(
-                  compact ? "h-7" : "h-8",
-                  // A phone's main button is 44px: the row is as tall, unless it floats.
-                  primary != null && !floats && "max-sm:h-11",
-                ),
+              : cn(compact ? "h-7" : "h-8"),
           )}
         >
           <div
@@ -2672,8 +2668,9 @@ export function ListToolbar({
               className={cn(
                 "flex shrink-0 items-center",
                 compact ? "*:h-7" : "*:h-8",
-                // On a phone the main button is a finger's 44px, its words at 16px.
-                "max-sm:*:h-11 max-sm:*:px-4 max-sm:*:text-base",
+                // Floating on a phone, the main button is a finger's 44px, its words at 16px; in
+                // the row it keeps its size.
+                floats && "max-sm:*:h-11 max-sm:*:px-4 max-sm:*:text-base",
                 (wrapped || !live) && "ms-auto max-w-full",
                 floats && FLOATING_PRIMARY_CLASS,
               )}

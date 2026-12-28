@@ -22382,6 +22382,33 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "isNarrowColumn",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/data-table-parts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "skeletonBar",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/data-table-parts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "skeletonBarShare",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/data-table-parts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -23645,9 +23672,14 @@
         }
       ],
       "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "Upstream ships no variant dimension for this component."
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "over",
+            "values": ["window", "content"],
+            "evidence": "packages/ui/registry/ui/dialog.tsx: over prop (OVL-16)"
+          }
+        ]
       },
       "sizes": {
         "status": "observed",
@@ -24153,6 +24185,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "DisplayMenuGroupThen",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/display-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -24247,6 +24288,8 @@
                 "display-menu-rows",
                 "display-menu-show",
                 "display-menu-sort",
+                "display-menu-then",
+                "display-menu-then-divider",
                 "display-menu-trigger"
               ]
             }
@@ -31430,6 +31473,15 @@
         {
           "name": "useCellClear",
           "kind": "hook",
+          "source": "packages/ui/registry/ui/floating-cell-editor.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "cellBareClassName",
+          "kind": "constant",
           "source": "packages/ui/registry/ui/floating-cell-editor.tsx",
           "ref": {
             "status": "not-applicable",

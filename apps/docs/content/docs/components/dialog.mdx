@@ -145,6 +145,18 @@ viewport), the same flex column with a pinned header and footer. On a phone it i
 
 <ComponentPreview name="dialogSizes" file="components/preview/dialog.tsx" />
 
+### Over the content
+
+In a [Shell](/docs/components/shell), `over="content"` centres the dialog in the page and lays the
+scrim over that part alone, so the side list and the page's bar stay as they are. `xl` is then 804px
+wide. It is as modal as any other dialog: a press anywhere outside closes it. It takes sizes `sm` to
+`xl`; without a `Shell` it stands over the window.
+
+<ComponentPreview
+  name="dialogOverContent"
+  file="components/preview/dialog.tsx"
+/>
+
 ### RTL
 
 The popup's position, its close button and its inner padding are written in logical properties, so
@@ -254,6 +266,8 @@ Upstream's file plus `packages/ui/upstream/patches/dialog.patch`. Every hunk:
 - **BRD-1** — `DialogContent` draws a real 1px `border border-border` instead of upstream's
   `ring-1 ring-foreground/10` box-shadow outline. A border survives forced colours and matches
   [Elevation](/docs/foundations/elevation); nothing else about the surface moves.
+- **OVL-16** — `DialogContent over="content"` places the dialog and its scrim over a `Shell`'s page
+  (`shell-content`) instead of the window; `xl` is 804px there. The default is unchanged.
 - **OVL-16** — `DialogContent` takes `size?: "sm" | "default" | "md" | "lg" | "xl" | "page" | "fullscreen"` (default
   `"default"`) and reflects it as `data-size`, the axis `AlertDialogContent` already carries.
   `default` keeps upstream's `sm:max-w-sm` unconditionally; `sm`, `md`, `lg` and `xl` step it to

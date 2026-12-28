@@ -39,8 +39,10 @@ tokens, the **base a11y layer**, and the utility helpers in one import.
 ## Viewport
 
 iOS Safari zooms into any focused field whose text is under 16px. `base.css` renders text-entry
-controls (inputs, textareas, selects, rich-text editors) at 16px on touch pointers, and the root
-layout should also cap the scale. That stops focus zoom while pinch-zoom keeps working on iOS:
+controls (inputs, textareas, selects, rich-text editors) at 16px on touch pointers. The triggers of
+`Select`, `Select search`, `DatePicker`, `DateTimePicker` and `PeoplePicker` at the default size
+match them there through their own field look. The root layout should also cap the scale. That
+stops focus zoom while pinch-zoom keeps working on iOS:
 
 ```tsx
 // app/layout.tsx

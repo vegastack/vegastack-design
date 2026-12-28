@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.221.0 sha256-0LcQfkOkm/Vw8/fGgdlAUvW5BCPNrebbyrbR7rN3GL8=
+// @vegastack field-cell@0.221.0 sha256-VOlKi4hawXfl0VoMUThZ4oUu2Hu2fVPWbPSjQ82FRqU=
 
 "use client";
 
@@ -48,7 +48,10 @@ import {
   useInlineChipResolver,
   type InlineChipResolver,
 } from "@/components/ui/inline-chip";
-import { useCellClear } from "@/components/ui/floating-cell-editor";
+import {
+  cellBareClassName,
+  useCellClear,
+} from "@/components/ui/floating-cell-editor";
 import { Input } from "@/components/ui/input";
 import { NumberField } from "@/components/ui/number-field";
 import {
@@ -1652,6 +1655,7 @@ export function FieldCellDisplay({
             const reachable = state === "ok" && !restricted;
             const chip = (
               <InlineChip
+                cell={cell}
                 kind={target.kind}
                 label={restricted || state === "deleted" ? "" : target.label}
                 targetId={restricted ? `restricted:${target.id}` : target.id}
@@ -2532,6 +2536,8 @@ function ChoiceCellEditor({
     "aria-label": label,
     // A narrow column still gets a list its option names fit in.
     contentClassName: "min-w-56 max-w-80",
+    // As far from the cell as its calendar and its address form (`PopoverContent`).
+    contentSideOffset: 4,
     ref: trigger,
     open,
     onOpenChange: (next: boolean) => {
@@ -2842,18 +2848,6 @@ function onCellClear(target: EventTarget | null | undefined): boolean {
     target.closest('[data-slot="floating-cell-editor-clear"]') !== null
   );
 }
-
-/**
- * Strips the box the DS draws around an input and a number field: the cell editor's host is it. The
- * text stands exactly where the resting cell has it (the display's 10px, less the host's
- * line), so opening the editor moves nothing.
- */
-const CELL_BARE =
-  "[&_[data-slot=input]]:px-2 [&_[data-slot$=picker-trigger]]:ps-1.75 [&_[data-slot$=picker-trigger]>svg]:hidden " +
-  "[&_[data-slot=input]]:border-0 [&_[data-slot=input]]:bg-transparent [&_[data-slot=input]]:shadow-none dark:[&_[data-slot=input]]:bg-transparent " +
-  "[&_[data-slot=input-group]]:border-0 [&_[data-slot=input-group]]:bg-transparent [&_[data-slot=input-group]]:shadow-none dark:[&_[data-slot=input-group]]:bg-transparent " +
-  "[&_[data-slot=input]]:aria-invalid:text-destructive [&_[data-slot=input-group-control]]:aria-invalid:text-destructive " +
-  "[&_[data-slot=input-group-addon]:has([data-slot^=number-field-])]:hidden";
 
 /**
  * `scale` of a number-like type in its cell editor: a percent is stored as a fraction and typed as
@@ -3815,7 +3809,10 @@ function FieldCellEditorBody({
           ? ""
           : undefined
       }
-      className={cn("flex min-w-0 flex-1 items-center", cell && CELL_BARE)}
+      className={cn(
+        "flex min-w-0 flex-1 items-center",
+        cell && cellBareClassName,
+      )}
       onKeyDownCapture={(event) => {
         // IME composition never commits, chooses or moves: the key stops here, before any control
         // inside (a picker's highlighted option) sees it.

@@ -264,6 +264,32 @@ test("a facet toggles values, pins the selected ones and clears from its own dro
   ).toBe("unset");
 });
 
+test("a facet chip shows one ▾, whether its list is short or searched", async () => {
+  const many = Array.from({ length: 12 }, (_, i) => ({
+    id: `s${i}`,
+    name: `Status ${i}`,
+  }));
+  for (const items of [STATUSES, many]) {
+    const screen = await render(
+      <ListFacet<Status>
+        label="Status"
+        items={items}
+        value={null}
+        onValueChange={() => {}}
+        itemToKey={(s) => s.id}
+        itemToStringLabel={(s) => s.name}
+        isItemEqualToValue={(a, b) => a.id === b.id}
+        searchLabel="Search statuses"
+      />,
+    );
+    const shown = [
+      ...screen.container.querySelectorAll('[data-slot="list-facet"] svg'),
+    ].filter((svg) => svg.getClientRects().length > 0);
+    expect(shown).toHaveLength(1);
+    await screen.unmount();
+  }
+});
+
 test("PeopleFacet: the people picker under a facet chip", async () => {
   const people: PeoplePickerOption[] = [
     { id: "u1", name: "Asha Rao", email: "asha@acme.com" },
