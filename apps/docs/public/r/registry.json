@@ -2795,7 +2795,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.219.0",
-        "integrity": "sha256-gxQEv1EYY1sn9ZAnM9BX9cDlJr8z6r4DHXwgIGfPS2s="
+        "integrity": "sha256-BCo+hfb2We1JlSzLWxCnk93i9rMNtOXup27NCm4acow="
       }
     },
     {
@@ -2862,7 +2862,6 @@
         "@vegastack/field",
         "@vegastack/list-toolbar",
         "@vegastack/spinner",
-        "@vegastack/filter-builder",
         "@vegastack/select",
         "@vegastack/input",
         "@vegastack/panel-search",
@@ -2879,7 +2878,7 @@
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
         "version": "0.219.0",
-        "integrity": "sha256-H7+BVywW9dBC7n3WBvXuYIDMM4h4DQvGRqZkWBJer48="
+        "integrity": "sha256-0ZGoL0WyKxj/woFBP4E1rKoWWnOakEMEsrtynCyX+/8="
       }
     },
     {
@@ -4639,7 +4638,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.219.0",
-        "integrity": "sha256-/o3pOMcu4OVbbcezO52cVks6LoTxUzUTwv4qqzgJ0pw="
+        "integrity": "sha256-DHjyEZZhGWl/ynIVuAmCseZ7iujoMc9kilofntGB0Xc="
       }
     },
     {

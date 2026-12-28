@@ -2291,7 +2291,6 @@
         "@vegastack/field",
         "@vegastack/list-toolbar",
         "@vegastack/spinner",
-        "@vegastack/filter-builder",
         "@vegastack/select",
         "@vegastack/input",
         "@vegastack/panel-search",
@@ -30641,15 +30640,6 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
-        },
-        {
-          "name": "FilterBuilderHeadContext",
-          "kind": "component-constant",
-          "source": "packages/ui/registry/ui/filter-builder.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
         }
       ],
       "variants": {
@@ -37651,6 +37641,15 @@
         {
           "name": "ListToolbarSheetClear",
           "kind": "component",
+          "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FilterBuilderHeadContext",
+          "kind": "component-constant",
           "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
           "ref": {
             "status": "not-applicable",

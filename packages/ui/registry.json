@@ -2554,7 +2554,6 @@
         "@vegastack/field",
         "@vegastack/list-toolbar",
         "@vegastack/spinner",
-        "@vegastack/filter-builder",
         "@vegastack/select",
         "@vegastack/input",
         "@vegastack/panel-search",

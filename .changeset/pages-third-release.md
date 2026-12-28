@@ -16,3 +16,4 @@
 - A pasted line of Markdown goes in at the caret, inside the sentence. A full stop or comma typed after a chip takes the chip's space. The `@` menu's field step fills a phone's sheet.
 - Words: Create task, Name only, Search fields, Reply…, Contents, Discard recording, No matches, Whole words, Not a valid pattern, Mark task as done, Highlighted note, Collapsible section, and plainer messages for a file that can't be read and an undo that can't be done.
 - `TruncatedText`: an editable page title has no empty second line under it.
+- `add-filter-menu` no longer brings `filter-builder` into every list: `FilterBuilderHeadContext` now lives in `list-toolbar-context` (about 16 KB less per list page).

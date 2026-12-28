@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.219.0 sha256-gxQEv1EYY1sn9ZAnM9BX9cDlJr8z6r4DHXwgIGfPS2s=
+// @vegastack list-toolbar@0.219.0 sha256-BCo+hfb2We1JlSzLWxCnk93i9rMNtOXup27NCm4acow=
 
 "use client";
 
@@ -83,3 +83,13 @@ export const ListToolbarContext =
 export function useListToolbar() {
   return React.useContext(ListToolbarContext);
 }
+
+/**
+ * Where a surface that holds a `FilterBuilder` wants its "Match all | Match any" switch: the
+ * element at the end of its own header (Filter › Advanced filter's drill header). Unset, the
+ * builder draws the switch in its own head. Here, not in `filter-builder`, so the filter menu on every
+ * list doesn't ship the builder.
+ */
+export const FilterBuilderHeadContext = React.createContext<HTMLElement | null>(
+  null,
+);
