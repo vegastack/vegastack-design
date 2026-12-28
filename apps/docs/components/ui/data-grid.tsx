@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.216.0 sha256-UbKa4WmvLbaY2k9QOfqDNOpYKzD/e3GEyfs4W53tDTo=
+// @vegastack data-grid@0.216.0 sha256-9dZn9yjYiqYTQSU9QquwRPX8fUGRKDK32DG0X+UsbuQ=
 
 "use client";
 
@@ -1203,6 +1203,11 @@ const CLEAR_ROOM_CLASS = {
     current: "pointer-fine:group-focus-within/grid:pe-5.5",
   },
 } as const;
+/** Beside a value, from its end to the cell's edge: the × with 4px before it and 8px after. */
+const CLEAR_FREE_PX = 32;
+/** The same for Copy: 20px and 4px before it, then the cell's own 10px or the ×. */
+const COPY_FREE_PX = 24;
+const CELL_INSET_PX = 10;
 /** The Open button beside the name. */
 const OPEN_PX = 24;
 /** The select cell's box. */
@@ -1711,11 +1716,14 @@ const RowOpenButton = React.memo(function RowOpenButton({
   label,
   lead,
   top,
+  inset,
   onOpen,
 }: {
   label: string;
   /** Beside a value of several lines: how far down its first one is. */
   top: number | undefined;
+  /** The cell keeps 10px of its own beside its value (one that is only read). */
+  inset: boolean;
   /** It stands at the cell's start: the value is at the end. */
   lead: boolean;
   onOpen: (event: React.MouseEvent) => void;
@@ -1738,6 +1746,9 @@ const RowOpenButton = React.memo(function RowOpenButton({
         lead
           ? "me-1"
           : "pointer-coarse:ms-1 pointer-fine:-ms-6 pointer-fine:me-0.75",
+        inset &&
+          !lead &&
+          "pointer-fine:translate-x-2.5 pointer-fine:rtl:-translate-x-2.5",
         OPEN_AT_REST_CLASS,
       )}
       style={top == null ? undefined : { marginTop: top }}
@@ -1746,6 +1757,77 @@ const RowOpenButton = React.memo(function RowOpenButton({
     </Button>
   );
 });
+
+/** A cell's value: its own box, as wide as what it shows. */
+function valueBox(cell: HTMLElement, end: boolean): Element | Range {
+  const line = cell.querySelector('[data-slot="field-cell-choices"]');
+  if (line)
+    return (
+      line.querySelector(':scope > [data-slot="field-cell-more"]') ??
+      line.lastElementChild ??
+      line
+    );
+  const display = cell.querySelector('[data-slot="field-cell-display"]');
+  const box =
+    cell.querySelector('[data-slot="contact-value-text"]') ??
+    (end ? display?.firstElementChild : display?.lastElementChild) ??
+    cell.querySelector('[data-slot="editable-cell-text"]');
+  if (box) return box;
+  // A built-in select's or date's words, or what a column's own `render` draws.
+  const text = document.createRange();
+  text.selectNodeContents(
+    cell.querySelector(
+      '[data-slot="select-value"], [data-slot="date-picker-trigger"] > span',
+    ) ??
+      cell.querySelector('[data-slot="data-grid-cell-content"]') ??
+      cell,
+  );
+  return text;
+}
+
+/**
+ * Which tools stand beside a pointed cell's value without changing it: the × first, then Copy. A
+ * value that is cut already gives the × its room. Read once, as the pointer arrives and before
+ * anything is drawn: the read a clipped value's title takes at that moment is the same layout.
+ */
+function toolsBeside(
+  cell: HTMLElement,
+  { clear, end, wrap }: { clear: boolean; end: boolean; wrap: boolean },
+): { clear: boolean; copy: boolean } {
+  const copies = cell.querySelector('[data-slot="contact-value-actions"]');
+  if (!clear && !copies) return { clear: false, copy: false };
+  const box = valueBox(cell, end);
+  const outer = cell.getBoundingClientRect();
+  const inner = box.getBoundingClientRect();
+  const atLeft = end !== (getComputedStyle(cell).direction === "rtl");
+  let free = atLeft ? inner.left - outer.left : outer.right - inner.right;
+  // A select's arrow stands at the cell's end and gives way with the value.
+  const arrow = cell.querySelector('[data-slot="select-trigger"] > svg');
+  if (arrow) free -= arrow.getBoundingClientRect().width;
+  // What a cut value hides counts too. A box of a pixel is a screen reader's text.
+  let hidden = 0;
+  if (box instanceof Element && free < CLEAR_FREE_PX + COPY_FREE_PX)
+    for (const part of [box, ...box.querySelectorAll("*")])
+      if (part.clientWidth > 1)
+        hidden = Math.max(hidden, part.scrollWidth - part.clientWidth);
+  if (hidden > 1) free -= hidden;
+  const tall = cell.querySelector('[data-slot="data-grid-cell-content"]');
+  const cut =
+    free < CELL_INSET_PX - 1 ||
+    (tall != null && tall.scrollHeight > tall.clientHeight + 1) ||
+    cell.querySelector('[data-slot="field-cell-more"]') != null;
+  // Half a pixel of rounding is no value cut.
+  const fits = (room: number) => free + 0.5 >= room;
+  // A wrapped column keeps the ×'s room at all times.
+  const shown = clear && (wrap || cut || fits(CLEAR_FREE_PX));
+  return {
+    clear: shown,
+    copy:
+      copies != null &&
+      !cut &&
+      fits((shown ? CLEAR_FREE_PX : CELL_INSET_PX) + COPY_FREE_PX),
+  };
+}
 
 /** The current cell's line, a pixel inside the cell. One per grid: only the active cell draws it. */
 const CELL_LINE = (
@@ -1786,7 +1868,16 @@ function GridCellImpl<T>({
   const api = useGridApi();
   const { column, key } = placed;
   const cellNode = React.useRef<HTMLElement | null>(null);
-  const [pointed, setPointed] = React.useState(false);
+  // Under the pointer: the tools its value leaves room for, and the value that was read for it.
+  const [tools, setTools] = React.useState<{
+    clear: boolean;
+    copy: boolean;
+    value: string;
+  } | null>(null);
+  const beside =
+    tools && tools.value === String(readValue(column, row)) ? tools : null;
+  const pointed = beside?.clear === true;
+  // The current cell always has its ×, the only one that may shorten a value that fits.
   const clearing =
     placed.clear && (pointed || tabStop) && canClear(column, row);
   const ref = React.useCallback(
@@ -2061,16 +2152,19 @@ function GridCellImpl<T>({
             }
           : undefined
       }
-      onPointerEnter={
-        cellsMode
-          ? (event) => {
-              if (event.buttons === 1) api.pointerOver(rowId, key);
-              if (placed.clear && event.pointerType !== "touch")
-                setPointed(true);
-            }
-          : undefined
-      }
-      onPointerLeave={placed.clear ? () => setPointed(false) : undefined}
+      data-copy={beside?.copy ? "" : undefined}
+      onPointerEnter={(event) => {
+        if (cellsMode && event.buttons === 1) api.pointerOver(rowId, key);
+        if (editing || event.pointerType === "touch") return;
+        const next = toolsBeside(event.currentTarget, {
+          clear: placed.clear && canClear(column, row),
+          end: columnAlign(column) === "end",
+          wrap: placed.wrap,
+        });
+        if (next.clear || next.copy)
+          setTools({ ...next, value: String(readValue(column, row)) });
+      }}
+      onPointerLeave={() => setTools(null)}
       className={
         fillHandle || remote || tabStop || clearing
           ? cn(
@@ -2133,6 +2227,7 @@ function GridCellImpl<T>({
               label={openLabel}
               lead={columnAlign(column) === "end"}
               top={placed.wrap ? (box - OPEN_PX) / 2 : undefined}
+              inset={fixed && !editable}
               onOpen={(event) => api.openRow(rowId, event)}
             />
           </div>
@@ -2146,6 +2241,10 @@ function GridCellImpl<T>({
         ) : (
           content
         ),
+        openLabel != null &&
+          fixed &&
+          !editable &&
+          columnAlign(column) !== "end",
       )}
       {tabStop ? CELL_LINE : null}
       {clearing && !editing ? (
@@ -2238,7 +2337,12 @@ function GridCellImpl<T>({
 }
 
 /** Beside a wrapped column: a cell's value, centred on the row's first line. */
-function firstLine(box: number | null, children: React.ReactNode) {
+function firstLine(
+  box: number | null,
+  children: React.ReactNode,
+  /** Open stands in the cell's own 10px at the end: the cut is after them. */
+  open = false,
+) {
   if (box == null) return children;
   return (
     <div
@@ -2247,7 +2351,12 @@ function firstLine(box: number | null, children: React.ReactNode) {
       style={{ height: box }}
     >
       {/* Cut sideways only: a chip or an avatar is taller than the text's line. */}
-      <div className="w-full min-w-0 overflow-x-clip text-ellipsis">
+      <div
+        className={cn(
+          "min-w-0 overflow-x-clip text-ellipsis",
+          open ? "w-[calc(100%+0.625rem)] shrink-0 pe-2.5" : "w-full",
+        )}
+      >
         {children}
       </div>
     </div>

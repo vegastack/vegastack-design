@@ -3,7 +3,7 @@ import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { expect, onTestFinished, test, vi } from "vitest";
 import geometryCss from "../../test/geometry.css?inline";
-import { DataGrid } from "./data-grid";
+import { DataGrid, type DataGridColumn } from "./data-grid";
 import { DataList } from "./data-list";
 import {
   FloatingCellEditor,
@@ -3582,6 +3582,98 @@ test("the ×: a draft picked before it is not saved after it", async () => {
     .click();
   await new Promise((done) => setTimeout(done, 100));
   expect(saved).toEqual(["cleared"]);
+});
+
+test("hovering a grid's cell never changes a value that fits: Copy gives way first, then the ×", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const values: [FieldType, FieldValue][] = [
+    ["phone", "+919822041234"],
+    ["address", { lines: ["Hall 4"], country: "IN" }],
+    ["multi_choice", ["req", "sent"]],
+  ];
+  const row = Object.fromEntries([["id", "r1"], ...values]) as Record<
+    string,
+    unknown
+  > & { id: string };
+  const seen: Record<string, [clear: boolean, copy: boolean]> = {};
+  // Tables' own width for a new column, a narrow one, and one with room for everything.
+  for (const width of [160, 120, 200]) {
+    const columns: DataGridColumn<typeof row>[] = [
+      { key: "id", header: "Name", width: 80 },
+      ...values.map(([type, value]) => ({
+        key: type,
+        header: type,
+        width,
+        editable: { type: "custom" as const, floating: {}, render: () => null },
+        render: () => (
+          <FieldCellDisplay
+            type={type}
+            value={value}
+            variant="cell"
+            config={{ options: OPTIONS, defaultCountry: "IN" }}
+          />
+        ),
+      })),
+    ];
+    const screen = await render(
+      <DataGrid
+        aria-label="Rooms"
+        columns={columns}
+        data={[row]}
+        getRowId={(r) => r.id}
+        selectionMode="cells"
+        rowHeight="short"
+        onCellsCommit={async () => []}
+      />,
+    );
+    await expect
+      .poll(
+        () => document.querySelectorAll('[data-slot="contact-value"]').length,
+      )
+      .toBe(2);
+    for (const [type] of values) {
+      const cell = document.querySelector<HTMLElement>(
+        `td[data-grid-key="${type}"]`,
+      )!;
+      const drawn = () =>
+        [...cell.querySelectorAll<HTMLElement>("*")]
+          .filter((part) => part.clientWidth > 1 && !part.closest("button"))
+          .map((part) => [
+            part.dataset.slot,
+            part.scrollWidth > part.clientWidth + 1,
+            part.childElementCount === 0 ? part.textContent : "",
+          ]);
+      await userEvent.unhover(document.body);
+      const rest = drawn();
+      await userEvent.hover(cell);
+      await new Promise((done) => setTimeout(done, 250));
+      expect(drawn(), `${type} at ${width}`).toEqual(rest);
+      const copy = cell.querySelector('[data-slot="contact-value-actions"]');
+      const shown = copy != null && getComputedStyle(copy).opacity === "1";
+      const clear = cell.querySelector('[data-slot="data-grid-cell-clear"]');
+      seen[`${type} ${width}`] = [clear != null, shown];
+      if (shown && clear) {
+        const [a, b] = [copy, clear].map((x) => x.getBoundingClientRect());
+        expect([a!.height, b!.height, b!.left - a!.right]).toEqual([20, 20, 4]);
+      }
+    }
+    await screen.unmount();
+  }
+  expect(seen).toEqual({
+    "phone 160": [true, false],
+    "address 160": [true, false],
+    "multi_choice 160": [true, false],
+    // Cut already: it gives the × its room.
+    "phone 120": [true, false],
+    "address 120": [false, false],
+    "multi_choice 120": [true, false],
+    "phone 200": [true, true],
+    "address 200": [true, true],
+    "multi_choice 200": [true, false],
+  });
 });
 
 test("on a phone no cell's editor makes the page wider than the window, and its × empties the cell", async () => {

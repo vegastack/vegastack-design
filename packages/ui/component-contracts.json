@@ -72016,7 +72016,8 @@
                 "contact-value",
                 "contact-value-action",
                 "contact-value-actions",
-                "contact-value-link"
+                "contact-value-link",
+                "contact-value-text"
               ]
             }
           ],

@@ -2278,7 +2278,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.216.0",
-        "integrity": "sha256-UbKa4WmvLbaY2k9QOfqDNOpYKzD/e3GEyfs4W53tDTo="
+        "integrity": "sha256-9dZn9yjYiqYTQSU9QquwRPX8fUGRKDK32DG0X+UsbuQ="
       }
     },
     {
@@ -4294,7 +4294,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.216.0",
-        "integrity": "sha256-v5ZId4DvbF0BFM0tEBy6yS8htl6GtSgKF3F6S7dX3hg="
+        "integrity": "sha256-kwnRt9YHL8XO16O/IcsfsC0Q3vycUO4NHaAQtjtxMms="
       }
     },
     {
@@ -28052,7 +28052,7 @@
         "whenToUse": "Showing a record's phones, emails, domains, website or address, and a table's phone, email, URL and address values.",
         "whenNotToUse": "Editing them (PhoneInput, EmailInput, DomainInput, AddressInput).",
         "version": "0.215.0",
-        "integrity": "sha256-WgXLtyJpSCkuWILDfeFaKscdvNDQyIDCO5GjehylMq8="
+        "integrity": "sha256-0oCacKlKIyw7gdbfoalmFTDQScFkNWcAG1TXVM2WWAY="
       }
     },
     {

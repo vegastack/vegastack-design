@@ -345,7 +345,9 @@ key (`use-grid-selection`), so it survives a refetch and windowing; it covers lo
   cell nor on the name column, whose place holds Open (Delete still clears both). While the cell is
   open the × stands in its editor, a 44px target on touch. A value ends before it: it is cut or
   counted earlier meanwhile, and a wrapped column always leaves that room, so no line breaks anew. `clearable: false` takes it away, and a
-  function decides per row: for a cell that shows something else when it is empty.
+  function decides per row: for a cell that shows something else when it is empty. Hovering never changes a value that fits its cell: where the × has no room beside it, only the
+  current cell shows one, and a contact's Copy gives way before the ×. A phone number needs about
+  180px for both.
 - **Fill**: drag the handle on the range's corner up or down, or <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>D</kbd>
   to fill down; `onFill({ source, target, series })` — <kbd>Alt</kbd> while dragging asks for a
   series. The host computes the values.
