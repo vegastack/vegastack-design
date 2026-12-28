@@ -3081,6 +3081,7 @@ test("Select all before the editor is in holds for the editor: what is typed rep
     [lines.join("\n\n"), "New ", false, "New Z"],
     ["The amber lamps hang low", "New ", true, "Z"],
     ["", "New ", true, "Z"],
+    ["", "New ", "typed", "LateZ"],
   ] as const) {
     const screen = await render(
       <>
@@ -3113,7 +3114,18 @@ test("Select all before the editor is in holds for the editor: what is typed rep
     view.focus();
     await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}");
     if (early) type(view, early);
-    if (again) await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}");
+    if (again) {
+      await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}");
+      // A shortcut of the app's own leaves the selection standing.
+      view.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "s",
+          ctrlKey: true,
+          bubbles: true,
+        }),
+      );
+    }
+    if (again === "typed") type(view, "Late");
     expect(readView(screen)).toBe(view);
     window.dispatchEvent(new MouseEvent("mouseup", at));
     await vi.waitFor(() =>

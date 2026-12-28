@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.215.0 sha256-/3FbdaWtx99bjlbZKIZQYQ1c1Xt9qo6NaQptPP+bfnI=
+// @vegastack text-edit@0.215.0 sha256-Xg3d1FSnkcz1seD1kL/0QILLQ9FnB9Y+I8VmdLDq0Hk=
 
 "use client";
 
@@ -3380,18 +3380,16 @@ function TextEditRecord(props: TextEditProps) {
       keepEdit(node, (queue) => keepInput(queue, event));
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      const key = event.key.toLowerCase();
-      const command = (event.metaKey || event.ctrlKey) && key.length === 1;
-      if (command && !event.altKey && key === "a")
-        selectAllRef.current = inputRef.current.length > 0 ? "typed" : "text";
-      else if (
-        SELECTION_KEYS.test(event.key) ||
-        (command && !"cxv".includes(key))
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        !event.altKey &&
+        event.key.toLowerCase() === "a"
       )
-        selectAllRef.current = null;
+        selectAllRef.current = inputRef.current.length > 0 ? "typed" : "text";
+      else if (SELECTION_KEYS.test(event.key)) selectAllRef.current = null;
     };
-    const onPress = () => {
-      selectAllRef.current = null;
+    const onPress = (event: MouseEvent) => {
+      if (event.button === 0) selectAllRef.current = null;
     };
     node.addEventListener("beforeinput", onBeforeInput);
     node.addEventListener("keydown", onKeyDown);
