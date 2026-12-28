@@ -1339,7 +1339,7 @@ const INLINE_FIELD_ROOM = 408;
  * toolbar's state (`covering`). The field's end never moves.
  */
 const INLINE_FIELD_CLASS =
-  "w-70 min-w-60 shrink @max-[25.5rem]/list-toolbar-start:w-2/5 @max-[25.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:absolute @max-[25.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:inset-x-0 @max-[25.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:w-auto";
+  "w-70 shrink @min-[25.5rem]/list-toolbar-start:min-w-60 @max-[25.5rem]/list-toolbar-start:w-2/5 @max-[25.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:absolute @max-[25.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:inset-x-0 @max-[25.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:w-auto";
 /** The room covered tabs keep: the one beside the search's icon, so they never fold behind it. */
 const COVERED_TABS_ROOM = {
   7: "me-7",
@@ -2337,10 +2337,12 @@ export function ListToolbar({
                   className={cn(
                     "flex min-w-0 flex-1 items-center *:min-w-0 *:flex-1",
                     // Beside an open field the views keep their places while the field can give
-                    // way: it stands 280px, down to 240, before a view folds into "+N".
+                    // way: it stands 280px, down to 240, before a view folds into "+N". Only where
+                    // the start box has room for a field (`INLINE_FIELD_ROOM`); in less, a kept
+                    // query takes two fifths and the views the rest.
                     tabsNeed > 0 &&
                       stateNode == null &&
-                      "min-w-[min(var(--list-toolbar-tabs-need),calc(100%-15.5rem))]",
+                      "@min-[25.5rem]/list-toolbar-start:min-w-[min(var(--list-toolbar-tabs-need),calc(100%-15.5rem))]",
                     !live && "overflow-x-clip",
                     // Covered by the open search: out of sight and reach.
                     covering && "invisible",
