@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.213.0 sha256-ZZt0bCheA4an9/7h0jp3V7Ozc7jj4vZdIwLClnn8IgI=
+// @vegastack searchable-select@0.213.0 sha256-7wLPh1AcI03RHBRFPBN8ajCjz5KV5aaxOT2AEEugRlU=
 
 "use client";
 
@@ -776,6 +776,14 @@ export function SearchableSelect<
     isItemEqualToValue
       ? isItemEqualToValue(a, b)
       : a === b || itemToKey(a) === itemToKey(b);
+  // The plain rows (a short list, the phone's rows): the options, then any chosen value they no
+  // longer hold, a row of its own — so it stays registered (Base UI drops what it cannot find)
+  // and can be taken off like any other, until the person does (TBH-5).
+  const plainRows = (() => {
+    const keys = new Set(allItems.map(itemToKey));
+    const missing = selectedList.filter((v) => !keys.has(itemToKey(v)));
+    return missing.length > 0 ? [...allItems, ...missing] : allItems;
+  })();
   const isSelected = (item: Item) =>
     selectedList.some((value) => sameItem(item, value));
   const selectedCount = selectable.filter(isSelected).length;
@@ -1549,7 +1557,7 @@ export function SearchableSelect<
       </span>
       {failedFirst ? failedRow : null}
       {loading && !loadMore?.loading ? loadingRows : null}
-      {(failedFirst || (loading && !loadMore?.loading) ? [] : allItems).map(
+      {(failedFirst || (loading && !loadMore?.loading) ? [] : plainRows).map(
         (item) => {
           const on = isSelected(item);
           return (
@@ -1721,12 +1729,14 @@ export function SearchableSelect<
       {plain ? (
         <PlainSelect<Item | ActionRow, Multiple>
           // The labels come from here, so a closed list mounts nothing to read them from.
-          items={[...allItems, ...(clearRow ? [clearRow] : [])].map((item) => ({
-            value: item,
-            label: isClearRow(item)
-              ? clearLabel
-              : itemToStringLabel(item as Item),
-          }))}
+          items={[...plainRows, ...(clearRow ? [clearRow] : [])].map(
+            (item) => ({
+              value: item,
+              label: isClearRow(item)
+                ? clearLabel
+                : itemToStringLabel(item as Item),
+            }),
+          )}
           value={value as never}
           multiple={multiple}
           onValueChange={(next: unknown) => {
@@ -1793,7 +1803,7 @@ export function SearchableSelect<
             retryLabel={retryLabel}
           >
             {/* While it loads afresh no row from before can be taken. */}
-            {loading && !loadMore?.loading ? null : allItems.map(renderOption)}
+            {loading && !loadMore?.loading ? null : plainRows.map(renderOption)}
             {pagingTail}
             {clearRow ? (
               <PlainSelectItem

@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.211.0 sha256-Rtb6wkYzHLucAS0qi58+KAS1jdezAel81gp3ADGIhto=
+// @vegastack filter-builder@0.211.0 sha256-LS2qwHGX1tpvW7/NT82gl2Al+iHSQbJ8pavWgxiAAgY=
 
 "use client";
 
@@ -807,7 +807,8 @@ export function OptionValueEditor<V>({
   inline,
 }: OptionValueEditorProps<V>) {
   const options = field.options ?? [];
-  // A chosen value the options no longer list stays chosen, as a row of its own read by its key.
+  // A chosen value the options no longer list stays chosen, read by its key; the picker lists it as
+  // a row of its own (SearchableSelect).
   const missing =
     typeof value === "string" &&
     value !== "" &&
@@ -820,7 +821,7 @@ export function OptionValueEditor<V>({
     <Select<FilterOption>
       search
       {...optionPicker}
-      items={missing ? [...options, missing] : options}
+      items={options}
       value={options.find((o) => o.value === value) ?? missing}
       onValueChange={(next) => onValueChange(next?.value as V | undefined)}
       id={id}
@@ -863,14 +864,12 @@ export function OptionsValueEditor<V>({
   // person removes it: it reads by its stored key and is kept, by key, on every change.
   const known = new Map(options.map((o) => [o.value, o]));
   const current = selected.map((v) => known.get(v) ?? { value: v, label: v });
-  // Each of them is a row of its own after the options, so it can be taken off like any other.
-  const missing = current.filter((o) => !known.has(o.value));
   return (
     <Select<FilterOption, true>
       search
       {...optionPicker}
       multiple
-      items={missing.length > 0 ? [...options, ...missing] : options}
+      items={options}
       value={current}
       onValueChange={(next) => {
         const keys = new Set(next.map((o) => o.value));
@@ -1079,7 +1078,15 @@ export function FilterBuilder<V = unknown>({
       document.activeElement !== page
     )
       return;
-    if (page.querySelector('[aria-busy="true"]')) return;
+    // While its list loads, Back holds the keys; the list takes them when it mounts, if it has
+    // anything to take them.
+    const backButton = page.querySelector<HTMLElement>(
+      '[data-slot="filter-builder-edit-back"]',
+    );
+    if (page.querySelector('[aria-busy="true"]')) {
+      backButton?.focus();
+      return;
+    }
     const target =
       page.querySelector<HTMLElement>(
         editStep

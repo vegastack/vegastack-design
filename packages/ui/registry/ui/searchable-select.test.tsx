@@ -838,3 +838,31 @@ test("an inline list in a form posts its value and honours required", async () =
   await expect.poll(() => new FormData(form).get("project")).toBe("cinder");
   expect(form.checkValidity()).toBe(true);
 });
+
+test("a short list that changes while open drops no chosen value", async () => {
+  const onValueChange = vi.fn();
+  const picker = (items: Project[]) => (
+    <Picker
+      {...({
+        searchable: undefined,
+        multiple: true,
+        items,
+        value: [PROJECTS[0]!, PROJECTS[1]!],
+        onValueChange,
+        "aria-label": "Projects",
+      } as unknown as Partial<SearchableSelectProps<Project>>)}
+    />
+  );
+  const screen = await render(picker(PROJECTS));
+  await screen.getByRole("combobox", { name: "Projects" }).click();
+  await expect
+    .element(screen.getByRole("option", { name: "Cinder" }))
+    .toBeVisible();
+  await screen.rerender(picker([PROJECTS[1]!, PROJECTS[2]!]));
+  await new Promise((done) => setTimeout(done, 200));
+  expect(onValueChange).not.toHaveBeenCalled();
+  // Still there to be taken off.
+  await expect
+    .element(screen.getByRole("option", { name: "Atlas" }))
+    .toBeVisible();
+});
