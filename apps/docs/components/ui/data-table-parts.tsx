@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.219.0 sha256-CmU1Kd76b2mHiNJdQl2y9APPijuVeF90LVMVEwHui9w=
+// @vegastack data-table-parts@0.219.0 sha256-1nPFLrQrSTqgUgv3Djeyfeq7J9azhSz12TSrNSg2X74=
 
 "use client";
 
@@ -1224,6 +1224,12 @@ export interface SkeletonRowsProps {
     style?: React.CSSProperties;
     barWidth?: number;
   };
+  /**
+   * Loaded rows above already set the columns' widths (the next page loading): each bar fills its
+   * cell up to its length and never widens a column, so nothing above moves.
+   * @default false
+   */
+  fit?: boolean;
 }
 
 /** The widest placeholder bar, in spacing steps (10rem): a phone's primary column always fits it. */
@@ -1278,7 +1284,13 @@ export function SkeletonRows({
   rowButton = false,
   lines = 1,
   cell,
+  fit = false,
 }: SkeletonRowsProps) {
+  // A percentage width adds nothing to a cell's intrinsic width: the bar takes the column's room.
+  const sized = (style?: React.CSSProperties) =>
+    fit && style?.width != null
+      ? { width: "100%", maxWidth: style.width }
+      : style;
   // A row of several lines holds every cell on its first line, as the loaded row does.
   const folded = foldedLines > 0 || lines > 1;
   const onFirstLine = (placeholder: React.ReactNode) =>
@@ -1310,12 +1322,15 @@ export function SkeletonRows({
             const bone = (
               <Skeleton
                 className={cn(
-                  bar.className,
+                  // An icon column may be narrower than the square: it shrinks to the icon's room.
+                  fit && isNarrow(column)
+                    ? "aspect-square w-full max-w-6"
+                    : bar.className,
                   columnAlignOf(column) === "end"
                     ? "ms-auto"
                     : columnAlignOf(column) === "center" && "mx-auto",
                 )}
-                style={bar.style}
+                style={sized(bar.style)}
               />
             );
             const placeholder =
@@ -1348,9 +1363,9 @@ export function SkeletonRows({
                         <span className="flex h-4 items-center">
                           <Skeleton
                             className="h-3 max-w-full"
-                            style={
-                              skeletonBar(column, { share: share * 0.7 }).style
-                            }
+                            style={sized(
+                              skeletonBar(column, { share: share * 0.7 }).style,
+                            )}
                           />
                         </span>
                       ) : null}
