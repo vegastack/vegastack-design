@@ -310,20 +310,26 @@ test("an editor inside keeps its draft and focus when the text turns clipped and
 });
 
 test("a focused editor removed inside (Enter closing it) gives the clipped text its tooltip back", async () => {
-  function Host({ open }: { open: boolean }) {
-    return (
-      <Subject focusable data-testid="subject" style={CLIP}>
-        {open ? (
-          <input aria-label="Name" style={{ width: "120px" }} />
-        ) : (
-          <span>A long name that is certainly cut in this box</span>
-        )}
-      </Subject>
+  // The editor closes itself, as a title renamed in place does: TruncatedText isn't rendered again.
+  function Title() {
+    const [open, setOpen] = React.useState(true);
+    return open ? (
+      <input
+        aria-label="Name"
+        style={{ width: "120px" }}
+        onKeyDown={(e) => e.key === "Enter" && setOpen(false)}
+      />
+    ) : (
+      <span>A long name that is certainly cut in this box</span>
     );
   }
-  const screen = await render(<Host open />);
+  const screen = await render(
+    <Subject focusable data-testid="subject" style={CLIP}>
+      <Title />
+    </Subject>,
+  );
   await userEvent.click(screen.getByRole("textbox", { name: "Name" }));
-  await screen.rerender(<Host open={false} />);
+  await userEvent.keyboard("{Enter}");
   const subject = screen.getByTestId("subject");
   await expect.element(subject).toHaveAttribute("tabindex", "0");
   // The pointer is still on it from the click: it leaves and comes back.

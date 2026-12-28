@@ -1,4 +1,4 @@
-// @vegastack truncated-text@0.215.0 sha256-0dMW90oTIg4LrK/yP2eJ4jung1pIKD4nB1eaNlxelAU=
+// @vegastack truncated-text@0.215.0 sha256-BO+GTrD+VfIGF4di1EP4K+ta5uS3GAmfOZyR0PlB7GQ=
 
 "use client";
 
@@ -191,13 +191,21 @@ function isEditor(node: EventTarget | null): boolean {
 function useEditingInside() {
   const [editing, setEditing] = React.useState(false);
   const root = React.useRef<HTMLElement | null>(null);
-  // An editor removed while focused (Enter or Escape closing it) sends no blur: checked again
-  // after every render, which its removal causes.
+  // An editor removed while focused (Enter or Escape closing it) sends no blur, and a child that
+  // closes its own editor doesn't render this part again: while editing, every change inside is
+  // checked.
   React.useLayoutEffect(() => {
-    if (!editing) return;
-    const active = document.activeElement;
-    if (!root.current?.contains(active) || !isEditor(active)) setEditing(false);
-  });
+    const node = root.current;
+    if (!editing || !node) return;
+    const check = () => {
+      const active = document.activeElement;
+      if (!node.contains(active) || !isEditor(active)) setEditing(false);
+    };
+    check();
+    const observer = new MutationObserver(check);
+    observer.observe(node, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [editing]);
   const onFocus = (event: React.FocusEvent<HTMLElement>) => {
     root.current = event.currentTarget;
     setEditing(isEditor(event.target));
