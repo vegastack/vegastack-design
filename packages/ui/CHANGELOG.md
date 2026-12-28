@@ -1,5 +1,13 @@
 # @vegastack/ui
 
+## 0.217.2
+
+### Patch Changes
+
+- [#1340](https://github.com/vegastack/vegastack-design/pull/1340) [`114691c`](https://github.com/vegastack/vegastack-design/commit/114691c33037cbf8c9990081b4c5e9df8abe9345) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 `TruncatedText`: a heading's last letter is no longer cut at its right edge
+
+  - Large headings are set tighter, which made the clip box narrower than its last letter. Inside a heading the box now ends a little after it (2 to 3px on a page title); the text's start and where the "…" falls are unchanged. `PageHeader` and `RecordHeader` titles get it without a change.
+
 ## 0.217.1
 
 ### Patch Changes
