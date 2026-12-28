@@ -1,4 +1,6 @@
 import * as React from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import type { Editor } from "@tiptap/core";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
@@ -3999,7 +4001,7 @@ test("onTaskItemToggle: a collaborator's tick is never reported to this viewer",
   expect(toggledA).not.toHaveBeenCalled();
 });
 
-test("Make N tasks: the block menu offers the selected unlinked lines; linkTaskItems writes linked lines", async () => {
+test("Create N tasks: the block menu offers the selected unlinked lines; linkTaskItems writes linked lines", async () => {
   const onMakeTask = vi.fn();
   const onTaskItemToggle = vi.fn();
   const onValueChange = vi.fn();
@@ -4017,7 +4019,7 @@ test("Make N tasks: the block menu offers the selected unlinked lines; linkTaskI
   // From inside the first line's text into the second's.
   editorOf(box.element()).commands.setTextSelection({ from: 3, to: 31 });
   await userEvent.keyboard("{Shift>}{F10}{/Shift}");
-  await screen.getByRole("menuitem", { name: "Make 2 tasks" }).click();
+  await screen.getByRole("menuitem", { name: "Create 2 tasks" }).click();
   await vi.waitFor(() => expect(onMakeTask).toHaveBeenCalledTimes(1));
   const items = onMakeTask.mock.calls[0]![0] as { key: string; text: string }[];
   expect(items.map((item) => item.text)).toEqual([
@@ -4043,7 +4045,7 @@ test("Make N tasks: the block menu offers the selected unlinked lines; linkTaskI
     "t2",
   ]);
   expect(onTaskItemToggle).not.toHaveBeenCalled();
-  // A linked line no longer offers Make task, and linking it again does nothing.
+  // A linked line no longer offers Create task, and linking it again does nothing.
   await userEvent.click(lines[0]!);
   await userEvent.keyboard("{Shift>}{F10}{/Shift}");
   await expect
@@ -4061,7 +4063,7 @@ test("Make N tasks: the block menu offers the selected unlinked lines; linkTaskI
   ).toBe(0);
 });
 
-/** Make task on the `index`th checklist line through the block menu: the line it offered. */
+/** Create task on the `index`th checklist line through the block menu: the line it offered. */
 async function makeTaskOn(
   screen: Awaited<ReturnType<typeof markdownEditor>>,
   onMakeTask: ReturnType<typeof vi.fn>,
@@ -4071,7 +4073,7 @@ async function makeTaskOn(
   onMakeTask.mockClear();
   await userEvent.click(box.querySelectorAll("li p")[index]!);
   await userEvent.keyboard("{Shift>}{F10}{/Shift}");
-  await screen.getByRole("menuitem", { name: "Make task" }).click();
+  await screen.getByRole("menuitem", { name: "Create task" }).click();
   await vi.waitFor(() => expect(onMakeTask).toHaveBeenCalledTimes(1));
   return (onMakeTask.mock.lastCall![0] as { key: string; text: string }[])[0]!;
 }
@@ -4308,7 +4310,7 @@ test("onTaskItemToggle: a copy of the line pasted back over it after a tick is a
   await vi.waitFor(() =>
     expect(editor.view.dom.querySelectorAll("li p")).toHaveLength(1),
   );
-  // The line has an id, as one linked through Make task does.
+  // The line has an id, as one linked through Create task does.
   editor.view.dispatch(
     editor.state.tr.setNodeAttribute(itemPos(editor, 0), "blockId", "line1"),
   );
@@ -4361,7 +4363,7 @@ test("linkTaskItems: a pasted copy of an offered line is never linked through th
   expect(editor.view.dom.querySelector('[data-slot="inline-chip"]')).toBeNull();
 });
 
-test("Make task is absent without onMakeTask", async () => {
+test("Create task is absent without onMakeTask", async () => {
   const screen = await markdownEditor({ defaultValue: "- [ ] Order glass" });
   await userEvent.click(
     screen
@@ -7832,7 +7834,7 @@ test("paste from Notion: a callout whose icon is a lone emoji element keeps no s
   );
 });
 
-test('find: a regular expression that doesn\'t compile says so, not "No results"', async () => {
+test('find: a regular expression that doesn\'t compile says so, not "No matches"', async () => {
   const screen = await markdownEditor({
     findReplace: true,
     defaultValue: "apple pie",
@@ -7848,7 +7850,7 @@ test('find: a regular expression that doesn\'t compile says so, not "No results"
   ).click();
   await userEvent.keyboard("app(le");
   await vi.waitFor(() =>
-    expect(bar.element().textContent).toMatch(/Invalid pattern/),
+    expect(bar.element().textContent).toMatch(/Not a valid pattern/),
   );
   expect(
     bar.element().querySelector("input")?.getAttribute("aria-invalid"),
@@ -7997,7 +7999,7 @@ test('menuPresentation="auto" on a phone: / opens a sheet whose search filters, 
   );
 });
 
-// ---- W1-DS3 · TaskInline lines, Make task in place, bookmarks (UXP-22, UXP-09, UXP-04) --------
+// ---- W1-DS3 · TaskInline lines, Create task in place, bookmarks (UXP-22, UXP-09, UXP-04) --------
 
 // ---- Restricted mentions: one sweep over every surface that draws or hands out a mention -------
 
@@ -8109,12 +8111,12 @@ test("a restricted mention — by its id or by the provider — is never named o
   const items = box.querySelectorAll("li[data-type=taskItem]");
   await userEvent.click(items[1]!.querySelector("p")!);
   await userEvent.keyboard("{ArrowUp}{End}{Alt>}{Enter}{/Alt}");
-  // Make task on the line with a restricted mention: its name and the title handed over.
+  // Create task on the line with a restricted mention: its name and the title handed over.
   const line = items[2]!.querySelector("p")!;
   await userEvent.hover(line);
   // A change to the document hides the hover controls until the pointer moves again (by design),
   // and the keystrokes above can still be landing a transaction under load: keep moving over the
-  // line until Make task shows, as a real pointer would.
+  // line until Create task shows, as a real pointer would.
   const make = await vi.waitFor(() => {
     const found = document.querySelector<HTMLElement>(
       '[data-slot="text-edit-make-task"]',
@@ -8262,7 +8264,9 @@ test("→ Task on a hovered unlinked line calls onMakeTask with the line and its
     expect(found).not.toBeNull();
     return found!;
   });
-  expect(hint.getAttribute("aria-label")).toBe("Make a task of “Order glass”");
+  expect(hint.getAttribute("aria-label")).toBe(
+    "Create a task from “Order glass”",
+  );
   await userEvent.click(hint);
   await vi.waitFor(() => expect(onMakeTask).toHaveBeenCalledOnce());
   const [items, context] = onMakeTask.mock.lastCall! as [
@@ -8280,7 +8284,7 @@ test("→ Task on a hovered unlinked line calls onMakeTask with the line and its
   );
 });
 
-test("the block menu's Make task hands over the line's element too", async () => {
+test("the block menu's Create task hands over the line's element too", async () => {
   const onMakeTask = vi.fn();
   const screen = await markdownEditor({
     defaultValue: "- [ ] Order glass",
@@ -8523,7 +8527,7 @@ test("code blocks: ⌘↵ and ↓ on the last line leave the block for a line be
   );
 });
 
-test("the bubble: Make task(s) for selected checklist lines, and the host's bubbleActions", async () => {
+test("the bubble: Create task(s) for selected checklist lines, and the host's bubbleActions", async () => {
   const onMakeTask = vi.fn();
   const bubbleActions = vi.fn(({ text }: { text: string }) => (
     <button type="button" data-testid="ask">
@@ -8542,7 +8546,7 @@ test("the bubble: Make task(s) for selected checklist lines, and the host's bubb
     const found = document.querySelector<HTMLElement>(
       '[data-slot="text-edit-bubble-make-task"]',
     );
-    expect(found?.textContent).toBe("Make 2 tasks");
+    expect(found?.textContent).toBe("Create 2 tasks");
     return found!;
   });
   expect(document.querySelector('[data-testid="ask"]')).not.toBeNull();
@@ -10798,4 +10802,141 @@ test("a line copied here and pasted here is the same line: its mentions, values,
     }
   });
   expect(wrong).toEqual([]);
+});
+
+test("words typed on the server's HTML before the part is live never stand unsaved; the press made then carries its caret over", async () => {
+  const onValueChange = vi.fn();
+  const element = (
+    <TextEdit
+      aria-label="Notes"
+      defaultValue="<p>Hello world</p>"
+      onValueChange={onValueChange}
+    />
+  );
+  const container = document.createElement("div");
+  document.body.append(container);
+  let root: ReturnType<typeof hydrateRoot> | undefined;
+  onTestFinished(async () => {
+    await React.act(async () => root?.unmount());
+    container.remove();
+  });
+  container.innerHTML = renderToString(element);
+  const view = container.querySelector<HTMLElement>(
+    "[data-slot=text-edit-read]",
+  )!;
+  // Nothing listens yet: a press between "Hello " and "world", then a key.
+  const text = view.querySelector("p")!.firstChild!;
+  const range = document.createRange();
+  range.setStart(text, 6);
+  const caret = range.getClientRects()[0]!;
+  const box = view.getBoundingClientRect();
+  await userEvent.click(view, {
+    position: {
+      x: caret.left - box.left,
+      y: caret.top - box.top + caret.height / 2,
+    },
+  });
+  await userEvent.keyboard("X");
+  expect(view.textContent).toBe("Hello world");
+  const errors: unknown[] = [];
+  await React.act(async () => {
+    root = hydrateRoot(container, element, {
+      onRecoverableError: (error) => errors.push(error),
+    });
+  });
+  expect(errors).toEqual([]);
+  await vi.waitFor(() =>
+    expect(document.activeElement?.classList.contains("ProseMirror")).toBe(
+      true,
+    ),
+  );
+  await userEvent.keyboard("big ");
+  await vi.waitFor(() =>
+    expect(lastValue(onValueChange)).toBe("<p>Hello big world</p>"),
+  );
+});
+
+const MENTION_LINE =
+  "Start teh adress [@Page](mention://page/p1) wich is untill wensday end.";
+
+/** Asha picks "teh … wensday" (a mention inside); `between` runs; then the answer comes and is kept. */
+async function keepOverMention(between: (ben: Editor) => void) {
+  const handleRef = React.createRef<TextEditHandle>();
+  const { asha, ben } = await twoPeople(MENTION_LINE, { handleRef });
+  await vi.waitFor(() =>
+    expect(
+      asha.view.dom.querySelector("[data-slot=inline-chip]"),
+    ).not.toBeNull(),
+  );
+  asha.commands.setTextSelection({
+    from: placeOf(asha, "teh"),
+    to: placeOf(asha, "wensday") + "wensday".length,
+  });
+  const place = handleRef.current!.getAnchorForSelection()!;
+  expect(place).not.toBeNull();
+  between(ben);
+  await vi.waitFor(() =>
+    expect(asha.state.doc.textContent).toBe(ben.state.doc.textContent),
+  );
+  // The answer for the words as they were picked (a Try again after a failure).
+  setSuggestionsIn(asha, [
+    {
+      id: "fix",
+      place,
+      show: "new",
+      to: "the address [@Page](mention://page/p1) which is until Wednesday",
+    },
+  ]);
+  keepSuggestionsIn(asha, undefined, (view, tr) => view.dispatch(tr));
+  await vi.waitFor(() =>
+    expect(ben.state.doc.textContent).toBe(asha.state.doc.textContent),
+  );
+  return asha.state.doc.textContent;
+}
+
+test("suggestions: words holding a mention that a colleague changed after they were picked are never written over on Keep", async () => {
+  const text = await keepOverMention((ben) =>
+    ben.view.dispatch(ben.state.tr.insertText("qzjkx ", placeOf(ben, "wich"))),
+  );
+  expect(text).toContain("qzjkx");
+});
+
+test("suggestions: words holding a mention, unchanged since they were picked, are still written on Keep", async () => {
+  const text = await keepOverMention(() => {});
+  expect(text).toContain("which is until Wednesday");
+  expect(text).not.toContain("wich");
+});
+
+test("suggestions: words holding a mention that a colleague cut a word from after they were picked are never written over on Keep", async () => {
+  const text = await keepOverMention((ben) => {
+    const at = placeOf(ben, "wich ");
+    ben.view.dispatch(ben.state.tr.delete(at, at + "wich ".length));
+  });
+  expect(text).not.toContain("which");
+  expect(text).toContain("untill wensday");
+});
+
+test("suggestions: words still being made offer Stop only when the person asked for them; a Proofread find never answers undo while it works", async () => {
+  const onSuggestionsAnswer = vi.fn();
+  const editorWith = (asked: boolean) => (
+    <TextEdit
+      format="markdown"
+      aria-label="Doc"
+      defaultValue="It is on Tuesday at noon."
+      suggestions={[
+        { id: "day", from: "Tuesday", show: "new", state: "working", asked },
+      ]}
+      onSuggestionsAnswer={onSuggestionsAnswer}
+    />
+  );
+  const screen = await render(editorWith(false));
+  await vi.waitFor(() =>
+    expect(screen.container.querySelector(".ProseMirror")).not.toBeNull(),
+  );
+  await new Promise((next) => setTimeout(next, 300));
+  expect(document.querySelector("[data-slot=text-edit-suggestion]")).toBeNull();
+  await screen.rerender(editorWith(true));
+  const stop = screen.getByRole("button", { name: "Stop", exact: true });
+  await userEvent.click(stop);
+  expect(onSuggestionsAnswer).toHaveBeenCalledOnce();
 });

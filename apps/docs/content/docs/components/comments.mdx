@@ -57,7 +57,7 @@ full-width muted row with a chevron, `hiddenReplies` + `onShowReplies`; "Show le
 — a 20px avatar, 8px to the name, the badge, the relative time and "(edited)" — then, 4px under it,
 the body. The first comment's body runs the row's full width; **a reply's body is indented to the
 name** (28px). At the card's foot, over a hairline, sits **the reply row**: the viewer's avatar
-(`viewer`), a one-line "Leave a reply…" box with no border or fill of its own, and attach and an
+(`viewer`), a one-line "Reply…" box with no border or fill of its own, and attach and an
 ↑ Send icon button at its end. It grows with the text, Esc leaves it, and Cmd/Ctrl+Enter sends.
 
 `CommentComposer` — a record's new comment — is the [`Composer`](/docs/components/composer) without a
@@ -78,8 +78,8 @@ A box that stands in the page has no shadow: a comment box is part of what it an
 edge alone. A box that floats over the page has one: the Assistant's `Composer`. There is no option for it.
 
 Editing a comment turns its body into a compact `Input`-like box and its header actions into a
-ghost ✕ Cancel and a primary ✓ Save (disabled while empty or unchanged), both with tooltips naming
-Esc and Cmd/Ctrl+Enter. The parts take data and callbacks and keep only transient UI state. A
+ghost ✕ Cancel and a primary ✓ Save (disabled while empty or unchanged); Save's tooltip names
+Cmd/Ctrl+Enter. Esc leaves the box with its changed words still in it; only Cancel throws them away. The parts take data and callbacks and keep only transient UI state. A
 callback that returns a promise drives the saving or posting state. If the promise rejects, its
 message appears under the editor. Bodies are Markdown, edited with `TextEdit` (no toolbar; a
 reduced slash menu; no drag handles) and rendered with `MarkdownView`. Times read in the compact
@@ -485,10 +485,10 @@ threads (`LoadMore`'s `skeleton`). `CommentListSkeleton` is the whole list's fir
 - A folding resolved thread's row ("Resolved · 2 replies") is a button with
   `aria-expanded`; an agent's face in a thread header is decoration, and its name is the words.
 
-| Key                               | Action                            |
-| --------------------------------- | --------------------------------- |
-| <kbd>Cmd</kbd> + <kbd>Enter</kbd> | Send the comment, or save an edit |
-| <kbd>Esc</kbd>                    | Cancel an edit, or leave a reply  |
+| Key                               | Action                                       |
+| --------------------------------- | -------------------------------------------- |
+| <kbd>Cmd</kbd> + <kbd>Enter</kbd> | Send the comment, or save an edit            |
+| <kbd>Esc</kbd>                    | Leave an edit or a reply; changed words stay |
 
 <StatesTested name="comments" />
 

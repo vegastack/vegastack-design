@@ -1,4 +1,4 @@
-// @vegastack reactions@0.219.0 sha256-xEQ1pP3651LH6q/dKbpAZLR424FvpgS9eFiLr2WY1ls=
+// @vegastack reactions@0.219.0 sha256-ePwGde/rV50g1i4ADDGTuv6moWDgeS7dOfCJRsahQQ4=
 
 "use client";
 
@@ -6,6 +6,7 @@ import * as React from "react";
 import { SmilePlus, ThumbsDown } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
+import { loadPart } from "@/lib/load-part";
 import { EmojiPicker, useEmojiData } from "@/components/ui/emoji-picker";
 import {
   HoverCard,
@@ -13,12 +14,24 @@ import {
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
 
-/** The thumbs-down's menu loads the first time it is pressed (reactions-feedback). */
-const LazyFeedbackMenu = /* @__PURE__ */ React.lazy(() =>
-  import("@/components/ui/reactions-feedback").then((m) => ({
-    default: m.FeedbackMenu,
-  })),
+/**
+ * The thumbs-down's menu loads the first time it is pressed (reactions-feedback). Until it is in,
+ * the thumbs-down stands as it was; when its code couldn't be fetched, the next press fetches it
+ * again.
+ */
+const LazyFeedbackMenu = /* @__PURE__ */ loadPart<FeedbackLoadProps>(
+  () =>
+    import("@/components/ui/reactions-feedback").then((m) => m.FeedbackMenu),
+  {
+    loading: ({ trigger }) => trigger(),
+    failed: ({ again }, { trigger }) => trigger(again),
+  },
 );
+type FeedbackLoadProps = Omit<FeedbackChoicesProps, "className"> & {
+  className: string;
+  /** The thumbs-down as it stands before the menu is in. */
+  trigger: (onClick?: () => void) => React.ReactNode;
+};
 /* ------------------------------------------------------------------------------------------------
  * Reactions — Slack-style emoji reactions: a wrapping row of pills (emoji + count, tinted when the
  * viewer reacted; a click toggles) and a ghost "Add reaction" button that opens `EmojiPicker` with
@@ -364,9 +377,5 @@ export function FeedbackChoices({ className, ...props }: FeedbackChoicesProps) {
     </Button>
   );
   if (!loaded) return button(() => setLoaded(true));
-  return (
-    <React.Suspense fallback={button()}>
-      <LazyFeedbackMenu {...props} className={look} />
-    </React.Suspense>
-  );
+  return <LazyFeedbackMenu {...props} className={look} trigger={button} />;
 }

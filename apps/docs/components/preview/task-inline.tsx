@@ -102,7 +102,7 @@ export function makeTaskPopover(): ReactNode {
       </p>
       <div>
         <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-          Make task
+          Create task
         </Button>
       </div>
       <MakeTaskPopover

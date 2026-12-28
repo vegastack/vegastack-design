@@ -74,7 +74,7 @@ test("before the editor is in, words said go with the message, and ✕ after Sen
     dropped.host.setState("idle");
   });
   // The mic is off and its Send still waits for the editor.
-  press("dropped", "Discard what you said");
+  press("dropped", "Discard recording");
   expect(onToggle).toHaveBeenCalledTimes(1);
   // The editor's code loads here for the first time, which alone may take a second.
   await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1), {

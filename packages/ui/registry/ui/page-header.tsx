@@ -1,4 +1,4 @@
-// @vegastack page-header@0.219.0 sha256-Hbb1w3tr3KGqk8U6snRiIgp+j/9SqT65RBKPmIN6DB4=
+// @vegastack page-header@0.219.0 sha256-g84BnuXhxQrMIct6Bym33SRfWS4IjU1TGX6fmcpXXF0=
 
 "use client";
 
@@ -15,17 +15,49 @@ import {
 } from "@/components/ui/hero-surface";
 import { ItemGroup, ItemSkeleton } from "@/components/ui/item";
 import type { ListToolbarProps } from "@/components/ui/list-toolbar";
+import { loadPart } from "@/lib/load-part";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { TruncatedText } from "@/components/ui/truncated-text";
 
 // A list page's toolbar (its search, filters, menus and sheets) loads with the first header that
 // has one: a header without `toolbar` (a section heading, a record page) never carries it. Server
-// rendering draws it in place, and until its code arrives the row keeps its height.
-const LazyListToolbar = /* @__PURE__ */ React.lazy(() =>
-  import("@/components/ui/list-toolbar").then((m) => ({
-    default: m.ListToolbar,
-  })),
+// rendering draws it in place, and until its code arrives the row keeps its height. Code that
+// couldn't be fetched leaves the row as it is; a press there, or the connection coming back,
+// fetches it again.
+const LazyListToolbar = /* @__PURE__ */ loadPart<ListToolbarProps>(
+  () => import("@/components/ui/list-toolbar").then((m) => m.ListToolbar),
+  {
+    loading: ({ tabs }) => <ToolbarStandIn tabs={tabs} />,
+    failed: ({ again }, { tabs }) => (
+      <ToolbarStandIn tabs={tabs} onRetry={again} />
+    ),
+  },
 );
+
+/** The toolbar's rows before it is here: its tabs (shown as given) over the 32px toolbar row. */
+function ToolbarStandIn({
+  tabs,
+  onRetry,
+}: {
+  tabs?: React.ReactNode;
+  onRetry?: () => void;
+}) {
+  React.useEffect(() => {
+    if (!onRetry) return;
+    window.addEventListener("online", onRetry);
+    return () => window.removeEventListener("online", onRetry);
+  }, [onRetry]);
+  return (
+    <div className="flex w-full min-w-0 flex-col gap-2" onPointerDown={onRetry}>
+      {tabs != null ? (
+        <div className="flex w-full min-w-0 items-center pb-1 *:min-w-0 *:flex-1">
+          {tabs}
+        </div>
+      ) : null}
+      <div aria-hidden="true" className="h-8 w-full" />
+    </div>
+  );
+}
 
 /** Props accepted by `PageHeader`. */
 export interface PageHeaderProps extends Omit<
@@ -451,21 +483,7 @@ export function PageHeader({
           // The list page rhythm: 24px under the title block (16px on a phone).
           className="mt-4 w-full min-w-0 max-md:mt-2"
         >
-          <React.Suspense
-            fallback={
-              // The toolbar's rows: its tabs (shown as given) over the 32px toolbar row.
-              <div className="flex w-full min-w-0 flex-col gap-2">
-                {tabs != null ? (
-                  <div className="flex w-full min-w-0 items-center pb-1 *:min-w-0 *:flex-1">
-                    {tabs}
-                  </div>
-                ) : null}
-                <div aria-hidden="true" className="h-8 w-full" />
-              </div>
-            }
-          >
-            <LazyListToolbar {...toolbar} tabs={tabs} />
-          </React.Suspense>
+          <LazyListToolbar {...toolbar} tabs={tabs} />
         </div>
       ) : tabs != null ? (
         <div

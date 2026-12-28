@@ -962,7 +962,9 @@
         "@vegastack/hover-card",
         "@vegastack/dropdown-menu",
         "@vegastack/answer-menu",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/load-part",
+        "@vegastack/list-error"
       ],
       "files": [
         {
@@ -2552,7 +2554,6 @@
         "@vegastack/field",
         "@vegastack/list-toolbar",
         "@vegastack/spinner",
-        "@vegastack/filter-builder",
         "@vegastack/select",
         "@vegastack/input",
         "@vegastack/panel-search",
@@ -3721,6 +3722,7 @@
         "@vegastack/design-tokens@^0.60.0"
       ],
       "registryDependencies": [
+        "@vegastack/server-label",
         "@vegastack/auto-save-input",
         "@vegastack/button",
         "@vegastack/date-picker",
@@ -15632,7 +15634,8 @@
         "@vegastack/link-provider",
         "@vegastack/item",
         "@vegastack/list-toolbar",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/load-part"
       ],
       "files": [
         {
@@ -16696,6 +16699,7 @@
         "@vegastack/person-hover-card",
         "@vegastack/searchable-select",
         "@vegastack/spinner",
+        "@vegastack/load-part",
         "@vegastack/skeleton"
       ],
       "files": [
@@ -17972,7 +17976,8 @@
         "@vegastack/icon-tile",
         "@vegastack/spinner",
         "@vegastack/load-part",
-        "@vegastack/list-error"
+        "@vegastack/list-error",
+        "@vegastack/server-label"
       ],
       "files": [
         {

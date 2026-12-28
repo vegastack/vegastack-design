@@ -24,6 +24,29 @@ import {
   Trash2,
   Table2,
 } from "lucide-react";
+import {
+  ChevronRight,
+  Feather,
+  Languages,
+  MessageCircle,
+  Mic,
+  Minimize2,
+  RefreshCw,
+  Smile,
+  SpellCheck,
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { DropdownMenuInput } from "@/components/ui/dropdown-menu-form";
+import {
+  TextEdit as ServerTextEdit,
+  TextEditAction,
+} from "@/components/ui/text-edit";
 import { gapsIn } from "@/lib/text-edit-markdown";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
@@ -1532,7 +1555,7 @@ export function textEditBookmarks(): ReactNode {
 }
 
 /**
- * Editing ergonomics — select text for the bubble, and Make task(s) on the checklist
+ * Editing ergonomics — select text for the bubble, and Create task(s) on the checklist
  * lines; `⌘↵` (or ↓ on the last line) leaves the code block; a host action sits in the bubble.
  */
 export function textEditErgonomics(): ReactNode {
@@ -1550,7 +1573,7 @@ export function textEditErgonomics(): ReactNode {
         onMakeTask={(items) =>
           toast.add({
             title:
-              items.length > 1 ? `Make ${items.length} tasks` : "Make a task",
+              items.length > 1 ? `Create ${items.length} tasks` : "Create task",
           })
         }
         bubbleActions={({ text }) => (
@@ -1587,7 +1610,7 @@ const TASKS_HTML = [
 ].join("");
 
 /**
- * Linked checklist lines and section marks: Make task on a line (or Make N tasks on a selection)
+ * Linked checklist lines and section marks: Create task on a line (or Create N tasks on a selection)
  * links it to a new task; ticking a linked line reports the task; a canceled task's chip is
  * struck. "Pricing" carries a warning mark — click its gutter dot to clear it.
  */
@@ -1931,6 +1954,7 @@ export function textEditSuggestionRewrite(): ReactNode {
                   show: "new",
                   why: "Shorter",
                   state,
+                  asked: true,
                 },
               ]
             : []
@@ -1945,6 +1969,154 @@ export function textEditSuggestionRewrite(): ReactNode {
           </Button>
         )}
         onSuggestionsAnswer={() => setAsked(false)}
+      />
+    </Wrapper>
+  );
+}
+
+const EDIT_CHOICES = [
+  { label: "Improve writing", Icon: Feather },
+  { label: "Fix spelling", Icon: SpellCheck },
+  { label: "Make shorter", Icon: Minimize2 },
+  { label: "Simplify", Icon: Smile },
+] as const;
+
+/**
+ * Edit the words you select: the host's action first in the bar (`bubbleLead`, an `accent`
+ * `TextEditAction`), the bar below the selection (`bubblePlacement="below"`), a `comfortable` menu
+ * with the purple field and its mic, then the new words with Stop while they come, a quiet Try
+ * again, and the words to check (`check`). On a phone the bar is Edit, Copy, Comment, Ask
+ * (`toolbar="actions"`) and the capsule runs along the bottom.
+ */
+export function textEditSelectionEdit(): ReactNode {
+  const [asked, setAsked] = useState<string | null>(null);
+  const [state, setState] = useState<TextEditSuggestion["state"]>();
+  const [take, setTake] = useState(0);
+  const [wish, setWish] = useState("");
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const ask = (label: string, next = 0) => {
+    setAsked(label);
+    setTake(next);
+    setState("working");
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setState("ready"), 1600);
+  };
+  return (
+    <Wrapper className="flex-col items-stretch">
+      <TextEdit
+        format="markdown"
+        typeScale="document"
+        aria-label="Offer"
+        defaultValue={OFFER}
+        bubblePlacement="below"
+        toolbar="actions"
+        bubbleLead={() => (
+          <DropdownMenu density="comfortable">
+            <DropdownMenuTrigger
+              render={
+                <TextEditAction
+                  accent
+                  icon={<Sparkles />}
+                  aria-label="Edit with AI"
+                />
+              }
+            >
+              Edit
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="start"
+              // On the bar's own edges: 6px is the bar's inset around Edit, 7px the gap under it.
+              alignOffset={-6}
+              sideOffset={13}
+              data-text-edit-menu=""
+              aria-label="Edit with AI"
+              className="w-83"
+            >
+              <DropdownMenuInput
+                tone="accent"
+                passArrows
+                autoFocus
+                aria-label="Describe the change"
+                placeholder="Describe the change"
+                value={wish}
+                onChange={(event) => setWish(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && wish.trim()) ask("Edit");
+                }}
+                trailing={
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="Dictate"
+                    className="text-tag-purple-text"
+                  >
+                    <Mic aria-hidden data-icon-tone="" />
+                  </Button>
+                }
+              />
+              {EDIT_CHOICES.map(({ label, Icon }) => (
+                <DropdownMenuItem key={label} onClick={() => ask(label)}>
+                  <Icon aria-hidden />
+                  {label}
+                </DropdownMenuItem>
+              ))}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => ask("Formal tone")}>
+                <MessageCircle aria-hidden />
+                Change tone
+                <span className="ms-auto ps-4 text-xs text-muted-foreground">
+                  Friendly, formal
+                </span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => ask("Translate to Spanish")}>
+                <Languages aria-hidden />
+                Translate
+                <ChevronRight aria-hidden className="ms-auto" />
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+        bubbleActions={({ text }) => (
+          <TextEditAction
+            onClick={() =>
+              toast.add({ title: `Asked about ${text.length} characters` })
+            }
+          >
+            Ask
+          </TextEditAction>
+        )}
+        onCreateAnnotation={() => {
+          toast.add({ title: "Comment started" });
+        }}
+        suggestions={
+          asked
+            ? [
+                {
+                  id: "edit",
+                  from: OFFER_OLD,
+                  to: state === "working" ? undefined : OFFER_NEW[take % 2],
+                  show: "new",
+                  why: asked,
+                  state,
+                  asked: true,
+                  check: ["office"],
+                },
+              ]
+            : []
+        }
+        suggestionActions={() => (
+          <Button
+            variant="ghost"
+            size="lg"
+            aria-label="Try again"
+            onClick={() => ask(asked ?? "Edit", take + 1)}
+          >
+            <RefreshCw aria-hidden />
+            <span className="max-sm:sr-only">Try again</span>
+          </Button>
+        )}
+        onSuggestionsAnswer={() => setAsked(null)}
       />
     </Wrapper>
   );
@@ -2172,6 +2344,30 @@ export function textEditBlockAdd(): ReactNode {
           "## Scope\n\nThe office has 38 rooms. Lighting in each room is one of three kinds.\n\n> [!NOTE]\n> The lighting survey was done on 11 December.\n\n1. Meeting rooms: warm white, dimmable\n2. Corridors: daylight sensors\n\n<details open><summary>Who was asked</summary>\n\nBoth teams.\n\n</details>\n\n| Floor | Fittings |\n| ----- | -------- |\n| 1     | 64       |\n| 2     | 58       |\n\nPrices are in the quotation."
         }
       />
+    </Wrapper>
+  );
+}
+
+/**
+ * Rendered on the server: the text shows before its code is here. Until the part is live the
+ * pointer shows progress and a press greys the words; once live, the caret stands where it was
+ * pressed. Nothing typed before that goes into the page.
+ */
+export function textEditFromServer(): ReactNode {
+  const [value, setValue] = useState(
+    "The amber lamps hang above the desk near the violet wall and stay there.",
+  );
+  return (
+    <Wrapper className="flex-col items-stretch gap-2">
+      <ServerTextEdit
+        format="markdown"
+        aria-label="Description"
+        value={value}
+        onValueChange={setValue}
+      />
+      <p className="text-xs text-muted-foreground" data-testid="saved-value">
+        {value}
+      </p>
     </Wrapper>
   );
 }

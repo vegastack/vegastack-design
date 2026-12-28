@@ -2291,7 +2291,6 @@
         "@vegastack/field",
         "@vegastack/list-toolbar",
         "@vegastack/spinner",
-        "@vegastack/filter-builder",
         "@vegastack/select",
         "@vegastack/input",
         "@vegastack/panel-search",
@@ -18861,7 +18860,6 @@
         "edited": "(edited)",
         "edited2": "Edited",
         "cancel": "Cancel",
-        "cancelEsc": "Cancel · Esc",
         "save": "Save",
         "save2": "Save ·",
         "resolve": "Resolve",
@@ -26777,7 +26775,16 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["dropdown-menu-input", "dropdown-menu-input-error"]
+              "values": [
+                "dropdown-menu-input",
+                "dropdown-menu-input-error",
+                "dropdown-menu-input-group",
+                "dropdown-menu-input-trailing"
+              ]
+            },
+            {
+              "name": "data-tone",
+              "values": ["accent"]
             }
           ],
           "cssVariables": []
@@ -27245,7 +27252,8 @@
         "@vegastack/toast",
         "@vegastack/use-announcer",
         "@vegastack/use-inline-edit",
-        "@vegastack/use-overflow"
+        "@vegastack/use-overflow",
+        "@vegastack/server-label"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.60.0",
@@ -30627,15 +30635,6 @@
         {
           "name": "SortField",
           "kind": "interface",
-          "source": "packages/ui/registry/ui/filter-builder.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "FilterBuilderHeadContext",
-          "kind": "component-constant",
           "source": "packages/ui/registry/ui/filter-builder.tsx",
           "ref": {
             "status": "not-applicable",
@@ -37642,6 +37641,15 @@
         {
           "name": "ListToolbarSheetClear",
           "kind": "component",
+          "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FilterBuilderHeadContext",
+          "kind": "component-constant",
           "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
           "ref": {
             "status": "not-applicable",
@@ -44969,7 +44977,8 @@
         "@vegastack/link-provider",
         "@vegastack/item",
         "@vegastack/list-toolbar",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/load-part"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -50098,7 +50107,9 @@
         "@vegastack/hover-card",
         "@vegastack/dropdown-menu",
         "@vegastack/answer-menu",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/load-part",
+        "@vegastack/list-error"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -50156,11 +50167,7 @@
             },
             {
               "name": "data-slot",
-              "values": [
-                "feedback-choices",
-                "feedback-choices-loading",
-                "feedback-trigger"
-              ]
+              "values": ["feedback-choices", "feedback-trigger"]
             }
           ],
           "cssVariables": []
@@ -54944,6 +54951,7 @@
         "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
         "@vegastack/field-trigger",
+        "@vegastack/load-part",
         "@vegastack/skeleton"
       ],
       "npmDependencies": [
@@ -63918,6 +63926,24 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "TextEditAction",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "TextEditActionProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -64044,7 +64070,8 @@
         "@vegastack/skeleton",
         "@vegastack/spinner",
         "@vegastack/load-part",
-        "@vegastack/list-error"
+        "@vegastack/list-error",
+        "@vegastack/server-label"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -64090,6 +64117,19 @@
       },
       "previewModule": "text-edit",
       "dataAttributes": {
+        "TextEditAction": {
+          "attributes": [
+            {
+              "name": "data-accent",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["text-edit-action"]
+            }
+          ],
+          "cssVariables": []
+        },
         "ImageViewerScope": {
           "attributes": [
             {

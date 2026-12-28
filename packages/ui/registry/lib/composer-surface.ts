@@ -1,4 +1,4 @@
-// @vegastack composer-surface@0.205.11 sha256-8MEOyZoBiLckLlx7q0EnkfD8YYOU6Sth1tO5eFKdMzI=
+// @vegastack composer-surface@0.205.11 sha256-K8U36Tvl22j66eArnxsd7INlJ3znJRGwgrnHrHyyeJ8=
 
 import { cva } from "class-variance-authority";
 
@@ -11,13 +11,20 @@ shipping `Composer`.
  * The composer card's surface: the page's white, a thin `border` edge that steps up on hover and
  * again while the text has focus (FOC-14's text-entry cue), and one soft drop. Focus adds nothing
  * else: no tone, tint or glow. Every composer wears it; a comment's, which stands in the page, goes
- * without the drop (`CommentComposer`).
+ * without the drop (`CommentComposer`), and so does a `flat` one in a row with other controls.
  *
  * @example
  * <div className={composerSurfaceVariants()}>…</div>
  */
 export const composerSurfaceVariants = cva(
-  "border border-border bg-background shadow-composer transition-[border-color] duration-quick ease-standard hover:border-input-hover has-[[contenteditable=true]:focus]:border-input-focus dark:shadow-none",
+  "border border-border bg-background transition-[border-color] duration-quick ease-standard hover:border-input-hover has-[[contenteditable=true]:focus]:border-input-focus dark:shadow-none",
+  {
+    variants: {
+      /** A line only, no drop: a box in a row with other controls. */
+      flat: { false: "shadow-composer", true: "shadow-none" },
+    },
+    defaultVariants: { flat: false },
+  },
 );
 
 /**

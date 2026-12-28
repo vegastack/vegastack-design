@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.219.0 sha256-Pkk/wBOya6Q7M9XjBdNP+FI3B1O+sJ0kb1iyXQFKbxA=
+// @vegastack text-edit@0.219.0 sha256-RNl8btyRkiO7kLSWp6G41LVGmaWX4A9XW6e+JJKtKKM=
 
 "use client";
 
@@ -25,9 +25,11 @@ import type { Gap, LiveBlockKind, MentionKind } from "@/lib/text-edit-grammar";
 import type { AppEmbed, EmbedProviders } from "@/lib/embed-providers";
 import type { FileViewerItem } from "@/components/ui/file-viewer";
 import type { AvatarHue } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { useInlineChipResolver } from "@/components/ui/inline-chip";
 import { ListError } from "@/components/ui/list-error";
 import { loadPart, type LoadPartMiss } from "@/lib/load-part";
+import { useHydrated } from "@/lib/server-label";
 import type { TextAnchor } from "@/lib/text-anchor";
 import type { TextEditBlock } from "@/lib/text-edit-schema";
 import type { TaskInlinePerson } from "@/components/ui/task-inline";
@@ -263,7 +265,7 @@ export interface TextEditMentions {
   ) => void;
   /**
    * A second step after a pick: what of the record to show. Its name goes in at once, and this
-   * menu stands under it: "Only the name", then these fields with what each holds now; choosing
+   * menu stands under it: "Name only", then these fields with what each holds now; choosing
    * one puts the field in the name's place, all of it one undo step. Escape, a click elsewhere or
    * simply writing on keeps the name. Answer `null` for a record without fields (no second step);
    * an empty list, or a rejection, closes the menu.
@@ -488,7 +490,7 @@ export interface TextEditMentionStatus {
 /** An unlinked checklist line `onMakeTask` offers: its key and its text. */
 export interface TextEditTaskItem {
   /**
-   * The line's `blockId` (Make task gives it one if it has none): pass it back to
+   * The line's `blockId` (Create task gives it one if it has none): pass it back to
    * `linkTaskItems`. It follows the line through every edit, a collaborator's included.
    */
   key: string;
@@ -780,6 +782,20 @@ export interface TextEditSuggestion {
    */
   state?: "working" | "arriving" | "ready";
   /**
+   * Words of `to` a person should check (names, numbers, dates the answer put in), each drawn under a
+   * dotted blue line inside the new words. Matched as written, within a line.
+   * @default undefined
+   */
+  check?: readonly string[];
+  /**
+   * The person asked for these words (Edit on a selection): its bar is the larger one, 13px under
+   * the words and, below 640px wide, along the window's bottom, and while the words are made or
+   * still coming it offers Stop, which answers `undo`. Without it the bar keeps its quiet size,
+   * 6px under the words, and shows only once the words are ready (Proofread's finds).
+   * @default false
+   */
+  asked?: boolean;
+  /**
    * Why it could not be kept, in a few words ("Someone changed this line"), after
    * `onSuggestionsKeep` asked for it: it shows in the reason's place, and it can be kept again. Give the
    * suggestion back as a new object that has it; one made anew at every render leaves it out while it is
@@ -1019,6 +1035,10 @@ export interface TextEditCollaboration {
 const editorBaseClassName = cn(
   proseClassName,
   "tiptap min-h-6 min-w-0 max-w-full outline-none",
+  // The selected words: a pale blue under text that keeps its own ink, and the same while the focus
+  // is in a menu the selection opened (`text-edit-held-selection`).
+  // Held, it is padded out to the full line (1.29em is Geist's own height of a line of letters).
+  "selection:bg-info/20 selection:text-current [&_.text-edit-held-selection]:bg-info/20 [&_.text-edit-held-selection]:box-decoration-clone [&_.text-edit-held-selection]:py-[calc((1lh_-_1.29em)/2)]",
   // Dictation's unsettled words stand in an empty line instead of its hint.
   "[&_p.is-editor-empty:has([data-slot=text-edit-interim])]:before:hidden",
   "[&_p.is-editor-empty:first-child]:before:pointer-events-none [&_p.is-editor-empty:first-child]:before:float-start [&_p.is-editor-empty:first-child]:before:h-0 [&_p.is-editor-empty:first-child]:before:text-muted-foreground [&_p.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]",
@@ -1239,6 +1259,72 @@ export function preloadTextEdit(): Promise<void> {
 
 function prefetchEditor() {
   void loadEditor().catch(() => {});
+}
+
+/** Props of `TextEditAction`. */
+export interface TextEditActionProps extends Omit<
+  React.ComponentProps<typeof Button>,
+  "variant" | "size"
+> {
+  /** Its icon, drawn in the action's own ink. @default undefined */
+  icon?: React.ReactElement<{ "aria-hidden"?: boolean; className?: string }>;
+  /**
+   * The one action that stands out (an AI edit): purple words on a lavender ground, solid purple
+   * with white words while its menu is open (`aria-expanded` or `data-popup-open`).
+   * @default false
+   */
+  accent?: boolean;
+}
+
+/**
+ * `TextEditAction` — a host's action in the selection's bubble, the dock and the phone's action bar
+ * (`bubbleLead`, `bubbleActions`): 34px high at 14px in the bubble, 32px on a coarse pointer. A
+ * press keeps the selection where it is.
+ *
+ * @example
+ * bubbleLead={() => (
+ *   <TextEditAction accent icon={<Sparkles />} onClick={openEdit}>Edit</TextEditAction>
+ * )}
+ */
+export function TextEditAction({
+  icon,
+  accent = false,
+  className,
+  children,
+  onMouseDown,
+  ...props
+}: TextEditActionProps) {
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      data-slot="text-edit-action"
+      data-accent={accent ? "" : undefined}
+      onMouseDown={(event) => {
+        // The selection stays while the action takes the press.
+        event.preventDefault();
+        onMouseDown?.(event);
+      }}
+      className={cn(
+        // 34px over text; 36px at 16px in a phone's selection bar.
+        "h-8.5 gap-1.5 px-2.75 text-sm pointer-coarse:h-9 pointer-coarse:px-3 pointer-coarse:text-base",
+        accent &&
+          "bg-tag-purple-subtle text-tag-purple-text hover:text-tag-purple-text aria-expanded:bg-tag-purple-text aria-expanded:text-background data-popup-open:bg-tag-purple-text data-popup-open:text-background",
+        className,
+      )}
+      {...props}
+    >
+      {icon
+        ? React.cloneElement(icon, {
+            "aria-hidden": true,
+            className: cn("size-4", icon.props.className),
+            // Its own tone: the action's ink, not a ghost button's muted icon.
+            ...({ "data-icon-tone": "" } as object),
+          })
+        : null}
+      {children}
+    </Button>
+  );
 }
 
 /* ------------------------------------------------------------------------------------------------
@@ -1767,6 +1853,27 @@ const PRESS_ENDS = [
 ] as const;
 
 /** Where on screen the selection inside `root` begins and ends; null without one, or beyond it. */
+/** A point on screen for a place in the text: where its caret is drawn. */
+function caretPointAt(
+  root: HTMLElement,
+  node: Node,
+  offset: number,
+): Point | null {
+  const range = root.ownerDocument.createRange();
+  range.setStart(node, offset);
+  const caret = range.getClientRects()[0];
+  if (caret) return { x: caret.left, y: caret.top + caret.height / 2 };
+  // Between blocks there is no caret: the edge of the one beside it.
+  const next = node.childNodes[offset];
+  const beside = next ?? node.childNodes[offset - 1];
+  if (!beside) return null;
+  range.selectNodeContents(beside);
+  const rects = range.getClientRects();
+  const box = next ? rects[0] : rects[rects.length - 1];
+  if (!box) return null;
+  return { x: next ? box.left : box.right, y: box.top + box.height / 2 };
+}
+
 function selectionPoints(
   root: HTMLElement,
 ): { anchor: Point; head: Point } | null {
@@ -1774,24 +1881,17 @@ function selectionPoints(
   if (!selection || selection.isCollapsed) return null;
   const { anchorNode, anchorOffset, focusNode, focusOffset } = selection;
   if (!root.contains(anchorNode) || !root.contains(focusNode)) return null;
-  const point = (node: Node, offset: number): Point | null => {
-    const range = root.ownerDocument.createRange();
-    range.setStart(node, offset);
-    const caret = range.getClientRects()[0];
-    if (caret) return { x: caret.left, y: caret.top + caret.height / 2 };
-    // Between blocks there is no caret: the edge of the one beside it.
-    const next = node.childNodes[offset];
-    const beside = next ?? node.childNodes[offset - 1];
-    if (!beside) return null;
-    range.selectNodeContents(beside);
-    const rects = range.getClientRects();
-    const box = next ? rects[0] : rects[rects.length - 1];
-    if (!box) return null;
-    return { x: next ? box.left : box.right, y: box.top + box.height / 2 };
-  };
-  const anchor = point(anchorNode!, anchorOffset);
-  const head = point(focusNode!, focusOffset);
+  const anchor = caretPointAt(root, anchorNode!, anchorOffset);
+  const head = caretPointAt(root, focusNode!, focusOffset);
   return anchor && head && { anchor, head };
+}
+
+/** Where a collapsed caret stands in `root`, as a point on screen. */
+function caretPoint(root: HTMLElement): Point | null {
+  const selection = root.ownerDocument.getSelection();
+  if (!selection || !selection.isCollapsed || !selection.focusNode) return null;
+  if (!root.contains(selection.focusNode)) return null;
+  return caretPointAt(root, selection.focusNode, selection.focusOffset);
 }
 
 /** What stood selected in the read view, for the editor: `all` when a Select all covers its text. */
@@ -2063,17 +2163,32 @@ export interface TextEditProps {
    * The host's own selection actions ("Ask agent…"), after the formatting and Comment, in the
    * bubble (and the dock). Called with the selection's text each time the bubble draws; return
    * `Button`s (`variant="ghost" size="sm"`). With `onMakeTask`, a selection reaching unlinked
-   * checklist lines also shows **Make task** / **Make N tasks** there.
+   * checklist lines also shows **Create task** / **Create N tasks** there.
    * @default undefined
    */
   bubbleActions?: (context: TextEditBubbleContext) => React.ReactNode;
   /**
+   * The host's first selection action ("Edit"), before everything else in the bubble, the dock and
+   * the phone's action bar (`toolbar="actions"`). Return a `TextEditAction` (`accent` for one that
+   * stands out). Called with the selection's text each time the bubble draws.
+   * @default undefined
+   */
+  bubbleLead?: (context: TextEditBubbleContext) => React.ReactNode;
+  /**
+   * Where the selection's bubble floats: `above` the selection, centred; `below` it, at its left
+   * edge, so it never covers the line before.
+   * @default "above"
+   */
+  bubblePlacement?: "above" | "below";
+  /**
    * Where the selection's formatting shows on a coarse pointer: `bubble` floats it over the
    * selection; `dock` puts it in a 44px bar at the bottom of the window (above the on-screen
-   * keyboard), as phone editors do. A fine pointer always gets the bubble.
+   * keyboard), as phone editors do; `actions` floats a bar of actions below the selection in place
+   * of the formatting: `bubbleLead`, Copy, Comment, then `bubbleActions`. A fine pointer always gets
+   * the bubble.
    * @default "bubble"
    */
-  toolbar?: "bubble" | "dock";
+  toolbar?: "bubble" | "dock" | "actions";
   /**
    * The block menu on a coarse pointer: `handle` shows the ⋮⋮ grip beside the caret's block (a tap
    * opens the menu); `longPress` shows no grip — a long press on a block (half a second, held
@@ -2334,7 +2449,7 @@ export interface TextEditProps {
    */
   onTaskItemToggle?: (taskId: string, checked: boolean) => void;
   /**
-   * Adds **Make task** to the block menu of an unlinked checklist line (**Make N tasks** when
+   * Adds **Create task** to the block menu of an unlinked checklist line (**Create N tasks** when
    * several are selected), and a **→ Task** button at the end of an unlinked checklist line the
    * pointer rests on; called with the lines and the first line's element (`anchor` — point a
    * `MakeTaskPopover` at it). Create the tasks, then `linkTaskItems`.
@@ -2880,6 +2995,9 @@ function TextEditRecord(props: TextEditProps) {
   const [field, setField] = React.useState<FieldAria>({});
   const disabled = disabledProp || field.disabled === true;
   const editable = !readOnly && !disabled && !diffing;
+  // The server's HTML can't edit: words typed on it before any code listens would stand on screen
+  // and never be saved. It is focusable instead, so a press made then is held and carried over.
+  const live = useHydrated();
   const resolvedId = field.id ?? id;
   const ariaInvalidAttribute = toAriaInvalidAttribute(
     field["aria-invalid"] ?? ariaInvalid,
@@ -3015,6 +3133,22 @@ function TextEditRecord(props: TextEditProps) {
     )
       holdFocus();
   }, [leftDoc]);
+  // A press or a Tab made on the server's HTML, before the part was live: it holds the focus, and
+  // the caret it placed is where editing starts.
+  React.useLayoutEffect(() => {
+    if (!live || !editableRef.current) return;
+    const view = rootRef.current?.querySelector<HTMLElement>(
+      "[data-slot=text-edit-read]",
+    );
+    if (!view || !view.contains(document.activeElement)) return;
+    // A citation or another control of its own inside the text keeps its focus, as it does live.
+    if (document.activeElement !== view && isCitation(document.activeElement!))
+      return;
+    const caret = caretPoint(view);
+    activate(caret ? { ...caret, checkbox: false } : "start");
+    // Once, when the part goes live.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [live]);
   // The editor is already loaded (it was used on this page before), or the host needs it now:
   // mount it straight away.
   React.useEffect(() => {
@@ -3530,8 +3664,17 @@ function TextEditRecord(props: TextEditProps) {
   // `boxed` focus cue (`:has([contenteditable=true]:focus)`) applies before the editor is there.
   // A read-only document is a document, not a field (B8): no textbox role to announce.
   const entry = editable || disabled;
+  // Before the part is live (the server's HTML, while its code is still on the way) the text can't
+  // be typed into: the pointer says it is on its way, and a press or Tab on it greys the words
+  // until the part takes over, the caret where it was pressed.
+  const waiting = editable && !live;
   const surface = {
-    className: surfaceClassName,
+    className: cn(
+      surfaceClassName,
+      waiting &&
+        "cursor-progress focus:text-muted-foreground focus:transition-colors focus:duration-quick",
+    ),
+    "data-waiting": waiting ? "" : undefined,
     "data-slot": "text-edit-read",
     "data-focus-cue": boxed || props.framed ? "border" : "caret",
     role: entry ? "textbox" : "document",
@@ -3542,9 +3685,10 @@ function TextEditRecord(props: TextEditProps) {
     "aria-describedby": resolvedDescribedBy,
     "aria-invalid":
       ariaInvalidAttribute as React.AriaAttributes["aria-invalid"],
-    "aria-busy": saving || undefined,
+    "aria-busy": saving || waiting || undefined,
     "aria-disabled": disabled || undefined,
-    contentEditable: editable,
+    contentEditable: editable && live,
+    tabIndex: editable && !live ? 0 : undefined,
     suppressContentEditableWarning: true,
     translate: "no" as const,
     onMouseDown: (event: React.MouseEvent) => {

@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.219.0 sha256-m50ckvkiQtBStfA4d5YFDh2c0zYKPYe6JxRQpGRkrOg=
+// @vegastack list-toolbar@0.219.0 sha256-BCo+hfb2We1JlSzLWxCnk93i9rMNtOXup27NCm4acow=
 
 "use client";
 
@@ -2036,6 +2036,7 @@ export function ListToolbar({
     ListToolbarContextValue["reportFilterClear"]
   >((clear) => setFilterClear(clear), []);
   const [tooltip] = React.useState(() => createTooltipHandle<ListToolbarTip>());
+  const filterSheet = filterMenu != null;
   const context = React.useMemo<ListToolbarContextValue>(
     () => ({
       tooltip,
@@ -2048,7 +2049,7 @@ export function ListToolbar({
       reportFilterCount,
       reportRowItems,
       closeFilterRow,
-      filterSheet: filterMenu != null,
+      filterSheet,
       reportFilterClear,
     }),
     [
@@ -2065,7 +2066,7 @@ export function ListToolbar({
       reportFilterCount,
       reportRowItems,
       closeFilterRow,
-      filterMenu != null,
+      filterSheet,
       reportFilterClear,
     ],
   );
