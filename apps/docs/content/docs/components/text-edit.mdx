@@ -511,7 +511,7 @@ and a table keeps its own grips.
 - **→ Task**: with `onMakeTask`, the pointer resting on an unlinked checklist line shows **→ Task**
   at the end of its text — Create task, one click from the line. `onMakeTask(items, { anchor })`
   hands over the first line's element: point a
-  [`MakeTaskPopover`](/docs/components/task-inline#make-a-task-from-a-line) at it instead of
+  [`MakeTaskPopover`](/docs/components/task-inline#create-a-task-from-a-line) at it instead of
   opening a modal.
 - **The task changed elsewhere**: `handleRef.setTaskItemChecked(taskId, checked)` ticks or
   unticks every line linked to it. It is not an undo step and returns how many lines changed.
