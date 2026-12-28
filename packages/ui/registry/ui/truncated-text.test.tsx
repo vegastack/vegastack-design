@@ -270,3 +270,41 @@ test("DS-68: under TruncationFocusProvider focusable={false} a clipped value is 
   const text = screen.container.querySelector('[data-slot="truncated-text"]')!;
   expect(text.getAttribute("tabindex")).not.toBe("0");
 });
+
+// A title being renamed in place lives inside TruncatedText. Turning into a Tooltip trigger (or
+// back) must not remount it: a remount drops the editor, its draft and its focus.
+test("an editor inside keeps its draft and focus when the text turns clipped and back, with no tooltip while it is edited", async () => {
+  function Host({ width }: { width: string }) {
+    return (
+      <Subject
+        focusable
+        data-testid="subject"
+        style={{ ...SINGLE_LINE_BOX, width }}
+      >
+        <input aria-label="Name" style={{ width: "120px" }} />
+      </Subject>
+    );
+  }
+  const screen = await render(<Host width="200px" />);
+  const subject = screen.getByTestId("subject");
+  const input = screen.getByRole("textbox", { name: "Name" });
+  await userEvent.click(input);
+  await userEvent.type(input, "draft");
+  const node = input.element() as HTMLInputElement;
+  await expect.element(subject).not.toHaveAttribute("tabindex");
+
+  await screen.rerender(<Host width="48px" />);
+  await expect.element(subject).toHaveAttribute("tabindex", "0");
+  expect(screen.getByRole("textbox", { name: "Name" }).element()).toBe(node);
+  expect(node.value).toBe("draft");
+  expect(document.activeElement).toBe(node);
+  await userEvent.hover(subject);
+  await new Promise((r) => setTimeout(r, 800));
+  expect(document.querySelector('[data-slot="tooltip-content"]')).toBeNull();
+
+  await screen.rerender(<Host width="200px" />);
+  await expect.element(subject).not.toHaveAttribute("tabindex");
+  expect(screen.getByRole("textbox", { name: "Name" }).element()).toBe(node);
+  expect(node.value).toBe("draft");
+  expect(document.activeElement).toBe(node);
+});
