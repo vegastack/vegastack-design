@@ -1795,6 +1795,9 @@ test("a sort's Clear in a drilled-in page keeps the page's head, and the page's 
     );
   }
   const screen = await render(<Sorts />);
+  const trigger = screen
+    .getByRole("button", { name: "Open options" })
+    .element();
   await screen.getByRole("button", { name: "Open options" }).click();
   const head = () =>
     document.querySelector<HTMLElement>(
@@ -1819,4 +1822,11 @@ test("a sort's Clear in a drilled-in page keeps the page's head, and the page's 
     head()!.querySelector('[data-slot="list-toolbar-sheet-back"]'),
   ).toBeTruthy();
   expect(head()!.textContent).toContain("Sort");
+  // Done at once after Clear: the keys end where a closed sheet returns them, and stay there.
+  head()!
+    .querySelector<HTMLElement>('[data-slot="list-toolbar-sheet-done"]')!
+    .click();
+  await expect.poll(() => document.activeElement).toBe(trigger);
+  await new Promise((resolve) => setTimeout(resolve, 150));
+  expect(document.activeElement).toBe(trigger);
 });

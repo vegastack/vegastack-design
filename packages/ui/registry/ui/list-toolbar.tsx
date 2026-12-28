@@ -1,9 +1,9 @@
-// @vegastack list-toolbar@0.215.0 sha256-Kn41D8POBnCp8J/DzKDwXrCg1HWQIKbP1crlkqmCpeQ=
+// @vegastack list-toolbar@0.215.0 sha256-8SwQzfhzJb2TrNwkoKv2XOIfQ/3Ge+5/1wQWazmuRJY=
 
 "use client";
 
 import * as React from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import {
   ArrowUpDown,
@@ -740,8 +740,10 @@ export function ListToolbarSheetClear({
         const sheet = event.currentTarget.closest<HTMLElement>(
           '[data-slot="drawer-content"]',
         );
-        // The button leaves with what it cleared: the keys go into the page first, so the sheet's
-        // focus guard never sends them to the sheet itself, then to the page's search once drawn.
+        // The button leaves with what it cleared. The keys go into the page first, so the sheet's
+        // focus guard never sends them to the sheet itself; the clear is then drawn at once, and
+        // the keys move to the page's search (else its first control) in the same press — no frame
+        // is left waiting to take them once the sheet has closed or the person has moved on.
         const page = sheet?.querySelector<HTMLElement>(
           '[data-slot="list-toolbar-sheet-body"]',
         );
@@ -749,21 +751,22 @@ export function ListToolbarSheetClear({
           page.tabIndex = -1;
           page.focus({ preventScroll: true });
         }
-        onClear();
-        const land = (tries: number) =>
-          requestAnimationFrame(() => {
-            const body = sheet?.querySelector<HTMLElement>(
+        flushSync(onClear);
+        const body = sheet?.isConnected
+          ? sheet.querySelector<HTMLElement>(
               '[data-slot="list-toolbar-sheet-body"]',
-            );
-            if (!body) return;
-            const field = body.querySelector<HTMLElement>(
-              "input:not([disabled]):not([type=hidden])",
-            );
-            const target = field ?? tabbables(body)[0];
-            target?.focus();
-            if (tries > 0 && document.activeElement !== target) land(tries - 1);
-          });
-        land(3);
+            )
+          : null;
+        const active = document.activeElement;
+        if (
+          !body ||
+          (active !== document.body && active !== sheet && active !== page)
+        )
+          return;
+        const field = body.querySelector<HTMLElement>(
+          "input:not([disabled]):not([type=hidden])",
+        );
+        (field ?? tabbables(body)[0])?.focus();
       }}
     >
       {children}

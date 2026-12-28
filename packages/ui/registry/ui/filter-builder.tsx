@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.215.0 sha256-b49iCffZ6r/wMvzY+C74oJqOAAhGy98slCEH9OnlZ20=
+// @vegastack filter-builder@0.215.0 sha256-QNnYS2+LR80QhHSFuWxjU6NMA/gwOxSPpnEU37BtxAg=
 
 "use client";
 
@@ -3053,7 +3053,7 @@ export function SortBuilder({
               size="sm"
               // Phone: a 44px row of 16px words with an 18px plus (sort390). At 1440 12px medium,
               // as Add condition (TBH-6).
-              className="h-7 w-fit gap-1.5 px-2 font-medium pointer-coarse:h-11 pointer-coarse:font-normal pointer-coarse:w-full pointer-coarse:justify-start pointer-coarse:gap-3 pointer-coarse:text-base"
+              className="h-7 w-fit gap-1.5 px-1.25 font-medium pointer-coarse:h-11 pointer-coarse:px-1.5 pointer-coarse:font-normal pointer-coarse:w-full pointer-coarse:justify-start pointer-coarse:gap-3 pointer-coarse:text-base"
               data-slot="sort-builder-add"
               onClick={() => setPicking(true)}
             >
