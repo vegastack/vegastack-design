@@ -8,7 +8,7 @@
   "files": [
     {
       "path": "packages/ui/registry/lib/field-trigger.ts",
-      "content": "// @vegastack field-trigger@0.213.0 sha256-mK6m8hudzRdxL5HxWTeUS5IMdFrYSiBeM3m0UvUS6vw=\n\n/**\n * field-trigger — the look of a field that opens a list or a calendar instead of taking typing: the\n * same edge, ground and hover as `Input`, so a form's fields read as one kind (FOC-17). It is a\n * button underneath, whose grey hover and open fills would set it apart. An open list is the cue for\n * \"open\"; the keyboard's focus tint stays (FOC-15).\n *\n * In dark the edge is a translucent white, so the ground stops at the edge (`bg-clip-padding`): a\n * fill under it would brighten the edge past every other field's. On a touch screen the default\n * tier's words are 16px, as `Input`'s are there (INT-13); the `sm` tier (filters, toolbars, rows)\n * keeps its 14px, so it needs `data-size=\"sm\"` on the trigger.\n *\n * Every class is a literal so a consumer's Tailwind scanner sees it.\n */\nexport const fieldTriggerClasses =\n  \"[--state-hover:transparent] [--state-pressed:transparent] [--state-selected:transparent] bg-transparent bg-clip-padding pointer-coarse:not-data-[size=sm]:text-base transition-[color,background-color,border-color] duration-quick ease-standard not-aria-invalid:hover:not-disabled:border-input-hover dark:not-aria-invalid:border-border dark:not-aria-invalid:hover:not-disabled:border-input-hover\";\n",
+      "content": "// @vegastack field-trigger@0.222.0 sha256-LhljAObtq8J3XnfKmMdViWhRRkO3ER22e45Dct8EiCw=\n\n/**\n * field-trigger — the look of a field that opens a list or a calendar instead of taking typing: the\n * same edge, ground and hover as `Input`, so a form's fields read as one kind (FOC-17). It is a\n * button underneath, whose grey hover and open fills would set it apart. An open list is the cue for\n * \"open\"; the keyboard's focus tint stays (FOC-15).\n *\n * In dark the edge is a translucent white, so the ground stops at the edge (`bg-clip-padding`): a\n * fill under it would brighten the edge past every other field's. On a touch screen the default\n * tier's words are 16px, as `Input`'s are there (INT-13); the `sm` tier (filters, toolbars, rows)\n * keeps its 14px, so it needs `data-size=\"sm\"` on the trigger.\n *\n * Every class is a literal so a consumer's Tailwind scanner sees it.\n */\nexport const fieldTriggerClasses =\n  \"[--state-hover:transparent] [--state-pressed:transparent] [--state-selected:transparent] bg-transparent bg-clip-padding pointer-coarse:not-data-[size=sm]:text-base transition-[color,background-color,border-color] duration-quick ease-standard not-aria-invalid:hover:not-disabled:border-input-hover dark:not-aria-invalid:border-border dark:not-aria-invalid:hover:not-disabled:border-input-hover\";\n",
       "type": "registry:lib",
       "target": "@lib/field-trigger.ts"
     }
@@ -16,8 +16,8 @@
   "meta": {
     "whenToUse": "A control of ours that stands among form fields and opens a popup.",
     "whenNotToUse": "A button that opens a menu — Button; a cell or an inline value — the picker's own ghost variant.",
-    "version": "0.213.0",
-    "integrity": "sha256-mK6m8hudzRdxL5HxWTeUS5IMdFrYSiBeM3m0UvUS6vw="
+    "version": "0.222.0",
+    "integrity": "sha256-LhljAObtq8J3XnfKmMdViWhRRkO3ER22e45Dct8EiCw="
   },
   "categories": [
     "form"

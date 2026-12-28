@@ -9,6 +9,46 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.222.0] — December 28, 2026
+
+<!-- assembled from 5 changesets: 23d6186db687 -->
+
+### 🔧 Changed components
+
+- `DataGrid`: linked fields
+
+  - `iconEnd` on a column: an icon after its name, for where the values come from. A long name is cut before it.
+  - `editable.floating.bare` (`FloatingCellEditor bare`): a `ComboboxInput` or an `Input` that is a cell's editor draws no second frame inside the cell's, and its words start where the cell's do.
+  - `InlineChip cell`: a chip that is a cell's own value has the values' regular weight and stands on their line. `FieldCell`'s links in a grid use it.
+  - `DialogContent over="content"` (and `ResponsiveDialogContent`): in a `Shell`, the dialog and its scrim stand over the page alone; `xl` is 804px wide there.
+  - In a `page` grid a column's name has one size with or without a menu or a sort button, so a new column doesn't move once it is added.
+  - What opens from a cell in the floating editor (a calendar, a list of options, an address) stands 3px from it in every row height. `SearchableSelect` and a searchable `Select` take `contentSideOffset` for that.
+  - `DataGrid`: in a column too narrow for its header, the type icon goes first and then `iconEnd`; the name and the sort arrow stay.
+  - `DisplayMenu` `columns.limit`: the most fields a view shows ("Up to 3 fields"). At the limit the others are held until one is turned off.
+  - `DisplayMenu` `group.then`: a second field to group by, "Then by", inside the first.
+  - `DataGrid` `loading`: the skeleton rows have the height and the inset of the loaded ones in every layout and `rowHeight`, so the page doesn't move when the rows arrive.
+  - `TableSkeleton` `rowHeight`: a `DataGrid`'s row height and inset, for a placeholder where a grid follows.
+  - `TruncatedText`: an `EditableCell` that is a page's title (`variant="heading"`) no longer gets an empty second line under it.
+    [`40d3460`](https://github.com/VegaStack/vegastack-design/commit/40d3460)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.221.0 → 0.222.0.
+
+### 🐛 Fixed
+
+- `ListFacet`: a chip whose short list opens as a plain `Select` shows one arrow, not two.
+  [`40d3460`](https://github.com/VegaStack/vegastack-design/commit/40d3460)
+- `DataList`: while the next page loads, the rows already there stay in place. On a touch phone a grey row's checkbox cell is hidden as the loaded rows' is, so it keeps its column, and the grey bars (`SkeletonRows` `fit`) fill their cells without widening a column.
+  [`40d3460`](https://github.com/VegaStack/vegastack-design/commit/40d3460)
+- `ListToolbar`: on a phone the main button is 44px only while it floats; in the row it keeps its size, so a split button no longer has a line hanging out of it.
+  [`40d3460`](https://github.com/VegaStack/vegastack-design/commit/40d3460)
+- **Every field has the same edge in dark.** `Input`, `Textarea`, `InputGroup` and the field look of `Select`, `DatePicker`, `DateTimePicker`, `PeoplePicker` and `Select search` now stop their fill at the edge (`bg-clip-padding`, as `Button` already did). Dark's edge is a translucent white, so a fill under it made a text field's edge brighter than a picker's beside it. Hover, focus and invalid keep their border tokens and what they mean, and light looks the same.
+
+  - On a touch screen the words in `DatePicker`, `DateTimePicker` and `PeoplePicker` triggers at the default size are 16px, as in `Input`, `Select` and `Select search` there. `size="sm"` (filters, toolbars, rows) keeps 14px, and so do the ghost, flat and chip looks of the date and people pickers.
+  - `IllustrationPicker` shows three rows and part of the fourth, under the edge fade, so you can see that it scrolls.
+    [`40d3460`](https://github.com/VegaStack/vegastack-design/commit/40d3460)
+
 ## [0.221.0] — December 28, 2026
 
 <!-- assembled from 1 changeset: acea03b2f5b6 -->
