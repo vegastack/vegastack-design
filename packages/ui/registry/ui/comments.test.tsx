@@ -2267,6 +2267,10 @@ test("a panel thread with a height limit scrolls its comments alone: the reply b
           // Somebody else's comes first.
           setReplies((was) => [...was, { ...rootComment, id: "theirs" }]);
           await new Promise((resolve) => setTimeout(resolve, 100));
+          // A press that moves nothing doesn't end the wait for one's own.
+          document
+            .querySelector('[data-slot="comment-thread-scroll"]')!
+            .dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
           setReplies((was) => [...was, { ...rootComment, id: "new", body }]);
         }}
       />

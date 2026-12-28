@@ -60,8 +60,10 @@ function readAnnotation() {
   const inked = ["text-foreground", "**:text-foreground"].every((name) =>
     classes?.split(" ").includes(name),
   );
-  // The pointer over it changes nothing, so what is checked here is what is drawn.
+  // The pointer over it changes nothing, so what is checked here is what is drawn: these four
+  // grounds and no other.
   const still =
+    classes?.split(" ").filter((name) => name.includes("bg-")).length === 4 &&
     light &&
     dark &&
     classes.split(" ").includes(`hover:bg-${light[1]}`) &&

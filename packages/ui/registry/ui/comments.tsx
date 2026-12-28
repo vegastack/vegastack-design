@@ -1,4 +1,4 @@
-// @vegastack comments@0.217.3 sha256-iI+4zEoehtu/P5muj+HQ68JWXx11aN1xT7yssBMW36M=
+// @vegastack comments@0.217.3 sha256-Eq/WotsoWZ5CRJSjN6n5jDyQQVqdfzShu2cWivoaZP0=
 
 "use client";
 
@@ -2614,8 +2614,16 @@ export function CommentThread({
     if (added && posted.current)
       comments.current?.scrollTo({ top: comments.current.scrollHeight });
   }, [replyTotal]);
-  const letGo = () => {
-    posted.current = false;
+  // Only moving up lets go: a press on a reaction or a key alone doesn't, nor a list that got shorter.
+  const lastTop = React.useRef(0);
+  const onCommentsScroll = (event: React.UIEvent<HTMLDivElement>) => {
+    const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
+    if (
+      scrollTop < lastTop.current &&
+      scrollTop + clientHeight < scrollHeight - 1
+    )
+      posted.current = false;
+    lastTop.current = scrollTop;
   };
   const editingProps = editingPropsFor(
     editingId,
@@ -3176,9 +3184,7 @@ export function CommentThread({
         <div
           ref={comments}
           data-slot="comment-thread-scroll"
-          onWheel={letGo}
-          onPointerDown={letGo}
-          onKeyDown={letGo}
+          onScroll={onCommentsScroll}
           // Nothing to reply in and perhaps no control inside: the keyboard scrolls it by its focus.
           {...(canReply
             ? undefined
