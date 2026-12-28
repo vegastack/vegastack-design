@@ -86,7 +86,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/dropdown-menu.tsx b/dropdown-menu.tsx
-index 13d14a6..d8cd147 100644
+index 13d14a6..c3c2ae6 100644
 --- a/dropdown-menu.tsx
 +++ b/dropdown-menu.tsx
 @@ -1,20 +1,91 @@
@@ -432,7 +432,7 @@ index 13d14a6..d8cd147 100644
  }
  
  function DropdownMenuCheckboxItem({
-@@ -149,33 +310,66 @@ function DropdownMenuCheckboxItem({
+@@ -149,33 +310,67 @@ function DropdownMenuCheckboxItem({
    children,
    checked,
    inset,
@@ -472,7 +472,8 @@ index 13d14a6..d8cd147 100644
 +          "relative flex min-w-0 items-center gap-1.5 rounded-item py-1 pe-8 ps-2 text-sm pointer-coarse:touch-row pointer-coarse:ps-3 pointer-coarse:pe-10 pointer-coarse:data-inset:ps-11 outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7.5 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
 +          density === "compact" && "min-h-8 gap-3",
 +          indicator === "switch" &&
-+            "group/checkbox-item pe-2 pointer-coarse:pe-3",
++            // Its icon is as quiet as the others', also one whose own name holds "text-" (`WrapText`).
++            "group/checkbox-item pe-2 pointer-coarse:pe-3 not-focus:[&>svg:not([data-icon-tone])]:text-muted-foreground",
 +          className,
 +        )}
 +        checked={checked}
@@ -521,7 +522,7 @@ index 13d14a6..d8cd147 100644
  }
  
  function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
-@@ -184,39 +378,67 @@ function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
+@@ -184,39 +379,67 @@ function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
        data-slot="dropdown-menu-radio-group"
        {...props}
      />
@@ -611,7 +612,7 @@ index 13d14a6..d8cd147 100644
  }
  
  function DropdownMenuSeparator({
-@@ -226,26 +448,66 @@ function DropdownMenuSeparator({
+@@ -226,26 +449,66 @@ function DropdownMenuSeparator({
    return (
      <MenuPrimitive.Separator
        data-slot="dropdown-menu-separator"
@@ -685,7 +686,7 @@ index 13d14a6..d8cd147 100644
  }
  
  export {
-@@ -264,4 +526,4 @@ export {
+@@ -264,4 +527,4 @@ export {
    DropdownMenuSub,
    DropdownMenuSubTrigger,
    DropdownMenuSubContent,

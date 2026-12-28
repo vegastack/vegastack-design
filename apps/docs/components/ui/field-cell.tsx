@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.216.0 sha256-TdlWBDQJXh2LnMxrTgnY+wpkeR4FGB29OBaHw8b1fJ0=
+// @vegastack field-cell@0.216.0 sha256-um3CtOcI6BBcly62ZdumChMbv6b2O3k99MlSEnqFrJU=
 
 "use client";
 
@@ -2483,6 +2483,15 @@ function ChoiceCellEditor({
     focusSearch();
     return () => cancelAnimationFrame(frame);
   }, []);
+  // The list closes under a press on the cell's ×: that press ends the edit itself, once released.
+  const clearing = React.useRef(false);
+  React.useEffect(() => {
+    const press = (event: PointerEvent) => {
+      clearing.current = onCellClear(event.target);
+    };
+    window.addEventListener("pointerdown", press, true);
+    return () => window.removeEventListener("pointerdown", press, true);
+  }, []);
   // Options made here stay listed (and chosen) until the host's `config.options` carries them.
   const [made, setMade] = React.useState<FieldChoiceOption[]>([]);
   const listed = config.options ?? [];
@@ -2520,7 +2529,7 @@ function ChoiceCellEditor({
     open,
     onOpenChange: (next: boolean) => {
       setOpen(next);
-      if (!next) onClose();
+      if (!next && !clearing.current) onClose();
     },
     // The cell itself is the trigger: its badges as they are, no field chrome around them, in
     // the resting cell's box (`EditableCell`'s padding), so opening the editor moves nothing.
@@ -2807,6 +2816,14 @@ const SEARCHED_TYPES: ReadonlySet<FieldType> = new Set([
 
 /** How long after an editor with a popup opens its trigger ignores a press (a double-click's second). */
 const SETTLE_MS = 350;
+
+/** A press on the floating editor's ×: it empties the cell, so it is no press outside a popup. */
+function onCellClear(target: EventTarget | null | undefined): boolean {
+  return (
+    target instanceof Element &&
+    target.closest('[data-slot="floating-cell-editor-clear"]') !== null
+  );
+}
 
 /**
  * Strips the box the DS draws around an input and a number field: the cell editor's host is it. The
@@ -3266,6 +3283,7 @@ function FieldCellEditorBody({
   onTyped: (text: string) => void;
 }) {
   const cell = variant === "cell";
+  const cellClear = useCellClear();
   // A cell's text and number are edited as text: a number's draft is what was typed.
   const cellText = cell && type === "text";
   // ...a currency and a percent too: the same plain editor, the symbol and the grouping are the
@@ -3614,6 +3632,7 @@ function FieldCellEditorBody({
           if (details?.reason === "escape-key") return cancel();
           // The second press of the double-click that opened it is not a press outside.
           const at = (details?.event as Event | undefined)?.target;
+          if (onCellClear(at)) return;
           if (
             performance.now() - openedAt.current < SETTLE_MS &&
             at instanceof Element &&
@@ -3637,7 +3656,13 @@ function FieldCellEditorBody({
             cell && "px-2",
           )}
         >
-          <PopoverAnchor className={cn(cell && "inset-0 size-auto")} />
+          <PopoverAnchor
+            className={cn(
+              cell && "inset-0 size-auto",
+              // The form ends where the cell does, not before its ×.
+              cellClear && "-end-5.5",
+            )}
+          />
           {cell ? (
             <FieldCellDisplay
               type="address"
@@ -3658,8 +3683,8 @@ function FieldCellEditorBody({
         </span>
         <PopoverContent
           ref={addressForm}
-          align="start"
-          className="w-96"
+          align={cell ? "end" : "start"}
+          className={cell ? "w-81" : "w-96"}
           onKeyDown={(event) => {
             if (event.key !== "Enter" || event.defaultPrevented) return;
             // IME composition never commits: the key stays with the input.
@@ -3946,7 +3971,8 @@ function FieldCellEditorBody({
           // A grid cell is the trigger's box: no border, fill or open tint inside it.
           flat={cell}
           // Clearing is the × beside the day: pressing the chosen day again (Enter on it) keeps it.
-          clearable
+          // A cell's floating editor has that × itself.
+          clearable={!cellClear}
           calendarProps={{ required: true }}
           renderValue={cell ? () => cellMoment : undefined}
           // Figures as wide as the resting cell's: the text keeps its width too.
@@ -3977,7 +4003,7 @@ function FieldCellEditorBody({
               at instanceof Element &&
               root.current?.contains(at) === true &&
               !at.closest('[data-slot="date-picker-trigger"]');
-            if (!open && !onClear) cancel();
+            if (!open && !onClear && !onCellClear(event?.target)) cancel();
           }}
         />
       ) : type === "datetime" ? (
@@ -4005,9 +4031,9 @@ function FieldCellEditorBody({
             const iso = next ? next.toISOString() : null;
             change(iso);
           }}
-          onOpenChange={(open) => {
+          onOpenChange={(open, details) => {
             setCalendarOpen(open);
-            if (open) return;
+            if (open || onCellClear(details?.event?.target)) return;
             if (picked()) commit(latest.current, pickMove.current);
             else cancel();
           }}

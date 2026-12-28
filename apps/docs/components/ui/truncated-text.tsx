@@ -1,4 +1,4 @@
-// @vegastack truncated-text@0.215.0 sha256-HfV9/CCzW32z7EXwSgvoqlWQvhhlvpEUenaGCwaZwsQ=
+// @vegastack truncated-text@0.215.0 sha256-OLFDPUsI7sLNj67CSgwd6T8DC4BCxljr1l+jeOps5fo=
 
 "use client";
 
@@ -82,11 +82,12 @@ export function TruncationFocusProvider({
   );
 }
 
-const TextLinesContext = React.createContext(1);
+const TextLinesContext = React.createContext<number | null>(null);
 
 /**
  * How many lines the `TruncatedText`s inside show before they are cut, unless one says so itself:
- * a grid's wrapped column gives its cells several.
+ * a grid gives its cells one, a wrapped column's several. A tap inside is the host's (it opens a
+ * cell's editor), so on touch a cut text never unfolds under it.
  */
 export function TextLinesProvider({
   lines,
@@ -101,7 +102,7 @@ export function TextLinesProvider({
 
 /** The lines a text may take here: 1, unless a `TextLinesProvider` gives more. */
 export function useTextLines(): number {
-  return React.useContext(TextLinesContext);
+  return React.useContext(TextLinesContext) ?? 1;
 }
 
 /**
@@ -378,10 +379,8 @@ export function TruncatedText({
     onContact: !isFocusable && !noHover && props.tabIndex === undefined,
   });
   const isTruncated = truncation.truncated;
-  // Inside a `TextLinesProvider` a tap is the host's (a grid's cell opens its editor), and the lines
-  // it gives are the most its row grows to: the text never unfolds under the tap.
-  const touchToggleActive =
-    isTruncated && noHover && (linesProp !== undefined || ambientLines === 1);
+  const tapIsHosts = React.useContext(TextLinesContext) !== null;
+  const touchToggleActive = isTruncated && noHover && !tapIsHosts;
   const touchToggleProps = getTouchToggleProps(
     touchToggleActive,
     expanded,
@@ -534,7 +533,8 @@ export function IconText({
     onContact: !isFocusable && !noHover && props.tabIndex === undefined,
   });
   const isTruncated = truncation.truncated;
-  const touchToggleActive = isTruncated && noHover;
+  const tapIsHosts = React.useContext(TextLinesContext) !== null;
+  const touchToggleActive = isTruncated && noHover && !tapIsHosts;
   const touchToggleProps = getTouchToggleProps(
     touchToggleActive,
     expanded,

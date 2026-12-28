@@ -1,11 +1,14 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { expect, onTestFinished, test, vi } from "vitest";
 import geometryCss from "../../test/geometry.css?inline";
 import { DataGrid } from "./data-grid";
 import { DataList } from "./data-list";
-import { FloatingCellEditor } from "./floating-cell-editor";
+import {
+  FloatingCellEditor,
+  floatingCellEditorSize,
+} from "./floating-cell-editor";
 import { InlineChipProvider } from "./inline-chip";
 import { TimeZoneProvider } from "./relative-time";
 import { PropertyList } from "./property-list";
@@ -3579,4 +3582,83 @@ test("the ×: a draft picked before it is not saved after it", async () => {
     .click();
   await new Promise((done) => setTimeout(done, 100));
   expect(saved).toEqual(["cleared"]);
+});
+
+test("on a phone no cell's editor makes the page wider than the window, and its × empties the cell", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  const { innerWidth, innerHeight } = window;
+  await page.viewport(390, 760);
+  onTestFinished(async () => {
+    sheet.remove();
+    await page.viewport(innerWidth, innerHeight);
+  });
+  const cells: [FieldType, FieldValue][] = [
+    ["text", "Four spares in the box"],
+    ["long_text", "Photos sent to the supplier, who will bring new ones"],
+    ["number", 75],
+    ["single_choice", "req"],
+    ["multi_choice", ["req", "sent"]],
+    ["person", [{ id: "p1", name: "Mav Sales" }]],
+    ["date", "2027-01-02"],
+    ["datetime", "2027-01-02T07:00:00.000Z"],
+    ["address", { lines: ["12 MG Road"], city: "Pune", country: "IN" }],
+  ];
+  // Every state of the page counts, one a frame long too: a phone stays zoomed out after it.
+  let widest = 0;
+  const measure = () => {
+    widest = Math.max(widest, document.documentElement.scrollWidth);
+  };
+  const seen = new MutationObserver(measure);
+  seen.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+  });
+  onTestFinished(() => seen.disconnect());
+  const wrong: string[] = [];
+  for (const [type, value] of cells) {
+    widest = 0;
+    const onClear = vi.fn();
+    const onCancel = vi.fn();
+    const screen = await render(
+      <table style={{ position: "fixed", top: 40, right: 8 }}>
+        <tbody>
+          <tr>
+            <td style={{ width: 130, height: 36, padding: 0 }}>
+              <FloatingCellEditor
+                face={null}
+                size={floatingCellEditorSize(type)}
+                onClear={onClear}
+              >
+                <FieldCellEditor
+                  variant="cell"
+                  type={type}
+                  label="Value"
+                  value={value}
+                  config={{ options: OPTIONS, people: PEOPLE }}
+                  onCommit={() => {}}
+                  onCancel={onCancel}
+                />
+              </FloatingCellEditor>
+            </td>
+          </tr>
+        </tbody>
+      </table>,
+    );
+    const clear = screen.getByRole("button", { name: "Clear", exact: true });
+    await expect.element(clear).toBeInTheDocument();
+    await new Promise((done) => setTimeout(done, 400));
+    measure();
+    if (widest > 390) wrong.push(`${type}: ${widest} wide`);
+    if (document.querySelectorAll('[data-slot$="-clear"]').length !== 1)
+      wrong.push(`${type}: more than one ×`);
+    await clear.click();
+    // Closed by its own press, the editor would take the × away before it is clicked.
+    if (onCancel.mock.calls.length > 0) wrong.push(`${type}: closed first`);
+    if (onClear.mock.calls.length !== 1) wrong.push(`${type}: not cleared`);
+    await screen.unmount();
+  }
+  expect(wrong).toEqual([]);
 });

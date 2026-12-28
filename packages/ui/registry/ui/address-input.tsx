@@ -1,4 +1,4 @@
-// @vegastack address-input@0.215.0 sha256-0P1kPG/e2pS9ZYB74LItFFnuzNjhQxFyPMbcL22RfI8=
+// @vegastack address-input@0.215.0 sha256-JH58qGgdRr6VQqtYU5ITTuj12QUtv5VwQLnofRnOqJc=
 
 "use client";
 
@@ -171,16 +171,16 @@ export function AddressInput({
         )}
         {text("city", address.city, (t) => set({ city: t }), "address-level2")}
         {text(
-          "state",
-          address.state,
-          (t) => set({ state: t }),
-          "address-level1",
-        )}
-        {text(
           "postalCode",
           address.postalCode,
           (t) => set({ postalCode: t }),
           "postal-code",
+        )}
+        {text(
+          "state",
+          address.state,
+          (t) => set({ state: t }),
+          "address-level1",
         )}
         <Field className="min-w-0">
           <FieldLabel>{labels.country}</FieldLabel>

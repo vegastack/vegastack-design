@@ -1,4 +1,4 @@
-// @vegastack date-picker@0.216.0 sha256-wOYlWgH0/Jk+a1SwkZ6KeT6jOfz0qLhaKAphGuXrJgk=
+// @vegastack date-picker@0.216.0 sha256-d05cBU/cSt84dlVxsK9dePLi10IxgHbqlYrgGhJd710=
 
 "use client";
 
@@ -337,7 +337,9 @@ export function useZonedToday(
  * calendar at every width — which is how its `border-e` ended up drawn along the popup's own
  * edge, a doubled hairline, rather than between the two.
  */
-export const POPUP_CLASSES = "w-auto gap-0 p-0";
+// Empty until the calendar's code is there, but already as wide as a month: placed without a width it
+// would grow past the window's edge as the calendar came, and a phone then widens the whole page.
+export const POPUP_CLASSES = "w-auto gap-0 p-0 empty:min-w-53.5";
 
 /**
  * The calendar inside the popup is transparent, so it reads as the popup's own surface. Upstream's
@@ -879,7 +881,7 @@ export interface DateTimePickerProps {
   /** Fires when the popup opens or closes.
    * @default undefined
    */
-  onOpenChange?: (open: boolean) => void;
+  onOpenChange?: DatePickerProps["onOpenChange"];
   /**
    * IANA zone whose calendar and clock the picker shows. Omit it to use the reader's zone from
    * `TimeZoneProvider`, else the runtime's.
@@ -1069,9 +1071,12 @@ export function DateTimePicker({
     hourCycleProp ?? dateFormat?.hourCycle ?? localeHourCycle(locale);
   const [openState, setOpenState] = React.useState(false);
   const open = openProp ?? openState;
-  const setOpen = (next: boolean) => {
+  const setOpen: NonNullable<DatePickerProps["onOpenChange"]> = (
+    next,
+    eventDetails,
+  ) => {
     setOpenState(next);
-    onOpenChange?.(next);
+    onOpenChange?.(next, eventDetails);
   };
   const [trigger, setTrigger] = React.useState<HTMLButtonElement | null>(null);
   const triggerRef = React.useMemo(() => mergeRefs(setTrigger, ref), [ref]);
@@ -1163,9 +1168,9 @@ export function DateTimePicker({
   const picker = (
     <Popover
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={(next, eventDetails) => {
         if (!next) setDraft(null);
-        setOpen(next);
+        setOpen(next, eventDetails);
       }}
     >
       <FieldPrimitive.Control

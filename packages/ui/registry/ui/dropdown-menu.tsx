@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu@0.215.0 sha256-Jd8bFcyQMOS4iJOZUiOHHs/UKhYJw39Da8qVMNcWcLA=
+// @vegastack dropdown-menu@0.215.0 sha256-stOjXCcDTQo9Yg0BjDuRdxfp/2z2pTTVa5JOf/NVXK0=
 
 "use client";
 
@@ -334,7 +334,8 @@ function DropdownMenuCheckboxItem({
           "relative flex min-w-0 items-center gap-1.5 rounded-item py-1 pe-8 ps-2 text-sm pointer-coarse:touch-row pointer-coarse:ps-3 pointer-coarse:pe-10 pointer-coarse:data-inset:ps-11 outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7.5 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
           density === "compact" && "min-h-8 gap-3",
           indicator === "switch" &&
-            "group/checkbox-item pe-2 pointer-coarse:pe-3",
+            // Its icon is as quiet as the others', also one whose own name holds "text-" (`WrapText`).
+            "group/checkbox-item pe-2 pointer-coarse:pe-3 not-focus:[&>svg:not([data-icon-tone])]:text-muted-foreground",
           className,
         )}
         checked={checked}

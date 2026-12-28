@@ -2278,7 +2278,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.216.0",
-        "integrity": "sha256-Ola4p3afxs+Igu9Y9iJYHmHysutXZIT7czH8XR5cplU="
+        "integrity": "sha256-F6rR2RNZFP5zYKioqNbNFz3G4gAJ/VV9OYzIp7dLztE="
       }
     },
     {
@@ -2309,7 +2309,7 @@
         "whenToUse": "An editor too big for its cell (a long text, a picker, a date) that should open over the cell and keep the cell's own face visible; DataGrid uses it for `editing=\"floating\"`.",
         "whenNotToUse": "A pop-up that is not tied to a cell (Popover), or an editor that fits the cell (EditableCell inline).",
         "version": "0.216.0",
-        "integrity": "sha256-2DeDiXjmN7zAC2njDBO/PLcJKuXfqjNZPmIrskV6rD4="
+        "integrity": "sha256-LWq8EJ4FaTw+HqdwBPonYQCJnt0uLRISw14bAxy8K+U="
       }
     },
     {
@@ -3026,7 +3026,7 @@
         "whenToUse": "Selecting a single date, a date with a time of day (DateTimePicker: the calendar and the time in one popup, on the reader's clock), or a range (with optional Today/Last-7-days presets) from a popover. size=\"sm\" + variant=\"ghost\" is the inline row tier; clearable adds a clear control that returns focus to the trigger.",
         "whenNotToUse": "Free-form/partial dates (masked Input) or inline-only calendars (use Calendar directly).",
         "version": "0.216.0",
-        "integrity": "sha256-wOYlWgH0/Jk+a1SwkZ6KeT6jOfz0qLhaKAphGuXrJgk="
+        "integrity": "sha256-d05cBU/cSt84dlVxsK9dePLi10IxgHbqlYrgGhJd710="
       }
     },
     {
@@ -4107,7 +4107,7 @@
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
         "version": "0.215.0",
-        "integrity": "sha256-Jd8bFcyQMOS4iJOZUiOHHs/UKhYJw39Da8qVMNcWcLA="
+        "integrity": "sha256-stOjXCcDTQo9Yg0BjDuRdxfp/2z2pTTVa5JOf/NVXK0="
       }
     },
     {
@@ -4294,7 +4294,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.216.0",
-        "integrity": "sha256-TdlWBDQJXh2LnMxrTgnY+wpkeR4FGB29OBaHw8b1fJ0="
+        "integrity": "sha256-um3CtOcI6BBcly62ZdumChMbv6b2O3k99MlSEnqFrJU="
       }
     },
     {
@@ -23591,7 +23591,7 @@
         "whenToUse": "Long values in constrained layouts — table cells, nav labels, IDs/paths.",
         "whenNotToUse": "Essential action text or content that must be fully visible.",
         "version": "0.215.0",
-        "integrity": "sha256-HfV9/CCzW32z7EXwSgvoqlWQvhhlvpEUenaGCwaZwsQ="
+        "integrity": "sha256-OLFDPUsI7sLNj67CSgwd6T8DC4BCxljr1l+jeOps5fo="
       }
     },
     {
@@ -28017,7 +28017,7 @@
         "whenToUse": "A company's address, a table's address field.",
         "whenNotToUse": "Showing a stored address (ContactValue).",
         "version": "0.215.0",
-        "integrity": "sha256-0P1kPG/e2pS9ZYB74LItFFnuzNjhQxFyPMbcL22RfI8="
+        "integrity": "sha256-JH58qGgdRr6VQqtYU5ITTuj12QUtv5VwQLnofRnOqJc="
       }
     },
     {

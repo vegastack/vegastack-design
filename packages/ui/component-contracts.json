@@ -31188,6 +31188,7 @@
             "--editor-cell",
             "--editor-height",
             "--editor-line",
+            "--editor-most",
             "--editor-room",
             "--editor-width"
           ]
