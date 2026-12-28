@@ -111,10 +111,13 @@ test("Then by: a second field without the first, which moves up into its place a
   expect(
     [...document.querySelectorAll('[role="radio"]')].map((o) => o.textContent),
   ).toEqual(["None", "Supplier", "Owner"]);
+  expect(document.activeElement?.textContent).toBe("None");
   await pick("Supplier");
   await expect
     .poll(() => slot("display-menu-then")?.textContent)
     .toBe("Then bySupplier");
+  // Not on the first field's list: the next key would change that one.
+  expect(document.activeElement).toBe(slot("display-menu-then"));
   await screen.getByRole("button", { name: "Back" }).click();
   await expect
     .poll(() => slot("display-menu-group")?.textContent)

@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.219.0 sha256-gXzyH3Dsv/LceKyi5ypzQYVNKqqGhPT765dUZ1kpfSQ=
+// @vegastack data-grid@0.219.0 sha256-sYmDb+Dh9L6VMFTflbjLx/fwCdfXKf4DI8nmMqAkAnw=
 
 "use client";
 
@@ -1445,6 +1445,10 @@ function columnLabel<T>(column: DataGridColumn<T>): string {
 
 /** What a header's glyph takes: an icon, the sort arrow or the chevron, with its gap. */
 const HEAD_GLYPH_PX = 20;
+/** What a header takes beside its name and icons: its inset, the chevron (with or without a menu: a
+ *  column that gets its menu later doesn't move), and a sorted one's arrow and place in the order. */
+const headTaken = (sorted: boolean, numbered: boolean) =>
+  20 + HEAD_GLYPH_PX + (sorted ? HEAD_GLYPH_PX : 0) + (numbered ? 10 : 0);
 /** The room a header's name keeps before an icon beside it may stand: all of it, up to 48px. */
 function headNameRoom<T>(column: DataGridColumn<T>): number {
   return typeof column.header === "string"
@@ -2776,12 +2780,7 @@ function GridHeadCellImpl<T>({
   // stay. Told from the width the column is given, so nothing is measured.
   const forName = headNameRoom(column);
   const room = fixed
-    ? p.width -
-      20 -
-      (direction ? HEAD_GLYPH_PX : 0) -
-      (order != null ? 10 : 0) -
-      // The chevron, with or without a menu: a column that gets its menu later doesn't move.
-      HEAD_GLYPH_PX
+    ? p.width - headTaken(direction != null, order != null)
     : Infinity;
   const endRoom =
     column.iconEnd != null && room - HEAD_GLYPH_PX >= forName
@@ -6391,9 +6390,13 @@ export function DataGrid<T>({
     };
     const range = document.createRange();
     // Never so narrow that it would lose an icon.
+    const icons = [p.column.icon, p.column.iconEnd].filter((i) => i != null);
+    const sorted = activeSort.some((s) => s.key === p.key);
     let widest =
-      p.column.icon != null || p.column.iconEnd != null
-        ? chrome + headNameRoom(p.column)
+      icons.length > 0
+        ? headTaken(sorted, sorted && activeSort.length > 1) +
+          icons.length * HEAD_GLYPH_PX +
+          headNameRoom(p.column)
         : 0;
     for (const node of nodes) {
       range.selectNodeContents(node);

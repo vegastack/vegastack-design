@@ -1,4 +1,4 @@
-// @vegastack display-menu@0.219.0 sha256-mhuIORiPz21VmtW1bditTErJtIkJLoOywEcufCv0Od0=
+// @vegastack display-menu@0.219.0 sha256-+7mO8ClBjdd4z/CK3/KaFuXOPjYfCFSTEn0m+2UEo78=
 
 "use client";
 
@@ -226,6 +226,7 @@ function OptionList({
   value,
   noneLabel,
   onPick,
+  ref,
 }: {
   label: string;
   slot: string;
@@ -234,9 +235,11 @@ function OptionList({
   /** Shown first, as the null option; absent: no None. */
   noneLabel?: string;
   onPick: (value: string | null) => void;
+  ref?: React.Ref<HTMLDivElement>;
 }) {
   return (
     <div
+      ref={ref}
       role="radiogroup"
       aria-label={label}
       data-slot={`${slot}-list`}
@@ -311,18 +314,18 @@ export interface DisplayMenuLabels {
   /** "5 of 7" on the Columns row. */
   shownOf: (shown: number, total: number) => string;
   /** The line under the columns drill-in's title when it has a `limit`. */
-  upTo: (limit: number) => string;
+  upTo?: (limit: number) => string;
   /** The Group row and page. */
   group: string;
   /** The row and page of the second field to group by. */
-  thenBy: string;
+  thenBy?: string;
   /** No grouping. */
   none: string;
   /** The Fields page's "add a field" action. */
   newField: string;
 }
 
-const DEFAULT_LABELS: DisplayMenuLabels = {
+const DEFAULT_LABELS: Required<DisplayMenuLabels> = {
   display: "View options",
   layout: "Layout",
   sortBy: "Sort",
@@ -471,13 +474,16 @@ function Divider() {
 /** A page's last row, under a hairline to the panel's edges, and in a phone's sheet to the sheet's. */
 function PageFoot({
   children,
+  ref,
   "data-slot": dataSlot,
 }: {
   children: React.ReactNode;
+  ref?: React.Ref<HTMLDivElement>;
   "data-slot": string;
 }) {
   return (
     <div
+      ref={ref}
       data-slot={dataSlot}
       className="-mx-1.25 mt-1 border-t border-border px-1.25 pt-1 in-data-[slot=list-toolbar-sheet-body]:px-2.5"
     >
@@ -552,11 +558,28 @@ export function DisplayMenu({
   isDefault = true,
   labels: labelsProp,
 }: DisplayMenuProps) {
-  const labels = { ...DEFAULT_LABELS, ...labelsProp };
+  const labels: Required<DisplayMenuLabels> = {
+    ...DEFAULT_LABELS,
+    ...labelsProp,
+  };
   const toolbar = useListToolbar();
   const layout = layoutProp ?? toolbar?.foldedLayout ?? null;
   const sort = sortProp ?? toolbar?.foldedSort ?? null;
   const [page, setPage] = React.useState<string>("main");
+  // Into "Then by" the focus goes to its chosen option, and back out to the row that opened it:
+  // left on the picked option's place, the next key would change the first field.
+  const thenRef = React.useRef<HTMLDivElement>(null);
+  const lastPage = React.useRef(page);
+  React.useEffect(() => {
+    const inThen = page === "then";
+    if (inThen || (lastPage.current === "then" && page === "group"))
+      thenRef.current
+        ?.querySelector<HTMLElement>(
+          inThen ? '[aria-checked="true"]' : "button",
+        )
+        ?.focus();
+    lastPage.current = page;
+  }, [page]);
   const [open, setOpen] = React.useState(false);
   const rowHeightId = React.useId();
   const groupById = React.useId();
@@ -888,7 +911,7 @@ export function DisplayMenu({
           }}
         />
         {groupThen != null ? (
-          <PageFoot data-slot="display-menu-then-divider">
+          <PageFoot ref={thenRef} data-slot="display-menu-then-divider">
             <DrillRow
               data-slot="display-menu-then"
               label={labels.thenBy}
@@ -908,6 +931,8 @@ export function DisplayMenu({
           onBack={() => setPage("group")}
         />
         <OptionList
+          key="then"
+          ref={thenRef}
           label={labels.thenBy}
           slot="display-menu-then"
           options={group.options.filter(
