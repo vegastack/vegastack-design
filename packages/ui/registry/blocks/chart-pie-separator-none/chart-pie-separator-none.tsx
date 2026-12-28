@@ -1,4 +1,4 @@
-// @vegastack chart-pie-separator-none@0.215.0 sha256-uDrXYnxalRlxHkfNjEXVUZrE8FHuM28UoNawBZeYbnE=
+// @vegastack chart-pie-separator-none@0.219.0 sha256-FEc1qD22oS/Mq9SmLhaf6jV0r26K3ebCyVHPOInT8JQ=
 
 "use client";
 

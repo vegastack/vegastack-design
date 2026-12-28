@@ -1,4 +1,4 @@
-// @vegastack priority-icon@0.215.0 sha256-Wbg06lb4WBjSwFQWvtimJ1vVvWeqcorwfBSniVQGORQ=
+// @vegastack priority-icon@0.219.0 sha256-brqkoRRJD+n+fx1hOA5VX1HTt8zNNuKCje2+cE7hqAc=
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";

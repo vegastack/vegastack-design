@@ -1,4 +1,4 @@
-// @vegastack combobox@0.215.0 sha256-+KWY3LWtdPxf/W3xbxz9t3ppi/qeNpofbiD8VEBzXak=
+// @vegastack combobox@0.219.0 sha256-EIwBClE1H707Jxn/HtHn2fvCPkMswE5S5Ym4fzZHxIQ=
 
 "use client";
 
@@ -219,7 +219,7 @@ function ComboboxContent({
           data-slot="combobox-content"
           data-chips={!!anchor}
           className={cn(
-            "group/combobox-content relative max-h-(--available-height) w-(--anchor-width) [--combobox-room:min(100vw,var(--available-width,100vw))] max-w-(--combobox-room) min-w-[min(var(--combobox-room),max(var(--anchor-width),--spacing(56)))] origin-(--transform-origin) overflow-hidden rounded-card bg-popover text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 *:data-[slot=input-group]:h-9 pointer-coarse:*:data-[slot=input-group]:h-11 *:data-[slot=input-group]:rounded-none *:data-[slot=input-group]:border-x-0 *:data-[slot=input-group]:border-t-0 *:data-[slot=input-group]:bg-transparent *:data-[slot=input-group]:shadow-none *:data-[slot=input-group]:[--input-focus:var(--border)] *:data-[slot=input-group]:[--input-hover:var(--border)] *:data-[slot=input-group]:[&>input]:ps-3.25 dark:*:data-[slot=input-group]:bg-transparent data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
+            "group/combobox-content relative has-[[data-selected],[aria-multiselectable=true]]:[--item-end:--spacing(8)] max-h-(--available-height) w-(--anchor-width) [--combobox-room:min(100vw,var(--available-width,100vw))] max-w-(--combobox-room) min-w-[min(var(--combobox-room),max(var(--anchor-width),--spacing(56)))] origin-(--transform-origin) overflow-hidden rounded-card bg-popover text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-instant data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 *:data-[slot=input-group]:h-9 pointer-coarse:*:data-[slot=input-group]:h-11 *:data-[slot=input-group]:rounded-none *:data-[slot=input-group]:border-x-0 *:data-[slot=input-group]:border-t-0 *:data-[slot=input-group]:bg-transparent *:data-[slot=input-group]:shadow-none *:data-[slot=input-group]:[--input-focus:var(--border)] *:data-[slot=input-group]:[--input-hover:var(--border)] *:data-[slot=input-group]:[&>input]:ps-3.25 dark:*:data-[slot=input-group]:bg-transparent data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
             className,
           )}
           {...props}
@@ -268,7 +268,7 @@ function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
     <ComboboxPrimitive.List
       data-slot="combobox-list"
       className={cn(
-        "relative no-scrollbar scroll-fade-y max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-6 overflow-y-auto overscroll-contain p-1.25 data-empty:p-0",
+        "relative my-1.25 max-h-[min(--spacing(70),calc(var(--available-height)---spacing(11.5)))] pointer-coarse:max-h-[min(--spacing(110),calc(var(--available-height)---spacing(13.5)))] overflow-y-auto scrollbar-shown overscroll-contain px-1.25 py-0 data-empty:my-0 data-empty:p-0",
         className,
       )}
       {...props}
@@ -288,7 +288,7 @@ function ComboboxItem({
         data-slot="combobox-item"
         aria-describedby={description.id || undefined}
         className={cn(
-          "relative flex w-full items-center gap-2 rounded-item py-1 pe-8 ps-2 text-sm not-in-[[data-slot=combobox-content]:has([data-selected],[aria-multiselectable=true])]:pe-2 pointer-coarse:touch-row pointer-coarse:ps-3 pointer-coarse:pe-10 outline-hidden select-none data-highlighted:bg-state-hover data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:**:[&:not([data-icon-tone],[data-icon-tone]_*,[data-slot=item-description],[data-slot=item-description]_*)]:text-accent-foreground data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground data-highlighted:**:[svg:not([data-icon-tone])]:text-accent-foreground",
+          "relative flex w-full items-center gap-2 rounded-item py-1 pe-[var(--item-end,--spacing(2))] ps-2 text-sm pointer-coarse:touch-row pointer-coarse:ps-3 pointer-coarse:pe-10 outline-hidden select-none data-highlighted:bg-state-hover data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:**:[&:not([data-icon-tone],[data-icon-tone]_*,[data-slot=item-description],[data-slot=item-description]_*)]:text-accent-foreground data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground data-highlighted:**:[svg:not([data-icon-tone])]:text-accent-foreground",
           className,
         )}
         {...props}
@@ -296,7 +296,10 @@ function ComboboxItem({
         {children}
         <ComboboxPrimitive.ItemIndicator
           render={
-            <span className="pointer-events-none absolute end-2 flex size-4 items-center justify-center pointer-coarse:end-3" />
+            <span
+              data-slot="combobox-item-indicator"
+              className="pointer-events-none absolute end-2 flex size-4 items-center justify-center pointer-coarse:end-3"
+            />
           }
         >
           <CheckIcon className="pointer-events-none size-4" />

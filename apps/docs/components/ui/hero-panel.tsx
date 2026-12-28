@@ -1,4 +1,4 @@
-// @vegastack hero-panel@0.215.0 sha256-XfzhhejyGrH3wDEti5RMxE+pa40iPbaQrePqQtEU6aU=
+// @vegastack hero-panel@0.219.0 sha256-0hMd96df4sfv/gfNXL/xHVdYbz74k3BgYZBU5m+2H7U=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

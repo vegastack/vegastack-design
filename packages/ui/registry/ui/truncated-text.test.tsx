@@ -1,7 +1,7 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
-import { expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { TooltipProvider } from "./tooltip";
 import {
   IconText,
@@ -9,9 +9,20 @@ import {
   TruncationFocusProvider,
 } from "./truncated-text";
 
+// These tests hover and click: the pointer goes back to a far corner, so the next file starts
+// with nothing under it.
+afterEach(async () => {
+  const corner = document.createElement("div");
+  corner.style.cssText =
+    "position:fixed;right:0;bottom:0;width:8px;height:8px;";
+  document.body.append(corner);
+  await userEvent.hover(corner);
+  corner.remove();
+});
+
 // TruncatedText wraps its content in a Tooltip when the text overflows, and
 // Base UI's Tooltip reads its shared delay from a Provider. Even though the
-// tooltip only mounts on overflow, we wrap every subject in TooltipProvider so
+// tooltip stays mounted (disabled until the text is cut), we wrap every subject in TooltipProvider so
 // the component is exercised exactly as it ships (and a future overflow case
 // would not crash for want of a provider).
 function Subject(props: React.ComponentProps<typeof TruncatedText>) {
@@ -269,4 +280,73 @@ test("DS-68: under TruncationFocusProvider focusable={false} a clipped value is 
   );
   const text = screen.container.querySelector('[data-slot="truncated-text"]')!;
   expect(text.getAttribute("tabindex")).not.toBe("0");
+});
+
+// A title being renamed in place lives inside TruncatedText. Turning into a Tooltip trigger (or
+// back) must not remount it: a remount drops the editor, its draft and its focus.
+test("an editor inside keeps its draft and focus when the text turns clipped and back, with no tooltip while it is edited", async () => {
+  function Host({ width }: { width: string }) {
+    return (
+      <Subject
+        focusable
+        data-testid="subject"
+        style={{ ...SINGLE_LINE_BOX, width }}
+      >
+        <input aria-label="Name" style={{ width: "120px" }} />
+      </Subject>
+    );
+  }
+  const screen = await render(<Host width="200px" />);
+  const subject = screen.getByTestId("subject");
+  const input = screen.getByRole("textbox", { name: "Name" });
+  await userEvent.click(input);
+  await userEvent.type(input, "draft");
+  const node = input.element() as HTMLInputElement;
+  await expect.element(subject).not.toHaveAttribute("tabindex");
+
+  await screen.rerender(<Host width="48px" />);
+  await expect.element(subject).toHaveAttribute("tabindex", "0");
+  expect(screen.getByRole("textbox", { name: "Name" }).element()).toBe(node);
+  expect(node.value).toBe("draft");
+  expect(document.activeElement).toBe(node);
+  await userEvent.hover(subject);
+  await new Promise((r) => setTimeout(r, 800));
+  expect(document.querySelector('[data-slot="tooltip-content"]')).toBeNull();
+
+  await screen.rerender(<Host width="200px" />);
+  await expect.element(subject).not.toHaveAttribute("tabindex");
+  expect(screen.getByRole("textbox", { name: "Name" }).element()).toBe(node);
+  expect(node.value).toBe("draft");
+  expect(document.activeElement).toBe(node);
+});
+
+test("a focused editor removed inside (Enter closing it) gives the clipped text its tooltip back", async () => {
+  // The editor closes itself, as a title renamed in place does: TruncatedText isn't rendered again.
+  function Title() {
+    const [open, setOpen] = React.useState(true);
+    return open ? (
+      <input
+        aria-label="Name"
+        style={{ width: "120px" }}
+        onKeyDown={(e) => e.key === "Enter" && setOpen(false)}
+      />
+    ) : (
+      <span>A long name that is certainly cut in this box</span>
+    );
+  }
+  const screen = await render(
+    <Subject focusable data-testid="subject" style={CLIP}>
+      <Title />
+    </Subject>,
+  );
+  await userEvent.click(screen.getByRole("textbox", { name: "Name" }));
+  await userEvent.keyboard("{Enter}");
+  const subject = screen.getByTestId("subject");
+  await expect.element(subject).toHaveAttribute("tabindex", "0");
+  // The pointer is still on it from the click: it leaves and comes back.
+  await userEvent.unhover(subject);
+  await userEvent.hover(subject);
+  await expect
+    .poll(() => document.querySelector('[data-slot="tooltip-content"]'))
+    .not.toBeNull();
 });

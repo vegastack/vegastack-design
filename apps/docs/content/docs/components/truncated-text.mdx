@@ -229,6 +229,9 @@ Change the line budget, tooltip side, and rendered element on an overflowing str
 - When clipped, the text becomes a Tooltip trigger and opens on **hover and
   keyboard focus** (never hover-only), so the full text is reachable without a
   pointer. The popup carries `role="tooltip"`.
+- Rich content (an element, not a string) keeps the Tooltip wrapper, clipped or not, so the
+  cut changes props only: an editor inside, such as a title renamed in place, keeps its draft
+  and focus as it grows past its lines. No tooltip opens while something inside is being edited.
 - `focusable` controls that tab stop; a `TruncationFocusProvider` turns it off for a whole
   region (the grid/list contract). This removes no information: the full string is always in
   the DOM and always read by assistive tech — the tooltip is a convenience for sighted

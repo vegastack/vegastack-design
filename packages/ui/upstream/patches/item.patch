@@ -60,7 +60,7 @@
 #   LAY-20: a `flush` ItemGroup bleeds `-mx-2` with `gap-px`, and its rows pad `px-2` on
 #     `rounded-md`, so a row's fill stops 8px inside the card.
 diff --git a/item.tsx b/item.tsx
-index edb2ea3..35d12e2 100644
+index edb2ea3..19180ac 100644
 --- a/item.tsx
 +++ b/item.tsx
 @@ -1,23 +1,100 @@
@@ -193,7 +193,7 @@ index edb2ea3..35d12e2 100644
  
  const itemVariants = cva(
 -  "group/item flex w-full flex-wrap items-center rounded-lg border text-sm transition-colors duration-100 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [a]:transition-colors [a]:hover:bg-muted",
-+  "group/item flex w-full flex-wrap items-center border text-sm transition-colors duration-instant ease-standard [a]:transition-colors [a]:state-layer group-data-[variant=flush]/item-group:rounded-item",
++  "group/item flex w-full flex-wrap items-center border text-sm transition-colors duration-instant ease-standard [a,button]:transition-colors [a,button]:state-layer group-data-[variant=flush]/item-group:rounded-item",
    {
      variants: {
        variant: {

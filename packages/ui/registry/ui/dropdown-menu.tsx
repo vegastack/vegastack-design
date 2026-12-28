@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu@0.215.0 sha256-stOjXCcDTQo9Yg0BjDuRdxfp/2z2pTTVa5JOf/NVXK0=
+// @vegastack dropdown-menu@0.219.0 sha256-AnXMlmms1JLP7azhwqv4C3lCkbB6NqQ9C/6DZKrcT/M=
 
 "use client";
 
@@ -120,6 +120,12 @@ function DropdownMenuContent({
   const themeScope = useInternalThemeScope();
   const density = React.useContext(DropdownMenuDensityContext);
   const compact = density === "compact";
+  // Whether the menu's own field (a search, a "New …" input) has the focus: the preferred row's
+  // wash shows only then. Kept as state so no style rule has to ask the scroller what it holds.
+  const [fieldFocused, setFieldFocused] = React.useState(false);
+  const isField = (target: EventTarget | null) =>
+    target instanceof HTMLElement &&
+    (target.matches("input, textarea") || target.isContentEditable);
 
   return (
     <MenuPrimitive.Portal container={container}>
@@ -135,7 +141,7 @@ function DropdownMenuContent({
           data-slot="dropdown-menu-content"
           data-density={compact ? "compact" : undefined}
           className={cn(
-            "relative z-50 max-h-(--available-height) w-max max-w-(--available-width) min-w-[max(--spacing(32),var(--anchor-width))] origin-(--transform-origin) flex flex-col overflow-hidden rounded-card bg-popover p-1.25 text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit outline-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98 data-closed:fill-mode-forwards",
+            "relative z-50 max-h-(--available-height) w-max max-w-(--available-width) min-w-[max(--spacing(32),var(--anchor-width))] origin-(--transform-origin) flex flex-col overflow-hidden rounded-card bg-popover p-1.25 text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-instant data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit outline-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98 data-closed:fill-mode-forwards",
             compact && "min-w-56",
             className,
           )}
@@ -148,7 +154,16 @@ function DropdownMenuContent({
         >
           <div
             data-slot="dropdown-menu-scroller"
-            className="relative min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain scroll-fade-y scroll-py-6"
+            data-field-focus={fieldFocused ? "" : undefined}
+            onFocus={(event) => {
+              if (isField(event.target)) setFieldFocused(true);
+            }}
+            onBlur={(event) => {
+              if (isField(event.target)) setFieldFocused(false);
+            }}
+            // Across the menu's inset, which it gives back inside: a separator's line reaches the
+            // menu's edges instead of being clipped 5px short of them.
+            className="relative -mx-1.25 min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain px-1.25 scroll-fade-y scroll-py-6"
           >
             {children}
             {loading ? (
@@ -218,12 +233,11 @@ function DropdownMenuItem({
         data-variant={variant}
         data-preferred={preferred || undefined}
         className={cn(
-          "group/dropdown-menu-item relative flex min-w-0 items-center gap-1.5 rounded-item px-2 py-1 text-sm pointer-coarse:touch-row pointer-coarse:px-3 pointer-coarse:data-inset:ps-11 outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground not-data-[variant=destructive]:focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7.5 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive-text dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg:not([data-icon-tone])]:text-destructive [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
+          "group/dropdown-menu-item relative flex min-w-0 items-center gap-1.5 rounded-item px-2 py-1 text-sm pointer-coarse:touch-row pointer-coarse:px-3 pointer-coarse:[&>svg.lucide-plus:first-child]:-ms-0.75 pointer-coarse:data-inset:ps-11 outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground not-data-[variant=destructive]:focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7.5 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive-text dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg:not([data-icon-tone])]:text-destructive [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
           density === "compact" && "min-h-8 gap-3",
           // Only while the menu's field has the focus: a hovered row takes it, and leaving that row
           // gives it to the popup, where Enter does nothing. An open sub-menu has a wash of its own.
-          preferred &&
-            "[[data-slot=dropdown-menu-scroller]:has(:is(input,textarea,[contenteditable]):focus):not(:has([data-popup-open]))_&]:bg-state-hover",
+          preferred && "in-data-field-focus:bg-state-hover",
           className,
         )}
         {...props}
@@ -274,7 +288,7 @@ function DropdownMenuSubContent({
     <DropdownMenuContent
       data-slot="dropdown-menu-sub-content"
       className={cn(
-        "w-max min-w-[96px] rounded-card bg-popover p-1.25 text-popover-foreground shadow-lg border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
+        "w-max min-w-[96px] rounded-card bg-popover p-1.25 text-popover-foreground shadow-lg border border-popover-border surface-popup data-open:duration-instant data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
         className,
       )}
       align={align}
@@ -493,7 +507,8 @@ function DropdownMenuShortcut({
     <span
       data-slot="dropdown-menu-shortcut"
       className={cn(
-        "ms-auto flex shrink-0 items-center text-xs text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground",
+        // A finger has no keys: the shortcut column goes on touch (TBH-7).
+        "ms-auto flex shrink-0 items-center text-xs text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground pointer-coarse:hidden",
         className,
       )}
       {...props}

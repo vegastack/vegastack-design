@@ -84,6 +84,17 @@ The trigger is `w-full`, like every other form control. Constrain it with a pare
 (`<div className="max-w-xs">`), never with a width of its own; the panel matches the trigger width
 through `--anchor-width`.
 
+### Row counts and loading
+
+The dropdown standard: a search row from nine options on (`searchable` overrides it), ten whole
+rows and then a scroll — 28px rows, 44px on touch — and a loading list that keeps the ten rows'
+height.
+
+<ComponentPreview
+  name="searchableSelectRowCounts"
+  file="components/preview/searchable-select.tsx"
+/>
+
 ### Selected and empty
 
 With a value set the trigger shows it and the matching row carries a check; with none it shows the

@@ -132,6 +132,16 @@ concentric with the row. The Search page's scope uses it.
   file="components/preview/scope-tabs.tsx"
 />
 
+### Pill
+
+`variant="pill"` stands at the head of a list that floats over the page (a page's comments: Open · Resolved):
+35px tiles, the count in the word's own ink.
+
+<ComponentPreview
+  name="scopeTabsPill"
+  file="components/preview/scope-tabs.tsx"
+/>
+
 ### Track
 
 `variant="track"` is a segmented control: small tabs on a soft 28px track, the current one a raised
@@ -161,6 +171,7 @@ One look per job, so tabs never compete on a page:
 | ------------------------------------------------------------------- | ----------------------------------------------------------- |
 | A page's tabs, a record's tabs                                      | `ScopeTabs`, the default: a soft tile under the current tab |
 | Tabs inside a panel, column, dialog or card; a switch between views | `ScopeTabs variant="track"`, or `TabsList size="sm"`        |
+| The head of a list that floats over the page                        | `ScopeTabs variant="pill"`                                  |
 
 `capsule` and `line` stay for apps that already use them; new screens take neither.
 

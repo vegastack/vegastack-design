@@ -1,4 +1,4 @@
-// @vegastack toggle-group@0.215.0 sha256-FbST1Viw1LleLzAe6vTtPkHpmnlU3EcwS915GV0KPao=
+// @vegastack toggle-group@0.219.0 sha256-9EM7ubw4zdBvLG8CfVJ0yPw10OIl3U3HrqSfi7ZTC/U=
 
 "use client";
 
@@ -125,6 +125,8 @@ function ToggleGroup({
       className={cn(
         "group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-control data-vertical:rounded-card data-vertical:flex-col data-vertical:items-stretch",
         "data-wrap:flex-wrap data-wrap:data-[spacing=0]:gap-y-2",
+        // `segmented`: the group is the quiet track the chosen segment is raised on.
+        "data-[variant=segmented]:bg-muted data-[variant=segmented]:p-0.5",
         shape === "pill" && "capsule-scope",
         className,
       )}

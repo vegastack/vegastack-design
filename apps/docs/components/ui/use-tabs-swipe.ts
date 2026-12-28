@@ -1,4 +1,4 @@
-// @vegastack use-tabs-swipe@0.215.0 sha256-3p0RxBUPWKM44qrZU5TbqHDOxAwSBA3ccqsitTb347o=
+// @vegastack use-tabs-swipe@0.219.0 sha256-9u6ZeYX67NXXdzPR+iV/ulRaG32RqhhAW2KecMByhF8=
 
 "use client";
 

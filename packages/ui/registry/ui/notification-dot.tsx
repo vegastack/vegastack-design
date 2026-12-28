@@ -1,4 +1,4 @@
-// @vegastack notification-dot@0.215.0 sha256-V9qq2+TJTl7UxQY665qbV/Y4VdG4Y6Wi6d35KOVeb7c=
+// @vegastack notification-dot@0.219.0 sha256-ycvJmNwdwEuK3GdbQGgDhFo6DK2vxDjad4ZHcHCoelc=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

@@ -65,8 +65,11 @@ test("the field works in a form before its picker loads, then hands over", async
   await userEvent.click(standIn);
   expect(document.activeElement).toBe(standIn);
   gate.open();
-  // The click opens the picker once it is here.
-  await expect.element(screen.getByPlaceholder("Search…")).toBeVisible();
+  // The click opens the picker once it is here: its options (a short list has no search row, from
+  // nine options on it has one — the dropdown standard, TBH-7).
+  await expect
+    .element(screen.getByRole("option", { name: "Ravi Menon" }))
+    .toBeVisible();
   expect(ref.current).not.toBe(standIn);
   await userEvent.keyboard("{Escape}");
   await expect.poll(() => document.activeElement).toBe(ref.current);

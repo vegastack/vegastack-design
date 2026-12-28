@@ -1,4 +1,4 @@
-// @vegastack folder-tree@0.215.0 sha256-VZ1waxi4TbOnjUaUFtsMosJLhDyI9+BdJidJUw4SQT4=
+// @vegastack folder-tree@0.219.0 sha256-qIt2Cv/zWAEpNQV7KaniB0C2wfrnQGD6ZcLt+i5Hj4c=
 
 "use client";
 

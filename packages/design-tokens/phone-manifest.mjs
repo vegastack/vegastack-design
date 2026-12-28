@@ -98,6 +98,10 @@ export function writePhoneManifest(version) {
     add("dir", "dist/illustrations", "assets/illustrations");
   if (existsSync("dist/illustrations.g.dart"))
     add("dart", "dist/illustrations.g.dart", "lib/ds/illustrations.g.dart");
+  // The page covers and their catalogue (tooling/gen-covers.mjs).
+  if (existsSync("dist/covers")) add("dir", "dist/covers", "assets/covers");
+  if (existsSync("dist/covers.g.dart"))
+    add("dart", "dist/covers.g.dart", "lib/ds/covers.g.dart");
   // P71: the bundled brand marks and the list of them.
   if (existsSync("dist/brands")) add("dir", "dist/brands", "assets/brands");
   if (existsSync("dist/brand_marks.g.dart"))

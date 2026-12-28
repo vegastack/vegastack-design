@@ -1,7 +1,6 @@
 # component: combobox
-# decisions: A11Y-16, A11Y-2, A11Y-3, A11Y-4, A11Y-9, API-19, API-26, API-27, API-31, API-34, BRD-1, DOC-1, DOC-2, FOC-13, FOC-16, FOC-5, FOC-6, FRM-4, INT-1, OVL-13, FOC-14, API-38, COL-24, INT-4, BRD-12, MOT-16, FOC-17, OVL-29, LAY-28, COL-34, OVL-19, A11Y-24, OVL-16
+# decisions: A11Y-16, A11Y-2, A11Y-3, A11Y-4, A11Y-9, API-19, API-26, API-27, API-31, API-34, BRD-1, DOC-1, DOC-2, FOC-13, FOC-16, FOC-5, FOC-6, FRM-4, INT-1, OVL-13, FOC-14, API-38, COL-24, INT-4, BRD-12, MOT-16, FOC-17, OVL-29, LAY-28, COL-34, OVL-19, A11Y-24, OVL-16, OVL-32
 # hunks:
-#   OVL-16: the list keeps the picked option clear of its fade when it opens on it (`scroll-py-6`).
 #   BRD-12: a row keeps the check's room (`pe-8`) only while a row is checked, or in a list with several choices.
 #   A11Y-24 (rewritten 23-12-2026; the design file's `PMenu`; coordinator, 23-12-2026, not the operator's own words): on a coarse
 #     pointer every row wears `touch-row`; the ✓ and the label move in with it. A mouse's row is as it was.
@@ -18,13 +17,12 @@
 #   OVL-29 (operator 16-12-2026 (Round 3, via coordinator), "8px (Recommended)"): the Positioner keeps `FLOATING.collisionPadding` (8px,
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
-#   LAY-28 (operator 16-12-2026 (Round 3, via coordinator), "Build it in (Recommended)"): the list fades at the edges it runs past,
-#     `scroll-fade-y`, so no call site adds it.
+#   LAY-28 (16-12-2026; amended 28-12-2026, TBH-7): the list no longer fades — the ten-whole-rows rule below wins.
 #   FOC-17 (amended 2026-12-15, Regent coordinator, polish Phase A): a field's resting edge is the
 #     standard `border` in place of `input` — its fill, content and chevron identify it, and WCAG
 #     1.4.11 asks for a 3:1 boundary only where the boundary is the sole cue; hover steps up to
 #     `input-hover`, focus to `input-focus`, invalid keeps the destructive border.
-#   MOT-16 (Regent operator 2026-12-15, polish L6): the popup enters on `quick` with `enter` and
+#   MOT-16 (Regent operator 2026-12-15, polish L6): the popup enters on `instant` (100ms, TBH-7) with `enter` and
 #     leaves on `quick-exit` with `exit` (upstream's `duration-100`), scales from .98 not .95 and
 #     slides 4px (`-1`, not `-2`) from its trigger, about `--transform-origin`. The chips box's colour
 #     transition is `duration-quick ease-standard` (upstream's `duration-150 ease-out`).
@@ -129,8 +127,12 @@
 #   FOC-16: text entry shows hover as `border-input-hover`, focus as the `input-focus` border alone
 #     (no ring or glow; invalid keeps only its destructive border), and read-only as the `readonly`
 #     fill on a transparent border.
+#   OVL-32 (TBH-7, the dropdown standard, 28-12-2026): the list shows exactly ten whole rows under its search
+#     (`max-h-70`; `max-h-110` on touch), no fade and no scroll padding, its 5px inset outside the scroller
+#     (`my-1.25`), so it scrolls and opens on the picked option at a whole row.
+#   BRD-12 (TBH-7): the check's room is the `--item-end` property the popup sets, not a `:has()` rule on the row.
 diff --git a/combobox.tsx b/combobox.tsx
-index 39e776a..8b47cd4 100644
+index 39e776a..eba40f6 100644
 --- a/combobox.tsx
 +++ b/combobox.tsx
 @@ -1,52 +1,99 @@
@@ -367,7 +369,7 @@ index 39e776a..8b47cd4 100644
            data-chips={!!anchor}
 -          className={cn("group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-[chips=true]:min-w-(--anchor-width) data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
 +          className={cn(
-+            "group/combobox-content relative max-h-(--available-height) w-(--anchor-width) [--combobox-room:min(100vw,var(--available-width,100vw))] max-w-(--combobox-room) min-w-[min(var(--combobox-room),max(var(--anchor-width),--spacing(56)))] origin-(--transform-origin) overflow-hidden rounded-card bg-popover text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 *:data-[slot=input-group]:h-9 pointer-coarse:*:data-[slot=input-group]:h-11 *:data-[slot=input-group]:rounded-none *:data-[slot=input-group]:border-x-0 *:data-[slot=input-group]:border-t-0 *:data-[slot=input-group]:bg-transparent *:data-[slot=input-group]:shadow-none *:data-[slot=input-group]:[--input-focus:var(--border)] *:data-[slot=input-group]:[--input-hover:var(--border)] *:data-[slot=input-group]:[&>input]:ps-3.25 dark:*:data-[slot=input-group]:bg-transparent data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
++            "group/combobox-content relative has-[[data-selected],[aria-multiselectable=true]]:[--item-end:--spacing(8)] max-h-(--available-height) w-(--anchor-width) [--combobox-room:min(100vw,var(--available-width,100vw))] max-w-(--combobox-room) min-w-[min(var(--combobox-room),max(var(--anchor-width),--spacing(56)))] origin-(--transform-origin) overflow-hidden rounded-card bg-popover text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-instant data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 *:data-[slot=input-group]:h-9 pointer-coarse:*:data-[slot=input-group]:h-11 *:data-[slot=input-group]:rounded-none *:data-[slot=input-group]:border-x-0 *:data-[slot=input-group]:border-t-0 *:data-[slot=input-group]:bg-transparent *:data-[slot=input-group]:shadow-none *:data-[slot=input-group]:[--input-focus:var(--border)] *:data-[slot=input-group]:[--input-hover:var(--border)] *:data-[slot=input-group]:[&>input]:ps-3.25 dark:*:data-[slot=input-group]:bg-transparent data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
 +            className,
 +          )}
            {...props}
@@ -420,7 +422,7 @@ index 39e776a..8b47cd4 100644
        className={cn(
 -        "no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-1 data-empty:p-0",
 -        className
-+        "relative no-scrollbar scroll-fade-y max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-6 overflow-y-auto overscroll-contain p-1.25 data-empty:p-0",
++        "relative my-1.25 max-h-[min(--spacing(70),calc(var(--available-height)---spacing(11.5)))] pointer-coarse:max-h-[min(--spacing(110),calc(var(--available-height)---spacing(13.5)))] overflow-y-auto scrollbar-shown overscroll-contain px-1.25 py-0 data-empty:my-0 data-empty:p-0",
 +        className,
        )}
        {...props}
@@ -430,7 +432,7 @@ index 39e776a..8b47cd4 100644
  }
  
  function ComboboxItem({
-@@ -136,25 +279,29 @@ function ComboboxItem({
+@@ -136,25 +279,32 @@ function ComboboxItem({
    children,
    ...props
  }: ComboboxPrimitive.Item.Props) {
@@ -454,7 +456,7 @@ index 39e776a..8b47cd4 100644
 +        data-slot="combobox-item"
 +        aria-describedby={description.id || undefined}
 +        className={cn(
-+          "relative flex w-full items-center gap-2 rounded-item py-1 pe-8 ps-2 text-sm not-in-[[data-slot=combobox-content]:has([data-selected],[aria-multiselectable=true])]:pe-2 pointer-coarse:touch-row pointer-coarse:ps-3 pointer-coarse:pe-10 outline-hidden select-none data-highlighted:bg-state-hover data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:**:[&:not([data-icon-tone],[data-icon-tone]_*,[data-slot=item-description],[data-slot=item-description]_*)]:text-accent-foreground data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground data-highlighted:**:[svg:not([data-icon-tone])]:text-accent-foreground",
++          "relative flex w-full items-center gap-2 rounded-item py-1 pe-[var(--item-end,--spacing(2))] ps-2 text-sm pointer-coarse:touch-row pointer-coarse:ps-3 pointer-coarse:pe-10 outline-hidden select-none data-highlighted:bg-state-hover data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:**:[&:not([data-icon-tone],[data-icon-tone]_*,[data-slot=item-description],[data-slot=item-description]_*)]:text-accent-foreground data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground data-highlighted:**:[svg:not([data-icon-tone])]:text-accent-foreground",
 +          className,
 +        )}
 +        {...props}
@@ -466,7 +468,10 @@ index 39e776a..8b47cd4 100644
 +        {children}
 +        <ComboboxPrimitive.ItemIndicator
 +          render={
-+            <span className="pointer-events-none absolute end-2 flex size-4 items-center justify-center pointer-coarse:end-3" />
++            <span
++              data-slot="combobox-item-indicator"
++              className="pointer-events-none absolute end-2 flex size-4 items-center justify-center pointer-coarse:end-3"
++            />
 +          }
 +        >
 +          <CheckIcon className="pointer-events-none size-4" />
@@ -477,7 +482,7 @@ index 39e776a..8b47cd4 100644
  }
  
  function ComboboxGroup({ className, ...props }: ComboboxPrimitive.Group.Props) {
-@@ -164,7 +311,7 @@ function ComboboxGroup({ className, ...props }: ComboboxPrimitive.Group.Props) {
+@@ -164,7 +314,7 @@ function ComboboxGroup({ className, ...props }: ComboboxPrimitive.Group.Props) {
        className={cn(className)}
        {...props}
      />
@@ -486,7 +491,7 @@ index 39e776a..8b47cd4 100644
  }
  
  function ComboboxLabel({
-@@ -174,16 +321,19 @@ function ComboboxLabel({
+@@ -174,16 +324,19 @@ function ComboboxLabel({
    return (
      <ComboboxPrimitive.GroupLabel
        data-slot="combobox-label"
@@ -509,7 +514,7 @@ index 39e776a..8b47cd4 100644
  }
  
  function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
-@@ -191,12 +341,32 @@ function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
+@@ -191,12 +344,32 @@ function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
      <ComboboxPrimitive.Empty
        data-slot="combobox-empty"
        className={cn(
@@ -545,7 +550,7 @@ index 39e776a..8b47cd4 100644
  }
  
  function ComboboxSeparator({
-@@ -206,27 +376,47 @@ function ComboboxSeparator({
+@@ -206,27 +379,47 @@ function ComboboxSeparator({
    return (
      <ComboboxPrimitive.Separator
        data-slot="combobox-separator"
@@ -600,7 +605,7 @@ index 39e776a..8b47cd4 100644
  }
  
  function ComboboxChip({
-@@ -235,21 +425,28 @@ function ComboboxChip({
+@@ -235,21 +428,28 @@ function ComboboxChip({
    showRemove = true,
    ...props
  }: ComboboxPrimitive.Chip.Props & {
@@ -633,7 +638,7 @@ index 39e776a..8b47cd4 100644
            className="-ms-1 opacity-50 hover:opacity-100"
            data-slot="combobox-chip-remove"
          >
-@@ -257,24 +454,29 @@ function ComboboxChip({
+@@ -257,24 +457,29 @@ function ComboboxChip({
          </ComboboxPrimitive.ChipRemove>
        )}
      </ComboboxPrimitive.Chip>
@@ -667,7 +672,7 @@ index 39e776a..8b47cd4 100644
  }
  
  export {
-@@ -287,6 +489,7 @@ export {
+@@ -287,6 +492,7 @@ export {
    ComboboxLabel,
    ComboboxCollection,
    ComboboxEmpty,
@@ -675,7 +680,7 @@ index 39e776a..8b47cd4 100644
    ComboboxSeparator,
    ComboboxChips,
    ComboboxChip,
-@@ -294,4 +497,4 @@ export {
+@@ -294,4 +500,4 @@ export {
    ComboboxTrigger,
    ComboboxValue,
    useComboboxAnchor,

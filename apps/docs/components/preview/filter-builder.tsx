@@ -1,7 +1,10 @@
 "use client";
 
 import { type ReactNode, useState } from "react";
+import { CircleDot, Hash, UserRound } from "lucide-react";
 import { Wrapper } from "./wrapper";
+import { Button } from "@/components/ui/button";
+import { StatusChip, type StatusOption } from "@/components/ui/status-chip";
 // Copied INTO apps/docs via `shadcn add @vegastack/filter-bar-managed` (dogfoods the registry) → auto-scanned.
 import {
   CheckboxValueEditor,
@@ -22,11 +25,24 @@ import {
 
 type Group = Extract<FilterNode<string>, { type: "group" }>;
 
+const STAGES: Pick<StatusOption, "group" | "hue" | "label">[] = [
+  { group: "new", hue: "blue", label: "Lead" },
+  { group: "qualified", hue: "purple", label: "Qualified" },
+  { group: "won", hue: "green", label: "Won" },
+  { group: "lost", hue: "red", label: "Lost" },
+];
+
 const VOCABULARY: FilterField<string>[] = [
   {
     key: "stage",
     label: "Stage",
-    type: "text",
+    icon: <CircleDot />,
+    type: "option",
+    options: STAGES.map((stage) => ({
+      value: stage.label,
+      label: stage.label,
+      render: <StatusChip status={stage} />,
+    })),
     operators: [
       { value: "is", label: "is" },
       { value: "is-not", label: "is not" },
@@ -35,7 +51,12 @@ const VOCABULARY: FilterField<string>[] = [
   {
     key: "owner",
     label: "Owner",
-    type: "text",
+    icon: <UserRound />,
+    type: "option",
+    options: ["Alex", "Ben", "Chris"].map((name) => ({
+      value: name,
+      label: name,
+    })),
     operators: [
       { value: "is", label: "is" },
       { value: "is-empty", label: "is empty", requiresValue: false },
@@ -44,10 +65,11 @@ const VOCABULARY: FilterField<string>[] = [
   {
     key: "amount",
     label: "Amount",
+    icon: <Hash />,
     type: "text",
     operators: [
-      { value: "gt", label: "greater than" },
-      { value: "lt", label: "less than" },
+      { value: "gt", label: "is more than" },
+      { value: "lt", label: "is less than" },
     ],
   },
 ];
@@ -395,12 +417,10 @@ const SORT_FIELDS = [
   {
     key: "due",
     label: "Due",
-    directions: { ascending: "Soonest first", descending: "Latest first" },
   },
   {
     key: "qty",
     label: "Qty",
-    directions: { ascending: "Smallest first", descending: "Largest first" },
   },
   { key: "status", label: "Status" },
   { key: "owner", label: "Owner" },
@@ -433,6 +453,211 @@ export function filterBuilderSortGroup(): ReactNode {
           onChange={setGroups}
         />
       </div>
+    </Wrapper>
+  );
+}
+
+/* ----------------------------------------------------- TBH-5 A: the Advanced filter panel */
+
+const DEEP: Group = {
+  type: "group",
+  op: "or",
+  children: [
+    { type: "condition", field: "stage", operator: "is", value: "Won" },
+    {
+      type: "group",
+      op: "and",
+      children: [
+        { type: "condition", field: "owner", operator: "is", value: "Ben" },
+        {
+          type: "group",
+          op: "or",
+          children: [
+            {
+              type: "condition",
+              field: "amount",
+              operator: "gt",
+              value: "10000",
+            },
+            { type: "condition", field: "owner", operator: "is-empty" },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const MANY_FIELDS: FilterField<string>[] = [
+  ...VOCABULARY,
+  ...Array.from({ length: 12 }, (_, i) => ({
+    key: `custom-${i + 1}`,
+    label: `Custom field ${i + 1}`,
+    type: "text",
+    operators: [
+      { value: "is", label: "is" },
+      { value: "contains", label: "contains" },
+    ],
+  })),
+];
+
+/** One panel as the toolbar opens it: 576px wide, its own padding, a page boundary. */
+function Panel({
+  children,
+  width = "w-144",
+}: {
+  children: ReactNode;
+  width?: string;
+}) {
+  return (
+    <div
+      className={`${width} max-w-full overflow-hidden rounded-card border border-popover-border bg-popover shadow-md`}
+    >
+      {children}
+    </div>
+  );
+}
+
+/**
+ * TBH-5 A, the condition list: a title and Match all | Match any (from two conditions), one row
+ * per condition in even columns, groups from a row's ⋯ menu, Add condition at the foot.
+ */
+export function filterBuilderConditionList(): ReactNode {
+  const [tree, setTree] = useState<Group>(SEED);
+  const [deep, setDeep] = useState<Group>(DEEP);
+  const [empty, setEmpty] = useState<Group>({
+    type: "group",
+    op: "and",
+    children: [],
+  });
+  const [many, setMany] = useState<Group>({
+    type: "group",
+    op: "and",
+    children: [
+      { type: "condition", field: "custom-7", operator: "is", value: "" },
+    ],
+  });
+  return (
+    <Wrapper className="flex-col items-start gap-4">
+      <Panel>
+        <FilterBuilder<string>
+          title="Advanced filter"
+          vocabulary={VOCABULARY}
+          value={tree}
+          onValueChange={setTree}
+        />
+      </Panel>
+      <Panel>
+        <FilterBuilder<string>
+          title="Saved filter, three levels deep"
+          vocabulary={VOCABULARY}
+          value={deep}
+          onValueChange={setDeep}
+        />
+      </Panel>
+      <Panel>
+        <FilterBuilder<string>
+          title="Fifteen fields: the field picker searches"
+          vocabulary={MANY_FIELDS}
+          value={many}
+          onValueChange={setMany}
+        />
+      </Panel>
+      <Panel>
+        <FilterBuilder<string>
+          title="Advanced filter"
+          vocabulary={VOCABULARY}
+          value={empty}
+          onValueChange={setEmpty}
+          emptyState={
+            <div className="flex flex-col items-start gap-2 p-3 text-sm text-muted-foreground">
+              No conditions yet
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setEmpty({
+                    type: "group",
+                    op: "and",
+                    children: [
+                      { type: "condition", field: "stage", operator: "is" },
+                    ],
+                  })
+                }
+              >
+                Add condition
+              </Button>
+            </div>
+          }
+        />
+      </Panel>
+      <Panel>
+        <FilterBuilder<string>
+          title="With actions at the foot"
+          vocabulary={VOCABULARY}
+          value={tree}
+          onValueChange={setTree}
+          actions={
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() =>
+                setTree({ type: "group", op: "and", children: [] })
+              }
+            >
+              Clear
+            </Button>
+          }
+        />
+      </Panel>
+    </Wrapper>
+  );
+}
+
+/** Below 448px (a phone's sheet): summary rows that open one page per condition (adv390). */
+export function filterBuilderNarrow(): ReactNode {
+  const [tree, setTree] = useState<Group>(DEEP);
+  return (
+    <Wrapper className="block">
+      <Panel width="w-90">
+        <FilterBuilder<string>
+          vocabulary={VOCABULARY}
+          value={tree}
+          onValueChange={setTree}
+        />
+      </Panel>
+    </Wrapper>
+  );
+}
+
+/** TBH-6: no sort yet (the field list), one sort, three sorts (grip, Clear). */
+export function sortBuilderStates(): ReactNode {
+  const [none, setNone] = useState<SortBuilderEntry[]>([]);
+  const [one, setOne] = useState<SortBuilderEntry[]>([
+    { key: "due", dir: "asc" },
+  ]);
+  const [three, setThree] = useState<SortBuilderEntry[]>([
+    { key: "due", dir: "asc" },
+    { key: "qty", dir: "desc" },
+    { key: "status", dir: "asc" },
+  ]);
+  return (
+    <Wrapper className="flex-wrap items-start gap-4">
+      {[
+        [none, setNone],
+        [one, setOne],
+        [three, setThree],
+      ].map(([value, set], i) => (
+        <div
+          key={i}
+          className="w-80 overflow-hidden rounded-card border border-popover-border bg-popover p-1.25 shadow-md"
+        >
+          <SortBuilder
+            vocabulary={SORT_FIELDS}
+            value={value as SortBuilderEntry[]}
+            onChange={set as (v: SortBuilderEntry[]) => void}
+          />
+        </div>
+      ))}
     </Wrapper>
   );
 }

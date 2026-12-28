@@ -1,4 +1,4 @@
-// @vegastack top-bar@0.215.0 sha256-Ici/rEILlGiVMQym0G/llzDvUy3rESlbkmHJH7+EK20=
+// @vegastack top-bar@0.219.0 sha256-zQeoeROQ8bzD04VNz85mCWDwJBokvbrGNljOn3v3q8w=
 
 "use client";
 

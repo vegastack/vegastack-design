@@ -81,6 +81,23 @@ stretch a comment is about rather than closing it. `label` names it ("Comment at
   file="components/preview/comment-margin.tsx"
 />
 
+### Beside the words
+
+`variant="panel"` with `side="inline-end"` is a card one keeps open while reading: 364px wide, its top on the
+words' line. It moves up only as far as the window needs, so it never lies over the words; without room at
+either side it opens below them. Give it the text column's left edge and width with the words' top and height
+as `anchorRect`, and `sideOffset` for the space between. Put a `CommentPopoverHeader` in it (the counter, the
+arrows, ✓, ×), then a `CommentThread variant="panel"`: a long thread scrolls and its reply box stays at the foot.
+
+The list of all comments stands in a `PopoverContent size="panel"` from a round button in
+[clear glass](/docs/foundations/glass), with `ScopeTabs variant="pill"` in its head and a
+`CommentComposer variant="quiet"` at its foot.
+
+<ComponentPreview
+  name="commentMarginBeside"
+  file="components/preview/comment-margin.tsx"
+/>
+
 `layoutCommentMargin(items, gap, activeId)` is the pure layout the margin runs, exported for hosts
 that draw their own column.
 
@@ -99,6 +116,11 @@ that draw their own column.
 <ApiTable
   path="../../packages/ui/registry/ui/comment-margin.tsx"
   name="CommentPopoverProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/comment-margin.tsx"
+  name="CommentPopoverHeaderProps"
 />
 
 ## Accessibility

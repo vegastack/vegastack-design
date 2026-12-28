@@ -1,4 +1,4 @@
-// @vegastack person-avatar@0.215.0 sha256-n8ujVjQt+Yq8ojeism0yjrNtz2QZkSe7QMeWvYscQbQ=
+// @vegastack person-avatar@0.219.0 sha256-5cJUjOv5SuqjjzULOVfllH9VJp7QZPLnzNzG88FGb7k=
 
 "use client";
 
