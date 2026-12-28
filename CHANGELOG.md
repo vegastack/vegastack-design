@@ -9,6 +9,23 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.217.1] — December 28, 2026
+
+<!-- assembled from 1 changeset: 8914198212ab -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.217.0 → 0.217.1.
+
+### 🐛 Fixed
+
+- `DataGrid`: a table someone may only view stands exactly like the one they may edit
+
+  - A row is as high as `rowHeight` says, for values that are only read too: they came to 37px in a 36px row and 41px in a 40px one.
+  - On a `page` grid without checkboxes the first column's name, values, foot and groups start 14px from the edge, where the checkboxes start otherwise.
+  - `FieldCell`: the address and long text forms stay inside a narrow window.
+    [`69765f0`](https://github.com/VegaStack/vegastack-design/commit/69765f0)
+
 ## [0.217.0] — December 28, 2026
 
 <!-- assembled from 2 changesets: 6e3071f8a224 -->
