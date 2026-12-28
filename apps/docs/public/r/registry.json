@@ -2464,7 +2464,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.215.0",
-        "integrity": "sha256-3fGV1Qkz5XsStMcmreLgIKVfERVLH6KAR2y8IHnBFbM="
+        "integrity": "sha256-epqz1PSmfWlSdle7pgo6vkyQ3bkNz057F85BSp81B1A="
       }
     },
     {
@@ -2980,7 +2980,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.216.0",
-        "integrity": "sha256-Dp9DxDMhgH1Zn65lzSg1wzodukLOkxdID2wQOqQJ0jI="
+        "integrity": "sha256-/xcJdvytT6hmu2nOYeUGe+WtJ4ZWCdz4qYyX5LpElbQ="
       }
     },
     {
