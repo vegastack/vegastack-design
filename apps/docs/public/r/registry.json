@@ -597,7 +597,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.215.0",
-        "integrity": "sha256-11csyy+1hYCC7yfVV+1SnGV1RB/yZA9OBQXtXGkbhqQ="
+        "integrity": "sha256-foll9+imblMzNg9UUPsoO0biOhwz7cel3xTMsPxQtjA="
       }
     },
     {
@@ -21729,7 +21729,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.215.0",
-        "integrity": "sha256-ezJEVr4eBD53MTwyMDv0UBvM8HkMzEdBicIFR+7aYN0="
+        "integrity": "sha256-/3FbdaWtx99bjlbZKIZQYQ1c1Xt9qo6NaQptPP+bfnI="
       }
     },
     {

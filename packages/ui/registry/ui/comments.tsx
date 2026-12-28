@@ -1,4 +1,4 @@
-// @vegastack comments@0.215.0 sha256-11csyy+1hYCC7yfVV+1SnGV1RB/yZA9OBQXtXGkbhqQ=
+// @vegastack comments@0.215.0 sha256-foll9+imblMzNg9UUPsoO0biOhwz7cel3xTMsPxQtjA=
 
 "use client";
 
@@ -632,7 +632,9 @@ export function CommentItem({
           const at = document.activeElement;
           return (
             !leaving &&
-            (!at || at === document.body || !!at.closest('[role="menu"]'))
+            (!at ||
+              at === document.body ||
+              !!at.closest('[data-slot="comment-actions-content"]'))
           );
         }}
       >

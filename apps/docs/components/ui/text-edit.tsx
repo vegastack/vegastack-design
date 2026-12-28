@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.215.0 sha256-ezJEVr4eBD53MTwyMDv0UBvM8HkMzEdBicIFR+7aYN0=
+// @vegastack text-edit@0.215.0 sha256-/3FbdaWtx99bjlbZKIZQYQ1c1Xt9qo6NaQptPP+bfnI=
 
 "use client";
 
@@ -1706,8 +1706,9 @@ type ReadSelection = {
   all: boolean;
 };
 
-/** Whether the selection covers every word of `root`, wherever they are scrolled to. */
+/** Whether the selection covers every word of `root`, wherever they are scrolled to, or it has none. */
 function coversText(root: HTMLElement): boolean {
+  if (root.querySelector(":scope > .is-editor-empty")) return true;
   const selection = root.ownerDocument.getSelection();
   if (!selection || selection.isCollapsed) return false;
   if (!root.contains(selection.anchorNode)) return false;
@@ -1715,6 +1716,9 @@ function coversText(root: HTMLElement): boolean {
   whole.selectNodeContents(root);
   return selection.getRangeAt(0).toString().trim() === whole.toString().trim();
 }
+
+/** Keys that move or change a selection: a Select all before one no longer stands. */
+const SELECTION_KEYS = /^(Arrow|Home$|End$|Page)/;
 
 /** An edit made on the read view while the editor loaded, kept to replay into it. */
 type ReadInput =
@@ -3270,13 +3274,13 @@ function TextEditRecord(props: TextEditProps) {
         );
       if (!movedOn) editor.commands.scrollIntoView();
     };
+    // The same lines in sight, so a point on screen is the same place in the text.
+    const area = editor.view.dom.closest("[data-slot=text-edit-content]");
+    if (area && left) area.scrollTop = left.scrolled;
+    const at = (point: Point) =>
+      editor.view.posAtCoords({ left: point.x, top: point.y })?.pos;
     if (typeof intent === "object") {
-      // The same lines in sight, so a point on screen is the same place in the text.
-      const area = editor.view.dom.closest("[data-slot=text-edit-content]");
-      if (area && left) area.scrollTop = left.scrolled;
       const selected = left?.points;
-      const at = (point: Point) =>
-        editor.view.posAtCoords({ left: point.x, top: point.y })?.pos;
       if (intent.checkbox) {
         const box = document
           .elementFromPoint(intent.x, intent.y)
@@ -3310,7 +3314,11 @@ function TextEditRecord(props: TextEditProps) {
       // Its beginning has scrolled away: the caret stands at its end, not where the press began.
       else place(to ?? at(intent) ?? "end");
     } else if (left?.all) editor.commands.selectAll();
-    else place(intent);
+    else {
+      const from = left?.points && at(left.points.anchor);
+      const to = left?.points && at(left.points.head);
+      place(from != null && to != null && from !== to ? { from, to } : intent);
+    }
     finish();
   }, [ready, handOver, readFirst]);
 
@@ -3372,18 +3380,26 @@ function TextEditRecord(props: TextEditProps) {
       keepEdit(node, (queue) => keepInput(queue, event));
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (
-        (event.metaKey || event.ctrlKey) &&
-        !event.altKey &&
-        event.key.toLowerCase() === "a"
-      )
+      const key = event.key.toLowerCase();
+      const command = (event.metaKey || event.ctrlKey) && key.length === 1;
+      if (command && !event.altKey && key === "a")
         selectAllRef.current = inputRef.current.length > 0 ? "typed" : "text";
+      else if (
+        SELECTION_KEYS.test(event.key) ||
+        (command && !"cxv".includes(key))
+      )
+        selectAllRef.current = null;
+    };
+    const onPress = () => {
+      selectAllRef.current = null;
     };
     node.addEventListener("beforeinput", onBeforeInput);
     node.addEventListener("keydown", onKeyDown);
+    node.addEventListener("mousedown", onPress);
     return () => {
       node.removeEventListener("beforeinput", onBeforeInput);
       node.removeEventListener("keydown", onKeyDown);
+      node.removeEventListener("mousedown", onPress);
       if (!intentRef.current) return;
       // Still in the document here, where the editor is about to stand.
       leftRef.current = editedRef.current ?? readSelection(node);

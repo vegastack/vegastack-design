@@ -3063,7 +3063,7 @@ test("the press that brings the editor in is heard outside, and what it selects 
 
 test("Select all before the editor is in holds for the editor: what is typed replaces the text", async () => {
   const lines = Array.from({ length: 80 }, (_, i) => `Line${i} stands`);
-  const picture = "![Lamp](data:image/gif;base64,R0lGODlhAQABAAAAACw=)";
+  const picture = `![Lamp](${icon})`;
   const type = (target: Element, data: string) =>
     target.dispatchEvent(
       new InputEvent("beforeinput", {
@@ -3080,6 +3080,7 @@ test("Select all before the editor is in holds for the editor: what is typed rep
     // Letters typed before the swap, too, and those a second Select all takes in.
     [lines.join("\n\n"), "New ", false, "New Z"],
     ["The amber lamps hang low", "New ", true, "Z"],
+    ["", "New ", true, "Z"],
   ] as const) {
     const screen = await render(
       <>
@@ -3126,6 +3127,75 @@ test("Select all before the editor is in holds for the editor: what is typed rep
     expect(visibleEditor(screen)!.querySelector("img[src]")).toBeNull();
     await screen.unmount();
   }
+});
+
+test("an edit before the editor is in replaces what was selected then, and nothing else", async () => {
+  const mount = async (value: string) => {
+    const screen = await render(
+      <>
+        <style>{geometryCss}</style>
+        <TextEdit
+          format="markdown"
+          aria-label="Summary"
+          defaultValue={value}
+          citation={cite}
+        />
+      </>,
+    );
+    await vi.waitFor(() =>
+      expect(screen.container.querySelector(".ProseMirror")).not.toBeNull(),
+    );
+    const view = readView(screen)!;
+    await vi.waitFor(() =>
+      expect(
+        [...view.querySelectorAll("img")].every((image) => image.naturalWidth),
+      ).toBe(true),
+    );
+    await settledRect(view.lastElementChild!);
+    return { screen, view };
+  };
+  const typed = (inputType: string, data: string | null) =>
+    new InputEvent("beforeinput", {
+      inputType,
+      data,
+      bubbles: true,
+      cancelable: true,
+    });
+  // Focused from the keyboard, all before React can bring the editor in.
+  for (const [undone, result] of [
+    [false, "The Zed lamps hang low"],
+    [true, "The  lamps hang low"],
+  ] as const) {
+    const { screen, view } = await mount("The amber lamps hang low");
+    const words = view.querySelector("p")!.firstChild!;
+    view.focus();
+    getSelection()!.setBaseAndExtent(words, 4, words, 9);
+    view.dispatchEvent(typed("insertText", undone ? "Z" : "Zed"));
+    if (undone) view.dispatchEvent(typed("deleteContentBackward", null));
+    // Another word selected afterwards is not what the letters replace.
+    else getSelection()!.setBaseAndExtent(words, 10, words, 15);
+    await vi.waitFor(() =>
+      expect(visibleEditor(screen)?.textContent).toBe(result),
+    );
+    await screen.unmount();
+  }
+  // Select all, then narrowed to the words: the pictures around them stay.
+  const picture = `![Lamp](${icon})`;
+  const { screen, view } = await mount(`${picture}\n\nThe lamps\n\n${picture}`);
+  const words = [...view.querySelectorAll("p")].find(
+    (line) => line.textContent === "The lamps",
+  )!.firstChild!;
+  view.focus();
+  for (const key of ["a", "ArrowLeft"])
+    view.dispatchEvent(
+      new KeyboardEvent("keydown", { key, ctrlKey: key === "a" }),
+    );
+  getSelection()!.setBaseAndExtent(words, 0, words, 9);
+  view.dispatchEvent(typed("insertText", "Zed"));
+  await vi.waitFor(() =>
+    expect(visibleEditor(screen)?.textContent).toBe("Zed"),
+  );
+  expect(visibleEditor(screen)!.querySelectorAll("img[src]")).toHaveLength(2);
 });
 
 test("citations: a loaded editor waits for a click; leaving commits, then the read view returns", async () => {
