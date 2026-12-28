@@ -43,7 +43,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { DropdownMenuInput } from "@/components/ui/dropdown-menu-form";
-import { TextEditAction } from "@/components/ui/text-edit";
+import {
+  TextEdit as ServerTextEdit,
+  TextEditAction,
+} from "@/components/ui/text-edit";
 import { gapsIn } from "@/lib/text-edit-markdown";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
@@ -2337,6 +2340,30 @@ export function textEditBlockAdd(): ReactNode {
           "## Scope\n\nThe office has 38 rooms. Lighting in each room is one of three kinds.\n\n> [!NOTE]\n> The lighting survey was done on 11 December.\n\n1. Meeting rooms: warm white, dimmable\n2. Corridors: daylight sensors\n\n<details open><summary>Who was asked</summary>\n\nBoth teams.\n\n</details>\n\n| Floor | Fittings |\n| ----- | -------- |\n| 1     | 64       |\n| 2     | 58       |\n\nPrices are in the quotation."
         }
       />
+    </Wrapper>
+  );
+}
+
+/**
+ * Rendered on the server: the text shows before its code is here. Until the part is live the
+ * pointer shows progress and a press greys the words; once live, the caret stands where it was
+ * pressed. Nothing typed before that goes into the page.
+ */
+export function textEditFromServer(): ReactNode {
+  const [value, setValue] = useState(
+    "The amber lamps hang above the desk near the violet wall and stay there.",
+  );
+  return (
+    <Wrapper className="flex-col items-stretch gap-2">
+      <ServerTextEdit
+        format="markdown"
+        aria-label="Description"
+        value={value}
+        onValueChange={setValue}
+      />
+      <p className="text-xs text-muted-foreground" data-testid="saved-value">
+        {value}
+      </p>
     </Wrapper>
   );
 }

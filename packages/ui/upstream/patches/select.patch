@@ -91,10 +91,10 @@
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
 diff --git a/select.tsx b/select.tsx
-index e8a22e1..7c90efd 100644
+index e8a22e1..32fdc5f 100644
 --- a/select.tsx
 +++ b/select.tsx
-@@ -1,47 +1,403 @@
+@@ -1,47 +1,405 @@
 -"use client"
 +"use client";
  
@@ -147,7 +147,7 @@ index e8a22e1..7c90efd 100644
 +  {
 +    loading: ({ replay: _replay, ...props }) => <SelectStandIn {...props} />,
 +    failed: ({ again }, { replay: _replay, ...props }) => (
-+      <SelectStandIn {...props} onRetry={again} />
++      <SelectStandIn {...props} fetchAgain={again} />
 +    ),
 +  },
 +);
@@ -208,11 +208,13 @@ index e8a22e1..7c90efd 100644
 +function SelectStandIn({
 +  intent,
 +  trigger,
-+  onRetry,
++  fetchAgain,
++  // The picker's own retry, for a failed search: never called before the picker is here.
++  onRetry: _searchRetry,
 +  ...props
 +}: StandInProps & {
 +  /** The picker's code couldn't be fetched: a press fetches it again, and it opens once in. */
-+  onRetry?: () => void;
++  fetchAgain?: () => void;
 +}) {
 +  const {
 +    value,
@@ -275,7 +277,7 @@ index e8a22e1..7c90efd 100644
 +        onOpenChange={(open) => {
 +          if (!open) return;
 +          intent.current.opened = true;
-+          onRetry?.();
++          fetchAgain?.();
 +        }}
 +        multiple={multiple}
 +        // The items themselves, as the picker holds them, so a Field sees one value throughout.
@@ -511,7 +513,7 @@ index e8a22e1..7c90efd 100644
        )}
        {...props}
      >
-@@ -52,7 +408,37 @@ function SelectTrigger({
+@@ -52,7 +410,37 @@ function SelectTrigger({
          }
        />
      </SelectPrimitive.Trigger>
@@ -550,7 +552,7 @@ index e8a22e1..7c90efd 100644
  }
  
  function SelectContent({
-@@ -63,35 +449,138 @@ function SelectContent({
+@@ -63,35 +451,138 @@ function SelectContent({
    align = "center",
    alignOffset = 0,
    alignItemWithTrigger = true,
@@ -696,7 +698,7 @@ index e8a22e1..7c90efd 100644
  }
  
  function SelectLabel({
-@@ -101,10 +590,13 @@ function SelectLabel({
+@@ -101,10 +592,13 @@ function SelectLabel({
    return (
      <SelectPrimitive.GroupLabel
        data-slot="select-label"
@@ -712,7 +714,7 @@ index e8a22e1..7c90efd 100644
  }
  
  function SelectItem({
-@@ -112,27 +604,31 @@ function SelectItem({
+@@ -112,27 +606,31 @@ function SelectItem({
    children,
    ...props
  }: SelectPrimitive.Item.Props) {
@@ -763,7 +765,7 @@ index e8a22e1..7c90efd 100644
  }
  
  function SelectSeparator({
-@@ -142,10 +638,13 @@ function SelectSeparator({
+@@ -142,10 +640,13 @@ function SelectSeparator({
    return (
      <SelectPrimitive.Separator
        data-slot="select-separator"
@@ -779,7 +781,7 @@ index e8a22e1..7c90efd 100644
  }
  
  function SelectScrollUpButton({
-@@ -157,14 +656,13 @@ function SelectScrollUpButton({
+@@ -157,14 +658,13 @@ function SelectScrollUpButton({
        data-slot="select-scroll-up-button"
        className={cn(
          "top-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -797,7 +799,7 @@ index e8a22e1..7c90efd 100644
  }
  
  function SelectScrollDownButton({
-@@ -176,14 +674,13 @@ function SelectScrollDownButton({
+@@ -176,14 +676,13 @@ function SelectScrollDownButton({
        data-slot="select-scroll-down-button"
        className={cn(
          "bottom-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -815,7 +817,7 @@ index e8a22e1..7c90efd 100644
  }
  
  export {
-@@ -197,4 +694,72 @@ export {
+@@ -197,4 +696,72 @@ export {
    SelectSeparator,
    SelectTrigger,
    SelectValue,
