@@ -2309,7 +2309,7 @@
         "whenToUse": "An editor too big for its cell (a long text, a picker, a date) that should open over the cell and keep the cell's own face visible; DataGrid uses it for `editing=\"floating\"`.",
         "whenNotToUse": "A pop-up that is not tied to a cell (Popover), or an editor that fits the cell (EditableCell inline).",
         "version": "0.219.0",
-        "integrity": "sha256-sSfVOXNgBPZffx7kjjox5OvxKZrkf+HBS6sC5gOl9Iw="
+        "integrity": "sha256-FXeWx4D+tLuNwJ4NyCQxqnT6l8+qw57sC/vnMYDOxPs="
       }
     },
     {
@@ -4303,7 +4303,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.219.0",
-        "integrity": "sha256-DE+uZuDJkTyyzmX1K+7tVtRugu4yZzNxdddkBmituQg="
+        "integrity": "sha256-ZOW/uRVqiAdftOkobEXgS1ze/W9dIhZnYm5wCjWq8GI="
       }
     },
     {
@@ -20203,7 +20203,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.219.0",
-        "integrity": "sha256-NALLUQd4yH1elWEojiWkw35yMi93+vsuwoUk71JlW1w="
+        "integrity": "sha256-YJEzo+RR3nUvKFgh7DZVXalxJWwn9ZE/+j0eSgSjayo="
       }
     },
     {

@@ -9,3 +9,4 @@
 - `InlineChip cell`: a chip that is a cell's own value has the values' regular weight and stands on their line. `FieldCell`'s links in a grid use it.
 - `DialogContent over="content"` (and `ResponsiveDialogContent`): in a `Shell`, the dialog and its scrim stand over the page alone; `xl` is 804px wide there.
 - In a `page` grid a column's name has one size with or without a menu or a sort button, so a new column doesn't move once it is added.
+- What opens from a cell in the floating editor (a calendar, a list of options, an address) stands 3px from it in every row height. `SearchableSelect` and a searchable `Select` take `contentSideOffset` for that.

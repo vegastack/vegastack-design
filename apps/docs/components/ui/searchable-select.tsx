@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.219.0 sha256-NALLUQd4yH1elWEojiWkw35yMi93+vsuwoUk71JlW1w=
+// @vegastack searchable-select@0.219.0 sha256-YJEzo+RR3nUvKFgh7DZVXalxJWwn9ZE/+j0eSgSjayo=
 
 "use client";
 
@@ -390,6 +390,11 @@ export interface SearchableSelectProps<
    * @default undefined
    */
   contentClassName?: string;
+  /**
+   * Pixels between the trigger and the list with a search field, for a trigger that stands inside a frame of its own.
+   * @default 6
+   */
+  contentSideOffset?: number;
   /** Open state of the panel (controlled).
    * @default undefined
    */
@@ -601,6 +606,7 @@ export function SearchableSelect<
   flat = false,
   wrap = false,
   contentClassName,
+  contentSideOffset,
   open,
   onOpenChange,
   inline: inlineProp = false,
@@ -1902,6 +1908,7 @@ export function SearchableSelect<
             {popupTrigger}
             <ComboboxContent
               align="start"
+              sideOffset={contentSideOffset}
               onKeyDown={selectAllRow ? onSpace : undefined}
               className={cn(
                 "w-(--anchor-width) p-0",

@@ -1,4 +1,4 @@
-// @vegastack floating-cell-editor@0.219.0 sha256-sSfVOXNgBPZffx7kjjox5OvxKZrkf+HBS6sC5gOl9Iw=
+// @vegastack floating-cell-editor@0.219.0 sha256-FXeWx4D+tLuNwJ4NyCQxqnT6l8+qw57sC/vnMYDOxPs=
 
 "use client";
 
@@ -480,6 +480,9 @@ export function FloatingCellEditor({
                 className={cn(
                   "flex min-h-(--editor-cell) min-w-0 shrink-0 flex-col group-data-[side=top]/cell-editor:mt-auto",
                   bare && cn(cellBareClassName, BARE),
+                  // A picker's trigger is as high as the cell, so what it opens stands as far from the
+                  // cell for a date, a choice and an address alike, whatever the row's height.
+                  "[&_button[aria-haspopup]]:min-h-(--editor-line)",
                   firstLine !== undefined &&
                     "*:min-h-(--editor-line) *:flex-none",
                   // As much as the resting cell leaves beside its value.

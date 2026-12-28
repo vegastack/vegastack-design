@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.219.0 sha256-DE+uZuDJkTyyzmX1K+7tVtRugu4yZzNxdddkBmituQg=
+// @vegastack field-cell@0.219.0 sha256-ZOW/uRVqiAdftOkobEXgS1ze/W9dIhZnYm5wCjWq8GI=
 
 "use client";
 
@@ -2536,6 +2536,8 @@ function ChoiceCellEditor({
     "aria-label": label,
     // A narrow column still gets a list its option names fit in.
     contentClassName: "min-w-56 max-w-80",
+    // As far from the cell as its calendar and its address form (`PopoverContent`).
+    contentSideOffset: 4,
     ref: trigger,
     open,
     onOpenChange: (next: boolean) => {
