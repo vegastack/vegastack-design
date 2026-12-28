@@ -16,3 +16,4 @@
 - `search.suggestion` takes a list of offers ("Ask about this table", "Go to Due"): the first is highlighted, ↑ ↓ move, Enter takes the highlighted one, Escape hides them. One offer works as before.
 - A `DisplayMenu` page takes `select` (`DisplayMenuSelect`): a named select row, the same as Group's, that opens its options with the chosen one checked.
 - A set tool's dot hangs on its icon, the same distance at every button size.
+- On a phone, a drawer head with an action (or the sheet's back button) is as tall as one without: the title stays in place between a sheet and its pages.
