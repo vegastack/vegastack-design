@@ -63572,7 +63572,8 @@
         "@vegastack/skeleton",
         "@vegastack/spinner",
         "@vegastack/load-part",
-        "@vegastack/list-error"
+        "@vegastack/list-error",
+        "@vegastack/server-label"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",

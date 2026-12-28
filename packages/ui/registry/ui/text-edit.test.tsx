@@ -1,4 +1,6 @@
 import * as React from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import type { Editor } from "@tiptap/core";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
@@ -10798,4 +10800,56 @@ test("a line copied here and pasted here is the same line: its mentions, values,
     }
   });
   expect(wrong).toEqual([]);
+});
+
+test("words typed on the server's HTML before the part is live never stand unsaved; the press made then carries its caret over", async () => {
+  const onValueChange = vi.fn();
+  const element = (
+    <TextEdit
+      aria-label="Notes"
+      defaultValue="<p>Hello world</p>"
+      onValueChange={onValueChange}
+    />
+  );
+  const container = document.createElement("div");
+  document.body.append(container);
+  let root: ReturnType<typeof hydrateRoot> | undefined;
+  onTestFinished(async () => {
+    await React.act(async () => root?.unmount());
+    container.remove();
+  });
+  container.innerHTML = renderToString(element);
+  const view = container.querySelector<HTMLElement>(
+    "[data-slot=text-edit-read]",
+  )!;
+  // Nothing listens yet: a press between "Hello " and "world", then a key.
+  const text = view.querySelector("p")!.firstChild!;
+  const range = document.createRange();
+  range.setStart(text, 6);
+  const caret = range.getClientRects()[0]!;
+  const box = view.getBoundingClientRect();
+  await userEvent.click(view, {
+    position: {
+      x: caret.left - box.left,
+      y: caret.top - box.top + caret.height / 2,
+    },
+  });
+  await userEvent.keyboard("X");
+  expect(view.textContent).toBe("Hello world");
+  const errors: unknown[] = [];
+  await React.act(async () => {
+    root = hydrateRoot(container, element, {
+      onRecoverableError: (error) => errors.push(error),
+    });
+  });
+  expect(errors).toEqual([]);
+  await vi.waitFor(() =>
+    expect(document.activeElement?.classList.contains("ProseMirror")).toBe(
+      true,
+    ),
+  );
+  await userEvent.keyboard("big ");
+  await vi.waitFor(() =>
+    expect(lastValue(onValueChange)).toBe("<p>Hello big world</p>"),
+  );
 });

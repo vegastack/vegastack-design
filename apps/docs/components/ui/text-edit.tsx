@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.218.0 sha256-uWZJiUUljfd53/5Ov5JFwxJMX8nqtntuUKOhQxc+uzQ=
+// @vegastack text-edit@0.218.0 sha256-8N41EC3kNGTnqr0oTaYhsvtIXMHyhZLo366JMKrwJ1U=
 
 "use client";
 
@@ -28,6 +28,7 @@ import type { AvatarHue } from "@/components/ui/avatar";
 import { useInlineChipResolver } from "@/components/ui/inline-chip";
 import { ListError } from "@/components/ui/list-error";
 import { loadPart, type LoadPartMiss } from "@/lib/load-part";
+import { useHydrated } from "@/lib/server-label";
 import type { TextAnchor } from "@/lib/text-anchor";
 import type { TextEditBlock } from "@/lib/text-edit-schema";
 import type { TaskInlinePerson } from "@/components/ui/task-inline";
@@ -1767,6 +1768,27 @@ const PRESS_ENDS = [
 ] as const;
 
 /** Where on screen the selection inside `root` begins and ends; null without one, or beyond it. */
+/** A point on screen for a place in the text: where its caret is drawn. */
+function caretPointAt(
+  root: HTMLElement,
+  node: Node,
+  offset: number,
+): Point | null {
+  const range = root.ownerDocument.createRange();
+  range.setStart(node, offset);
+  const caret = range.getClientRects()[0];
+  if (caret) return { x: caret.left, y: caret.top + caret.height / 2 };
+  // Between blocks there is no caret: the edge of the one beside it.
+  const next = node.childNodes[offset];
+  const beside = next ?? node.childNodes[offset - 1];
+  if (!beside) return null;
+  range.selectNodeContents(beside);
+  const rects = range.getClientRects();
+  const box = next ? rects[0] : rects[rects.length - 1];
+  if (!box) return null;
+  return { x: next ? box.left : box.right, y: box.top + box.height / 2 };
+}
+
 function selectionPoints(
   root: HTMLElement,
 ): { anchor: Point; head: Point } | null {
@@ -1774,24 +1796,17 @@ function selectionPoints(
   if (!selection || selection.isCollapsed) return null;
   const { anchorNode, anchorOffset, focusNode, focusOffset } = selection;
   if (!root.contains(anchorNode) || !root.contains(focusNode)) return null;
-  const point = (node: Node, offset: number): Point | null => {
-    const range = root.ownerDocument.createRange();
-    range.setStart(node, offset);
-    const caret = range.getClientRects()[0];
-    if (caret) return { x: caret.left, y: caret.top + caret.height / 2 };
-    // Between blocks there is no caret: the edge of the one beside it.
-    const next = node.childNodes[offset];
-    const beside = next ?? node.childNodes[offset - 1];
-    if (!beside) return null;
-    range.selectNodeContents(beside);
-    const rects = range.getClientRects();
-    const box = next ? rects[0] : rects[rects.length - 1];
-    if (!box) return null;
-    return { x: next ? box.left : box.right, y: box.top + box.height / 2 };
-  };
-  const anchor = point(anchorNode!, anchorOffset);
-  const head = point(focusNode!, focusOffset);
+  const anchor = caretPointAt(root, anchorNode!, anchorOffset);
+  const head = caretPointAt(root, focusNode!, focusOffset);
   return anchor && head && { anchor, head };
+}
+
+/** Where a collapsed caret stands in `root`, as a point on screen. */
+function caretPoint(root: HTMLElement): Point | null {
+  const selection = root.ownerDocument.getSelection();
+  if (!selection || !selection.isCollapsed || !selection.focusNode) return null;
+  if (!root.contains(selection.focusNode)) return null;
+  return caretPointAt(root, selection.focusNode, selection.focusOffset);
 }
 
 /** What stood selected in the read view, for the editor: `all` when a Select all covers its text. */
@@ -2880,6 +2895,9 @@ function TextEditRecord(props: TextEditProps) {
   const [field, setField] = React.useState<FieldAria>({});
   const disabled = disabledProp || field.disabled === true;
   const editable = !readOnly && !disabled && !diffing;
+  // The server's HTML can't edit: words typed on it before any code listens would stand on screen
+  // and never be saved. It is focusable instead, so a press made then is held and carried over.
+  const live = useHydrated();
   const resolvedId = field.id ?? id;
   const ariaInvalidAttribute = toAriaInvalidAttribute(
     field["aria-invalid"] ?? ariaInvalid,
@@ -3015,6 +3033,19 @@ function TextEditRecord(props: TextEditProps) {
     )
       holdFocus();
   }, [leftDoc]);
+  // A press or a Tab made on the server's HTML, before the part was live: it holds the focus, and
+  // the caret it placed is where editing starts.
+  React.useLayoutEffect(() => {
+    if (!live || !editableRef.current) return;
+    const view = rootRef.current?.querySelector<HTMLElement>(
+      "[data-slot=text-edit-read]",
+    );
+    if (!view || !view.contains(document.activeElement)) return;
+    const caret = caretPoint(view);
+    activate(caret ? { ...caret, checkbox: false } : "start");
+    // Once, when the part goes live.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [live]);
   // The editor is already loaded (it was used on this page before), or the host needs it now:
   // mount it straight away.
   React.useEffect(() => {
@@ -3544,7 +3575,8 @@ function TextEditRecord(props: TextEditProps) {
       ariaInvalidAttribute as React.AriaAttributes["aria-invalid"],
     "aria-busy": saving || undefined,
     "aria-disabled": disabled || undefined,
-    contentEditable: editable,
+    contentEditable: editable && live,
+    tabIndex: editable && !live ? 0 : undefined,
     suppressContentEditableWarning: true,
     translate: "no" as const,
     onMouseDown: (event: React.MouseEvent) => {

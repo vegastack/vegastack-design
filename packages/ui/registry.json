@@ -17954,7 +17954,8 @@
         "@vegastack/icon-tile",
         "@vegastack/spinner",
         "@vegastack/load-part",
-        "@vegastack/list-error"
+        "@vegastack/list-error",
+        "@vegastack/server-label"
       ],
       "files": [
         {
