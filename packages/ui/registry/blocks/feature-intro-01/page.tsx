@@ -1,4 +1,4 @@
-// @vegastack feature-intro-01@0.219.0 sha256-23AzqCyZB0CRjGIlqUVMiorHIFz29P3UC0/mQWErjkI=
+// @vegastack feature-intro-01@0.221.0 sha256-66rOMgAYCZbvzwZ8dlaMnBvLeE7v1hyFgVxXiXoHxIM=
 
 import { Library, Quote, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
