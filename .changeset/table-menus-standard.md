@@ -3,7 +3,7 @@
 "@vegastack/design-tokens": minor
 ---
 
-🧩 **Table menus follow one dropdown standard, and Advanced filter is a condition list.** Every select, combobox, menu and popover opens in 100ms. A list shows a search row from nine options on, exactly ten whole rows (28px, 44px on touch) and then scrolls. While it loads it keeps that height. On touch a menu hides its key shortcuts and a row led by a plus starts on the line of the rows above it. Every row under a finger (`touch-row`) now reads at 16px, not 17px.
+🧩 **Table menus follow one dropdown standard, and Advanced filter is a condition list.** Every select, combobox, menu and popover opens in 100ms. A list shows a search row from nine options on, exactly ten whole rows (28px, 44px on touch) and then scrolls. While it loads it keeps that height. On touch a menu hides its key shortcuts and a row led by a plus starts on the line of the rows above it.
 
 - `FilterBuilder` is one condition list. A head with `title` and **Match all | Match any** (from two conditions on). One row per condition in even columns, with a ⋯ menu (Duplicate, Turn into group, Ungroup) and an × always shown. A foot with **Add condition** and your `actions`. `emptyState` replaces the rows while there are none. New groups go one level deep; saved deeper groups open whole and stay editable. Below 448px the rows become summaries that open an edit page (Field, Condition, Value, Duplicate, Turn into group, Remove), each group keeping its Match switch. A value no longer in the options stays chosen until removed. `labels.addGroup` is no longer used.
 - `AddFilterMenu` searches all fields, shows each field's values in place and applies them at once, with Advanced filter at the foot. New: `trigger`, and on a field `section`, `summary`, `operators`, `operator` and `onOperatorChange`. New parts: `FilterValueList` (checks or checkboxes, extra rows, loading, Try again) and `FilterValueInput`. The search reads "Search fields", or "Filter by…" while the AI filter is on.
@@ -16,4 +16,6 @@
 - `FilterBuilderLabels`, `SortBuilderLabels` and `AddFilterMenuLabels` members added in this release are optional.
 - `ListToolbarPopover` takes `anchor` (its `trigger` is optional), and so does `AddFilterMenu`: a table column's own menu opens Filter or Sort beside it with `open` and `onOpenChange`.
 - On a phone, a list of several choices draws a checkbox before each option. A sheet keeps its height while you type, says when nothing matches in a 44px row, and its Try again is a 44px target. Nothing in a phone sheet reaches past its edges.
-- Segmented switches (`ToggleGroup variant="segmented"`, such as Match all | Match any) read at 12px medium, and Add condition and Add sort at 12px medium. At narrow widths a group stands 8px inside its panel and its Add condition is as large as the rows.
+- Add condition and Add sort read at 12px medium. At narrow widths a group stands 8px inside its panel and its Add condition is as large as the rows.
+- **Every phone menu and list changes:** a row under a finger (`touch-row`: menus, selects, comboboxes, command lists, the filter menu) now reads at 16px, not 17px (A11Y-24).
+- **Every segmented switch changes:** `ToggleGroup variant="segmented"` (Match all | Match any, Layout, Row height) reads at 12px medium with a mouse; under a finger it stays 16px.

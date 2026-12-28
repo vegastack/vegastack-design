@@ -971,11 +971,16 @@ test("SortBuilder: add up to the max, change direction, reorder from the keyboar
     .element(screen.getByRole("button", { name: "Add sort" }))
     .not.toBeInTheDocument();
   await expect.element(screen.getByText("Up to 3 sorts")).toBeVisible();
-  await screen.getByRole("combobox", { name: "Due direction" }).click();
+  // Each list is open before its option is pressed: the test waits for the state, not a time.
+  const due = screen.getByRole("combobox", { name: "Due direction" });
+  await due.click();
+  await expect.element(due).toHaveAttribute("aria-expanded", "true");
   await screen.getByRole("option", { name: "Descending" }).click();
   expect(onChange.mock.lastCall![0][0]).toEqual({ key: "due", dir: "desc" });
   // Every field reads Ascending and Descending, also one that still passes its own words (TBH-6).
-  await screen.getByRole("combobox", { name: "Qty direction" }).click();
+  const qty = screen.getByRole("combobox", { name: "Qty direction" });
+  await qty.click();
+  await expect.element(qty).toHaveAttribute("aria-expanded", "true");
   await screen.getByRole("option", { name: "Ascending" }).click();
   expect(onChange.mock.lastCall![0][1]).toEqual({ key: "qty", dir: "asc" });
   // The move-mode keyboard path SortableList owns.

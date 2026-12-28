@@ -4604,7 +4604,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.211.0",
-        "integrity": "sha256-+1E7cvhOTJbR17NNrY2C3YWgTJfZ4abXFOrV6JASD54="
+        "integrity": "sha256-5tEtp8EFTnxiVI/bTXNEspYEq4oGidprmYJ7k/rxbSM="
       }
     },
     {

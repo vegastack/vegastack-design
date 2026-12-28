@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.211.0 sha256-+1E7cvhOTJbR17NNrY2C3YWgTJfZ4abXFOrV6JASD54=
+// @vegastack filter-builder@0.211.0 sha256-5tEtp8EFTnxiVI/bTXNEspYEq4oGidprmYJ7k/rxbSM=
 
 "use client";
 
@@ -2766,19 +2766,19 @@ export function SortBuilder({
   const rootRef = React.useRef<HTMLDivElement | null>(null);
   // After a sort is picked, the keys go to its direction (the next thing to set).
   const focusDirection = React.useRef<string | null>(null);
+  // The new row arrives with the host's next `value`, maybe a render later: the wish waits for
+  // that row and is spent once it lands, never on a timer that could take the keys back from
+  // whatever the person opened meanwhile.
   React.useEffect(() => {
     const key = focusDirection.current;
     if (!key) return;
-    focusDirection.current = null;
     const label = `${labelOf(key)} direction`;
-    const place = () =>
-      rootRef.current
-        ?.querySelector<HTMLElement>(
-          `[data-slot="sort-builder-direction"][aria-label="${CSS.escape(label)}"]`,
-        )
-        ?.focus();
-    place();
-    window.setTimeout(place, 60);
+    const direction = rootRef.current?.querySelector<HTMLElement>(
+      `[data-slot="sort-builder-direction"][aria-label="${CSS.escape(label)}"]`,
+    );
+    if (!direction) return;
+    focusDirection.current = null;
+    direction.focus();
   });
   const taken = value.map((entry) => entry.key);
   const free = remaining(vocabulary, taken);
