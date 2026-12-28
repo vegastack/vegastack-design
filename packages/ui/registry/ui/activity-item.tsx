@@ -1,4 +1,4 @@
-// @vegastack activity-item@0.208.1 sha256-BbG7LbdLLNTzddF7EK47AFtOpJuTIz4Bmp5XkBjFejc=
+// @vegastack activity-item@0.221.0 sha256-qznDjjMAOhNcdW6aFMGJs60vbB+PEYf9dcHyOYeaKjc=
 
 "use client";
 

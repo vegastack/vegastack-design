@@ -36,7 +36,7 @@ import { FloatingCellEditor } from "@/components/ui/floating-cell-editor";
 ```
 
 An editor that fits its cell stays inline. One that needs more room — a long text, a picker, a date —
-opens over the cell instead: it takes the cell's rectangle and its selection line, as wide as `size`
+opens over the cell instead: it takes the cell's rectangle and its line, as wide as `size`
 says. A choice or a date keeps the cell's own width; a text grows with its words up to 320px, then
 wraps. An editor taller than its cell ends on a row's line, so no row under it is cut in half, and one
 that reaches past the cell has a popover's shadow. A refused value turns its line red
@@ -55,6 +55,12 @@ for an editor that lives outside a grid's slots (a file dialog opened from a cel
   ignored so the click that opened it cannot close it.
 - It does not commit or cancel: the editor inside does. `onDismiss` is for an editor that has no
   commit of its own on leaving (a picker that saves when something is chosen).
+- `onClear` shows a × at the editor's end that empties the cell; the caller clears and closes. With
+  it, a choice's list no longer ends in "Clear selection". `clearAt="start"` puts it before a value
+  that stands at the cell's end (a number), which keeps its place.
+
+- `bare` takes the box off the control inside, for an editor made of a `ComboboxInput` or an `Input`:
+  its words start where the cell's do. A `FieldCellEditor` does it itself.
 
 ## Anatomy
 

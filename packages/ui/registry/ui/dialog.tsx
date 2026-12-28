@@ -1,4 +1,4 @@
-// @vegastack dialog@0.208.1 sha256-r9EkDKG4ePP6Fe3DKlwyIvpT06PmTP6Mwzr2lKPB9To=
+// @vegastack dialog@0.222.0 sha256-SN+N9RqAmvwHWr/UeVLON5vPmiEASO1oOZEjDOEbRAU=
 
 "use client";
 
@@ -62,6 +62,63 @@ function DialogOverlay({
   );
 }
 
+/**
+ * `over="content"`: the page's part of the window in a `Shell` (`shell-content`), in custom
+ * properties the scrim and the popup are placed by. It follows the side list being folded and the
+ * window being resized. `from` stands where the dialog was written: its own shell, else the first.
+ * Without a shell in sight, and on a phone, it stays the ordinary dialog over the window.
+ */
+function placeOverContent(
+  node: HTMLDivElement | null,
+  from: HTMLElement | null,
+) {
+  const content = (
+    from?.closest('[data-slot="shell"]') ?? document
+  ).querySelector<HTMLElement>('[data-slot="shell-content"]');
+  if (!node || !content) return;
+  const card = content.closest<HTMLElement>('[data-slot="shell-card"]');
+  const shell = content.closest<HTMLElement>('[data-slot="shell"]');
+  const place = () => {
+    const r = content.getBoundingClientRect();
+    // A page that scrolls the document is taller than what is in sight.
+    const top = Math.max(0, r.top);
+    const bottom = Math.min(window.innerHeight, r.bottom);
+    node.toggleAttribute(
+      "data-over-content",
+      // A shell goes to its phone layout by its own width, not by the window's.
+      Math.min(window.innerWidth, shell?.offsetWidth ?? Infinity) >= 640 &&
+        r.width > 0 &&
+        bottom > top,
+    );
+    node.style.setProperty("--dialog-top", `${top}px`);
+    node.style.setProperty("--dialog-left", `${r.left}px`);
+    node.style.setProperty("--dialog-x", `${r.left + r.width / 2}px`);
+    node.style.setProperty("--dialog-y", `${(top + bottom) / 2}px`);
+    node.style.setProperty("--dialog-width", `${r.width}px`);
+    node.style.setProperty("--dialog-height", `${bottom - top}px`);
+    // The scrim ends in the page card's own corners.
+    const box = card?.getBoundingClientRect();
+    const at = (side: "left" | "right" | "bottom") =>
+      box !== undefined && Math.abs(r[side] - box[side]) < 2;
+    node.toggleAttribute("data-ends-right", at("bottom") && at("right"));
+    node.toggleAttribute("data-ends-left", at("bottom") && at("left"));
+  };
+  place();
+  const observer = new ResizeObserver(place);
+  observer.observe(content);
+  window.addEventListener("resize", place);
+  return () => {
+    observer.disconnect();
+    window.removeEventListener("resize", place);
+  };
+}
+
+const OVER_SCRIM =
+  "in-data-over-content:top-(--dialog-top) in-data-over-content:right-auto in-data-over-content:bottom-auto in-data-over-content:left-(--dialog-left) in-data-over-content:h-(--dialog-height) in-data-over-content:w-(--dialog-width) in-data-ends-right:rounded-br-block in-data-ends-left:rounded-bl-block";
+/** Centred in the content, 16px clear of its edges; `xl` leaves the page in sight on both sides. */
+const OVER_POPUP =
+  "in-data-over-content:start-auto in-data-over-content:left-(--dialog-x) in-data-over-content:top-(--dialog-y) in-data-over-content:-translate-x-1/2 in-data-over-content:rtl:-translate-x-1/2 in-data-over-content:w-[calc(var(--dialog-width)-2rem)] in-data-over-content:data-[size=xl]:sm:max-w-[50.25rem] in-data-over-content:has-data-[slot=dialog-body]:max-h-[calc(var(--dialog-height)-2rem)]";
+
 function DialogContent({
   className,
   children,
@@ -71,6 +128,7 @@ function DialogContent({
   closeLabel = "Close",
   closeDisabled = false,
   overlayClassName,
+  over = "window",
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean;
@@ -85,6 +143,14 @@ function DialogContent({
   closeDisabled?: boolean;
   /** OVL-35: classes on the dialog's scrim (the command palette's `scrim-palette`). */
   overlayClassName?: string;
+  /**
+   * What it stands over. `content`: only the page inside a `Shell`, with the scrim over that part
+   * alone, so the side list and the page's bar stay as they are; `xl` is then 804px wide. It is as
+   * modal as any other: a press outside closes it. For sizes `sm` to `xl`; without a `Shell`, and
+   * on a phone, it is the ordinary dialog.
+   * @default "window"
+   */
+  over?: "window" | "content";
 }) {
   const modal = React.useContext(DialogModalContext);
   const popupRef = useModalInert<HTMLDivElement>({
@@ -97,9 +163,17 @@ function DialogContent({
     [popupRef],
   );
 
-  return (
-    <DialogPortal>
-      <DialogOverlay className={overlayClassName} />
+  const inContent = over === "content";
+  const from = React.useRef<HTMLSpanElement>(null);
+  const place = React.useCallback(
+    (node: HTMLDivElement | null) => placeOverContent(node, from.current),
+    [],
+  );
+  const surface = (
+    <>
+      <DialogOverlay
+        className={cn(inContent && OVER_SCRIM, overlayClassName)}
+      />
       <DialogPrimitive.Popup
         ref={mergedRef}
         // The first field or control, never the × (FOC-13), so opening it never lights that up.
@@ -119,6 +193,7 @@ function DialogContent({
           // LAY-17: the corner × sits over the header's end; the header keeps clear of it, so a long
           // title wraps before the × instead of running under it.
           showCloseButton && "**:data-[slot=dialog-header]:pe-7",
+          inContent && OVER_POPUP,
           className,
         )}
         {...props}
@@ -141,7 +216,18 @@ function DialogContent({
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>
-    </DialogPortal>
+    </>
+  );
+  if (!inContent) return <DialogPortal>{surface}</DialogPortal>;
+  return (
+    <>
+      <span ref={from} hidden />
+      <DialogPortal>
+        <div ref={place} className="contents">
+          {surface}
+        </div>
+      </DialogPortal>
+    </>
   );
 }
 

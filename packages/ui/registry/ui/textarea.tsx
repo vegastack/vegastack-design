@@ -1,4 +1,4 @@
-// @vegastack textarea@0.210.0 sha256-TdnXf4SaogWReF1pr16L3rSwnodlgyN4FFsHHsY0F1A=
+// @vegastack textarea@0.222.0 sha256-Hvjndd/5hvJDacjtCY9zlf0D4th7ztecF+XEHjZULJ8=
 
 "use client";
 
@@ -15,7 +15,7 @@ const textareaVariants = cva(
     variants: {
       variant: {
         default:
-          "min-h-16 rounded-card border border-border bg-transparent px-2.5 py-2 hover:not-read-only:not-aria-invalid:border-input-hover focus:not-aria-invalid:not-read-only:border-input-focus read-only:border-transparent read-only:bg-readonly disabled:bg-input/50 aria-invalid:border-destructive dark:bg-input/30 dark:read-only:bg-readonly dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50",
+          "min-h-16 rounded-card border border-border bg-transparent bg-clip-padding px-2.5 py-2 hover:not-read-only:not-aria-invalid:border-input-hover focus:not-aria-invalid:not-read-only:border-input-focus read-only:border-transparent read-only:bg-readonly disabled:bg-input/50 aria-invalid:border-destructive dark:bg-input/30 dark:read-only:bg-readonly dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50",
         // A borderless, transparent field that grows with its text: a title typed straight onto
         // the page that may wrap (a task's title). No box and no fill in any state; the caret is
         // the focus cue. An invalid title turns its placeholder destructive.

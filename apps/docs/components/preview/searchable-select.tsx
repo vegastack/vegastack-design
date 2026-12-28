@@ -35,8 +35,8 @@ const REPOS: Repo[] = [
  */
 
 /**
- * Default example — a Select-shaped trigger over a filtered list. The search field lives inside
- * the panel (not on the trigger), and the selected row carries a check.
+ * Default example — a Select-shaped trigger over a list; the selected row carries a check. Five
+ * options: under the dropdown standard's threshold, so no search row (it shows from 9).
  */
 export function searchableSelect(): ReactNode {
   const [value, setValue] = React.useState<Repo | null>(REPOS[0]!);
@@ -53,8 +53,8 @@ export function searchableSelect(): ReactNode {
           renderItem={(repo) => repo.name}
           placeholder="Select repository"
           searchLabel="Search repositories"
-          searchPlaceholder="Search repositories…"
-          emptyMessage="No repository found."
+          searchPlaceholder="Search repositories"
+          emptyMessage="No repositories match"
         />
       </div>
     </Wrapper>
@@ -511,6 +511,53 @@ export function searchableSelectMultipleWrap(): ReactNode {
           aria-label="Repositories"
         />
       </div>
+    </Wrapper>
+  );
+}
+
+const rows = (n: number): Repo[] =>
+  Array.from({ length: n }, (_, i) => ({
+    id: `repo-${i + 1}`,
+    name: `Repository ${i + 1}`,
+    owner: "team",
+  }));
+
+/**
+ * TBH-7, the dropdown standard: 3 rows (no search), 10 rows (search from 9, ten whole rows, no
+ * scroll), 50 rows (ten whole rows, then it scrolls), loading (ten rows' height) and a failed load.
+ */
+export function searchableSelectRowCounts(): ReactNode {
+  const [failed, setFailed] = React.useState(true);
+  const picker = (
+    label: string,
+    items: Repo[],
+    extra?: Partial<React.ComponentProps<typeof SearchableSelect<Repo>>>,
+  ) => (
+    <div className="w-56">
+      <SearchableSelect<Repo>
+        items={items}
+        isItemEqualToValue={(a, b) => a.id === b.id}
+        itemToKey={(repo) => repo.id}
+        itemToStringLabel={(repo) => repo.name}
+        renderItem={(repo) => repo.name}
+        placeholder={label}
+        searchLabel="Search repositories"
+        searchPlaceholder="Search repositories"
+        emptyMessage="No repositories match"
+        {...extra}
+      />
+    </div>
+  );
+  return (
+    <Wrapper className="flex-wrap gap-3">
+      {picker("3 rows", rows(3))}
+      {picker("10 rows", rows(10))}
+      {picker("50 rows", rows(50))}
+      {picker("Loading", [], { loading: true })}
+      {picker("Load failed", failed ? [] : rows(3), {
+        error: failed ? "Couldn't load repositories" : undefined,
+        onRetry: () => setFailed(false),
+      })}
     </Wrapper>
   );
 }

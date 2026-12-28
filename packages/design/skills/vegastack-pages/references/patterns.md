@@ -117,7 +117,7 @@ review **Create {n} tasks** · **Discard**; a go-ahead **Approve**; a permission
 
 - **hero, page:** its sketch, a short title, one sentence, one primary.
 - **section:** one sentence of what will arrive and why nothing is fine ("Questions and approvals from
-  agents land here"), not "No updates"; at most one action.
+  agents are listed here"), not "No updates"; at most one action.
 - **inline** (a field, a chip, a cell): hide it, or a muted one-liner.
 
 ## Settings

@@ -1,6 +1,6 @@
 {
   "name": "@vegastack/design-tokens",
-  "version": "0.57.1",
+  "version": "0.60.0",
   "description": "VegaStack design tokens (DTCG → Tailwind v4 theme + TS)",
   "license": "MIT",
   "repository": {
@@ -53,6 +53,7 @@
     "./glass.dart": "./dist/glass.dart",
     "./contract.g.dart": "./dist/contract.g.dart",
     "./illustrations.g.dart": "./dist/illustrations.g.dart",
+    "./covers.g.dart": "./dist/covers.g.dart",
     "./brand_marks.g.dart": "./dist/brand_marks.g.dart",
     "./haptics.dart": "./dist/haptics.dart",
     "./phone-manifest.json": "./dist/phone-manifest.json",

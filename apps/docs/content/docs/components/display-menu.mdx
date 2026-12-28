@@ -56,7 +56,7 @@ View, so it is never confused with a table's saved views. Its sections appear on
 always in this order:
 
 1. **Layout** — once the toolbar has folded Layout in (or when you pass `layout`): labelled options.
-2. **Sort by** — once the toolbar has folded Sort in, or at every width when you pass `sort`: one row with the order's summary that drills
+2. **Sort** (with Sort's icon) — once the toolbar has folded Sort in, or at every width when you pass `sort`: one row with the order's summary that drills
    into the same sort content.
 3. **Rows** — Row height (text-labelled options: "Compact · Comfortable", "Short · Medium · Tall"),
    Group by (a `GroupByPicker`), and Columns or Fields ("5 of 7 ›", drilling into a row per column that shows or hides it,
@@ -86,6 +86,19 @@ Group by with a `GroupByPicker`, three row heights, "Show empty groups" and "Res
   file="components/preview/display-menu.tsx"
 />
 
+### Two fields to group by
+
+`group.then` adds "Then by" as the Group page's last row once a field is picked: the same list without
+that field, None first. The menu's Group row names both ("Status, Supplier"). None for the first clears
+both, and picking the second as the first moves it up.
+
+### A limit
+
+A view that has room for a few fields only (a calendar's day) gives `columns.limit`. A line under the
+title says how many ("Up to 3 fields"); once that many are on, the others can't be turned on until one
+is turned off, and each says why to a screen reader. Locked columns don't count, and "Show all" isn't
+offered while there are more fields than the limit.
+
 ### The order in Display
 
 Pass `sort` here, the same object `ListToolbar` takes, and leave it off the toolbar: the order stays in
@@ -108,6 +121,13 @@ Display at every width and the row has one tool fewer.
 <ApiTable
   path="../../packages/ui/registry/ui/display-menu.tsx"
   name="DisplayMenuColumns"
+/>
+
+### Group
+
+<ApiTable
+  path="../../packages/ui/registry/ui/display-menu.tsx"
+  name="DisplayMenuGroup"
 />
 
 ### Toggle

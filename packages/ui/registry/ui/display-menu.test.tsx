@@ -56,38 +56,170 @@ function Harness({ onReset = () => {} }: { onReset?: () => void }) {
   );
 }
 
-test("Columns drills in within the same surface: eye toggles, Show all, back", async () => {
+test("a field's whole row is its switch, by pointer and by keyboard; a locked field can't turn off", async () => {
   const screen = await render(<Harness />);
-  await screen.getByRole("button", { name: "Display" }).click();
+  await screen.getByRole("button", { name: "View options" }).click();
   await expect.element(screen.getByText("2 of 3")).toBeVisible();
   await screen.getByRole("button", { name: /Columns/ }).click();
-  await screen.getByRole("button", { name: "Show Owner" }).click();
-  await expect
-    .element(screen.getByRole("button", { name: "Hide Owner" }))
-    .toBeVisible();
-  // The locked column has no toggle.
-  expect(document.querySelector('[aria-label="Hide Name"]')).toBeNull();
+  const owner = screen.getByRole("switch", { name: "Owner" });
+  await expect.element(owner).toHaveAttribute("aria-checked", "false");
+  // The name is part of the switch: pressing it shows the field.
+  await screen.getByText("Owner", { exact: true }).click();
+  await expect.element(owner).toHaveAttribute("aria-checked", "true");
+  (owner.element() as HTMLElement).focus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(owner).toHaveAttribute("aria-checked", "false");
+  await userEvent.keyboard(" ");
+  await expect.element(owner).toHaveAttribute("aria-checked", "true");
+  const name = screen.getByRole("switch", { name: "Name" });
+  await expect.element(name).toHaveAttribute("aria-disabled", "true");
   await screen.getByRole("button", { name: "Back" }).click();
   await expect.element(screen.getByText("3 of 3")).toBeVisible();
 });
 
-test("a column's whole row toggles it, by pointer on its label and by keyboard", async () => {
-  const screen = await render(<Harness />);
-  await screen.getByRole("button", { name: "Display" }).click();
-  await screen.getByRole("button", { name: /Columns/ }).click();
-  // The label is part of the toggle: pressing the name shows the column.
-  await screen.getByText("Owner", { exact: true }).click();
-  const row = screen.getByRole("button", { name: "Hide Owner" });
-  await expect.element(row).toBeVisible();
-  (row.element() as HTMLElement).focus();
-  await userEvent.keyboard("{Enter}");
-  const hidden = screen.getByRole("button", { name: "Show Owner" });
-  await expect.element(hidden).toBeVisible();
-  (hidden.element() as HTMLElement).focus();
-  await userEvent.keyboard(" ");
+test("Then by: a second field without the first, which moves up into its place and goes with it", async () => {
+  function ThenHarness() {
+    const [by, setBy] = React.useState<(string | null)[]>([null, null]);
+    return (
+      <DisplayMenu
+        group={{
+          value: by[0]!,
+          options: ["Status", "Supplier", "Owner"].map((label) => ({
+            value: label,
+            label,
+          })),
+          onValueChange: (value) => setBy((now) => [value, now[1]!]),
+          then: {
+            value: by[1]!,
+            onValueChange: (value) => setBy((now) => [now[0]!, value]),
+          },
+        }}
+      />
+    );
+  }
+  const screen = await render(<ThenHarness />);
+  const slot = (name: string) =>
+    document.querySelector<HTMLElement>(`[data-slot="${name}"]`);
+  const pick = async (name: string) =>
+    screen.getByRole("radio", { name, exact: true }).click();
+  await screen.getByRole("button", { name: "View options" }).click();
+  await screen.getByRole("button", { name: /Group/ }).click();
+  expect(slot("display-menu-then")).toBeNull();
+  await pick("Status");
+  await screen.getByRole("button", { name: /Group/ }).click();
+  await screen.getByRole("button", { name: /Then by/ }).click();
+  expect(
+    [...document.querySelectorAll('[role="radio"]')].map((o) => o.textContent),
+  ).toEqual(["None", "Supplier", "Owner"]);
+  expect(document.activeElement?.textContent).toBe("None");
+  await pick("Supplier");
   await expect
-    .element(screen.getByRole("button", { name: "Hide Owner" }))
-    .toBeVisible();
+    .poll(() => slot("display-menu-then")?.textContent)
+    .toBe("Then bySupplier");
+  // Not on the first field's list: the next key would change that one.
+  expect(document.activeElement).toBe(slot("display-menu-then"));
+  await screen.getByRole("button", { name: "Back" }).click();
+  await expect
+    .poll(() => slot("display-menu-group")?.textContent)
+    .toBe("GroupStatus, Supplier");
+  // The second picked as the first: it moves up, and nothing is left behind it.
+  await screen.getByRole("button", { name: /Group/ }).click();
+  await pick("Supplier");
+  await expect
+    .poll(() => slot("display-menu-group")?.textContent)
+    .toBe("GroupSupplier");
+  await screen.getByRole("button", { name: /Group/ }).click();
+  await screen.getByRole("button", { name: /Then by/ }).click();
+  await pick("Owner");
+  await pick("None");
+  await expect
+    .poll(() => slot("display-menu-group")?.textContent)
+    .toBe("GroupNone");
+  await screen.getByRole("button", { name: /Group/ }).click();
+  await pick("Status");
+  // Not "Status, Owner".
+  await expect
+    .poll(() => slot("display-menu-group")?.textContent)
+    .toBe("GroupStatus");
+});
+
+test("a limit holds the fields that are off until one is turned off, and says why", async () => {
+  function Limited() {
+    const [on, setOn] = React.useState(["due"]);
+    return (
+      <DisplayMenu
+        columns={{
+          title: "Fields",
+          limit: 2,
+          items: [
+            { id: "name", label: "Name", visible: true, locked: true },
+            ...["due", "owner", "status"].map((id) => ({
+              id,
+              label: id,
+              visible: on.includes(id),
+            })),
+          ],
+          onToggle: (id, visible) =>
+            setOn((all) =>
+              visible ? [...all, id] : all.filter((other) => other !== id),
+            ),
+          onShowAll: () => setOn(["due", "owner", "status"]),
+        }}
+      />
+    );
+  }
+  const screen = await render(<Limited />);
+  await screen.getByRole("button", { name: "View options" }).click();
+  await screen.getByRole("button", { name: /Fields/ }).click();
+  expect(document.body.textContent).not.toContain("Show all");
+  const field = (name: string) => screen.getByRole("switch", { name });
+  await field("owner").click();
+  const status = field("status");
+  await expect.element(status).toHaveAttribute("aria-disabled", "true");
+  await expect.element(status).toHaveAccessibleDescription("Up to 2 fields");
+  (status.element() as HTMLElement).focus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(status).toHaveAttribute("aria-checked", "false");
+  // One turned off makes room for another.
+  await field("due").click();
+  await status.click();
+  await expect.element(status).toHaveAttribute("aria-checked", "true");
+});
+
+test("Group reports the field picked, and None", async () => {
+  const picked: (string | null)[] = [];
+  function GroupHarness() {
+    const [group, setGroup] = React.useState<string | null>(null);
+    return (
+      <DisplayMenu
+        group={{
+          value: group,
+          options: [
+            { value: "status", label: "Status" },
+            { value: "owner", label: "Owner" },
+          ],
+          onValueChange: (next) => {
+            picked.push(next);
+            setGroup(next);
+          },
+        }}
+      />
+    );
+  }
+  const screen = await render(<GroupHarness />);
+  await screen.getByRole("button", { name: "View options" }).click();
+  await screen.getByRole("button", { name: /Group/ }).click();
+  await screen.getByRole("radio", { name: "Status" }).click();
+  // Back on the menu, the row says what the rows are grouped by.
+  const groupRow = () =>
+    document.querySelector<HTMLElement>('[data-slot="display-menu-group"]');
+  await expect.poll(() => groupRow()?.textContent).toBe("GroupStatus");
+  groupRow()!.click();
+  await expect
+    .element(screen.getByRole("radio", { name: "Status" }))
+    .toHaveAttribute("aria-checked", "true");
+  await screen.getByRole("radio", { name: "None" }).click();
+  expect(picked).toEqual(["status", null]);
 });
 
 test("under a finger a row's words are the row's own: the grip's 44px end before them", async () => {
@@ -122,9 +254,9 @@ test("under a finger a row's words are the row's own: the grip's 44px end before
       }}
     />,
   );
-  await columns.getByRole("button", { name: "Display" }).click();
+  await columns.getByRole("button", { name: "View options" }).click();
   await columns.getByRole("button", { name: /Columns/ }).click();
-  const column = columns.getByRole("button", { name: "Hide Owner" });
+  const column = columns.getByRole("switch", { name: "Owner" });
   await expect.element(column).toBeVisible();
   // The panel has arrived once a row is drawn at its full height.
   await expect
@@ -152,7 +284,33 @@ test("under a finger a row's words are the row's own: the grip's 44px end before
   const sort = sorts.container.querySelectorAll<HTMLElement>(
     '[data-slot="sortable-list-item"]',
   )[1]!;
-  const field = sorts.getByRole("combobox", { name: "Sort field 2" });
-  await expect.element(field.getByText("Owner")).toBeVisible();
-  meets(sort, field.element(), field.getByText("Owner").element());
+  // A sort row names its field in words (TBH-6); the direction is the row's one picker.
+  const field = sort.querySelector<HTMLElement>(
+    '[data-slot="sort-builder-field"]',
+  )!;
+  await expect.element(sorts.getByText("Owner")).toBeVisible();
+  meets(sort, field, field.querySelector("span")!);
+});
+
+test("on a phone the sheet has one head: a page's ‹ and name take the ×'s and title's place", async () => {
+  await page.viewport(390, 844);
+  onTestFinished(() => page.viewport(414, 896));
+  const screen = await render(<Harness />);
+  await screen.getByRole("button", { name: "View options" }).click();
+  const heads = () =>
+    document.querySelectorAll('[data-slot="list-toolbar-sheet-header"]').length;
+  await expect.poll(heads).toBe(1);
+  await page.getByRole("button", { name: /Columns/ }).click();
+  await expect
+    .element(page.getByRole("button", { name: "Back" }))
+    .toHaveAttribute("data-slot", "list-toolbar-sheet-back");
+  expect(heads()).toBe(1);
+  expect(
+    document.querySelector('[data-slot="list-toolbar-drill-header"]'),
+  ).toBeNull();
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect.element(page.getByText("2 of 3")).toBeVisible();
+  expect(
+    document.querySelector('[data-slot="list-toolbar-sheet-back"]'),
+  ).toBeNull();
 });

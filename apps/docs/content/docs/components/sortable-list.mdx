@@ -189,6 +189,13 @@ it stays the control's. **Move up** and **Move down** join the row's ⋯ menu, w
 keyboard reorders; a host that draws its own menu through `renderActions` takes them from its second
 argument. The ⋯ stands beside the row's content, at rest too, so a chip or a button there stays whole. A row that can't move (locked, alone, or in a `disabled` or `orderLocked` list) doesn't drag and offers no
 moves. Use it for plain rows on a settings page; keep a handle where a row's content is a field.
+`handleSide="end"` stands the grip after the row's words, before its ×, for a list read as a set of
+choices more than an order; the tab order follows. The × and the grip are one size, 28px.
+
+<ComponentPreview
+  name="sortableListHandleEnd"
+  file="components/preview/sortable-list.tsx"
+/>
 
 <ComponentPreview
   name="sortableListWholeRow"

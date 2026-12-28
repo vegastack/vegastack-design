@@ -1,4 +1,4 @@
-// @vegastack inline-chip@0.212.0 sha256-1JyTJ/rCIhuYXZQFn0lo42vXoe8XZOnXEBdVvmckzqU=
+// @vegastack inline-chip@0.222.0 sha256-2cgT2wumRLEvjnL4miuKw3FCh7C1WSFyxz6/BqCBEbA=
 
 "use client";
 
@@ -542,6 +542,10 @@ const PLAIN =
   "bg-transparent ps-0 pe-0 has-data-[slot=inline-chip-avatar]:ps-0 data-interactive:hover:bg-transparent dark:bg-transparent dark:data-interactive:hover:bg-transparent";
 const PLAIN_INK =
   "[--inline-chip-ink:color-mix(in_oklab,var(--foreground)_80%,transparent)]";
+/** `cell`: a grid cell's value. Its line is the box, an even 22px that a 36px row holds, so no half pixel lifts
+ * the words and no row grows. */
+const CELL =
+  "h-5.5 rounded-segment ps-1.5 pe-2 has-data-[slot=inline-chip-avatar]:ps-1.5 align-middle leading-5.5 font-normal [&_svg[data-icon-tone]]:opacity-100";
 const MUTED_TONE =
   "bg-muted font-normal [--inline-chip-ink:var(--muted-foreground)]";
 
@@ -637,6 +641,13 @@ export interface InlineChipProps extends Omit<
    * @default false
    */
   plain?: boolean;
+  /**
+   * The chip is a grid cell's own value, not a word in running text: the values' regular weight, a
+   * 22px box centred on the row, so its words stand on the line of the cells beside it. A glyph
+   * with a colour of its own (`data-icon-tone`) keeps it whole.
+   * @default false
+   */
+  cell?: boolean;
   /**
    * The record's key before the label (a task's `#889`), in mono, muted, 4px to the label.
    * @default undefined
@@ -813,6 +824,7 @@ export function InlineChip({
   label: storedLabel,
   icon: iconProp,
   plain = false,
+  cell = false,
   recordKey,
   targetId = "",
   href: hrefProp,
@@ -1104,6 +1116,7 @@ export function InlineChip({
           muted ? MUTED_TONE : self ? SELF_TONE : RECORD_TONE,
           plain && PLAIN,
           plain && !muted && !self && PLAIN_INK,
+          cell && CELL,
           className,
         ),
     ...(blocked ? withoutIdentifying(props) : props),

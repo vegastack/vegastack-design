@@ -11,6 +11,7 @@ import {
   dateRangeForPreset,
   FilterChip,
   FilterRow,
+  FilterToggleChip,
   ListFacet,
   PeopleFacet,
   useAiFilterApplied,
@@ -27,6 +28,7 @@ test("Clear hands focus to + Filter when the chips it removes held the first pla
   function Harness() {
     const [chips, setChips] = React.useState<FilterRowChip[]>([
       { id: "s", label: "Status", value: "Open", onRemove: () => {} },
+      { id: "o", label: "Owner", value: "Sam", onRemove: () => {} },
     ]);
     return (
       <FilterRow
@@ -262,6 +264,32 @@ test("a facet toggles values, pins the selected ones and clears from its own dro
   ).toBe("unset");
 });
 
+test("a facet chip shows one ▾, whether its list is short or searched", async () => {
+  const many = Array.from({ length: 12 }, (_, i) => ({
+    id: `s${i}`,
+    name: `Status ${i}`,
+  }));
+  for (const items of [STATUSES, many]) {
+    const screen = await render(
+      <ListFacet<Status>
+        label="Status"
+        items={items}
+        value={null}
+        onValueChange={() => {}}
+        itemToKey={(s) => s.id}
+        itemToStringLabel={(s) => s.name}
+        isItemEqualToValue={(a, b) => a.id === b.id}
+        searchLabel="Search statuses"
+      />,
+    );
+    const shown = [
+      ...screen.container.querySelectorAll('[data-slot="list-facet"] svg'),
+    ].filter((svg) => svg.getClientRects().length > 0);
+    expect(shown).toHaveLength(1);
+    await screen.unmount();
+  }
+});
+
 test("PeopleFacet: the people picker under a facet chip", async () => {
   const people: PeoplePickerOption[] = [
     { id: "u1", name: "Asha Rao", email: "asha@acme.com" },
@@ -324,47 +352,144 @@ test("a chip with an editor opens it in place and returns focus on Escape (DS-36
   expect(onEditorOpenChange).toHaveBeenLastCalledWith(false);
 });
 
-test("a row chip mounts closed, has no ×, and clears from its own dropdown (DS-36)", async () => {
-  const onRemove = vi.fn();
-  const screen = await render(
-    <FilterRow
-      chips={[
-        {
-          id: "status",
-          label: "Status",
+test("a row chip mounts closed; its × removes it and the focus goes to the next ×", async () => {
+  function Harness() {
+    const [ids, setIds] = React.useState(["status", "owner"]);
+    return (
+      <FilterRow
+        chips={ids.map((id) => ({
+          id,
+          label: id === "status" ? "Status" : "Owner",
+          operator: "is",
           value: "Open",
-          editor: <p>Status editor</p>,
-          onRemove,
-        },
-      ]}
+          editor: <p>{id} editor</p>,
+          onRemove: () => setIds((all) => all.filter((other) => other !== id)),
+        }))}
+      />
+    );
+  }
+  const screen = await render(<Harness />);
+  // Nothing opens by itself; the chip reads "Status is Open".
+  await expect
+    .element(screen.getByRole("button", { name: "Status is Open" }))
+    .toHaveAttribute("aria-expanded", "false");
+  await screen.getByRole("button", { name: "Clear Status" }).click();
+  await expect
+    .poll(() => document.activeElement?.getAttribute("aria-label"))
+    .toBe("Clear Owner");
+  expect(screen.container.textContent).not.toContain("Status");
+});
+
+test("Clear shows from two items, sorts counted; with a saved view, only while it's changed", async () => {
+  const sort = {
+    id: "due",
+    label: "Due",
+    direction: "asc" as const,
+    onRemove() {},
+  };
+  const chip = { id: "s", label: "Status", value: "Open", onRemove() {} };
+  const clear = () =>
+    document.querySelector('[data-slot="filter-row-clear"]') != null;
+  const view = { onSave() {} };
+  const screen = await render(<FilterRow chips={[chip]} onClear={() => {}} />);
+  expect(clear()).toBe(false);
+  await screen.rerender(
+    <FilterRow chips={[chip]} sorts={[sort]} onClear={() => {}} />,
+  );
+  expect(clear()).toBe(true);
+  await screen.rerender(
+    <FilterRow
+      chips={[chip]}
+      sorts={[sort]}
+      onClear={() => {}}
+      saveView={{ ...view, changed: false }}
     />,
   );
-  // Nothing opens by itself.
-  await expect
-    .element(screen.getByRole("button", { name: "Status: Open" }))
-    .toHaveAttribute("aria-expanded", "false");
+  // Saved: the chips alone, no Clear and no Save view.
+  expect(clear()).toBe(false);
   expect(
-    screen.container.querySelector('[data-slot="chip-remove"]'),
+    document.querySelector('[data-slot="filter-row-save-view"]'),
   ).toBeNull();
-  await screen.getByRole("button", { name: "Status: Open" }).click();
-  await expect.element(screen.getByText("Status editor")).toBeVisible();
-  await page.getByRole("button", { name: "Clear Status" }).click();
-  expect(onRemove).toHaveBeenCalledOnce();
+  await screen.rerender(
+    <FilterRow
+      chips={[chip]}
+      sorts={[sort]}
+      onClear={() => {}}
+      saveView={{ ...view, changed: true }}
+    />,
+  );
+  expect(clear()).toBe(true);
+  expect(
+    document.querySelector('[data-slot="filter-row-save-view"]'),
+  ).not.toBeNull();
+});
+
+test("Save view reports what was chosen: for everyone, personal, copy link, reset", async () => {
+  // A wide window: the menu is a dropdown (a phone's is a sheet with the same rows).
+  await page.viewport(1280, 800);
+  onTestFinished(() => page.viewport(414, 896));
+  const seen: string[] = [];
+  const screen = await render(
+    <FilterRow
+      chips={[{ id: "s", label: "Status", value: "Open", onRemove() {} }]}
+      saveView={{
+        changed: true,
+        onSave: (audience) => {
+          seen.push(audience);
+        },
+        onCopyLink: () => seen.push("copy-link"),
+        onReset: () => seen.push("reset"),
+      }}
+    />,
+  );
+  for (const [item, expected] of [
+    ["Save for everyone", "everyone"],
+    ["Save as personal view", "personal"],
+    ["Copy link", "copy-link"],
+    ["Reset", "reset"],
+  ] as const) {
+    await screen.getByRole("button", { name: "Save view" }).click();
+    await page.getByRole("menuitem", { name: item }).click();
+    expect(seen.at(-1)).toBe(expected);
+  }
+  expect(seen).toEqual(["everyone", "personal", "copy-link", "reset"]);
+});
+
+test("without the right to change the view for everyone, Save view offers only a personal view", async () => {
+  // A wide window: the menu is a dropdown (a phone's is a sheet with the same rows).
+  await page.viewport(1280, 800);
+  onTestFinished(() => page.viewport(414, 896));
+  const screen = await render(
+    <FilterRow
+      chips={[{ id: "s", label: "Status", value: "Open", onRemove() {} }]}
+      saveView={{ changed: true, canSaveForEveryone: false, onSave() {} }}
+    />,
+  );
+  await screen.getByRole("button", { name: "Save view" }).click();
+  await expect
+    .element(page.getByRole("menuitem", { name: "Save as personal view" }))
+    .toBeVisible();
+  expect(document.querySelector('[data-action="everyone"]')).toBeNull();
 });
 
 test("opening the toolbar's filter row opens nothing; Clear clears and closes the row", async () => {
   const onClear = vi.fn();
   function Harness() {
     const [status, setStatus] = React.useState<Status | null>(STATUSES[0]!);
+    const [chips, setChips] = React.useState<FilterRowChip[]>([
+      { id: "o", label: "Owner", value: "Sam", onRemove() {} },
+    ]);
     return (
       <ListToolbar
         aria-label="Controls"
         filterRow={
           <FilterRow
             addFilter={<button type="button">More</button>}
+            chips={chips}
             onClear={() => {
               onClear();
               setStatus(null);
+              setChips([]);
             }}
             facets={
               <ListFacet<Status>
@@ -393,14 +518,18 @@ test("opening the toolbar's filter row opens nothing; Clear clears and closes th
   await vi.waitFor(() =>
     expect(row().contains(document.activeElement)).toBe(true),
   );
+  // Nothing shows: a short facet's plain Select may hold its list mounted, closed and unseen.
   expect(
-    document.querySelector('[role="listbox"], [role="dialog"]'),
-  ).toBeNull();
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        '[role="listbox"], [role="dialog"]',
+      ),
+    ].filter((popup) => popup.checkVisibility()),
+  ).toEqual([]);
   // Clear: the twin of + Filter, icon included.
   const clear = document.querySelector<HTMLElement>(
     '[data-slot="filter-row-clear"]',
   )!;
-  expect(clear.querySelector("svg")).not.toBeNull();
   clear.click();
   expect(onClear).toHaveBeenCalledOnce();
   await vi.waitFor(() => expect(row().inert).toBe(true));
@@ -445,4 +574,83 @@ test("FilterRow aiFacets marks those facets ✦ and reports a member's change", 
   await screen.getByRole("button", { name: /Due: Overdue/ }).click();
   await page.getByRole("button", { name: "Clear Due" }).click();
   expect(onAiFacetEdit).toHaveBeenCalledWith("Due");
+});
+
+test("an on/off chip counts as set while on: the Filter tool shows its dot, and pressing again clears it", async () => {
+  function Harness() {
+    const [on, setOn] = React.useState(false);
+    return (
+      <ListToolbar
+        filter={{ defaultOpen: true }}
+        filterRow={
+          <FilterRow
+            facets={
+              <FilterToggleChip
+                label="Include deactivated"
+                pressed={on}
+                onPressedChange={setOn}
+              />
+            }
+          />
+        }
+      />
+    );
+  }
+  const screen = await render(<Harness />);
+  const chip = screen.getByRole("button", { name: "Include deactivated" });
+  const dot = () =>
+    document
+      .querySelector('[data-slot="list-toolbar-filter"]')!
+      .hasAttribute("data-dot");
+  await expect.element(chip).toHaveAttribute("aria-pressed", "false");
+  expect(dot()).toBe(false);
+  await chip.click();
+  await expect.element(chip).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(dot).toBe(true);
+  await chip.click();
+  await expect.poll(dot).toBe(false);
+});
+
+test("a changed view keeps the second row with no filter left, so Save view and Reset stay in reach", async () => {
+  await page.viewport(1280, 800);
+  function Harness() {
+    const [chips, setChips] = React.useState(["Ordered"]);
+    return (
+      <ListToolbar
+        filter={{ menu: (trigger) => trigger }}
+        filterRow={
+          <FilterRow
+            chips={chips.map((value) => ({
+              id: value,
+              label: "Status",
+              value,
+              onRemove: () => setChips([]),
+            }))}
+            // The saved view had the filter: removing it changes the view.
+            saveView={{ changed: chips.length === 0, onSave: () => {} }}
+          />
+        }
+      />
+    );
+  }
+  const screen = await render(<Harness />);
+  await screen.getByRole("button", { name: "Clear Status" }).click();
+  await expect
+    .element(screen.getByRole("button", { name: "Save view" }))
+    .toBeVisible();
+  expect(
+    document
+      .querySelector('[data-slot="list-toolbar-filter-row"]')!
+      .hasAttribute("inert"),
+  ).toBe(false);
+  // Alone, it starts on the row's edge: the empty chips' box takes no room and no gap.
+  expect(
+    screen
+      .getByRole("button", { name: "Save view" })
+      .element()
+      .getBoundingClientRect().left,
+  ).toBe(
+    document.querySelector('[data-slot="filter-row"]')!.getBoundingClientRect()
+      .left,
+  );
 });

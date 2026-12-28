@@ -4,6 +4,7 @@ import { type ReactNode, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
+  Building2,
   ChevronDown,
   CircleDot,
   Hash,
@@ -22,7 +23,19 @@ import {
 } from "@/components/ui/data-grid";
 import { ActionBarButton } from "@/components/ui/action-bar";
 import { Button } from "@/components/ui/button";
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
+import { InlineChip } from "@/components/ui/inline-chip";
+import {
+  DropdownMenuCheckboxItem,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { StatusChip, type StatusOption } from "@/components/ui/status-chip";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -608,6 +621,7 @@ interface Sample {
   name: string;
   status: string;
   qty: number;
+  note?: string;
 }
 
 const SAMPLES: Sample[] = Array.from({ length: 8 }, (_, index) => ({
@@ -615,10 +629,17 @@ const SAMPLES: Sample[] = Array.from({ length: 8 }, (_, index) => ({
   name: `Sample request ${index + 1}`,
   status: ["Requested", "Sent", "Received", "Closed"][index % 4]!,
   qty: (index + 1) * 2,
+  note: [
+    "Two colours, matt",
+    "Send it with the brochure and call once it has arrived, before Friday if the carrier allows",
+    "",
+    "Return the box",
+  ][index % 4]!,
 }));
 
 export function dataGridCells(): ReactNode {
   const [rows, setRows] = useState(SAMPLES);
+  const [wrap, setWrap] = useState(true);
   const [history, setHistory] = useState<Sample[][]>([]);
   const [future, setFuture] = useState<Sample[][]>([]);
   const apply = (next: Sample[]) => {
@@ -655,6 +676,22 @@ export function dataGridCells(): ReactNode {
       numeric: true,
       // A pasted cell's exact number when the source had one, else its text read as a number.
       parse: (cell) => cell.number ?? Number(cell.text.replace(/,/g, "")),
+    },
+    {
+      key: "note",
+      header: "Note",
+      width: 220,
+      wrap,
+      editable: { type: "text" },
+      headerMenu: (
+        <DropdownMenuCheckboxItem
+          indicator="switch"
+          checked={wrap}
+          onCheckedChange={setWrap}
+        >
+          Wrap text
+        </DropdownMenuCheckboxItem>
+      ),
     },
   ];
   return (
@@ -1185,6 +1222,127 @@ export function dataGridPage(): ReactNode {
           value: {},
           onValueChange: () => {},
         }}
+      />
+    </Wrapper>
+  );
+}
+
+const COMPANIES: Record<string, string> = {
+  "Acme Studio": "14 days",
+  "Halo Hotels": "7 days",
+  "North Pier": "30 days",
+};
+const ORDERS = [
+  { id: "1", item: "Pendant lights", company: "Halo Hotels" },
+  { id: "2", item: "Oak desk", company: "Acme Studio" },
+  { id: "3", item: "Wool rugs", company: "" },
+];
+type Order = (typeof ORDERS)[number];
+const COMPANY_GLYPH = (
+  <Building2 aria-hidden data-icon-tone="" className="text-tag-orange-text" />
+);
+
+function CompanyEditor({
+  value,
+  commit,
+  cancel,
+}: {
+  value: string;
+  commit: (value: string) => void;
+  cancel: () => void;
+}) {
+  const picked = useRef(false);
+  return (
+    <Combobox
+      defaultOpen
+      items={Object.keys(COMPANIES)}
+      defaultValue={value || null}
+      // Emptying the search is no pick.
+      onValueChange={(next) => {
+        if (!next) return;
+        picked.current = true;
+        commit(next);
+      }}
+      onOpenChange={(open) => {
+        if (!open && !picked.current) cancel();
+      }}
+    >
+      <ComboboxInput autoFocus showTrigger={false} aria-label="Company" />
+      <ComboboxContent>
+        <ComboboxEmpty>No company with that name</ComboboxEmpty>
+        <ComboboxList>
+          {(name: string) => (
+            <ComboboxItem key={name} value={name}>
+              {name}
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  );
+}
+
+/** A link to another table's rows, and a field shown from there. */
+export function dataGridLinkedFields(): ReactNode {
+  const [orders, setOrders] = useState(ORDERS);
+  const columns: DataGridColumn<Order>[] = [
+    { key: "item", header: "Item", icon: <Type />, width: 180 },
+    {
+      key: "company",
+      header: "Company",
+      icon: COMPANY_GLYPH,
+      width: 200,
+      render: (order) =>
+        order.company ? (
+          <InlineChip
+            cell
+            kind="company"
+            icon={COMPANY_GLYPH}
+            label={order.company}
+          />
+        ) : null,
+      editable: {
+        type: "custom",
+        floating: { size: "picker", dismissOnPress: true, bare: true },
+        render: ({ value, commit, cancel }) => (
+          <CompanyEditor
+            value={String(value ?? "")}
+            commit={commit}
+            cancel={cancel}
+          />
+        ),
+      },
+    },
+    {
+      key: "lead",
+      header: "Lead time",
+      icon: <Hash />,
+      iconEnd: COMPANY_GLYPH,
+      width: 150,
+      accessor: (order) => COMPANIES[order.company],
+      render: (order) => (
+        <span className="text-muted-foreground">
+          {COMPANIES[order.company]}
+        </span>
+      ),
+    },
+  ];
+  return (
+    <Wrapper className="block">
+      <DataGrid<Order>
+        aria-label="Orders"
+        columns={columns}
+        data={orders}
+        getRowId={(order) => order.id}
+        editing="floating"
+        columnPicker={false}
+        onCellCommit={(row, key, value) =>
+          setOrders((now) =>
+            now.map((order) =>
+              order.id === row.id ? { ...order, [key]: value } : order,
+            ),
+          )
+        }
       />
     </Wrapper>
   );

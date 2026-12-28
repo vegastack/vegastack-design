@@ -1,5 +1,227 @@
 # @vegastack/ui
 
+## 0.222.0
+
+### Minor Changes
+
+- [#1349](https://github.com/vegastack/vegastack-design/pull/1349) [`40d3460`](https://github.com/vegastack/vegastack-design/commit/40d3460107be4da63e455302e979c18aa6fe40e9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 `DataGrid`: linked fields
+
+  - `iconEnd` on a column: an icon after its name, for where the values come from. A long name is cut before it.
+  - `editable.floating.bare` (`FloatingCellEditor bare`): a `ComboboxInput` or an `Input` that is a cell's editor draws no second frame inside the cell's, and its words start where the cell's do.
+  - `InlineChip cell`: a chip that is a cell's own value has the values' regular weight and stands on their line. `FieldCell`'s links in a grid use it.
+  - `DialogContent over="content"` (and `ResponsiveDialogContent`): in a `Shell`, the dialog and its scrim stand over the page alone; `xl` is 804px wide there.
+  - In a `page` grid a column's name has one size with or without a menu or a sort button, so a new column doesn't move once it is added.
+  - What opens from a cell in the floating editor (a calendar, a list of options, an address) stands 3px from it in every row height. `SearchableSelect` and a searchable `Select` take `contentSideOffset` for that.
+  - `DataGrid`: in a column too narrow for its header, the type icon goes first and then `iconEnd`; the name and the sort arrow stay.
+  - `DisplayMenu` `columns.limit`: the most fields a view shows ("Up to 3 fields"). At the limit the others are held until one is turned off.
+  - `DisplayMenu` `group.then`: a second field to group by, "Then by", inside the first.
+  - `DataGrid` `loading`: the skeleton rows have the height and the inset of the loaded ones in every layout and `rowHeight`, so the page doesn't move when the rows arrive.
+  - `TableSkeleton` `rowHeight`: a `DataGrid`'s row height and inset, for a placeholder where a grid follows.
+  - `TruncatedText`: an `EditableCell` that is a page's title (`variant="heading"`) no longer gets an empty second line under it.
+
+### Patch Changes
+
+- [#1349](https://github.com/vegastack/vegastack-design/pull/1349) [`40d3460`](https://github.com/vegastack/vegastack-design/commit/40d3460107be4da63e455302e979c18aa6fe40e9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 `ListFacet`: a chip whose short list opens as a plain `Select` shows one arrow, not two.
+
+- [#1349](https://github.com/vegastack/vegastack-design/pull/1349) [`40d3460`](https://github.com/vegastack/vegastack-design/commit/40d3460107be4da63e455302e979c18aa6fe40e9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 `DataList`: while the next page loads, the rows already there stay in place. On a touch phone a grey row's checkbox cell is hidden as the loaded rows' is, so it keeps its column, and the grey bars (`SkeletonRows` `fit`) fill their cells without widening a column.
+
+- [#1349](https://github.com/vegastack/vegastack-design/pull/1349) [`40d3460`](https://github.com/vegastack/vegastack-design/commit/40d3460107be4da63e455302e979c18aa6fe40e9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 `ListToolbar`: on a phone the main button is 44px only while it floats; in the row it keeps its size, so a split button no longer has a line hanging out of it.
+
+- [#1349](https://github.com/vegastack/vegastack-design/pull/1349) [`40d3460`](https://github.com/vegastack/vegastack-design/commit/40d3460107be4da63e455302e979c18aa6fe40e9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **Every field has the same edge in dark.** `Input`, `Textarea`, `InputGroup` and the field look of `Select`, `DatePicker`, `DateTimePicker`, `PeoplePicker` and `Select search` now stop their fill at the edge (`bg-clip-padding`, as `Button` already did). Dark's edge is a translucent white, so a fill under it made a text field's edge brighter than a picker's beside it. Hover, focus and invalid keep their border tokens and what they mean, and light looks the same.
+
+  - On a touch screen the words in `DatePicker`, `DateTimePicker` and `PeoplePicker` triggers at the default size are 16px, as in `Input`, `Select` and `Select search` there. `size="sm"` (filters, toolbars, rows) keeps 14px, and so do the ghost, flat and chip looks of the date and people pickers.
+  - `IllustrationPicker` shows three rows and part of the fourth, under the edge fade, so you can see that it scrolls.
+
+## 0.221.0
+
+### Minor Changes
+
+- [#1348](https://github.com/vegastack/vegastack-design/pull/1348) [`8fe7229`](https://github.com/vegastack/vegastack-design/commit/8fe7229745cbafa219b170a9c048c595441a023e) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **Nothing typed is lost, and an AI edit of the words you select.** What you already use keeps working; new props are optional.
+
+  - `TextEdit`'s text from the server can't be typed into before the editor is live. A press made then carries over, with the caret where it landed.
+  - `CommentBox layout="edit"`: Escape leaves the edit and keeps changed words; only Cancel throws them away.
+  - The searchable `Select`, a list's toolbar in `PageHeader` and the reactions' feedback menu stay as they are while their code loads, and try again on the next press if it couldn't be fetched. `RecordPanel` leaves the focus alone when a field inside it has it.
+  - `TextEdit`: `bubbleLead` puts a host action first in the selection bar, the dock and the phone's bar; `TextEditAction` draws host actions, with `accent` for the one that stands out (lavender, solid purple while its menu is open); `bubblePlacement="below"` floats the bar under the selection at its left edge; `toolbar="actions"` gives a touch screen a bar of actions (the lead, Copy, Comment, then `bubbleActions`). The selection stays drawn while a menu it opened has the focus, and Alt+F10 moves into its bar.
+  - A suggestion the person asked for (`asked: true`) has the larger bar 13px under its words, runs along the bottom on a phone, and shows Stop while its words come (answered as `undo`). Without `asked` a suggestion keeps its bar and behaves as before, and never shows Stop; its new words' ground is the full line high and paler. Any suggestion keeps its actions quiet beside Undo and Keep and marks words to check with `check`.
+  - `DropdownMenu density="comfortable"` (34px rows, 10px inside, a wide soft shadow); `DropdownMenuInput` takes `trailing` (a mic) and `tone="accent"` (6px over the rows).
+  - `ComposerInput textSize`, `Composer flat`, `ComposerIconButton tooltipSide`. `SortableList handleSide="end"`, with its × the handle's size there (other lists keep the 24px ×). `Toggle variant="quiet"` presses onto the muted grey, for a white ground.
+  - Changed for everyone: an empty Composer's Send is a paler disc with a grey arrow; selected words in `TextEdit` are a pale blue under their own ink, the full line high, also while a menu they opened has the focus; every filled `Button` (black, grey, accent) paints to its edge, so filled and outlined buttons side by side are one height (the composer's round buttons too, 2px larger), and outlined buttons in dark have a slightly brighter line; the selection's bar may stand flush with the text column's edge (it kept 8px); on touch the handle of a `SortableList` takes no extra room at the end of its row; an `EditableCell` value rendered on the server shows that it is waiting until it is live and opens where it was pressed.
+  - A pasted line of Markdown goes in at the caret, inside the sentence. A full stop or comma typed after a chip takes the chip's space. The `@` menu's field step fills a phone's sheet.
+  - Words: Create task, Name only, Search fields, Reply…, Contents, Discard recording, No matches, Whole words, Not a valid pattern, Mark task as done, Highlighted note, Collapsible section, and plainer messages for a file that can't be read and an undo that can't be done.
+  - `TruncatedText`: an editable page title has no empty second line under it.
+  - `add-filter-menu` no longer brings `filter-builder` into every list: `FilterBuilderHeadContext` now lives in `list-toolbar-context` (about 16 KB less per list page).
+
+### Patch Changes
+
+- Updated dependencies [[`8fe7229`](https://github.com/vegastack/vegastack-design/commit/8fe7229745cbafa219b170a9c048c595441a023e)]:
+  - @vegastack/design@0.61.0
+
+## 0.220.0
+
+### Minor Changes
+
+- [#1343](https://github.com/vegastack/vegastack-design/pull/1343) [`8b43b13`](https://github.com/vegastack/vegastack-design/commit/8b43b13abbf34a56e50da366247bdbe76a64c970) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 `DataGrid`: a × empties a cell in place, and text wraps per column
+
+  - The cell under the pointer, the focused one and the open one show a × that empties that cell alone (`clearable` on a column takes it away or decides per row). Not where one may only read.
+  - The current cell has a thin grey line instead of the thick blue one, at rest and while it is edited.
+  - `wrap` on a column: its text runs over up to six lines, the row grows, `rowHeight` is the least. The other cells stay on the first line, and nothing jumps when rows above turn out taller.
+  - `DropdownMenuCheckboxItem`: `indicator="switch"`. `FloatingCellEditor`: `onClear`, `clearLabel`, `clearAt`, `firstLine`. `TruncatedText`: `TextLinesProvider`.
+  - `FieldCell`: a choice's list no longer ends in "Clear selection" where the × is; on touch the drag handle no longer covers the first letter of a long text.
+  - Hovering never changes a value that fits: without room beside it, a cell under the pointer shows no × (the current cell keeps it), and `ContactValue`'s Copy gives way before the ×. Copy is drawn whole in a cell.
+  - A value ends before the ×; a number has it at its start and keeps its place when it opens. A cut text in a grid never unfolds under a tap: the tap opens its editor.
+  - A cell at the edge comes into view whole before it opens, and its editor stands where the value does.
+  - On a phone the calendar and the address form no longer make the page wider than the window. `AddressInput` asks for the postal code beside the city.
+  - `DateTimePicker`: `onOpenChange` gets Base UI's event details too, as `DatePicker`'s does. A column's menu is 288px wide.
+
+## 0.219.0
+
+### Minor Changes
+
+- [#1339](https://github.com/vegastack/vegastack-design/pull/1339) [`6171daa`](https://github.com/vegastack/vegastack-design/commit/6171daa2e98ff798d02374b16ede2c37bed7d402) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **One header for every list and table.** The views lead the row, and Search, Filter, Sort and View options follow as quiet icons before the page's primary. A set tool carries a dot, and its count is in its tooltip ("Filter (2)") and its accessible name; the number no longer shows on the button.
+
+  - `ListToolbar` `filter.menu`: Filter opens the page's filter menu (it receives the Filter button as its trigger). The filter row then shows only while a filter or sort is set and goes with the last chip; the first row never moves.
+  - `FilterRow`: chips read "Status is Ordered" (`operator`) and carry their ×; the focus moves to the next ×, and back to Filter after the last one. New `sorts` ("↑ Due ×") and `saveView` (Save view with Save for everyone, Save as personal view, Copy link and Reset, shown while the view is changed; `canSaveForEveryone: false` offers only a personal view). Chips that don't fit fold into "+2" on a wide screen; on a phone they scroll and Save view stays at the end. Clear is a text button, shown from two items.
+  - `ListToolbar` `answer` and the new `ListToolbarAnswer`: the answer to a question asked in the search, one line above the rows. `search.pending` shows a spinner in the field (`SearchInput` `pending`).
+  - An open inline search is 280px wide. The views keep their places beside it, and only those without room fold into "+2" (`ScopeTabs` in a toolbar folds with `overflow="rest"` by default, also at rest with many views); the field covers them only when not even the current view fits. A question in the search (`suggestion.isQuestion`) shows its Ask row highlighted, and Enter asks.
+  - On a phone: the views are one filled 36px menu with New view inside it, the tools are 36px, and an open search takes the whole 40px row until it closes.
+  - A view that differs from what is saved keeps the filter row open, also with no filter left, so Save view and Reset stay in reach.
+  - New `FilterToggleChip`: an on/off filter in the row ("Include deactivated"), set while on.
+  - On a phone, `ListToolbarPopover`'s sheet has one head. A page drilled into (`ListToolbarDrillHeader`) sets its title and ‹, and gives the head back when it goes; what stands at the head's end (Clear, Done) is a `ListToolbarSheetAction`, which belongs to the page it came in on. With `filter.menu`, the filter row's Clear stands in the Filter sheet's head and the row draws none on a phone; without a filter menu the row keeps its Clear.
+  - `DisplayMenu` is "View options" by default. Fields are rows with the field's icon and a switch, with `columns.onAdd` for New field; new `group` (Group as its own page, `lead` for a board) and `pages` (what a view adds, such as a calendar's Date and Colour). Row height is a segmented choice.
+  - `search.suggestion` takes a list of offers ("Ask about this table", "Go to Due"): the first is highlighted, ↑ ↓ move, Enter takes the highlighted one, Escape hides them. One offer works as before.
+  - A `DisplayMenu` page takes `select` (`DisplayMenuSelect`): a named select row, the same as Group's, that opens its options with the chosen one checked.
+  - A set tool's dot hangs on its icon, the same distance at every button size.
+  - On a phone, a drawer head with an action (or the sheet's back button) is as tall as one without: the title stays in place between a sheet and its pages.
+  - A dropdown menu's separator reaches the menu's edges: its scroller no longer clips the line 5px short.
+
+- [#1339](https://github.com/vegastack/vegastack-design/pull/1339) [`6171daa`](https://github.com/vegastack/vegastack-design/commit/6171daa2e98ff798d02374b16ede2c37bed7d402) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 **Table menus follow one dropdown standard, and Advanced filter is a condition list.** Every select, combobox, menu and popover opens in 100ms. A list shows a search row from nine options on, exactly ten whole rows (28px, 44px on touch) and then scrolls. While it loads it keeps that height. On touch a menu hides its key shortcuts and a row led by a plus starts on the line of the rows above it.
+
+  - `FilterBuilder` is one condition list. A head with `title` and **Match all | Match any** (from two conditions on). One row per condition in even columns, with a ⋯ menu (Duplicate, Turn into group, Ungroup) and an × always shown. A foot with **Add condition** and your `actions`. `emptyState` replaces the rows while there are none. New groups go one level deep; saved deeper groups open whole and stay editable. Below 448px the rows become summaries that open an edit page (Field, Condition, Value, Duplicate, Turn into group, Remove), each group keeping its Match switch. A value no longer in the options stays chosen until removed. `labels.addGroup` is no longer used.
+  - `AddFilterMenu` searches all fields, shows each field's values in place and applies them at once, with Advanced filter at the foot. New: `trigger`, and on a field `section`, `summary`, `operators`, `operator` and `onOperatorChange`. New parts: `FilterValueList` (checks or checkboxes, extra rows, loading, Try again) and `FilterValueInput`. The search reads "Search fields", or "Filter by…" while the AI filter is on.
+  - `SortBuilder`: `SortField.directions` is removed; every field reads Ascending and Descending. With nothing sorted it is the field list. With sorts there is one row per field (direction, ×), a grip from two rows on, and **Add sort** and **Clear** (from two rows) at the foot.
+  - `SearchableSelect` shows its search row from nine options, with `defaultSearch`, while loading, paging or failed (`searchable` still decides when set); once shown it stays until the list closes. A shorter list is a plain Select with the full keys. On a phone (a phone's width and a finger) it opens as a bottom sheet with ×, its name and Clear; `inline` draws the list in place, as Advanced filter's phone pages do. `clearOption` keeps its clear row. Every head shows the same loading, failed and paging states, also with `searchable={false}`; a failed load waits for Try again. In a sheet the form control stays in the form (posts under `name`, honours `required`). A value the list no longer holds stays chosen until removed.
+  - `PopoverContent` takes `collisionBoundary="page"`, which keeps a panel inside the page and off the side navigation.
+  - `select` exports `OptionSkeletons`, `LIST_VISIBLE_ROWS` and `LIST_SEARCH_FROM`. On touch the default-size trigger's words are 16px.
+  - `PanelList` scrolls after ten whole rows.
+  - New utility `scrollbar-shown`: a list past ten rows shows its thin bar at rest, also with macOS overlay bars.
+  - `FilterBuilderLabels`, `SortBuilderLabels` and `AddFilterMenuLabels` members added in this release are optional.
+  - `ListToolbarPopover` takes `anchor` (its `trigger` is optional), and so does `AddFilterMenu`: a table column's own menu opens Filter or Sort beside it with `open` and `onOpenChange`.
+  - On a phone, a list of several choices draws a checkbox before each option. A sheet keeps its height while you type, says when nothing matches in a 44px row, and its Try again is a 44px target. Nothing in a phone sheet reaches past its edges.
+  - Add condition and Add sort read at 12px medium. At narrow widths a group stands 8px inside its panel and its Add condition is as large as the rows.
+  - **Every phone menu and list changes:** a row under a finger (`touch-row`: menus, selects, comboboxes, command lists, the filter menu) now reads at 16px, not 17px (A11Y-24).
+  - **Every segmented switch changes:** `ToggleGroup variant="segmented"` (Match all | Match any, Layout, Row height) reads at 12px medium with a mouse; under a finger it stays 16px.
+  - On a phone, a field's page, Advanced filter and each condition page show **Done** at the end of the sheet's one head; it closes the sheet with the choices already applied. A page inside a page (a condition, its value) takes the head over and gives it back on ‹. New: `ListToolbarDrillHeader` `sheetAction` and `useInListToolbarSheet()`. A page's search row in a toolbar sheet reaches the sheet's edges, Filter's too (`PanelSearch` carries `data-panel-search`, kept when a caller renames its slot); a condition page still loading hands the keys to the sheet head's ‹.
+  - `SearchableSelect`: one list of options feeds rows, search, the add row, Select all, counts and the empty line, so a kept chosen value is never offered to be created again and Select all clears it. `SortBuilder`: a direction waiting for the host's row gives way to any press or focus elsewhere.
+  - New `ListToolbarSheetDone` (Done, closes the sheet) and `ListToolbarSheetClear` (Clear; the keys go to the page's search while the sheet stays open), the head actions of a phone sheet. `AddFilterMenu`'s pages use Done, and a host's own drilled-in page gets the same with `sheetAction={<ListToolbarSheetDone />}`.
+  - `SortBuilder` in a phone's sheet: the sheet's title is the only "Sort", **Clear** stands at the head's end while a sort is set (a page's title and ‹ stay as they are), the rows show the field's name without its icon and the direction in grey, Add sort is one more row with no line over it, and its field list is a drilled-in page ("‹ Add sort") whose icons are 16px.
+  - `ScopeTabs`: in a phone's views menu the icons are 16px and each view's name starts where "New view" does.
+  - Panel rows (`panelRowClasses`) keep their touch target inside the 44px row, so a list of them no longer scrolls by a few pixels on a phone (View options › Fields, Group).
+  - The touch-row rule is written once at 16px: the A11Y-24 lines in the menu, select, combobox, command, menubar and filter-menu docs, and the touch-target test, now say 16px (height 44px and whole words unchanged). The component contracts' copy lists match what the parts say now (View options, Sort, Choose a value, No results found, Done, Clear, Save view and the rest).
+
+### Patch Changes
+
+- Updated dependencies [[`6171daa`](https://github.com/vegastack/vegastack-design/commit/6171daa2e98ff798d02374b16ede2c37bed7d402)]:
+  - @vegastack/design-tokens@0.60.0
+  - @vegastack/design@0.60.0
+
+## 0.218.0
+
+### Minor Changes
+
+- [#1347](https://github.com/vegastack/vegastack-design/pull/1347) [`6d892db`](https://github.com/vegastack/vegastack-design/commit/6d892db8571cf98efdc00e613816bc50d15a28de) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **A page's comments can stand beside its text.** New looks for it; what you already use stays as it is.
+
+  - `CommentThread variant="panel"` fills a card of its own: every comment in one column with a 26px face and no lines, and a grey pill that says "Reply", with an @ button when the thread has `composer.mentions`. With a height limit only the comments scroll, so the reply box is always in sight, and so is a reply just posted.
+  - `CommentPopover variant="panel"` is 364px wide with 20px corners and a wide, soft shadow. With `side="inline-end"` it stands beside the words and moves up only as far as the window needs. `CommentPopoverHeader` is its head, and `sideOffset` the space to the text.
+  - `CommentComposer variant="quiet"` is a grey 40px pill at rest.
+  - `PopoverContent size="panel"` (392px), `PopoverTitle size="lg"` and `ScopeTabs variant="pill"` make the list of comments; `surface-chrome chrome-clear` is the glass of the button that opens it.
+
+  Commented words now lie on amber, the new `comment-mark` token, in light and dark. Those of the open thread (`activeAnnotationId`) are clearly stronger than the others and always in the page's ink.
+
+- [#1347](https://github.com/vegastack/vegastack-design/pull/1347) [`6d892db`](https://github.com/vegastack/vegastack-design/commit/6d892db8571cf98efdc00e613816bc50d15a28de) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **A part that can't load no longer blanks the page.** When the code of the calendar (`DatePicker`, `DateRangePicker`, `FilterRow`, `MilestoneList`) or of the `TextEdit` editor couldn't be fetched, the whole page went away with everything typed on it. Now "Couldn’t load the calendar" stands in its place with **Try again**. An editor's text stays readable, and what was typed meanwhile goes in once it loads. `loadPart` does the same for your own parts.
+
+### Patch Changes
+
+- [#1347](https://github.com/vegastack/vegastack-design/pull/1347) [`6d892db`](https://github.com/vegastack/vegastack-design/commit/6d892db8571cf98efdc00e613816bc50d15a28de) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **An `Item` that is a button shows hover and press.** Only one rendered as a link did; a button row stayed as it was under the pointer and the finger. Both now take the shared step, and a disabled button takes none.
+
+- Updated dependencies [[`6d892db`](https://github.com/vegastack/vegastack-design/commit/6d892db8571cf98efdc00e613816bc50d15a28de), [`6d892db`](https://github.com/vegastack/vegastack-design/commit/6d892db8571cf98efdc00e613816bc50d15a28de)]:
+  - @vegastack/design-tokens@0.59.0
+  - @vegastack/design@0.59.0
+
+## 0.217.4
+
+### Patch Changes
+
+- [#1344](https://github.com/vegastack/vegastack-design/pull/1344) [`097b357`](https://github.com/vegastack/vegastack-design/commit/097b3574b350ba27c4de0ad818fd952d721ae5fc) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **TruncatedText: what's inside stays mounted when it's cut.** Rich content (not plain text) keeps its Tooltip wrapper, so when the text gets cut, or stops being cut, only props change and the element and its children stay mounted. A title renamed in place keeps its draft and focus while it grows past its lines. No tooltip opens while something inside is being edited. Plain text still gets the Tooltip only when it's cut.
+
+## 0.217.3
+
+### Patch Changes
+
+- [#1345](https://github.com/vegastack/vegastack-design/pull/1345) [`c6e5266`](https://github.com/vegastack/vegastack-design/commit/c6e5266b83e481b52dc42232ee559b33180c40bb) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **Edit in a comment’s ⋯ keeps the caret in the edit box.** While the box’s editor came in, focus stood nowhere for a moment. The closing menu took that as its cue and gave focus to a button, inside a popover to the one that opened it, and typed letters were lost. The menu now leaves focus with the box, and the caret stands after the text on a page’s first edit too.
+
+- [#1345](https://github.com/vegastack/vegastack-design/pull/1345) [`c6e5266`](https://github.com/vegastack/vegastack-design/commit/c6e5266b83e481b52dc42232ee559b33180c40bb) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **The first press in a `TextEdit` counts like any other.** The editor replaced the text while the mouse button was still down, so the browser sent no click: an open popover stayed open, and what the first drag selected was lost. The text now stays until the press is over. The click is heard outside, and the selection carries over into the editor. <kbd>⌘ A</kbd> pressed before the editor is in holds too, wherever the text begins and ends: what you type replaces it instead of standing beside it.
+
+## 0.217.2
+
+### Patch Changes
+
+- [#1340](https://github.com/vegastack/vegastack-design/pull/1340) [`114691c`](https://github.com/vegastack/vegastack-design/commit/114691c33037cbf8c9990081b4c5e9df8abe9345) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 `TruncatedText`: a heading's last letter is no longer cut at its right edge
+
+  - Large headings are set tighter, which made the clip box narrower than its last letter. Inside a heading the box now ends a little after it (2 to 3px on a page title); the text's start and where the "…" falls are unchanged. `PageHeader` and `RecordHeader` titles get it without a change.
+
+## 0.217.1
+
+### Patch Changes
+
+- [#1342](https://github.com/vegastack/vegastack-design/pull/1342) [`69765f0`](https://github.com/vegastack/vegastack-design/commit/69765f074959d971a16dd88cb75cd37208193e65) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 `DataGrid`: a table someone may only view stands exactly like the one they may edit
+
+  - A row is as high as `rowHeight` says, for values that are only read too: they came to 37px in a 36px row and 41px in a 40px one.
+  - On a `page` grid without checkboxes the first column's name, values, foot and groups start 14px from the edge, where the checkboxes start otherwise.
+  - `FieldCell`: the address and long text forms stay inside a narrow window.
+
+## 0.217.0
+
+### Minor Changes
+
+- [#1341](https://github.com/vegastack/vegastack-design/pull/1341) [`d19da1d`](https://github.com/vegastack/vegastack-design/commit/d19da1dd42a35577fb88a2f8f0cd25408dbb257a) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **Board: grey cards as tall as yours.** `BoardCardSkeleton` takes `lines` (`place`, `title` 1 or 2, `quiet` or `"chips"`, `foot`, `face`) and `Board` takes `cardLines`, so the cards a loading lane shows are line for line the host's and the board doesn't jump when they arrive. Without them nothing changes.
+
+### Patch Changes
+
+- [#1341](https://github.com/vegastack/vegastack-design/pull/1341) [`d19da1d`](https://github.com/vegastack/vegastack-design/commit/d19da1dd42a35577fb88a2f8f0cd25408dbb257a) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **Board: an undone move shows at once.** An optimistic move now ends at the host's first change of the lists, or when its save fails. Lists that come back to what they were before the move (an undo) show as they are: the card and the lane counts no longer stay where the move put them.
+
+## 0.216.0
+
+### Minor Changes
+
+- [#1334](https://github.com/vegastack/vegastack-design/pull/1334) [`1eb1ba4`](https://github.com/vegastack/vegastack-design/commit/1eb1ba4cc0a8998be89219bf0170bffe1d8bc5b2) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 `DataGrid` and `FieldCell`: a cell's value is never covered, cut or moved.
+
+  - Several choices show as many whole badges as the column has room for, then "+n", also while the column is resized and after the value changes. Only a column too narrow for one badge cuts it, and with no room for its first letters the count stands alone.
+  - The Open button of a first column aligned to the end has a place of its own, so a long figure ends before it.
+  - Frozen columns show an edge in both themes once the grid is scrolled sideways, and none at rest.
+  - An address keeps its flag and its place while it is edited, and its form starts under the cell. A date and time keeps the words it shows at rest (`DateTimePicker` takes `renderValue`, as `DatePicker` does), and a flat date has no second border under the pointer in dark.
+  - An editor over a cell opens at its size at once, instead of growing down the rows, and again when a list's options arrive.
+  - The first date opened on a page takes the arrow keys at once: `Popover` moves by its opening and closing animation alone, so its content can take focus while it is still loading.
+  - An editor that has to open upwards stays there when its list gets shorter, and the people chosen in a person cell stay on the cell with the list above them.
+  - Closing a calendar gives the focus back to its own cell, never to one edited before (`DateTimePicker` takes `finalFocus`, as `DatePicker` does). A date keeps its text's width while it is edited.
+  - A long label in a grid's summary row ends in "…" at its column's edge instead of running past it.
+  - A people list highlights nobody from the earlier list while it searches, and Enter waits for who it finds, also after an arrow key.
+
+## 0.215.0
+
+### Minor Changes
+
+- [#1337](https://github.com/vegastack/vegastack-design/pull/1337) [`53d14d1`](https://github.com/vegastack/vegastack-design/commit/53d14d16faae83a06dda911ecffad0bec5ca6a51) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - **Toaster**: one action (Undo, Try again) stands in the toast's row, before the close, so a short message is one line high; two actions go under the text, the first `secondary`, the second `ghost` in the muted ink. The row is 48px high, 60 with two lines; longer text pads 12 and keeps the icon, the action and the close on its first line. On touch, a tap beside the action never reaches the close. `ToastAction` composed by hand gets the same small `secondary` look. Present calls need no change.
+  - **Toaster**: `data.progress` draws a ring that fills in place of the glyph, and `ProgressToast({ label, value, max, onStop })` writes a progress toast: "Filling 3 of 14" with Stop and no close, until it is updated or closed. Counts use even-width digits, so they don't shift.
+  - **Toaster**: the close is 15px with a 1.75 stroke, and the toast lifts off the page with the new `shadow-toast`.
+
+### Patch Changes
+
+- Updated dependencies [[`53d14d1`](https://github.com/vegastack/vegastack-design/commit/53d14d16faae83a06dda911ecffad0bec5ca6a51)]:
+  - @vegastack/design@0.58.0
+  - @vegastack/design-tokens@0.58.0
+
 ## 0.214.0
 
 ### Minor Changes

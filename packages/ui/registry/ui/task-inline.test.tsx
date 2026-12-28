@@ -99,7 +99,7 @@ test("MakeTaskPopover with several lines: a keep box per line, Create counts the
     )!;
   await vi.waitFor(() => expect(create().textContent).toBe("Create 3 tasks"));
   const keep = document.querySelector<HTMLElement>(
-    '[aria-label="Make a task of line 2"]',
+    '[aria-label="Create a task from line 2"]',
   )!;
   await userEvent.click(keep);
   await vi.waitFor(() => expect(create().textContent).toBe("Create 2 tasks"));

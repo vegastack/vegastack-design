@@ -430,7 +430,7 @@ test("an upload left behind by a collapsed thread never holds the reopened reply
   await vi.waitFor(() => expect(onReply).toHaveBeenCalledWith("Fresh start"));
 });
 
-test("Escape keeps an unsent comment or reply (an edit still reverts)", async () => {
+test("Escape keeps an unsent comment or reply, and an edit's changed words; only Cancel throws them away", async () => {
   const onValueChange = vi.fn();
   const screen = await render(
     <>
@@ -452,6 +452,29 @@ test("Escape keeps an unsent comment or reply (an edit still reverts)", async ()
   await userEvent.keyboard("Unsent reply");
   await userEvent.keyboard("{Escape}");
   await expect.element(reply).toHaveTextContent("Unsent reply");
+  await screen.unmount();
+
+  const onEditValueChange = vi.fn();
+  const list = await render(
+    <ul>
+      <CommentItem
+        editing
+        onEdit={vi.fn()}
+        onEditValueChange={onEditValueChange}
+        comment={{ ...rootComment, canEdit: true }}
+      />
+    </ul>,
+  );
+  const edit = list.getByRole("textbox", { name: "Edit comment" });
+  await userEvent.click(edit.element().querySelector("p")!);
+  await userEvent.keyboard(`${endKeys()} and more`);
+  await userEvent.keyboard("{Escape}");
+  await expect.element(edit).toHaveTextContent(`${rootComment.body} and more`);
+  expect(onEditValueChange).not.toHaveBeenCalledWith(rootComment.id, null);
+  await list.getByRole("button", { name: "Cancel" }).click();
+  await vi.waitFor(() =>
+    expect(onEditValueChange).toHaveBeenLastCalledWith(rootComment.id, null),
+  );
 });
 
 const editable: CommentData = {
@@ -485,7 +508,7 @@ test("an edit survives a remount: editingId and editDefaultValue restore the box
   await expect
     .element(screen.getByRole("button", { name: "Save" }))
     .toBeEnabled();
-  await userEvent.keyboard("{Escape}");
+  await screen.getByRole("button", { name: "Cancel" }).click();
   await vi.waitFor(() =>
     expect(onEditingIdChange).toHaveBeenLastCalledWith(null),
   );
@@ -538,7 +561,7 @@ test("onEditValueChange reports the edit box's text, then null on Cancel", async
   );
 });
 
-test("onEditValueChange reports null on Escape and after a successful save, through CommentList and CommentThread", async () => {
+test("onEditValueChange reports null on Escape with nothing changed and after a successful save, through CommentList and CommentThread", async () => {
   const onEditValueChange = vi.fn();
   const onEdit = vi.fn().mockResolvedValue(undefined);
   const list = await render(
@@ -583,6 +606,10 @@ test("onEditValueChange reports null on Escape and after a successful save, thro
   await userEvent.keyboard(`${endKeys()} again`);
   await vi.waitFor(() =>
     expect(onEditValueChange).toHaveBeenLastCalledWith("e1", "Hello again"),
+  );
+  await userEvent.keyboard("{Backspace>6/}");
+  await vi.waitFor(() =>
+    expect(onEditValueChange).toHaveBeenLastCalledWith("e1", "Hello"),
   );
   await userEvent.keyboard("{Escape}");
   await vi.waitFor(() =>
@@ -1589,6 +1616,9 @@ test("a plain comment on a touch device: a mouse over it shows the ⋯, and a pr
       now={0}
     />
   );
+  // Where the test before left the pointer, a name may come to stand, and its card would open over the
+  // comment: into the empty corner first.
+  await userEvent.hover(document.documentElement, { position: { x: 1, y: 1 } });
   const screen = await render(thread(() => {}));
   const card = document.querySelector('[data-slot="comment-card"]')!;
   const body = () => document.querySelector('[data-slot="comment-body"]')!;
@@ -2245,4 +2275,60 @@ test("Cancel from the keyboard leaves the caret in the resting line; the next ke
   expect(document.activeElement).toBe(box.element());
   await userEvent.keyboard("{Enter}");
   await vi.waitFor(() => expect(card.hasAttribute("data-rest")).toBe(false));
+});
+
+test("a panel thread with a height limit scrolls its comments alone: the reply box stays, and a posted reply is in sight", async () => {
+  withStyles();
+  function Panel() {
+    const [replies, setReplies] = React.useState(
+      Array.from({ length: 12 }, (_, i) => ({
+        ...rootComment,
+        id: `r${i}`,
+        body: `Reply ${i}`,
+      })),
+    );
+    return (
+      <CommentThread
+        variant="panel"
+        className="max-h-80"
+        thread={{ id: "t1", root: rootComment, replies }}
+        now={0}
+        onReply={async (body) => {
+          // Somebody else's comes first.
+          setReplies((was) => [...was, { ...rootComment, id: "theirs" }]);
+          await new Promise((resolve) => setTimeout(resolve, 100));
+          // A press that moves nothing doesn't end the wait for one's own.
+          document
+            .querySelector('[data-slot="comment-thread-scroll"]')!
+            .dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+          setReplies((was) => [...was, { ...rootComment, id: "new", body }]);
+        }}
+      />
+    );
+  }
+  const screen = await render(<Panel />);
+  const inSight = (element: Element, within = "article") => {
+    const card = screen.container.querySelector(within)!;
+    const [box, edge] = [element, card].map((e) => e.getBoundingClientRect());
+    return box!.top >= edge!.top && box!.bottom <= edge!.bottom + 1;
+  };
+  const card = screen.container.querySelector("article")!;
+  await vi.waitFor(() =>
+    expect(card.getBoundingClientRect().height).toBeLessThanOrEqual(321),
+  );
+  const box = card.querySelector('[data-slot="comment-thread-reply"]')!;
+  expect(inSight(box)).toBe(true);
+  await userEvent.click(screen.getByRole("textbox", { name: "Reply" }));
+  await vi.waitFor(() =>
+    expect(surfaceOf(screen).contains(document.activeElement)).toBe(true),
+  );
+  await userEvent.keyboard("On my way");
+  await userEvent.click(screen.getByRole("button", { name: "Send reply" }));
+  await vi.waitFor(() => {
+    const own = screen.container.querySelector("#comment-new");
+    expect(own && inSight(own, '[data-slot="comment-thread-scroll"]')).toBe(
+      true,
+    );
+  });
+  expect(inSight(box)).toBe(true);
 });

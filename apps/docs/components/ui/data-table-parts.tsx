@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.212.0 sha256-Y2uIvVN8UzCHDrXx09Jbd1T631gPOC8DgWAyRctgaSE=
+// @vegastack data-table-parts@0.222.0 sha256-CSvceaW/ubV6N76RBRa2V0wVz4bx2pWqls54zp0Y2EI=
 
 "use client";
 
@@ -1224,6 +1224,12 @@ export interface SkeletonRowsProps {
     style?: React.CSSProperties;
     barWidth?: number;
   };
+  /**
+   * Loaded rows above already set the columns' widths (the next page loading): each bar fills its
+   * cell up to its length and never widens a column, so nothing above moves.
+   * @default false
+   */
+  fit?: boolean;
 }
 
 /** The widest placeholder bar, in spacing steps (10rem): a phone's primary column always fits it. */
@@ -1231,9 +1237,11 @@ const SKELETON_BAR_MAX_STEPS = 40;
 
 /** Bars of uneven length, as the values they stand for: each row's share of the full bar. */
 const SKELETON_BAR_SHARES = [1, 0.7, 0.88, 0.6, 0.8];
+export const skeletonBarShare = (row: number, column: number) =>
+  SKELETON_BAR_SHARES[(row + column) % SKELETON_BAR_SHARES.length]!;
 
 /** A column of one icon or button (a row's ⋯). */
-const isNarrow = (column: DataTableColumnLayout) =>
+export const isNarrowColumn = (column: DataTableColumnLayout) =>
   (column.minWidth ?? DEFAULT_COLUMN_MIN_WIDTH) <= 48;
 
 /**
@@ -1242,14 +1250,14 @@ const isNarrow = (column: DataTableColumnLayout) =>
  * table's do; a narrow icon column (a row's ⋯ menu) gets an icon-sized square. In spacing steps,
  * never pixels.
  */
-function skeletonBar(
+export function skeletonBar(
   column: DataTableColumnLayout,
   { share = 1, width }: { share?: number; width?: number } = {},
 ): {
   className: string;
   style?: React.CSSProperties;
 } {
-  if (isNarrow(column)) return { className: "size-6" };
+  if (isNarrowColumn(column)) return { className: "size-6" };
   const budget = column.minWidth ?? DEFAULT_COLUMN_MIN_WIDTH;
   const steps = Math.round(
     share *
@@ -1278,7 +1286,13 @@ export function SkeletonRows({
   rowButton = false,
   lines = 1,
   cell,
+  fit = false,
 }: SkeletonRowsProps) {
+  // A percentage width adds nothing to a cell's intrinsic width: the bar takes the column's room.
+  const sized = (style?: React.CSSProperties) =>
+    fit && style?.width != null
+      ? { width: "100%", maxWidth: style.width }
+      : style;
   // A row of several lines holds every cell on its first line, as the loaded row does.
   const folded = foldedLines > 0 || lines > 1;
   const onFirstLine = (placeholder: React.ReactNode) =>
@@ -1302,24 +1316,24 @@ export function SkeletonRows({
           ) : null}
           {columns.map((column, index) => {
             const own = cell?.(column, index);
-            const share =
-              SKELETON_BAR_SHARES[
-                (rowIndex + index) % SKELETON_BAR_SHARES.length
-              ]!;
+            const share = skeletonBarShare(rowIndex, index);
             const bar = skeletonBar(column, { share, width: own?.barWidth });
             const bone = (
               <Skeleton
                 className={cn(
-                  bar.className,
+                  // An icon column may be narrower than the square: it shrinks to the icon's room.
+                  fit && isNarrowColumn(column)
+                    ? "aspect-square w-full max-w-6"
+                    : bar.className,
                   columnAlignOf(column) === "end"
                     ? "ms-auto"
                     : columnAlignOf(column) === "center" && "mx-auto",
                 )}
-                style={bar.style}
+                style={sized(bar.style)}
               />
             );
             const placeholder =
-              rowButton && !folded && isNarrow(column) ? (
+              rowButton && !folded && isNarrowColumn(column) ? (
                 <span className="flex h-8 items-center">{bone}</span>
               ) : (
                 onFirstLine(bone)
@@ -1348,9 +1362,9 @@ export function SkeletonRows({
                         <span className="flex h-4 items-center">
                           <Skeleton
                             className="h-3 max-w-full"
-                            style={
-                              skeletonBar(column, { share: share * 0.7 }).style
-                            }
+                            style={sized(
+                              skeletonBar(column, { share: share * 0.7 }).style,
+                            )}
                           />
                         </span>
                       ) : null}
@@ -2420,7 +2434,8 @@ export function GridSummaryCell({
         {leading != null ? (
           <span
             data-slot="grid-summary-leading"
-            className="shrink-0 ps-2 text-xs text-muted-foreground"
+            // As wide as its content, and never wider than the cell: a long label can end in "…".
+            className="min-w-0 overflow-x-clip ps-2 text-xs text-ellipsis whitespace-nowrap text-muted-foreground"
           >
             {leading}
           </span>

@@ -47,16 +47,49 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-/** The active highlight of a comment's words, as `annotationActiveClassName` lays it. */
+/**
+ * The washes under a comment's words, at rest and while its thread is open, as `markdown-view.tsx`
+ * lays them: each one ground and its hover, and no other.
+ */
 function readAnnotation() {
   const source = readFileSync(
     new URL("../packages/ui/registry/ui/markdown-view.tsx", import.meta.url),
     "utf8",
   );
-  const m = /annotationActiveClassName = "bg-([a-z-]+)\/(\d+)"/u.exec(source);
-  if (!m)
+  const read = (name) => {
+    const classes =
+      new RegExp(`${name} =\\s*"([^"]*)"`, "u").exec(source)?.[1].split(" ") ??
+      [];
+    const washes = classes
+      .filter((part) => part.includes("bg-"))
+      .map((part) => /^(hover:)?bg-([a-z-]+)\/(\d+)$/u.exec(part));
+    if (
+      washes.length !== 2 ||
+      !washes.every(Boolean) ||
+      washes[0][1] ||
+      !washes[1][1]
+    )
+      throw new Error(`contrast-check: cannot read ${name}`);
+    return {
+      classes,
+      washes: washes.map(([, , color, mix]) => ({
+        color,
+        mix: Number(mix) / 100,
+      })),
+    };
+  };
+  const open = read("annotationActiveClassName");
+  // Quiet ink and links can't be read on it: it must give every word the page's ink.
+  if (
+    !["text-foreground", "**:text-foreground"].every((part) =>
+      open.classes.includes(part),
+    )
+  )
     throw new Error("contrast-check: cannot read annotationActiveClassName");
-  return { color: m[1], mix: Number(m[2]) / 100 };
+  return {
+    rest: read("annotationHighlightClassName").washes,
+    open: open.washes,
+  };
 }
 
 /** The state fills under an empty filled chip's placeholder, as `record-chip.tsx` stacks them. */
@@ -605,6 +638,16 @@ const TABBAR_VEIL = (() => {
     saturate: Number(/saturate\(([\d.]+)\)/.exec(block)?.[1] ?? 0),
   };
 })();
+/** The clear glass (`chrome-clear`): how much of the popover's colour it lays over the page. */
+const CLEAR_GLASS =
+  Number(
+    /@utility chrome-clear \{\s*--glass-fill: color-mix\(in srgb, var\(--popover\) (\d+)%/.exec(
+      readFileSync(
+        new URL("../packages/design-tokens/src/utilities.css", import.meta.url),
+        "utf8",
+      ),
+    )?.[1],
+  ) / 100;
 const chromeContent = (vars) => [
   ...SRGB_CORNERS.map((corner) => [`rgb(${corner.join(" ")})`, corner]),
   ...TAG_HUES.map((hue) => [`tag-${hue}`, solidLin(vars[`tag-${hue}`])]),
@@ -1399,17 +1442,26 @@ export function checkTheme(
               );
           }
         }
-        for (const over of ["background", "card", "surface"])
-          onWash(
-            ink,
-            inkName,
-            annotation.color,
-            annotation.mix,
-            "the active annotation",
-            vars[over],
-            over,
-          );
       }
+      for (const [state, inks] of [
+        ["rest", ["foreground", "muted-foreground", "link"]],
+        ["open", ["foreground"]],
+      ])
+        for (const inkName of inks) {
+          const ink = need(theme, vars, inkName, "ink on an annotation");
+          if (!ink) continue;
+          for (const { color, mix } of annotation[state])
+            for (const over of ["background", "card", "surface"])
+              onWash(
+                ink,
+                inkName,
+                color,
+                mix,
+                `the ${state} annotation`,
+                vars[over],
+                over,
+              );
+        }
       for (const inkName of ["hero-ink", "hero-ink-muted"]) {
         const ink = need(theme, vars, inkName, "a hero ink");
         if (!ink || !surface) continue;
@@ -1548,6 +1600,15 @@ export function checkTheme(
             ink,
             compositeOver(fill, fill[3], under),
           );
+          const clear = contrastCompositeBg(
+            ink,
+            compositeOver(vars.popover, CLEAR_GLASS, under),
+          );
+          // Written so a mix that couldn't be read (NaN) fails too.
+          if (!(clear >= AA_NORMAL))
+            fail(
+              `${theme}: ${inkName} on the clear glass over ${content} = ${clear.toFixed(2)}:1 (needs ${AA_NORMAL}:1)`,
+            );
           if (ratio < AA_NORMAL)
             fail(
               `${theme}: ${inkName} on the phone chrome over ${content} = ${ratio.toFixed(2)}:1 (needs ${AA_NORMAL}:1)`,
@@ -1777,9 +1838,13 @@ function selfTest(themePath) {
     }).failures.length > 0,
   );
   claim(
-    "an active annotation at its old depth is rejected",
-    checkTheme(base, { annotation: { color: "tag-yellow", mix: 0.32 } })
-      .failures.length > 0,
+    "an active annotation too deep for the page's ink is rejected",
+    checkTheme(base, {
+      annotation: {
+        rest: [],
+        open: [{ color: "foreground", mix: 0.5 }],
+      },
+    }).failures.length > 0,
   );
   claim(
     "an open filled chip that lays the selected step over its rest fill is rejected",

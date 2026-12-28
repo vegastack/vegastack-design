@@ -9,9 +9,20 @@ import { expect, onTestFinished, test, vi } from "vitest";
 import { Redo2, Undo2 } from "lucide-react";
 import {
   ListToolbar,
+  ListToolbarDrillHeader,
   ListToolbarMenu,
+  ListToolbarPopover,
+  ListToolbarSheetDone,
   type ListToolbarLayoutValue,
 } from "./list-toolbar";
+import { AddFilterMenu } from "./add-filter-menu";
+import {
+  FilterBuilder,
+  SortBuilder,
+  type SortBuilderEntry,
+  type FilterField,
+  type FilterNode,
+} from "./filter-builder";
 import { DataGrid } from "./data-grid";
 import { DisplayMenu } from "./display-menu";
 import { FilterRow } from "./filter-row";
@@ -271,6 +282,11 @@ test.each<[string, React.ComponentProps<typeof PageToolbar>]>([
 ])(
   "the server's HTML is already the measured row, at every width: %s",
   async (_name, props) => {
+    // A phone's open search is the whole row at every width (see the phone test below).
+    if (props.inline && props.value) {
+      await page.viewport(1440, 900);
+      onTestFinished(() => page.viewport(414, 896));
+    }
     const seen = new Set<number>();
     const moved: Record<string, [string[], string[]]> = {};
     for (let width = 180; width <= 860; width += 10) {
@@ -339,6 +355,9 @@ test.each([
 ])(
   "inline tabs share the row with the tools; an open search %s",
   async (_name, width, tabsWhileOpen, value) => {
+    // A wide screen's row at this width; a phone's is the test after the next.
+    await page.viewport(1440, 900);
+    onTestFinished(() => page.viewport(414, 896));
     function Page() {
       const [query, setQuery] = React.useState(value);
       return (
@@ -419,8 +438,139 @@ test.each([
   },
 );
 
-test("inline tabs that only just fit unfold again when the search closes", async () => {
-  const page = (width: number) => (
+// At the row widths of a 1038 and a 900 page, with as many views as nearly fill them.
+test.each([
+  [1038, 4],
+  [900, 3],
+] as const)(
+  "beside an open search at %i, a view folds only when it lacks room: the field gives way from 280 to 240 first",
+  async (base, count) => {
+    await page.viewport(1440, 900);
+    onTestFinished(() => page.viewport(414, 896));
+    const views = (count: number) =>
+      ["All requests", "Open", "By status", "My requests", "Delivered", "Late"]
+        .slice(0, count)
+        .map((label) => ({ value: label, label }));
+    const Page = ({ width, count }: { width: number; count: number }) => (
+      <div style={{ width }}>
+        <ListToolbar
+          tabsPlacement="inline"
+          tabs={
+            <ScopeTabs label="Views" items={views(count)} onCreate={() => {}} />
+          }
+          // A query holds the field open.
+          search={{
+            value: "oak",
+            onValueChange: () => {},
+            placeholder: "Search",
+          }}
+          filter={{}}
+          sort={{ content: null }}
+          display={<span />}
+          primary={<button type="button">New row</button>}
+        />
+      </div>
+    );
+    const q = (slot: string) =>
+      document.querySelector<HTMLElement>(`[data-slot="${slot}"]`);
+    const rest = () => q("scope-tabs-rest");
+    const screen = await render(<Page width={base} count={count} />);
+    await expect
+      .poll(() => q("list-toolbar-search")?.offsetWidth)
+      .toBeGreaterThan(0);
+    // What the views need with their +, measured with nothing folded, and what the tools take.
+    await screen.rerender(<Page width={1400} count={count} />);
+    await expect.poll(rest).toBeNull();
+    const start = q("list-toolbar-start")!.getBoundingClientRect();
+    const plus = q("list-toolbar-tabs")!
+      .querySelector<HTMLElement>("[data-fold-reserve]")!
+      .getBoundingClientRect();
+    const need = Math.ceil(plus.right - start.left);
+    const frames = async () => {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    };
+    const at = async (free: number) => {
+      // The start box holds the views, an 8px gap and the field; the tools beside it may fold at a
+      // narrower row, so the row is set until the start box is what is asked.
+      let width = 1400 - start.width + need + 8 + 280 + free;
+      for (let round = 0; round < 3; round++) {
+        await screen.rerender(<Page width={Math.round(width)} count={count} />);
+        await frames();
+        const tools =
+          width - q("list-toolbar-start")!.getBoundingClientRect().width;
+        const next = tools + need + 8 + 280 + free;
+        if (Math.abs(next - width) < 1) break;
+        width = next;
+      }
+    };
+    // 140px to spare: nothing folds, the field is 280.
+    await at(140);
+    await expect.poll(rest).toBeNull();
+    expect(q("list-toolbar-search")!.offsetWidth).toBe(280);
+    // 10px short of a 280 field: the field gives them, no view folds.
+    await at(-10);
+    await expect.poll(rest).toBeNull();
+    await expect
+      .poll(() => q("list-toolbar-search")!.offsetWidth)
+      .toBeLessThanOrEqual(271);
+    // 10px short of even a 240 field: one view folds into +N, the field keeps its 240.
+    await at(-50);
+    await expect.poll(rest).not.toBeNull();
+    expect(q("list-toolbar-search")!.offsetWidth).toBeGreaterThanOrEqual(240);
+  },
+);
+
+test.each([390, 600, 768])(
+  "a query left in the field at %i: the field stays inside the start box, two fifths of it where there is no room for 240",
+  async (width) => {
+    await page.viewport(1440, 900);
+    onTestFinished(() => page.viewport(414, 896));
+    const views = ["All requests", "Open", "By status", "My requests"].map(
+      (label) => ({ value: label, label }),
+    );
+    const screen = await render(
+      <div style={{ width }}>
+        <ListToolbar
+          tabsPlacement="inline"
+          tabs={<ScopeTabs label="Views" items={views} onCreate={() => {}} />}
+          // A query holds the field open; the focus is elsewhere.
+          search={{
+            value: "oak",
+            onValueChange: () => {},
+            placeholder: "Search",
+          }}
+          filter={{}}
+          sort={{ content: null }}
+          display={<span />}
+          primary={<button type="button">New row</button>}
+        />
+      </div>,
+    );
+    const q = (slot: string) =>
+      document.querySelector<HTMLElement>(`[data-slot="${slot}"]`);
+    await expect
+      .poll(() => q("list-toolbar-search")?.offsetWidth)
+      .toBeGreaterThan(0);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    const start = q("list-toolbar-start")!.getBoundingClientRect();
+    const field = q("list-toolbar-search")!.getBoundingClientRect();
+    expect(field.right).toBeLessThanOrEqual(start.right + 0.5);
+    expect(field.left).toBeGreaterThanOrEqual(start.left - 0.5);
+    if (start.width < 408) {
+      expect(field.width).toBeLessThanOrEqual(start.width * 0.4 + 0.5);
+    } else {
+      expect(field.width).toBeGreaterThanOrEqual(240);
+    }
+    await screen.unmount();
+  },
+);
+
+test("inline views keep their places when the search opens: only those without room go into +N, and come back", async () => {
+  await page.viewport(1440, 900);
+  onTestFinished(() => page.viewport(414, 896));
+  const page_ = (width: number) => (
     <div style={{ width }}>
       <ListToolbar
         tabsPlacement="inline"
@@ -436,6 +586,7 @@ test("inline tabs that only just fit unfold again when the search closes", async
               "Installed",
               "Snags",
             ].map((label) => ({ value: label, label }))}
+            onCreate={() => {}}
           />
         }
         search={{
@@ -447,25 +598,116 @@ test("inline tabs that only just fit unfold again when the search closes", async
       />
     </div>
   );
-  const screen = await render(page(1400));
-  const node = (slot: string) =>
-    screen.container.querySelector<HTMLElement>(`[data-slot="${slot}"]`)!;
-  const folded = () => node("scope-tabs").hasAttribute("data-folded");
-  // 8px more than the tabs need beside the icon.
-  const spare = node("scope-tabs").clientWidth - node("tabs-list").scrollWidth;
-  await screen.rerender(page(1400 - spare + 8));
-  await expect.poll(folded).toBe(false);
+  const screen = await render(page_(1400));
+  // 8px more than the views need beside the tools: every one in sight.
+  const list = screen.container.querySelector<HTMLElement>(
+    '[data-slot="scope-tabs"]',
+  )!;
+  const spare =
+    list.clientWidth -
+    screen.container.querySelector<HTMLElement>('[data-slot="tabs-list"]')!
+      .scrollWidth -
+    40;
+  await screen.rerender(page_(1400 - spare + 8));
+  const all = () => [
+    ...screen.container.querySelectorAll<HTMLElement>(
+      '[data-slot="scope-tabs-tab"]:not([data-no-room])',
+    ),
+  ];
+  const left = (label: string) =>
+    all()
+      .find((tab) => tab.textContent?.includes(label))
+      ?.getBoundingClientRect().left;
+  const rest = () =>
+    screen.container.querySelector('[data-slot="scope-tabs-rest"]');
+  await expect.poll(rest).toBeNull();
+  await expect.poll(() => all().length).toBe(7);
+  const before = { first: left("All fixtures"), second: left("By status") };
+  expect(
+    screen.container
+      .querySelector('[data-slot="scope-tabs"]')!
+      .hasAttribute("data-folded"),
+  ).toBe(false);
   await screen.getByRole("button", { name: "Search rows" }).click();
   await expect
     .element(screen.getByRole("searchbox", { name: "Search rows" }))
     .toHaveFocus();
-  // The field takes 320px of their room, so they fold beside it.
-  await expect.poll(folded).toBe(true);
+  // The field takes 280px of their room: the last views go into +N, the first stay put.
+  await expect.poll(rest).not.toBeNull();
+  expect(left("All fixtures")).toBe(before.first);
+  expect(left("By status")).toBe(before.second);
+  // No one views menu in their place (it is the phone's, out of sight here).
+  expect(
+    screen.container.querySelector<HTMLElement>(
+      '[data-slot="scope-tabs-fold-trigger"]',
+    )?.offsetParent ?? null,
+  ).toBeNull();
+  // The + stands after the last view in sight.
+  const plus = screen.container
+    .querySelector('[data-slot="scope-tabs-create"]')!
+    .getBoundingClientRect();
+  expect(plus.left).toBeGreaterThan(rest()!.getBoundingClientRect().left);
   await userEvent.keyboard("{Escape}");
   await expect
     .element(screen.getByRole("searchbox", { name: "Search rows" }))
     .not.toBeInTheDocument();
-  await expect.poll(folded).toBe(false);
+  await expect.poll(rest).toBeNull();
+});
+
+test("on a phone the views are one filled menu with New view in it, the tools 36px, and an open search is the whole row", async () => {
+  await page.viewport(390, 800);
+  onTestFinished(() => page.viewport(414, 896));
+  const onCreate = vi.fn();
+  const screen = await render(
+    <div style={{ width: 358 }}>
+      <ListToolbar
+        tabsPlacement="inline"
+        tabs={
+          <ScopeTabs
+            label="Views"
+            items={[
+              { value: "all", label: "All items" },
+              { value: "status", label: "By status" },
+            ]}
+            onCreate={onCreate}
+          />
+        }
+        search={{
+          value: "",
+          onValueChange: () => {},
+          placeholder: "Search rows",
+        }}
+        filter={{}}
+        sort={{ content: <span /> }}
+      />
+    </div>,
+  );
+  const node = (slot: string) =>
+    screen.container.querySelector<HTMLElement>(`[data-slot="${slot}"]`);
+  const trigger = node("scope-tabs-fold-trigger")!;
+  expect(trigger.getBoundingClientRect().height).toBe(36);
+  expect(getComputedStyle(trigger).backgroundColor).not.toBe(
+    "rgba(0, 0, 0, 0)",
+  );
+  expect(node("list-toolbar-filter")!.getBoundingClientRect().width).toBe(36);
+  // No + beside the views: it is New view in their menu.
+  expect(
+    [
+      ...screen.container.querySelectorAll('[data-slot="scope-tabs-create"]'),
+    ].some((el) => (el as HTMLElement).offsetParent != null),
+  ).toBe(false);
+  const rowHeight = node("list-toolbar-row")!.getBoundingClientRect().height;
+  await trigger.click();
+  await page.getByRole("menuitem", { name: "New view" }).click();
+  expect(onCreate).toHaveBeenCalled();
+  await screen.getByRole("button", { name: "Search rows" }).click();
+  const field = node("list-toolbar-search")!;
+  await expect.poll(() => field.getBoundingClientRect().width).toBe(358);
+  expect(field.getBoundingClientRect().height).toBe(40);
+  expect(node("list-toolbar-cluster")!.offsetParent).toBeNull();
+  expect(node("list-toolbar-row")!.getBoundingClientRect().height).toBe(
+    rowHeight,
+  );
 });
 
 test("the edit group folds into ⋯ last", async () => {
@@ -724,8 +966,10 @@ test.each(["New task", "Filter"])(
 
 function SuggestionHarness({
   onSelect,
+  isQuestion,
 }: {
   onSelect: (value: string) => void;
+  isQuestion?: (value: string) => boolean;
 }) {
   const [query, setQuery] = React.useState("");
   return (
@@ -735,7 +979,7 @@ function SuggestionHarness({
           value: query,
           onValueChange: setQuery,
           placeholder: "Search tasks",
-          suggestion: { label: "Refine with words", onSelect },
+          suggestion: { label: "Refine with words", onSelect, isQuestion },
         }}
       />
       <output data-testid="query">{query}</output>
@@ -767,6 +1011,160 @@ test("search suggestion: shows for a phrase, Enter still searches, ↓ Enter pic
   expect(onSelect).toHaveBeenCalledWith("two words and more");
   // Picked: the row hides until the query changes.
   expect(document.querySelector('[role="listbox"]')).toBeNull();
+});
+
+test("search offers in a list: the first is highlighted, ↓ ↑ move in order, Enter takes the highlighted one, Escape hides them", async () => {
+  const ask = vi.fn();
+  const go = vi.fn();
+  function Offers() {
+    const [query, setQuery] = React.useState("");
+    return (
+      <div style={{ width: 900 }}>
+        <ListToolbar
+          search={{
+            value: query,
+            onValueChange: setQuery,
+            placeholder: "Search tasks",
+            suggestion: [
+              { label: `Ask: ${query}`, minWords: 1, onSelect: ask },
+              { label: "Go to Status", minWords: 1, onSelect: go },
+            ],
+          }}
+        />
+      </div>
+    );
+  }
+  const screen = await render(<Offers />);
+  const field = screen.getByRole("combobox", { name: "Search tasks" });
+  await userEvent.click(field);
+  await userEvent.keyboard("status");
+  const options = () => [...document.querySelectorAll('[role="option"]')];
+  await vi.waitFor(() => expect(options()).toHaveLength(2));
+  const active = () => field.element().getAttribute("aria-activedescendant");
+  expect(active()).toBe(options()[0]!.id);
+  await userEvent.keyboard("{ArrowDown}");
+  expect(active()).toBe(options()[1]!.id);
+  // The last stays the last.
+  await userEvent.keyboard("{ArrowDown}");
+  expect(active()).toBe(options()[1]!.id);
+  await userEvent.keyboard("{ArrowUp}");
+  expect(active()).toBe(options()[0]!.id);
+  // Up past the first: back in the field, Enter searches and takes nothing.
+  await userEvent.keyboard("{ArrowUp}");
+  expect(active()).toBeNull();
+  await userEvent.keyboard("{Enter}");
+  expect(ask).not.toHaveBeenCalled();
+  expect(go).not.toHaveBeenCalled();
+  await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+  expect(go).toHaveBeenCalledWith("status");
+  expect(ask).not.toHaveBeenCalled();
+  // A new word shows them again, the first highlighted; Escape hides them.
+  await userEvent.keyboard(" open");
+  await vi.waitFor(() => expect(options()).toHaveLength(2));
+  expect(active()).toBe(options()[0]!.id);
+  await userEvent.keyboard("{Escape}");
+  expect(document.querySelector('[role="listbox"]')).toBeNull();
+});
+
+test("search offers that arrive while the field has the focus show at once", async () => {
+  function Late() {
+    const [query, setQuery] = React.useState("");
+    return (
+      <div style={{ width: 900 }}>
+        <ListToolbar
+          search={{
+            value: query,
+            onValueChange: setQuery,
+            placeholder: "Search tasks",
+            // No offers when the field takes the focus; they come with the words, as a page's do.
+            suggestion: query
+              ? { label: "Go to Status", minWords: 1, onSelect: () => {} }
+              : undefined,
+          }}
+        />
+      </div>
+    );
+  }
+  const screen = await render(<Late />);
+  await userEvent.click(
+    screen.getByRole("searchbox", { name: "Search tasks" }),
+  );
+  await userEvent.keyboard("status");
+  await expect
+    .element(screen.getByRole("option", { name: "Go to Status" }))
+    .toBeVisible();
+});
+
+test("when the offers get fewer, Enter on a highlight that is gone searches as usual", async () => {
+  const picked = vi.fn();
+  const committed = vi.fn();
+  let shrink = () => {};
+  function Shrinking() {
+    const [query, setQuery] = React.useState("");
+    const [short, setShort] = React.useState(false);
+    shrink = () => setShort(true);
+    return (
+      <div style={{ width: 900 }}>
+        <ListToolbar
+          search={{
+            value: query,
+            onValueChange: setQuery,
+            onValueCommitted: committed,
+            // Only Enter commits within the test.
+            debounceMs: 60_000,
+            placeholder: "Search tasks",
+            suggestion: [
+              { label: "Ask", minWords: 1, onSelect: picked },
+              { label: "Go to Status", minWords: 1, onSelect: picked },
+              ...(short
+                ? []
+                : [{ label: "Go to Owner", minWords: 1, onSelect: picked }]),
+            ],
+          }}
+        />
+      </div>
+    );
+  }
+  const screen = await render(<Shrinking />);
+  const field = screen.getByRole("combobox", { name: "Search tasks" });
+  await userEvent.click(field);
+  await userEvent.keyboard("status{ArrowDown}{ArrowDown}");
+  await vi.waitFor(() =>
+    expect(field.element().getAttribute("aria-activedescendant")).toBe(
+      document.querySelectorAll('[role="option"]')[2]!.id,
+    ),
+  );
+  // The highlighted third offer goes, the words unchanged.
+  shrink();
+  await vi.waitFor(() =>
+    expect(document.querySelectorAll('[role="option"]')).toHaveLength(2),
+  );
+  expect(field.element().getAttribute("aria-activedescendant")).toBeNull();
+  await userEvent.keyboard("{Enter}");
+  expect(picked).not.toHaveBeenCalled();
+  expect(committed).toHaveBeenCalledWith("status");
+});
+
+test("search suggestion: a pointer over the row never lets Enter ask; a question's row is reached, and Enter asks", async () => {
+  const onSelect = vi.fn();
+  const screen = await render(
+    <SuggestionHarness
+      onSelect={onSelect}
+      isQuestion={(value) => value.endsWith("?")}
+    />,
+  );
+  const field = screen.getByRole("combobox", { name: "Search tasks" });
+  await userEvent.click(field);
+  await userEvent.keyboard("open tasks today");
+  const option = screen.getByRole("option", { name: "Refine with words" });
+  await userEvent.hover(option);
+  await expect.element(option).toHaveAttribute("data-highlighted");
+  await userEvent.keyboard("{Enter}");
+  expect(onSelect).not.toHaveBeenCalled();
+  await userEvent.keyboard("?");
+  await expect.element(option).toHaveAttribute("aria-selected", "true");
+  await userEvent.keyboard("{Enter}");
+  expect(onSelect).toHaveBeenCalledWith("open tasks today?");
 });
 
 test("search suggestion: never lies over the list, and holds its place when a result is pressed", async () => {
@@ -911,4 +1309,524 @@ test("phonePrimary float: on a phone the main button shows, and makes way for th
   await expect.element(add).not.toBeVisible();
   await screen.getByText("Unpick", { exact: true }).click();
   await expect.element(add).toBeVisible();
+});
+
+test("a set tool shows a dot, never a number: its count is in its tooltip and its name", async () => {
+  const screen = await render(
+    <div style={{ width: 900 }}>
+      <ListToolbar
+        search={{ value: "", onValueChange: () => {}, placeholder: "Search" }}
+        filter={{ count: 2 }}
+        filterRow={<FilterRow chips={[]} />}
+        sort={{ content: null }}
+      />
+    </div>,
+  );
+  const filter = screen.getByRole("button", { name: /^Filter/ });
+  const node = filter.element() as HTMLElement;
+  expect(node.hasAttribute("data-dot")).toBe(true);
+  expect(node.textContent).not.toMatch(/\d/);
+  expect(node.getAttribute("aria-label")).toContain("2 active");
+  // The set icon is drawn in ink, the resting one in grey: the computed colour, light and dark.
+  const sortNode = screen.getByRole("button", { name: /^Sort/ }).element();
+  const ink = (el: Element) => getComputedStyle(el.querySelector("svg")!).color;
+  for (const dark of [false, true]) {
+    document.documentElement.classList.toggle("dark", dark);
+    expect(ink(node)).toBe(getComputedStyle(node).color);
+    expect(ink(node)).not.toBe(ink(sortNode));
+  }
+  document.documentElement.classList.remove("dark");
+  await filter.hover();
+  await vi.waitFor(() =>
+    expect(
+      document.querySelector('[data-slot="tooltip-content"]')?.textContent,
+    ).toBe("Filter (2)"),
+  );
+  // A tool at its default has no dot.
+  const sort = screen.getByRole("button", { name: /^Sort/ });
+  expect((sort.element() as HTMLElement).hasAttribute("data-dot")).toBe(false);
+});
+
+test("with a filter menu, the second row shows only while it holds something, and the first row never moves", async () => {
+  function Page() {
+    const [chips, setChips] = React.useState<string[]>([]);
+    return (
+      <div style={{ width: 900 }}>
+        <ListToolbar
+          search={{ value: "", onValueChange: () => {}, placeholder: "Search" }}
+          filter={{
+            count: chips.length,
+            menu: (trigger) =>
+              React.cloneElement(
+                trigger as React.ReactElement<{ onClick?: () => void }>,
+                { onClick: () => setChips(["s"]) },
+              ),
+          }}
+          filterRow={
+            <FilterRow
+              chips={chips.map((id) => ({
+                id,
+                label: "Status",
+                operator: "is",
+                value: "Ordered",
+                onRemove: () => setChips([]),
+              }))}
+            />
+          }
+        />
+      </div>
+    );
+  }
+  const screen = await render(<Page />);
+  const row = () =>
+    document.querySelector<HTMLElement>(
+      '[data-slot="list-toolbar-filter-row"]',
+    );
+  const shown = () => row() != null && !row()!.inert;
+  const top = () =>
+    document
+      .querySelector('[data-slot="list-toolbar-row"]')!
+      .getBoundingClientRect().top;
+  const before = top();
+  expect(shown()).toBe(false);
+  await screen.getByRole("button", { name: /^Filter/ }).click();
+  await vi.waitFor(() => expect(shown()).toBe(true));
+  expect(top()).toBe(before);
+  // The last chip's × takes the row away and hands focus back to Filter.
+  await screen.getByRole("button", { name: "Clear Status" }).click();
+  await vi.waitFor(() => expect(shown()).toBe(false));
+  expect(top()).toBe(before);
+  await expect
+    .element(screen.getByRole("button", { name: /^Filter/ }))
+    .toHaveFocus();
+});
+
+test("from 300 to 360px, with a short or a long primary, a dot, the second row, Save view and an open search never move a tool of the first line", async () => {
+  function Page({ width, primary }: { width: number; primary: string }) {
+    const [query, setQuery] = React.useState("");
+    const [chips, setChips] = React.useState<string[]>([]);
+    return (
+      <div data-testid="page" style={{ width }}>
+        <ListToolbar
+          search={{
+            value: query,
+            onValueChange: setQuery,
+            placeholder: "Search tasks",
+            variant: "icon",
+          }}
+          filter={{
+            count: chips.length,
+            menu: (trigger) =>
+              React.cloneElement(
+                trigger as React.ReactElement<{ onClick?: () => void }>,
+                {
+                  onClick: () => setChips((all) => [...all, `c${all.length}`]),
+                },
+              ),
+          }}
+          filterRow={
+            <FilterRow
+              chips={chips.map((id) => ({
+                id,
+                label: "Status",
+                operator: "is",
+                value: id,
+                onRemove: () =>
+                  setChips((all) => all.filter((other) => other !== id)),
+              }))}
+              onClear={() => setChips([])}
+              saveView={{ changed: chips.length > 0, onSave() {} }}
+            />
+          }
+          sort={{ content: null, isDefault: chips.length === 0 }}
+          layout={{
+            value: "list",
+            options: ["list", "board"],
+            onValueChange: () => {},
+          }}
+          display={<DisplayMenu toggles={[]} />}
+          more={
+            <ListToolbarMenu
+              items={[{ id: "reset", label: "Reset", onSelect: () => {} }]}
+            />
+          }
+          primary={<Button>{primary}</Button>}
+        />
+      </div>
+    );
+  }
+  for (const primary of ["New task", "New purchase request"])
+    for (let width = 300; width <= 360; width += 6) {
+      const screen = await render(<Page width={width} primary={primary} />);
+      const host = screen.getByTestId("page").element() as HTMLElement;
+      // The tools by kind, wherever the row puts them: what is folded must never change.
+      const tools = () =>
+        [
+          ...host.querySelectorAll<HTMLElement>(
+            '[data-slot="list-toolbar-row"] [data-slot^="list-toolbar-"]:is(button,[role=button])',
+          ),
+        ]
+          .filter((node) => node.getClientRects().length > 0)
+          .map((node) => node.dataset.slot)
+          .filter((slot) => !slot?.startsWith("list-toolbar-search"));
+      const lineTop = () =>
+        host
+          .querySelector('[data-slot="list-toolbar-row"]')!
+          .getBoundingClientRect().top;
+      const first = tools();
+      const top = lineTop();
+      const filter = screen.getByRole("button", { name: /^Filter/ });
+      await filter.click();
+      await filter.click();
+      // Two chips: a dot, and the second row with Clear and Save view.
+      await expect
+        .poll(() => host.querySelector('[data-slot="filter-row-save-view"]'))
+        .not.toBeNull();
+      await expect.poll(tools, { timeout: 2000 }).toEqual(first);
+      expect(lineTop()).toBe(top);
+      await screen.getByRole("button", { name: "Search tasks" }).click();
+      await expect
+        .element(screen.getByRole("searchbox", { name: "Search tasks" }))
+        .toHaveFocus();
+      await userEvent.keyboard("orchid");
+      await expect.poll(tools, { timeout: 2000 }).toEqual(first);
+      expect(lineTop()).toBe(top);
+      await userEvent.keyboard("{Escape}{Escape}");
+      await expect.poll(tools, { timeout: 2000 }).toEqual(first);
+      await screen.unmount();
+    }
+});
+
+function StatefulSorts({
+  vocabulary,
+}: {
+  vocabulary: { key: string; label: string }[];
+}) {
+  const [value, setValue] = React.useState<SortBuilderEntry[]>([
+    { key: "due", dir: "asc" },
+    { key: "qty", dir: "desc" },
+  ]);
+  return (
+    <SortBuilder vocabulary={vocabulary} value={value} onChange={setValue} />
+  );
+}
+
+// Every line in a toolbar's phone sheet runs from edge to edge, and a search row's glyph stands
+// on the rows' words: Filter's list (which names its search row with a slot of its own), Advanced
+// filter, SortBuilder's field list and its sorts with the foot over Add sort.
+test("every line in a toolbar's phone sheet reaches the sheet's edges; a search glyph stands on the rows' words", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  await page.viewport(390, 844);
+  onTestFinished(() => page.viewport(414, 896));
+  const fields = [
+    { key: "name", label: "Name" },
+    { key: "due", label: "Due" },
+    { key: "qty", label: "Qty" },
+  ];
+  const conditions: FilterField<string>[] = [
+    {
+      key: "name",
+      label: "Name",
+      type: "text",
+      operators: [{ value: "is", label: "is" }],
+    },
+    {
+      key: "due",
+      label: "Due",
+      type: "text",
+      operators: [{ value: "is", label: "is" }],
+    },
+  ];
+  const tree = {
+    type: "group",
+    op: "and",
+    children: [
+      { type: "condition", field: "name", operator: "is", value: "a" },
+      { type: "condition", field: "due", operator: "is", value: "b" },
+    ],
+  } as FilterNode<string> & { type: "group" };
+  const screen = await render(
+    <div>
+      <AddFilterMenu
+        fields={fields}
+        trigger={<button type="button">Open filter</button>}
+        advanced={
+          <FilterBuilder
+            vocabulary={conditions}
+            value={tree}
+            onValueChange={() => {}}
+          />
+        }
+      />
+      <ListToolbarPopover
+        title="Sort"
+        trigger={<button type="button">Open sort</button>}
+      >
+        <SortBuilder vocabulary={fields} value={[]} onChange={() => {}} />
+      </ListToolbarPopover>
+      <ListToolbarPopover
+        title="Sorts"
+        trigger={<button type="button">Open sorts</button>}
+      >
+        <StatefulSorts vocabulary={fields} />
+      </ListToolbarPopover>
+    </div>,
+  );
+  const content = () =>
+    [
+      ...document.querySelectorAll<HTMLElement>('[data-slot="drawer-content"]'),
+    ].find((el) => el.checkVisibility());
+  // Every hairline across the sheet's body (a seen top or bottom border on a box with no side
+  // borders, so a bordered card or a ghost button's clear border is none): how far it stops short
+  // of either edge.
+  const seen = (cs: CSSStyleDeclaration, side: string) =>
+    parseFloat(cs.getPropertyValue(`border-${side.toLowerCase()}-width`)) > 0 &&
+    !/rgba\(.*,\s*0\)$|transparent/.test(
+      cs.getPropertyValue(`border-${side.toLowerCase()}-color`),
+    );
+  const lines = () => {
+    const box = content()!;
+    const b = box.getBoundingClientRect();
+    const body = box.querySelector<HTMLElement>(
+      '[data-slot="list-toolbar-sheet-body"]',
+    )!;
+    return [body, ...body.querySelectorAll<HTMLElement>("*")]
+      .filter((el) => {
+        const cs = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        return (
+          el.checkVisibility() &&
+          r.width > b.width / 2 &&
+          ["Top", "Bottom"].some((side) => seen(cs, side)) &&
+          !["Left", "Right"].some((side) => seen(cs, side))
+        );
+      })
+      .map((el) => {
+        const r = el.getBoundingClientRect();
+        return `${el.dataset.slot ?? el.tagName} ${Math.round(r.left - b.left)}/${Math.round(b.right - r.right)}`;
+      });
+  };
+  const glyphOnWords = () => {
+    const box = content()!;
+    const search = box.querySelector<HTMLElement>("[data-panel-search]")!;
+    const glyph = search.querySelector("svg")!.getBoundingClientRect();
+    const row = box.querySelector<HTMLElement>('[role="option"]')!;
+    const text = [row, ...row.querySelectorAll("*")]
+      .flatMap((el) => [...el.childNodes])
+      .find((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim())!;
+    const words = document.createRange();
+    words.selectNodeContents(text);
+    return Math.abs(glyph.left - words.getBoundingClientRect().left) <= 1;
+  };
+  const check = async (search: boolean, atLeast: number) => {
+    await expect.poll(() => lines().length).toBeGreaterThanOrEqual(atLeast);
+    await expect
+      .poll(() => lines().filter((line) => !/ 0\/0$/.test(line)))
+      .toEqual([]);
+    if (search) await expect.poll(glyphOnWords).toBe(true);
+  };
+  const close = async () => {
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => content()).toBeUndefined();
+  };
+  await screen.getByRole("button", { name: "Open filter" }).click();
+  await expect
+    .poll(() => content()?.querySelector("[data-panel-search]"))
+    .toBeTruthy();
+  await check(true, 1);
+  (
+    content()!.querySelector(
+      '[data-slot="add-filter-menu-advanced"]',
+    ) as HTMLElement
+  ).click();
+  await expect
+    .poll(() =>
+      content()?.querySelector('[data-slot="filter-builder-summary"]'),
+    )
+    .toBeTruthy();
+  await check(false, 0);
+  await close();
+  await screen.getByRole("button", { name: "Open sort" }).click();
+  await expect
+    .poll(() => content()?.querySelector("[data-panel-search]"))
+    .toBeTruthy();
+  await check(true, 1);
+  await close();
+  await screen.getByRole("button", { name: "Open sorts" }).click();
+  // sort390: no line over Add sort; the sheet's title is the only "Sort" and Clear is in its head.
+  await expect
+    .poll(() =>
+      content()?.querySelector(
+        '[data-slot="list-toolbar-sheet-header"] [data-slot="list-toolbar-sheet-clear"]',
+      ),
+    )
+    .toBeTruthy();
+  expect(
+    content()!.querySelector('[data-slot="sort-builder-header"]'),
+  ).toBeNull();
+  await check(false, 0);
+  // Clear by keys: the sorts go, the sheet stays, and the keys land on the field list's search.
+  content()!
+    .querySelector<HTMLElement>('[data-slot="list-toolbar-sheet-clear"]')!
+    .focus();
+  await userEvent.keyboard("{Enter}");
+  await expect
+    .poll(() => document.activeElement?.closest("[data-panel-search]"))
+    .toBeTruthy();
+  expect(content()).toBeTruthy();
+  await close();
+});
+
+// A phone's filter row hands its Clear to the Filter sheet's head (filter390) and draws none; the
+// first page's Clear never stands on a page drilled into from there, where the page's own Done is.
+test("on a phone the filter row's Clear is the Filter sheet's, on its first page only", async () => {
+  await page.viewport(390, 844);
+  onTestFinished(() => page.viewport(414, 896));
+  const cleared = vi.fn();
+  function Page() {
+    const [chips, setChips] = React.useState([
+      { id: "status", label: "Status", operator: "is", value: "Ordered" },
+      { id: "owner", label: "Owner", operator: "is", value: "Sam" },
+    ]);
+    return (
+      <ListToolbar
+        filter={{
+          menu: (trigger) => (
+            <AddFilterMenu
+              trigger={trigger}
+              fields={[
+                {
+                  key: "status",
+                  label: "Status",
+                  editor: <span>Status values</span>,
+                },
+              ]}
+            />
+          ),
+        }}
+        filterRow={
+          <FilterRow
+            chips={chips.map((chip) => ({
+              ...chip,
+              onRemove: () =>
+                setChips((all) => all.filter((c) => c.id !== chip.id)),
+            }))}
+            onClear={() => {
+              cleared();
+              setChips([]);
+            }}
+          />
+        }
+        sort={{ content: null }}
+      />
+    );
+  }
+  const screen = await render(<Page />);
+  // Two filters set: no Clear in the row on a phone.
+  await expect
+    .poll(() => document.querySelectorAll('[data-slot="filter-chip"]').length)
+    .toBe(2);
+  expect(document.querySelector('[data-slot="filter-row-clear"]')).toBeNull();
+  const sheetClear = () =>
+    document.querySelector<HTMLElement>(
+      '[data-slot="list-toolbar-sheet-header"] [data-slot="list-toolbar-sheet-clear"]',
+    );
+  await screen.getByRole("button", { name: /^Filter/ }).click();
+  await expect.poll(sheetClear).toBeTruthy();
+  // A field's page: its Done, and the first page's Clear gone from the head.
+  (
+    document.querySelector(
+      '[data-slot="drawer-content"] [data-slot="add-filter-menu-field"]',
+    ) as HTMLElement
+  ).click();
+  await expect
+    .poll(() =>
+      document.querySelector(
+        '[data-slot="list-toolbar-sheet-header"] [data-slot="list-toolbar-sheet-done"]',
+      ),
+    )
+    .toBeTruthy();
+  expect(sheetClear()).toBeNull();
+  (
+    document.querySelector(
+      '[data-slot="list-toolbar-sheet-back"]',
+    ) as HTMLElement
+  ).click();
+  await expect.poll(sheetClear).toBeTruthy();
+  sheetClear()!.click();
+  expect(cleared).toHaveBeenCalledOnce();
+  await expect
+    .poll(() => document.querySelectorAll('[data-slot="filter-chip"]').length)
+    .toBe(0);
+  await expect.poll(sheetClear).toBeNull();
+});
+
+// A part's action in the head (SortBuilder's Clear) leaves the page's title and ‹ as they are, and
+// gives the page's own action back when it goes: one action at the head's end at a time.
+test("a sort's Clear in a drilled-in page keeps the page's head, and the page's Done comes back", async () => {
+  await page.viewport(390, 844);
+  onTestFinished(() => page.viewport(414, 896));
+  function Sorts() {
+    const [value, setValue] = React.useState<SortBuilderEntry[]>([
+      { key: "due", dir: "asc" },
+    ]);
+    return (
+      <ListToolbarPopover
+        title="View options"
+        trigger={<button type="button">Open options</button>}
+      >
+        <ListToolbarDrillHeader
+          title="Sort"
+          onBack={() => {}}
+          sheetAction={<ListToolbarSheetDone />}
+        />
+        <SortBuilder
+          vocabulary={[
+            { key: "due", label: "Due" },
+            { key: "qty", label: "Qty" },
+          ]}
+          value={value}
+          onChange={setValue}
+        />
+      </ListToolbarPopover>
+    );
+  }
+  const screen = await render(<Sorts />);
+  const trigger = screen
+    .getByRole("button", { name: "Open options" })
+    .element();
+  await screen.getByRole("button", { name: "Open options" }).click();
+  const head = () =>
+    document.querySelector<HTMLElement>(
+      '[data-slot="list-toolbar-sheet-header"]',
+    );
+  const end = () =>
+    [...head()!.querySelectorAll<HTMLElement>("[data-sheet-end] button")].map(
+      (button) => button.dataset.slot,
+    );
+  await expect
+    .poll(() => head() && end())
+    .toEqual(["list-toolbar-sheet-clear"]);
+  expect(
+    head()!.querySelector('[data-slot="list-toolbar-sheet-back"]'),
+  ).toBeTruthy();
+  expect(head()!.textContent).toContain("Sort");
+  head()!
+    .querySelector<HTMLElement>('[data-slot="list-toolbar-sheet-clear"]')!
+    .click();
+  await expect.poll(end).toEqual(["list-toolbar-sheet-done"]);
+  expect(
+    head()!.querySelector('[data-slot="list-toolbar-sheet-back"]'),
+  ).toBeTruthy();
+  expect(head()!.textContent).toContain("Sort");
+  // Done at once after Clear: the keys end where a closed sheet returns them, and stay there.
+  head()!
+    .querySelector<HTMLElement>('[data-slot="list-toolbar-sheet-done"]')!
+    .click();
+  await expect.poll(() => document.activeElement).toBe(trigger);
+  await new Promise((resolve) => setTimeout(resolve, 150));
+  expect(document.activeElement).toBe(trigger);
 });

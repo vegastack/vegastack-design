@@ -281,6 +281,24 @@ export function scopeTabsCapsule(): ReactNode {
   );
 }
 
+/** `variant="pill"`: Open and Resolved at the head of a floating list of comments. */
+export function scopeTabsPill(): ReactNode {
+  const [scope, setScope] = useState("open");
+  return (
+    <Wrapper className="justify-start">
+      <ScopeTabs
+        variant="pill"
+        value={scope}
+        onValueChange={setScope}
+        items={[
+          { value: "open", label: "Open", count: 4 },
+          { value: "resolved", label: "Resolved", count: 6 },
+        ]}
+      />
+    </Wrapper>
+  );
+}
+
 /** `variant="track"`: a segmented control, the current tab a raised thumb (the Inbox's filter). */
 export function scopeTabsTrack(): ReactNode {
   const [tab, setTab] = useState("you");

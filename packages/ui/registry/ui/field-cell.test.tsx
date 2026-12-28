@@ -1,10 +1,14 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { expect, onTestFinished, test, vi } from "vitest";
 import geometryCss from "../../test/geometry.css?inline";
-import { DataGrid } from "./data-grid";
+import { DataGrid, type DataGridColumn } from "./data-grid";
 import { DataList } from "./data-list";
+import {
+  FloatingCellEditor,
+  floatingCellEditorSize,
+} from "./floating-cell-editor";
 import { InlineChipProvider } from "./inline-chip";
 import { TimeZoneProvider } from "./relative-time";
 import { PropertyList } from "./property-list";
@@ -14,6 +18,7 @@ import {
   FieldChoiceBadge,
   FieldInput,
   FieldProperty,
+  type FieldCellMark,
   type FieldConfig,
   type FieldPerson,
   type FieldType,
@@ -3400,4 +3405,417 @@ test("a number is typed as the chosen number style writes it, in a cell and in a
     await userEvent.keyboard(`${typed}{Tab}`);
   }
   expect(saved).toEqual(forms);
+});
+
+test("a cell shows every choice that fits whole, counts the rest, and follows its column's width", async () => {
+  injectCompiledCss();
+  const cell = (value: string[]) => (
+    <div data-testid="cell" style={{ width: 600 }}>
+      <FieldCellDisplay
+        type="multi_choice"
+        value={value}
+        config={{ options: OPTIONS }}
+        variant="cell"
+      />
+    </div>
+  );
+  const screen = await render(cell(["req", "sent", "recv", "closed"]));
+  const box = screen.getByTestId("cell").element() as HTMLElement;
+  const shown = () =>
+    [...box.querySelectorAll<HTMLElement>("[data-choice]")].filter(
+      (badge) => getComputedStyle(badge).visibility === "visible",
+    );
+  const count = () =>
+    box.querySelector('[data-slot="field-cell-more"] [aria-hidden]')
+      ?.textContent ?? null;
+  await expect.poll(() => shown().length).toBe(4);
+  expect(count()).toBeNull();
+  const widths = shown().map((badge) => badge.getBoundingClientRect().width);
+
+  // A pixel short of all four: the last goes into the count, and none is cut.
+  box.style.width = `${widths.reduce((a, b) => a + b + 4, -4) - 1}px`;
+  await expect.poll(count).toBe("+1");
+  expect(shown().map((b) => b.getBoundingClientRect().width)).toEqual(
+    widths.slice(0, 3),
+  );
+  const more = box.querySelector('[data-slot="field-cell-more"]')!;
+  expect(more.getBoundingClientRect().right).toBeLessThanOrEqual(
+    box.getBoundingClientRect().right,
+  );
+
+  // Not even one fits: it alone is cut, beside the count.
+  box.style.width = "80px";
+  await expect.poll(count).toBe("+3");
+  expect(shown()).toHaveLength(1);
+  expect(shown()[0]!.getBoundingClientRect().width).toBeLessThan(widths[0]!);
+  // No room for a letter of it: the count alone.
+  box.style.width = "50px";
+  await expect.poll(count).toBe("+4");
+  expect(shown()).toHaveLength(0);
+  box.style.width = "80px";
+  await expect.poll(count).toBe("+3");
+
+  // A value taken off in the same column is counted anew; a wider one shows them again.
+  await screen.rerender(cell(["req", "sent"]));
+  await expect.poll(count).toBe("+1");
+  box.style.width = "600px";
+  await expect.poll(() => shown().length).toBe(2);
+  expect(count()).toBeNull();
+});
+
+test("the first date opened on a page takes the keys at once, though its calendar is still loading", async () => {
+  injectCompiledCss();
+  const onCommit = vi.fn();
+  await render(
+    <FieldCellEditor
+      variant="cell"
+      type="date"
+      label="Due"
+      value="2027-01-05"
+      onCommit={onCommit}
+      onCancel={() => {}}
+    />,
+  );
+  await expect
+    .poll(() => document.activeElement?.getAttribute("data-day"))
+    .toBeTruthy();
+  await userEvent.keyboard("{ArrowRight}{Enter}");
+  await expect.poll(() => onCommit.mock.calls[0]?.[0]).toBe("2027-01-06");
+});
+
+test("a calendar's focus goes back to its own cell, never to one edited before", async () => {
+  injectCompiledCss();
+  const CELLS = [
+    ["first", "date", "2027-01-05"],
+    ["second", "datetime", "2027-01-05T09:00:00.000Z"],
+    ["third", "date", "2027-01-05"],
+    ["fourth", "datetime", "2027-01-05T09:00:00.000Z"],
+  ] as const;
+  function Cells() {
+    const [open, setOpen] = React.useState<string | null>(null);
+    const close = (id: string) => {
+      setOpen(null);
+      // As a grid does: the cell takes the focus nothing else holds.
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body)
+          document.querySelector<HTMLElement>(`[data-testid=${id}]`)?.focus();
+      });
+    };
+    return CELLS.map(([id, type, value]) => (
+      <div
+        key={id}
+        role="gridcell"
+        data-testid={id}
+        tabIndex={0}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" || open) return;
+          event.preventDefault();
+          setOpen(id);
+        }}
+      >
+        {open === id ? (
+          <FloatingCellEditor face={null} size="wide">
+            <FieldCellEditor
+              variant="cell"
+              type={type}
+              label={id}
+              value={value}
+              onCommit={() => close(id)}
+              onCancel={() => close(id)}
+            />
+          </FloatingCellEditor>
+        ) : null}
+      </div>
+    ));
+  }
+  const screen = await render(<Cells />);
+  for (const [id] of CELLS) {
+    const cell = screen.getByTestId(id).element() as HTMLElement;
+    cell.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect
+      .poll(() => document.activeElement?.getAttribute("data-day"))
+      .toBeTruthy();
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => document.activeElement).toBe(cell);
+  }
+});
+
+test("the ×: a draft picked before it is not saved after it", async () => {
+  const saved: unknown[] = [];
+  function Cell() {
+    const [open, setOpen] = React.useState(true);
+    return (
+      <table>
+        <tbody>
+          <tr>
+            <td data-slot="data-grid-cell" style={{ width: 240, height: 36 }}>
+              {open ? (
+                <FloatingCellEditor
+                  face="Requested"
+                  size="picker"
+                  onClear={() => {
+                    saved.push("cleared");
+                    setOpen(false);
+                  }}
+                >
+                  <FieldCellEditor
+                    variant="cell"
+                    type="multi_choice"
+                    label="Status"
+                    value={["req"]}
+                    config={{ options: OPTIONS }}
+                    onCommit={(value) => saved.push(value)}
+                    onCancel={() => setOpen(false)}
+                  />
+                </FloatingCellEditor>
+              ) : null}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    );
+  }
+  const screen = await render(<Cell />);
+  await userEvent.click(screen.getByRole("option").nth(1));
+  document
+    .querySelector<HTMLElement>('[data-slot="floating-cell-editor-clear"]')!
+    .click();
+  await new Promise((done) => setTimeout(done, 100));
+  expect(saved).toEqual(["cleared"]);
+});
+
+test("hovering a grid's cell never changes a value that fits: Copy gives way first, then the ×", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const values: [FieldType, FieldValue][] = [
+    ["phone", "+919822041234"],
+    ["address", { lines: ["Hall 4"], country: "IN" }],
+    ["multi_choice", ["req", "sent"]],
+  ];
+  const row = Object.fromEntries([["id", "r1"], ...values]) as Record<
+    string,
+    unknown
+  > & { id: string };
+  const seen: Record<string, [clear: boolean, copy: boolean]> = {};
+  // Tables' own width for a new column, a narrow one, and one with room for everything.
+  for (const width of [160, 120, 200]) {
+    const columns: DataGridColumn<typeof row>[] = [
+      { key: "id", header: "Name", width: 80 },
+      ...values.map(([type, value]) => ({
+        key: type,
+        header: type,
+        width,
+        editable: { type: "custom" as const, floating: {}, render: () => null },
+        render: () => (
+          <FieldCellDisplay
+            type={type}
+            value={value}
+            variant="cell"
+            config={{ options: OPTIONS, defaultCountry: "IN" }}
+          />
+        ),
+      })),
+    ];
+    const screen = await render(
+      <DataGrid
+        aria-label="Rooms"
+        columns={columns}
+        data={[row]}
+        getRowId={(r) => r.id}
+        selectionMode="cells"
+        rowHeight="short"
+        onCellsCommit={async () => []}
+      />,
+    );
+    await expect
+      .poll(
+        () => document.querySelectorAll('[data-slot="contact-value"]').length,
+      )
+      .toBe(2);
+    for (const [type] of values) {
+      const cell = document.querySelector<HTMLElement>(
+        `td[data-grid-key="${type}"]`,
+      )!;
+      const drawn = () =>
+        [...cell.querySelectorAll<HTMLElement>("*")]
+          .filter((part) => part.clientWidth > 1 && !part.closest("button"))
+          .map((part) => [
+            part.dataset.slot,
+            part.scrollWidth > part.clientWidth + 1,
+            part.childElementCount === 0 ? part.textContent : "",
+          ]);
+      await userEvent.unhover(document.body);
+      const rest = drawn();
+      await userEvent.hover(cell);
+      await new Promise((done) => setTimeout(done, 250));
+      expect(drawn(), `${type} at ${width}`).toEqual(rest);
+      const copy = cell.querySelector('[data-slot="contact-value-actions"]');
+      const shown = copy != null && getComputedStyle(copy).opacity === "1";
+      const clear = cell.querySelector('[data-slot="data-grid-cell-clear"]');
+      seen[`${type} ${width}`] = [clear != null, shown];
+      if (shown && clear) {
+        const [a, b] = [copy, clear].map((x) => x.getBoundingClientRect());
+        expect([a!.height, b!.height, b!.left - a!.right]).toEqual([20, 20, 4]);
+      }
+    }
+    await screen.unmount();
+  }
+  expect(seen).toEqual({
+    "phone 160": [true, false],
+    "address 160": [true, false],
+    "multi_choice 160": [true, false],
+    // Cut already: it gives the × its room.
+    "phone 120": [true, false],
+    "address 120": [false, false],
+    "multi_choice 120": [true, false],
+    "phone 200": [true, true],
+    "address 200": [true, true],
+    "multi_choice 200": [true, false],
+  });
+});
+
+test("the tools a cell shows follow its value: a longer address under a resting pointer takes them away; a mark and an end-aligned column count", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  type Row = { id: string; address: FieldValue; email: string };
+  const address = (line: string): FieldValue => ({
+    lines: [line],
+    country: "IN",
+  });
+  const grid = (line: string, mark?: FieldCellMark) => (
+    <DataGrid<Row>
+      aria-label="Rooms"
+      columns={[
+        { key: "id", header: "Name", width: 80 },
+        ...(["address", "email"] as const).map((key) => ({
+          key,
+          header: key,
+          width: key === "email" ? 196 : 200,
+          align: key === "email" ? ("end" as const) : undefined,
+          editable: {
+            type: "custom" as const,
+            floating: {},
+            render: () => null,
+          },
+          render: (row: Row) => (
+            <FieldCellDisplay
+              type={key}
+              value={row[key]}
+              variant="cell"
+              mark={key === "email" ? mark : undefined}
+            />
+          ),
+        })),
+      ]}
+      data={[{ id: "r1", address: address(line), email: "asha@example.com" }]}
+      getRowId={(row) => row.id}
+      selectionMode="cells"
+      rowHeight="short"
+      onCellsCommit={async () => []}
+    />
+  );
+  const cell = (key: string) =>
+    document.querySelector<HTMLElement>(`td[data-grid-key="${key}"]`)!;
+  const tools = (key: string) => [
+    cell(key).querySelector('[data-slot="data-grid-cell-clear"]') != null,
+    cell(key).hasAttribute("data-copy"),
+  ];
+  const screen = await render(grid("Hall 4"));
+  await expect
+    .poll(() => document.querySelectorAll('[data-slot="contact-value"]').length)
+    .toBe(2);
+  await userEvent.hover(cell("email"));
+  await expect.poll(() => tools("email")).toEqual([true, true]);
+  await userEvent.hover(cell("address"));
+  await expect.poll(() => tools("address")).toEqual([true, true]);
+  await screen.rerender(
+    grid("Hall 4, Station Road 12", { label: "By Asha", content: "A" }),
+  );
+  await expect.poll(() => tools("address")).toEqual([false, false]);
+  await userEvent.hover(cell("email"));
+  await expect.poll(() => tools("email")).toEqual([true, false]);
+});
+
+test("on a phone no cell's editor makes the page wider than the window, and its × empties the cell", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  const { innerWidth, innerHeight } = window;
+  await page.viewport(390, 760);
+  onTestFinished(async () => {
+    sheet.remove();
+    await page.viewport(innerWidth, innerHeight);
+  });
+  const cells: [FieldType, FieldValue][] = [
+    ["text", "Four spares in the box"],
+    ["long_text", "Photos sent to the supplier, who will bring new ones"],
+    ["number", 75],
+    ["single_choice", "req"],
+    ["multi_choice", ["req", "sent"]],
+    ["person", [{ id: "p1", name: "Mav Sales" }]],
+    ["date", "2027-01-02"],
+    ["datetime", "2027-01-02T07:00:00.000Z"],
+    ["address", { lines: ["12 MG Road"], city: "Pune", country: "IN" }],
+  ];
+  // Every state of the page counts, one a frame long too: a phone stays zoomed out after it.
+  let widest = 0;
+  const measure = () => {
+    widest = Math.max(widest, document.documentElement.scrollWidth);
+  };
+  const seen = new MutationObserver(measure);
+  seen.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+  });
+  onTestFinished(() => seen.disconnect());
+  const wrong: string[] = [];
+  for (const [type, value] of cells) {
+    widest = 0;
+    const onClear = vi.fn();
+    const onCancel = vi.fn();
+    const screen = await render(
+      <table style={{ position: "fixed", top: 40, right: 8 }}>
+        <tbody>
+          <tr>
+            <td style={{ width: 130, height: 36, padding: 0 }}>
+              <FloatingCellEditor
+                face={null}
+                size={floatingCellEditorSize(type)}
+                onClear={onClear}
+              >
+                <FieldCellEditor
+                  variant="cell"
+                  type={type}
+                  label="Value"
+                  value={value}
+                  config={{ options: OPTIONS, people: PEOPLE }}
+                  onCommit={() => {}}
+                  onCancel={onCancel}
+                />
+              </FloatingCellEditor>
+            </td>
+          </tr>
+        </tbody>
+      </table>,
+    );
+    const clear = screen.getByRole("button", { name: "Clear", exact: true });
+    await expect.element(clear).toBeInTheDocument();
+    await new Promise((done) => setTimeout(done, 400));
+    measure();
+    if (widest > 390) wrong.push(`${type}: ${widest} wide`);
+    if (document.querySelectorAll('[data-slot$="-clear"]').length !== 1)
+      wrong.push(`${type}: more than one ×`);
+    await clear.click();
+    // Closed by its own press, the editor would take the × away before it is clicked.
+    if (onCancel.mock.calls.length > 0) wrong.push(`${type}: closed first`);
+    if (onClear.mock.calls.length !== 1) wrong.push(`${type}: not cleared`);
+    await screen.unmount();
+  }
+  expect(wrong).toEqual([]);
 });

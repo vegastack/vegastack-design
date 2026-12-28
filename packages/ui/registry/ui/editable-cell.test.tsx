@@ -1,3 +1,6 @@
+import * as React from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { render } from "vitest-browser-react";
 import { AnnouncerScope } from "@/components/ui/use-announcer";
 const render0 = render;
@@ -907,4 +910,58 @@ test("text maxLength: a value already past the limit never commits; the field st
   await userEvent.clear(field);
   await userEvent.type(field, "Short{Enter}");
   expect(onCommit).toHaveBeenCalledWith("Short");
+});
+
+test("a press on the server's HTML before the value is live opens the field there once live; it shows it is waiting meanwhile", async () => {
+  const element = (
+    <EditableCell label="Title" value="Acme Corporation" onCommit={() => {}} />
+  );
+  const container = document.createElement("div");
+  document.body.append(container);
+  let root: ReturnType<typeof hydrateRoot> | undefined;
+  onTestFinished(async () => {
+    await React.act(async () => root?.unmount());
+    container.remove();
+  });
+  container.innerHTML = renderToString(element);
+  const display = container.querySelector<HTMLElement>(
+    "[data-slot=editable-cell-display]",
+  )!;
+  expect(display.getAttribute("aria-busy")).toBe("true");
+  expect(display.className).toContain("cursor-progress");
+  // Nothing listens yet: a press between "Acme " and "Corporation".
+  const text = container.querySelector("[data-slot=editable-cell-text]")!;
+  const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+  const node = walker.nextNode()!;
+  const range = document.createRange();
+  range.setStart(node, 5);
+  const caret = range.getClientRects()[0]!;
+  const box = display.getBoundingClientRect();
+  await userEvent.click(display, {
+    position: {
+      x: caret.left - box.left,
+      y: caret.top - box.top + caret.height / 2,
+    },
+  });
+  const errors: unknown[] = [];
+  await React.act(async () => {
+    root = hydrateRoot(container, element, {
+      onRecoverableError: (error) => errors.push(error),
+    });
+  });
+  expect(errors).toEqual([]);
+  const input = await vi.waitFor(() => {
+    const field = container.querySelector<HTMLInputElement>(
+      "[data-slot=editable-cell-input]",
+    );
+    expect(field).not.toBeNull();
+    return field!;
+  });
+  await vi.waitFor(() => expect(document.activeElement).toBe(input));
+  expect(input.selectionStart).toBe(5);
+  expect(
+    container
+      .querySelector("[data-slot=editable-cell-display]")!
+      .getAttribute("aria-busy"),
+  ).toBeNull();
 });

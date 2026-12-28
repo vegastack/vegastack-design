@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.212.0 sha256-y41p/SQyCMbsSrdoPBZh3lp5PUlmb/t34L8lEyR+4T4=
+// @vegastack data-grid@0.222.0 sha256-9PQrBeKqY9FHgWoJUoDpu5P4MzG01HG+oh84rrVJKf4=
 
 "use client";
 
@@ -11,6 +11,7 @@ import {
   Columns3,
   Maximize2,
   Plus,
+  X,
 } from "lucide-react";
 import {
   createColumnHelper,
@@ -54,7 +55,9 @@ import {
   SelectAllHead,
   SelectionCell,
   SectionToggle,
-  SkeletonRows,
+  isNarrowColumn,
+  skeletonBar,
+  skeletonBarShare,
   SortHeaderButton,
   useContainerWidth,
   useControlledState,
@@ -122,7 +125,10 @@ import {
   type GridClipboardCell,
   type GridClipboardMatrix,
 } from "@/lib/grid-clipboard";
-import { TruncationFocusProvider } from "@/components/ui/truncated-text";
+import {
+  TextLinesProvider,
+  TruncationFocusProvider,
+} from "@/components/ui/truncated-text";
 import {
   TableBody,
   TableCell,
@@ -172,7 +178,9 @@ The structure the G2 benchmark (VegaStack web app Tables, 23-10-2026) measured a
 - The frozen edge's shadow keys off a `data-scrolled-x` attribute the scroll listener sets only
   when it changes — never React state — once a frame, from the offset the column virtualiser
   already read: no scroll handler of the grid's own reads layout.
-- Fixed row heights (`rowHeight`) mean exact sizes and no `measureElement`.
+- Fixed row heights (`rowHeight`) mean exact sizes and no `measureElement`. A column that wraps
+  (`column.wrap`) makes them the least height: `GridBody` estimates each row from its text and
+  measures the ones it draws, outside the scroll tick; without one nothing of that runs.
 - G1.11 (26-10-2026) re-measure: no body cell is positioned unless it holds an absolute child (a
   positioned cell is a paint layer, and ~600 of them made paint and layerize most of a tick), and
   the windows overscan two rows and one column.
@@ -283,6 +291,12 @@ export type DataGridEditor<T> =
          * leaves it.
          */
         dismissOnPress?: boolean;
+        /**
+         * The control draws no box of its own inside the cell's: for an editor made of a
+         * `ComboboxInput` or an `Input` (`FloatingCellEditor bare`). A `FieldCellEditor` needs none.
+         * @default false
+         */
+        bare?: boolean;
       };
     };
 
@@ -296,6 +310,12 @@ export interface DataGridColumn<T> extends DataTableColumnLayout {
    * @default undefined
    */
   icon?: React.ReactNode;
+  /**
+   * An icon after the header label: where the column's values come from (another table's own glyph,
+   * in its colour). A long name is cut before it. Decorative, as `icon`.
+   * @default undefined
+   */
+  iconEnd?: React.ReactNode;
   /**
    * Cell content. Rendered as a component ELEMENT (hooks are safe here —
    * unlike `DataList.render`, which is invoked as a plain function).
@@ -408,6 +428,20 @@ export interface DataGridColumn<T> extends DataTableColumnLayout {
    * @default the value as a string
    */
   format?: (row: T) => string | GridClipboardCell;
+  /**
+   * Fixed layout: this column's text wraps, up to six lines, and its rows grow with it; the grid's
+   * `rowHeight` is then the least a row is, and the other cells stay on the first line. For text:
+   * switch it from the column's `headerMenu` and keep it beside its `width`.
+   * @default false
+   */
+  wrap?: boolean;
+  /**
+   * Cells mode: whether a cell shows the × that clears it (under the pointer, and while it is the
+   * current cell). Only a column a person may change ever shows one, and the primary column never
+   * does. Say so per row when `accessor` answers something for an empty cell.
+   * @default true for a value that isn't empty or a boolean
+   */
+  clearable?: boolean | ((row: T) => boolean);
 }
 
 /** One cell write a cells-mode grid asks the host for (a paste, a clear, a cut). */
@@ -1144,16 +1178,69 @@ const ROW_CLASS: Record<DataGridRowHeight, string> = {
   medium: LIST_ROW_HEIGHT_CLASS.comfortable,
   tall: "h-20",
 };
-// The cell's padding plus one line of text add up to the row height, so a fixed row matches the
-// virtualiser's sums. One-line cells truncate on the cell itself — no wrapper element, because
-// every element a scroll tick inserts pays the page's whole style sheet; `tall` wraps up to
-// three lines inside a clamped block.
-const CELL_PAD_CLASS: Record<DataGridRowHeight, string> = {
-  compact: "py-1.5",
-  short: "py-1.5",
-  medium: "py-2",
-  tall: "py-2",
-};
+// A cell has no vertical padding of its own: the row's height is the one measure, for a value that
+// is edited and one that is only read, and the content stands centred in it. Padding on top of a
+// 24px value and the line a `page` cell draws came to 37px in a 36px row, against the virtualiser's
+// sums. One-line cells truncate on the cell itself — no wrapper element, because every element a
+// scroll tick inserts pays the page's whole style sheet; `tall` wraps up to three lines inside a
+// clamped block.
+/**
+ * Rows of different heights (`column.wrap`): the first line's box, which is the least height of a
+ * row less its 1px rule. Every other cell centres its value in it, so a row's values share one line
+ * whatever the row grows to.
+ */
+const LINE_BOX_PX = {
+  compact: 31,
+  short: 35,
+  medium: 39,
+  tall: 39,
+} as const satisfies Record<DataGridRowHeight, number>;
+const LINE_PX = 20;
+/** An editable value's own box: one line and its padding. */
+const VALUE_BOX_PX = 32;
+/** A Clear button's side. */
+const CLEAR_PX = 20;
+/** What the × takes beside a value that keeps its own 10px from the cell's edge. */
+const CLEAR_ROOM_PX = 22;
+/** The same as padding, while the × shows (never on touch, where it is in the open editor). */
+const CLEAR_ROOM_CLASS = {
+  start: {
+    pointed: "pointer-fine:ps-5.5",
+    current: "pointer-fine:group-focus-within/grid:ps-5.5",
+  },
+  end: {
+    pointed: "pointer-fine:pe-5.5",
+    current: "pointer-fine:group-focus-within/grid:pe-5.5",
+  },
+} as const;
+/** What Copy takes beside a contact: 20px and 4px before it. */
+const COPY_ROOM_PX = 24;
+const CELL_INSET_PX = 10;
+/** A value's mark (`FieldCellDisplay`) and a select's arrow, each with the gap before it. */
+const MARK_PX = 16;
+const SELECT_ARROW_PX = 22;
+/** The Open button beside the name. */
+const OPEN_PX = 24;
+/** The select cell's box. */
+const CHECKBOX_PX = 16;
+const WRAP_LINES = 6;
+/** Pixels a character of the grid's 14px text takes on average, a line's ragged end included. */
+const CHARACTER_PX = 7.2;
+const WRAP_TEXT_CLASS = "line-clamp-6 whitespace-pre-wrap wrap-anywhere";
+
+/** The width a wrapped column's text has. */
+function wrappedWidth(placed: { width: number; clear: boolean }): number {
+  return placed.width - 20 - (placed.clear ? CLEAR_ROOM_PX : 0);
+}
+
+/** About how many lines a wrapped value takes: what a row's height is taken for until it is drawn. */
+function estimateLines(text: string, width: number): number {
+  const perLine = Math.max(1, Math.floor(width / CHARACTER_PX));
+  let lines = 0;
+  for (const line of text.split("\n", WRAP_LINES))
+    lines += Math.max(1, Math.ceil(line.length / perLine));
+  return Math.min(WRAP_LINES, lines);
+}
 const TALL_CONTENT_CLASS =
   "max-h-16 min-w-0 line-clamp-3 whitespace-normal wrap-anywhere";
 /** `TableHead`'s `h-10`. */
@@ -1231,6 +1318,8 @@ interface PlacedColumn<T> {
   edge: boolean;
   /** The primary (first visible) column — its cells are row headers. */
   primary: boolean;
+  /** `page`, fixed layout: it stands at the page's edge, with no checkboxes before it. */
+  lead: boolean;
   ariaColIndex: number;
   /** Position among the data columns (cells-mode ranges are in this order). */
   dataIndex: number;
@@ -1240,6 +1329,17 @@ interface PlacedColumn<T> {
   dividers: boolean;
   /** `editing="floating"`: a `custom` editor floats over the cell. */
   floating: boolean;
+  /** Its text wraps (`column.wrap`, fixed layout). */
+  wrap: boolean;
+  /** Its cells may show the × that clears them. */
+  clear: boolean;
+}
+
+/** The columns whose text wraps, while any does. */
+interface WrappedColumns<T> {
+  columns: readonly PlacedColumn<T>[];
+  /** Changes with anything that changes every row's height: widths, columns, row height. */
+  signature: string;
 }
 
 /** The column window every row renders against — one memoised object. */
@@ -1263,6 +1363,8 @@ interface ColumnWindow<T> {
   /** AUTO layout: the columns merged into the primary cell. */
   merged: readonly DataGridColumn<T>[];
   rowHeight?: DataGridRowHeight;
+  /** Rows of different heights: the columns that wrap, and what their estimates rest on. */
+  wrapped: WrappedColumns<T> | null;
   /** Rows open (`onRowOpen`): the primary cell ends with the Open button. */
   openable: boolean;
   /** What an empty primary value reads as (`untitledLabel`). */
@@ -1297,6 +1399,8 @@ interface GridApi {
   keepWidgetFocus: (rowId: string, key: string, index: number) => void;
   /** Open a row's record (`onRowOpen`). */
   openRow: (rowId: string, event: React.SyntheticEvent | null) => void;
+  /** Cells mode: empty one cell. */
+  clear: (rowId: string, key: string) => void;
 }
 
 const GridApiContext = React.createContext<GridApi | null>(null);
@@ -1314,6 +1418,23 @@ function readValue<T>(column: DataGridColumn<T>, row: T): unknown {
     : (row as Record<string, unknown>)[column.key];
 }
 
+/** Whether paste, clear, cut and fill may write a column. */
+function isWritable<T>(column: DataGridColumn<T>): boolean {
+  return column.editable != null || column.parse != null;
+}
+
+/** Whether a cell holds something its × would clear. */
+function canClear<T>(column: DataGridColumn<T>, row: T): boolean {
+  if (typeof column.clearable === "function") return column.clearable(row);
+  const value = readValue(column, row);
+  return (
+    value != null &&
+    value !== "" &&
+    typeof value !== "boolean" &&
+    !(Array.isArray(value) && value.length === 0)
+  );
+}
+
 /** A column's resolved alignment (numeric columns are normalised to `end` on the way in). */
 function columnAlign<T>(column: DataGridColumn<T>): "start" | "center" | "end" {
   return column.align ?? "start";
@@ -1322,6 +1443,19 @@ function columnAlign<T>(column: DataGridColumn<T>): "start" | "center" | "end" {
 /** The column's name as a string, for labels and announcements. */
 function columnLabel<T>(column: DataGridColumn<T>): string {
   return typeof column.header === "string" ? column.header : column.key;
+}
+
+/** What a header's glyph takes: an icon, the sort arrow or the chevron, with its gap. */
+const HEAD_GLYPH_PX = 20;
+/** What a header takes beside its name and icons: its inset, the chevron (with or without a menu: a
+ *  column that gets its menu later doesn't move), and a sorted one's arrow and place in the order. */
+const headTaken = (sorted: boolean, numbered: boolean) =>
+  20 + HEAD_GLYPH_PX + (sorted ? HEAD_GLYPH_PX : 0) + (numbered ? 10 : 0);
+/** The room a header's name keeps before an icon beside it may stand: all of it, up to 48px. */
+function headNameRoom<T>(column: DataGridColumn<T>): number {
+  return typeof column.header === "string"
+    ? Math.min(48, column.header.length * CHARACTER_PX)
+    : 48;
 }
 
 /**
@@ -1363,16 +1497,15 @@ const ROW_FILL_SLICE_CLASS =
 // No `position` here: a positioned cell is a paint layer of its own, and at 150 columns the ~600
 // layered cells made paint and layerize most of a scroll tick. A cell is `relative` only while it
 // can hold an absolute child (a remote change's cue, the fill handle); a frozen one is `sticky`.
-// The ACTIVE cell (UX-05) is the spreadsheet's selection outline, not a focus ring: a 2px inset
-// `info` line (the selection blue the drop seams use) on the cell the grid's one tab stop rests
-// on, while the grid holds focus — however it got there, pointer or keyboard (`:focus-visible`
-// alone missed every click). That line is the whole cue: the cell takes no focus tint, so it reads
-// as its value, not as part of a range. Inset, so the viewport's clip never cuts it, and painted as a box
-// shadow, so it needs no positioned cell. A range's other cells take the same blue as a tint, a
+// The ACTIVE cell (UX-05) is the spreadsheet's selection outline, not a focus ring: a thin quiet
+// line (`CellLine`) in the cell the grid's one tab stop rests on, while the grid holds focus —
+// however it got there, pointer or keyboard (`:focus-visible` alone missed every click). That line
+// is the whole cue: the cell takes no focus tint, so it reads as its value, not as part of a range.
+// Inside the cell, so the viewport's clip never cuts it. A range's other cells take a blue tint, a
 // hue the neutral hover and selected-row washes never have. (`data-current-cell`, not
 // `data-active-cell`: the tokens' `data-active` custom variant would swallow the latter.)
 const CELL_BASE_CLASS =
-  "p-2 align-middle whitespace-nowrap data-in-range:bg-[color-mix(in_oklab,var(--info)_12%,var(--data-grid-bg))] data-fill-target:bg-[color-mix(in_oklab,var(--info)_6%,var(--data-grid-bg))] group-focus-within/grid:data-current-cell:inset-ring-2 group-focus-within/grid:data-current-cell:inset-ring-info focus-visible:bg-none";
+  "p-2 align-middle whitespace-nowrap data-in-range:bg-[color-mix(in_oklab,var(--info)_12%,var(--data-grid-bg))] data-fill-target:bg-[color-mix(in_oklab,var(--info)_6%,var(--data-grid-bg))] focus-visible:bg-none";
 /**
  * The fixed layout's one inset: a value, its column's name, a group's total and the summary row's
  * result all start or end 10px from the column's edge. It is the padding of an editable value's own
@@ -1400,6 +1533,19 @@ const HEAD_BASE_CLASS =
  * touching it. The column keeps its width.
  */
 const PAGE_SELECT_CLASS = "group-data-page/grid:ps-3.5";
+/**
+ * `page` in the fixed layout without checkboxes (a reader who may only view): the first column's name, values and foot
+ * start on that same line.
+ */
+const PAGE_LEAD_INSET = {
+  /** A value read as it is, and the foot. */
+  read: "ps-3.5",
+  /** An edited value's own box brings 10px. */
+  edited: "ps-1",
+  /** A header's sort button brings 6px, its menu 8px. */
+  sort: "ps-2",
+  menu: "ps-1.5",
+} as const;
 /** `page`: the foot's row count starts under the checkboxes, over their column's empty foot. */
 const PAGE_COUNT_CLASS =
   "group-data-page/grid:[&>[data-slot=data-grid-summary-select]+td_[data-slot=grid-summary-leading]]:-ms-9 group-data-page/grid:[&>[data-slot=data-grid-summary-select]+td_[data-slot=data-grid-summary-label]]:-ms-8.5";
@@ -1415,8 +1561,9 @@ const FROZEN_CELL_CLASS = "sticky z-10 bg-(--data-grid-bg)";
 /**
  * The frozen edge's cells while the viewport is scrolled sideways (`data-scrolled-x`): in dark,
  * where a shadow does not read, the edge's divider (`columnLines`) is brighter than the rest.
- * Light theme's shadow is one strip in the scrolled content (`data-grid-frozen-edge`), not a cell shadow:
- * the grid's table collapses its borders, and browsers paint no outer box shadow on a cell then.
+ * Without `columnLines` the edge is one strip in the scrolled content (`data-grid-frozen-edge`),
+ * which carries light theme's shadow either way, not a cell shadow: the grid's table collapses its
+ * borders, and browsers paint no outer box shadow on a cell then.
  */
 const FROZEN_EDGE_CLASS = "dark:in-data-scrolled-x:after:bg-foreground/20";
 
@@ -1528,6 +1675,8 @@ interface GridCellProps<T> {
   status: AutoSaveStatus | undefined;
   merged: readonly DataGridColumn<T>[] | undefined;
   rowHeight: DataGridRowHeight | undefined;
+  /** Rows of different heights: the first line's box. */
+  lineBox: number | undefined;
   fixed: boolean;
   /** The active sort — read only by the primary cell's merged stack. */
   sort: readonly DataGridSort[];
@@ -1597,16 +1746,23 @@ const OPEN_AT_REST_CLASS =
  * over the end of the value on row hover, else on focus anywhere in the row, else on the open row
  * (one row at a time), and steps aside while the cell is edited. A coarse pointer has no hover, so
  * there it always shows, in a place of its own beside the value. In an end-aligned column it takes
- * the cell's other end.
+ * the cell's other end, in a place of its own with either pointer: a figure that fills its column
+ * reaches that end, and is cut before the button instead of lying under it.
  * Not a tab stop of its own: the grid roves one stop, and <kbd>Space</kbd> or
  * <kbd>Enter</kbd> on the row header opens the row from the keyboard.
  */
 const RowOpenButton = React.memo(function RowOpenButton({
   label,
   lead,
+  top,
+  inset,
   onOpen,
 }: {
   label: string;
+  /** Beside a value of several lines: how far down its first one is. */
+  top: number | undefined;
+  /** The cell keeps 10px of its own beside its value (one that is only read). */
+  inset: boolean;
   /** It stands at the cell's start: the value is at the end. */
   lead: boolean;
   onOpen: (event: React.MouseEvent) => void;
@@ -1627,15 +1783,123 @@ const RowOpenButton = React.memo(function RowOpenButton({
       className={cn(
         "text-muted-foreground opacity-0 transition-opacity duration-instant ease-standard group-hover/row:opacity-100 pointer-coarse:opacity-100 pointer-fine:border-border pointer-fine:bg-(--data-grid-bg) pointer-fine:in-data-editing:hidden",
         lead
-          ? "pointer-coarse:me-1 pointer-fine:-me-6"
-          : "pointer-coarse:ms-1 pointer-fine:-ms-6",
+          ? "me-1"
+          : "pointer-coarse:ms-1 pointer-fine:-ms-6 pointer-fine:me-0.75",
+        inset &&
+          (lead
+            ? "pointer-fine:-translate-x-2.5 pointer-fine:rtl:translate-x-2.5"
+            : "pointer-fine:translate-x-2.5 pointer-fine:rtl:-translate-x-2.5"),
         OPEN_AT_REST_CLASS,
       )}
+      style={top == null ? undefined : { marginTop: top }}
     >
       <Maximize2 />
     </Button>
   );
 });
+
+/** What a cell shows, first part to last: their boxes span the value. */
+function valueParts(cell: HTMLElement): (Element | Range | null)[] {
+  const line = cell.querySelector('[data-slot="field-cell-choices"]');
+  if (line)
+    return [
+      line.firstElementChild,
+      line.querySelector(':scope > [data-slot="field-cell-more"]') ??
+        line.lastElementChild,
+    ];
+  const contact = cell.querySelector('[data-slot="contact-value-text"]');
+  // The flag stands before it.
+  if (contact) return [contact.parentElement!.firstElementChild, contact];
+  const display = cell.querySelector('[data-slot="field-cell-display"]');
+  if (display) return [display.firstElementChild, display.lastElementChild];
+  const text = cell.querySelector('[data-slot="editable-cell-text"]');
+  if (text) return [text];
+  // A built-in select's or date's icon and words, or what a column's own `render` draws.
+  const words = document.createRange();
+  words.selectNodeContents(
+    cell.querySelector(
+      '[data-slot="select-value"], [data-slot="date-picker-trigger"] > span',
+    ) ??
+      cell.querySelector('[data-slot="data-grid-cell-content"]') ??
+      cell,
+  );
+  return [cell.querySelector('[data-slot="date-picker-trigger"] > svg'), words];
+}
+
+/**
+ * Which tools stand beside a pointed cell's value without changing it: the × first, then Copy. A
+ * value that is cut already gives the × its room. Read once, as the pointer arrives and before
+ * anything is drawn: the read a clipped value's title takes at that moment is the same layout.
+ */
+function toolsBeside(
+  cell: HTMLElement,
+  { clear, wrap, open }: { clear: boolean; wrap: boolean; open: boolean },
+): { clear: boolean; copy: boolean } {
+  // The name column's place holds Open.
+  const copies = open
+    ? null
+    : cell.querySelector('[data-slot="contact-value-actions"]');
+  if (!clear && !copies) return { clear: false, copy: false };
+  const parts = valueParts(cell).filter((part) => part != null);
+  const boxes = parts.map((part) => part.getBoundingClientRect());
+  // What the cell has beyond the value and its own 10px on both sides.
+  let free = cell.getBoundingClientRect().width - 2 * CELL_INSET_PX;
+  if (boxes.length > 0)
+    free -=
+      Math.max(...boxes.map((box) => box.right)) -
+      Math.min(...boxes.map((box) => box.left));
+  // Beside the value, not in it: a mark on a line that fills its cell, a select's arrow.
+  if (
+    cell.querySelector(
+      '[data-slot="contact-value-text"], [data-slot="field-cell-choices"]',
+    )
+  )
+    free -=
+      cell.querySelectorAll('[data-slot="field-cell-mark"]').length * MARK_PX;
+  if (cell.querySelector('[data-slot="select-trigger"] > svg'))
+    free -= SELECT_ARROW_PX;
+  // A date's trigger has a 1px border on both sides of its own 10px.
+  if (cell.querySelector('[data-slot="date-picker-trigger"]')) free -= 2;
+  // What a cut value hides counts too. A box of a pixel is a screen reader's text.
+  if (free < CLEAR_ROOM_PX + COPY_ROOM_PX) {
+    let hidden = 0;
+    for (const part of parts)
+      if (part instanceof Element)
+        for (const box of [part, ...part.querySelectorAll("*")])
+          if (
+            box.clientWidth > 1 &&
+            // A mark's target is larger than the mark.
+            !box.matches('[data-slot="field-cell-mark"]')
+          )
+            hidden = Math.max(hidden, box.scrollWidth - box.clientWidth);
+    if (hidden > 1) free -= hidden;
+  }
+  const tall = cell.querySelector('[data-slot="data-grid-cell-content"]');
+  const cut =
+    free < -1 ||
+    (tall != null && tall.scrollHeight > tall.clientHeight + 1) ||
+    cell.querySelector('[data-slot="field-cell-more"]') != null;
+  // Half a pixel of rounding is no value cut.
+  const fits = (room: number) => free + 0.5 >= room;
+  // A wrapped column keeps the ×'s room at all times.
+  const shown = clear && (wrap || cut || fits(CLEAR_ROOM_PX));
+  return {
+    clear: shown,
+    copy:
+      copies != null &&
+      !cut &&
+      fits((shown ? CLEAR_ROOM_PX : 0) + COPY_ROOM_PX),
+  };
+}
+
+/** The current cell's line, a pixel inside the cell. One per grid: only the active cell draws it. */
+const CELL_LINE = (
+  <span
+    aria-hidden
+    data-slot="data-grid-cell-line"
+    className="pointer-events-none absolute inset-px z-1 hidden rounded-segment border border-muted-foreground group-focus-within/grid:block"
+  />
+);
 
 /** What a click opens in a resting cell: a value's display, or a built-in editor's own trigger. */
 const RESTING_VALUE =
@@ -1653,6 +1917,7 @@ function GridCellImpl<T>({
   status,
   merged,
   rowHeight,
+  lineBox,
   fixed,
   sort,
   cellsMode,
@@ -1666,6 +1931,24 @@ function GridCellImpl<T>({
   const api = useGridApi();
   const { column, key } = placed;
   const cellNode = React.useRef<HTMLElement | null>(null);
+  // Under the pointer: the tools its value leaves room for, and the value that was read for it.
+  const [tools, setTools] = React.useState<{
+    clear: boolean;
+    copy: boolean;
+    value: unknown;
+    width: number;
+  } | null>(null);
+  // An object says nothing about what is in it: there a new row is a new value.
+  const read = readValue(column, row);
+  const valueKey = typeof read === "object" && read !== null ? row : read;
+  const beside =
+    tools && tools.value === valueKey && tools.width === placed.width
+      ? tools
+      : null;
+  const pointed = beside?.clear === true;
+  // The current cell always has its ×, the only one that may shorten a value that fits.
+  const clearing =
+    placed.clear && (pointed || tabStop) && canClear(column, row);
   const ref = React.useCallback(
     (node: HTMLElement | null) => {
       cellNode.current = node;
@@ -1728,7 +2011,19 @@ function GridCellImpl<T>({
           render: (props) => (
             <FloatingCellEditor
               size={floating.size}
+              bare={floating.bare}
               onDismiss={floating.dismissOnPress ? props.cancel : undefined}
+              clearLabel={`Clear ${placed.label}`}
+              clearAt={columnAlign(column) === "end" ? "start" : "end"}
+              firstLine={lineBox}
+              onClear={
+                placed.clear && canClear(column, row)
+                  ? () => {
+                      props.cancel();
+                      api.clear(rowId, key);
+                    }
+                  : undefined
+              }
               face={
                 <EditableCellRest
                   value={persisted}
@@ -1736,6 +2031,7 @@ function GridCellImpl<T>({
                   emptyText={untitledLabel ?? ""}
                   renderValue={renderValue}
                   readOnlyHint={hinted}
+                  wrap={placed.wrap}
                   onStartEditing={() => {}}
                 />
               }
@@ -1780,7 +2076,7 @@ function GridCellImpl<T>({
   const wake = React.useCallback((node: HTMLSpanElement | null) => {
     if (node) awake.current = true;
   }, []);
-  const content = !editor ? (
+  const value = !editor ? (
     untitledLabel != null ? (
       // An empty primary value reads as `untitledLabel`, muted — CSS-generated, so a column's own
       // `render` decides what "empty" is: whatever renders nothing.
@@ -1803,6 +2099,7 @@ function GridCellImpl<T>({
       emptyText={untitledLabel ?? ""}
       renderValue={renderValue}
       readOnlyHint={hinted}
+      wrap={placed.wrap}
       onStartEditing={() => api.setEditing(rowId, key, true)}
       ref={restRef}
     />
@@ -1816,6 +2113,7 @@ function GridCellImpl<T>({
       variant={(shownEditor ?? editor).type === "select" ? "cell" : undefined}
       renderValue={renderValue}
       readOnlyHint={hinted}
+      wrap={placed.wrap}
       emptyText={untitledLabel ?? ""}
       focusMode="managed"
       editing={editing}
@@ -1829,6 +2127,17 @@ function GridCellImpl<T>({
       onCommit={(next) => api.commit(rowId, key, next)}
     />
   );
+  const content = placed.wrap ? (
+    <TextLinesProvider lines={WRAP_LINES}>
+      {editor ? value : <div className={WRAP_TEXT_CLASS}>{value}</div>}
+    </TextLinesProvider>
+  ) : (
+    value
+  );
+  // Beside a wrapped column everything else keeps to the first line, centred in it.
+  const oneLine =
+    lineBox != null && !placed.wrap && rowHeight !== "tall" ? lineBox : null;
+  const box = editor ? VALUE_BOX_PX : LINE_PX;
   return (
     <td
       ref={ref}
@@ -1913,60 +2222,137 @@ function GridCellImpl<T>({
             }
           : undefined
       }
-      onPointerEnter={
-        cellsMode
-          ? (event) => {
-              if (event.buttons === 1) api.pointerOver(rowId, key);
-            }
-          : undefined
-      }
+      data-copy={beside?.copy ? "" : undefined}
+      onPointerEnter={(event) => {
+        if (cellsMode && event.buttons === 1) api.pointerOver(rowId, key);
+        if (editing || event.pointerType === "touch") return;
+        const next = toolsBeside(event.currentTarget, {
+          clear: placed.clear && canClear(column, row),
+          wrap: placed.wrap,
+          open: openLabel != null,
+        });
+        if (next.clear || next.copy)
+          setTools({ ...next, value: valueKey, width: placed.width });
+      }}
+      onPointerLeave={() => setTools(null)}
       className={
-        (fillHandle || remote) && placed.offset == null
-          ? `${placed.cellClass} relative`
+        fillHandle || remote || tabStop || clearing
+          ? cn(
+              placed.cellClass,
+              placed.offset == null && "relative",
+              // The value ends before the ×; a wrapped one always does, so its lines never break anew.
+              clearing &&
+                fixed &&
+                !placed.wrap &&
+                CLEAR_ROOM_CLASS[
+                  columnAlign(column) === "end" ? "start" : "end"
+                ][pointed ? "pointed" : "current"],
+            )
           : placed.cellClass
       }
-      style={stickyStyle(placed.offset)}
+      style={
+        lineBox == null
+          ? stickyStyle(placed.offset)
+          : {
+              ...stickyStyle(placed.offset),
+              paddingBlock:
+                oneLine != null ? 0 : Math.max(0, (lineBox - box) / 2),
+            }
+      }
     >
-      {openLabel != null ? (
-        // The value and the Open button share one flex row, the value taking what is left:
-        // side by side as inline boxes, a full-width value (an editable cell's display is
-        // `max-w-full`) overflowed the cell by the button's width, and the cell's own
-        // ellipsis then replaced the whole value — ref and all — with "…".
-        <div
-          data-slot="data-grid-cell-lead"
-          className={cn(
-            "flex min-w-0",
-            columnAlign(column) === "end" && "flex-row-reverse",
-            fixed && rowHeight === "tall" ? "items-start" : "items-center",
-          )}
-        >
+      {firstLine(
+        oneLine,
+        openLabel != null ? (
+          // The value and the Open button share one flex row, the value taking what is left:
+          // side by side as inline boxes, a full-width value (an editable cell's display is
+          // `max-w-full`) overflowed the cell by the button's width, and the cell's own
+          // ellipsis then replaced the whole value — ref and all — with "…".
+          <div
+            data-slot="data-grid-cell-lead"
+            className={cn(
+              "flex min-w-0",
+              columnAlign(column) === "end" && "flex-row-reverse",
+              (fixed && rowHeight === "tall" && lineBox == null) || placed.wrap
+                ? "items-start"
+                : "items-center",
+            )}
+          >
+            <div
+              data-slot="data-grid-cell-content"
+              // Fixed layout clips plain text with its own ellipsis here (the cell's applies to
+              // its own lines only); auto layout keeps the cell's wrapping, and an open editor is
+              // never clipped (its focus outline sits outside it).
+              className={cn(
+                "min-w-0 flex-1",
+                placed.wrap
+                  ? null
+                  : fixed && rowHeight === "tall"
+                    ? TALL_CONTENT_CLASS
+                    : fixed && !editing && "truncate",
+              )}
+            >
+              {content}
+            </div>
+            <RowOpenButton
+              label={openLabel}
+              lead={columnAlign(column) === "end"}
+              top={placed.wrap ? (box - OPEN_PX) / 2 : undefined}
+              inset={fixed && !editable}
+              onOpen={(event) => api.openRow(rowId, event)}
+            />
+          </div>
+        ) : fixed && rowHeight === "tall" && !placed.wrap ? (
           <div
             data-slot="data-grid-cell-content"
-            // Fixed layout clips plain text with its own ellipsis here (the cell's applies to
-            // its own lines only); auto layout keeps the cell's wrapping, and an open editor is
-            // never clipped (its focus outline sits outside it).
-            className={cn(
-              "min-w-0 flex-1",
-              fixed && rowHeight === "tall"
-                ? TALL_CONTENT_CLASS
-                : fixed && !editing && "truncate",
-            )}
+            className={TALL_CONTENT_CLASS}
           >
             {content}
           </div>
-          <RowOpenButton
-            label={openLabel}
-            lead={columnAlign(column) === "end"}
-            onOpen={(event) => api.openRow(rowId, event)}
-          />
-        </div>
-      ) : fixed && rowHeight === "tall" ? (
-        <div data-slot="data-grid-cell-content" className={TALL_CONTENT_CLASS}>
-          {content}
-        </div>
-      ) : (
-        content
+        ) : (
+          content
+        ),
+        openLabel != null && fixed && !editable
+          ? columnAlign(column) === "end"
+            ? "start"
+            : "end"
+          : null,
       )}
+      {tabStop ? CELL_LINE : null}
+      {clearing && !editing ? (
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          tabIndex={-1}
+          aria-label={`Clear ${placed.label}`}
+          data-slot="data-grid-cell-clear"
+          // The press makes this the current cell, and the cell keeps the focus: its line stays once
+          // the value, and this button with it, is gone.
+          onMouseDown={(event) => {
+            event.preventDefault();
+            cellNode.current?.focus({ preventScroll: true });
+          }}
+          onDoubleClick={(event) => event.stopPropagation()}
+          onClick={(event) => {
+            event.stopPropagation();
+            cellNode.current?.focus({ preventScroll: true });
+            api.clear(rowId, key);
+          }}
+          className={cn(
+            // Touch has no pointer to rest on a cell: there it is in the open editor.
+            // The hover tone over the row's own: it shows on a pointed row too.
+            "absolute z-2 size-5 rounded-segment bg-state-hover text-muted-foreground hover:text-foreground dark:bg-state-selected pointer-coarse:hidden",
+            columnAlign(column) === "end" ? "start-2" : "end-2",
+            lineBox == null && "inset-y-0 my-auto",
+            // Only the current cell, not under the pointer: while the grid has the focus.
+            !pointed && "hidden group-focus-within/grid:inline-flex",
+          )}
+          style={
+            lineBox == null ? undefined : { top: (lineBox - CLEAR_PX) / 2 }
+          }
+        >
+          <X className="size-3.25" />
+        </Button>
+      ) : null}
       {merged && merged.length > 0 ? (
         <span
           data-slot="data-grid-merged"
@@ -2021,6 +2407,34 @@ function GridCellImpl<T>({
   );
 }
 
+/** Beside a wrapped column: a cell's value, centred on the row's first line. */
+function firstLine(
+  box: number | null,
+  children: React.ReactNode,
+  /** The side where Open stands in the cell's own 10px: the cut is after them. */
+  open: "start" | "end" | null = null,
+) {
+  if (box == null) return children;
+  return (
+    <div
+      data-slot="data-grid-first-line"
+      className="flex min-w-0 items-center"
+      style={{ height: box }}
+    >
+      {/* Cut sideways only: a chip or an avatar is taller than the text's line. */}
+      <div
+        className={cn(
+          "min-w-0 overflow-x-clip text-ellipsis",
+          open ? "w-[calc(100%+0.625rem)] shrink-0" : "w-full",
+          open === "start" ? "-ms-2.5 ps-2.5" : open === "end" && "pe-2.5",
+        )}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
 const GridCell = React.memo(GridCellImpl) as typeof GridCellImpl;
 
 interface GridRowProps<T> {
@@ -2051,6 +2465,8 @@ interface GridRowProps<T> {
   remoteChanges: ReadonlyMap<string, DataGridRemoteChange> | undefined;
   measure?: (node: Element | null) => void;
   dataIndex?: number;
+  /** A wrapped column is scrolled out sideways: the row keeps the height it is known to have. */
+  height: number | undefined;
 }
 
 /**
@@ -2082,6 +2498,7 @@ const GridSelectCell = React.memo(function GridSelectCell({
   selected,
   offset,
   rowHeight,
+  lineBox,
 }: {
   rowId: string;
   rowLabel: string;
@@ -2089,6 +2506,7 @@ const GridSelectCell = React.memo(function GridSelectCell({
   selected: boolean;
   offset: number | undefined;
   rowHeight: DataGridRowHeight | undefined;
+  lineBox: number | undefined;
 }) {
   const api = useGridApi();
   const selectRef = React.useCallback(
@@ -2108,10 +2526,18 @@ const GridSelectCell = React.memo(function GridSelectCell({
       onFocus={() => api.focused(rowId, SELECT)}
       className={cn(
         offset != null && FROZEN_CELL_CLASS,
-        rowHeight && CELL_PAD_CLASS[rowHeight],
+        rowHeight && "py-0",
         PAGE_SELECT_CLASS,
+        lineBox != null && "align-top",
       )}
-      style={stickyStyle(offset)}
+      style={
+        lineBox == null
+          ? stickyStyle(offset)
+          : {
+              ...stickyStyle(offset),
+              paddingBlock: (lineBox - CHECKBOX_PX) / 2,
+            }
+      }
       checked={selected}
       onPointerDownCapture={(event) => {
         shiftHeld.current = event.shiftKey;
@@ -2154,7 +2580,9 @@ function GridRowImpl<T>({
   remoteChanges,
   measure,
   dataIndex,
+  height,
 }: GridRowProps<T>) {
+  const lineBox = w.wrapped ? LINE_BOX_PX[w.rowHeight ?? "medium"] : undefined;
   // The row's band ends on its first and last REAL cells (BRD-12): a leading spacer is the
   // first child when there is no select or frozen column, and the trailing spacer, the "+" column and
   // the filler always follow the last column.
@@ -2186,6 +2614,7 @@ function GridRowImpl<T>({
       status={cellStatus?.(rowId, placed.key)}
       merged={placed.primary && !w.fixed ? w.merged : undefined}
       rowHeight={w.rowHeight}
+      lineBox={lineBox}
       fixed={w.fixed}
       sort={placed.primary && !w.fixed ? sort : EMPTY_SORT}
       cellsMode={cellsMode}
@@ -2215,6 +2644,7 @@ function GridRowImpl<T>({
       data-peek-active={peekActive ? "" : undefined}
       aria-rowindex={ariaRowIndex}
       aria-selected={w.selectable && !cellsMode ? selected : undefined}
+      style={height == null ? undefined : { height }}
       className={cn(
         "group/row",
         ROW_BASE_CLASS,
@@ -2235,6 +2665,7 @@ function GridRowImpl<T>({
           selected={selected}
           offset={w.selectOffset}
           rowHeight={w.rowHeight}
+          lineBox={lineBox}
         />
       ) : null}
       {w.frozen.map(cell)}
@@ -2334,26 +2765,53 @@ function GridHeadCellImpl<T>({
     () => (itemRef ? mergeRefs(itemRef, register) : register),
     [itemRef, register],
   );
-  const icon =
-    column.icon != null ? (
+  const glyph = (slot: string, node: React.ReactNode, className?: string) =>
+    node != null ? (
       <span
         aria-hidden
-        data-slot="data-grid-head-icon"
-        className="inline-flex shrink-0 text-muted-foreground [&_svg]:size-3.5"
+        data-slot={slot}
+        className={cn(
+          "inline-flex shrink-0 text-muted-foreground [&_svg]:size-3.5",
+          className,
+        )}
       >
-        {column.icon}
+        {node}
       </span>
     ) : null;
+  // In a narrow column the type icon goes first, then the end icon: the name and the sort arrow
+  // stay. Told from the width the column is given, so nothing is measured.
+  const forName = headNameRoom(column);
+  const room = fixed
+    ? p.width - headTaken(direction != null, order != null)
+    : Infinity;
+  const endRoom =
+    column.iconEnd != null && room - HEAD_GLYPH_PX >= forName
+      ? HEAD_GLYPH_PX
+      : 0;
+  const iconRoom =
+    column.icon != null && room - endRoom - HEAD_GLYPH_PX >= forName
+      ? HEAD_GLYPH_PX
+      : 0;
+  // Then the chevron's own room.
+  const tight = room - endRoom - iconRoom < forName;
+  const icon = iconRoom ? glyph("data-grid-head-icon", column.icon) : null;
   const text = (
-    <span
-      data-slot="data-grid-head-label"
-      className={cn(fixed && "min-w-0 truncate")}
-      title={
-        fixed && typeof column.header === "string" ? column.header : undefined
-      }
-    >
-      {column.header}
-    </span>
+    <>
+      <span
+        data-slot="data-grid-head-label"
+        className={cn(
+          fixed && "min-w-0 truncate",
+          // Before an end icon the name is cut first, so the chevron never lies over the icon.
+          fixed && endRoom > 0 && "shrink-[99999999]",
+        )}
+        title={
+          fixed && typeof column.header === "string" ? column.header : undefined
+        }
+      >
+        {column.header}
+      </span>
+      {endRoom ? glyph("data-grid-head-icon-end", column.iconEnd) : null}
+    </>
   );
   // A header with a menu is ONE button (UX-12): the whole label opens the menu, which holds the
   // sort. The active sort still shows as a glyph; a chevron fades in on hover and focus.
@@ -2379,8 +2837,11 @@ function GridHeadCellImpl<T>({
       data-slot="data-grid-head-chevron"
       className={cn(
         // Over the name in either order; a sorted column's arrow is never covered.
-        "relative z-1 flex min-w-0 basis-4.5 pointer-coarse:shrink-0",
-        direction ? "shrink-0" : "shrink-[9999]",
+        "relative z-1 flex min-w-0 basis-4.5",
+        direction && !tight ? "shrink-0" : "shrink-[9999]",
+        // On touch it always shows, so it keeps its room, unless the name needs it.
+        tight ? "pointer-coarse:overflow-clip" : "pointer-coarse:shrink-0",
+        direction && tight && "overflow-clip",
         align === "end" ? "-me-1 justify-start" : "-ms-1 justify-end",
       )}
     >
@@ -2441,8 +2902,8 @@ function GridHeadCellImpl<T>({
         />
         <DropdownMenuContent
           align={align === "end" ? "end" : "start"}
-          // As wide as its words, whatever the column's width.
-          className="min-w-32"
+          // One width for every column's menu; what a switch shows stands at its far end.
+          className="min-w-72"
         >
           {column.headerMenu}
         </DropdownMenuContent>
@@ -2470,7 +2931,10 @@ function GridHeadCellImpl<T>({
       align={align}
       label={typeof column.header === "string" ? column.header : undefined}
       tabIndex={-1}
-      className={cn(fixed && "min-w-0 max-w-full")}
+      className={cn(
+        fixed && "min-w-0 max-w-full",
+        "group-data-page/grid:text-small",
+      )}
     >
       {icon}
       {text}
@@ -2524,6 +2988,10 @@ function GridHeadCellImpl<T>({
               sortable && "group/sort-head px-1 in-data-embedded:first:ps-1.5",
               column.headerMenu &&
                 "group/sort-head p-0.5 in-data-embedded:first:ps-1",
+              p.lead &&
+                PAGE_LEAD_INSET[
+                  column.headerMenu ? "menu" : sortable ? "sort" : "read"
+                ],
               p.offset != null && "sticky z-30 bg-(--data-grid-bg)",
               p.edge && FROZEN_EDGE_CLASS,
             )
@@ -2540,6 +3008,9 @@ function GridHeadCellImpl<T>({
         ref={handleRef}
         className={cn(
           "flex min-w-0 items-center gap-1",
+          // A name with no button is set as one with a menu: a column that gets its menu later (a
+          // field still being added) doesn't move.
+          !menuButton && !sortable && "gap-1.5 group-data-page/grid:text-small",
           align === "end" && "justify-end",
           align === "center" && "justify-center",
           // An editable column's values sit inside the editor's 10px inset: its name takes the
@@ -2613,7 +3084,11 @@ function GridFooterCellImpl<T>({
     return (
       <GridSummaryCell
         {...common}
-        className={cn(common.className, "[--summary-bg:var(--data-grid-bg)]")}
+        className={cn(
+          common.className,
+          "[--summary-bg:var(--data-grid-bg)]",
+          p.lead && PAGE_LEAD_INSET.menu,
+        )}
         ref={register}
         tabIndex={tabStop ? 0 : -1}
         leading={p.primary ? summaryRow.label : undefined}
@@ -2634,10 +3109,19 @@ function GridFooterCellImpl<T>({
       {...common}
       ref={register}
       tabIndex={tabStop ? 0 : -1}
-      className={cn(common.className, "py-1 text-xs text-muted-foreground")}
+      className={cn(
+        common.className,
+        "py-1 text-xs text-muted-foreground",
+        p.lead && PAGE_LEAD_INSET.read,
+      )}
     >
       {p.primary && summaryRow?.label != null ? (
-        <span data-slot="data-grid-summary-label">{summaryRow.label}</span>
+        <span
+          data-slot="data-grid-summary-label"
+          className="block overflow-x-clip text-ellipsis whitespace-nowrap"
+        >
+          {summaryRow.label}
+        </span>
       ) : null}
     </TableCell>
   );
@@ -2682,7 +3166,7 @@ function GroupRowImpl<T>({
     [api, itemId],
   );
   const under = w.fixed && w.frozen.length > 0 && totals != null;
-  const lined = w.page && w.selectable;
+  const lined = w.page && (w.selectable || w.fixed);
   const fitted = !under && totals != null && !w.fixed;
   // The name keeps to the checkboxes and the first column; the other frozen ones show totals.
   const lead = (w.selectable ? 1 : 0) + 1;
@@ -2741,7 +3225,8 @@ function GroupRowImpl<T>({
             <SectionToggle
               ref={ref}
               look={lined ? "grid" : undefined}
-              over={groupOver(w)}
+              // Without checkboxes its words follow the chevron: no cell stands under them.
+              over={!lined || w.selectable ? groupOver(w) : undefined}
               countText={countText}
               tabIndex={tabStop ? 0 : -1}
               label={label}
@@ -2824,7 +3309,7 @@ function GroupAddRow<T>({
     (node: HTMLElement | null) => api.register(itemId, GROUP, node),
     [api, itemId],
   );
-  const lined = w.page && w.selectable;
+  const lined = w.page && (w.selectable || w.fixed);
   return (
     <tr
       ref={measure}
@@ -2930,31 +3415,66 @@ function GroupMoreRow({
   );
 }
 
-/** Placeholder rows that follow the fixed layout's column window exactly. */
-function FixedSkeletonRows<T>({
+/**
+ * Placeholder rows on the loaded rows' own measures: their height, their cells and the box a value
+ * stands in (an editable one's is 32px with 10px at its sides), so nothing moves once they arrive.
+ */
+function GridSkeletonRows<T>({
   w,
   rows,
 }: {
   w: ColumnWindow<T>;
   rows: number;
 }) {
-  const bar = (placed: PlacedColumn<T>) => (
-    <td
-      key={placed.key}
-      className={placed.cellClass}
-      style={stickyStyle(placed.offset)}
-    >
-      <Skeleton
-        className={cn(
-          "h-4 w-3/4",
-          placed.column.editable && "mx-2.5",
-          placed.column.align === "end"
-            ? "ms-auto"
-            : placed.column.align === "center" && "mx-auto",
-        )}
-      />
-    </td>
-  );
+  // Beside a wrapped column every value stands on its row's first line.
+  const lineBox = w.wrapped ? LINE_BOX_PX[w.rowHeight ?? "medium"] : undefined;
+  const bar = (placed: PlacedColumn<T>, row: number) => {
+    const { column } = placed;
+    // Auto layout: the bar's length is what holds its column open.
+    const auto = w.fixed
+      ? null
+      : skeletonBar(column, { share: skeletonBarShare(row, placed.dataIndex) });
+    return (
+      <td
+        key={placed.key}
+        className={placed.cellClass}
+        style={stickyStyle(placed.offset)}
+      >
+        <div
+          className={cn(
+            "flex items-center",
+            column.editable ? "h-8 px-2.5" : !isNarrowColumn(column) && "h-5",
+          )}
+          style={lineBox == null ? undefined : { height: lineBox }}
+        >
+          <Skeleton
+            className={cn(
+              auto ? auto.className : "h-4 w-3/4",
+              columnAlign(column) === "end"
+                ? "ms-auto"
+                : columnAlign(column) === "center" && "mx-auto",
+            )}
+            style={auto?.style}
+          />
+        </div>
+        {/* What a narrow grid folds under the value: a short bar in each line's place. */}
+        {placed.primary && !w.fixed && w.merged.length > 0 ? (
+          <div
+            className={cn(
+              "mt-0.5 flex flex-col gap-0.5 text-xs",
+              column.editable && "ps-2.5",
+            )}
+          >
+            {w.merged.map(({ key }) => (
+              <span key={key} className="flex h-lh items-center">
+                <Skeleton className="h-3 w-2/5" />
+              </span>
+            ))}
+          </div>
+        ) : null}
+      </td>
+    );
+  };
   return (
     <>
       {Array.from({ length: rows }, (_, index) => (
@@ -2971,18 +3491,24 @@ function FixedSkeletonRows<T>({
                 "w-0",
                 w.selectOffset != null && FROZEN_CELL_CLASS,
                 PAGE_SELECT_CLASS,
+                w.rowHeight && "py-0",
+                lineBox != null && "align-top",
               )}
-              style={stickyStyle(w.selectOffset)}
+              style={{
+                ...stickyStyle(w.selectOffset),
+                paddingBlock:
+                  lineBox == null ? undefined : (lineBox - CHECKBOX_PX) / 2,
+              }}
             >
               <Skeleton className="size-4 rounded-mark" />
             </td>
           ) : null}
-          {w.frozen.map(bar)}
-          <SpacerCell />
-          {w.center.map(bar)}
-          <SpacerCell />
+          {w.frozen.map((placed) => bar(placed, index))}
+          {w.fixed ? <SpacerCell /> : null}
+          {w.center.map((placed) => bar(placed, index))}
+          {w.fixed ? <SpacerCell /> : null}
           {w.trailing ? <td aria-hidden="true" className="p-0" /> : null}
-          <FillerCell />
+          {w.fixed ? <FillerCell /> : null}
         </tr>
       ))}
     </>
@@ -3123,10 +3649,66 @@ function GridBody<T>({
   getRowLabel,
 }: GridBodyProps<T>) {
   const rowPx = w.rowHeight ? ROW_PX[w.rowHeight] : undefined;
+  // Rows of different heights (`column.wrap`). A row's height is estimated from its text, once,
+  // and measured when it is drawn: by the browser's own size report, never by reading the layout
+  // in a scroll tick. The virtualiser then moves the scroll by what a row above turned out to
+  // differ, in the same frame.
+  const { wrapped } = w;
+  const signature = wrapped?.signature ?? "";
+  const estimates = React.useMemo(
+    () =>
+      signature === ""
+        ? null
+        : new Map<string, { size: number; texts: string[] }>(),
+    [signature],
+  );
+  const wrappedTexts = (row: T) =>
+    wrapped!.columns.map(({ column }) => {
+      const value = readValue(column, row);
+      return typeof value === "string" ? value : "";
+    });
+  const estimate = (index: number): number => {
+    const least = rowPx ?? 40;
+    const item = items[index];
+    if (!wrapped || !estimates || item?.kind !== "row") return least;
+    // One estimate a row: a row out of sight whose text changes moves nothing until it is drawn.
+    const known = estimates.get(item.id);
+    if (known) return known.size;
+    const texts = wrappedTexts(item.row.original);
+    const lines = texts.map((text, at) =>
+      estimateLines(text, wrappedWidth(wrapped.columns[at]!)),
+    );
+    const size = Math.max(
+      least,
+      LINE_BOX_PX[w.rowHeight ?? "medium"] +
+        (Math.max(1, ...lines) - 1) * LINE_PX +
+        1,
+    );
+    estimates.set(item.id, { size, texts });
+    return size;
+  };
+  // A wrapped column out of the column window: its text isn't there to hold the row open.
+  const wrapsOutside =
+    wrapped != null &&
+    !wrapped.columns.every((p) => p.offset != null || w.center.includes(p));
+  /**
+   * The height such a row keeps: the one it was measured at, until one of its wrapped texts is
+   * another. Held at the old one it could never be measured shorter.
+   */
+  const heldHeight = (index: number, id: string, row: T) => {
+    estimate(index);
+    const known = estimates?.get(id);
+    const texts = wrappedTexts(row);
+    if (known?.texts.some((text, at) => text !== texts[at])) {
+      estimates!.delete(id);
+      rowVirtualizer.itemSizeCache.delete(id);
+    }
+    return rowVirtualizer.itemSizeCache.get(id) ?? estimate(index);
+  };
   const rowVirtualizer = useVirtualizer({
     count: virtualize ? items.length : 0,
     getScrollElement: () => viewport,
-    estimateSize: () => rowPx ?? 40,
+    estimateSize: wrapped ? estimate : () => rowPx ?? 40,
     getItemKey: (index) => items[index]?.id ?? index,
     // The header sits above the first row inside the same scroll box.
     scrollMargin: headerPx,
@@ -3158,6 +3740,39 @@ function GridBody<T>({
   /** Ends what still moves: every row is where it belongs, and none that left is still drawn. */
   const settle = React.useRef(() => {});
   React.useLayoutEffect(() => () => settle.current(), []);
+  // Another width, another wrapped column or row height: every height is another. What was measured
+  // goes, the rows on screen are measured once, and the row at the top stays where it is.
+  const sizedFor = React.useRef(signature);
+  const keep = React.useRef<{ id: string; into: number } | null>(null);
+  React.useLayoutEffect(() => {
+    const held = keep.current;
+    if (held && viewport) {
+      keep.current = null;
+      const index = items.findIndex((item) => item.id === held.id);
+      const row = rowVirtualizer.measurementsCache[index];
+      // A row that got shorter than what was scrolled past of it still shows its last line.
+      if (row)
+        viewport.scrollTop =
+          row.start -
+          headerPx +
+          Math.min(held.into, Math.max(0, row.size - LINE_PX));
+    }
+    if (sizedFor.current === signature) return;
+    sizedFor.current = signature;
+    if (!virtualize || !viewport) return;
+    const top = viewport.scrollTop + headerPx;
+    const first = drawn.current?.window?.find(({ end }) => end > top);
+    // At the very top the list stays at its top.
+    if (first && viewport.scrollTop > 0)
+      keep.current = { id: String(first.key), into: top - first.start };
+    rowVirtualizer.measure();
+    if (wrapped)
+      for (const [key, node] of rowVirtualizer.elementsCache)
+        rowVirtualizer.itemSizeCache.set(
+          key,
+          (node as HTMLElement).offsetHeight,
+        );
+  });
   const entries = virtualItems
     ? virtualItems.map((virtual) => ({
         item: items[virtual.index]!,
@@ -3199,6 +3814,7 @@ function GridBody<T>({
       [...rows].some(({ index }) => of[index]?.kind === "more");
     const even =
       rowPx != null &&
+      !wrapped &&
       !uneven(was.rows.values(), was.items) &&
       !uneven(now.values(), items)
         ? rowPx
@@ -3402,6 +4018,8 @@ function GridBody<T>({
   // Content-sized rows are measured; fixed rows never are (their size is exact).
   const measure =
     virtualize && rowPx == null ? rowVirtualizer.measureElement : undefined;
+  const measureRow =
+    virtualize && wrapped ? rowVirtualizer.measureElement : measure;
 
   // Exactly one tab stop: the active row when it is rendered, else the first rendered row, so
   // Tab always lands inside the window.
@@ -3525,8 +4143,13 @@ function GridBody<T>({
             }
             fillTarget={inFill}
             remoteChanges={remoteChanges}
-            measure={measure}
+            measure={measureRow}
             dataIndex={dataIndex}
+            height={
+              wrapsOutside
+                ? heldHeight(index, item.id, item.row.original)
+                : undefined
+            }
           />
         );
       })}
@@ -4459,6 +5082,8 @@ export function DataGrid<T>({
     });
   }, [columns]);
 
+  const mayClear = selectionMode === "cells" && onCellsCommit != null;
+  const wraps = fixed && visibleColumns.some((column) => column.wrap === true);
   /** Every visible column with its precomputed layout, in render order. */
   const placed = React.useMemo(() => {
     const out: PlacedColumn<T>[] = [];
@@ -4475,8 +5100,15 @@ export function DataGrid<T>({
         column.frozen !== false &&
         (column.frozen === true || index < frozenColumns);
       if (!frozen) frozenRun = false;
+      const lead = fixed && page && !selectable && index === 0;
       const ariaColIndex =
         ordered.findIndex((c) => c.key === column.key) + (selectable ? 2 : 1);
+      const wrap = fixed && column.wrap === true;
+      const clear =
+        mayClear &&
+        !primary &&
+        isWritable(column) &&
+        column.clearable !== false;
       out.push({
         column,
         key: column.key,
@@ -4485,22 +5117,28 @@ export function DataGrid<T>({
         offset: frozen ? offset : undefined,
         edge: false,
         primary,
+        lead,
         ariaColIndex,
         dataIndex: index,
         dividers: columnLines,
         floating: editingMode === "floating",
+        wrap,
+        clear,
         cellClass: fixed
           ? cn(
               CELL_BASE_CLASS,
+              // Beside a wrapped column every cell keeps to its row's first line.
+              wraps && "align-top",
               column.editable
                 ? "px-0 in-data-embedded:first:ps-0.5"
                 : cn(FIXED_INSET_CLASS, "in-data-embedded:first:ps-3"),
+              lead && PAGE_LEAD_INSET[column.editable ? "edited" : "read"],
+              wrap &&
+                clear &&
+                (columnAlign(column) === "end" ? "ps-5.5" : "pe-5.5"),
               "overflow-hidden text-ellipsis",
               alignClass(column.align),
-              // An editable cell's display is a padded 32px box: the cell drops its own vertical
-              // padding and the box sits centred in a short (36px) or medium (40px) row.
-              rowHeight &&
-                (column.editable ? "py-0" : CELL_PAD_CLASS[rowHeight]),
+              rowHeight && "py-0",
               column.mono && "font-mono text-sm tabular-nums",
               column.numeric && "tabular-nums",
               frozen && FROZEN_CELL_CLASS,
@@ -4543,7 +5181,19 @@ export function DataGrid<T>({
     columnLines,
     editingTint,
     editingMode,
+    mayClear,
+    wraps,
+    page,
   ]);
+  const wrapped = React.useMemo<WrappedColumns<T> | null>(() => {
+    const wrapping = placed.filter((p) => p.wrap);
+    return wrapping.length === 0
+      ? null
+      : {
+          columns: wrapping,
+          signature: `${rowHeight}|${wrapping.map((p) => `${p.key}:${wrappedWidth(p)}`).join("|")}`,
+        };
+  }, [placed, rowHeight]);
 
   const frozenPlaced = React.useMemo(
     () => placed.filter((p) => p.offset != null),
@@ -4619,6 +5269,7 @@ export function DataGrid<T>({
         (headerTrailing != null ? 1 : 0),
       merged: mergedColumns,
       rowHeight,
+      wrapped,
       openable,
       untitledLabel,
     };
@@ -4639,6 +5290,7 @@ export function DataGrid<T>({
     headerTrailing,
     mergedColumns,
     rowHeight,
+    wrapped,
   ]);
 
   // ---- rows: client sort via the TanStack row model, or the host's order ---
@@ -5041,8 +5693,7 @@ export function DataGrid<T>({
   /** A row's index among the loaded data rows, or -1 (constant time: `rowNumbers` is a map). */
   const rowIndexOf = (rowId: string) => (rowNumbers.get(rowId) ?? 0) - 1;
   /** Whether paste, clear, cut and fill may write a column. */
-  const writable = (column: DataGridColumn<T>) =>
-    column.editable != null || column.parse != null;
+  const writable = isWritable<T>;
   /** The cells an operation acts on: the range, or the active data cell alone. */
   const operationBounds = (): GridRangeBounds | null => {
     if (range) return range;
@@ -5125,6 +5776,17 @@ export function DataGrid<T>({
       }
     }
     void commitCells(changes, verb, skipped);
+  };
+  /** Clear the one cell its × was pressed in, whatever range is selected. */
+  const clearCell = (rowId: string, key: string) => {
+    const row = rowsById.get(rowId);
+    const column = placed[dataKeyIndex.get(key) ?? -1]?.column;
+    if (row === undefined || !column || !writable(column)) return;
+    void commitCells(
+      [{ rowId, key, value: null, previous: readValue(column, row) }],
+      "Cleared",
+      0,
+    );
   };
   /** The text a copy writes for the operation's cells, as TSV and HTML. */
   const copyCells = (data: DataTransfer): number => {
@@ -5348,6 +6010,7 @@ export function DataGrid<T>({
     rowNumbers,
     dataKeyIndex,
     fillStart,
+    clearCell,
     focusAt,
     restoreFocus: (lost: GridPosition) => restoreFocus(lost),
     rowsById,
@@ -5369,6 +6032,25 @@ export function DataGrid<T>({
       if (cellsMode && rowNumbers.has(rowId) && dataKeyIndex.has(key))
         selection.select({ rowId, colKey: key });
       focusAt(rowId, key);
+    },
+    /** A column cut by the grid's edge comes into view whole before its cell opens over it. */
+    showColumn: (key: string, cell: HTMLElement | null | undefined) => {
+      if (!viewport || !cell || editingMode !== "floating") return;
+      if (placed.some((p) => p.key === key && p.offset != null)) return;
+      const view = viewport.getBoundingClientRect();
+      const at = cell.getBoundingClientRect();
+      const fixedPart = frozenPlaced.length > 0 ? frozenWidth : 0;
+      const rtl = getComputedStyle(viewport).direction === "rtl";
+      const left = view.left + (rtl ? 0 : fixedPart);
+      const right = view.left + viewport.clientWidth - (rtl ? fixedPart : 0);
+      // One wider than the room shows its start.
+      const past = at.width > right - left ? rtl : at.right > right;
+      const by = past
+        ? at.right - right
+        : at.left < left || at.width > right - left
+          ? at.left - left
+          : 0;
+      if (Math.abs(by) >= 1) viewport.scrollLeft += by;
     },
   };
   const latest = React.useRef(current);
@@ -5536,6 +6218,10 @@ export function DataGrid<T>({
           nodes.current
             .get(nodeKey(rowId, key))
             ?.focus({ preventScroll: true });
+          latest.current.showColumn(
+            key,
+            nodes.current.get(nodeKey(rowId, key)),
+          );
           setEditingState({ rowId, key });
           return;
         }
@@ -5627,6 +6313,12 @@ export function DataGrid<T>({
       openRow(rowId, event) {
         latest.current.openRow(rowId, event);
       },
+      clear(rowId, key) {
+        // The cell holds the focus before its row can go (a filter on this very value): from there
+        // the grid knows where to put it next. In an open editor it would go with the editor.
+        nodes.current.get(nodeKey(rowId, key))?.focus({ preventScroll: true });
+        latest.current.clearCell(rowId, key);
+      },
       toggleGroup(groupId, expanded) {
         latest.current.commitGroups({
           ...latest.current.groups,
@@ -5705,15 +6397,31 @@ export function DataGrid<T>({
     for (const child of released) {
       child.style.width = "max-content";
       child.style.maxWidth = "none";
+      // The cell's line and its × are the cell's width, not the value's.
+      if (
+        child.matches(
+          '[data-slot="data-grid-cell-line"], [data-slot="data-grid-cell-clear"]',
+        )
+      )
+        child.style.display = "none";
     }
     const { min, max } = columnResizeBounds(p.column);
     // Around a value: its cell's own inset and lines (none where the value brings its inset). Around
     // the name: the header's inset; the sort glyph or the menu chevron when the header has one, and
-    // the type icon when it has that.
+    // the icons it has at either end.
     const chrome =
-      (viewport.closest("[data-embedded]") ? 22 : 20) +
+      (viewport.closest("[data-embedded]") ? 22 : p.lead ? 24 : 20) +
       (p.column.sortable || p.column.headerMenu ? 24 : 0) +
-      (p.column.icon != null ? 18 : 0);
+      // A menu's header shows its sort arrow beside the chevron.
+      (p.column.headerMenu && activeSort.some((s) => s.key === p.key)
+        ? 20
+        : 0) +
+      // Sorted by several columns, the arrow carries its place in the order.
+      (activeSort.length > 1 && activeSort.some((s) => s.key === p.key)
+        ? 10
+        : 0) +
+      (p.column.icon != null ? HEAD_GLYPH_PX : 0) +
+      (p.column.iconEnd != null ? HEAD_GLYPH_PX : 0);
     const around = (cell: HTMLElement) => {
       const style = getComputedStyle(cell);
       return [
@@ -5724,7 +6432,15 @@ export function DataGrid<T>({
       ].reduce((sum, side) => sum + (Number.parseFloat(side) || 0), 0);
     };
     const range = document.createRange();
-    let widest = 0;
+    // Never so narrow that it would lose an icon.
+    const icons = [p.column.icon, p.column.iconEnd].filter((i) => i != null);
+    const sorted = activeSort.some((s) => s.key === p.key);
+    let widest =
+      icons.length > 0
+        ? headTaken(sorted, sorted && activeSort.length > 1) +
+          icons.length * HEAD_GLYPH_PX +
+          headNameRoom(p.column)
+        : 0;
     for (const node of nodes) {
       range.selectNodeContents(node);
       widest = Math.max(
@@ -5811,6 +6527,8 @@ export function DataGrid<T>({
   /** Rows a PageUp/PageDown moves by: the viewport's height in rows. */
   const pageSize = () => {
     const height = viewport?.clientHeight ?? 0;
+    const seen = wrapped ? rowVirtualizerRef.current?.range : null;
+    if (seen) return Math.max(1, seen.endIndex - seen.startIndex - 1);
     const row = rowHeight ? ROW_PX[rowHeight] : 40;
     return Math.max(1, Math.floor((height - headerHeight) / row) - 1);
   };
@@ -6177,6 +6895,7 @@ export function DataGrid<T>({
     }
     if (event.key === "Enter" || event.key === "F2") {
       event.preventDefault();
+      current.showColumn(key, nodes.current.get(nodeKey(rowId, key)));
       setEditingState({ rowId, key });
       announce(`Editing ${placedColumn.label}`);
       return;
@@ -6184,6 +6903,7 @@ export function DataGrid<T>({
     if (isTypingKey(event)) {
       const type = column.editable.type;
       event.preventDefault();
+      current.showColumn(key, nodes.current.get(nodeKey(rowId, key)));
       setEditingState({
         rowId,
         key,
@@ -6441,154 +7161,143 @@ export function DataGrid<T>({
     // not extra tab stops. It owns the live region too: a cell's save status is spoken through
     // the grid's one `Announcer`, not a region per mounted cell (`EditableCell` opts in).
     <TruncationFocusProvider focusable={false}>
-      <AnnouncerScope announce={announce}>
-        <table
-          ref={setTableNode}
-          data-slot="table"
-          role="grid"
-          aria-label={ariaLabel}
-          aria-describedby={
-            [
-              hiddenColumns.length > 0 ? hiddenHintId : null,
-              sortSummary != null ? sortHintId : null,
-            ]
-              .filter(Boolean)
-              .join(" ") || undefined
-          }
-          aria-rowcount={ariaRowTotal}
-          aria-colcount={ariaColTotal}
-          aria-busy={loading || undefined}
-          data-grid-id={gridId}
-          data-layout={fixed ? "fixed" : "auto"}
-          data-page={page ? "" : undefined}
-          onKeyDown={handleGridKeyDown}
-          onKeyDownCapture={handleGridKeyDownCapture}
-          onFocusCapture={handleGridFocus}
-          onCopy={handleCopy}
-          onCut={handleCut}
-          onPaste={handlePaste}
-          className={cn(
-            "group/grid caption-bottom text-sm",
-            PAGE_LINES_CLASS,
-            // A drag or Shift+click extends the cell range, never a text selection; the cell
-            // being edited keeps its own.
-            cellsMode && "select-none [&_[data-editing]]:select-text",
-            fixed ? "table-fixed" : "w-full",
-          )}
-          // FIXED: the columns' own widths, and never narrower than the viewport — the filler
-          // track takes the rest (DS-1).
-          style={fixed ? { width: tableWidth, minWidth: "100%" } : undefined}
-        >
-          {fixed ? (
-            <colgroup>
-              {selectable ? (
-                <col style={{ width: SELECTION_COLUMN_WIDTH }} />
-              ) : null}
-              {w.frozen.map((p) => (
-                <col key={p.key} style={{ width: p.width }} />
-              ))}
-              <col style={{ width: w.padStart }} />
-              {w.center.map((p) => (
-                <col key={p.key} style={{ width: p.width }} />
-              ))}
-              <col style={{ width: w.padEnd }} />
-              {headerTrailing ? (
-                <col style={{ width: TRAILING_WIDTH }} />
-              ) : null}
-              <col data-slot="data-grid-filler-col" />
-            </colgroup>
-          ) : null}
-          <thead
-            data-slot="table-header"
+      {/* A tap on a cell is the grid's, and a row of a set height (or beside a wrapped column) has no room for a text to unfold in.
+          Rows as tall as their text, only read, keep the unfolding. */}
+      <TextLinesProvider
+        lines={cellsMode || wraps || (fixed && rowHeight) ? 1 : null}
+      >
+        <AnnouncerScope announce={announce}>
+          <table
+            ref={setTableNode}
+            data-slot="table"
+            role="grid"
+            aria-label={ariaLabel}
+            aria-describedby={
+              [
+                hiddenColumns.length > 0 ? hiddenHintId : null,
+                sortSummary != null ? sortHintId : null,
+              ]
+                .filter(Boolean)
+                .join(" ") || undefined
+            }
+            aria-rowcount={ariaRowTotal}
+            aria-colcount={ariaColTotal}
+            aria-busy={loading || undefined}
+            data-grid-id={gridId}
+            data-layout={fixed ? "fixed" : "auto"}
+            data-page={page ? "" : undefined}
+            onKeyDown={handleGridKeyDown}
+            onKeyDownCapture={handleGridKeyDownCapture}
+            onFocusCapture={handleGridFocus}
+            onCopy={handleCopy}
+            onCut={handleCut}
+            onPaste={handlePaste}
             className={cn(
-              (bounded || fixed) && "sticky top-0 z-20 bg-(--data-grid-bg)",
+              "group/grid caption-bottom text-sm",
+              PAGE_LINES_CLASS,
+              // A drag or Shift+click extends the cell range, never a text selection; the cell
+              // being edited keeps its own.
+              cellsMode && "select-none [&_[data-editing]]:select-text",
+              fixed ? "table-fixed" : "w-full",
             )}
+            // FIXED: the columns' own widths, and never narrower than the viewport — the filler
+            // track takes the rest (DS-1).
+            style={fixed ? { width: tableWidth, minWidth: "100%" } : undefined}
           >
-            {headerRow}
-          </thead>
+            {fixed ? (
+              <colgroup>
+                {selectable ? (
+                  <col style={{ width: SELECTION_COLUMN_WIDTH }} />
+                ) : null}
+                {w.frozen.map((p) => (
+                  <col key={p.key} style={{ width: p.width }} />
+                ))}
+                <col style={{ width: w.padStart }} />
+                {w.center.map((p) => (
+                  <col key={p.key} style={{ width: p.width }} />
+                ))}
+                <col style={{ width: w.padEnd }} />
+                {headerTrailing ? (
+                  <col style={{ width: TRAILING_WIDTH }} />
+                ) : null}
+                <col data-slot="data-grid-filler-col" />
+              </colgroup>
+            ) : null}
+            <thead
+              data-slot="table-header"
+              className={cn(
+                (bounded || fixed) && "sticky top-0 z-20 bg-(--data-grid-bg)",
+              )}
+            >
+              {headerRow}
+            </thead>
 
-          {loading ? (
-            <TableBody>
-              {fixed ? (
-                <FixedSkeletonRows w={w} rows={loadingRows} />
-              ) : (
-                <SkeletonRows
-                  columns={visibleColumns}
-                  rows={loadingRows}
-                  selectable={selectable}
-                  slot="data-grid-skeleton-row"
-                />
-              )}
-            </TableBody>
-          ) : !hasItems && !hasRows ? (
-            <TableBody>
-              <EmptyRow
-                colSpan={w.span}
-                slot="data-grid-empty-row"
-                // Held to the viewport, so a wide grid's empty or error state is centred where
-                // the reader is and never clipped by the columns scrolled off (UX-10).
-                viewportWidth={containerWidth ?? undefined}
-              >
-                {embedded && emptyState != null ? (
-                  // On the block's 12px, with the first column.
-                  <div className="ps-1">{emptyState}</div>
-                ) : (
-                  emptyState
-                )}
-              </EmptyRow>
-            </TableBody>
-          ) : (
-            <GridBody
-              viewport={viewport}
-              items={items}
-              w={w}
-              virtualize={rowVirtual}
-              headerPx={headerHeight}
-              footerPx={summaryRow ? HEADER_PX : 0}
-              tabStop={bodyTabStop}
-              editing={editing}
-              selected={selected}
-              cellStatus={cellStatus}
-              sort={activeSort}
-              rowNumbers={rowNumbers}
-              cellsMode={cellsMode}
-              range={cellsMode ? range : null}
-              fill={fillRows}
-              remoteChanges={remoteChanges}
-              fillEnabled={cellsMode && onFill != null}
-              ariaRowIndexBase={ariaRowIndexBase}
-              onVirtualizer={onVirtualizer}
-              onCommit={onBodyCommit}
-              activeRowId={activeRowId}
-              getRowLabel={getRowLabel}
-            />
-          )}
-          {/* The next page loading: skeleton rows the height of real ones, appended in place. */}
-          {!loading && hasRows && loadMore?.hasMore && loadMore.loading ? (
-            <TableBody data-slot="data-grid-more">
-              {fixed ? (
-                <FixedSkeletonRows w={w} rows={3} />
-              ) : (
-                <SkeletonRows
-                  columns={visibleColumns}
-                  rows={3}
-                  selectable={selectable}
-                  slot="data-grid-skeleton-row"
-                />
-              )}
-            </TableBody>
-          ) : null}
-          {summary}
-        </table>
-      </AnnouncerScope>
+            {loading ? (
+              <TableBody>
+                <GridSkeletonRows w={w} rows={loadingRows} />
+              </TableBody>
+            ) : !hasItems && !hasRows ? (
+              <TableBody>
+                <EmptyRow
+                  colSpan={w.span}
+                  slot="data-grid-empty-row"
+                  // Held to the viewport, so a wide grid's empty or error state is centred where
+                  // the reader is and never clipped by the columns scrolled off (UX-10).
+                  viewportWidth={containerWidth ?? undefined}
+                >
+                  {embedded && emptyState != null ? (
+                    // On the block's 12px, with the first column.
+                    <div className="ps-1">{emptyState}</div>
+                  ) : (
+                    emptyState
+                  )}
+                </EmptyRow>
+              </TableBody>
+            ) : (
+              <GridBody
+                viewport={viewport}
+                items={items}
+                w={w}
+                virtualize={rowVirtual}
+                headerPx={headerHeight}
+                footerPx={summaryRow ? HEADER_PX : 0}
+                tabStop={bodyTabStop}
+                editing={editing}
+                selected={selected}
+                cellStatus={cellStatus}
+                sort={activeSort}
+                rowNumbers={rowNumbers}
+                cellsMode={cellsMode}
+                range={cellsMode ? range : null}
+                fill={fillRows}
+                remoteChanges={remoteChanges}
+                fillEnabled={cellsMode && onFill != null}
+                ariaRowIndexBase={ariaRowIndexBase}
+                onVirtualizer={onVirtualizer}
+                onCommit={onBodyCommit}
+                activeRowId={activeRowId}
+                getRowLabel={getRowLabel}
+              />
+            )}
+            {/* The next page loading: skeleton rows the height of real ones, appended in place. */}
+            {!loading && hasRows && loadMore?.hasMore && loadMore.loading ? (
+              <TableBody data-slot="data-grid-more">
+                <GridSkeletonRows w={w} rows={3} />
+              </TableBody>
+            ) : null}
+            {summary}
+          </table>
+        </AnnouncerScope>
+      </TextLinesProvider>
     </TruncationFocusProvider>
   );
 
   const viewportInner = (
     <>
       {frozenPlaced.length > 0 ? (
-        // The frozen edge's shadow (light theme only), header to summary row, once the viewport
-        // scrolls sideways. It lives in the scrolled content, so it moves with the table up and
+        // The frozen edge, header to summary row, once the viewport scrolls sideways: a line, so a
+        // value passing under the frozen columns ends at an edge and not in the middle of a letter,
+        // and in light a shadow. (`columnLines` draws the line itself.) It lives in the scrolled content, so it moves with the table up and
         // down and ends where the table does (never down an `endSpacer` band); its inner box is
         // sticky to the frozen columns' end. The zero-height wrapper is as wide as the table, so
         // the sticky box's containing block spans every scroll position.
@@ -6604,7 +7313,11 @@ export function DataGrid<T>({
           >
             <span
               ref={frozenEdgeRef}
-              className="absolute start-0 top-0 block w-1 bg-linear-to-r from-foreground/10 to-transparent opacity-0 in-data-scrolled-x:opacity-100 dark:hidden rtl:bg-linear-to-l"
+              className={cn(
+                "absolute start-0 top-0 block w-1.5 bg-linear-to-r from-foreground/8 to-transparent opacity-0 in-data-scrolled-x:opacity-100 rtl:bg-linear-to-l dark:bg-none",
+                !columnLines &&
+                  "border-s border-border dark:border-foreground/20",
+              )}
             />
           </div>
         </div>
@@ -6649,6 +7362,9 @@ export function DataGrid<T>({
       // the page (vertical pans still reach it). LAY-29: columns past the end fade at that edge,
       // the summary row's values included, only while more is past it.
       "relative overflow-auto overscroll-x-contain scroll-fade-e",
+      // Rows of different heights: the virtualiser keeps the scroll place, and the browser doing so
+      // as well would move it twice.
+      wrapped && "[overflow-anchor:none]",
       maxHeight != null && "max-h-[calc(var(--data-grid-max-height))]",
       // Filling: as tall as the room, however few the rows.
       fill && maxHeight != null && "min-h-[calc(var(--data-grid-max-height))]",

@@ -47,7 +47,14 @@ const COLOR_GROUPS: { label: string; tokens: string[] }[] = [
   },
   {
     label: "Never the accent — checks, highlights, neutral solids",
-    tokens: ["check", "mark", "paper-mark", "ink", "ink-foreground"],
+    tokens: [
+      "check",
+      "mark",
+      "paper-mark",
+      "comment-mark",
+      "ink",
+      "ink-foreground",
+    ],
   },
   {
     // Each status family is written in upstream's own `destructive` shape — a fill, an on-fill

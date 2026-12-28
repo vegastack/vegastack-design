@@ -1,4 +1,4 @@
-// @vegastack board-card@0.208.1 sha256-ENtCdR/Wuf3+gZd8fcDOrP9LmBqo4v+L+t2lAfi4FKg=
+// @vegastack board-card@0.221.0 sha256-fwad/MMVP08x1vGeGn2KglhNJ6VK/InrUUG7fyZVd8g=
 
 "use client";
 
@@ -781,19 +781,46 @@ export interface BoardCardSkeletonProps extends React.ComponentProps<"div"> {
    * @default true
    */
   surface?: boolean;
+  /**
+   * The lines the host's cards have, so a grey card is as tall as the real one and the lane
+   * doesn't jump when it fills: `place` (the line above the title), `title` (1 or 2 lines),
+   * `quiet` (the muted line under it; `"chips"` when it holds 22px chips, as a field's choices),
+   * `foot` (the figure and date row) and `face` (a person at the foot's end). The default is a task's or a deal's card.
+   * @default { place: true, title: 1, quiet: false, foot: true, face: true }
+   */
+  lines?: BoardCardLines;
+}
+
+/** The lines of a board's cards, for their skeleton (`BoardCardSkeleton`, `Board`'s `cardLines`). */
+export interface BoardCardLines {
+  place?: boolean;
+  title?: 1 | 2;
+  quiet?: boolean | "chips";
+  foot?: boolean;
+  face?: boolean;
 }
 
 /**
- * `BoardCardSkeleton` — a card while it loads: the place, the title and the foot at their heights.
+ * `BoardCardSkeleton` — a card while it loads, line for line as the real one: the place, the title,
+ * the muted line and the foot at their heights (`lines`).
  *
  * @example
  * <BoardCardSkeleton />
+ * <BoardCardSkeleton lines={{ place: false, quiet: true, face: false }} />
  */
 export function BoardCardSkeleton({
   surface = true,
+  lines,
   className,
   ...props
 }: BoardCardSkeletonProps) {
+  const {
+    place = true,
+    title = 1,
+    quiet = false,
+    foot = true,
+    face = true,
+  } = lines ?? {};
   return (
     <div
       aria-hidden
@@ -806,16 +833,38 @@ export function BoardCardSkeleton({
       )}
       {...props}
     >
-      <span className="flex h-4 items-center">
-        <Skeleton className="h-3 w-1/3" />
+      {place ? (
+        <span className="flex h-4 items-center">
+          <Skeleton className="h-3 w-1/3" />
+        </span>
+      ) : null}
+      {/* A title's lines are one box, as the real title's are. */}
+      <span className="flex flex-col">
+        <span className="flex h-5 items-center">
+          <Skeleton className="h-3.5 w-3/4" />
+        </span>
+        {title === 2 ? (
+          <span className="flex h-5 items-center">
+            <Skeleton className="h-3.5 w-1/2" />
+          </span>
+        ) : null}
       </span>
-      <span className="flex h-5 items-center">
-        <Skeleton className="h-3.5 w-3/4" />
-      </span>
-      <span className="mt-1.5 flex h-5 items-center justify-between">
-        <Skeleton className="h-3 w-14" />
-        <Skeleton className="size-5 rounded-full" />
-      </span>
+      {quiet ? (
+        <span
+          className={cn(
+            "flex items-center",
+            quiet === "chips" ? "h-5.5" : "h-4",
+          )}
+        >
+          <Skeleton className="h-3 w-2/5" />
+        </span>
+      ) : null}
+      {foot ? (
+        <span className="mt-1.5 flex h-5 items-center justify-between">
+          <Skeleton className="h-3 w-14" />
+          {face ? <Skeleton className="size-5 rounded-full" /> : null}
+        </span>
+      ) : null}
     </div>
   );
 }
