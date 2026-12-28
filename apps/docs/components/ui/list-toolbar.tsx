@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.212.0 sha256-Omz97qB/iwb/BBH85yJKZUaLiTXgh7P1GH7wq4j1ORA=
+// @vegastack list-toolbar@0.212.0 sha256-isOhlT6sSHFQqo3EVV/PZv1eg/ceS8M7yoeglu30SYg=
 
 "use client";
 
@@ -833,7 +833,14 @@ function tabbables(root: HTMLElement): HTMLElement[] {
     ...root.querySelectorAll<HTMLElement>(
       "a[href], button:not(:disabled), input:not(:disabled):not([type=hidden]), select:not(:disabled), textarea:not(:disabled), [tabindex]",
     ),
-  ].filter((node) => node.tabIndex >= 0 && node.checkVisibility());
+  ].filter(
+    (node) =>
+      node.tabIndex >= 0 &&
+      // A disabled or inert control takes no keys, whatever its tabindex says.
+      !node.matches(":disabled, [aria-disabled='true']") &&
+      !node.closest("[inert]") &&
+      node.checkVisibility(),
+  );
 }
 
 /** The element behind an `anchor`, for the focus to come back to (a point has none). */
