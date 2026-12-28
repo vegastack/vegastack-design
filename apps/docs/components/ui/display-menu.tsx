@@ -1,16 +1,19 @@
-// @vegastack display-menu@0.218.0 sha256-JWfB9RaLWdkibIc3nk9OUxX7AlmuqJTlwEiFPTY4gvE=
+// @vegastack display-menu@0.219.0 sha256-hpcruwK+9sCUfiZNBZPtGKMAXR28wGNogmZkpa6vdzU=
 
 "use client";
 
 import * as React from "react";
 import {
+  ArrowUpDown,
   ChartGantt,
+  Check,
   ChevronRight,
   Columns3,
   Eye,
-  EyeOff,
+  Group,
   LayoutGrid,
   List,
+  Plus,
   SlidersHorizontal,
 } from "lucide-react";
 import { cn } from "@vegastack/design";
@@ -35,10 +38,12 @@ import {
 } from "@/lib/panel-row";
 
 /* ---
-`DisplayMenu` is the toolbar's Display tool: how the rows look, and which kinds of rows are
+`DisplayMenu` is the toolbar's View options tool: how the rows look, and which kinds of rows are
 included. Its sections appear only when filled, always in this order — Layout, Sort by (once the
-toolbar has folded them in), Rows (row height, group by, columns), Show (Show archived, Show
-closed, Show subtasks…), and Reset. It is one surface: no filled rows and no control tracks inside
+toolbar has folded them in), what the view itself adds (`pages`: a calendar's Date and Colour, a
+board's Group with `group.lead`), Fields and Group as rows that open their own page, Row height,
+Show (Show archived, Show closed, Show subtasks…), and Reset. Wrap text is no view setting: it
+belongs to one field, in that field's own menu. It is one surface: no filled rows and no control tracks inside
 it, every row 28px tall (32px around a segmented control) on a menu's own inset (`panel-row`). Columns drill in within the same surface, and
 reorder where the page supports it; a long list (a table's 24 fields) scrolls inside the menu. On a
 phone it is a bottom sheet.
@@ -70,6 +75,11 @@ export interface DisplayMenuColumn {
   id: string;
   /** The column's name. */
   label: string;
+  /**
+   * The field's type icon, before its name.
+   * @default undefined
+   */
+  icon?: React.ReactNode;
   /** Whether it shows. */
   visible: boolean;
   /**
@@ -100,6 +110,145 @@ export interface DisplayMenuColumns {
    * @default undefined
    */
   onShowAll?: () => void;
+  /**
+   * Add a field: "New field" at the foot of the page.
+   * @default undefined
+   */
+  onAdd?: () => void;
+}
+
+/** One way the rows can be grouped. */
+export interface DisplayMenuGroupOption {
+  /** Stable value. */
+  value: string;
+  /** The field's name. */
+  label: string;
+  /**
+   * The field's type icon.
+   * @default undefined
+   */
+  icon?: React.ReactNode;
+}
+
+/** Group: a row that opens the fields the rows can be grouped by, None first. */
+export interface DisplayMenuGroup {
+  /** The field the rows are grouped by, or `null` for none. */
+  value: string | null;
+  /** The fields offered, in order. */
+  options: readonly DisplayMenuGroupOption[];
+  /** Called with the field picked, or `null` for None. */
+  onValueChange: (value: string | null) => void;
+  /**
+   * The view's own setting (a board's columns): the row leads the menu, before Fields.
+   * @default false
+   */
+  lead?: boolean;
+  /**
+   * Offer None (a board is always grouped).
+   * @default true
+   */
+  allowNone?: boolean;
+}
+
+/** A page a view adds to the menu (a calendar's Date or Colour): a row that opens its content. */
+export interface DisplayMenuPage {
+  /** Stable id. */
+  id: string;
+  /** The row's and the page's title. */
+  label: string;
+  /**
+   * The row's icon.
+   * @default undefined
+   */
+  icon?: React.ReactNode;
+  /**
+   * What it is set to, at the row's end ("Due"). With `select`, the chosen option's name.
+   * @default undefined
+   */
+  summary?: React.ReactNode;
+  /**
+   * A named select: the page is its options, the chosen one checked, as Group's page is. Picking
+   * one sets it and goes back. The row is the same row as Group's: name, value and ›.
+   * @default undefined
+   */
+  select?: DisplayMenuSelect;
+  /**
+   * The page's own body, as menu rows (when `select` doesn't fit).
+   * @default undefined
+   */
+  content?: React.ReactNode;
+}
+
+/** A page's named select: one of its options, or none. */
+export interface DisplayMenuSelect {
+  /** The chosen option's value; null: none. */
+  value: string | null;
+  /** What it can be set to. */
+  options: readonly DisplayMenuGroupOption[];
+  /** Called with the picked option (null: None). */
+  onValueChange: (value: string | null) => void;
+  /**
+   * Offers "None" first.
+   * @default false
+   */
+  allowNone?: boolean;
+}
+
+/** A select's options as radio rows, the chosen one checked: Group's page and a view's selects. */
+function OptionList({
+  label,
+  slot,
+  options,
+  value,
+  noneLabel,
+  onPick,
+}: {
+  label: string;
+  slot: string;
+  options: readonly DisplayMenuGroupOption[];
+  value: string | null;
+  /** Shown first, as the null option; absent: no None. */
+  noneLabel?: string;
+  onPick: (value: string | null) => void;
+}) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label={label}
+      data-slot={`${slot}-list`}
+      className="relative flex max-h-72 min-h-0 flex-col overflow-y-auto overscroll-contain"
+    >
+      {[
+        ...(noneLabel == null
+          ? []
+          : [{ value: null, label: noneLabel, icon: undefined }]),
+        ...options,
+      ].map((option) => {
+        const checked = option.value === value;
+        return (
+          <Button
+            key={option.value ?? "none"}
+            variant="ghost"
+            role="radio"
+            aria-checked={checked}
+            data-slot={`${slot}-option`}
+            className={cn(panelRowClasses, "w-full justify-start gap-2")}
+            onClick={() => onPick(option.value)}
+          >
+            {option.icon != null ? (
+              <span className="flex shrink-0 text-muted-foreground">
+                {option.icon}
+              </span>
+            ) : null}
+            <span className="min-w-0 flex-1 truncate text-start">
+              {option.label}
+            </span>
+            {checked ? <Check aria-hidden /> : null}
+          </Button>
+        );
+      })}
+    </div>
+  );
 }
 
 /** One "Show …" switch. */
@@ -137,17 +286,26 @@ export interface DisplayMenuLabels {
   showAll: string;
   /** "5 of 7" on the Columns row. */
   shownOf: (shown: number, total: number) => string;
+  /** The Group row and page. */
+  group: string;
+  /** No grouping. */
+  none: string;
+  /** The Fields page's "add a field" action. */
+  newField: string;
 }
 
 const DEFAULT_LABELS: DisplayMenuLabels = {
-  display: "Display",
+  display: "View options",
   layout: "Layout",
-  sortBy: "Sort by",
+  sortBy: "Sort",
   rowHeight: "Row height",
   groupBy: "Group by",
   back: "Back",
   showAll: "Show all",
   shownOf: (shown, total) => `${shown} of ${total}`,
+  group: "Group",
+  none: "None",
+  newField: "New field",
 };
 
 /** Props accepted by `DisplayMenu`. */
@@ -170,10 +328,22 @@ export interface DisplayMenuProps {
    */
   rowHeight?: DisplayMenuRowHeight;
   /**
-   * Group by — a `GroupByPicker` (or a `Select`).
+   * Group by — a `GroupByPicker` (or a `Select`), in place. For one field to group by, `group`
+   * gives the standard row and page instead; with `group` set this is not drawn.
    * @default undefined
    */
   groupBy?: React.ReactNode;
+  /**
+   * Group: a row ("Group · None ›") that opens the fields to group by.
+   * @default undefined
+   */
+  group?: DisplayMenuGroup;
+  /**
+   * What the view itself adds (a calendar's Date and Colour): rows that open their own page,
+   * leading the menu.
+   * @default []
+   */
+  pages?: readonly DisplayMenuPage[];
   /**
    * The columns (or a table's fields): a row that drills into show/hide and order.
    * @default undefined
@@ -206,6 +376,8 @@ export interface DisplayMenuProps {
   labels?: Partial<DisplayMenuLabels>;
 }
 
+const NO_PAGES: readonly DisplayMenuPage[] = [];
+
 /** A menu row: text on the menu's inset, a control at the end (28px, 32px around a 28px control). */
 function DisplayRow({
   label,
@@ -222,7 +394,8 @@ function DisplayRow({
     <div
       data-slot="display-menu-row"
       className={cn(
-        "flex min-h-7 min-w-0 items-center justify-between gap-3 px-2 py-0.5 text-sm pointer-coarse:min-h-11",
+        // A phone's rows are 16px, as the rows around it.
+        "flex min-h-7 min-w-0 items-center justify-between gap-3 px-2 py-0.5 text-sm pointer-coarse:min-h-11 pointer-coarse:text-base",
         className,
       )}
     >
@@ -237,13 +410,19 @@ function DisplayRow({
 /** A section heading: muted, on the menu's inset (the `DropdownMenuLabel`'s box). */
 function DisplaySectionLabel({
   id,
+  className,
   children,
 }: {
   id?: string;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div id={id} data-slot="display-menu-label" className={panelLabelClasses}>
+    <div
+      id={id}
+      data-slot="display-menu-label"
+      className={cn(panelLabelClasses, className)}
+    >
       {children}
     </div>
   );
@@ -263,11 +442,13 @@ function Divider() {
 function DrillRow({
   label,
   summary,
+  icon,
   onOpen,
   "data-slot": dataSlot,
 }: {
   label: string;
   summary: React.ReactNode;
+  icon?: React.ReactNode;
   onOpen: () => void;
   "data-slot": string;
 }) {
@@ -276,9 +457,17 @@ function DrillRow({
       variant="ghost"
       data-slot={dataSlot}
       onClick={onOpen}
-      className={cn(panelRowClasses, "w-full justify-between gap-3")}
+      className={cn(
+        panelRowClasses,
+        "w-full justify-between gap-3 [&>svg:first-child]:text-muted-foreground",
+      )}
     >
-      <span className="min-w-0 truncate">{label}</span>
+      {icon != null ? (
+        <span className="-me-1 flex shrink-0 text-muted-foreground">
+          {icon}
+        </span>
+      ) : null}
+      <span className="min-w-0 flex-1 truncate text-start">{label}</span>
       <span className="flex min-w-0 items-center gap-1 text-muted-foreground">
         <span className="min-w-0 truncate">{summary}</span>
         <ChevronRight aria-hidden />
@@ -306,6 +495,8 @@ export function DisplayMenu({
   sort: sortProp,
   rowHeight,
   groupBy,
+  group,
+  pages = NO_PAGES,
   columns,
   toggles = [],
   onReset,
@@ -317,7 +508,7 @@ export function DisplayMenu({
   const toolbar = useListToolbar();
   const layout = layoutProp ?? toolbar?.foldedLayout ?? null;
   const sort = sortProp ?? toolbar?.foldedSort ?? null;
-  const [page, setPage] = React.useState<"main" | "columns" | "sort">("main");
+  const [page, setPage] = React.useState<string>("main");
   const [open, setOpen] = React.useState(false);
   const rowHeightId = React.useId();
   const groupById = React.useId();
@@ -326,7 +517,11 @@ export function DisplayMenu({
 
   const columnsTitle = columns?.title ?? "Columns";
   const shown = columns?.items.filter((c) => c.visible).length ?? 0;
-  const sortChanged = sort != null && sort.isDefault === false;
+  // A folded Sort that is set (off its default, or a multi sort with keys) puts its dot here.
+  const sortChanged =
+    sort != null &&
+    (sort.isDefault === false ||
+      (sort.variant === "multi" && (sort.count ?? 0) > 0));
   const dot = !isDefault || sortChanged;
 
   const sections: React.ReactNode[] = [];
@@ -341,9 +536,9 @@ export function DisplayMenu({
         <DisplaySectionLabel id={layoutId}>{labels.layout}</DisplaySectionLabel>
         <ToggleGroup
           data-slot="display-menu-layout"
-          variant="outline"
-          size="sm"
-          spacing={0}
+          // The same segmented choice as Row height and Match all | any.
+          variant="segmented"
+          spacing={0.5}
           deselectable={false}
           value={[layout.value]}
           onValueChange={(next) => {
@@ -351,7 +546,7 @@ export function DisplayMenu({
             if (value && layout.options.includes(value))
               layout.onValueChange(value);
           }}
-          className="w-full px-2"
+          className="mx-2 w-auto"
         >
           {layout.options.map((option) => (
             <ToggleGroupItem key={option} value={option} className="flex-1">
@@ -367,6 +562,8 @@ export function DisplayMenu({
       <DrillRow
         key="sort"
         data-slot="display-menu-sort"
+        // As in the header: Sort's icon and name, on the other rows' edge.
+        icon={<ArrowUpDown aria-hidden />}
         label={labels.sortBy}
         summary={sort.summary ?? null}
         onOpen={() => setPage("sort")}
@@ -383,9 +580,8 @@ export function DisplayMenu({
         <ToggleGroup
           data-slot="display-menu-row-height"
           aria-labelledby={rowHeightId}
-          variant="outline"
-          size="sm"
-          spacing={0}
+          variant="segmented"
+          spacing={0.5}
           deselectable={false}
           value={[rowHeight.value]}
           onValueChange={(next) => {
@@ -401,7 +597,8 @@ export function DisplayMenu({
         </ToggleGroup>
       </DisplayRow>,
     );
-  if (groupBy != null)
+  // `group` is the Group page; with it, an old `groupBy` picker is not drawn twice.
+  if (groupBy != null && group == null)
     rows.push(
       <div
         key="group-by"
@@ -409,10 +606,13 @@ export function DisplayMenu({
         aria-labelledby={groupById}
         data-slot="display-menu-group-by"
         // Its heading keeps a step from the row above, as a section's heading does after a divider.
-        // With nothing grouped yet the picker's own "Group by" says it: the heading is only read out.
-        className="flex flex-col not-first:mt-1 has-[[data-slot=group-by-picker-add]]:not-has-[[data-slot=sortable-list-item]]:mt-0 has-[[data-slot=group-by-picker-add]]:not-has-[[data-slot=sortable-list-item]]:*:data-[slot=display-menu-label]:sr-only"
+        className="flex flex-col not-first:mt-1 has-[[data-slot=group-by-picker-add]]:not-has-[[data-slot=sortable-list-item]]:mt-0"
       >
-        <DisplaySectionLabel id={groupById}>
+        {/* With nothing grouped yet the picker's own "Group by" says it: the heading is only read out. */}
+        <DisplaySectionLabel
+          id={groupById}
+          className="has-[~*_[data-slot=group-by-picker-add]]:not-has-[~*_[data-slot=sortable-list-item]]:sr-only"
+        >
           {labels.groupBy}
         </DisplaySectionLabel>
         {/* The choices start where every label and the layout switch start; the picker's own rows
@@ -422,15 +622,66 @@ export function DisplayMenu({
         </div>
       </div>,
     );
-  if (columns != null)
-    rows.push(
+  const groupRow =
+    group != null ? (
       <DrillRow
-        key="columns"
-        data-slot="display-menu-columns"
-        label={columnsTitle}
-        summary={labels.shownOf(shown, columns.items.length)}
-        onOpen={() => setPage("columns")}
-      />,
+        key="group"
+        data-slot="display-menu-group"
+        icon={<Group aria-hidden />}
+        label={labels.group}
+        summary={
+          group.options.find((option) => option.value === group.value)?.label ??
+          labels.none
+        }
+        onOpen={() => setPage("group")}
+      />
+    ) : null;
+  // The view's own rows lead: its pages, then a board's Group.
+  const lead = [
+    ...pages.map((viewPage) => (
+      <DrillRow
+        key={`page-${viewPage.id}`}
+        data-slot="display-menu-page"
+        icon={viewPage.icon}
+        label={viewPage.label}
+        summary={
+          viewPage.summary ??
+          (viewPage.select != null
+            ? (viewPage.select.options.find(
+                (option) => option.value === viewPage.select?.value,
+              )?.label ?? labels.none)
+            : null)
+        }
+        onOpen={() => setPage(`page:${viewPage.id}`)}
+      />
+    )),
+    ...(group?.lead && groupRow ? [groupRow] : []),
+  ];
+  const drills = [
+    ...lead,
+    ...(columns != null
+      ? [
+          <DrillRow
+            key="columns"
+            data-slot="display-menu-columns"
+            icon={<Eye aria-hidden />}
+            label={columnsTitle}
+            summary={labels.shownOf(shown, columns.items.length)}
+            onOpen={() => setPage("columns")}
+          />,
+        ]
+      : []),
+    ...(!group?.lead && groupRow ? [groupRow] : []),
+  ];
+  if (drills.length > 0)
+    sections.push(
+      <div
+        key="drills"
+        data-slot="display-menu-drills"
+        className="flex flex-col"
+      >
+        {drills}
+      </div>,
     );
   if (rows.length > 0)
     sections.push(
@@ -531,6 +782,77 @@ export function DisplayMenu({
         >
           <ColumnsList columns={columns} />
         </div>
+        {columns.onAdd ? (
+          <div
+            // A hairline to the panel's edges, and in a phone's sheet to the sheet's.
+            data-slot="display-menu-new-field-divider"
+            className="-mx-1.25 mt-1 border-t border-border px-1.25 pt-1 in-data-[slot=list-toolbar-sheet-body]:px-2.5"
+          >
+            <Button
+              variant="ghost"
+              data-slot="display-menu-new-field"
+              className={cn(panelRowClasses, "w-full justify-start gap-2")}
+              onClick={columns.onAdd}
+            >
+              <Plus aria-hidden className="text-muted-foreground" />
+              {labels.newField}
+            </Button>
+          </div>
+        ) : null}
+      </>
+    );
+  if (page === "group" && group != null)
+    body = (
+      <>
+        <ListToolbarDrillHeader
+          title={labels.group}
+          backLabel={labels.back}
+          onBack={() => setPage("main")}
+        />
+        <OptionList
+          label={labels.group}
+          slot="display-menu-group"
+          options={group.options}
+          value={group.value}
+          noneLabel={group.allowNone === false ? undefined : labels.none}
+          onPick={(value) => {
+            group.onValueChange(value);
+            setPage("main");
+          }}
+        />
+      </>
+    );
+  const openPage = page.startsWith("page:")
+    ? pages.find((viewPage) => `page:${viewPage.id}` === page)
+    : undefined;
+  if (openPage != null)
+    body = (
+      <>
+        <ListToolbarDrillHeader
+          title={openPage.label}
+          backLabel={labels.back}
+          onBack={() => setPage("main")}
+        />
+        <div
+          data-slot="display-menu-page-body"
+          className="flex min-w-0 flex-col"
+        >
+          {openPage.select != null ? (
+            <OptionList
+              label={openPage.label}
+              slot="display-menu-select"
+              options={openPage.select.options}
+              value={openPage.select.value}
+              noneLabel={openPage.select.allowNone ? labels.none : undefined}
+              onPick={(value) => {
+                openPage.select?.onValueChange(value);
+                setPage("main");
+              }}
+            />
+          ) : (
+            openPage.content
+          )}
+        </div>
       </>
     );
 
@@ -543,8 +865,8 @@ export function DisplayMenu({
     <ListToolbarPopover
       title={labels.display}
       size="md"
-      // As wide as its words: one switch or one row is no 320px panel.
-      className="not-has-[[data-slot=sort-builder]]:in-data-[slot=popover-positioner]:w-max not-has-[[data-slot=sort-builder]]:in-data-[slot=popover-positioner]:max-w-80 in-data-[slot=popover-positioner]:min-w-60"
+      // One width for every page (286px), so the menu never jumps when a page opens.
+      className="not-has-[[data-slot=sort-builder]]:in-data-[slot=popover-positioner]:w-71.5 in-data-[slot=popover-positioner]:min-w-60"
       data-slot="display-menu-content"
       open={open}
       onOpenChange={(next) => {
@@ -584,49 +906,86 @@ function ToggleRow({ toggle }: { toggle: DisplayMenuToggle }) {
 }
 
 /**
- * The Columns drill-in: each column a row that toggles it (the label and the eye are one button,
- * so a press anywhere on the row and Enter or Space on it both show or hide the column), with a
- * handle where the page reorders them. A locked column is its label alone.
+ * The `Switch`'s look inside a row that is itself the switch (`role="switch"`): one control per
+ * row, so a press anywhere on it and Enter or Space both turn it. Sizes and inks are `Switch`'s.
+ */
+function SwitchLook({ on, locked = false }: { on: boolean; locked?: boolean }) {
+  return (
+    <span
+      aria-hidden
+      data-slot="display-menu-switch"
+      data-checked={on ? "" : undefined}
+      className={cn(
+        "relative inline-flex h-4.5 w-8 shrink-0 items-center rounded-full border border-transparent transition-colors duration-instant ease-standard",
+        on
+          ? "bg-primary"
+          : "border-control-boundary bg-control-boundary bg-clip-padding dark:bg-transparent",
+        locked && "opacity-50",
+      )}
+    >
+      <span
+        className={cn(
+          "block size-4 rounded-full bg-background transition-transform duration-instant ease-standard",
+          on
+            ? "translate-x-3.5 rtl:-translate-x-3.5 dark:bg-primary-foreground"
+            : "translate-x-0 dark:bg-muted-foreground",
+        )}
+      />
+    </span>
+  );
+}
+
+/**
+ * The Fields drill-in: each field a row that is its switch (its type icon, its name, the switch at
+ * the end), with a handle where the page reorders them. A locked field shows its switch on and
+ * can't be turned off or moved.
  */
 function ColumnsList({ columns }: { columns: DisplayMenuColumns }) {
   const reorderable = columns.onReorder != null;
   // With two columns to move the rows have grips, and a row's text stands beside its grip.
   const grips =
     reorderable && columns.items.filter((column) => !column.locked).length > 1;
-  const row = (column: DisplayMenuColumn) =>
-    column.locked ? (
-      <DisplayRow
-        label={column.label}
-        className={grips ? panelRowUnderGripClasses : undefined}
-      />
-    ) : (
-      <Button
-        variant="ghost"
-        size="sm"
-        // Named for what a press does; the visible label is part of the name (WCAG 2.5.3).
-        aria-label={`${column.visible ? "Hide" : "Show"} ${column.label}`}
-        data-slot="display-menu-column-toggle"
-        data-visible={column.visible ? "" : undefined}
-        // A long-press on the row still lifts it on a touch screen (the button covers the row).
-        data-drag-surface={reorderable ? "" : undefined}
-        className={cn(
-          panelRowClasses,
-          "w-full justify-between gap-3",
-          grips && panelRowUnderGripClasses,
-        )}
-        onClick={() => columns.onToggle(column.id, !column.visible)}
-      >
-        <span
-          className={cn(
-            "min-w-0 truncate",
-            !column.visible && "text-muted-foreground",
-          )}
-        >
-          {column.label}
+  const row = (column: DisplayMenuColumn) => (
+    <Button
+      variant="ghost"
+      size="sm"
+      // The whole row is the field's switch: its name, then the switch's look at the end.
+      role="switch"
+      aria-checked={column.visible}
+      aria-disabled={column.locked || undefined}
+      data-slot="display-menu-column-toggle"
+      data-visible={column.visible ? "" : undefined}
+      data-locked={column.locked ? "" : undefined}
+      // A long-press on the row still lifts it on a touch screen (the button covers the row).
+      data-drag-surface={reorderable && !column.locked ? "" : undefined}
+      className={cn(
+        panelRowClasses,
+        "w-full justify-between gap-2",
+        grips && panelRowUnderGripClasses,
+        column.locked && "pointer-events-none",
+      )}
+      onClick={
+        column.locked
+          ? undefined
+          : () => columns.onToggle(column.id, !column.visible)
+      }
+    >
+      {column.icon != null ? (
+        <span aria-hidden className="flex shrink-0 text-muted-foreground">
+          {column.icon}
         </span>
-        {column.visible ? <Eye aria-hidden /> : <EyeOff aria-hidden />}
-      </Button>
-    );
+      ) : null}
+      <span
+        className={cn(
+          // A hidden field keeps its name in ink: the switch says it is off.
+          "min-w-0 flex-1 truncate text-start",
+        )}
+      >
+        {column.label}
+      </span>
+      <SwitchLook on={column.visible} locked={column.locked} />
+    </Button>
+  );
   if (columns.onReorder == null)
     return (
       <div
@@ -646,7 +1005,11 @@ function ColumnsList({ columns }: { columns: DisplayMenuColumns }) {
     <SortableList
       aria-label={columns.title ?? "Columns"}
       flush
-      className={panelRowListClasses}
+      // The fields stand 28px apart, as Group's rows do: no gap between them.
+      className={cn(
+        panelRowListClasses,
+        "[&>[data-slot=item-group]]:gap-0 [&>[data-slot=item-group]]:has-data-[size=sm]:gap-0 [&>[data-slot=item-group]]:has-data-[size=xs]:gap-0",
+      )}
       items={columns.items.map((column) => ({
         ...column,
         disabled: column.locked,

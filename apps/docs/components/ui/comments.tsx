@@ -1,4 +1,4 @@
-// @vegastack comments@0.218.0 sha256-pMXs+Q4zsdxdUq9TNIbpCofx/ijnHTOSTCzqGckZT2U=
+// @vegastack comments@0.219.0 sha256-t5Ax/7QsTgzPzsfNLmskGsErHNRAu/iJai6N9fWP0kQ=
 
 "use client";
 
@@ -1420,8 +1420,10 @@ function CommentBox({
   const ownHandle = React.useRef<TextEditHandle>(null);
   const handle = handleRef ?? ownHandle;
   React.useEffect(() => {
-    // Through the handle: it keeps the caret after the text while the editor loads.
-    if (autoFocus) handle.current?.focus("end");
+    // Through the handle: it keeps the caret after the text while the editor loads. A press made
+    // in the box before it was live already put the caret where the person wants it.
+    if (autoFocus && !ref.current?.contains(document.activeElement))
+      handle.current?.focus("end");
   }, [autoFocus, handle]);
   // Read-only while saving drops the caret: a failed save (the box stays) puts it back.
   const hadFocus = React.useRef(false);

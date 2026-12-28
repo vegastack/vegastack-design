@@ -30,6 +30,8 @@ function Picker(props: Partial<SearchableSelectProps<Project>>) {
       searchPlaceholder="Search projects…"
       placeholder="Select project"
       emptyMessage="No project found."
+      // Three projects: below the standard's search threshold, so the search is asked for.
+      searchable
       {...(props as Record<string, unknown>)}
     />
   );
@@ -517,6 +519,7 @@ function SelectAllPicker({
       searchLabel="Search projects"
       placeholder="Select projects"
       aria-label="Projects"
+      searchable
       selectAll={{ label: (n) => `All ${n} projects` }}
       {...(props as Record<string, unknown>)}
     />
@@ -646,4 +649,273 @@ test("selectAll follows isItemEqualToValue, as the rows do", async () => {
     .toHaveAttribute("data-state", "checked");
   await screen.getByRole("option", { name: "All 3 projects" }).click();
   expect(onChange).toHaveBeenLastCalledWith([]);
+});
+
+test("a short list without a search row keeps the full keys", async () => {
+  const onValueChange = vi.fn();
+  const screen = await render(
+    <Picker searchable={undefined} onValueChange={onValueChange} />,
+  );
+  const trigger = screen.getByRole("combobox", { name: "Select project" });
+  (trigger.element() as HTMLElement).focus();
+  // Type-ahead and Enter pick, arrows move, Escape closes and the keys go back to the trigger.
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(screen.getByRole("listbox")).toBeVisible();
+  expect(document.querySelector('[data-slot="combobox-input"]')).toBeNull();
+  await userEvent.keyboard("c");
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(() => onValueChange.mock.lastCall?.[0]?.id).toBe("cinder");
+  (trigger.element() as HTMLElement).focus();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(screen.getByRole("listbox")).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => document.activeElement).toBe(trigger.element());
+});
+
+test("on a phone the sheet's choice posts with the form, and required holds the submit", async () => {
+  // A phone: its width (the test window) and a finger.
+  const real = window.matchMedia.bind(window);
+  const finger = vi
+    .spyOn(window, "matchMedia")
+    .mockImplementation((query: string) =>
+      query.includes("pointer: coarse")
+        ? ({
+            matches: true,
+            media: query,
+            onchange: null,
+            addEventListener: () => {},
+            removeEventListener: () => {},
+            addListener: () => {},
+            removeListener: () => {},
+            dispatchEvent: () => false,
+          } as MediaQueryList)
+        : real(query),
+    );
+  try {
+    function Controlled() {
+      const [value, setValue] = React.useState<Project | null>(null);
+      return (
+        <form aria-label="New task">
+          <Picker
+            aria-label="Project"
+            name="project"
+            required
+            value={value}
+            onValueChange={(next) => setValue(next as Project | null)}
+          />
+        </form>
+      );
+    }
+    const screen = await render(<Controlled />);
+    const form = screen
+      .getByRole("form", { name: "New task" })
+      .element() as HTMLFormElement;
+    expect(form.checkValidity()).toBe(false);
+    await screen.getByRole("button", { name: "Project" }).click();
+    // By keys: the sheet's search takes them at once.
+    await expect
+      .element(screen.getByRole("combobox", { name: "Search projects" }))
+      .toHaveFocus();
+    await userEvent.keyboard("bor{Enter}");
+    await expect.poll(() => new FormData(form).get("project")).toBe("borealis");
+    expect(form.checkValidity()).toBe(true);
+  } finally {
+    finger.mockRestore();
+  }
+});
+
+test("without a search row, a failed load still offers Try again", async () => {
+  const onRetry = vi.fn();
+  const screen = await render(
+    <Picker
+      aria-label="Project"
+      searchable={false}
+      items={[]}
+      error="Couldn't load projects"
+      onRetry={onRetry}
+    />,
+  );
+  await screen.getByRole("combobox", { name: "Project" }).click();
+  await screen.getByRole("button", { name: "Try again" }).click();
+  expect(onRetry).toHaveBeenCalledOnce();
+});
+
+/** A phone for the test: its width (the test window) and a finger. */
+function fingerPointer() {
+  const real = window.matchMedia.bind(window);
+  return vi.spyOn(window, "matchMedia").mockImplementation((query: string) =>
+    query.includes("pointer: coarse")
+      ? ({
+          matches: true,
+          media: query,
+          onchange: null,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+          addListener: () => {},
+          removeListener: () => {},
+          dispatchEvent: () => false,
+        } as MediaQueryList)
+      : real(query),
+  );
+}
+
+test("typing on a closed short list picks the matching option", async () => {
+  const onValueChange = vi.fn();
+  const screen = await render(
+    <Picker searchable={undefined} onValueChange={onValueChange} />,
+  );
+  (
+    screen
+      .getByRole("combobox", { name: "Select project" })
+      .element() as HTMLElement
+  ).focus();
+  await userEvent.keyboard("c");
+  await expect.poll(() => onValueChange.mock.lastCall?.[0]?.id).toBe("cinder");
+});
+
+test("a sheet posts 0 as a value, and an empty multiple posts nothing", async () => {
+  const finger = fingerPointer();
+  try {
+    const numbers = (
+      props: Partial<SearchableSelectProps<number, boolean>>,
+    ) => (
+      <SearchableSelect<number, boolean>
+        items={[0, 1, 2]}
+        itemToKey={String}
+        itemToStringLabel={(n) => `Level ${n}`}
+        renderItem={(n) => `Level ${n}`}
+        searchLabel="Search levels"
+        {...(props as Record<string, unknown>)}
+      />
+    );
+    const screen = await render(
+      <form aria-label="Levels">
+        {numbers({ name: "one", value: 0, "aria-label": "One" })}
+        {numbers({
+          name: "many",
+          multiple: true,
+          value: [],
+          "aria-label": "Many",
+        })}
+      </form>,
+    );
+    const form = screen
+      .getByRole("form", { name: "Levels" })
+      .element() as HTMLFormElement;
+    const data = new FormData(form);
+    expect(data.getAll("one")).toEqual(["0"]);
+    expect(data.getAll("many")).toEqual([]);
+  } finally {
+    finger.mockRestore();
+  }
+});
+
+test("an inline list in a form posts its value and honours required", async () => {
+  function Inline() {
+    const [value, setValue] = React.useState<Project | null>(null);
+    return (
+      <form aria-label="Pick">
+        <Picker
+          inline
+          aria-label="Project"
+          name="project"
+          required
+          value={value}
+          onValueChange={(next) => setValue(next as Project | null)}
+        />
+        <button type="button" onClick={() => setValue(PROJECTS[2]!)}>
+          Choose Cinder
+        </button>
+      </form>
+    );
+  }
+  const screen = await render(<Inline />);
+  const form = screen
+    .getByRole("form", { name: "Pick" })
+    .element() as HTMLFormElement;
+  expect(form.checkValidity()).toBe(false);
+  await screen.getByRole("button", { name: "Choose Cinder" }).click();
+  await expect.poll(() => new FormData(form).get("project")).toBe("cinder");
+  expect(form.checkValidity()).toBe(true);
+});
+
+// A short list (plain) and a long one (searchable, nine options): both keep every chosen value a
+// row while the list changes, so it can still be taken off.
+const MANY: Project[] = [
+  ...PROJECTS,
+  ...["Delta", "Ember", "Fjord", "Garnet", "Harbor", "Iris"].map((name) => ({
+    id: name.toLowerCase(),
+    name,
+  })),
+];
+for (const [kind, all] of [
+  ["short", PROJECTS],
+  ["long", MANY],
+] as const)
+  test(`a ${kind} list that changes while open drops no chosen value`, async () => {
+    const onValueChange = vi.fn();
+    const picker = (items: readonly Project[]) => (
+      <Picker
+        {...({
+          searchable: undefined,
+          multiple: true,
+          items,
+          value: [all[0]!, all[1]!],
+          onValueChange,
+          "aria-label": "Projects",
+        } as unknown as Partial<SearchableSelectProps<Project>>)}
+      />
+    );
+    const screen = await render(picker(all));
+    await screen.getByRole("combobox", { name: "Projects" }).click();
+    await expect
+      .element(screen.getByRole("option", { name: "Cinder" }))
+      .toBeVisible();
+    await screen.rerender(picker(all.slice(1)));
+    await new Promise((done) => setTimeout(done, 200));
+    expect(onValueChange).not.toHaveBeenCalled();
+    // Still there to be taken off.
+    await expect
+      .element(screen.getByRole("option", { name: "Atlas" }))
+      .toBeVisible();
+  });
+
+// One list of options: a chosen value the host no longer lists is an option like the others, so
+// its label is no new option to add, and Select all counts and clears it.
+test("a kept chosen value is no option to add again", async () => {
+  const onCreateOption = vi.fn(async () => PROJECTS[0]!);
+  const screen = await render(
+    <Picker
+      items={PROJECTS.slice(1)}
+      value={PROJECTS[0]!}
+      onCreateOption={onCreateOption}
+    />,
+  );
+  await screen.getByRole("combobox").click();
+  await screen.getByPlaceholder("Search projects…").fill("Atlas");
+  await expect
+    .element(screen.getByRole("option", { name: "Atlas" }))
+    .toBeVisible();
+  await expect
+    .poll(() => document.querySelector("[data-slot=searchable-select-create]"))
+    .toBeNull();
+});
+
+test("Select all counts and clears a kept chosen value", async () => {
+  const onValueChange = vi.fn();
+  const screen = await render(
+    <Picker
+      {...({
+        multiple: true,
+        items: PROJECTS.slice(1),
+        value: PROJECTS,
+        onValueChange,
+        selectAll: { label: (total: number) => `Select all (${total})` },
+        "aria-label": "Projects",
+      } as unknown as Partial<SearchableSelectProps<Project>>)}
+    />,
+  );
+  await screen.getByRole("combobox", { name: "Projects" }).click();
+  await screen.getByRole("option", { name: "Select all (3)" }).click();
+  expect(onValueChange.mock.lastCall![0]).toEqual([]);
 });
