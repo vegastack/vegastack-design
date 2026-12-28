@@ -11,7 +11,7 @@ import {
 
 // TruncatedText wraps its content in a Tooltip when the text overflows, and
 // Base UI's Tooltip reads its shared delay from a Provider. Even though the
-// tooltip only mounts on overflow, we wrap every subject in TooltipProvider so
+// tooltip stays mounted (disabled until the text is cut), we wrap every subject in TooltipProvider so
 // the component is exercised exactly as it ships (and a future overflow case
 // would not crash for want of a provider).
 function Subject(props: React.ComponentProps<typeof TruncatedText>) {
