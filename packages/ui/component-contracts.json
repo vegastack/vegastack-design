@@ -45329,6 +45329,10 @@
               "values": [""]
             },
             {
+              "name": "data-panel-search",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": ["panel-search"]
             }

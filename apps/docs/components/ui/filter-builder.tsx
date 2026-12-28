@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.215.0 sha256-SMYLeQlFK4bhxCAWQ9q7Q/vLdXG4zVAkmZKscj8jbUc=
+// @vegastack filter-builder@0.215.0 sha256-/Pb7iEHN2SyE96maYzXPNXF5+OEpgfOLQqHPNDdSh3c=
 
 "use client";
 
@@ -25,6 +25,10 @@ import { Input } from "@/components/ui/input";
 import { NumberField } from "@/components/ui/number-field";
 import { DatePicker } from "@/components/ui/date-picker";
 import { FilterChip } from "@/components/ui/filter-row";
+import {
+  ListToolbarDrillHeader,
+  useInListToolbarSheet,
+} from "@/components/ui/list-toolbar";
 import {
   PeoplePicker,
   type PeoplePickerOption,
@@ -1037,6 +1041,7 @@ export function FilterBuilder<V = unknown>({
   // The narrow form (a phone's sheet, adv390): one summary row per condition, each opening its
   // own page with Field, Condition and the value.
   const [narrow, setNarrow] = React.useState(false);
+  const inSheet = useInListToolbarSheet();
   React.useLayoutEffect(() => {
     const node = rootRef.current;
     if (!node || typeof ResizeObserver === "undefined") return;
@@ -1079,10 +1084,15 @@ export function FilterBuilder<V = unknown>({
     )
       return;
     // While its list loads, Back holds the keys; the list takes them when it mounts, if it has
-    // anything to take them.
-    const backButton = page.querySelector<HTMLElement>(
-      '[data-slot="filter-builder-edit-back"]',
-    );
+    // anything to take them. In a phone's sheet Back is the sheet head's ‹.
+    const backButton =
+      page.querySelector<HTMLElement>(
+        '[data-slot="filter-builder-edit-back"]',
+      ) ??
+      page
+        .closest('[data-slot="drawer-content"]')
+        ?.querySelector<HTMLElement>('[data-slot="list-toolbar-sheet-back"]') ??
+      null;
     if (page.querySelector('[aria-busy="true"]')) {
       backButton?.focus();
       return;
@@ -1092,8 +1102,7 @@ export function FilterBuilder<V = unknown>({
         editStep
           ? '[data-slot="filter-builder-edit-step"] :is(input, button:not(:disabled), [tabindex="0"])'
           : '[data-slot="filter-builder-edit-row"]:not(:disabled)',
-      ) ??
-      page.querySelector<HTMLElement>('[data-slot="filter-builder-edit-back"]');
+      ) ?? backButton;
     target?.focus();
   });
 
@@ -1824,18 +1833,27 @@ export function FilterBuilder<V = unknown>({
       if (from) armFocus(editRowId(path, from));
     };
     const parts = conditionParts(node, [...path], { onChosen: back });
-    const backTo = (label: React.ReactNode, onBack: () => void) => (
-      <Button
-        variant="ghost"
-        aria-label={labels.back}
-        data-slot="filter-builder-edit-back"
-        className="h-11 w-full pointer-coarse:after:inset-0 justify-start gap-2 px-3 text-base font-medium [&_svg]:size-5 [&_svg]:text-muted-foreground"
-        onClick={onBack}
-      >
-        <ChevronLeft aria-hidden />
-        <span className="min-w-0 truncate">{label}</span>
-      </Button>
-    );
+    // adv390: in a phone's sheet each page's ‹ and name are the sheet's one head; elsewhere a
+    // 44px back row heads the page.
+    const backTo = (label: string, onBack: () => void) =>
+      inSheet ? (
+        <ListToolbarDrillHeader
+          title={label}
+          onBack={onBack}
+          backLabel={labels.back}
+        />
+      ) : (
+        <Button
+          variant="ghost"
+          aria-label={labels.back}
+          data-slot="filter-builder-edit-back"
+          className="h-11 w-full pointer-coarse:after:inset-0 justify-start gap-2 px-3 text-base font-medium [&_svg]:size-5 [&_svg]:text-muted-foreground"
+          onClick={onBack}
+        >
+          <ChevronLeft aria-hidden />
+          <span className="min-w-0 truncate">{label}</span>
+        </Button>
+      );
     // adv390: each line is a row — its name, then the value muted and a chevron — that opens its
     // own page.
     const row = (
@@ -2003,7 +2021,7 @@ export function FilterBuilder<V = unknown>({
             {title}
           </span>
         ) : narrow && totalShown > 1 ? (
-          <span className="min-w-0 flex-1 truncate text-base text-muted-foreground">
+          <span className="min-w-0 flex-1 truncate text-base">
             {labels.conditions}
           </span>
         ) : null}
@@ -2767,8 +2785,23 @@ export function SortBuilder({
   // After a sort is picked, the keys go to its direction (the next thing to set).
   const focusDirection = React.useRef<string | null>(null);
   // The new row arrives with the host's next `value`, maybe a render later: the wish waits for
-  // that row and is spent once it lands, never on a timer that could take the keys back from
-  // whatever the person opened meanwhile.
+  // that row and is spent once it lands, never on a timer. The person comes first: a press or a
+  // focus anywhere before the row lands drops the wish, and so does leaving.
+  const dropFocusWish = React.useRef<(() => void) | null>(null);
+  const wishFocus = (key: string) => {
+    dropFocusWish.current?.();
+    focusDirection.current = key;
+    const drop = () => {
+      focusDirection.current = null;
+      document.removeEventListener("pointerdown", drop, true);
+      document.removeEventListener("focusin", drop, true);
+      dropFocusWish.current = null;
+    };
+    document.addEventListener("pointerdown", drop, true);
+    document.addEventListener("focusin", drop, true);
+    dropFocusWish.current = drop;
+  };
+  React.useEffect(() => () => dropFocusWish.current?.(), []);
   React.useEffect(() => {
     const key = focusDirection.current;
     if (!key) return;
@@ -2777,7 +2810,7 @@ export function SortBuilder({
       `[data-slot="sort-builder-direction"][aria-label="${CSS.escape(label)}"]`,
     );
     if (!direction) return;
-    focusDirection.current = null;
+    dropFocusWish.current?.();
     direction.focus();
   });
   const taken = value.map((entry) => entry.key);
@@ -2841,7 +2874,7 @@ export function SortBuilder({
   const add = (key: string) => {
     // `max` holds on every way in: a full list takes no more.
     if (value.length >= max) return;
-    focusDirection.current = key;
+    wishFocus(key);
     onChange([...value, { key, dir: "asc" }]);
     setPicking(false);
   };

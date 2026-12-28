@@ -2,7 +2,8 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { expect, onTestFinished, test, vi } from "vitest";
 import geometryCss from "../../test/geometry.css?inline";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
+import { ListToolbarPopover } from "./list-toolbar";
 import {
   CheckboxValueEditor,
   DateValueEditor,
@@ -1220,4 +1221,52 @@ test("a list that changes while open drops no chosen value", async () => {
   await screen.rerender(editor(["b", "c"]));
   await new Promise((done) => setTimeout(done, 200));
   expect(onValueChange).not.toHaveBeenCalled();
+});
+
+// In a phone's sheet a condition page's Back is the sheet head's ‹: a page whose list is still
+// loading hands it the keys, as it does without a sheet.
+test("a loading condition page in a phone's sheet hands the keys to the head's Back", async () => {
+  await page.viewport(390, 844);
+  onTestFinished(() => page.viewport(414, 896));
+  const vocabulary: FilterField<unknown>[] = [
+    {
+      key: "company",
+      label: "Company",
+      type: "text",
+      operators: [{ value: "is", label: "is" }],
+    },
+  ];
+  const start = {
+    type: "group",
+    op: "and",
+    children: [{ type: "condition", field: "company", operator: "is" }],
+  } as FilterNode<unknown> & { type: "group" };
+  function Sheet() {
+    const [tree, setTree] = React.useState(start);
+    return (
+      <ListToolbarPopover
+        title="Filter"
+        trigger={<button type="button">Open filter</button>}
+      >
+        <FilterBuilder
+          vocabulary={vocabulary}
+          value={tree}
+          onValueChange={setTree}
+          // A value list still loading: nothing on the page to take the keys yet.
+          editors={{ text: () => <span aria-busy="true">Loading…</span> }}
+        />
+      </ListToolbarPopover>
+    );
+  }
+  const screen = await render(<Sheet />);
+  await screen.getByRole("button", { name: "Open filter" }).click();
+  const press = async (selector: string) => {
+    await expect.poll(() => document.querySelector(selector)).not.toBeNull();
+    (document.querySelector(selector) as HTMLElement).click();
+  };
+  await press('[data-slot="filter-builder-summary"]');
+  await press('[data-slot="filter-builder-edit-row"][data-step="value"]');
+  await expect
+    .poll(() => document.activeElement?.getAttribute("data-slot"))
+    .toBe("list-toolbar-sheet-back");
 });

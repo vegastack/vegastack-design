@@ -10,8 +10,11 @@ import { Redo2, Undo2 } from "lucide-react";
 import {
   ListToolbar,
   ListToolbarMenu,
+  ListToolbarPopover,
   type ListToolbarLayoutValue,
 } from "./list-toolbar";
+import { AddFilterMenu } from "./add-filter-menu";
+import { SortBuilder } from "./filter-builder";
 import { DataGrid } from "./data-grid";
 import { DisplayMenu } from "./display-menu";
 import { FilterRow } from "./filter-row";
@@ -1484,4 +1487,70 @@ test("from 300 to 360px, with a short or a long primary, a dot, the second row, 
       await expect.poll(tools, { timeout: 2000 }).toEqual(first);
       await screen.unmount();
     }
+});
+
+// A page's search row in a phone's sheet runs from edge to edge, its glyph on the rows' words:
+// Filter's (which names the row with a slot of its own) and SortBuilder's field list.
+test("a search row in a toolbar's phone sheet reaches the sheet's edges, its glyph on the rows' words", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  await page.viewport(390, 844);
+  onTestFinished(() => page.viewport(414, 896));
+  const fields = [
+    { key: "name", label: "Name" },
+    { key: "due", label: "Due" },
+  ];
+  const screen = await render(
+    <div>
+      <AddFilterMenu
+        fields={fields}
+        trigger={<button type="button">Open filter</button>}
+      />
+      <ListToolbarPopover
+        title="Sort"
+        trigger={<button type="button">Open sort</button>}
+      >
+        <SortBuilder vocabulary={fields} value={[]} onChange={() => {}} />
+      </ListToolbarPopover>
+    </div>,
+  );
+  for (const name of ["Open filter", "Open sort"]) {
+    await screen.getByRole("button", { name }).click();
+    const content = () =>
+      [
+        ...document.querySelectorAll<HTMLElement>(
+          '[data-slot="drawer-content"]',
+        ),
+      ].find((el) => el.checkVisibility());
+    await expect
+      .poll(() => content()?.querySelector("[data-panel-search]"))
+      .toBeTruthy();
+    await expect
+      .poll(() => {
+        const box = content()!;
+        const search = box.querySelector<HTMLElement>("[data-panel-search]")!;
+        const glyph = search.querySelector("svg")!.getBoundingClientRect();
+        const row = box.querySelector<HTMLElement>('[role="option"]')!;
+        const words = document.createRange();
+        const text = [...row.querySelectorAll("*")]
+          .concat(row)
+          .flatMap((el) => [...el.childNodes])
+          .find((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim())!;
+        words.selectNodeContents(text);
+        const b = box.getBoundingClientRect();
+        const s = search.getBoundingClientRect();
+        return [
+          Math.round(s.left - b.left),
+          Math.round(b.right - s.right),
+          Math.abs(
+            Math.round(glyph.left - words.getBoundingClientRect().left),
+          ) <= 1,
+        ];
+      })
+      .toEqual([0, 0, true]);
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => content()).toBeUndefined();
+  }
 });
