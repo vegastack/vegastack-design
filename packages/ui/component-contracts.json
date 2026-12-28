@@ -31162,11 +31162,20 @@
         "FloatingCellEditor": {
           "attributes": [
             {
+              "name": "data-held",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": ["floating-cell-editor-face"]
             }
           ],
-          "cssVariables": ["--editor-cell", "--editor-height", "--editor-width"]
+          "cssVariables": [
+            "--editor-cell",
+            "--editor-height",
+            "--editor-room",
+            "--editor-width"
+          ]
         }
       }
     },
