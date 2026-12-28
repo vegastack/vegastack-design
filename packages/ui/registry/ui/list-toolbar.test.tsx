@@ -946,7 +946,9 @@ test("search offers that arrive while the field has the focus show at once", asy
     );
   }
   const screen = await render(<Late />);
-  await userEvent.click(screen.getByRole("searchbox", { name: "Search tasks" }));
+  await userEvent.click(
+    screen.getByRole("searchbox", { name: "Search tasks" }),
+  );
   await userEvent.keyboard("status");
   await expect
     .element(screen.getByRole("option", { name: "Go to Status" }))

@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.212.0 sha256-ljhA85gHaAjqbCIW+ergyccxRiadweNT4jdERHjLv3A=
+// @vegastack list-toolbar@0.212.0 sha256-Omz97qB/iwb/BBH85yJKZUaLiTXgh7P1GH7wq4j1ORA=
 
 "use client";
 
@@ -732,6 +732,34 @@ export function ListToolbarPopover({
   // One head per sheet: a page inside sets it, never a second head in the body.
   const [head, setHead] = React.useState<ListToolbarSheetHead | null>(null);
   const [endNode, setEndNode] = React.useState<HTMLElement | null>(null);
+  // Beside an anchor there is no trigger for Base UI to tab on to: Tab past the last control
+  // closes the panel and goes to what follows the opener, Shift+Tab past the first back to the
+  // opener. Escape returns the keys to the opener (`finalFocus`).
+  const tabbedOut = React.useRef(false);
+  const tabOut = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key !== "Tab") return;
+    const popup = event.currentTarget;
+    const inside = tabbables(popup);
+    const edge = event.shiftKey ? inside[0] : inside[inside.length - 1];
+    if (inside.length > 0 && document.activeElement !== edge) return;
+    const opener = anchorElement(anchor);
+    if (!opener) return;
+    event.preventDefault();
+    const next = event.shiftKey
+      ? opener
+      : (tabbables(document.body).find(
+          (node) =>
+            !popup.contains(node) &&
+            !opener.contains(node) &&
+            Boolean(
+              opener.compareDocumentPosition(node) &
+              Node.DOCUMENT_POSITION_FOLLOWING,
+            ),
+        ) ?? opener);
+    tabbedOut.current = true;
+    onOpenChange?.(false);
+    next.focus();
+  };
   if (phone)
     return (
       <Drawer showSwipeHandle open={open} onOpenChange={onOpenChange}>
@@ -763,12 +791,12 @@ export function ListToolbarPopover({
       </Drawer>
     );
   return (
-    // Beside an anchor, with no trigger of its own, Tab has nowhere past the panel to go: it keeps
-    // the keys inside, Escape closes it, and they return to the anchor when it can take them.
     <Popover
       open={open}
-      onOpenChange={onOpenChange}
-      modal={trigger ? undefined : "trap-focus"}
+      onOpenChange={(next) => {
+        if (next) tabbedOut.current = false;
+        onOpenChange?.(next);
+      }}
     >
       {trigger ? <PopoverTrigger render={trigger} /> : null}
       <PopoverContent
@@ -776,7 +804,13 @@ export function ListToolbarPopover({
         anchor={anchor}
         // Kept inside the page, not under the shell's bars.
         collisionBoundary="page"
-        finalFocus={trigger ? undefined : () => anchorElement(anchor) ?? true}
+        finalFocus={
+          trigger
+            ? undefined
+            : () =>
+                tabbedOut.current ? false : (anchorElement(anchor) ?? true)
+        }
+        onKeyDown={trigger ? undefined : tabOut}
         size={size === "lg" ? "default" : size}
         aria-label={title}
         data-slot={dataSlot}
@@ -791,6 +825,15 @@ export function ListToolbarPopover({
       </PopoverContent>
     </Popover>
   );
+}
+
+/** What Tab stops on inside `root`, in order. */
+function tabbables(root: HTMLElement): HTMLElement[] {
+  return [
+    ...root.querySelectorAll<HTMLElement>(
+      "a[href], button:not(:disabled), input:not(:disabled):not([type=hidden]), select:not(:disabled), textarea:not(:disabled), [tabindex]",
+    ),
+  ].filter((node) => node.tabIndex >= 0 && node.checkVisibility());
 }
 
 /** The element behind an `anchor`, for the focus to come back to (a point has none). */
@@ -1927,6 +1970,19 @@ export function ListToolbar({
         collapsible={iconSearch}
         onExpandedChange={setSearchOpen}
         pending={search.pending}
+        // The field's use and focus are known whether or not offers exist yet: offers that arrive
+        // while it has the focus show at once.
+        onFocus={() => {
+          setSearchUsed(true);
+          setSearchFocused(true);
+          // Back in a question or a list: its highlight is where it starts.
+          if (startActive >= 0) setSuggestionActive(startActive);
+        }}
+        onBlur={() => {
+          setSearchFocused(false);
+          // Leaving the field forgets the reached row: Enter on return searches again.
+          setSuggestionActive(-1);
+        }}
         {...(suggestion != null
           ? {
               role: "combobox",
@@ -1934,20 +1990,9 @@ export function ListToolbar({
               "aria-expanded": suggestionShown,
               "aria-controls": suggestionShown ? suggestionId : undefined,
               "aria-activedescendant":
-                suggestionShown && suggestionActive >= 0
+                suggestionShown && shownOffers[suggestionActive] != null
                   ? suggestionMenuOptionId(suggestionId, suggestionActive)
                   : undefined,
-              onFocus: () => {
-                setSearchUsed(true);
-                setSearchFocused(true);
-                // Back in a question or a list: its highlight is where it starts.
-                if (startActive >= 0) setSuggestionActive(startActive);
-              },
-              onBlur: () => {
-                setSearchFocused(false);
-                // Leaving the field forgets the reached row: Enter on return searches again.
-                setSuggestionActive(-1);
-              },
               onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => {
                 if (!suggestionShown) return;
                 // An input method's keys pick its candidate, never the row.
@@ -1966,7 +2011,10 @@ export function ListToolbar({
                   event.preventDefault();
                   event.stopPropagation();
                   setDismissedAt(searchValue);
-                } else if (event.key === "Enter" && suggestionActive >= 0) {
+                } else if (
+                  event.key === "Enter" &&
+                  shownOffers[suggestionActive] != null
+                ) {
                   // Enter with the row reached picks it; otherwise it searches as always.
                   event.preventDefault();
                   pickSuggestion(suggestionActive);
