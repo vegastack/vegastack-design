@@ -939,3 +939,38 @@ test("`openOnFirstCard` stops a wide screen's lane clear of the faded edge", asy
     ),
   ).toBe(40);
 });
+
+test("an optimistic move ends at the host's first change: lists that come back to before the move (an undo) show as they are", async () => {
+  const before = makeColumns();
+  const after = applyMove(before, "d1", "won", 0);
+  let resolve!: () => void;
+  const board = (columns: BoardColumn<Deal>[]) => (
+    <Board<Deal>
+      aria-label="Deals"
+      height="24rem"
+      columns={columns}
+      getItemId={(deal) => deal.id}
+      getItemLabel={(deal) => deal.name}
+      renderCard={(deal) => <span>{deal.name}</span>}
+      onMove={() =>
+        new Promise<void>((done) => {
+          resolve = done;
+        })
+      }
+    />
+  );
+  const screen = await render(board(before));
+  surface("d1").focus();
+  await userEvent.keyboard(" {ArrowRight} ");
+  expect(laneCards("won")).toEqual(["d1", "d3"]);
+  // The host applies the move, the save lands, then an undo puts the lists back.
+  await screen.rerender(board(after));
+  resolve();
+  await expect.poll(() => laneCards("won")).toEqual(["d1", "d3"]);
+  await screen.rerender(board(makeColumns()));
+  await expect.poll(() => laneCards("lead")).toEqual(["d1", "d2"]);
+  expect(laneCards("won")).toEqual(["d3"]);
+  await expect
+    .element(page.getByRole("region", { name: "Lead, 2 cards" }))
+    .toBeInTheDocument();
+});
