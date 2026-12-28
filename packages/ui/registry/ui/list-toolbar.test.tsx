@@ -466,14 +466,22 @@ test("beside an open search, a view folds only when it lacks room: the field giv
       .querySelector<HTMLElement>("[data-fold-reserve]")!
       .getBoundingClientRect();
     const need = Math.ceil(plus.right - start.left);
-    const tools = 1400 - start.width;
+    const frames = async () => {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    };
     const at = async (free: number) => {
-      // The start box holds the views, an 8px gap and the field.
-      await screen.rerender(
-        <Page width={Math.round(tools + need + 8 + 280 + free)} count={count} />,
-      );
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      await new Promise((resolve) => requestAnimationFrame(resolve));
+      // The start box holds the views, an 8px gap and the field; the tools beside it may fold at a
+      // narrower row, so the row is set until the start box is what is asked.
+      let width = 1400 - start.width + need + 8 + 280 + free;
+      for (let round = 0; round < 3; round++) {
+        await screen.rerender(<Page width={Math.round(width)} count={count} />);
+        await frames();
+        const tools = width - q("list-toolbar-start")!.getBoundingClientRect().width;
+        const next = tools + need + 8 + 280 + free;
+        if (Math.abs(next - width) < 1) break;
+        width = next;
+      }
     };
     // 140px to spare: nothing folds, the field is 280.
     await at(140);
