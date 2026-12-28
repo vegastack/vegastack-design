@@ -24160,6 +24160,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "DisplayMenuGroupThen",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/display-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -24254,6 +24263,8 @@
                 "display-menu-rows",
                 "display-menu-show",
                 "display-menu-sort",
+                "display-menu-then",
+                "display-menu-then-divider",
                 "display-menu-trigger"
               ]
             }

@@ -10,3 +10,6 @@
 - `DialogContent over="content"` (and `ResponsiveDialogContent`): in a `Shell`, the dialog and its scrim stand over the page alone; `xl` is 804px wide there.
 - In a `page` grid a column's name has one size with or without a menu or a sort button, so a new column doesn't move once it is added.
 - What opens from a cell in the floating editor (a calendar, a list of options, an address) stands 3px from it in every row height. `SearchableSelect` and a searchable `Select` take `contentSideOffset` for that.
+- `DataGrid`: in a column too narrow for its header, the type icon goes first and then `iconEnd`; the name and the sort arrow stay.
+- `DisplayMenu` `columns.limit`: the most fields a view shows ("Up to 3 fields"). At the limit the others are held until one is turned off.
+- `DisplayMenu` `group.then`: a second field to group by, "Then by", inside the first.

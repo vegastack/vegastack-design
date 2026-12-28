@@ -77,6 +77,112 @@ test("a field's whole row is its switch, by pointer and by keyboard; a locked fi
   await expect.element(screen.getByText("3 of 3")).toBeVisible();
 });
 
+test("Then by: a second field without the first, which moves up into its place and goes with it", async () => {
+  function ThenHarness() {
+    const [by, setBy] = React.useState<(string | null)[]>([null, null]);
+    return (
+      <DisplayMenu
+        group={{
+          value: by[0]!,
+          options: ["Status", "Supplier", "Owner"].map((label) => ({
+            value: label,
+            label,
+          })),
+          onValueChange: (value) => setBy((now) => [value, now[1]!]),
+          then: {
+            value: by[1]!,
+            onValueChange: (value) => setBy((now) => [now[0]!, value]),
+          },
+        }}
+      />
+    );
+  }
+  const screen = await render(<ThenHarness />);
+  const slot = (name: string) =>
+    document.querySelector<HTMLElement>(`[data-slot="${name}"]`);
+  const pick = async (name: string) =>
+    screen.getByRole("radio", { name, exact: true }).click();
+  await screen.getByRole("button", { name: "View options" }).click();
+  await screen.getByRole("button", { name: /Group/ }).click();
+  expect(slot("display-menu-then")).toBeNull();
+  await pick("Status");
+  await screen.getByRole("button", { name: /Group/ }).click();
+  await screen.getByRole("button", { name: /Then by/ }).click();
+  expect(
+    [...document.querySelectorAll('[role="radio"]')].map((o) => o.textContent),
+  ).toEqual(["None", "Supplier", "Owner"]);
+  await pick("Supplier");
+  await expect
+    .poll(() => slot("display-menu-then")?.textContent)
+    .toBe("Then bySupplier");
+  await screen.getByRole("button", { name: "Back" }).click();
+  await expect
+    .poll(() => slot("display-menu-group")?.textContent)
+    .toBe("GroupStatus, Supplier");
+  // The second picked as the first: it moves up, and nothing is left behind it.
+  await screen.getByRole("button", { name: /Group/ }).click();
+  await pick("Supplier");
+  await expect
+    .poll(() => slot("display-menu-group")?.textContent)
+    .toBe("GroupSupplier");
+  await screen.getByRole("button", { name: /Group/ }).click();
+  await screen.getByRole("button", { name: /Then by/ }).click();
+  await pick("Owner");
+  await pick("None");
+  await expect
+    .poll(() => slot("display-menu-group")?.textContent)
+    .toBe("GroupNone");
+  await screen.getByRole("button", { name: /Group/ }).click();
+  await pick("Status");
+  // Not "Status, Owner".
+  await expect
+    .poll(() => slot("display-menu-group")?.textContent)
+    .toBe("GroupStatus");
+});
+
+test("a limit holds the fields that are off until one is turned off, and says why", async () => {
+  function Limited() {
+    const [on, setOn] = React.useState(["due"]);
+    return (
+      <DisplayMenu
+        columns={{
+          title: "Fields",
+          limit: 2,
+          items: [
+            { id: "name", label: "Name", visible: true, locked: true },
+            ...["due", "owner", "status"].map((id) => ({
+              id,
+              label: id,
+              visible: on.includes(id),
+            })),
+          ],
+          onToggle: (id, visible) =>
+            setOn((all) =>
+              visible ? [...all, id] : all.filter((other) => other !== id),
+            ),
+          onShowAll: () => setOn(["due", "owner", "status"]),
+        }}
+      />
+    );
+  }
+  const screen = await render(<Limited />);
+  await screen.getByRole("button", { name: "View options" }).click();
+  await screen.getByRole("button", { name: /Fields/ }).click();
+  expect(document.body.textContent).not.toContain("Show all");
+  const field = (name: string) => screen.getByRole("switch", { name });
+  await field("owner").click();
+  const status = field("status");
+  await expect.element(status).toHaveAttribute("aria-disabled", "true");
+  await expect.element(status).toHaveAccessibleDescription("Up to 2 fields");
+  (status.element() as HTMLElement).focus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(status).toHaveAttribute("aria-checked", "false");
+  // One turned off makes room for another.
+  await field("due").click();
+  await status.click();
+  await expect.element(status).toHaveAttribute("aria-checked", "true");
+});
+
 test("Group reports the field picked, and None", async () => {
   const picked: (string | null)[] = [];
   function GroupHarness() {

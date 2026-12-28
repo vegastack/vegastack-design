@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.219.0 sha256-F6tEXkTof5hrI7b8wmGS/xVKZA+NLiST59E6zojHzjY=
+// @vegastack data-grid@0.219.0 sha256-gXzyH3Dsv/LceKyi5ypzQYVNKqqGhPT765dUZ1kpfSQ=
 
 "use client";
 
@@ -1443,6 +1443,15 @@ function columnLabel<T>(column: DataGridColumn<T>): string {
   return typeof column.header === "string" ? column.header : column.key;
 }
 
+/** What a header's glyph takes: an icon, the sort arrow or the chevron, with its gap. */
+const HEAD_GLYPH_PX = 20;
+/** The room a header's name keeps before an icon beside it may stand: all of it, up to 48px. */
+function headNameRoom<T>(column: DataGridColumn<T>): number {
+  return typeof column.header === "string"
+    ? Math.min(48, column.header.length * CHARACTER_PX)
+    : 48;
+}
+
 /**
  * A cell rendered as a real component ELEMENT, so column `render`
  * implementations may safely use hooks.
@@ -2763,15 +2772,36 @@ function GridHeadCellImpl<T>({
         {node}
       </span>
     ) : null;
-  const icon = glyph("data-grid-head-icon", column.icon);
+  // In a narrow column the type icon goes first, then the end icon: the name and the sort arrow
+  // stay. Told from the width the column is given, so nothing is measured.
+  const forName = headNameRoom(column);
+  const room = fixed
+    ? p.width -
+      20 -
+      (direction ? HEAD_GLYPH_PX : 0) -
+      (order != null ? 10 : 0) -
+      // The chevron, with or without a menu: a column that gets its menu later doesn't move.
+      HEAD_GLYPH_PX
+    : Infinity;
+  const endRoom =
+    column.iconEnd != null && room - HEAD_GLYPH_PX >= forName
+      ? HEAD_GLYPH_PX
+      : 0;
+  const iconRoom =
+    column.icon != null && room - endRoom - HEAD_GLYPH_PX >= forName
+      ? HEAD_GLYPH_PX
+      : 0;
+  // Then the chevron's own room.
+  const tight = room - endRoom - iconRoom < forName;
+  const icon = iconRoom ? glyph("data-grid-head-icon", column.icon) : null;
   const text = (
     <>
       <span
         data-slot="data-grid-head-label"
         className={cn(
           fixed && "min-w-0 truncate",
-          // In a narrow column the name goes first, then the chevron's room, the end icon last.
-          fixed && column.iconEnd != null && "shrink-[99999999]",
+          // Before an end icon the name is cut first, so the chevron never lies over the icon.
+          fixed && endRoom > 0 && "shrink-[99999999]",
         )}
         title={
           fixed && typeof column.header === "string" ? column.header : undefined
@@ -2779,11 +2809,7 @@ function GridHeadCellImpl<T>({
       >
         {column.header}
       </span>
-      {glyph(
-        "data-grid-head-icon-end",
-        column.iconEnd,
-        "min-w-0 shrink overflow-clip pointer-coarse:shrink-99 [&_svg]:shrink-0",
-      )}
+      {endRoom ? glyph("data-grid-head-icon-end", column.iconEnd) : null}
     </>
   );
   // A header with a menu is ONE button (UX-12): the whole label opens the menu, which holds the
@@ -2811,12 +2837,10 @@ function GridHeadCellImpl<T>({
       className={cn(
         // Over the name in either order; a sorted column's arrow is never covered.
         "relative z-1 flex min-w-0 basis-4.5",
-        direction && column.iconEnd == null ? "shrink-0" : "shrink-[9999]",
-        // On touch it always shows, so it keeps its room; only an end icon's column is too full.
-        column.iconEnd == null
-          ? "pointer-coarse:shrink-0"
-          : "pointer-coarse:shrink",
-        direction && column.iconEnd != null && "overflow-clip",
+        direction && !tight ? "shrink-0" : "shrink-[9999]",
+        // On touch it always shows, so it keeps its room, unless the name needs it.
+        tight ? "pointer-coarse:overflow-clip" : "pointer-coarse:shrink-0",
+        direction && tight && "overflow-clip",
         align === "end" ? "-me-1 justify-start" : "-ms-1 justify-end",
       )}
     >
@@ -6354,8 +6378,8 @@ export function DataGrid<T>({
       (activeSort.length > 1 && activeSort.some((s) => s.key === p.key)
         ? 10
         : 0) +
-      (p.column.icon != null ? 20 : 0) +
-      (p.column.iconEnd != null ? 20 : 0);
+      (p.column.icon != null ? HEAD_GLYPH_PX : 0) +
+      (p.column.iconEnd != null ? HEAD_GLYPH_PX : 0);
     const around = (cell: HTMLElement) => {
       const style = getComputedStyle(cell);
       return [
@@ -6366,7 +6390,11 @@ export function DataGrid<T>({
       ].reduce((sum, side) => sum + (Number.parseFloat(side) || 0), 0);
     };
     const range = document.createRange();
-    let widest = 0;
+    // Never so narrow that it would lose an icon.
+    let widest =
+      p.column.icon != null || p.column.iconEnd != null
+        ? chrome + headNameRoom(p.column)
+        : 0;
     for (const node of nodes) {
       range.selectNodeContents(node);
       widest = Math.max(

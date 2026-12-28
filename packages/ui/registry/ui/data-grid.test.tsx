@@ -3697,30 +3697,29 @@ test("a header's end icon stays whole beside a cut name, and a name gets no new 
   await screen.rerender(grid(true));
   // Polled: the test sheet's near-zero transition holds the old padding for a frame.
   await expect.poll(read).toEqual(before);
-  // At the narrowest a column goes, nothing of the header reaches the next one.
-  await screen.rerender(grid(true, 64));
-  const head = document.querySelector<HTMLElement>(
-    '[data-slot="data-grid-head"][data-grid-key="stage"]',
-  )!;
-  const end = head.getBoundingClientRect().right;
-  for (const slot of ["icon-end", "chevron"])
-    expect(
-      head
-        .querySelector(`[data-slot="data-grid-head-${slot}"]`)!
-        .getBoundingClientRect().right,
-    ).toBeLessThanOrEqual(end);
-  // Sorted there, the chevron that comes with the pointer never paints over the arrow.
-  await screen.rerender(grid(true, 64, true));
-  const chevron = document.querySelector<HTMLElement>(
-    '[data-grid-key="stage"] [data-slot="data-grid-head-chevron"]',
-  )!;
+  // Too narrow for all of it: the type icon goes first, then the end icon. A sorted column keeps its
+  // name's start and its arrow, and nothing reaches the next column.
+  const shown = () =>
+    ["icon", "icon-end", "sort"].filter((slot) =>
+      document.querySelector(
+        `[data-grid-key="stage"] [data-slot="data-grid-head-${slot}"]`,
+      ),
+    );
+  await screen.rerender(grid(true, 160));
+  expect(shown()).toEqual(["icon", "icon-end"]);
+  await screen.rerender(grid(true, 110));
+  expect(shown()).toEqual(["icon-end"]);
+  await screen.rerender(grid(true, 80, true));
+  expect(shown()).toEqual(["sort"]);
+  const box = (query: string) =>
+    document
+      .querySelector(`[data-grid-key="stage"]${query}`)!
+      .getBoundingClientRect();
+  const name = () => box(' [data-slot="data-grid-head-label"]').width;
+  await expect.poll(name).toBeGreaterThan(30);
   expect(
-    document.querySelector(
-      '[data-grid-key="stage"] [data-slot="data-grid-head-sort"]',
-    ),
-  ).not.toBeNull();
-  expect(chevron.getBoundingClientRect().width).toBeLessThan(14);
-  expect(getComputedStyle(chevron).overflowX).toBe("clip");
+    box(' [data-slot="data-grid-head-chevron"]').right,
+  ).toBeLessThanOrEqual(box('[data-slot="data-grid-head"]').right);
 });
 
 test("page: rows are as high as rowHeight says and start at one edge, whether the reader may edit or only view", async () => {
