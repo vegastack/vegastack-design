@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.220.0 sha256-uqgpsejaVNq6yId20glIVatpnIqSvRelwU0sV5AtUA4=
+// @vegastack data-grid@0.220.0 sha256-LblE5uCCE/pajAzG0VQVnk1JcbcUVT9IWsvmzSfkMJY=
 
 "use client";
 
@@ -55,7 +55,9 @@ import {
   SelectAllHead,
   SelectionCell,
   SectionToggle,
-  SkeletonRows,
+  isNarrowColumn,
+  skeletonBar,
+  skeletonBarShare,
   SortHeaderButton,
   useContainerWidth,
   useControlledState,
@@ -3413,31 +3415,52 @@ function GroupMoreRow({
   );
 }
 
-/** Placeholder rows that follow the fixed layout's column window exactly. */
-function FixedSkeletonRows<T>({
+/**
+ * Placeholder rows on the loaded rows' own measures: their height, their cells and the box a value
+ * stands in (an editable one's is 32px with 10px at its sides), so nothing moves once they arrive.
+ */
+function GridSkeletonRows<T>({
   w,
   rows,
 }: {
   w: ColumnWindow<T>;
   rows: number;
 }) {
-  const bar = (placed: PlacedColumn<T>) => (
-    <td
-      key={placed.key}
-      className={placed.cellClass}
-      style={stickyStyle(placed.offset)}
-    >
-      <Skeleton
-        className={cn(
-          "h-4 w-3/4",
-          placed.column.editable && "mx-2.5",
-          placed.column.align === "end"
-            ? "ms-auto"
-            : placed.column.align === "center" && "mx-auto",
-        )}
-      />
-    </td>
-  );
+  // Beside a wrapped column every value stands on its row's first line.
+  const lineBox = w.wrapped ? LINE_BOX_PX[w.rowHeight ?? "medium"] : undefined;
+  const bar = (placed: PlacedColumn<T>, row: number) => {
+    const { column } = placed;
+    // Auto layout: the bar's length is what holds its column open.
+    const auto = w.fixed
+      ? null
+      : skeletonBar(column, { share: skeletonBarShare(row, placed.dataIndex) });
+    return (
+      <td
+        key={placed.key}
+        className={placed.cellClass}
+        style={stickyStyle(placed.offset)}
+      >
+        <div
+          className={cn(
+            "flex items-center",
+            !isNarrowColumn(column) && (column.editable ? "h-8" : "h-5"),
+            column.editable && "px-2.5",
+          )}
+          style={lineBox == null ? undefined : { height: lineBox }}
+        >
+          <Skeleton
+            className={cn(
+              auto ? auto.className : "h-4 w-3/4",
+              columnAlign(column) === "end"
+                ? "ms-auto"
+                : columnAlign(column) === "center" && "mx-auto",
+            )}
+            style={auto?.style}
+          />
+        </div>
+      </td>
+    );
+  };
   return (
     <>
       {Array.from({ length: rows }, (_, index) => (
@@ -3460,12 +3483,12 @@ function FixedSkeletonRows<T>({
               <Skeleton className="size-4 rounded-mark" />
             </td>
           ) : null}
-          {w.frozen.map(bar)}
-          <SpacerCell />
-          {w.center.map(bar)}
-          <SpacerCell />
+          {w.frozen.map((placed) => bar(placed, index))}
+          {w.fixed ? <SpacerCell /> : null}
+          {w.center.map((placed) => bar(placed, index))}
+          {w.fixed ? <SpacerCell /> : null}
           {w.trailing ? <td aria-hidden="true" className="p-0" /> : null}
-          <FillerCell />
+          {w.fixed ? <FillerCell /> : null}
         </tr>
       ))}
     </>
@@ -7191,16 +7214,7 @@ export function DataGrid<T>({
 
             {loading ? (
               <TableBody>
-                {fixed ? (
-                  <FixedSkeletonRows w={w} rows={loadingRows} />
-                ) : (
-                  <SkeletonRows
-                    columns={visibleColumns}
-                    rows={loadingRows}
-                    selectable={selectable}
-                    slot="data-grid-skeleton-row"
-                  />
-                )}
+                <GridSkeletonRows w={w} rows={loadingRows} />
               </TableBody>
             ) : !hasItems && !hasRows ? (
               <TableBody>
@@ -7248,16 +7262,7 @@ export function DataGrid<T>({
             {/* The next page loading: skeleton rows the height of real ones, appended in place. */}
             {!loading && hasRows && loadMore?.hasMore && loadMore.loading ? (
               <TableBody data-slot="data-grid-more">
-                {fixed ? (
-                  <FixedSkeletonRows w={w} rows={3} />
-                ) : (
-                  <SkeletonRows
-                    columns={visibleColumns}
-                    rows={3}
-                    selectable={selectable}
-                    slot="data-grid-skeleton-row"
-                  />
-                )}
+                <GridSkeletonRows w={w} rows={3} />
               </TableBody>
             ) : null}
             {summary}

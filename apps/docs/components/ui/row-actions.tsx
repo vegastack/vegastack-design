@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.219.0 sha256-1nPFLrQrSTqgUgv3Djeyfeq7J9azhSz12TSrNSg2X74=
+// @vegastack data-table-parts@0.219.0 sha256-R2x+VgRdg/dy+HDEqQ3DioqDpjWkghPlbGS7hDKTd8A=
 
 "use client";
 

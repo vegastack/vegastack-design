@@ -13,3 +13,5 @@
 - `DataGrid`: in a column too narrow for its header, the type icon goes first and then `iconEnd`; the name and the sort arrow stay.
 - `DisplayMenu` `columns.limit`: the most fields a view shows ("Up to 3 fields"). At the limit the others are held until one is turned off.
 - `DisplayMenu` `group.then`: a second field to group by, "Then by", inside the first.
+- `DataGrid` `loading`: the skeleton rows have the height and the inset of the loaded ones in every layout and `rowHeight`, so the page doesn't move when the rows arrive.
+- `TableSkeleton` `rowHeight`: a `DataGrid`'s row height and inset, for a placeholder where a grid follows.

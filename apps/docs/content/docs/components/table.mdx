@@ -127,7 +127,9 @@ every cell of the column; the app never restates `text-end tabular-nums`.
 
 `TableSkeleton` (API-67) is a table's placeholder at the table's own row height: a header row
 (`header`, on by default) and `rows` (5) rows of `columns` (4) cells, the first cell widest. Name
-the loading region with `aria-busy`.
+the loading region with `aria-busy`. Where a [`DataGrid`](/docs/components/data-grid) follows, pass the
+grid's `rowHeight` (`compact`, `short`, `medium` or `tall`): the rows then have its height and its
+10px inset, so nothing moves when the rows arrive.
 
 <ComponentPreview name="tableSkeleton" file="components/preview/table.tsx" />
 

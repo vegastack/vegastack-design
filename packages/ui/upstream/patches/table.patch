@@ -26,7 +26,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/table.tsx b/table.tsx
-index b3cb1fb..07484e0 100644
+index b3cb1fb..84742fe 100644
 --- a/table.tsx
 +++ b/table.tsx
 @@ -1,13 +1,12 @@
@@ -156,7 +156,7 @@ index b3cb1fb..07484e0 100644
  }
  
  function TableCaption({
-@@ -100,7 +117,71 @@ function TableCaption({
+@@ -100,7 +117,90 @@ function TableCaption({
        className={cn("mt-4 text-sm text-muted-foreground", className)}
        {...props}
      />
@@ -167,10 +167,19 @@ index b3cb1fb..07484e0 100644
 +/** Bar widths for `TableSkeleton`'s cells, cycled by column so the columns read apart. */
 +const CELL_WIDTHS = ["w-40", "w-24", "w-16", "w-20", "w-12"];
 +
++/** A `DataGrid`'s row heights: 32, 36, 40 and 80px. */
++const GRID_ROW_HEIGHTS = {
++  compact: "h-8",
++  short: "h-9",
++  medium: "h-10",
++  tall: "h-20",
++};
++
 +/**
 + * `TableSkeleton` — a table's placeholder at the table's own row height (API-67, DS-2.31): a
 + * header row and `rows` rows of `columns` cells, the first cell widest, hidden from assistive
-+ * technology. Name the loading region around it.
++ * technology. Name the loading region around it. Where a `DataGrid` follows, give it the grid's
++ * `rowHeight`: its rows and their inset are then the grid's.
 + *
 + * @example
 + * <TableSkeleton rows={8} columns={5} />
@@ -179,6 +188,7 @@ index b3cb1fb..07484e0 100644
 +  rows = 5,
 +  columns = 4,
 +  header = true,
++  rowHeight,
 +  className,
 +  ...props
 +}: Omit<React.ComponentProps<"table">, "children"> & {
@@ -188,6 +198,8 @@ index b3cb1fb..07484e0 100644
 +  columns?: number;
 +  /** Draws the header row. @default true */
 +  header?: boolean;
++  /** The `rowHeight` of the `DataGrid` this stands for. Without it, a row is 40px. */
++  rowHeight?: keyof typeof GRID_ROW_HEIGHTS;
 +}) {
 +  const cols = Array.from({ length: Math.max(1, columns) }, (_, i) => i);
 +  return (
@@ -201,7 +213,7 @@ index b3cb1fb..07484e0 100644
 +        <TableHeader>
 +          <TableRow>
 +            {cols.map((i) => (
-+              <TableHead key={i}>
++              <TableHead key={i} className={cn(rowHeight && "px-2.5")}>
 +                <Skeleton className={cn("h-3", i === 0 ? "w-20" : "w-12")} />
 +              </TableHead>
 +            ))}
@@ -212,7 +224,14 @@ index b3cb1fb..07484e0 100644
 +        {Array.from({ length: Math.max(0, rows) }, (_, r) => (
 +          <TableRow key={r}>
 +            {cols.map((i) => (
-+              <TableCell key={i} className="h-10">
++              <TableCell
++                key={i}
++                className={
++                  rowHeight
++                    ? cn(GRID_ROW_HEIGHTS[rowHeight], "px-2.5 py-0")
++                    : "h-10"
++                }
++              >
 +                <Skeleton
 +                  className={cn(
 +                    "h-3.5 max-w-full",
@@ -229,7 +248,7 @@ index b3cb1fb..07484e0 100644
  }
  
  export {
-@@ -112,4 +193,5 @@ export {
+@@ -112,4 +212,5 @@ export {
    TableRow,
    TableCell,
    TableCaption,

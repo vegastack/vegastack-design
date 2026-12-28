@@ -247,7 +247,7 @@ edge and the foot's row count starts under it.
 
 An empty grid wider than its box holds its empty (or error) state to the viewport — centred where
 the reader is, never clipped by the columns scrolled out of view. `loading` draws `loadingRows`
-skeleton rows (5 by default): pass the rows the page will hold so the loaded grid lands without a
+skeleton rows (5 by default) with the height and inset of the loaded ones, in every `rowHeight`: pass the rows the page will hold so the loaded grid lands without a
 shift.
 
 <ComponentPreview

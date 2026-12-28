@@ -2278,7 +2278,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.220.0",
-        "integrity": "sha256-uqgpsejaVNq6yId20glIVatpnIqSvRelwU0sV5AtUA4="
+        "integrity": "sha256-LblE5uCCE/pajAzG0VQVnk1JcbcUVT9IWsvmzSfkMJY="
       }
     },
     {
@@ -2989,7 +2989,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.219.0",
-        "integrity": "sha256-1nPFLrQrSTqgUgv3Djeyfeq7J9azhSz12TSrNSg2X74="
+        "integrity": "sha256-R2x+VgRdg/dy+HDEqQ3DioqDpjWkghPlbGS7hDKTd8A="
       }
     },
     {
@@ -21523,7 +21523,7 @@
         "whenToUse": "Display tabular data with header/body/footer rows — lists, comparisons, summaries.",
         "whenNotToUse": "Page layout or non-tabular content — use a grid/flex layout.",
         "version": "0.219.0",
-        "integrity": "sha256-KNfmrT69RUrOn1f7yIv3sv+QirRR+Kdx/Mz6vwdHd7M="
+        "integrity": "sha256-LfyRvJ2I9flj4urweln95acl63acTRw3iu6mU2vzmDs="
       },
       "registryDependencies": [
         "@vegastack/skeleton"

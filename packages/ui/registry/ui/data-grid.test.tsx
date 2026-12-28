@@ -3788,3 +3788,46 @@ test("page: rows are as high as rowHeight says and start at one edge, whether th
       await screen.unmount();
     }
 });
+
+test("loading rows are as tall as the loaded ones, so nothing moves when they arrive", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const pitch = (name: string) => {
+    const [first, second] = document.querySelectorAll(
+      `[data-pitch="${name}"] tbody tr:nth-child(-n+2)`,
+    );
+    return (
+      second!.getBoundingClientRect().top - first!.getBoundingClientRect().top
+    );
+  };
+  for (const width of [undefined, 180])
+    for (const editable of [undefined, { type: "text" as const }]) {
+      const columns = [
+        { key: "a", header: "A", width, editable, accessor: () => "Value" },
+      ];
+      const grid = (loading: boolean) => (
+        <div data-pitch={loading ? "loading" : "loaded"}>
+          <DataGrid
+            aria-label="Rows"
+            columns={columns}
+            data={loading ? [] : [{ id: "1" }, { id: "2" }]}
+            getRowId={(row: { id: string }) => row.id}
+            rowHeight="short"
+            loading={loading}
+          />
+        </div>
+      );
+      const screen = await render(
+        <>
+          {grid(false)}
+          {grid(true)}
+        </>,
+      );
+      await expect
+        .poll(() => [pitch("loading"), pitch("loaded") > 30])
+        .toEqual([pitch("loaded"), true]);
+      await screen.unmount();
+    }
+});

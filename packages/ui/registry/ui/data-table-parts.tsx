@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.219.0 sha256-1nPFLrQrSTqgUgv3Djeyfeq7J9azhSz12TSrNSg2X74=
+// @vegastack data-table-parts@0.219.0 sha256-R2x+VgRdg/dy+HDEqQ3DioqDpjWkghPlbGS7hDKTd8A=
 
 "use client";
 
@@ -1237,9 +1237,11 @@ const SKELETON_BAR_MAX_STEPS = 40;
 
 /** Bars of uneven length, as the values they stand for: each row's share of the full bar. */
 const SKELETON_BAR_SHARES = [1, 0.7, 0.88, 0.6, 0.8];
+export const skeletonBarShare = (row: number, column: number) =>
+  SKELETON_BAR_SHARES[(row + column) % SKELETON_BAR_SHARES.length]!;
 
 /** A column of one icon or button (a row's ⋯). */
-const isNarrow = (column: DataTableColumnLayout) =>
+export const isNarrowColumn = (column: DataTableColumnLayout) =>
   (column.minWidth ?? DEFAULT_COLUMN_MIN_WIDTH) <= 48;
 
 /**
@@ -1248,14 +1250,14 @@ const isNarrow = (column: DataTableColumnLayout) =>
  * table's do; a narrow icon column (a row's ⋯ menu) gets an icon-sized square. In spacing steps,
  * never pixels.
  */
-function skeletonBar(
+export function skeletonBar(
   column: DataTableColumnLayout,
   { share = 1, width }: { share?: number; width?: number } = {},
 ): {
   className: string;
   style?: React.CSSProperties;
 } {
-  if (isNarrow(column)) return { className: "size-6" };
+  if (isNarrowColumn(column)) return { className: "size-6" };
   const budget = column.minWidth ?? DEFAULT_COLUMN_MIN_WIDTH;
   const steps = Math.round(
     share *
@@ -1314,16 +1316,13 @@ export function SkeletonRows({
           ) : null}
           {columns.map((column, index) => {
             const own = cell?.(column, index);
-            const share =
-              SKELETON_BAR_SHARES[
-                (rowIndex + index) % SKELETON_BAR_SHARES.length
-              ]!;
+            const share = skeletonBarShare(rowIndex, index);
             const bar = skeletonBar(column, { share, width: own?.barWidth });
             const bone = (
               <Skeleton
                 className={cn(
                   // An icon column may be narrower than the square: it shrinks to the icon's room.
-                  fit && isNarrow(column)
+                  fit && isNarrowColumn(column)
                     ? "aspect-square w-full max-w-6"
                     : bar.className,
                   columnAlignOf(column) === "end"
@@ -1334,7 +1333,7 @@ export function SkeletonRows({
               />
             );
             const placeholder =
-              rowButton && !folded && isNarrow(column) ? (
+              rowButton && !folded && isNarrowColumn(column) ? (
                 <span className="flex h-8 items-center">{bone}</span>
               ) : (
                 onFirstLine(bone)
