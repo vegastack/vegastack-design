@@ -41,7 +41,7 @@
 #   API-36 (TBH-5): `collisionBoundary="page"` keeps a panel inside the page's own region (`ShellMain`,
 #     `[data-shell-region=main]`), never over the side navigation; the window where there is no shell.
 diff --git a/popover.tsx b/popover.tsx
-index 3e7ac5f..02bc4cc 100644
+index 3e7ac5f..0f4155d 100644
 --- a/popover.tsx
 +++ b/popover.tsx
 @@ -1,15 +1,44 @@
@@ -96,7 +96,7 @@ index 3e7ac5f..02bc4cc 100644
  }
  
  function PopoverContent({
-@@ -18,32 +47,123 @@ function PopoverContent({
+@@ -18,32 +47,132 @@ function PopoverContent({
    alignOffset = 0,
    side = "bottom",
    sideOffset = 4,
@@ -235,7 +235,7 @@ index 3e7ac5f..02bc4cc 100644
  }
  
  function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -53,7 +173,7 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -53,7 +182,7 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
        className={cn("flex flex-col gap-0.5 text-sm", className)}
        {...props}
      />
@@ -244,7 +244,7 @@ index 3e7ac5f..02bc4cc 100644
  }
  
  function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
-@@ -63,7 +183,7 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
+@@ -63,7 +192,7 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
        className={cn("font-medium", className)}
        {...props}
      />
@@ -253,7 +253,7 @@ index 3e7ac5f..02bc4cc 100644
  }
  
  function PopoverDescription({
-@@ -73,17 +193,23 @@ function PopoverDescription({
+@@ -73,17 +202,23 @@ function PopoverDescription({
    return (
      <PopoverPrimitive.Description
        data-slot="popover-description"
