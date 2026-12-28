@@ -739,3 +739,102 @@ test("without a search row, a failed load still offers Try again", async () => {
   await screen.getByRole("button", { name: "Try again" }).click();
   expect(onRetry).toHaveBeenCalledOnce();
 });
+
+/** A phone for the test: its width (the test window) and a finger. */
+function fingerPointer() {
+  const real = window.matchMedia.bind(window);
+  return vi.spyOn(window, "matchMedia").mockImplementation((query: string) =>
+    query.includes("pointer: coarse")
+      ? ({
+          matches: true,
+          media: query,
+          onchange: null,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+          addListener: () => {},
+          removeListener: () => {},
+          dispatchEvent: () => false,
+        } as MediaQueryList)
+      : real(query),
+  );
+}
+
+test("typing on a closed short list picks the matching option", async () => {
+  const onValueChange = vi.fn();
+  const screen = await render(
+    <Picker searchable={undefined} onValueChange={onValueChange} />,
+  );
+  (
+    screen
+      .getByRole("combobox", { name: "Select project" })
+      .element() as HTMLElement
+  ).focus();
+  await userEvent.keyboard("c");
+  await expect.poll(() => onValueChange.mock.lastCall?.[0]?.id).toBe("cinder");
+});
+
+test("a sheet posts 0 as a value, and an empty multiple posts nothing", async () => {
+  const finger = fingerPointer();
+  try {
+    const numbers = (
+      props: Partial<SearchableSelectProps<number, boolean>>,
+    ) => (
+      <SearchableSelect<number, boolean>
+        items={[0, 1, 2]}
+        itemToKey={String}
+        itemToStringLabel={(n) => `Level ${n}`}
+        renderItem={(n) => `Level ${n}`}
+        searchLabel="Search levels"
+        {...(props as Record<string, unknown>)}
+      />
+    );
+    const screen = await render(
+      <form aria-label="Levels">
+        {numbers({ name: "one", value: 0, "aria-label": "One" })}
+        {numbers({
+          name: "many",
+          multiple: true,
+          value: [],
+          "aria-label": "Many",
+        })}
+      </form>,
+    );
+    const form = screen
+      .getByRole("form", { name: "Levels" })
+      .element() as HTMLFormElement;
+    const data = new FormData(form);
+    expect(data.getAll("one")).toEqual(["0"]);
+    expect(data.getAll("many")).toEqual([]);
+  } finally {
+    finger.mockRestore();
+  }
+});
+
+test("an inline list in a form posts its value and honours required", async () => {
+  function Inline() {
+    const [value, setValue] = React.useState<Project | null>(null);
+    return (
+      <form aria-label="Pick">
+        <Picker
+          inline
+          aria-label="Project"
+          name="project"
+          required
+          value={value}
+          onValueChange={(next) => setValue(next as Project | null)}
+        />
+        <button type="button" onClick={() => setValue(PROJECTS[2]!)}>
+          Choose Cinder
+        </button>
+      </form>
+    );
+  }
+  const screen = await render(<Inline />);
+  const form = screen
+    .getByRole("form", { name: "Pick" })
+    .element() as HTMLFormElement;
+  expect(form.checkValidity()).toBe(false);
+  await screen.getByRole("button", { name: "Choose Cinder" }).click();
+  await expect.poll(() => new FormData(form).get("project")).toBe("cinder");
+  expect(form.checkValidity()).toBe(true);
+});

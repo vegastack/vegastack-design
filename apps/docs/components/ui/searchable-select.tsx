@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.213.0 sha256-d/UkBtcf8HsyO/JKpH3Hz/48+gGnqanuBmMh5kSNa/I=
+// @vegastack searchable-select@0.213.0 sha256-ZZt0bCheA4an9/7h0jp3V7Ozc7jj4vZdIwLClnn8IgI=
 
 "use client";
 
@@ -398,6 +398,12 @@ export interface SearchableSelectProps<
    */
   inline?: boolean;
   /**
+   * With `inline`: the list takes the keys when it mounts — its search field, else the chosen row,
+   * else the first — so a page that loads it late still hands them over (TBH-5).
+   * @default false
+   */
+  autoFocus?: boolean;
+  /**
    * The phone sheet's title (drop390: ×, the title, Clear). Defaults to `aria-label`, else the
    * placeholder.
    * @default undefined
@@ -594,6 +600,7 @@ export function SearchableSelect<
   open,
   onOpenChange,
   inline: inlineProp = false,
+  autoFocus = false,
   sheetTitle,
   sheetClearLabel = "Clear",
   defaultSearch,
@@ -636,9 +643,10 @@ export function SearchableSelect<
       );
   }, [selectAll, isMultiple]);
   const value = (valueProp ?? (isMultiple ? [] : null)) as Item | Item[] | null;
+  // 0 and false are values: only null and undefined mean nothing is chosen.
   const selectedList: Item[] = isMultiple
     ? (value as Item[])
-    : value
+    : value != null
       ? [value as Item]
       : [];
   const hasValue = selectedList.length > 0;
@@ -701,6 +709,22 @@ export function SearchableSelect<
   // until the list closes. A short list without it is the plain `Select` (below), which keeps
   // every key — arrows, type-ahead, Enter, Escape, focus back — that a list with no field needs.
   const [openState, setOpenState] = React.useState(Boolean(defaultSearch));
+  const inlineRef = React.useRef<HTMLDivElement | null>(null);
+  // An inline list places the keys itself as it mounts, whenever its page shows it.
+  React.useEffect(() => {
+    if (!inlineProp || !autoFocus) return;
+    const root = inlineRef.current;
+    const first = [
+      "input:not([type=hidden]):not([tabindex='-1'])",
+      "button[aria-pressed='true']",
+      "button:not(:disabled)",
+    ]
+      .map((query) => root?.querySelector<HTMLElement>(query))
+      .find(Boolean);
+    first?.focus();
+    // On mount only: later renders keep the keys where the person moved them.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // drop390: on a phone — a phone's width and a finger — the list opens in a bottom sheet (×, the
   // title, Clear). A narrow window on a desk keeps the popup.
   const phoneWindow = useMediaQuery(layoutTierQuery(undefined, "tablet"));
@@ -1377,13 +1401,7 @@ export function SearchableSelect<
       items={listed as Item[]}
       multiple={isMultiple}
       value={value}
-      onValueChange={(
-        next: Item | ActionRow | (Item | ActionRow)[] | null,
-        details?: { reason?: string },
-      ) => {
-        // Base UI drops a chosen value its list no longer holds (reason "none"); a value stays
-        // chosen until the person removes it (TBH-5).
-        if (details?.reason === "none") return;
+      onValueChange={(next: Item | ActionRow | (Item | ActionRow)[] | null) => {
         const picked = Array.isArray(next) ? next : [next];
         if (picked.some(isSelectAllRow)) {
           toggleAll();
@@ -1525,6 +1543,10 @@ export function SearchableSelect<
       // On a page its rows start where the page's do; in a sheet, 5px in as every list.
       className={cn("flex min-w-0 flex-col", !inlineProp && "p-1.25")}
     >
+      {/* Announced as the popup's status is; the skeleton rows below are what is seen. */}
+      <span role="status" className="sr-only">
+        {loading ? loadingLabel : null}
+      </span>
       {failedFirst ? failedRow : null}
       {loading && !loadMore?.loading ? loadingRows : null}
       {(failedFirst || (loading && !loadMore?.loading) ? [] : allItems).map(
@@ -1559,6 +1581,46 @@ export function SearchableSelect<
       ) : null}
     </div>
   );
+  // The form's values where no Base UI root holds them (a sheet, `inline`): always mounted in the
+  // form, one input per chosen value under `name` (none when nothing is chosen, as Select posts),
+  // and while nothing is chosen one nameless input that `required` refuses. Out of sight and out
+  // of the tab order; a refused submit hands the keys to the trigger or the list.
+  const focusOwner = () =>
+    trigger ??
+    inlineRef.current?.querySelector<HTMLElement>(
+      "input, button:not(:disabled), [tabindex='0']",
+    ) ??
+    undefined;
+  const formValue = (
+    <>
+      {name != null
+        ? selectedList.map((item) => (
+            <input
+              key={itemToKey(item)}
+              type="hidden"
+              name={name}
+              value={itemToKey(item)}
+              disabled={disabled}
+            />
+          ))
+        : null}
+      {required && !hasValue ? (
+        <input
+          aria-hidden
+          tabIndex={-1}
+          data-slot={`${slot}-required`}
+          value=""
+          required
+          disabled={disabled}
+          // Not readOnly: a read-only field skips `required`. Nothing types in it.
+          onChange={() => {}}
+          onFocus={() => focusOwner()?.focus()}
+          onInvalid={() => focusOwner()?.focus()}
+          className="pointer-events-none absolute inset-0 -z-10 opacity-0"
+        />
+      ) : null}
+    </>
+  );
   if (inlineProp || sheet) {
     const body = plain
       ? shortRows
@@ -1566,11 +1628,13 @@ export function SearchableSelect<
     if (inlineProp)
       return (
         <div
+          ref={inlineRef}
           data-slot={slot}
           data-inline=""
-          className={cn("min-w-0", containerClassName)}
+          className={cn("relative min-w-0", containerClassName)}
         >
           {body}
+          {formValue}
         </div>
       );
     // drop390: the head's Clear while anything is chosen, unless the field must hold a value.
@@ -1637,28 +1701,7 @@ export function SearchableSelect<
             disabled && "opacity-50",
           )}
         />
-        {/* The form's control stays in the form while the sheet comes and goes: it posts each
-            chosen key under `name`, and `required` holds the submit while nothing is chosen. Out
-            of sight and out of the tab order; a refused submit hands the keys to the trigger. */}
-        {name != null || required
-          ? (selectedList.length > 0 ? selectedList : [null]).map((item, i) => (
-              <input
-                key={item ? itemToKey(item) : "empty"}
-                aria-hidden
-                tabIndex={-1}
-                data-slot={`${slot}-form-value`}
-                name={name}
-                value={item ? itemToKey(item) : ""}
-                required={required && i === 0}
-                disabled={disabled}
-                // Not readOnly: a read-only field skips `required`. Only the sheet changes it.
-                onChange={() => {}}
-                onFocus={() => trigger?.focus()}
-                onInvalid={() => trigger?.focus()}
-                className="pointer-events-none absolute inset-0 -z-10 opacity-0"
-              />
-            ))
-          : null}
+        {formValue}
       </div>
     );
   }
@@ -1686,9 +1729,7 @@ export function SearchableSelect<
           }))}
           value={value as never}
           multiple={multiple}
-          onValueChange={(next: unknown, details?: { reason?: string }) => {
-            // As the Combobox head: a list that changes drops no chosen value by itself.
-            if (details?.reason === "none") return;
+          onValueChange={(next: unknown) => {
             const picked = (Array.isArray(next) ? next : [next]) as (
               Item | ActionRow | null
             )[];
@@ -1742,17 +1783,18 @@ export function SearchableSelect<
           </PlainSelectTrigger>
           <PlainSelectContent
             className={contentClassName}
-            emptyLabel={loading || failedFirst ? null : emptyMessage}
+            emptyLabel={emptyMessage}
+            // Select's own status, beside the listbox and announced: skeleton rows while the
+            // first rows load, the reason and Try again after a failure (API-38).
+            loading={loading && !loadMore?.loading}
+            error={failure}
+            onRetry={loadMore?.onLoadMore ?? onRetry}
+            loadingLabel={loadingLabel}
+            retryLabel={retryLabel}
           >
-            {/* The same states as the searchable head: the failed row, skeleton rows while it
-                loads (no row from before can be taken meanwhile), the paging tail, the footer. */}
-            {failedFirst
-              ? failedRow
-              : loading && !loadMore?.loading
-                ? loadingRows
-                : allItems.map(renderOption)}
+            {/* While it loads afresh no row from before can be taken. */}
+            {loading && !loadMore?.loading ? null : allItems.map(renderOption)}
             {pagingTail}
-            {failureFooter}
             {clearRow ? (
               <PlainSelectItem
                 value={clearRow}

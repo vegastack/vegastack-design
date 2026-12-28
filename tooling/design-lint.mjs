@@ -589,9 +589,9 @@ const RAW_INTERACTIVE_EXEMPTIONS = new Map([
   [
     "registry/ui/searchable-select.tsx",
     {
-      counts: { input: 1 },
+      counts: { input: 2 },
       rationale:
-        "raw-interactive-html, the phone sheet's form value (TBH-7): an unseen, untabbable input kept in the form while the sheet comes and goes, so the choice posts under `name` and `required` holds the submit; no person types in it, and a refused submit hands focus to the trigger",
+        "raw-interactive-html, the form's values for a phone sheet and an inline list (TBH-7): hidden inputs posting each chosen key under `name`, and one unseen, untabbable nameless input that `required` refuses while nothing is chosen, kept in the form while the sheet comes and goes; no person types in them, and a refused submit hands focus to the trigger or the list",
     },
   ],
   [
