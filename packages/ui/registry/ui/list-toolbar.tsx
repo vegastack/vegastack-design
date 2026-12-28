@@ -2264,7 +2264,9 @@ export function ListToolbar({
             searchWithTools &&
               cn(
                 "[&_[data-slot=list-toolbar-search-toggle]]:ms-auto",
-                !hasState &&
+                // Beside inline tabs a view's month stands before the search, so the search is
+                // still the tools' first; elsewhere the month comes between them.
+                (!hasState || inline) &&
                   editCount === 0 &&
                   // The tools' own gap from Filter: 2px beside inline tabs, 4px on a phone.
                   (inline
