@@ -73,6 +73,10 @@ import {
 - `DropdownMenuNote` is a quiet centred line at the foot of a menu (a credit, a version); its text
   is not an item; an optional `link` (a muted `menuitem` link) ends it.
 
+`DropdownMenuInput` takes a `trailing` slot at its end (a mic), whose keys stay its own, and
+`tone="accent"`: 38px tall with a purple edge at rest, under the pointer and with the caret (50px on
+a touch pointer), for a menu that asks what to write.
+
 `DropdownMenuInput` takes an `error`: the host's words for a refused autosave (a name too long or taken) show under the field, which turns `aria-invalid` and is described by them, without losing focus.
 
 ## Anatomy

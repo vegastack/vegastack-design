@@ -1,4 +1,4 @@
-// @vegastack file-preview@0.218.0 sha256-5OIjjtG1FOy1mb4mYuZrVUGxf5incbfJixNnaFcJXxY=
+// @vegastack file-preview@0.218.0 sha256-MjjFOVPM8aDJ4V0qKZWSpIqodtta2omjj2MdECEGXn4=
 
 "use client";
 
@@ -341,7 +341,7 @@ function FilePreviewCard({
           if (!signal.aborted)
             setLoaded({
               state: "failed",
-              reason: "something went wrong reading it",
+              reason: "the file couldn't be read",
             });
         },
       );

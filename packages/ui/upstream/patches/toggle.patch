@@ -32,7 +32,8 @@
 #   API-39: a pressed toggle is filled so pressed never reads as hover — `aria-pressed:` /
 #     `data-[state=on]:` take `bg-primary/10` (upstream's `bg-muted` is the hover fill), a pressed
 #     toggle under the pointer deepens to `bg-primary/15`, and the `outline` variant's pressed border
-#     is `border-primary/30`. Unpressed keeps upstream's transparent fill. COL-24 (2026-10-31) moves the pressed fill to `bg-state-selected` held through hover.
+#     is `border-primary/30`. Unpressed keeps upstream's transparent fill. COL-24 (2026-10-31) moves the pressed fill to `bg-state-selected` held through hover;
+#     the borderless `default` variant presses onto `bg-muted`, the quiet grey a chip stands on.
 #     ToggleGroup items take it through `toggleVariants`; a joined outline group's borders carry
 #     their own API-39 hunk in `toggle-group`. Amended 2026-11-19 (Regent side panel polish C3):
 #     the `bare` variant — a page bar's star or bell — takes no pressed fill (its icon says it) and
@@ -49,10 +50,10 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/toggle.tsx b/toggle.tsx
-index 1651768..dbd5f74 100644
+index 1651768..e579128 100644
 --- a/toggle.tsx
 +++ b/toggle.tsx
-@@ -1,21 +1,33 @@
+@@ -1,21 +1,35 @@
 -"use client"
 +"use client";
  
@@ -71,8 +72,11 @@ index 1651768..dbd5f74 100644
    {
      variants: {
        variant: {
-         default: "bg-transparent",
+-        default: "bg-transparent",
 -        outline: "border border-input bg-transparent hover:bg-muted",
++        // Pressed on no border: the quiet grey ground (`muted`), the one a chip or a tab stands on.
++        default:
++          "bg-transparent aria-pressed:bg-muted data-[state=on]:bg-muted",
 +        outline:
 +          "border border-input bg-transparent aria-pressed:border-ink/30 data-[state=on]:border-ink/30",
 +        // A choice whose pressed state is a solid primary fill (a week's day chips). The focus tint
@@ -93,7 +97,7 @@ index 1651768..dbd5f74 100644
          lg: "h-9 min-w-9 px-2.5 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2",
        },
      },
-@@ -23,22 +35,55 @@ const toggleVariants = cva(
+@@ -23,22 +37,55 @@ const toggleVariants = cva(
        variant: "default",
        size: "default",
      },

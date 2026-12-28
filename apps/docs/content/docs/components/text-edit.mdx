@@ -489,8 +489,8 @@ and a table keeps its own grips.
   `onTaskItemToggle(taskId, checked)` reports only this person's own ticks, including their undo.
   It never reports a collaborator's tick, a `value` change or the host's own
   `setTaskItemChecked`.
-- **Make task** (`onMakeTask`): the block menu of an unlinked checklist line offers **Make task**,
-  or **Make N tasks** when the selection reaches several unlinked lines (open it with ⇧F10, or
+- **Create task** (`onMakeTask`): the block menu of an unlinked checklist line offers **Create task**,
+  or **Create N tasks** when the selection reaches several unlinked lines (open it with ⇧F10, or
   the grip with the lines selected). It calls `onMakeTask` with each line's `key` (its `blockId`,
   given one if it has none) and trimmed text. Create the tasks, then call
   `handleRef.linkTaskItems([{ key, id, label }])` to put a task chip at the start of each line.
@@ -509,7 +509,7 @@ and a table keeps its own grips.
   shows on hover. The read view and `MarkdownView` take the same prop. Without
   it the line is a checkbox and a task chip, as before.
 - **→ Task**: with `onMakeTask`, the pointer resting on an unlinked checklist line shows **→ Task**
-  at the end of its text — Make task, one click from the line. `onMakeTask(items, { anchor })`
+  at the end of its text — Create task, one click from the line. `onMakeTask(items, { anchor })`
   hands over the first line's element: point a
   [`MakeTaskPopover`](/docs/components/task-inline#make-a-task-from-a-line) at it instead of
   opening a modal.
@@ -697,7 +697,7 @@ is typed, the menu is one flat list under group headings.
 />
 
 **A field in the sentence.** With `mentions.fields`, a pick has a second step: the record's name goes in,
-and a menu under it offers "Only the name" and the record's fields with what each holds now. Choosing a
+and a menu under it offers "Name only" and the record's fields with what each holds now. Choosing a
 field puts it in the name's place, and undo takes both back at once. <kbd>Esc</kbd>, a click elsewhere or
 simply writing on keeps the name. A field is an ordinary mention, `[@Value](mention://value/deal.d1.value)`,
 of a kind the `InlineChipProvider` draws with `look: "value"`: medium weight on a dotted blue line, no
@@ -765,13 +765,36 @@ still shows as a card.
 - **The selection bubble** stays inside the text column (never over an outline rail or a comment
   margin beside it), wrapping onto a second row when the column is narrower. With `onMakeTask`, a
   selection reaching unlinked
-  checklist lines offers **Make task** / **Make N tasks**, and `bubbleActions({ text, close })`
+  checklist lines offers **Create task** / **Create N tasks**, and `bubbleActions({ text, close })`
   adds the host's own actions ("Ask agent…") after Comment. `toolbar="dock"` puts the selection's
   formatting in a 44px bar along the bottom of the window on a coarse pointer, above the on-screen
   keyboard.
 
 <ComponentPreview
   name="textEditErgonomics"
+  file="components/preview/text-edit.tsx"
+/>
+
+### Edit the words you select
+
+`bubbleLead({ text, close })` puts the host's first action before everything else in the bubble, in
+the dock and in the phone's action bar. Draw it, and every host action, with `TextEditAction`: 34px
+at 14px in the bubble, 32px on a coarse pointer, and a press keeps the selection. `accent` is the one
+action that stands out, an AI edit: purple words on a lavender ground, solid purple while its menu
+is open. `bubblePlacement="below"` floats the bubble under the selection at its left edge, so it
+never covers the line before. `toolbar="actions"` gives a coarse pointer a bar of actions there in
+place of the formatting: the lead, Copy, Comment, then `bubbleActions`.
+
+The selected words stay drawn, pale blue under their own ink, while the focus is in a menu they
+opened (the bubble, or a host menu marked `data-text-edit-menu`). <kbd>Alt</kbd> + <kbd>F10</kbd>
+moves from the selection into its bar. The menu itself is a `DropdownMenu density="comfortable"`
+(34px rows) with a `DropdownMenuInput tone="accent"` and a `trailing` mic. The new words come as a
+`show: "new"` suggestion: Stop stands in its bar while they are made or arriving, the host's
+`suggestionActions` stay quiet beside Undo and Keep, `check` draws the words to look at under a
+dotted blue line, and below 640px the bar runs along the window's bottom.
+
+<ComponentPreview
+  name="textEditSelectionEdit"
   file="components/preview/text-edit.tsx"
 />
 

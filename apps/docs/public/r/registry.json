@@ -460,7 +460,7 @@
         "whenToUse": "A page people read and write as a document (a wiki page, a spec, a public page, a version's full view): the text at a calm measure with a contents list and a comment margin when there is room, and its loading skeleton on the same grid.",
         "whenNotToUse": "A record page (RecordLayout), a form or settings page (ShellPage size=\"form\"), or a list.",
         "version": "0.218.0",
-        "integrity": "sha256-xUAwkTFJI0R9qJf0+h6FHWJQODWqrcdDYCnAKRjJ3pM="
+        "integrity": "sha256-EToC8yXNhq/e3xnkrJwBEORYGEcABl+cB3eLWv6USpY="
       }
     },
     {
@@ -597,7 +597,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.218.0",
-        "integrity": "sha256-/D34sd0E0BR7Sqm0tT4x5+OrlpfwAmIuoonS60A/IRg="
+        "integrity": "sha256-ihJvCg0tSnW57VZTAR8s4uhK6cp7G2RElHcrPiHPXRI="
       }
     },
     {
@@ -1723,7 +1723,7 @@
         "whenToUse": "Any clickable action — submit, confirm, destructive, etc.",
         "whenNotToUse": "Navigation to a URL — style the link with buttonVariants(): <Link href className={buttonVariants({ variant, size })}>.",
         "version": "0.218.0",
-        "integrity": "sha256-0z7x4jTNTQZ9VK4+FJ7AYPdMoKFjtUt8WF1jMsk2l+I="
+        "integrity": "sha256-lQYtEyIskdsEjiTaW2Vs7IrvhK3lC1cEXGD8siOz7+A="
       }
     },
     {
@@ -3945,7 +3945,7 @@
         "whenToUse": "A field of your own that must look like Composer's card, or match its resting line.",
         "whenNotToUse": "Any other card or input — use Card or InputGroup.",
         "version": "0.205.11",
-        "integrity": "sha256-8MEOyZoBiLckLlx7q0EnkfD8YYOU6Sth1tO5eFKdMzI="
+        "integrity": "sha256-K8U36Tvl22j66eArnxsd7INlJ3znJRGwgrnHrHyyeJ8="
       }
     },
     {
@@ -17855,7 +17855,7 @@
         "whenToUse": "Opening stored files full screen from attachment tiles, a product's files or a gallery — images to zoom, PDFs to read, video and audio to play, text, CSV and Markdown to read, Word, PowerPoint and Excel files as they were made (through the host's viewing copy), anything else as a card (or the app's own parsed preview through loadPreview).",
         "whenNotToUse": "An inline player on a page (VideoPlayer, AudioPlayer), or a general-purpose modal (Dialog).",
         "version": "0.218.0",
-        "integrity": "sha256-4h0gGeLdAgQGAVhm8frKq4uV0MvMy+SPv3ovmUAAfEk="
+        "integrity": "sha256-WcgohCrMK07hppDYSocpFd/1w5erexWyHjIBF0DqjQU="
       }
     },
     {
@@ -18745,7 +18745,7 @@
         "whenToUse": "A checklist line linked to a task, or a task named in running text, where the reader ticks it, opens it and sees who and when; MakeTaskPopover to make one from a line.",
         "whenNotToUse": "A task row in a list or board (DataList, BoardCard) or a plain reference to a task in a sentence (InlineChip).",
         "version": "0.218.0",
-        "integrity": "sha256-B3xiZ588d3GqBKQlVVVC2pk8hfVor+hb3/rdKW5UXFA="
+        "integrity": "sha256-k6H21lI+WiFy9yyyQjKmPjOzQ3nA5ap5BxVGEfl+A88="
       }
     },
     {
@@ -20755,7 +20755,7 @@
         "whenToUse": "User-orderable single lists and tile grids — settings sections, pipeline stages, attribute values with locked built-ins, editable rows with inline actions, ordered product photos and attachments — where the host persists (and may refuse) the order.",
         "whenNotToUse": "Cross-container card movement (board), selectable data tables (DataList — never mix selection with reordering), or read-only lists (ItemGroup).",
         "version": "0.218.0",
-        "integrity": "sha256-g5exSwL6b/PktNrmoJkJG1GkWju86cqpQ741kYuidvM="
+        "integrity": "sha256-jTQdZ43v1S6Uo/u2+XTwAuXK4Mx+aW5Vzj48/3XFuQY="
       }
     },
     {
@@ -21764,7 +21764,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.218.0",
-        "integrity": "sha256-KUXrsZ6ADbnSJW6+oEgsV/ANu8WUffObqDVGgdDtweA="
+        "integrity": "sha256-o28sAHBZ5fQmpCvb4EPbcjE5LBqZ4q/UW2bNSXUX/XI="
       }
     },
     {
@@ -21860,7 +21860,7 @@
         "whenToUse": "A binary on/off control that persists — bold/italic, mute, pin.",
         "whenNotToUse": "One-shot action (Button) or mutually-exclusive options (ToggleGroup/RadioGroup).",
         "version": "0.218.0",
-        "integrity": "sha256-IASLBKydtQL1b5+bCq5RRi5pogAPorMxNjxWpqU0mzQ="
+        "integrity": "sha256-KgMTYhShzB9AageNaQzcQDnyVsf9vwVz9CVJrt1xK40="
       }
     },
     {
@@ -22467,7 +22467,7 @@
         "whenToUse": "A file an agent made or a person attached, shown in the chat where it appeared.",
         "whenNotToUse": "A list of a record's files (FileCard), a file named inside running text (InlineChip's file chip), or a file being uploaded (UploadPanel).",
         "version": "0.218.0",
-        "integrity": "sha256-5OIjjtG1FOy1mb4mYuZrVUGxf5incbfJixNnaFcJXxY="
+        "integrity": "sha256-MjjFOVPM8aDJ4V0qKZWSpIqodtta2omjj2MdECEGXn4="
       }
     },
     {
@@ -23327,7 +23327,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and ModelEffortMenu in ComposerActionsStart, the mic and Send in ComposerActionsEnd.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer, the same box without a model), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.218.0",
-        "integrity": "sha256-Ferq2QFF6Qf5EkQD674mIOAkDuj/JwNJGqtBClnJlKo="
+        "integrity": "sha256-+/b8qSe7dev1CTAomUROPVGbxebn3+oIJwAhDk/P494="
       }
     },
     {
@@ -27254,7 +27254,7 @@
         "whenToUse": "Pinned under a page's header after an agent edited or created it, so people can see the change and undo it.",
         "whenNotToUse": "An agent asking before it acts (RequestCard), a transient result after the viewer's own action (Toast), or a page-wide notice (Alert).",
         "version": "0.218.0",
-        "integrity": "sha256-xQOPRWdArwCfaieJ92An+xKhDOlNB0RMw26c3I3z/fM="
+        "integrity": "sha256-0KFyNTRhyJKGIL/sshRtY6987MnB6lPOsLZHkJ4umtw="
       }
     },
     {

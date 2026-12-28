@@ -1,4 +1,4 @@
-// @vegastack toggle@0.218.0 sha256-IASLBKydtQL1b5+bCq5RRi5pogAPorMxNjxWpqU0mzQ=
+// @vegastack toggle@0.218.0 sha256-KgMTYhShzB9AageNaQzcQDnyVsf9vwVz9CVJrt1xK40=
 
 "use client";
 
@@ -13,7 +13,9 @@ const toggleVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-transparent",
+        // Pressed on no border: the quiet grey ground (`muted`), the one a chip or a tab stands on.
+        default:
+          "bg-transparent aria-pressed:bg-muted data-[state=on]:bg-muted",
         outline:
           "border border-input bg-transparent aria-pressed:border-ink/30 data-[state=on]:border-ink/30",
         // A choice whose pressed state is a solid primary fill (a week's day chips). The focus tint

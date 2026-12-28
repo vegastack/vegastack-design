@@ -4001,7 +4001,7 @@ test("onTaskItemToggle: a collaborator's tick is never reported to this viewer",
   expect(toggledA).not.toHaveBeenCalled();
 });
 
-test("Make N tasks: the block menu offers the selected unlinked lines; linkTaskItems writes linked lines", async () => {
+test("Create N tasks: the block menu offers the selected unlinked lines; linkTaskItems writes linked lines", async () => {
   const onMakeTask = vi.fn();
   const onTaskItemToggle = vi.fn();
   const onValueChange = vi.fn();
@@ -4019,7 +4019,7 @@ test("Make N tasks: the block menu offers the selected unlinked lines; linkTaskI
   // From inside the first line's text into the second's.
   editorOf(box.element()).commands.setTextSelection({ from: 3, to: 31 });
   await userEvent.keyboard("{Shift>}{F10}{/Shift}");
-  await screen.getByRole("menuitem", { name: "Make 2 tasks" }).click();
+  await screen.getByRole("menuitem", { name: "Create 2 tasks" }).click();
   await vi.waitFor(() => expect(onMakeTask).toHaveBeenCalledTimes(1));
   const items = onMakeTask.mock.calls[0]![0] as { key: string; text: string }[];
   expect(items.map((item) => item.text)).toEqual([
@@ -4045,7 +4045,7 @@ test("Make N tasks: the block menu offers the selected unlinked lines; linkTaskI
     "t2",
   ]);
   expect(onTaskItemToggle).not.toHaveBeenCalled();
-  // A linked line no longer offers Make task, and linking it again does nothing.
+  // A linked line no longer offers Create task, and linking it again does nothing.
   await userEvent.click(lines[0]!);
   await userEvent.keyboard("{Shift>}{F10}{/Shift}");
   await expect
@@ -4063,7 +4063,7 @@ test("Make N tasks: the block menu offers the selected unlinked lines; linkTaskI
   ).toBe(0);
 });
 
-/** Make task on the `index`th checklist line through the block menu: the line it offered. */
+/** Create task on the `index`th checklist line through the block menu: the line it offered. */
 async function makeTaskOn(
   screen: Awaited<ReturnType<typeof markdownEditor>>,
   onMakeTask: ReturnType<typeof vi.fn>,
@@ -4073,7 +4073,7 @@ async function makeTaskOn(
   onMakeTask.mockClear();
   await userEvent.click(box.querySelectorAll("li p")[index]!);
   await userEvent.keyboard("{Shift>}{F10}{/Shift}");
-  await screen.getByRole("menuitem", { name: "Make task" }).click();
+  await screen.getByRole("menuitem", { name: "Create task" }).click();
   await vi.waitFor(() => expect(onMakeTask).toHaveBeenCalledTimes(1));
   return (onMakeTask.mock.lastCall![0] as { key: string; text: string }[])[0]!;
 }
@@ -4310,7 +4310,7 @@ test("onTaskItemToggle: a copy of the line pasted back over it after a tick is a
   await vi.waitFor(() =>
     expect(editor.view.dom.querySelectorAll("li p")).toHaveLength(1),
   );
-  // The line has an id, as one linked through Make task does.
+  // The line has an id, as one linked through Create task does.
   editor.view.dispatch(
     editor.state.tr.setNodeAttribute(itemPos(editor, 0), "blockId", "line1"),
   );
@@ -4363,7 +4363,7 @@ test("linkTaskItems: a pasted copy of an offered line is never linked through th
   expect(editor.view.dom.querySelector('[data-slot="inline-chip"]')).toBeNull();
 });
 
-test("Make task is absent without onMakeTask", async () => {
+test("Create task is absent without onMakeTask", async () => {
   const screen = await markdownEditor({ defaultValue: "- [ ] Order glass" });
   await userEvent.click(
     screen
@@ -7834,7 +7834,7 @@ test("paste from Notion: a callout whose icon is a lone emoji element keeps no s
   );
 });
 
-test('find: a regular expression that doesn\'t compile says so, not "No results"', async () => {
+test('find: a regular expression that doesn\'t compile says so, not "No matches"', async () => {
   const screen = await markdownEditor({
     findReplace: true,
     defaultValue: "apple pie",
@@ -7850,7 +7850,7 @@ test('find: a regular expression that doesn\'t compile says so, not "No results"
   ).click();
   await userEvent.keyboard("app(le");
   await vi.waitFor(() =>
-    expect(bar.element().textContent).toMatch(/Invalid pattern/),
+    expect(bar.element().textContent).toMatch(/Not a valid pattern/),
   );
   expect(
     bar.element().querySelector("input")?.getAttribute("aria-invalid"),
@@ -7999,7 +7999,7 @@ test('menuPresentation="auto" on a phone: / opens a sheet whose search filters, 
   );
 });
 
-// ---- W1-DS3 · TaskInline lines, Make task in place, bookmarks (UXP-22, UXP-09, UXP-04) --------
+// ---- W1-DS3 · TaskInline lines, Create task in place, bookmarks (UXP-22, UXP-09, UXP-04) --------
 
 // ---- Restricted mentions: one sweep over every surface that draws or hands out a mention -------
 
@@ -8111,12 +8111,12 @@ test("a restricted mention — by its id or by the provider — is never named o
   const items = box.querySelectorAll("li[data-type=taskItem]");
   await userEvent.click(items[1]!.querySelector("p")!);
   await userEvent.keyboard("{ArrowUp}{End}{Alt>}{Enter}{/Alt}");
-  // Make task on the line with a restricted mention: its name and the title handed over.
+  // Create task on the line with a restricted mention: its name and the title handed over.
   const line = items[2]!.querySelector("p")!;
   await userEvent.hover(line);
   // A change to the document hides the hover controls until the pointer moves again (by design),
   // and the keystrokes above can still be landing a transaction under load: keep moving over the
-  // line until Make task shows, as a real pointer would.
+  // line until Create task shows, as a real pointer would.
   const make = await vi.waitFor(() => {
     const found = document.querySelector<HTMLElement>(
       '[data-slot="text-edit-make-task"]',
@@ -8264,7 +8264,9 @@ test("→ Task on a hovered unlinked line calls onMakeTask with the line and its
     expect(found).not.toBeNull();
     return found!;
   });
-  expect(hint.getAttribute("aria-label")).toBe("Make a task of “Order glass”");
+  expect(hint.getAttribute("aria-label")).toBe(
+    "Create a task from “Order glass”",
+  );
   await userEvent.click(hint);
   await vi.waitFor(() => expect(onMakeTask).toHaveBeenCalledOnce());
   const [items, context] = onMakeTask.mock.lastCall! as [
@@ -8282,7 +8284,7 @@ test("→ Task on a hovered unlinked line calls onMakeTask with the line and its
   );
 });
 
-test("the block menu's Make task hands over the line's element too", async () => {
+test("the block menu's Create task hands over the line's element too", async () => {
   const onMakeTask = vi.fn();
   const screen = await markdownEditor({
     defaultValue: "- [ ] Order glass",
@@ -8525,7 +8527,7 @@ test("code blocks: ⌘↵ and ↓ on the last line leave the block for a line be
   );
 });
 
-test("the bubble: Make task(s) for selected checklist lines, and the host's bubbleActions", async () => {
+test("the bubble: Create task(s) for selected checklist lines, and the host's bubbleActions", async () => {
   const onMakeTask = vi.fn();
   const bubbleActions = vi.fn(({ text }: { text: string }) => (
     <button type="button" data-testid="ask">
@@ -8544,7 +8546,7 @@ test("the bubble: Make task(s) for selected checklist lines, and the host's bubb
     const found = document.querySelector<HTMLElement>(
       '[data-slot="text-edit-bubble-make-task"]',
     );
-    expect(found?.textContent).toBe("Make 2 tasks");
+    expect(found?.textContent).toBe("Create 2 tasks");
     return found!;
   });
   expect(document.querySelector('[data-testid="ask"]')).not.toBeNull();

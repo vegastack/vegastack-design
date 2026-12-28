@@ -181,6 +181,11 @@ thread's reply box. Home's Ask has Create beside it, so its own + waits for the 
 
 <ComponentPreview name="composerAsk" file="components/preview/composer.tsx" />
 
+A start page's one big ask can take larger words, `ComposerInput textSize="base"` (16px) or `"lg"`
+(18px), and a box that stands in a row with a button goes `flat`: a line only, no drop. Give the +
+`tooltipSide="bottom"` there, so its hint covers none of the box's words. An empty box's Send is a
+pale disc with a grey arrow.
+
 ### Send, Stop and the states between
 
 `state` drives `ComposerSubmit`, a circle (`capsule-scope`) the size of +. `idle` with text

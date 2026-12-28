@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.218.0 sha256-KUXrsZ6ADbnSJW6+oEgsV/ANu8WUffObqDVGgdDtweA=
+// @vegastack text-edit@0.218.0 sha256-o28sAHBZ5fQmpCvb4EPbcjE5LBqZ4q/UW2bNSXUX/XI=
 
 "use client";
 
@@ -265,7 +265,7 @@ export interface TextEditMentions {
   ) => void;
   /**
    * A second step after a pick: what of the record to show. Its name goes in at once, and this
-   * menu stands under it: "Only the name", then these fields with what each holds now; choosing
+   * menu stands under it: "Name only", then these fields with what each holds now; choosing
    * one puts the field in the name's place, all of it one undo step. Escape, a click elsewhere or
    * simply writing on keeps the name. Answer `null` for a record without fields (no second step);
    * an empty list, or a rejection, closes the menu.
@@ -490,7 +490,7 @@ export interface TextEditMentionStatus {
 /** An unlinked checklist line `onMakeTask` offers: its key and its text. */
 export interface TextEditTaskItem {
   /**
-   * The line's `blockId` (Make task gives it one if it has none): pass it back to
+   * The line's `blockId` (Create task gives it one if it has none): pass it back to
    * `linkTaskItems`. It follows the line through every edit, a collaborator's included.
    */
   key: string;
@@ -2153,7 +2153,7 @@ export interface TextEditProps {
    * The host's own selection actions ("Ask agent…"), after the formatting and Comment, in the
    * bubble (and the dock). Called with the selection's text each time the bubble draws; return
    * `Button`s (`variant="ghost" size="sm"`). With `onMakeTask`, a selection reaching unlinked
-   * checklist lines also shows **Make task** / **Make N tasks** there.
+   * checklist lines also shows **Create task** / **Create N tasks** there.
    * @default undefined
    */
   bubbleActions?: (context: TextEditBubbleContext) => React.ReactNode;
@@ -2439,7 +2439,7 @@ export interface TextEditProps {
    */
   onTaskItemToggle?: (taskId: string, checked: boolean) => void;
   /**
-   * Adds **Make task** to the block menu of an unlinked checklist line (**Make N tasks** when
+   * Adds **Create task** to the block menu of an unlinked checklist line (**Create N tasks** when
    * several are selected), and a **→ Task** button at the end of an unlinked checklist line the
    * pointer rests on; called with the lines and the first line's element (`anchor` — point a
    * `MakeTaskPopover` at it). Create the tasks, then `linkTaskItems`.

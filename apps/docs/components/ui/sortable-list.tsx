@@ -1,4 +1,4 @@
-// @vegastack sortable-list@0.218.0 sha256-g5exSwL6b/PktNrmoJkJG1GkWju86cqpQ741kYuidvM=
+// @vegastack sortable-list@0.218.0 sha256-jTQdZ43v1S6Uo/u2+XTwAuXK4Mx+aW5Vzj48/3XFuQY=
 
 "use client";
 
@@ -276,6 +276,13 @@ export interface SortableListProps<
    */
   handle?: "always" | "fine" | "auto" | "row";
   /**
+   * Which end of a list row the handle stands at: `start`, before the row's words, or `end`,
+   * after them and before the row's ×, for a list read as a set of choices more than an order.
+   * The tab order follows what is seen. Lists only (`layout="list"`).
+   * @default "start"
+   */
+  handleSide?: "start" | "end";
+  /**
    * The two moves in a row's menu with `handle="row"`.
    * @default { up: "Move up", down: "Move down" }
    */
@@ -396,6 +403,7 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
   flush = false,
   align = "center",
   handle = "auto",
+  handleSide = "start",
   moveLabels = { up: "Move up", down: "Move down" },
   "aria-label": ariaLabel = "Sortable list",
   className,
@@ -618,24 +626,70 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
             touchDrag?.over?.id === item.id ? touchDrag.over.edge : undefined;
           const hasActions =
             actions != null || removable || rowMenuItems.length > 0;
+          const gripAtEnd = handleSide === "end" && layout === "list";
+          const grip = !handleColumn ? null : locked ? (
+            // Same footprint as the handle, so locked and movable rows align.
+            grid ? null : (
+              <span
+                aria-hidden="true"
+                data-slot="sortable-list-handle-spacer"
+                className={cn(
+                  flush
+                    ? "h-7 w-6 shrink-0 pointer-coarse:w-9.25"
+                    : "size-7 shrink-0",
+                  handle === "fine" && "pointer-coarse:hidden",
+                )}
+              />
+            )
+          ) : (
+            <Button
+              variant="ghost"
+              size={grid ? "icon-xs" : "icon-sm"}
+              aria-label={`Reorder ${label}`}
+              data-slot="sortable-list-handle"
+              data-handle={handle}
+              // A long-press on the handle lifts the row too.
+              data-drag-surface=""
+              ref={handleProps.ref as React.Ref<HTMLButtonElement>}
+              onKeyDown={handleProps.onKeyDown}
+              onBlur={handleProps.onBlur}
+              aria-pressed={handleProps["aria-pressed"]}
+              className={cn(
+                "cursor-grab touch-none",
+                !grid && "text-muted-foreground",
+                // Flush: the 16px glyph's box is 24px, so its dots stand on a popover's text line.
+                // On touch its 44px area has a column of its own: 8px of it before the box, the
+                // rest after it, where the row's words begin. Nothing drawn grows.
+                flush &&
+                  !grid &&
+                  "relative z-1 w-6 pointer-coarse:after:-inset-y-2.25 pointer-coarse:me-3.25 pointer-coarse:after:-start-2 pointer-coarse:after:-end-3.5",
+                // The tile's top-left overlay slot, on the scrim.
+                grid && cn(tileCornerClasses.start, tileOverlayButtonClasses),
+                // `handle="fine"`: no grip on touch (a long-press lifts the row), back while
+                // the handle has keyboard focus.
+                handle === "fine" && "pointer-coarse:not-focus-visible:sr-only",
+              )}
+            >
+              <GripVertical />
+            </Button>
+          );
           const controls = hasActions ? (
             <>
               {actions}
               {removable ? (
                 <Button
                   variant="ghost"
-                  size="icon-xs"
+                  // The handle's size, so the two grounds under the pointer match.
+                  size={grid ? "icon-xs" : "icon-sm"}
                   aria-label={removeLabel(label)}
                   data-slot="sortable-list-remove"
                   onClick={() => {
                     reorder.keepFocusAfter(CONTAINER, item.id);
                     onRemove(item);
                   }}
-                  className={cn(
-                    grid ? tileOverlayButtonClasses : "text-muted-foreground",
-                    // On the first line, the 24px × takes the 28px handle's height, so it centres on it beside a ⋯ too.
-                    !grid && align === "start" && "my-0.5",
-                  )}
+                  className={
+                    grid ? tileOverlayButtonClasses : "text-muted-foreground"
+                  }
                 >
                   <X />
                 </Button>
@@ -729,54 +783,7 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
                       ),
               )}
             >
-              {!handleColumn ? null : locked ? (
-                // Same footprint as the handle, so locked and movable rows align.
-                grid ? null : (
-                  <span
-                    aria-hidden="true"
-                    data-slot="sortable-list-handle-spacer"
-                    className={cn(
-                      flush
-                        ? "h-7 w-6 shrink-0 pointer-coarse:w-9.25"
-                        : "size-7 shrink-0",
-                      handle === "fine" && "pointer-coarse:hidden",
-                    )}
-                  />
-                )
-              ) : (
-                <Button
-                  variant="ghost"
-                  size={grid ? "icon-xs" : "icon-sm"}
-                  aria-label={`Reorder ${label}`}
-                  data-slot="sortable-list-handle"
-                  data-handle={handle}
-                  // A long-press on the handle lifts the row too.
-                  data-drag-surface=""
-                  ref={handleProps.ref as React.Ref<HTMLButtonElement>}
-                  onKeyDown={handleProps.onKeyDown}
-                  onBlur={handleProps.onBlur}
-                  aria-pressed={handleProps["aria-pressed"]}
-                  className={cn(
-                    "cursor-grab touch-none",
-                    !grid && "text-muted-foreground",
-                    // Flush: the 16px glyph's box is 24px, so its dots stand on a popover's text line.
-                    // On touch its 44px area has a column of its own: 8px of it before the box, the
-                    // rest after it, where the row's words begin. Nothing drawn grows.
-                    flush &&
-                      !grid &&
-                      "relative z-1 w-6 pointer-coarse:after:-inset-y-2.25 pointer-coarse:me-3.25 pointer-coarse:after:-start-2 pointer-coarse:after:-end-3.5",
-                    // The tile's top-left overlay slot, on the scrim.
-                    grid &&
-                      cn(tileCornerClasses.start, tileOverlayButtonClasses),
-                    // `handle="fine"`: no grip on touch (a long-press lifts the row), back while
-                    // the handle has keyboard focus.
-                    handle === "fine" &&
-                      "pointer-coarse:not-focus-visible:sr-only",
-                  )}
-                >
-                  <GripVertical />
-                </Button>
-              )}
+              {gripAtEnd ? null : grip}
               {/* In a tile column, Item's `flex-1` basis of 0% collapses the content to nothing. */}
               {settings ? (
                 renderItem(item, controls)
@@ -785,6 +792,7 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
                   {renderItem(item, null)}
                 </ItemContent>
               )}
+              {gripAtEnd ? grip : null}
               {settings ? null : hasActions ? (
                 <ItemActions
                   data-slot="sortable-list-actions"
@@ -829,7 +837,7 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
                 ],
           )}
         >
-          {!handleColumn || loneFooter ? null : (
+          {!handleColumn || loneFooter || handleSide === "end" ? null : (
             <span
               aria-hidden="true"
               className={cn(
@@ -839,15 +847,24 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
             />
           )}
           <div className="flex min-w-0 flex-1 items-center gap-2">{footer}</div>
+          {!handleColumn || loneFooter || handleSide !== "end" ? null : (
+            <span
+              aria-hidden="true"
+              className={cn(
+                "shrink-0",
+                flush ? "w-6 pointer-coarse:w-9.25" : "w-7",
+              )}
+            />
+          )}
           {disabled ||
           loneFooter ||
           (onRemove === undefined && !menuColumn) ? null : (
-            // The rows' `ItemActions` column: × (icon-xs) and ⋯ (icon-sm), `gap-1` between.
+            // The rows' `ItemActions` column: × and ⋯ (both icon-sm), `gap-1` between.
             <span
               aria-hidden="true"
               className={cn("flex shrink-0 gap-1", flush && "ms-1")}
             >
-              {onRemove !== undefined ? <span className="w-6" /> : null}
+              {onRemove !== undefined ? <span className="w-7" /> : null}
               {menuColumn ? <span className="w-7" /> : null}
             </span>
           )}

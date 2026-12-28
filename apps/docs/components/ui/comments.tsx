@@ -1,4 +1,4 @@
-// @vegastack comments@0.218.0 sha256-/D34sd0E0BR7Sqm0tT4x5+OrlpfwAmIuoonS60A/IRg=
+// @vegastack comments@0.218.0 sha256-ihJvCg0tSnW57VZTAR8s4uhK6cp7G2RElHcrPiHPXRI=
 
 "use client";
 
@@ -3251,7 +3251,7 @@ export function CommentThread({
                 generation === 0 ? composer?.defaultValue : undefined
               }
               placeholder={
-                composer?.placeholder ?? (panel ? "Reply" : "Leave a reply…")
+                composer?.placeholder ?? (panel ? "Reply" : "Reply…")
               }
               onValueChange={(value) => {
                 setDraft(value);

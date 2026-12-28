@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.218.0 sha256-KUXrsZ6ADbnSJW6+oEgsV/ANu8WUffObqDVGgdDtweA=
+// @vegastack text-edit@0.218.0 sha256-o28sAHBZ5fQmpCvb4EPbcjE5LBqZ4q/UW2bNSXUX/XI=
 
 "use client";
 
@@ -626,7 +626,7 @@ const SLASH: Record<TextEditSlashCommand, SlashSpec> = {
   },
   callout: {
     id: "callout",
-    blurb: "Make a note stand out",
+    blurb: "Highlighted note",
     label: "Callout",
     keywords: "note tip warning alert info admonition",
     icon: Info,
@@ -635,7 +635,7 @@ const SLASH: Record<TextEditSlashCommand, SlashSpec> = {
   },
   toggle: {
     id: "toggle",
-    blurb: "Hide content inside a fold",
+    blurb: "Collapsible section",
     label: "Toggle",
     keywords: "details summary collapse disclosure fold",
     icon: ChevronDown,
@@ -723,7 +723,7 @@ const SLASH: Record<TextEditSlashCommand, SlashSpec> = {
   },
   audio: {
     id: "audio",
-    blurb: "Upload or link a sound clip",
+    blurb: "Upload or link an audio file",
     label: "Audio",
     keywords: "sound music voice recording mp3",
     icon: AudioLines,
@@ -1184,6 +1184,35 @@ const SELECTION_MENUS =
   "[data-text-edit-menu],[data-slot=text-edit-bubble-menu],[data-slot=text-edit-dock]";
 
 /**
+ * A punctuation mark typed right after a chip's space takes that space's place: "until 18:30."
+ * rather than "until 18:30 .". The space the `@` menu writes is only there to type on.
+ */
+function chipPunctuationExtension() {
+  return Extension.create({
+    name: "textEditChipPunctuation",
+    addProseMirrorPlugins() {
+      return [
+        new Plugin({
+          key: new PluginKey("textEditChipPunctuation"),
+          props: {
+            handleTextInput(view, from, to, text) {
+              if (from !== to || !/^[.,;:!?)\]]$/.test(text)) return false;
+              const $pos = view.state.doc.resolve(from);
+              if ($pos.parentOffset < 2) return false;
+              const space = view.state.doc.textBetween(from - 1, from);
+              const chip = view.state.doc.resolve(from - 1).nodeBefore;
+              if (space !== " " || chip?.type.name !== "mention") return false;
+              view.dispatch(view.state.tr.insertText(text, from - 1, from));
+              return true;
+            },
+          },
+        }),
+      ];
+    },
+  });
+}
+
+/**
  * The selected words stay drawn while the focus is in a menu they opened (the bubble, a host's
  * menu marked `data-text-edit-menu`): the browser draws no selection in a text that lost focus.
  */
@@ -1323,7 +1352,7 @@ function taskItemView(runtime: EditorRuntime) {
           onCheckedChange={(next) =>
             updateAttributes({ checked: next === true })
           }
-          aria-label={checked ? "Mark task not done" : "Mark task done"}
+          aria-label={checked ? "Mark task as not done" : "Mark task as done"}
           className="data-disabled:cursor-default data-disabled:opacity-100"
         />
         <NodeViewContent data-slot="task-item-content" />
@@ -5551,14 +5580,14 @@ interface MentionFieldStep {
   option: MentionOption;
   /** Null while the host is asked. */
   fields: readonly TextEditMentionField[] | null;
-  /** 0 is "Only the name". */
+  /** 0 is "Name only". */
   index: number;
   /** What a phone's sheet filters by. */
   query: string;
   rect: DOMRect | null;
 }
 
-/** The fields on show, and each one's row (0 is "Only the name"). */
+/** The fields on show, and each one's row (0 is "Name only"). */
 const stepFields = (step: MentionFieldStep) =>
   (step.fields ?? []).filter((field) =>
     compact(field.label).includes(compact(step.query)),
@@ -5580,7 +5609,7 @@ function mentionFieldOptions(
   return [
     {
       key: "name",
-      label: "Only the name",
+      label: "Name only",
       icon: (
         <MentionMark
           option={step.option}
@@ -9367,7 +9396,7 @@ function useColumnWidth(editor: Editor, enabled: boolean): number | undefined {
   return enabled ? width : undefined;
 }
 
-/** The unlinked checklist lines a selection reaches, with text: the bubble's Make task(s). */
+/** The unlinked checklist lines a selection reaches, with text: the bubble's Create task(s). */
 function selectedTaskLines(
   state: EditorState,
   resolver: InlineChipResolver | null,
@@ -9415,7 +9444,7 @@ function SelectionMenu({
   onOpenFile?: (href: string, event: React.MouseEvent) => boolean;
   /** Start a comment on the selection; absent when the host takes no comments. */
   onComment?: () => void;
-  /** `onMakeTask`, read when chosen: Make task(s) for the checklist lines selected. */
+  /** `onMakeTask`, read when chosen: Create task(s) for the checklist lines selected. */
   makeTask?: () => TextEditProps["onMakeTask"];
   /** The host's own selection actions (`bubbleActions`). */
   bubbleActions?: TextEditProps["bubbleActions"];
@@ -9566,8 +9595,8 @@ function SelectionMenu({
           >
             <CircleCheck />
             {state.taskLines > 1
-              ? `Make ${state.taskLines} tasks`
-              : "Make task"}
+              ? `Create ${state.taskLines} tasks`
+              : "Create task"}
           </Button>
         }
       />
@@ -10981,9 +11010,9 @@ function FindBar({
     snap.term === ""
       ? ""
       : badPattern
-        ? "Invalid pattern"
+        ? "Not a valid pattern"
         : snap.results === 0
-          ? "No results"
+          ? "No matches"
           : snap.current === null
             ? snap.results === 1
               ? "1 result"
@@ -11137,7 +11166,7 @@ function FindBar({
             snap.caseSensitive,
             (value) => editor.commands.setCaseSensitive(value),
           )}
-          {toggle("Whole word", <WholeWord />, snap.wholeWord, (value) =>
+          {toggle("Whole words", <WholeWord />, snap.wholeWord, (value) =>
             editor.commands.setWholeWord(value),
           )}
           {toggle("Regular expression", <Regex />, snap.useRegex, (value) =>
@@ -11410,7 +11439,7 @@ function HeadingLink({
 /**
  * **→ Task** at the end of the unlinked checklist line the pointer rests on (`onMakeTask`): Make
  * task, one click from the line itself rather than behind the block handle. Fine pointers only —
- * on touch the line's block menu has Make task.
+ * on touch the line's block menu has Create task.
  */
 function MakeTaskHint({
   editor,
@@ -11484,7 +11513,7 @@ function MakeTaskHint({
         variant="ghost"
         size="xs"
         data-slot="text-edit-make-task"
-        aria-label={`Make a task of “${taskItemText(node, chipResolver)}”`}
+        aria-label={`Create a task from “${taskItemText(node, chipResolver)}”`}
         onMouseEnter={hover.keep}
         onMouseLeave={hover.hideSoon}
         onMouseDown={(event) => event.preventDefault()}
@@ -11538,14 +11567,14 @@ function taskItemText(
     .trim();
 }
 
-/** An unlinked checklist line Make task acts on: where it is and its text. */
+/** An unlinked checklist line Create task acts on: where it is and its text. */
 interface OfferedLine {
   pos: number;
   text: string;
 }
 
 /**
- * The unlinked checklist lines Make task acts on from `block`: every unlinked, non-empty task item
+ * The unlinked checklist lines Create task acts on from `block`: every unlinked, non-empty task item
  * whose line the selection reaches when the selection covers the block, else the block alone.
  * Empty when the block is not an unlinked task item with text.
  */
@@ -11613,7 +11642,7 @@ function lineOffsetToPos(line: PMNode, offset: number): number {
 }
 
 /**
- * The lines Make task offered (`onMakeTask`), by `blockId` → the text offered. A line keeps its
+ * The lines Create task offered (`onMakeTask`), by `blockId` → the text offered. A line keeps its
  * `blockId` through every edit and through Yjs, so the offer follows it however the document
  * moves while the host works (a dialog); a deleted line is gone, never mistaken for another.
  */
@@ -11706,7 +11735,7 @@ function taskItemsById(doc: PMNode) {
 }
 
 /**
- * Offer Make task's lines: each gets a `blockId` if it has none (or shares one with another line,
+ * Offer Create task's lines: each gets a `blockId` if it has none (or shares one with another line,
  * as a pasted copy in a document without ids does), in one transaction that is no undo step, and
  * is recorded so `linkTaskItems` can find it by that key after any later edit.
  */
@@ -11738,7 +11767,7 @@ function offerTaskItems(
 }
 
 /**
- * Where the line Make task offered as `key` is now: the one task item with that `blockId`, still
+ * Where the line Create task offered as `key` is now: the one task item with that `blockId`, still
  * unlinked and with the text it was offered with; else null (a line removed, edited or linked
  * since, or never offered, is never linked).
  */
@@ -11788,7 +11817,7 @@ function lineAfterTitle(line: PMNode, label: string): Fragment {
 }
 
 /**
- * Link checklist lines to tasks (`linkTaskItems`): each line Make task offered (found by its
+ * Link checklist lines to tasks (`linkTaskItems`): each line Create task offered (found by its
  * `blockId`, `offeredTaskItem`) becomes a leading task chip and what `lineAfterTitle` keeps. A
  * line removed, edited or linked since, or never offered, is skipped. Nested content stays.
  */
@@ -12410,7 +12439,7 @@ interface BlockTarget {
   pos: number;
   node: PMNode;
   dom: HTMLElement;
-  /** The selection when the menu opened: Make task acts on every checklist line it reaches. */
+  /** The selection when the menu opened: Create task acts on every checklist line it reaches. */
   range?: { from: number; to: number };
 }
 
@@ -12470,7 +12499,7 @@ function onLiveBlock(block: MenuBlock, action: (now: LiveBlock) => void) {
 interface BlockMenuRuntime {
   /** `headingLinkHref`: a heading's Copy link. */
   headingLink: (pos: number) => string | null;
-  /** `onMakeTask`: Make task on an unlinked checklist line. */
+  /** `onMakeTask`: Create task on an unlinked checklist line. */
   makeTask: () => TextEditProps["onMakeTask"];
   /** The block menu opened or closed: the selection toolbar steps aside while it is open. */
   menuOpenChange: (open: boolean) => void;
@@ -12675,7 +12704,8 @@ function blockActions(
     actions.push(
       {
         key: "make-task",
-        label: tasks.length > 1 ? `Make ${tasks.length} tasks` : "Make task",
+        label:
+          tasks.length > 1 ? `Create ${tasks.length} tasks` : "Create task",
         icon: CircleCheck,
         run: live((now) => {
           const lines = makeTaskItems(
@@ -13472,7 +13502,7 @@ function BlockHandle({
     const pressed = block && blockNow(editor, block);
     if (!pressed) return;
     pinnedRef.current = true;
-    // The selection before the grip selects its block: Make task reads the lines it reaches.
+    // The selection before the grip selects its block: Create task reads the lines it reaches.
     const { from, to } = editor.state.selection;
     const doc = editor.state.doc;
     startBlockDrag(editor, pressed.pos, event, {
@@ -15473,6 +15503,7 @@ export function TextEditEditor({
         taskOffersExtension(),
         editableWatchExtension(),
         heldSelectionExtension(),
+        chipPunctuationExtension(),
         ...(blockList
           ? [
               allowedBlocksExtension({
@@ -16647,6 +16678,15 @@ export function TextEditEditor({
             : insertLiteral();
         }
       } else if (!looksLikeMarkdown(markdownText)) return false;
+      // One paragraph's words go in at the caret, inside the sentence, as a rich paste's do;
+      // only several blocks come in as blocks.
+      const parsed = ed.markdown?.parse(markdownText);
+      const blocks = parsed?.content ?? [];
+      const only = blocks.length === 1 ? blocks[0] : undefined;
+      if (only?.type === "paragraph" && only.content?.length) {
+        ed.commands.insertContent(only.content);
+        return true;
+      }
       ed.commands.insertContent(markdownText, { contentType: "markdown" });
       return true;
     },
@@ -17857,19 +17897,22 @@ export function TextEditEditor({
   const docked = toolbar === "dock" && coarsePointer;
   // `toolbar="actions"` on touch: a bar of actions below the selection, no formatting.
   const actionsBar = toolbar === "actions" && coarsePointer;
+  const capsuleUp = shownSuggestionId !== null;
   const showBubble = React.useCallback(
     ({ editor: ed, from, to, state }: MenuShowProps) =>
       // A panel asked for opens; Find stepping onto a match brings no toolbar over the find bar.
       panel !== null ||
       (!blockMenuOpen &&
         !isFindMatch(state, from, to) &&
+        // A suggestion's own bar stands there: the selection's would cover it.
+        !capsuleUp &&
         // The caret in a link (editable): the link card.
         ((ed.isEditable &&
           from === to &&
           ed.isActive("link") &&
           !ed.isActive("codeBlock")) ||
           (!docked && formattable(ed, state, from, to, canComment)))),
-    [panel, canComment, docked, blockMenuOpen],
+    [panel, canComment, docked, blockMenuOpen, capsuleUp],
   );
   // The bubble menu's anchor: the selection's live rect, with the editor as its context element so
   // the `hide` middleware measures it against the editor's clipping ancestors. A cell selection
@@ -18198,9 +18241,10 @@ export function TextEditEditor({
       {fieldStep && editable ? (
         <SuggestionMenu
           id={fieldListId}
-          aria-label={`What to show of ${fieldStep.option.label}`}
+          aria-label={`Fields of ${fieldStep.option.label}`}
           data-menu="text-edit-mention-fields"
-          className="w-72"
+          // A sheet runs the window's width, as the first step does.
+          className={menuSheet ? undefined : "w-72"}
           presentation={menuPresentation}
           query={fieldStep.query}
           onQueryChange={(query) => {
@@ -18213,7 +18257,7 @@ export function TextEditEditor({
               });
           }}
           onClose={() => endFieldStepRef.current?.(null)}
-          searchPlaceholder="What to show"
+          searchPlaceholder="Search fields"
           anchor={fieldStep.rect}
           clear={menuClear}
           floatingSafeArea={floatingSafeArea}

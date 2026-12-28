@@ -1000,7 +1000,7 @@ test("✕ while speaking takes back only what was said, late words too", async (
   await vi.waitFor(() =>
     expect(box().element().textContent).toBe("Typed before said one said two"),
   );
-  await screen.getByRole("button", { name: "Discard what you said" }).click();
+  await screen.getByRole("button", { name: "Discard recording" }).click();
   // The engine's last words land after the ✕.
   dictation.box.current!.commitInterim("said late");
   dictation.setState("idle");
@@ -1054,7 +1054,7 @@ test("after ✕, Send waits for a mic that is still stopping, so the host can't 
   const screen = await render(<Speaking bare onSubmit={onSubmit} />);
   await screen.getByRole("button", { name: "Speak" }).click();
   dictation.box.current!.commitInterim("said");
-  await screen.getByRole("button", { name: "Discard what you said" }).click();
+  await screen.getByRole("button", { name: "Discard recording" }).click();
   await typeInto("Typed");
   await userEvent.keyboard("{Enter}");
   await userEvent.keyboard("{Enter}");

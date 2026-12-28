@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.218.0 sha256-4h0gGeLdAgQGAVhm8frKq4uV0MvMy+SPv3ovmUAAfEk=
+// @vegastack file-viewer@0.218.0 sha256-WcgohCrMK07hppDYSocpFd/1w5erexWyHjIBF0DqjQU=
 
 "use client";
 
@@ -852,7 +852,7 @@ const NO_COPY: Record<string, string> = {
  * previewFailureReason(new Error("HTTP 404")); // "the file is no longer there"
  */
 export function previewFailureReason(error: unknown): string | null {
-  if (!(error instanceof Error)) return "something went wrong reading it";
+  if (!(error instanceof Error)) return "the file couldn't be read";
   if (
     error.name === "AbortError" ||
     error.name === "AbortException" ||
@@ -876,7 +876,7 @@ export function previewFailureReason(error: unknown): string | null {
   if (error.name === "PasswordException")
     return "the PDF is password-protected";
   if (error instanceof TypeError) return "the connection failed";
-  return "something went wrong reading it";
+  return "the file couldn't be read";
 }
 
 /** The built-in preview of a text, CSV, Markdown, Excel or Word file. */

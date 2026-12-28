@@ -14,6 +14,8 @@
 #     unmerged, the base's `border-transparent` outlived `outline`'s `border-border` and an outline
 #     link drew no border (web app analytics R9, 2026-12-04).
 #   COL-27: the default variant's hover, kept through a press, is `primary-hover` (Black keeps 80%) and `link` is `ink`: an action, not a link inside text, so no accent.
+#     Its fill reaches the edge (`bg-clip-border` over the base's `bg-clip-padding`): clipped inside
+#     the transparent border it painted 2px short beside an outlined button of the same size.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #   API-29: the root writes `data-variant`, so a tinted container (a status Alert) can give its
@@ -54,7 +56,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/button.tsx b/button.tsx
-index 1efb940..284a134 100644
+index 1efb940..ccb55dd 100644
 --- a/button.tsx
 +++ b/button.tsx
 @@ -1,57 +1,117 @@
@@ -76,7 +78,7 @@ index 1efb940..284a134 100644
        variant: {
 -        default: "bg-primary text-primary-foreground hover:bg-primary/80",
 +        default:
-+          "bg-primary text-primary-foreground hover:bg-primary-hover focus-visible:bg-primary-focus focus-visible:bg-none active:not-data-disabled:bg-primary-hover [&_[data-slot=kbd]]:bg-current/15 [&_[data-slot=kbd]]:text-current",
++          "bg-clip-border bg-primary text-primary-foreground hover:bg-primary-hover focus-visible:bg-primary-focus focus-visible:bg-none active:not-data-disabled:bg-primary-hover [&_[data-slot=kbd]]:bg-current/15 [&_[data-slot=kbd]]:text-current",
          outline:
 -          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
 +          "state-layer border-border bg-background hover:text-foreground aria-expanded:layer-selected aria-expanded:text-foreground [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground hover:**:[svg:not([data-icon-tone])]:text-foreground aria-expanded:**:[svg:not([data-icon-tone])]:text-foreground dark:border-input dark:bg-input/30",
