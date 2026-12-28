@@ -67077,11 +67077,15 @@
         "@vegastack/design-tokens@^0.58.0"
       ],
       "invariants": [
+        "A heading's last letter is inside the clip box, and the box never outgrows its parent",
         "Overflowing text is a tab stop so its tooltip is reachable; fitting text adds none",
         "On no-hover devices overflow becomes a tap disclosure that Escape and blur re-clamp",
         "TruncationFocusProvider focusable={false} removes the tab stop"
       ],
-      "testFiles": ["packages/ui/registry/ui/truncated-text.test.tsx"],
+      "testFiles": [
+        "packages/ui/registry/ui/truncated-text-heading.test.tsx",
+        "packages/ui/registry/ui/truncated-text.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "invariants",
