@@ -2791,7 +2791,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.212.0",
-        "integrity": "sha256-1wQ9tsliU/C3sQvvSn+G9MpuUexcrgfmf5F4xbfIQ4g="
+        "integrity": "sha256-6MaiwZc5je2pv58YHKjpt94wUDOB7pLteyeTt16hIP4="
       }
     },
     {
@@ -4602,7 +4602,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.211.0",
-        "integrity": "sha256-hRvFh3ivspYqCw6i5CfbQwWbzxrDXCURICyDXAvpImo="
+        "integrity": "sha256-Rtb6wkYzHLucAS0qi58+KAS1jdezAel81gp3ADGIhto="
       }
     },
     {
@@ -20169,7 +20169,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.213.0",
-        "integrity": "sha256-d/UkBtcf8HsyO/JKpH3Hz/48+gGnqanuBmMh5kSNa/I="
+        "integrity": "sha256-ZZt0bCheA4an9/7h0jp3V7Ozc7jj4vZdIwLClnn8IgI="
       }
     },
     {

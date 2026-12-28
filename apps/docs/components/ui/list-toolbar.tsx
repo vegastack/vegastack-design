@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.212.0 sha256-1wQ9tsliU/C3sQvvSn+G9MpuUexcrgfmf5F4xbfIQ4g=
+// @vegastack list-toolbar@0.212.0 sha256-6MaiwZc5je2pv58YHKjpt94wUDOB7pLteyeTt16hIP4=
 
 "use client";
 
@@ -590,6 +590,34 @@ export function ListToolbarPopover({
   const toolbar = React.useContext(ListToolbarContext);
   const phoneWindow = useMediaQuery(layoutTierQuery(undefined, "tablet"));
   const phone = toolbar?.phone ?? phoneWindow;
+  // Beside an anchor there is no trigger for Base UI to tab on to: Tab past the last control
+  // closes the panel and goes to what follows the opener, Shift+Tab past the first back to the
+  // opener. Escape returns the keys to the opener (`finalFocus`).
+  const tabbedOut = React.useRef(false);
+  const tabOut = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key !== "Tab") return;
+    const popup = event.currentTarget;
+    const inside = tabbables(popup);
+    const edge = event.shiftKey ? inside[0] : inside[inside.length - 1];
+    if (inside.length > 0 && document.activeElement !== edge) return;
+    const opener = anchorElement(anchor);
+    if (!opener) return;
+    event.preventDefault();
+    const next = event.shiftKey
+      ? opener
+      : (tabbables(document.body).find(
+          (node) =>
+            !popup.contains(node) &&
+            !opener.contains(node) &&
+            Boolean(
+              opener.compareDocumentPosition(node) &
+              Node.DOCUMENT_POSITION_FOLLOWING,
+            ),
+        ) ?? opener);
+    tabbedOut.current = true;
+    onOpenChange?.(false);
+    next.focus();
+  };
   if (phone)
     return (
       <Drawer showSwipeHandle open={open} onOpenChange={onOpenChange}>
@@ -615,18 +643,24 @@ export function ListToolbarPopover({
       </Drawer>
     );
   return (
-    // Beside an anchor, with no trigger of its own, Tab has nowhere past the panel to go: it keeps
-    // the keys inside, Escape closes it, and they return to the anchor when it can take them.
     <Popover
       open={open}
-      onOpenChange={onOpenChange}
-      modal={trigger ? undefined : "trap-focus"}
+      onOpenChange={(next) => {
+        if (next) tabbedOut.current = false;
+        onOpenChange?.(next);
+      }}
     >
       {trigger ? <PopoverTrigger render={trigger} /> : null}
       <PopoverContent
         align={align}
         anchor={anchor}
-        finalFocus={trigger ? undefined : () => anchorElement(anchor) ?? true}
+        finalFocus={
+          trigger
+            ? undefined
+            : () =>
+                tabbedOut.current ? false : (anchorElement(anchor) ?? true)
+        }
+        onKeyDown={trigger ? undefined : tabOut}
         size={size === "lg" ? "default" : size}
         aria-label={title}
         data-slot={dataSlot}
@@ -645,6 +679,15 @@ export function ListToolbarPopover({
       </PopoverContent>
     </Popover>
   );
+}
+
+/** What Tab stops on inside `root`, in order. */
+function tabbables(root: HTMLElement): HTMLElement[] {
+  return [
+    ...root.querySelectorAll<HTMLElement>(
+      "a[href], button:not(:disabled), input:not(:disabled):not([type=hidden]), select:not(:disabled), textarea:not(:disabled), [tabindex]",
+    ),
+  ].filter((node) => node.tabIndex >= 0 && node.checkVisibility());
 }
 
 /** The element behind an `anchor`, for the focus to come back to (a point has none). */

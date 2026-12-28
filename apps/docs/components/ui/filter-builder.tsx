@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.211.0 sha256-hRvFh3ivspYqCw6i5CfbQwWbzxrDXCURICyDXAvpImo=
+// @vegastack filter-builder@0.211.0 sha256-Rtb6wkYzHLucAS0qi58+KAS1jdezAel81gp3ADGIhto=
 
 "use client";
 
@@ -831,6 +831,7 @@ export function OptionValueEditor<V>({
       placeholder={placeholder}
       searchLabel={searchLabel}
       inline={inline}
+      autoFocus={inline}
     />
   );
 }
@@ -889,6 +890,7 @@ export function OptionsValueEditor<V>({
       placeholder={placeholder}
       searchLabel={searchLabel}
       inline={inline}
+      autoFocus={inline}
     />
   );
 }
@@ -1069,7 +1071,14 @@ export function FilterBuilder<V = unknown>({
       '[data-slot="filter-builder-edit"]',
     );
     if (!page) return;
-    // A page whose list is still loading waits for it; an empty one gives the keys to Back.
+    // A list on the page places the keys itself as it mounts (now, or when it has loaded); the
+    // page only takes over for its other editors, and gives an empty page's keys to Back.
+    focusPage.current = false;
+    if (
+      page.contains(document.activeElement) &&
+      document.activeElement !== page
+    )
+      return;
     if (page.querySelector('[aria-busy="true"]')) return;
     const target =
       page.querySelector<HTMLElement>(
@@ -1078,9 +1087,7 @@ export function FilterBuilder<V = unknown>({
           : '[data-slot="filter-builder-edit-row"]:not(:disabled)',
       ) ??
       page.querySelector<HTMLElement>('[data-slot="filter-builder-edit-back"]');
-    if (!target) return;
-    focusPage.current = false;
-    target.focus();
+    target?.focus();
   });
 
   const rowId = (path: readonly number[]) => `${idBase}-row-${path.join("-")}`;
@@ -1866,6 +1873,7 @@ export function FilterBuilder<V = unknown>({
         <Select<FilterField<V>>
           search
           inline
+          autoFocus
           items={vocabulary}
           itemToKey={(f) => f.key}
           itemToStringLabel={(f) => f.label}
@@ -1890,6 +1898,7 @@ export function FilterBuilder<V = unknown>({
         <Select<FilterOperator>
           search
           inline
+          autoFocus
           items={parts.field?.operators ?? []}
           itemToKey={(op) => op.value}
           itemToStringLabel={(op) => op.label}
