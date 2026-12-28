@@ -2032,7 +2032,7 @@
       "meta": {
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
-        "version": "0.219.0"
+        "version": "0.220.0"
       }
     },
     {
@@ -2057,7 +2057,7 @@
       "meta": {
         "whenToUse": "An editor too big for its cell (a long text, a picker, a date) that should open over the cell and keep the cell's own face visible; DataGrid uses it for `editing=\"floating\"`.",
         "whenNotToUse": "A pop-up that is not tied to a cell (Popover), or an editor that fits the cell (EditableCell inline).",
-        "version": "0.219.0"
+        "version": "0.220.0"
       }
     },
     {
@@ -2711,7 +2711,7 @@
       "meta": {
         "whenToUse": "Selecting a single date, a date with a time of day (DateTimePicker: the calendar and the time in one popup, on the reader's clock), or a range (with optional Today/Last-7-days presets) from a popover. size=\"sm\" + variant=\"ghost\" is the inline row tier; clearable adds a clear control that returns focus to the trigger.",
         "whenNotToUse": "Free-form/partial dates (masked Input) or inline-only calendars (use Calendar directly).",
-        "version": "0.219.0"
+        "version": "0.220.0"
       }
     },
     {
@@ -3643,7 +3643,7 @@
       "meta": {
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
-        "version": "0.219.0"
+        "version": "0.220.0"
       }
     },
     {
@@ -3749,7 +3749,7 @@
       "meta": {
         "whenToUse": "Any optimistic inline edit of a single value — grid cells (focusMode=managed), record-page property lists, settings rows — where the write is async and can fail.",
         "whenNotToUse": "Debounced save-as-you-type on a standing form field (AutoSaveInput), or whole forms (Field).",
-        "version": "0.219.0"
+        "version": "0.220.0"
       }
     },
     {
@@ -3818,7 +3818,7 @@
       "meta": {
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
-        "version": "0.219.0"
+        "version": "0.220.0"
       }
     },
     {
@@ -19677,7 +19677,7 @@
       "meta": {
         "whenToUse": "Long values in constrained layouts — table cells, nav labels, IDs/paths.",
         "whenNotToUse": "Essential action text or content that must be fully visible.",
-        "version": "0.219.0"
+        "version": "0.220.0"
       }
     },
     {
@@ -23339,7 +23339,7 @@
       "meta": {
         "whenToUse": "A company's address, a table's address field.",
         "whenNotToUse": "Showing a stored address (ContactValue).",
-        "version": "0.219.0"
+        "version": "0.220.0"
       }
     },
     {
@@ -23371,7 +23371,7 @@
       "meta": {
         "whenToUse": "Showing a record's phones, emails, domains, website or address, and a table's phone, email, URL and address values.",
         "whenNotToUse": "Editing them (PhoneInput, EmailInput, DomainInput, AddressInput).",
-        "version": "0.219.0"
+        "version": "0.220.0"
       }
     },
     {
