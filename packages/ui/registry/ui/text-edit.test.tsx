@@ -10915,3 +10915,28 @@ test("suggestions: words holding a mention that a colleague cut a word from afte
   expect(text).not.toContain("which");
   expect(text).toContain("untill wensday");
 });
+
+test("suggestions: words still being made offer Stop only when the person asked for them; a Proofread find never answers undo while it works", async () => {
+  const onSuggestionsAnswer = vi.fn();
+  const editorWith = (asked: boolean) => (
+    <TextEdit
+      format="markdown"
+      aria-label="Doc"
+      defaultValue="It is on Tuesday at noon."
+      suggestions={[
+        { id: "day", from: "Tuesday", show: "new", state: "working", asked },
+      ]}
+      onSuggestionsAnswer={onSuggestionsAnswer}
+    />
+  );
+  const screen = await render(editorWith(false));
+  await vi.waitFor(() =>
+    expect(screen.container.querySelector(".ProseMirror")).not.toBeNull(),
+  );
+  await new Promise((next) => setTimeout(next, 300));
+  expect(document.querySelector("[data-slot=text-edit-suggestion]")).toBeNull();
+  await screen.rerender(editorWith(true));
+  const stop = screen.getByRole("button", { name: "Stop", exact: true });
+  await userEvent.click(stop);
+  expect(onSuggestionsAnswer).toHaveBeenCalledOnce();
+});

@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu-form@0.219.0 sha256-RlNgzmuy4T50KJWsWVAAkaFPRN3uO2rg6xoY0UBTV7o=
+// @vegastack dropdown-menu-form@0.219.0 sha256-DXmVh6zSS3gBHssRU3rd2hHBcRdjYYsKf2ezEL1dF+w=
 
 "use client";
 
@@ -238,7 +238,7 @@ export function DropdownMenuInput({
         tone === "accent" &&
           // One purple edge at rest, under the pointer and with the caret: the field's own steps
           // take the accent's ink.
-          "h-9.5 px-2.75 not-aria-invalid:border-tag-purple-text [--input-hover:var(--tag-purple-text)] [--input-focus:var(--tag-purple-text)] pointer-coarse:h-12.5 pointer-coarse:px-3.5 pointer-coarse:text-base",
+          "h-9.5 px-2.75 not-aria-invalid:border-tag-purple-text in-[[data-slot=dropdown-menu-input-group]]:mb-0 mb-1.5 [--input-hover:var(--tag-purple-text)] [--input-focus:var(--tag-purple-text)] pointer-coarse:h-12.5 pointer-coarse:px-3.5 pointer-coarse:text-base",
         trailing != null && "pe-10 pointer-coarse:pe-12",
         className,
       )}
@@ -248,7 +248,11 @@ export function DropdownMenuInput({
   return (
     <>
       {trailing != null ? (
-        <div data-slot="dropdown-menu-input-group" className="relative w-full">
+        <div
+          data-slot="dropdown-menu-input-group"
+          // The accent field stands 6px over the rows under it.
+          className={cn("relative w-full", tone === "accent" && "mb-1.5")}
+        >
           {field}
           <span
             data-slot="dropdown-menu-input-trailing"

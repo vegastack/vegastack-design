@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu@0.219.0 sha256-3FUCBbgTBXCjohYJSXbGK5BaEaXXrJSDGOPj8emlSZ0=
+// @vegastack dropdown-menu@0.219.0 sha256-K/1y/Q2HhTRBmjHjSZy6tlwcbYVCL9NNezk6AN9ivsE=
 
 "use client";
 
@@ -22,7 +22,7 @@ import {
  * at 32px with a wider gap, the ✓ of a radio or checkbox row in `check` (COL-25), and number keys
  * that pick: a row with `aria-keyshortcuts="1"` is chosen by pressing 1 while its menu is open.
  * `comfortable` is the roomier menu of an action that opens over text (an AI edit's choices): rows
- * at 34px, a deeper shadow.
+ * at 34px, 10px inside, a wide soft shadow.
  */
 type DropdownMenuDensity = "default" | "compact" | "comfortable";
 const DropdownMenuDensityContext =
@@ -145,7 +145,8 @@ function DropdownMenuContent({
           className={cn(
             "relative z-50 max-h-(--available-height) w-max max-w-(--available-width) min-w-[max(--spacing(32),var(--anchor-width))] origin-(--transform-origin) flex flex-col overflow-hidden rounded-card bg-popover p-1.25 text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-instant data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit outline-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98 data-closed:fill-mode-forwards",
             compact && "min-w-56",
-            density === "comfortable" && "shadow-lg",
+            // 10px inside and the wide soft shadow of a menu over text.
+            density === "comfortable" && "p-2.5 shadow-xl",
             className,
           )}
           aria-busy={loading || undefined}

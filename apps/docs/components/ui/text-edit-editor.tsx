@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.219.0 sha256-vKmEp5YgOoqKEZgTFgBwOYFDkSzRKVQcnCw0RHhNe0I=
+// @vegastack text-edit@0.219.0 sha256-TwIfgGTCRwG97Vb6OlBXO4uveuJ+ltncgpZZBJ7CYV8=
 
 "use client";
 
@@ -8427,7 +8427,7 @@ const LINK_INVALID =
  */
 const MENU_SURFACE =
   "z-50 rounded-card border border-popover-border surface-popup bg-popover p-1.75 text-popover-foreground shadow-md";
-/** A word in the phone's action bar (Copy, Comment): a quiet button, 32px, at 14px. */
+/** A word in the phone's action bar (Copy, Comment): a quiet button, 36px, at 16px. */
 function TextEditBarButton({
   className,
   onMouseDown,
@@ -8441,7 +8441,7 @@ function TextEditBarButton({
         event.preventDefault();
         onMouseDown?.(event);
       }}
-      className={cn("h-8 px-2.5 text-sm", className)}
+      className={cn("h-9 px-3 text-base", className)}
       {...props}
     />
   );
@@ -9573,7 +9573,12 @@ function SelectionMenu({
   // text column; docked, it is the bottom bar's row (no surface of its own).
   const surface = docked
     ? "flex h-full min-w-max items-center px-1"
-    : cn(MENU_SURFACE, "flex-wrap");
+    : cn(
+        MENU_SURFACE,
+        "flex-wrap",
+        // A host's lead action (Edit, 34px) in a bar 46px high.
+        bubbleLead && "p-1.25",
+      );
   const bubbleContext = {
     text: state.text,
     close: () => {
@@ -9645,6 +9650,7 @@ function SelectionMenu({
         aria-label="Selection actions"
         className={cn(
           MENU_SURFACE,
+          // 48px high: 36px words at 16px, as a phone's own selection bar.
           "flex items-center gap-0.5 rounded-capsule p-1.25 shadow-lg corner-scope",
         )}
       >
@@ -17880,13 +17886,19 @@ export function TextEditEditor({
       (window.matchMedia?.("(pointer: coarse)").matches ?? false);
     return {
       ...FLOATING,
+      // A phone's action bar stands clear of the selection's own handles under the words.
+      ...(coarse && toolbar === "actions" ? { offset: 32 } : {}),
       flip: { padding },
       // Clamped to the text column (UXP-10): never over an outline rail or a comment margin beside
       // it, as long as the column is as wide as the bubble.
-      shift: {
-        padding,
-        ...(editor ? { boundary: editor.view.dom } : {}),
-      },
+      // The column's own edge is where its words start: a bar at the words' left edge stays
+      // there, never pushed in by a gap (the window's gap still holds when there is no column).
+      shift: editor
+        ? {
+            padding: { ...padding, left: 0, right: 0 },
+            boundary: editor.view.dom,
+          }
+        : { padding },
       // A link or media panel opens under its line, at the caret's start, like the slash menu that
       // opened it — never over the text above (the title, the previous block). The formatting
       // toolbar sits above the selection, or below it at its left edge (`bubblePlacement`, and the
@@ -18449,8 +18461,11 @@ export function TextEditEditor({
               answerSuggestions(answer);
             }}
           />
-          {/* While its words are made or coming it holds only Stop. */}
-          {shownSuggestion ? (
+          {/* Asked-for words hold Stop while they are made or coming; others show once ready. */}
+          {shownSuggestion &&
+          (shownSuggestion.asked ||
+            (shownSuggestion.state !== "working" &&
+              shownSuggestion.state !== "arriving")) ? (
             <FloatingLayer>
               <TextEditSuggestionCapsule
                 editor={editor}

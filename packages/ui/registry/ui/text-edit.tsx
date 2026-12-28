@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.219.0 sha256-vKmEp5YgOoqKEZgTFgBwOYFDkSzRKVQcnCw0RHhNe0I=
+// @vegastack text-edit@0.219.0 sha256-TwIfgGTCRwG97Vb6OlBXO4uveuJ+ltncgpZZBJ7CYV8=
 
 "use client";
 
@@ -788,6 +788,14 @@ export interface TextEditSuggestion {
    */
   check?: readonly string[];
   /**
+   * The person asked for these words (Edit on a selection): its bar is the larger one, 13px under
+   * the words and, below 640px wide, along the window's bottom, and while the words are made or
+   * still coming it offers Stop, which answers `undo`. Without it the bar keeps its quiet size,
+   * 6px under the words, and shows only once the words are ready (Proofread's finds).
+   * @default false
+   */
+  asked?: boolean;
+  /**
    * Why it could not be kept, in a few words ("Someone changed this line"), after
    * `onSuggestionsKeep` asked for it: it shows in the reason's place, and it can be kept again. Give the
    * suggestion back as a new object that has it; one made anew at every render leaves it out while it is
@@ -1029,7 +1037,7 @@ const editorBaseClassName = cn(
   "tiptap min-h-6 min-w-0 max-w-full outline-none",
   // The selected words: a pale blue under text that keeps its own ink, and the same while the focus
   // is in a menu the selection opened (`text-edit-held-selection`).
-  "selection:bg-info/20 selection:text-current [&_.text-edit-held-selection]:bg-info/20",
+  "selection:bg-info/20 selection:text-current [&_.text-edit-held-selection]:bg-info/20 [&_.text-edit-held-selection]:box-decoration-clone [&_.text-edit-held-selection]:py-[calc((1lh_-_1.21em)/2)]",
   // Dictation's unsettled words stand in an empty line instead of its hint.
   "[&_p.is-editor-empty:has([data-slot=text-edit-interim])]:before:hidden",
   "[&_p.is-editor-empty:first-child]:before:pointer-events-none [&_p.is-editor-empty:first-child]:before:float-start [&_p.is-editor-empty:first-child]:before:h-0 [&_p.is-editor-empty:first-child]:before:text-muted-foreground [&_p.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]",
@@ -1297,7 +1305,8 @@ export function TextEditAction({
         onMouseDown?.(event);
       }}
       className={cn(
-        "h-8.5 gap-1.5 px-2.5 text-sm pointer-coarse:h-8",
+        // 34px over text; 36px at 16px in a phone's selection bar.
+        "h-8.5 gap-1.5 px-2.75 text-sm pointer-coarse:h-9 pointer-coarse:px-3 pointer-coarse:text-base",
         accent &&
           "bg-tag-purple-subtle text-tag-purple-text hover:text-tag-purple-text aria-expanded:bg-tag-purple-text aria-expanded:text-background data-popup-open:bg-tag-purple-text data-popup-open:text-background",
         className,

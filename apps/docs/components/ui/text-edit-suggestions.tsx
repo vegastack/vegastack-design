@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.219.0 sha256-vKmEp5YgOoqKEZgTFgBwOYFDkSzRKVQcnCw0RHhNe0I=
+// @vegastack text-edit@0.219.0 sha256-TwIfgGTCRwG97Vb6OlBXO4uveuJ+ltncgpZZBJ7CYV8=
 
 "use client";
 
@@ -541,7 +541,7 @@ const OLD_HIDDEN_CLASS = "not-print:not-in-data-copying:hidden";
 const KEEPING_CLASS = "opacity-60";
 // The ground covers the whole line's height, not only the letters.
 const NEW_CLASS =
-  "rounded-mark bg-tag-purple/14 box-decoration-clone py-0.75 text-foreground";
+  "rounded-mark bg-tag-purple/14 box-decoration-clone py-[calc((1lh_-_1.21em)/2)] text-foreground";
 const NEW_ACTIVE_CLASS = "bg-tag-purple/18 dark:bg-tag-purple/12";
 const UNSURE_CLASS =
   "underline decoration-tag-purple decoration-dotted decoration-2 underline-offset-4";
@@ -1543,8 +1543,8 @@ export function usePlacedUnder(
       node.style.visibility = shown ? "" : "hidden";
       if (!shown) return;
       if (phoneBar && window.innerWidth < 640) {
-        node.style.left = "8px";
-        node.style.width = `${window.innerWidth - 16}px`;
+        node.style.left = "14px";
+        node.style.width = `${window.innerWidth - 28}px`;
         // Above the on-screen keyboard, which shrinks only the visual viewport.
         const viewport = window.visualViewport;
         const seenBottom = viewport
@@ -1626,11 +1626,12 @@ export function TextEditSuggestionCapsule({
   const ref = React.useRef<HTMLDivElement>(null);
   const first = React.useRef<HTMLButtonElement>(null);
   const openLink = useOpenLink();
-  const { id, why, source, sure, refused } = suggestion;
+  const { id, why, source, sure, refused, asked = false } = suggestion;
   const writes = isReady(suggestion);
   // Its words are still being made or still coming: the bar offers Stop, nothing else.
   const coming =
-    suggestion.state === "working" || suggestion.state === "arriving";
+    asked &&
+    (suggestion.state === "working" || suggestion.state === "arriving");
   const keeping = useEditorState({
     editor,
     selector: ({ editor: ed }) => suggestionKeepingIn(ed.state, id),
@@ -1640,7 +1641,7 @@ export function TextEditSuggestionCapsule({
     editor,
     `[data-suggestion="${CSS.escape(id)}"]`,
     safeArea,
-    { gap: 13, phoneBar: true },
+    asked ? { gap: 13, phoneBar: true } : undefined,
   );
 
   React.useEffect(() => {
@@ -1657,7 +1658,13 @@ export function TextEditSuggestionCapsule({
     <Toolbar.Button
       ref={first}
       disabled={keeping}
-      render={<Button size="lg" onClick={answer("keep")} />}
+      render={
+        <Button
+          size={asked ? "lg" : "default"}
+          className={cn(asked && "max-sm:h-11")}
+          onClick={answer("keep")}
+        />
+      }
     >
       Keep
     </Toolbar.Button>
@@ -1666,7 +1673,14 @@ export function TextEditSuggestionCapsule({
     <Toolbar.Button
       ref={writes ? undefined : first}
       disabled={keeping}
-      render={<Button variant="secondary" size="lg" onClick={answer("undo")} />}
+      render={
+        <Button
+          variant="secondary"
+          size={asked ? "lg" : "default"}
+          className={cn(asked && "max-sm:h-11")}
+          onClick={answer("undo")}
+        />
+      }
     >
       {coming ? "Stop" : writes ? "Undo" : "Leave it"}
     </Toolbar.Button>
@@ -1700,10 +1714,16 @@ export function TextEditSuggestionCapsule({
       }}
       className={cn(
         SUGGESTION_SURFACE,
-        "z-50 max-w-[calc(100vw-1rem)] p-1.25 shadow-lg animate-in duration-quick ease-enter fade-in-0 print:hidden",
+        "z-50 max-w-[calc(100vw-1rem)] animate-in duration-quick ease-enter fade-in-0 print:hidden",
+        asked && "p-1.25 shadow-lg",
       )}
     >
-      <span className="flex min-w-0 items-center gap-1.5 ps-2.5 pe-2 font-medium max-sm:me-auto">
+      <span
+        className={cn(
+          "flex min-w-0 items-center gap-1.5 ps-2.5 pe-2 font-medium",
+          asked && "max-sm:me-auto",
+        )}
+      >
         {keeping || coming ? (
           <Spinner aria-hidden role={undefined} aria-label={undefined} />
         ) : (
@@ -1751,7 +1771,14 @@ export function TextEditSuggestionCapsule({
       ) : actions ? (
         <>
           {/* The host's own buttons stay quiet beside Undo and Keep. */}
-          <span className="contents [&>[data-variant=ghost]]:text-muted-foreground">
+          <span
+            className={cn(
+              "contents [&>[data-variant=ghost]]:text-muted-foreground",
+              // On a phone an icon of the host's (Try again) is a grey disc the size of Keep.
+              asked &&
+                "max-sm:[&>[data-variant=ghost]]:size-11 max-sm:[&>[data-variant=ghost]]:rounded-full max-sm:[&>[data-variant=ghost]]:bg-secondary",
+            )}
+          >
             {actions}
           </span>
           {undo}

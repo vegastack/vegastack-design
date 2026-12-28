@@ -35,7 +35,7 @@
 #     `data-[state=on]:` take `bg-primary/10` (upstream's `bg-muted` is the hover fill), a pressed
 #     toggle under the pointer deepens to `bg-primary/15`, and the `outline` variant's pressed border
 #     is `border-primary/30`. Unpressed keeps upstream's transparent fill. COL-24 (2026-10-31) moves the pressed fill to `bg-state-selected` held through hover;
-#     the borderless `default` variant presses onto `bg-muted`, the quiet grey a chip stands on.
+#     a borderless `quiet` variant presses onto `bg-muted`, the quiet grey a chip stands on, for a white ground.
 #     ToggleGroup items take it through `toggleVariants`; a joined outline group's borders carry
 #     their own API-39 hunk in `toggle-group`. Amended 2026-11-19 (Regent side panel polish C3):
 #     the `bare` variant — a page bar's star or bell — takes no pressed fill (its icon says it) and
@@ -52,10 +52,10 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/toggle.tsx b/toggle.tsx
-index 1651768..150166a 100644
+index 1651768..aee0a6b 100644
 --- a/toggle.tsx
 +++ b/toggle.tsx
-@@ -1,44 +1,106 @@
+@@ -1,44 +1,107 @@
 -"use client"
 +"use client";
  
@@ -74,11 +74,11 @@ index 1651768..150166a 100644
    {
      variants: {
        variant: {
--        default: "bg-transparent",
+         default: "bg-transparent",
 -        outline: "border border-input bg-transparent hover:bg-muted",
-+        // Pressed on no border: the quiet grey ground (`muted`), the one a chip or a tab stands on.
-+        default:
-+          "bg-transparent aria-pressed:bg-muted data-[state=on]:bg-muted",
++        // Pressed on no border onto the quiet grey (`muted`) a chip stands on, on a white ground
++        // (a start page's choices). On a grey ground it would not show: there, `default`.
++        quiet: "bg-transparent aria-pressed:bg-muted data-[state=on]:bg-muted",
 +        outline:
 +          "border border-input bg-transparent aria-pressed:border-ink/30 data-[state=on]:border-ink/30",
 +        // A choice whose pressed state is a solid primary fill (a week's day chips). The focus tint

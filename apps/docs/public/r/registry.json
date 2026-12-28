@@ -1723,7 +1723,7 @@
         "whenToUse": "Any clickable action — submit, confirm, destructive, etc.",
         "whenNotToUse": "Navigation to a URL — style the link with buttonVariants(): <Link href className={buttonVariants({ variant, size })}>.",
         "version": "0.219.0",
-        "integrity": "sha256-K1+g2b9OSNn4nXXSLihWxaf0y9suiJYSuBcd2L3NMUk="
+        "integrity": "sha256-6uWG1+puaFNBgOz7sziIKpHS7nYF6DDrprdsfNXkVKc="
       }
     },
     {
@@ -2340,7 +2340,7 @@
         "whenToUse": "A menu that carries an input, a setting switch, or opens where the pointer was (a column header's field menu).",
         "whenNotToUse": "A form of several fields (a Popover or a Dialog with Field).",
         "version": "0.219.0",
-        "integrity": "sha256-RlNgzmuy4T50KJWsWVAAkaFPRN3uO2rg6xoY0UBTV7o="
+        "integrity": "sha256-DXmVh6zSS3gBHssRU3rd2hHBcRdjYYsKf2ezEL1dF+w="
       }
     },
     {
@@ -4116,7 +4116,7 @@
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
         "version": "0.219.0",
-        "integrity": "sha256-3FUCBbgTBXCjohYJSXbGK5BaEaXXrJSDGOPj8emlSZ0="
+        "integrity": "sha256-K/1y/Q2HhTRBmjHjSZy6tlwcbYVCL9NNezk6AN9ivsE="
       }
     },
     {
@@ -20769,7 +20769,7 @@
         "whenToUse": "User-orderable single lists and tile grids — settings sections, pipeline stages, attribute values with locked built-ins, editable rows with inline actions, ordered product photos and attachments — where the host persists (and may refuse) the order.",
         "whenNotToUse": "Cross-container card movement (board), selectable data tables (DataList — never mix selection with reordering), or read-only lists (ItemGroup).",
         "version": "0.219.0",
-        "integrity": "sha256-/d6gTOn/VkbI6txIccTB2MqDAcmpgl2gjOadfxiaDg4="
+        "integrity": "sha256-2DM8/95d1nISktUT47VObgWiEi5uQLvCmXv+S5ZkUDQ="
       }
     },
     {
@@ -21778,7 +21778,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.219.0",
-        "integrity": "sha256-vKmEp5YgOoqKEZgTFgBwOYFDkSzRKVQcnCw0RHhNe0I="
+        "integrity": "sha256-TwIfgGTCRwG97Vb6OlBXO4uveuJ+ltncgpZZBJ7CYV8="
       }
     },
     {
@@ -21874,7 +21874,7 @@
         "whenToUse": "A binary on/off control that persists — bold/italic, mute, pin.",
         "whenNotToUse": "One-shot action (Button) or mutually-exclusive options (ToggleGroup/RadioGroup).",
         "version": "0.219.0",
-        "integrity": "sha256-mCRyGxsqTNNmKVaLxO9yo+J0Qt3rCBZGfcKKm4eXtCw="
+        "integrity": "sha256-eXmo9fTWVezJgiAdlwKQ9z07z33dqfBn6sp0ktqi6F8="
       }
     },
     {

@@ -1,4 +1,4 @@
-// @vegastack sortable-list@0.219.0 sha256-/d6gTOn/VkbI6txIccTB2MqDAcmpgl2gjOadfxiaDg4=
+// @vegastack sortable-list@0.219.0 sha256-2DM8/95d1nISktUT47VObgWiEi5uQLvCmXv+S5ZkUDQ=
 
 "use client";
 
@@ -679,17 +679,20 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
               {removable ? (
                 <Button
                   variant="ghost"
-                  // The handle's size, so the two grounds under the pointer match.
-                  size={grid ? "icon-xs" : "icon-sm"}
+                  // Beside a grip at the end, the handle's size, so the two grounds under the
+                  // pointer match; otherwise the 24px × it has always been.
+                  size={gripAtEnd ? "icon-sm" : "icon-xs"}
                   aria-label={removeLabel(label)}
                   data-slot="sortable-list-remove"
                   onClick={() => {
                     reorder.keepFocusAfter(CONTAINER, item.id);
                     onRemove(item);
                   }}
-                  className={
-                    grid ? tileOverlayButtonClasses : "text-muted-foreground"
-                  }
+                  className={cn(
+                    grid ? tileOverlayButtonClasses : "text-muted-foreground",
+                    // On the first line, the 24px × takes the 28px handle's height, so it centres on it beside a ⋯ too.
+                    !grid && !gripAtEnd && align === "start" && "my-0.5",
+                  )}
                 >
                   <X />
                 </Button>
@@ -863,12 +866,15 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
           {disabled ||
           loneFooter ||
           (onRemove === undefined && !menuColumn) ? null : (
-            // The rows' `ItemActions` column: × and ⋯ (both icon-sm), `gap-1` between.
+            // The rows' `ItemActions` column: × (icon-xs; icon-sm beside a grip at the end) and ⋯
+            // (icon-sm), `gap-1` between.
             <span
               aria-hidden="true"
               className={cn("flex shrink-0 gap-1", flush && "ms-1")}
             >
-              {onRemove !== undefined ? <span className="w-7" /> : null}
+              {onRemove !== undefined ? (
+                <span className={handleSide === "end" ? "w-7" : "w-6"} />
+              ) : null}
               {menuColumn ? <span className="w-7" /> : null}
             </span>
           )}

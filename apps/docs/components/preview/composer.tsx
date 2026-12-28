@@ -1066,6 +1066,30 @@ export function composerStart(): ReactNode {
   );
 }
 
+/** A flat box at rest in a row with a button, its words at 16px (`textSize="base"`). */
+export function composerFlatRow(): ReactNode {
+  return (
+    <Wrapper className="items-center justify-center gap-2">
+      <ChatComposer flat className="w-full max-w-120" onSubmit={() => {}}>
+        <ComposerInput textSize="base" placeholder="Ask about this record" />
+        <ComposerActions>
+          <ComposerActionsStart>
+            <ComposerAddButton
+              aria-label="Import a file"
+              tooltipSide="bottom"
+              onClick={() => {}}
+            />
+          </ComposerActionsStart>
+          <ComposerActionsEnd>
+            <ComposerSubmit />
+          </ComposerActionsEnd>
+        </ComposerActions>
+      </ChatComposer>
+      <Button variant="outline">Create</Button>
+    </Wrapper>
+  );
+}
+
 /** An invented thread, long enough to run behind the composer at every size. */
 const TALK: readonly { from: "you" | "agent"; text: string; time: string }[] = [
   {

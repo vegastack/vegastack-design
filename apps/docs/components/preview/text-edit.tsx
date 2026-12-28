@@ -1954,6 +1954,7 @@ export function textEditSuggestionRewrite(): ReactNode {
                   show: "new",
                   why: "Shorter",
                   state,
+                  asked: true,
                 },
               ]
             : []
@@ -2025,7 +2026,9 @@ export function textEditSelectionEdit(): ReactNode {
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="start"
-              sideOffset={11}
+              // On the bar's own edges: 6px is the bar's inset around Edit, 7px the gap under it.
+              alignOffset={-6}
+              sideOffset={13}
               data-text-edit-menu=""
               aria-label="Edit with AI"
               className="w-83"
@@ -2096,6 +2099,7 @@ export function textEditSelectionEdit(): ReactNode {
                   show: "new",
                   why: asked,
                   state,
+                  asked: true,
                   check: ["office"],
                 },
               ]

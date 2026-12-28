@@ -914,7 +914,7 @@ test("text maxLength: a value already past the limit never commits; the field st
 
 test("a press on the server's HTML before the value is live opens the field there once live; it shows it is waiting meanwhile", async () => {
   const element = (
-    <EditableCell name="Title" value="Acme Corporation" onCommit={() => {}} />
+    <EditableCell label="Title" value="Acme Corporation" onCommit={() => {}} />
   );
   const container = document.createElement("div");
   document.body.append(container);
