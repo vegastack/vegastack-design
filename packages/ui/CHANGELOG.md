@@ -1,5 +1,15 @@
 # @vegastack/ui
 
+## 0.217.0
+
+### Minor Changes
+
+- [#1341](https://github.com/vegastack/vegastack-design/pull/1341) [`d19da1d`](https://github.com/vegastack/vegastack-design/commit/d19da1dd42a35577fb88a2f8f0cd25408dbb257a) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **Board: grey cards as tall as yours.** `BoardCardSkeleton` takes `lines` (`place`, `title` 1 or 2, `quiet` or `"chips"`, `foot`, `face`) and `Board` takes `cardLines`, so the cards a loading lane shows are line for line the host's and the board doesn't jump when they arrive. Without them nothing changes.
+
+### Patch Changes
+
+- [#1341](https://github.com/vegastack/vegastack-design/pull/1341) [`d19da1d`](https://github.com/vegastack/vegastack-design/commit/d19da1dd42a35577fb88a2f8f0cd25408dbb257a) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **Board: an undone move shows at once.** An optimistic move now ends at the host's first change of the lists, or when its save fails. Lists that come back to what they were before the move (an undo) show as they are: the card and the lane counts no longer stay where the move put them.
+
 ## 0.216.0
 
 ### Minor Changes

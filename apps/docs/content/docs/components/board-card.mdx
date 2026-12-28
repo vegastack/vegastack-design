@@ -84,7 +84,8 @@ in place. Pressing it never opens or drags the card.
 
 `faded` quietens a card to 35% while a filter is on, so the lanes stay put; its own controls stop
 taking input, and on a `Board` it still opens and drags. `landed` slides a card in on a green tint once.
-`BoardCardSkeleton` holds a card's height.
+`BoardCardSkeleton` holds a card's height, line for line: `lines` says which lines the real cards have
+(`place`, `title` 1 or 2, `quiet` or `quiet: "chips"`, `foot`, `face`). The default is a task's or a deal's card.
 
 <ComponentPreview
   name="boardCardStates"

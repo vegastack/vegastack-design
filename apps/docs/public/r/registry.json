@@ -1414,8 +1414,8 @@
       "meta": {
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
-        "version": "0.215.0",
-        "integrity": "sha256-sV9pDoJjrdRRsCf4ZltljQuND0VN/31oqn7mBA6YvUw="
+        "version": "0.217.0",
+        "integrity": "sha256-8pcuDQxPULHiLl5EaXptlT0KNsEX6K6OctKSFTDlPP8="
       }
     },
     {
@@ -1454,8 +1454,8 @@
       "meta": {
         "whenToUse": "The content of a Board card (tasks, deals, tickets) — DataList's board view renders one per row — or a standalone work-item card.",
         "whenNotToUse": "A record with an image (MediaCard), a long body (Card), or a table row (DataList).",
-        "version": "0.215.0",
-        "integrity": "sha256-13sg3vogKwvYhUhv6vDGgRv93qZnJ/6g0tb4eg7sxMM="
+        "version": "0.217.0",
+        "integrity": "sha256-yZc/c+VjQxynhPzrxwF6ZhNVTolIHywjNIxnkbykffc="
       }
     },
     {
