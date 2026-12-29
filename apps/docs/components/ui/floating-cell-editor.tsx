@@ -1,4 +1,4 @@
-// @vegastack floating-cell-editor@0.222.0 sha256-1rdyCyoUa3V6zQEWqudacFa31WqCaRHXxJdydUQ8kYw=
+// @vegastack floating-cell-editor@0.222.0 sha256-QlGkwMY0zrfN0yRAvYl0hkHTIcUg48P0qLcc2HBtEzQ=
 
 "use client";
 
@@ -206,10 +206,30 @@ const JOINED_LIST =
 
 /** What `useCellEditorList` puts on a list: its anchor, side and frame. */
 export interface CellEditorListProps {
+  /**
+   * The list's popup, to learn the side it really stands on.
+   * @default undefined
+   */
   ref?: React.Ref<HTMLDivElement>;
+  /**
+   * The editor's frame: the list hangs from it.
+   * @default undefined
+   */
   anchor?: Element | null;
+  /**
+   * The side asked for; near the window's edge the list may stand on the other.
+   * @default undefined
+   */
   side?: "top" | "bottom";
+  /**
+   * Over the editor's own line, so the list's sides go on from the editor's.
+   * @default undefined
+   */
   sideOffset?: number;
+  /**
+   * The joined list's frame: no line and no corners where it meets the editor.
+   * @default undefined
+   */
   className?: string;
 }
 

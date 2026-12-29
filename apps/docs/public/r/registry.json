@@ -2311,7 +2311,7 @@
         "whenToUse": "An editor too big for its cell (a long text, a picker, a date) that should open over the cell and keep the cell's own face visible; DataGrid uses it for `editing=\"floating\"`.",
         "whenNotToUse": "A pop-up that is not tied to a cell (Popover), or an editor that fits the cell (EditableCell inline).",
         "version": "0.222.0",
-        "integrity": "sha256-1rdyCyoUa3V6zQEWqudacFa31WqCaRHXxJdydUQ8kYw="
+        "integrity": "sha256-QlGkwMY0zrfN0yRAvYl0hkHTIcUg48P0qLcc2HBtEzQ="
       }
     },
     {

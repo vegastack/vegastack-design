@@ -3693,6 +3693,10 @@ test("a header's end icon stays whole beside a cut name, and a name gets no new 
     expect(icon.right).toBeLessThanOrEqual(cell.right);
     return [name.left, name.top, getComputedStyle(label).fontSize];
   };
+  // Read once the page has settled: the sheet added above starts a near-zero transition on every
+  // element (the body's border among them, which moves the whole grid), and under load its end
+  // can wait several frames.
+  await Promise.all(document.getAnimations().map((motion) => motion.finished));
   const before = read();
   await screen.rerender(grid(true));
   // Polled: the test sheet's near-zero transition holds the old padding for a frame.
