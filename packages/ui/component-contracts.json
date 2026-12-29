@@ -41414,7 +41414,7 @@
         }
       ],
       "docsSlug": "/docs/components/mermaid-block",
-      "registryDependencies": ["@vegastack/skeleton"],
+      "registryDependencies": ["@vegastack/skeleton", "@vegastack/button"],
       "npmDependencies": [
         "mermaid@12.1.0",
         "lucide-react@^1.47.0",
@@ -41449,7 +41449,8 @@
                 "mermaid-block-skeleton",
                 "mermaid-block-source",
                 "mermaid-block-status",
-                "mermaid-block-svg"
+                "mermaid-block-svg",
+                "mermaid-block-unavailable"
               ]
             },
             {

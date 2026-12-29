@@ -1154,6 +1154,14 @@ test("the code block's language picker writes the fence's info string", async ()
   );
 });
 
+/** The bar's More, on screen now (a hidden bubble keeps its buttons in the DOM, invisible). */
+const moreButton = () =>
+  [
+    ...document.querySelectorAll<HTMLElement>(
+      '[data-slot="text-edit-bubble-menu"] [aria-label^="More formatting"]',
+    ),
+  ].find((button) => button.getClientRects().length > 0);
+
 async function selectAllOf(box: Element) {
   await userEvent.click(box.querySelector("p, li, h1, h2")!);
   await userEvent.keyboard(`{${MOD}>}a{/${MOD}}`);
@@ -1164,38 +1172,30 @@ async function selectAllOf(box: Element) {
   );
 }
 
-test("bubble menu: Turn into converts the block, Clear formatting drops the marks", async () => {
+test("bubble menu: Text style in More converts the block, Clear formatting drops the marks", async () => {
   const onValueChange = vi.fn();
   const screen = await markdownEditor({
     defaultValue: "Some **bold** words",
     onValueChange,
   });
   await selectAllOf(screen.getByRole("textbox", { name: "Notes" }).element());
+  await userEvent.click(moreButton()!);
   await userEvent.click(
-    document.querySelector<HTMLElement>('[aria-label^="Turn into"]')!,
+    await vi.waitFor(() => page.getByRole("menuitem", { name: /Text style/ })),
   );
-  await vi.waitFor(() =>
-    expect(
-      document.querySelector('[data-slot="text-edit-turn-into"]'),
-    ).not.toBeNull(),
-  );
-  await userEvent.click(
-    [...document.querySelectorAll<HTMLElement>("[role=menuitemradio]")].find(
-      (item) => item.textContent === "Heading 2",
-    )!,
-  );
+  await userEvent.click(page.getByRole("menuitemradio", { name: "Heading 2" }));
   await vi.waitFor(() =>
     expect(lastValue(onValueChange)).toBe("## Some **bold** words"),
   );
   await selectAllOf(screen.getByRole("textbox", { name: "Notes" }).element());
+  await userEvent.click(moreButton()!);
   await userEvent.click(
-    document.querySelector<HTMLElement>('[aria-label="Clear formatting"]')!,
+    page.getByRole("menuitem", { name: "Clear formatting" }),
   );
   await vi.waitFor(() =>
     expect(lastValue(onValueChange)).toBe("## Some bold words"),
   );
 });
-
 test("pasting a URL over a selection links it; pasted HTML is sanitized", async () => {
   const onValueChange = vi.fn();
   const screen = await markdownEditor({
@@ -2206,7 +2206,7 @@ test("Comment: the selection bubble offers it and hands over the anchor; never i
       ),
     ].find(
       (button) =>
-        button.textContent === "Comment" &&
+        button.getAttribute("aria-label") === "Comment" &&
         // A hidden bubble menu stays in the DOM, invisible.
         !button.closest('[style*="visibility: hidden"]'),
     ) as HTMLElement | undefined;
@@ -2249,7 +2249,9 @@ test("the selection bubble: every button hands over the words selected now, not 
       ];
       buttons.find((button) => button.textContent === "Ask")!.click();
       expect(asked).toHaveBeenLastCalledWith(words);
-      buttons.find((button) => button.textContent === "Comment")!.click();
+      buttons
+        .find((button) => button.getAttribute("aria-label") === "Comment")!
+        .click();
       expect(onCreateAnnotation).toHaveBeenLastCalledWith(
         expect.objectContaining({ quote: words }),
       );
@@ -2666,15 +2668,207 @@ test("inside a table cell the slash menu and Turn into offer no block commands",
   await userEvent.keyboard("{Escape}");
   await vi.waitFor(() => expect(slashMenu()).toBeNull());
 
-  // A selection in a cell: the bubble menu keeps its marks but has no Turn into.
+  // A selection in a cell: the bar keeps its marks, and More has no Text style.
   selectText(box.querySelectorAll("td")[1]!, "2");
+  await vi.waitFor(() => expect(moreButton()).toBeDefined());
+  expect(document.querySelector('[aria-label="Bold"]')).not.toBeNull();
+  await userEvent.click(moreButton()!);
   await vi.waitFor(() =>
     expect(
-      document.querySelector('[data-slot="text-edit-bubble-menu"]'),
+      page.getByRole("menuitemcheckbox", { name: /Strikethrough/ }).query(),
     ).not.toBeNull(),
   );
-  expect(document.querySelector('[aria-label^="Turn into"]')).toBeNull();
-  expect(document.querySelector('[aria-label="Bold"]')).not.toBeNull();
+  expect(page.getByRole("menuitem", { name: /Text style/ }).query()).toBeNull();
+});
+
+const nameOf = (element: Element | null) =>
+  element?.getAttribute("aria-label") ?? element?.textContent ?? "";
+
+/** The bubble that is on screen now, if any. */
+const shownBar = () =>
+  [
+    ...document.querySelectorAll<HTMLElement>(
+      '[data-slot="text-edit-bubble-menu"]',
+    ),
+  ].find(
+    (bar) =>
+      bar.getClientRects().length > 0 &&
+      getComputedStyle(bar).visibility !== "hidden",
+  );
+
+test("the calm bar: arrows walk it, ↓ opens More with the words kept, a style in More shows on More, Escape closes the menu first", async () => {
+  const onValueChange = vi.fn();
+  const asked = vi.fn();
+  const screen = await markdownEditor({
+    defaultValue: "The ~~lamps~~ above the door",
+    onValueChange,
+    onCreateAnnotation: () => {},
+    bubbleLead: () => <button type="button">Edit</button>,
+    bubbleActions: () => (
+      <button type="button" aria-label="Request information">
+        ?
+      </button>
+    ),
+    bubbleMore: ({ text }) => [
+      { id: "ask", label: "Ask Assistant", onSelect: () => asked(text) },
+    ],
+  });
+  const box = screen.getByRole("textbox", { name: "Notes" }).element();
+  const line = box.querySelector("p")!;
+  await userEvent.click(line);
+  selectText(line, "lamps");
+  // Strikethrough sits in More: More looks pressed and says which.
+  await vi.waitFor(() =>
+    expect(nameOf(moreButton() ?? null)).toBe("More formatting: Strikethrough"),
+  );
+  expect(moreButton()!.hasAttribute("data-styled")).toBe(true);
+  expect(document.querySelector('[aria-label="Strikethrough"]')).toBeNull();
+
+  await userEvent.keyboard("{Alt>}{F10}{/Alt}");
+  await vi.waitFor(() => expect(nameOf(document.activeElement)).toBe("Edit"));
+  const walked: string[] = [];
+  for (let step = 0; step < 7; step++) {
+    await userEvent.keyboard("{ArrowRight}");
+    walked.push(nameOf(document.activeElement));
+  }
+  expect(walked).toEqual([
+    "Bold",
+    "Italic",
+    "Link",
+    "Comment",
+    "Request information",
+    "More formatting: Strikethrough",
+    "Edit",
+  ]);
+  await userEvent.keyboard("{ArrowLeft}{ArrowDown}");
+  const menu = () =>
+    document.querySelector<HTMLElement>(
+      '[role="menu"][aria-label="More formatting"]',
+    );
+  await vi.waitFor(() => expect(menu()).not.toBeNull());
+  // The words stay selected (drawn) while the menu has the focus.
+  expect(box.querySelector(".text-edit-held-selection")?.textContent).toBe(
+    "lamps",
+  );
+  await vi.waitFor(() =>
+    expect(menu()!.contains(document.activeElement)).toBe(true),
+  );
+  await userEvent.keyboard("{ArrowDown}");
+  expect(menu()!.contains(document.activeElement)).toBe(true);
+
+  // Escape: the menu first, back on More with the bar still there; then the words.
+  await userEvent.keyboard("{Escape}");
+  await vi.waitFor(() => expect(menu()).toBeNull());
+  await vi.waitFor(() =>
+    expect(nameOf(document.activeElement)).toBe(
+      "More formatting: Strikethrough",
+    ),
+  );
+  expect(shownBar()).toBeDefined();
+  await userEvent.keyboard("{Escape}");
+  await vi.waitFor(() => expect(document.activeElement).toBe(box));
+
+  // The host's row gets the words selected when More opened, although the menu took the focus.
+  await userEvent.click(moreButton()!);
+  await userEvent.click(
+    await vi.waitFor(() =>
+      page.getByRole("menuitem", { name: "Ask Assistant" }),
+    ),
+  );
+  expect(asked).toHaveBeenCalledWith("lamps");
+  // The row took no focus: it goes back to the words.
+  await vi.waitFor(() => expect(document.activeElement).toBe(box));
+
+  // Strikethrough from More takes it off the words; the shortcut still works too.
+  selectText(line, "lamps");
+  await vi.waitFor(() => expect(moreButton()).toBeDefined());
+  await userEvent.click(moreButton()!);
+  await userEvent.click(
+    await vi.waitFor(() =>
+      page.getByRole("menuitemcheckbox", { name: /Strikethrough/ }),
+    ),
+  );
+  await vi.waitFor(() =>
+    expect(lastValue(onValueChange)).toBe("The lamps above the door"),
+  );
+  selectText(line, "door");
+  await userEvent.keyboard(`{${MOD}>}{Shift>}x{/Shift}{/${MOD}}`);
+  await vi.waitFor(() =>
+    expect(lastValue(onValueChange)).toBe("The lamps above the ~~door~~"),
+  );
+});
+
+test("More in a table's header cell offers what Markdown keeps there; a code block gets no bar", async () => {
+  const onValueChange = vi.fn();
+  const screen = await markdownEditor({
+    defaultValue: `${TABLE}\n\n\`\`\`\ncode here\n\`\`\``,
+    onValueChange,
+  });
+  const box = screen.getByRole("textbox", { name: "Notes" }).element();
+  const header = () => box.querySelectorAll("th")[1]!;
+  const pick = async (...names: [string, string?]) => {
+    await userEvent.click(box.querySelectorAll("td")[0]!);
+    selectText(header(), "B");
+    await vi.waitFor(() => expect(moreButton()).toBeDefined());
+    await userEvent.click(moreButton()!);
+    await userEvent.click(
+      await vi.waitFor(() =>
+        page
+          .getByRole("menuitemcheckbox", { name: new RegExp(names[0]) })
+          .query()
+          ? page.getByRole("menuitemcheckbox", { name: new RegExp(names[0]) })
+          : page.getByRole("menuitem", { name: new RegExp(names[0]) }),
+      ),
+    );
+    if (names[1])
+      await userEvent.click(
+        await vi.waitFor(() =>
+          page.getByRole("menuitemradio", { name: names[1] }),
+        ),
+      );
+  };
+  await userEvent.click(box.querySelectorAll("td")[0]!);
+  selectText(header(), "B");
+  await vi.waitFor(() => expect(moreButton()).toBeDefined());
+  await userEvent.click(moreButton()!);
+  await vi.waitFor(() =>
+    expect(
+      page.getByRole("menuitemcheckbox", { name: /Inline code/ }).query(),
+    ).not.toBeNull(),
+  );
+  expect(page.getByRole("menuitem", { name: /Text style/ }).query()).toBeNull();
+  await userEvent.keyboard("{Escape}");
+  const menuGone = () =>
+    vi.waitFor(() =>
+      expect(document.querySelector('[role="menu"]')).toBeNull(),
+    );
+  await menuGone();
+
+  await pick("Strikethrough");
+  await menuGone();
+  await pick("Highlight", "Green");
+  await menuGone();
+  await pick("Inline code");
+  await vi.waitFor(() =>
+    expect(lastValue(onValueChange)).toMatch(
+      /\| A +\| ==~~`B`~~==\{green\} *\|/,
+    ),
+  );
+  // Read back: the header cell keeps all three.
+  const again = await markdownEditor({
+    defaultValue: lastValue(onValueChange),
+    "aria-label": "Again",
+  });
+  const cell = again
+    .getByRole("textbox", { name: "Again" })
+    .element()
+    .querySelectorAll("th")[1]!;
+  expect(cell.querySelector('mark[data-color="green"] s code')).not.toBeNull();
+
+  // A code block holds no marks: no bar over a selection in it.
+  selectText(box.querySelector("pre code")!, "code");
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  expect(shownBar()).toBeUndefined();
 });
 
 // ---- Images: resize, the ⋯ menu, the viewer --------------------------------------------------
@@ -7997,6 +8191,105 @@ test('menuPresentation="auto" on a phone: / opens a sheet whose search filters, 
       document.querySelector('[data-slot="suggestion-menu-sheet"]'),
     ).toBeNull(),
   );
+});
+
+test("a wish typed in the phone's / sheet: asked for the field's words, a late answer for older words dropped, chosen with the field's words", async () => {
+  const spy = vi.spyOn(window, "matchMedia").mockImplementation(
+    (query: string) =>
+      ({
+        matches: query.includes("max-width: 639px"),
+        media: query,
+        onchange: null,
+        addEventListener() {},
+        removeEventListener() {},
+        addListener() {},
+        removeListener() {},
+        dispatchEvent: () => false,
+      }) as MediaQueryList,
+  );
+  onTestFinished(() => spy.mockRestore());
+  const asked = new Map<string, (answer: unknown) => void>();
+  const chosen = vi.fn();
+  const onValueChange = vi.fn();
+  const screen = await markdownEditor({
+    menuPresentation: "auto",
+    onValueChange,
+    slashWish: (query) =>
+      new Promise((resolve) => asked.set(query, resolve as never)),
+  });
+  const wishOf = (label: string) => ({
+    label,
+    icon: <span />,
+    onSelect: (_ctx: unknown, query: string) => chosen(query),
+  });
+  const labels = () =>
+    [
+      ...document.querySelectorAll(
+        '[data-slot="suggestion-menu-sheet"] [data-slot="suggestion-menu-label"]',
+      ),
+    ].map((each) => each.textContent);
+  const sheetSays = () =>
+    document.querySelector('[data-slot="suggestion-menu-sheet"]')
+      ?.textContent ?? "";
+  await screen.getByRole("textbox", { name: "Notes" }).click();
+  await userEvent.keyboard("/");
+  await vi.waitFor(() =>
+    expect(
+      document.activeElement?.matches('[data-slot="suggestion-menu-search"]'),
+    ).toBe(true),
+  );
+  await userEvent.keyboard("checklist of what");
+  await vi.waitFor(() => expect(asked.has("checklist of what")).toBe(true));
+  // Waiting for the wish: nothing is said to be missing yet.
+  expect(sheetSays()).not.toContain("No results");
+  await userEvent.keyboard(" to order");
+  await vi.waitFor(() =>
+    expect(asked.has("checklist of what to order")).toBe(true),
+  );
+  // The older words' answer comes late: dropped.
+  asked.get("checklist of what")!(wishOf("Old words"));
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(labels()).not.toContain("Old words");
+  asked.get("checklist of what to order")!(wishOf("Checklist to order"));
+  await vi.waitFor(() => expect(labels()).toEqual(["Checklist to order"]));
+  // More words: the answer for the words before goes, never chosen for the new ones.
+  await userEvent.keyboard(" today");
+  await vi.waitFor(() => expect(labels()).toEqual([]));
+  expect(sheetSays()).not.toContain("No results");
+  await vi.waitFor(() =>
+    expect(asked.has("checklist of what to order today")).toBe(true),
+  );
+  asked.get("checklist of what to order today")!(
+    wishOf("Checklist to order today"),
+  );
+  await vi.waitFor(() =>
+    expect(labels()).toEqual(["Checklist to order today"]),
+  );
+  await userEvent.keyboard("{Enter}");
+  await vi.waitFor(() =>
+    expect(chosen).toHaveBeenCalledWith("checklist of what to order today"),
+  );
+  await vi.waitFor(() =>
+    expect(
+      document.querySelector('[data-slot="suggestion-menu-sheet"]'),
+    ).toBeNull(),
+  );
+  expect(
+    screen.getByRole("textbox", { name: "Notes" }).element().textContent,
+  ).not.toContain("/");
+
+  // A wish that answers nothing: only then "No results".
+  await userEvent.keyboard("/");
+  await vi.waitFor(() =>
+    expect(
+      document.activeElement?.matches('[data-slot="suggestion-menu-search"]'),
+    ).toBe(true),
+  );
+  await userEvent.keyboard("zebra crossing sign");
+  await vi.waitFor(() => expect(asked.has("zebra crossing sign")).toBe(true));
+  expect(sheetSays()).not.toContain("No results");
+  asked.get("zebra crossing sign")!(null);
+  await vi.waitFor(() => expect(sheetSays()).toContain("No results"));
 });
 
 // ---- W1-DS3 · TaskInline lines, Create task in place, bookmarks (UXP-22, UXP-09, UXP-04) --------

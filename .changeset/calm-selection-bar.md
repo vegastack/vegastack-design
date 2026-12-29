@@ -1,0 +1,13 @@
+---
+"@vegastack/ui": minor
+---
+
+🔧 TextEdit: a calm selection bar with More, a typed wish in the phone's `/` sheet; chart colours in diagrams
+
+- The selection's bar over the text now shows the host's lead (`bubbleLead`), Bold, Italic, Link, Comment (an icon with its tooltip) and the host's actions (`bubbleActions`), then **More**. More holds Text style, Strikethrough, Highlight with its six colours, Inline code and Clear formatting, only what works where the selection is: no Text style in a table cell, no Clear formatting without marks. A style in More that is on, or on part of the words, gives More a pressed look and an accessible name that says which ("More formatting: Strikethrough"). When the bar doesn't fit its column, Bold, Italic, Link and Comment go into More too. Hosts lose Text style, Strikethrough, Highlight, Inline code and Clear formatting from sight: they are one press away in More, and every shortcut still works.
+- Keyboard: Alt+F10 enters the bar, ← → walk every button in it (the host's lead and actions included), Home and End go to its ends. More opens with a click, Enter, Space or ↓. Escape closes the menu first, then leaves the bar for the words. The words stay selected while the menu is open.
+- `bubbleMore({ text, close })`: the host's rows (`TextEditMenuItem`) at the end of More after a divider ("Ask Assistant"), asked when More opens so a row acts on the words selected then. On a coarse pointer and in a read-only bar they are buttons after the host's actions.
+- `TextEditAction`: an icon-only action (an `icon` and an `aria-label`, no words) shows its label as a tooltip, with the new `shortcut` after it.
+- The coarse-pointer bars (`toolbar="dock"`, `toolbar="actions"`) are unchanged.
+- `slashWish` in the phone's `/` sheet (`menuPresentation="auto"`): the words typed in the sheet's search field are asked, under the same conditions as after `/` on a desktop. The wish's row stands under the matches, or alone. "No results" shows only once the wish has answered with nothing, and an answer for words since changed is dropped. Choosing the row closes the sheet, takes the `/` out of the text and passes the field's words as the query.
+- `MermaidBlock`: bar and line charts (`xychart-beta`) take the chart tokens (`--chart-1` to `--chart-8`) as their series' colours, light and dark, with the title and axes in the text colours. Before, the plot took a pale tint of the card colour. When mermaid's own code couldn't load, the block says "This diagram couldn't be drawn." with Try again, and the source is one press away behind Code. `useMermaidSvg` returns `retry`, and the error carries `unavailable: true`.

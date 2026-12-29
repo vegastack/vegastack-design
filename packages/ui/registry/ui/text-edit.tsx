@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.223.1 sha256-XiCrEO882uf6DHNScZ57JCo2aZkQp6pWtdwe+ZcWoa8=
+// @vegastack text-edit@0.223.1 sha256-puNwfNNxNeRQjVdqYU54EF+lkJkuiWjbfYkzYBgEujs=
 
 "use client";
 
@@ -26,6 +26,11 @@ import type { AppEmbed, EmbedProviders } from "@/lib/embed-providers";
 import type { FileViewerItem } from "@/components/ui/file-viewer";
 import type { AvatarHue } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useInlineChipResolver } from "@/components/ui/inline-chip";
 import { ListError } from "@/components/ui/list-error";
 import { loadPart, type LoadPartMiss } from "@/lib/load-part";
@@ -1274,12 +1279,18 @@ export interface TextEditActionProps extends Omit<
    * @default false
    */
   accent?: boolean;
+  /**
+   * Its keys, shown in the tooltip an icon-only action gets ("⇧⌘R").
+   * @default undefined
+   */
+  shortcut?: string;
 }
 
 /**
  * `TextEditAction` — a host's action in the selection's bubble, the dock and the phone's action bar
  * (`bubbleLead`, `bubbleActions`): 34px high at 14px in the bubble, 32px on a coarse pointer. A
- * press keeps the selection where it is.
+ * press keeps the selection where it is. Icon-only (an `icon`, no words), its `aria-label` is its
+ * tooltip, with `shortcut` after it: a "?" alone would read as Help.
  *
  * @example
  * bubbleLead={() => (
@@ -1292,9 +1303,10 @@ export function TextEditAction({
   className,
   children,
   onMouseDown,
+  shortcut,
   ...props
 }: TextEditActionProps) {
-  return (
+  const button = (
     <Button
       variant="ghost"
       size="sm"
@@ -1324,6 +1336,14 @@ export function TextEditAction({
         : null}
       {children}
     </Button>
+  );
+  const label = props["aria-label"];
+  if (!icon || children != null || !label) return button;
+  return (
+    <Tooltip>
+      <TooltipTrigger render={button} />
+      <TooltipContent shortcut={shortcut}>{label}</TooltipContent>
+    </Tooltip>
   );
 }
 
@@ -2160,13 +2180,22 @@ export interface TextEditProps {
     options: { signal: AbortSignal },
   ) => Promise<TextEditSlashWish | null> | TextEditSlashWish | null;
   /**
-   * The host's own selection actions ("Ask agent…"), after the formatting and Comment, in the
-   * bubble (and the dock). Called with the selection's text each time the bubble draws; return
-   * `Button`s (`variant="ghost" size="sm"`). With `onMakeTask`, a selection reaching unlinked
+   * The host's own selection actions ("Request information"), after Comment, in the bubble (and
+   * the dock). Called with the selection's text each time the bubble draws; return
+   * `TextEditAction`s (an icon-only one, with its `aria-label`, gets that name as its tooltip). With `onMakeTask`, a selection reaching unlinked
    * checklist lines also shows **Create task** / **Create N tasks** there.
    * @default undefined
    */
   bubbleActions?: (context: TextEditBubbleContext) => React.ReactNode;
+  /**
+   * The host's own rows at the end of the bubble's **More** menu, after a divider ("Ask
+   * Assistant"). Called with the selection's text when More opens, so a row's `onSelect` acts on
+   * the words selected then, although the menu took the focus; `close()` works as in
+   * `bubbleActions`. On a coarse pointer (the dock, the phone's action bar) the rows are buttons
+   * after `bubbleActions`. No rows, no divider.
+   * @default undefined
+   */
+  bubbleMore?: (context: TextEditBubbleContext) => readonly TextEditMenuItem[];
   /**
    * The host's first selection action ("Edit"), before everything else in the bubble, the dock and
    * the phone's action bar (`toolbar="actions"`). Return a `TextEditAction` (`accent` for one that

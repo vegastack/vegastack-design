@@ -1,9 +1,9 @@
-// @vegastack text-edit@0.223.1 sha256-XiCrEO882uf6DHNScZ57JCo2aZkQp6pWtdwe+ZcWoa8=
+// @vegastack text-edit@0.223.1 sha256-puNwfNNxNeRQjVdqYU54EF+lkJkuiWjbfYkzYBgEujs=
 
 "use client";
 
 import * as React from "react";
-import { useOverflow } from "@/components/ui/use-overflow";
+import { measureFold, useOverflow } from "@/components/ui/use-overflow";
 import {
   appOrigins,
   inAppPath,
@@ -246,6 +246,8 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuSub,
@@ -325,6 +327,7 @@ import {
 import {
   CALLOUT_TONES,
   DEFAULT_LIVE_BLOCK_KINDS,
+  HIGHLIGHT_COLORS,
   headingIds,
   headingSlugText,
   isRecordMentionKind,
@@ -333,6 +336,7 @@ import {
   type MentionToken,
   type CalloutTone,
   type HeadingPart,
+  type HighlightColor,
   type LiveBlockKind,
   type MentionKind,
 } from "@/lib/text-edit-grammar";
@@ -380,6 +384,7 @@ import type {
   TextEditMentionSubmenu,
   TextEditMentionStatus,
   TextEditAnchor,
+  TextEditBubbleContext,
   TextEditCollaboration,
   TextEditCollaborationUser,
   TextEditHandle,
@@ -1054,6 +1059,9 @@ function phraseMatch({
   };
 }
 
+/** The words each wish row answered: the sheet shows a row only for the words in its field. */
+const WISH_FOR = new WeakMap<SlashSpec, string>();
+
 /** From how many words on a `/` query is a wish, and how long after the last key it is asked. */
 const WISH_WORDS = 3;
 const WISH_PAUSE_MS = 400;
@@ -1075,6 +1083,8 @@ function useSlashWish(
     let spec: SlashSpec | null = null;
     let waiting = false;
     let refused = "";
+    // The sheet's search field, when the sheet asks: its words are the wish, not the text's.
+    let sheet: (() => string) | null = null;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let request: AbortController | undefined;
     const show = () => {
@@ -1094,8 +1104,10 @@ function useSlashWish(
       waiting = false;
     };
     const answered = (asked: string, answer: TextEditSlashWish | null) => {
+      // A late answer for words since changed: dropped.
       if (asked !== query) return;
       waiting = false;
+      const sheetWords = sheet;
       spec = answer && {
         id: "wish",
         label: answer.label,
@@ -1104,14 +1116,15 @@ function useSlashWish(
         glyph: answer.icon,
         description: answer.description,
         // What stands there now: the last words may have been typed since it was asked.
+        // In a sheet the range is the `/` alone: the words are the field's.
         run: (ed, range) => {
-          const typed = ed.state.doc.textBetween(range.from, range.to);
-          hostSlashRun((ctx) => answer.onSelect(ctx, typed.slice(1).trim()))(
-            ed,
-            range,
-          );
+          const typed = sheetWords
+            ? sheetWords().trim()
+            : ed.state.doc.textBetween(range.from, range.to).slice(1).trim();
+          hostSlashRun((ctx) => answer.onSelect(ctx, typed))(ed, range);
         },
       };
+      if (spec) WISH_FOR.set(spec, asked);
       if (!answer) refused = asked;
       show();
       if (!answer && state.current?.items.length === 0)
@@ -1124,8 +1137,12 @@ function useSlashWish(
         cancel();
         query = refused = "";
         spec = null;
+        sheet = null;
       },
-      ask: (typed: string) => {
+      ask: (typed: string, sheetWords?: () => string) => {
+        // The sheet's field asks while it is open: the text's `/` (nothing after it) leaves it be.
+        if (!sheetWords && sheet) return { spec, open: true };
+        if (sheetWords) sheet = sheetWords;
         const next = typed.trim();
         const isWish =
           Boolean(live.current.wish) &&
@@ -2451,8 +2468,15 @@ interface SlashRuntime {
   wish: {
     /** Whether the host takes one. */
     wanted: () => boolean;
-    /** Ask for `query` when it is one: its row so far, and whether the menu stays for it. */
-    ask: (query: string) => { spec: SlashSpec | null; open: boolean };
+    /**
+     * Ask for `query` when it is one: its row so far, and whether the menu stays for it. A phone's
+     * sheet asks with `sheetWords` (its search field, read again when the row is chosen); while it
+     * does, the `/` in the text asks nothing.
+     */
+    ask: (
+      query: string,
+      sheetWords?: () => string,
+    ) => { spec: SlashSpec | null; open: boolean };
     waiting: () => boolean;
     drop: () => void;
   };
@@ -8638,15 +8662,18 @@ function currentBlockType(ed: Editor): (typeof BLOCK_TYPES)[number]["id"] {
 /** A labelled icon button with its name in a tooltip — the shape every menu control takes. */
 function MenuTip({
   label,
+  shortcut,
   children,
 }: {
   label: string;
+  /** Its keys, drawn after the name ("⌘B"). */
+  shortcut?: string;
   children: React.ReactElement;
 }) {
   return (
     <Tooltip>
       <TooltipTrigger render={children} />
-      <TooltipContent>{label}</TooltipContent>
+      <TooltipContent shortcut={shortcut}>{label}</TooltipContent>
     </Tooltip>
   );
 }
@@ -9439,6 +9466,603 @@ function selectedTaskLines(
   return lines;
 }
 
+/** Each mark that sits on part of the selection only (on all of it, `isActive` says so). */
+interface PartlyMarked {
+  bold: boolean;
+  italic: boolean;
+  strike: boolean;
+  highlight: boolean;
+  code: boolean;
+  link: boolean;
+}
+
+function partlyMarked(ed: Editor): PartlyMarked {
+  const { from, to, empty } = ed.state.selection;
+  const partly = (name: keyof PartlyMarked) => {
+    const type = ed.schema.marks[name];
+    return (
+      !empty &&
+      !!type &&
+      ed.state.doc.rangeHasMark(from, to, type) &&
+      !ed.isActive(name)
+    );
+  };
+  return {
+    bold: partly("bold"),
+    italic: partly("italic"),
+    strike: partly("strike"),
+    highlight: partly("highlight"),
+    code: partly("code"),
+    link: partly("link"),
+  };
+}
+
+/** Whether any mark lies in the selection: Clear formatting has something to clear. */
+function hasAnyMark(state: EditorState): boolean {
+  const { from, to, empty } = state.selection;
+  if (empty) return false;
+  return Object.values(state.schema.marks).some((type) =>
+    state.doc.rangeHasMark(from, to, type),
+  );
+}
+
+/** A highlight colour's name and swatch in More (`HIGHLIGHT_COLORS`, each on its own token). */
+const HIGHLIGHT_SWATCHES: Record<
+  HighlightColor,
+  { label: string; className: string }
+> = {
+  yellow: { label: "Yellow", className: "bg-tag-yellow-subtle" },
+  green: { label: "Green", className: "bg-tag-green-subtle" },
+  blue: { label: "Blue", className: "bg-tag-blue-subtle" },
+  purple: { label: "Purple", className: "bg-tag-purple-subtle" },
+  pink: { label: "Pink", className: "bg-tag-pink-subtle" },
+  red: { label: "Red", className: "bg-tag-red-subtle" },
+};
+
+/** What the calm bar reads of the selection (`SelectionMenu`'s editor state). */
+interface SelectionBarState {
+  bold: boolean;
+  italic: boolean;
+  strike: boolean;
+  code: boolean;
+  highlight: boolean;
+  link: boolean;
+  partly: PartlyMarked;
+  highlightColor: string;
+  marked: boolean;
+  block: string;
+  cell: boolean;
+}
+
+/** The bar's natural width: its controls side by side, whatever row they wrapped onto. */
+function naturalWidth(root: HTMLElement): number {
+  const style = getComputedStyle(root);
+  const children = [...root.children] as HTMLElement[];
+  const gap = parseFloat(style.columnGap) || 0;
+  return (
+    children.reduce(
+      (sum, child) => sum + child.getBoundingClientRect().width,
+      0,
+    ) +
+    gap * Math.max(0, children.length - 1) +
+    (parseFloat(style.paddingLeft) || 0) +
+    (parseFloat(style.paddingRight) || 0) +
+    (parseFloat(style.borderLeftWidth) || 0) +
+    (parseFloat(style.borderRightWidth) || 0)
+  );
+}
+
+/**
+ * The selection's bar over the text, calm as drawn: the host's lead, Bold, Italic, Link, Comment
+ * and the host's actions in sight, and one **More** holding Text style, Strikethrough, Highlight
+ * (its colours), Inline code, Clear formatting and the host's own rows (`bubbleMore`). More shows
+ * only what works where the selection is; a style in it that is on (or on part of the words) gives
+ * More a pressed look and says which in its name. When the bar would not fit its column, Bold,
+ * Italic, Link and Comment go into More too. Arrow keys walk the bar, ↓ (or Enter, Space) opens
+ * More, Escape closes the menu first and then leaves the bar for the words.
+ */
+function SelectionBar({
+  editor,
+  state,
+  columnWidth,
+  onPanelChange,
+  onComment,
+  hostLead,
+  hostActions,
+  tasksButton,
+  more,
+  context,
+}: {
+  editor: Editor;
+  state: SelectionBarState;
+  columnWidth: number | undefined;
+  onPanelChange: (panel: Panel | null) => void;
+  onComment?: () => void;
+  hostLead: React.ReactNode;
+  hostActions: React.ReactNode;
+  tasksButton: React.ReactNode;
+  more?: TextEditProps["bubbleMore"];
+  context: TextEditBubbleContext;
+}) {
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const [folded, setFolded] = React.useState(false);
+  const need = React.useRef(0);
+  // A new selection is measured unfolded again (its host actions may be shorter now); before the
+  // paint, so it never shows.
+  React.useLayoutEffect(() => setFolded(false), [context.text]);
+  // The bubble attaches after it draws (the plugin shows it later): measure once it has a size.
+  const [, remeasure] = React.useReducer((times: number) => times + 1, 0);
+  React.useEffect(() => {
+    const root = rootRef.current;
+    if (!root || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => remeasure());
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, []);
+  // Fold when the bar is wider than its column; measured after every draw (its words and the
+  // host's actions change with the selection), only while it is on screen.
+  React.useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root || root.getClientRects().length === 0) return;
+    if (!columnWidth) {
+      if (folded) setFolded(false);
+      return;
+    }
+    if (!folded) need.current = naturalWidth(root);
+    const next = measureFold({
+      need: need.current,
+      available: columnWidth,
+      folded,
+    });
+    if (next !== folded) setFolded(next);
+  });
+
+  const marks = MARKS.filter((mark) => allows(editor, mark.id));
+  const inSight = marks.filter(
+    (mark) => mark.id === "bold" || mark.id === "italic",
+  );
+  const linkAllowed = allows(editor, "link");
+  const blockTypes = state.cell
+    ? []
+    : BLOCK_TYPES.filter(
+        (type) =>
+          (type.id !== "diagram" || blockViewOf(editor, "mermaid")) &&
+          allows(editor, commandKind(type.id)),
+      );
+  const block = BLOCK_TYPES.find((type) => type.id === state.block);
+
+  const commentButton = onComment ? (
+    <MenuTip label="Comment">
+      <Toolbar.Button
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Comment"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={onComment}
+          >
+            <MessageSquarePlus />
+          </Button>
+        }
+      />
+    </MenuTip>
+  ) : null;
+
+  return (
+    <Toolbar.Root
+      ref={rootRef}
+      data-slot="text-edit-bubble-menu"
+      data-calm=""
+      aria-label="Selection formatting"
+      style={columnWidth ? { maxWidth: columnWidth } : undefined}
+      // A host's lead action (Edit, 34px) in a bar 46px high.
+      className={cn(MENU_SURFACE, "flex flex-wrap items-center gap-0.5 p-1.25")}
+      onKeyDown={(event) => walkBar(event, editor)}
+    >
+      {hostLead}
+      {folded ? null : (
+        <>
+          {inSight.map((mark) => {
+            const Icon = mark.icon;
+            return (
+              <MenuTip
+                key={mark.id}
+                label={mark.label}
+                shortcut={mark.shortcut}
+              >
+                <Toolbar.Button
+                  render={
+                    <Toggle
+                      pressed={state[mark.id]}
+                      onPressedChange={() => mark.run(editor)}
+                      aria-label={mark.label}
+                      className="min-w-8 px-0"
+                    >
+                      <Icon />
+                    </Toggle>
+                  }
+                />
+              </MenuTip>
+            );
+          })}
+          {linkAllowed ? (
+            <MenuTip label="Link" shortcut="⌘K">
+              <Toolbar.Button
+                render={
+                  <Toggle
+                    pressed={state.link}
+                    onPressedChange={() => onPanelChange("link")}
+                    aria-label="Link"
+                    className="min-w-8 px-0"
+                  >
+                    <LinkIcon />
+                  </Toggle>
+                }
+              />
+            </MenuTip>
+          ) : null}
+        </>
+      )}
+      {tasksButton}
+      {folded ? null : commentButton}
+      {hostActions}
+      <SelectionMore
+        editor={editor}
+        state={state}
+        folded={folded}
+        marks={marks}
+        linkAllowed={linkAllowed}
+        blockTypes={blockTypes}
+        blockLabel={block?.label ?? "Text"}
+        onPanelChange={onPanelChange}
+        onComment={onComment}
+        more={more}
+        context={context}
+      />
+    </Toolbar.Root>
+  );
+}
+
+/**
+ * Arrow keys walk the bar's buttons, the host's lead and actions among them (they are the host's
+ * own buttons, outside the toolbar's composite); Home and End go to its ends; Escape goes back to
+ * the words, the selection as it was.
+ */
+function walkBar(
+  event: React.KeyboardEvent<HTMLDivElement> & {
+    preventBaseUIHandler?: () => void;
+  },
+  editor: Editor,
+) {
+  const root = event.currentTarget;
+  if (event.defaultPrevented || !root.contains(event.target as Node)) return;
+  if (event.key === "Escape") {
+    event.preventDefault();
+    editor.view.focus();
+    return;
+  }
+  const step =
+    event.key === "ArrowRight"
+      ? 1
+      : event.key === "ArrowLeft"
+        ? -1
+        : event.key === "Home" || event.key === "End"
+          ? 0
+          : null;
+  if (step === null || event.altKey || event.metaKey || event.ctrlKey) return;
+  const items = [
+    ...root.querySelectorAll<HTMLElement>("button:not([disabled])"),
+  ].filter((item) => item.getClientRects().length > 0);
+  if (items.length === 0) return;
+  const at = items.indexOf(document.activeElement as HTMLElement);
+  const next =
+    event.key === "Home"
+      ? 0
+      : event.key === "End"
+        ? items.length - 1
+        : (at + step + items.length) % items.length;
+  event.preventDefault();
+  event.preventBaseUIHandler?.();
+  items[next]?.focus();
+}
+
+/** The bar's **More**: what the selection can also take, where it is, and the host's own rows. */
+function SelectionMore({
+  editor,
+  state,
+  folded,
+  marks,
+  linkAllowed,
+  blockTypes,
+  blockLabel,
+  onPanelChange,
+  onComment,
+  more,
+  context,
+}: {
+  editor: Editor;
+  state: SelectionBarState;
+  folded: boolean;
+  marks: readonly (typeof MARKS)[number][];
+  linkAllowed: boolean;
+  blockTypes: readonly (typeof BLOCK_TYPES)[number][];
+  blockLabel: string;
+  onPanelChange: (panel: Panel | null) => void;
+  onComment?: () => void;
+  more?: TextEditProps["bubbleMore"];
+  context: TextEditBubbleContext;
+}) {
+  const [open, setOpen] = React.useState(false);
+  // The host's rows, asked when More opens: their words are the ones selected then.
+  const [hostRows, setHostRows] = React.useState<readonly TextEditMenuItem[]>(
+    [],
+  );
+  // A row chosen hands the focus to the words (its command focuses them); Escape gives it back to
+  // More.
+  const chosen = React.useRef(false);
+  // A host row chosen: the focus goes back to the words unless the row took it somewhere.
+  const hostChosen = React.useRef(false);
+  const moreHas = (id: (typeof MARKS)[number]["id"]) =>
+    marks.some((mark) => mark.id === id);
+  const highlightAllowed = moreHas("highlight");
+  const choose = (run: () => void) => () => {
+    chosen.current = true;
+    run();
+  };
+
+  // What More holds that is on: all of the words, or part of them ("partly").
+  const on: string[] = [];
+  const say = (label: string, all: boolean, part: boolean) => {
+    if (all) on.push(label);
+    else if (part) on.push(`${label} (partly)`);
+  };
+  if (folded) {
+    say("Bold", state.bold, state.partly.bold);
+    say("Italic", state.italic, state.partly.italic);
+    say("Link", state.link, state.partly.link);
+  }
+  if (moreHas("strike"))
+    say("Strikethrough", state.strike, state.partly.strike);
+  if (highlightAllowed)
+    say("Highlight", state.highlight, state.partly.highlight);
+  if (moreHas("code")) say("Inline code", state.code, state.partly.code);
+  if (blockTypes.length > 1 && state.block !== "text") on.unshift(blockLabel);
+  // Pressed whenever its name says a style is on in it, a heading's included.
+  const styled = on.length > 0;
+
+  const markRow = (id: "bold" | "italic" | "strike" | "code") => {
+    const mark = MARKS.find((each) => each.id === id)!;
+    if (!moreHas(id)) return null;
+    const Icon = mark.icon;
+    return (
+      <DropdownMenuCheckboxItem
+        key={id}
+        checked={state[id]}
+        // Chosen, it closes More: the focus goes back to the words, as with every row here.
+        closeOnClick
+        onCheckedChange={choose(() => mark.run(editor))}
+      >
+        <Icon />
+        {mark.label}
+        {state.partly[id] ? (
+          <span className="text-xs text-muted-foreground">Partly</span>
+        ) : null}
+        <DropdownMenuShortcut>{mark.shortcut}</DropdownMenuShortcut>
+      </DropdownMenuCheckboxItem>
+    );
+  };
+
+  const groups: React.ReactNode[][] = [];
+  if (folded) {
+    const sight: React.ReactNode[] = [markRow("bold"), markRow("italic")];
+    if (linkAllowed)
+      sight.push(
+        <DropdownMenuItem
+          key="link"
+          onClick={() => {
+            chosen.current = true;
+            onPanelChange("link");
+          }}
+        >
+          <LinkIcon />
+          Link
+          <DropdownMenuShortcut>⌘K</DropdownMenuShortcut>
+        </DropdownMenuItem>,
+      );
+    if (onComment)
+      sight.push(
+        <DropdownMenuItem key="comment" onClick={choose(onComment)}>
+          <MessageSquarePlus />
+          Comment
+        </DropdownMenuItem>,
+      );
+    groups.push(sight.filter(Boolean));
+  }
+  if (blockTypes.length > 1)
+    groups.push([
+      <DropdownMenuSub key="style">
+        <DropdownMenuSubTrigger>
+          <Pilcrow />
+          Text style
+          <span className="ms-auto ps-4 text-xs text-muted-foreground">
+            {blockLabel}
+          </span>
+        </DropdownMenuSubTrigger>
+        <DropdownMenuSubContent data-text-edit-menu="" aria-label="Text style">
+          <DropdownMenuRadioGroup value={state.block}>
+            {blockTypes.map((type) => {
+              const Icon = type.icon;
+              return (
+                <DropdownMenuRadioItem
+                  key={type.id}
+                  value={type.id}
+                  onClick={choose(() => type.run(editor))}
+                >
+                  <Icon />
+                  {type.label}
+                </DropdownMenuRadioItem>
+              );
+            })}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>,
+    ]);
+  const styles: React.ReactNode[] = [markRow("strike")];
+  if (highlightAllowed) {
+    const highlightMark = MARKS.find((mark) => mark.id === "highlight")!;
+    styles.push(
+      <DropdownMenuSub key="highlight">
+        <DropdownMenuSubTrigger>
+          <Highlighter />
+          Highlight
+          <DropdownMenuShortcut>{highlightMark.shortcut}</DropdownMenuShortcut>
+        </DropdownMenuSubTrigger>
+        <DropdownMenuSubContent data-text-edit-menu="" aria-label="Highlight">
+          <DropdownMenuRadioGroup
+            value={state.highlight ? state.highlightColor : ""}
+          >
+            {HIGHLIGHT_COLORS.map((color) => (
+              <DropdownMenuRadioItem
+                key={color}
+                value={color}
+                onClick={choose(() =>
+                  editor.chain().focus().setHighlight({ color }).run(),
+                )}
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    "size-4 shrink-0 rounded-mark border border-border",
+                    HIGHLIGHT_SWATCHES[color].className,
+                  )}
+                />
+                {HIGHLIGHT_SWATCHES[color].label}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+          {state.highlight || state.partly.highlight ? (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={choose(() =>
+                  editor.chain().focus().unsetHighlight().run(),
+                )}
+              >
+                <Eraser />
+                Remove highlight
+              </DropdownMenuItem>
+            </>
+          ) : null}
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>,
+    );
+  }
+  styles.push(markRow("code"));
+  groups.push(styles.filter(Boolean));
+  if (state.marked)
+    groups.push([
+      <DropdownMenuItem
+        key="clear"
+        onClick={choose(() => editor.chain().focus().unsetAllMarks().run())}
+      >
+        <RemoveFormatting />
+        Clear formatting
+      </DropdownMenuItem>,
+    ]);
+  if (hostRows.length > 0)
+    groups.push(
+      hostRows.map((item) => (
+        <DropdownMenuItem
+          key={`host-${item.id}`}
+          variant={item.destructive ? "destructive" : "default"}
+          disabled={item.disabled}
+          onClick={() => {
+            hostChosen.current = true;
+            item.onSelect();
+          }}
+        >
+          {item.icon}
+          {item.label}
+        </DropdownMenuItem>
+      )),
+    );
+  const rows = groups.filter((group) => group.length > 0);
+  // The host's rows are asked again when More opens; here only whether there are any.
+  if (rows.length === 0 && !(more?.(context).length ?? 0)) return null;
+
+  const name = on.length
+    ? `More formatting: ${on.join(", ")}`
+    : "More formatting";
+  return (
+    <DropdownMenu
+      open={open}
+      onOpenChange={(next) => {
+        if (next) {
+          chosen.current = false;
+          hostChosen.current = false;
+          setHostRows(more?.(context) ?? []);
+        }
+        setOpen(next);
+      }}
+    >
+      <MenuTip label="More formatting">
+        <Toolbar.Button
+          render={
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={name}
+                  data-styled={styled ? "" : undefined}
+                  // A press takes the focus (the words stay drawn, held): its menu then has it, and
+                  // Escape reaches the menu rather than the text.
+                  onKeyDown={(event) => {
+                    // ↓ (or ↑) opens More from the bar, as a menu button does.
+                    if (event.key !== "ArrowDown" && event.key !== "ArrowUp")
+                      return;
+                    event.preventDefault();
+                    event.currentTarget.click();
+                  }}
+                  className="data-styled:bg-state-selected data-styled:**:[svg]:text-foreground"
+                />
+              }
+            />
+          }
+        >
+          <Ellipsis />
+        </Toolbar.Button>
+      </MenuTip>
+      <DropdownMenuContent
+        align="end"
+        sideOffset={8}
+        data-text-edit-menu=""
+        aria-label="More formatting"
+        className="w-56"
+        finalFocus={() => {
+          if (hostChosen.current) {
+            const at = document.activeElement;
+            const tookIt =
+              at instanceof HTMLElement &&
+              at !== document.body &&
+              !at.closest("[data-text-edit-menu]");
+            return tookIt ? false : editor.view.dom;
+          }
+          return !chosen.current;
+        }}
+      >
+        {rows.map((group, index) => (
+          <React.Fragment key={index}>
+            {index > 0 ? <DropdownMenuSeparator /> : null}
+            {group}
+          </React.Fragment>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function SelectionMenu({
   editor,
   panel,
@@ -9451,6 +10075,7 @@ function SelectionMenu({
   makeTask,
   bubbleActions,
   bubbleLead,
+  bubbleMore,
   docked = false,
   actionsOnly = false,
 }: {
@@ -9472,6 +10097,8 @@ function SelectionMenu({
   bubbleActions?: TextEditProps["bubbleActions"];
   /** The host's first action (`bubbleLead`), before everything else. */
   bubbleLead?: TextEditProps["bubbleLead"];
+  /** The host's rows at the end of More (`bubbleMore`); buttons after its actions on touch. */
+  bubbleMore?: TextEditProps["bubbleMore"];
   /** Drawn in the bottom dock (`toolbar="dock"` on touch), not floating over the selection. */
   docked?: boolean;
   /** The phone's action bar (`toolbar="actions"`): the host's lead, Copy, Comment, its actions. */
@@ -9487,7 +10114,7 @@ function SelectionMenu({
       // For the host's actions. From here, not read as they are drawn: a compiled component would
       // hand them the words of the selection before.
       text:
-        bubbleActions || bubbleLead
+        bubbleActions || bubbleLead || bubbleMore
           ? ed.state.doc.textBetween(
               ed.state.selection.from,
               ed.state.selection.to,
@@ -9500,6 +10127,12 @@ function SelectionMenu({
       strike: ed.isActive("strike"),
       code: ed.isActive("code"),
       highlight: ed.isActive("highlight"),
+      // What More says it holds: a style on all of the selection, or on part of it.
+      partly: partlyMarked(ed),
+      highlightColor: ed.isActive("highlight")
+        ? String(ed.getAttributes("highlight").color ?? "")
+        : "",
+      marked: hasAnyMark(ed.state),
       link: ed.isActive("link"),
       href: ed.isActive("link")
         ? String(ed.getAttributes("link").href ?? "")
@@ -9586,14 +10219,37 @@ function SelectionMenu({
       editor.chain().focus().setTextSelection(to).run();
     },
   };
-  const hostActions = bubbleActions ? (
-    <span
-      data-slot="text-edit-bubble-actions"
-      className="flex items-center gap-0.5"
-    >
-      {bubbleActions(bubbleContext)}
-    </span>
-  ) : null;
+  // On touch (the dock, the phone's bar) the host's More rows are buttons after its actions.
+  const touchMore =
+    (docked || actionsOnly || !editor.isEditable) && bubbleMore
+      ? bubbleMore(bubbleContext).map((item) => {
+          const Pressable = actionsOnly ? TextEditBarButton : Button;
+          return (
+            <Pressable
+              key={item.id}
+              variant="ghost"
+              size="sm"
+              disabled={item.disabled}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={item.onSelect}
+              className={actionsOnly ? undefined : "gap-1 px-2 text-xs"}
+            >
+              {actionsOnly ? null : item.icon}
+              {item.label}
+            </Pressable>
+          );
+        })
+      : null;
+  const hostActions =
+    bubbleActions || touchMore?.length ? (
+      <span
+        data-slot="text-edit-bubble-actions"
+        className="flex items-center gap-0.5"
+      >
+        {bubbleActions?.(bubbleContext)}
+        {touchMore}
+      </span>
+    ) : null;
   // The host's first action: before the formatting, Comment and everything else.
   const hostLead = bubbleLead ? (
     <span
@@ -9675,6 +10331,23 @@ function SelectionMenu({
         ) : null}
         {hostActions}
       </Toolbar.Root>
+    );
+
+  // Over the text: the calm bar (the lead, Bold, Italic, Link, Comment, the host's actions, More).
+  if (!docked)
+    return (
+      <SelectionBar
+        editor={editor}
+        state={state}
+        columnWidth={columnWidth}
+        onPanelChange={onPanelChange}
+        onComment={onComment}
+        hostLead={hostLead}
+        hostActions={hostActions}
+        tasksButton={tasksButton}
+        more={bubbleMore}
+        context={bubbleContext}
+      />
     );
 
   const block = BLOCK_TYPES.find((type) => type.id === state?.block);
@@ -14488,6 +15161,7 @@ export function TextEditEditor({
   bookmarks: bookmarksProp = false,
   bubbleActions,
   bubbleLead,
+  bubbleMore,
   bubblePlacement = "above",
   toolbar = "bubble",
   touchBlockMenu = "handle",
@@ -14872,26 +15546,53 @@ export function TextEditEditor({
   // The slash menu's rows: the plugin's for the typed `/query`, or — in a sheet, whose search
   // field takes the typing — filtered by that field.
   const slashFiltered = menuSheet ? sheetQuery.trim() !== "" : !!slash?.query;
-  const slashRows = React.useMemo(
-    () =>
-      !slash
-        ? []
-        : menuSheet
-          ? filterSlash(
-              allowedSlash,
-              sheetQuery,
-              editorRef.current ? inTableCell(editorRef.current.state) : false,
-              slashActions,
-              menuLg,
-            )
-          : slash.items,
-    [slash, menuSheet, sheetQuery, allowedSlash, slashActions, menuLg],
-  );
+  // In a sheet the wish is asked for the field's words, under the same conditions as after `/`.
+  const sheetQueryRef = React.useRef(sheetQuery);
+  sheetQueryRef.current = sheetQuery;
+  const [, sheetAsked] = React.useReducer((times: number) => times + 1, 0);
+  const slashOpen = slash !== null;
+  React.useEffect(() => {
+    if (!menuSheet || !slashOpen || !slashWish) return;
+    wish.ask(sheetQuery, () => sheetQueryRef.current);
+    // Draw what the wish is doing now (waiting for its answer, or not asked).
+    sheetAsked();
+  }, [menuSheet, slashOpen, slashWish, sheetQuery, wish]);
+  const sheetWishWords =
+    sheetQuery.trim().split(/\s+/).filter(Boolean).length >= WISH_WORDS;
+  const slashRows = React.useMemo(() => {
+    if (!slash) return [];
+    if (!menuSheet) return slash.items;
+    const matches = filterSlash(
+      allowedSlash,
+      sheetQuery,
+      editorRef.current ? inTableCell(editorRef.current.state) : false,
+      slashActions,
+      menuLg,
+    );
+    // The wish's row under the matches, or alone: only the answer for the words in the field (an
+    // answer for words since changed would act on the wrong wish).
+    const shown = slash.items.find((spec) => spec.id === "wish");
+    const wished =
+      sheetWishWords && shown && WISH_FOR.get(shown) === sheetQuery.trim()
+        ? shown
+        : undefined;
+    return wished ? [...matches, wished] : matches;
+  }, [
+    slash,
+    menuSheet,
+    sheetQuery,
+    sheetWishWords,
+    allowedSlash,
+    slashActions,
+    menuLg,
+  ]);
+  // The rows the menu shows besides a wish: "No results" only once the wish has answered nothing.
+  const slashMatches = menuSheet ? slashRows : (slash?.items ?? []);
   const wishAlone =
     slash !== null &&
-    (slash.items.length === 0
+    (slashMatches.length === 0
       ? wish.waiting()
-      : slash.items.every((spec) => spec.id === "wish"));
+      : slashMatches.every((spec) => spec.id === "wish"));
   // A sheet's search starts empty each time a menu opens.
   const menuOpen = slash !== null || mentionMenu !== null;
   React.useEffect(() => {
@@ -18113,6 +18814,7 @@ export function TextEditEditor({
             makeTask={onMakeTask ? () => makeTaskRef.current : undefined}
             bubbleActions={bubbleActions}
             bubbleLead={bubbleLead}
+            bubbleMore={bubbleMore}
             actionsOnly={actionsBar && panel === null && !caretInLink}
           />
         </BubbleMenu>
@@ -18133,6 +18835,7 @@ export function TextEditEditor({
             makeTask={onMakeTask ? () => makeTaskRef.current : undefined}
             bubbleActions={bubbleActions}
             bubbleLead={bubbleLead}
+            bubbleMore={bubbleMore}
             docked
           />
         </SelectionDock>
@@ -18164,7 +18867,10 @@ export function TextEditEditor({
             const ed = editorRef.current;
             if (ed && !ed.isDestroyed) exitSuggestion(ed.view, SLASH_KEY);
           }}
-          loading={slash.items.length === 0 && wish.waiting()}
+          loading={
+            (menuSheet ? slashRows.length : slash.items.length) === 0 &&
+            wish.waiting()
+          }
           searchPlaceholder="Search blocks"
           anchor={slash.rect}
           floatingSafeArea={floatingSafeArea}

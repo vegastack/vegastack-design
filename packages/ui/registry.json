@@ -737,7 +737,7 @@
         "@vegastack/design@^0.61.0",
         "@vegastack/design-tokens@^0.61.1"
       ],
-      "registryDependencies": ["@vegastack/skeleton"],
+      "registryDependencies": ["@vegastack/button", "@vegastack/skeleton"],
       "files": [
         {
           "path": "packages/ui/registry/ui/mermaid-block.tsx",
