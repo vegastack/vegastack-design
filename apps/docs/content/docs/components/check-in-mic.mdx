@@ -30,10 +30,12 @@ import { CheckInMic } from "@/components/ui/check-in-mic";
 ```
 
 `CheckInMic` is the one large mic of a check-in, 64px on the web. At rest it is the primary mic with
-"Tap to speak" and a keyboard switch under it. While it listens it is a stop square on the
-destructive colour with two soft rings that grow and shrink with the voice and vanish at silence;
-the words show above it, settled ones in the text colour and the ones not yet settled in muted
-ink, with "0:07 · Tap to stop and send" under it. It never draws bars.
+"Tap to speak" and a keyboard switch under it. Behind it stand three soft lights in the hero colours:
+quiet at rest, rising with the voice while it listens, a little later each so the light breathes
+instead of blinking, and a slow breath while it connects or the last words settle. They say that it
+hears you, so no word does. While it listens the mic is a stop square on the destructive colour; the
+words show above it, settled ones in the text colour and the ones not yet settled in muted ink, with
+"0:07 · Tap to stop and send" under it. It never draws bars or rings.
 
 It draws and never captures audio: the host records, sends the audio to its speech service, and
 moves `state`, `level`, `elapsedMs` and the words. The phone draws the same mic at 72px.
@@ -61,7 +63,8 @@ moves `state`, `level`, `elapsedMs` and the words. The phone draws the same mic 
 
 ### Listening
 
-Before the first word, "Listening" stands above the mic.
+Before the first word only the lights say it listens. Under reduced motion they don't move: they
+brighten a little with the voice, and "Listening" stands above the mic. It is announced either way.
 
 <ComponentPreview
   name="checkInMicListening"
@@ -91,17 +94,16 @@ The last words settle; the loader stands on the same red.
   file="components/preview/check-in-mic.tsx"
 />
 
-### The rings
+### The lights
 
-The two rings sit at 11% and 23% of the mic (7px and 15px at 64px), in the destructive colour at
-16% and 7%, spread by `level`. They follow the level through a short transition, never a loop, so
-with the system set to reduce motion they change without the transition and still show the level.
-
-### The glow
-
-A soft blue-to-violet light rises from under the mic: 45% at rest, 90% while it listens, eased on
-`duration-layout`. It is decorative, sits behind everything in the mic, and is dropped in forced
-colours and print. Under reduced motion it changes without the fade.
+Three soft rounds of `hero-a`, `hero-b` and `hero-c` stand along the bottom, behind everything in the
+mic. Louder, they rise and grow: each follows the voice up fast and back down slowly, the second and
+third a little later than the first (90, 140 and 190ms up; 420, 540 and 680ms down), so the light
+breathes instead of blinking. Quiet, they rest at about half strength and never go dark or grey. While
+it connects or the last words settle they breathe slowly (2.4 to 3.4s), for as long as the spinner
+turns. One frame loop writes their transform and opacity while it isn't at rest; nothing re-renders.
+They are decorative and dropped in forced colours and print. Under reduced motion they never move:
+they brighten a little with the voice.
 
 ## API Reference
 

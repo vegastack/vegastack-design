@@ -11391,7 +11391,7 @@
       "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Check-in Mic",
-      "summary": "The large mic of a check-in: 64px, primary at rest with Tap to speak and a keyboard switch; while it listens a stop square with two rings that follow the voice, the words above it as they come and the time under it.",
+      "summary": "The large mic of a check-in: 64px, primary at rest with Tap to speak and a keyboard switch, over three soft lights that rise with the voice and breathe while it thinks; while it listens a stop square, the words above it as they come and the time under it.",
       "status": "stable",
       "since": "0.165.0",
       "family": "chat",
@@ -11471,7 +11471,7 @@
         "mechanisms": ["transition"],
         "reducedMotion": {
           "status": "modeled",
-          "rationale": "The rings follow the level on duration-quick, which is 0ms under reduced motion, so they change without the transition and still show the level; the spinner is Spinner's."
+          "rationale": "Under reduced motion the lights never move: they only brighten a little with the level, and Listening stands above the mic before the first word; the spinner is Spinner's."
         }
       },
       "engines": [],
@@ -11503,7 +11503,6 @@
               "values": [
                 "check-in-mic",
                 "check-in-mic-button",
-                "check-in-mic-glow",
                 "check-in-mic-hint",
                 "check-in-mic-interim",
                 "check-in-mic-keyboard",
@@ -11515,7 +11514,7 @@
               "values": []
             }
           ],
-          "cssVariables": ["--mic-level"]
+          "cssVariables": []
         }
       }
     },
