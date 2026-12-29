@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.223.0 sha256-MDoCD/1Dpp9BkAk4WbGa4UgGocPo6KTkTz3sVurrMp4=
+// @vegastack filter-builder@0.223.0 sha256-d7ER2ZfnDetn/iBMflHsciR4QZLhnlrHElo32y724ZE=
 
 "use client";
 
@@ -2420,7 +2420,10 @@ export function DateValueEditor<V>({
           // The count's own box, without − and +, so "Next N days" beside it reads whole in a
           // group's narrower value (arrow keys still step it).
           hideControls
-          className="w-12 shrink-0"
+          // The condition list's one row height (28px, TBH-5) and an Input's ground (none of its
+          // own: a group's tile shows through), as the text value beside it.
+          className="h-7 w-12 shrink-0 bg-transparent pointer-coarse:h-11"
+          inputClassName="text-sm pointer-coarse:text-base"
           value={relative?.days ?? 7}
           onValueChange={(days) =>
             commit({ relative: mode, days: Math.max(1, days ?? 1) })

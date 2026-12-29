@@ -1,4 +1,4 @@
-// @vegastack date-picker@0.221.0 sha256-lBRot0YpXazy0dfrSw1PwHIWclbktScgpqliA647yeo=
+// @vegastack date-picker@0.221.0 sha256-kVfX+7aWUr/7ppQmwFxshW74N31s4J5ndXRV+2d0YWg=
 
 "use client";
 
@@ -26,6 +26,8 @@ import {
   X,
 } from "lucide-react";
 import { Field as FieldPrimitive } from "@base-ui/react/field";
+import type { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
+import type { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { cn, mergeRefs } from "@vegastack/design";
 import { fieldTriggerClasses } from "@/lib/field-trigger";
 import { loadPart } from "@/lib/load-part";
@@ -674,6 +676,45 @@ const FLAT_TRIGGER =
   "border-transparent bg-transparent shadow-none hover:border-transparent data-flat:aria-expanded:bg-none dark:border-transparent dark:bg-transparent dark:hover:border-transparent";
 
 /**
+ * A phone sheet's open-change reasons, told as the popover's that `onOpenChange` promises: a
+ * swipe down is a press outside, a system back (`close-watcher`, Android's Back) is Escape. Every
+ * drawer reason is named here, so a new one is a type error, not a reason the host never heard of.
+ */
+function popoverReason(
+  reason: DrawerPrimitive.Root.ChangeEventReason,
+): PopoverPrimitive.Root.ChangeEventReason {
+  switch (reason) {
+    case "swipe":
+      return "outside-press";
+    case "close-watcher":
+      return "escape-key";
+    case "trigger-press":
+    case "outside-press":
+    case "escape-key":
+    case "close-press":
+    case "focus-out":
+    case "imperative-action":
+    case "none":
+      return reason;
+    default:
+      return reason satisfies never;
+  }
+}
+
+/**
+ * The drawer's own event details with the popover's reason in front: the original object stays
+ * underneath, so its live state (`isCanceled`) and `cancel()` still work on it.
+ */
+function asPopoverDetails(
+  details: DrawerPrimitive.Root.ChangeEventDetails,
+): PopoverPrimitive.Root.ChangeEventDetails {
+  const reason = popoverReason(details.reason);
+  return Object.create(details, {
+    reason: { value: reason, enumerable: true },
+  }) as PopoverPrimitive.Root.ChangeEventDetails;
+}
+
+/**
  * `DatePicker` — pick a single date. Renders an outline `Button` showing the formatted date (or the
  * placeholder), opening a `Calendar` in a `Popover`. Selecting a day fires `onValueChange` and
  * closes the popover. Add `presets` for a Today / Tomorrow quick rail.
@@ -915,14 +956,8 @@ export function DatePicker({
       <Drawer
         showSwipeHandle
         open={open}
-        // The sheet's own reasons, told as the popover's: a swipe down is a dismissal, as a press
-        // outside is.
         onOpenChange={(next, details) =>
-          setOpen(next, {
-            ...details,
-            reason:
-              details.reason === "swipe" ? "outside-press" : details.reason,
-          } as unknown as Parameters<typeof setOpen>[1])
+          setOpen(next, asPopoverDetails(details))
         }
       >
         <FieldPrimitive.Control
