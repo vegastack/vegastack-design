@@ -9,6 +9,22 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.227.0] — December 29, 2026
+
+<!-- assembled from 1 changeset: f760b7471c2f -->
+
+### 🔧 Changed components
+
+- Check-in Mic: three soft lights move with your voice
+
+  - `CheckInMic` stands over three soft lights in the hero colours instead of two rings, a glow and the word "Listening". They are quiet at rest, rise with the voice while it listens (each a little later than the one before, so the light breathes) and breathe slowly while it connects or the last words settle.
+  - Under reduced motion the lights don't move, they only brighten a little with the voice, and "Listening" stands above the mic before the first word. "Listening" is announced either way.
+    [`100ecb3`](https://github.com/VegaStack/vegastack-design/commit/100ecb3)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.226.0 → 0.227.0.
+
 ## [0.226.0] — December 29, 2026
 
 <!-- assembled from 1 changeset: 18d01ae89e8f -->

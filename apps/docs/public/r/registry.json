@@ -23438,8 +23438,8 @@
       "meta": {
         "whenToUse": "A check-in or a Log activity sheet where speaking is the first way in: the one large mic with the words above it.",
         "whenNotToUse": "A composer's small mic (ComposerMic in composer), or recording a meeting (the recorder).",
-        "version": "0.226.0",
-        "integrity": "sha256-VGIcGylOJs0K8v/FI3DxVjxXPrXIGWv/BCvsaqwudKE="
+        "version": "0.227.0",
+        "integrity": "sha256-DD9/JUj888XcvarbFVlgwY9ihUcJxigDXQ70H/Krpw0="
       }
     },
     {
