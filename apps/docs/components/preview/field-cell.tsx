@@ -289,6 +289,12 @@ export function fieldCellProperties(): ReactNode {
         />
         <SavedProperty label="Phone" type="phone" initial={null} />
         <SavedProperty
+          label="Address"
+          type="address"
+          initial={{ lines: ["14 Canal Road"], country: "IN" }}
+          config={{ defaultCountry: "IN" }}
+        />
+        <SavedProperty
           label="Website"
           type="url"
           initial="https://example.com"

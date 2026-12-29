@@ -8,12 +8,14 @@ import {
   ChevronDown,
   CircleDot,
   Hash,
+  ListChecks,
   ListFilter,
   Plus,
   Table2,
   Type,
 } from "lucide-react";
 import { DOCKED_BAR_FRAME, Wrapper } from "./wrapper";
+import { SearchInput } from "@/components/ui/search-input";
 // Copied INTO apps/docs via `shadcn add @vegastack/data-grid` (dogfoods the registry) → auto-scanned.
 import {
   DataGrid,
@@ -32,6 +34,12 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox";
 import { InlineChip } from "@/components/ui/inline-chip";
+import {
+  type FieldConfig,
+  FieldCellDisplay,
+  FieldCellEditor,
+} from "@/components/ui/field-cell";
+import { floatingCellEditorSize } from "@/components/ui/floating-cell-editor";
 import {
   DropdownMenuCheckboxItem,
   DropdownMenuItem,
@@ -1232,11 +1240,30 @@ const COMPANIES: Record<string, string> = {
   "Halo Hotels": "7 days",
   "North Pier": "30 days",
 };
-const ORDERS = [
-  { id: "1", item: "Pendant lights", company: "Halo Hotels" },
-  { id: "2", item: "Oak desk", company: "Acme Studio" },
-  { id: "3", item: "Wool rugs", company: "" },
-];
+const ORDERS: { id: string; item: string; company: string; rooms: string[] }[] =
+  [
+    {
+      id: "1",
+      item: "Pendant lights",
+      company: "Halo Hotels",
+      rooms: ["lobby"],
+    },
+    {
+      id: "2",
+      item: "Oak desk",
+      company: "Acme Studio",
+      rooms: ["lobby", "terrace"],
+    },
+    { id: "3", item: "Wool rugs", company: "", rooms: [] },
+  ];
+const ROOMS: FieldConfig = {
+  options: [
+    { id: "lobby", label: "Lobby", hue: "blue" },
+    { id: "guest", label: "Guest rooms", hue: "green" },
+    { id: "meeting", label: "Meeting rooms", hue: "orange" },
+    { id: "terrace", label: "Terrace", hue: "cyan" },
+  ],
+};
 type Order = (typeof ORDERS)[number];
 const COMPANY_GLYPH = (
   <Building2 aria-hidden data-icon-tone="" className="text-tag-orange-text" />
@@ -1285,8 +1312,18 @@ function CompanyEditor({
 /** A link to another table's rows, and a field shown from there. */
 export function dataGridLinkedFields(): ReactNode {
   const [orders, setOrders] = useState(ORDERS);
+  // A search over the rows marks its words in the text cells (`highlight`).
+  const [query, setQuery] = useState("");
   const columns: DataGridColumn<Order>[] = [
-    { key: "item", header: "Item", icon: <Type />, width: 180 },
+    {
+      key: "item",
+      header: "Item",
+      icon: <Type />,
+      width: 180,
+      render: (order) => (
+        <FieldCellDisplay variant="cell" type="text" value={order.item} />
+      ),
+    },
     {
       key: "company",
       header: "Company",
@@ -1314,6 +1351,44 @@ export function dataGridLinkedFields(): ReactNode {
       },
     },
     {
+      key: "rooms",
+      header: "Rooms",
+      icon: <ListChecks />,
+      width: 220,
+      render: (order) => (
+        <FieldCellDisplay
+          variant="cell"
+          type="multi_choice"
+          value={order.rooms}
+          config={ROOMS}
+        />
+      ),
+      editable: {
+        type: "custom",
+        floating: { size: floatingCellEditorSize("multi_choice") },
+        render: ({ row, commit, cancel }) => (
+          <FieldCellEditor
+            variant="cell"
+            type="multi_choice"
+            label="Rooms"
+            value={row.rooms}
+            config={ROOMS}
+            onCommit={(next) => {
+              setOrders((now) =>
+                now.map((order) =>
+                  order.id === row.id
+                    ? { ...order, rooms: (next as string[] | null) ?? [] }
+                    : order,
+                ),
+              );
+              commit(row.rooms.join(","));
+            }}
+            onCancel={cancel}
+          />
+        ),
+      },
+    },
+    {
       key: "lead",
       header: "Lead time",
       icon: <Hash />,
@@ -1329,10 +1404,18 @@ export function dataGridLinkedFields(): ReactNode {
   ];
   return (
     <Wrapper className="block">
+      <SearchInput
+        aria-label="Search orders"
+        placeholder="Search orders"
+        className="mb-3 max-w-60"
+        value={query}
+        onValueChange={setQuery}
+      />
       <DataGrid<Order>
         aria-label="Orders"
         columns={columns}
         data={orders}
+        highlight={query}
         getRowId={(order) => order.id}
         editing="floating"
         columnPicker={false}

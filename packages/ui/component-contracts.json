@@ -17924,6 +17924,10 @@
               "values": [""]
             },
             {
+              "name": "data-flat",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": ["combobox-chips"]
             }
@@ -22945,6 +22949,15 @@
             "status": "not-applicable",
             "rationale": "A plain function; renders nothing."
           }
+        },
+        {
+          "name": "DatePickerAction",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/date-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -23030,7 +23043,10 @@
         "@vegastack/toggle-group",
         "@vegastack/field-trigger",
         "@vegastack/load-part",
-        "@vegastack/list-error"
+        "@vegastack/list-error",
+        "@vegastack/drawer",
+        "@vegastack/use-media-query",
+        "@vegastack/page-layout"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -23083,8 +23099,12 @@
               "name": "data-slot",
               "values": [
                 "date-picker",
+                "date-picker-action",
                 "date-picker-clear",
                 "date-picker-content",
+                "date-picker-sheet",
+                "date-picker-sheet-body",
+                "date-picker-sheet-clear",
                 "date-picker-trigger"
               ]
             },
@@ -25867,6 +25887,24 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "DrawerBack",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/drawer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DrawerBackProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/drawer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -26162,6 +26200,19 @@
             {
               "name": "data-slot",
               "values": ["drawer-section-description"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "DrawerBack": {
+          "attributes": [
+            {
+              "name": "data-drawer-back",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["drawer-action"]
             }
           ],
           "cssVariables": []
@@ -28737,7 +28788,10 @@
         "@vegastack/phone-input",
         "@vegastack/contact-values",
         "@vegastack/select",
-        "@vegastack/floating-cell-editor"
+        "@vegastack/floating-cell-editor",
+        "@vegastack/drawer",
+        "@vegastack/use-media-query",
+        "@vegastack/page-layout"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -30856,6 +30910,10 @@
         },
         "DateValueEditor": {
           "attributes": [
+            {
+              "name": "data-kind",
+              "values": []
+            },
             {
               "name": "data-slot",
               "values": ["filter-date-editor", "filter-date-range-editor"]
@@ -37729,6 +37787,15 @@
         {
           "name": "FilterBuilderHeadContext",
           "kind": "component-constant",
+          "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "useKeyedHighlight",
+          "kind": "hook",
           "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
           "ref": {
             "status": "not-applicable",
@@ -53017,6 +53084,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "useWeekStart",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/relative-time.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -67670,6 +67746,33 @@
         {
           "name": "useTextLines",
           "kind": "hook",
+          "source": "packages/ui/registry/ui/truncated-text.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "TextHighlightProvider",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/truncated-text.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "useTextHighlight",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/truncated-text.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "highlightText",
+          "kind": "function",
           "source": "packages/ui/registry/ui/truncated-text.tsx",
           "ref": {
             "status": "not-applicable",
@@ -91583,6 +91686,24 @@
         },
         {
           "name": "checkMarkClasses",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/panel-row.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "TEN_ROWS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/panel-row.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "tenRows",
           "kind": "constant",
           "source": "packages/ui/registry/lib/panel-row.ts",
           "ref": {

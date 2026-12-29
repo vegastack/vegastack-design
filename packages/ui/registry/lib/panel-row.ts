@@ -1,4 +1,4 @@
-// @vegastack panel-row@0.219.0 sha256-0n0PtPjUsSPfpdgIvhjdrzj2+zwZPm3VSIukiRVCs1o=
+// @vegastack panel-row@0.219.0 sha256-FdgrmfDaDrUH42ASGxY5U9y5mPfUgoJyfWNASA6IxHU=
 
 /**
  * panel-row — the ONE row of a panel that is made of rows: a menu's 28px line, for a popover whose
@@ -54,3 +54,16 @@ export const checkMarkClasses =
 /** The field in it: the rows' own size of words, and only the caret for a focus cue. */
 export const panelSearchFieldClasses =
   "h-full min-h-6 w-full min-w-0 flex-1 bg-transparent text-sm text-foreground outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50";
+
+/**
+ * Ten whole rows, then the list scrolls (TBH-7): 28px rows (44 under a finger) and the hairlines
+ * between them (`--list-dividers`, 1px and 5px on each side), so no row is cut in half at the end.
+ */
+export const TEN_ROWS =
+  "max-h-[calc(17.5rem+var(--list-dividers,0)*0.6875rem)] pointer-coarse:max-h-[calc(27.5rem+var(--list-dividers,0)*0.6875rem)]";
+
+/** The style that tells `TEN_ROWS` how many hairlines stand among the first ten rows. */
+export const tenRows = (
+  dividers: number,
+): Record<"--list-dividers", number> | undefined =>
+  dividers > 0 ? { "--list-dividers": dividers } : undefined;

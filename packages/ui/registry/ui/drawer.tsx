@@ -1,4 +1,4 @@
-// @vegastack drawer@0.223.1 sha256-B62pEcok3KdSEvAp7OL8YckKx+FE0n5PAlJ/JFm1XCc=
+// @vegastack drawer@0.223.1 sha256-r3CzpgNh3Xjnk6smGvC5vEpVikP+hntepcBPULYiliI=
 
 "use client";
 
@@ -17,7 +17,7 @@ import { useScrollTabStop } from "@/components/ui/use-overflow";
 import { Button } from "@/components/ui/button";
 import type { ConfirmOptions } from "@/components/ui/confirm-dialog";
 import { SectionHeader } from "@/components/ui/section-header";
-import { XIcon } from "lucide-react";
+import { ChevronLeft, XIcon } from "lucide-react";
 
 type DrawerContextProps = {
   flush: boolean;
@@ -908,3 +908,65 @@ export {
   DrawerSectionLabel,
   DrawerSectionDescription,
 };
+
+/** Props accepted by `DrawerBack`. */
+export interface DrawerBackProps {
+  /** Goes back a page inside the sheet. */
+  onBack: () => void;
+  /** The button's name. @default "Back" */
+  label?: string;
+  /** @default undefined */
+  className?: string;
+  /** The button's slot, for a part that finds its own ‹ by it. @default "drawer-back" */
+  "data-slot"?: string;
+}
+
+/**
+ * `DrawerBack` — a phone sheet's ‹ for a page opened from another: the ×'s place, size and ink,
+ * on the title's first line. Put it first in a `DrawerHeader` whose `DrawerContent` has
+ * `showCloseButton={false}`, and give that header `className="[--start:3.25rem]"` so the title
+ * stays centred.
+ *
+ * @example
+ * <DrawerContent showCloseButton={false}>
+ *   <DrawerHeader className="[--start:3.25rem]">
+ *     <DrawerBack onBack={() => setPage("main")} />
+ *     <DrawerTitle>Status</DrawerTitle>
+ *   </DrawerHeader>
+ * </DrawerContent>
+ */
+export function DrawerBack({
+  onBack,
+  label = "Back",
+  className,
+  "data-slot": slot = "drawer-back",
+}: DrawerBackProps) {
+  return (
+    // In the ×'s column, across from the action. The header keeps its title column for
+    // everything but an action, so this one is an action too.
+    <div
+      data-slot="drawer-action"
+      data-drawer-back=""
+      className={cn(
+        "col-start-1 row-span-2 row-start-1 -mt-3 -mb-10 flex h-13 items-center self-start justify-self-start ps-1",
+        className,
+      )}
+    >
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={label}
+        data-slot={slot}
+        onClick={onBack}
+        className="size-11 rounded-full"
+      >
+        {/* The ×'s size and ink: one weight for the head's start control on every page. */}
+        {/* Mirrored in a right-to-left page, where back points the other way. */}
+        <ChevronLeft
+          aria-hidden
+          className="size-5 text-foreground rtl:rotate-180"
+        />
+      </Button>
+    </div>
+  );
+}

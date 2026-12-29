@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.223.1 sha256-2Ccotk7sQecpnU7lEJvRk579Mr5m6JSxvXisYRIYJgY=
+// @vegastack field-cell@0.223.1 sha256-NwbQfgwqjLP0HoLw3eyJU0kyZ6lgI0e7hxcSmgngcVw=
 
 "use client";
 
@@ -96,8 +96,20 @@ import { Textarea } from "@/components/ui/textarea";
 import { Thumbnail } from "@/components/ui/thumbnail";
 import { toast } from "@/components/ui/toast";
 import {
+  Drawer,
+  DrawerAction,
+  DrawerBody,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
+import { useMediaQuery } from "@/components/ui/use-media-query";
+import { layoutTierQuery } from "@/lib/page-layout";
+import {
+  highlightText,
   TruncatedText,
   TruncationFocusProvider,
+  useTextHighlight,
   useTextLines,
   useTruncationFocusable,
 } from "@/components/ui/truncated-text";
@@ -962,9 +974,17 @@ function CellChoices({
   React.useLayoutEffect(() => {
     const node = line.current;
     if (!node) return;
+    // The room the last fit was for, and the cell's own width then.
+    let last: { room: number; cell: number } | null = null;
     return observeChoiceLine(node, () => {
       const room = node.clientWidth;
       if (room === 0) return;
+      // Less room in a cell of the same width is the room its × takes on hover or as the current
+      // cell: the value stays as it was drawn, the × over its end (a hover never redraws it).
+      const cell =
+        node.closest<HTMLElement>('td, [role="gridcell"]')?.clientWidth ?? 0;
+      if (last && room < last.room && cell === last.cell && cell > 0) return;
+      last = { room, cell };
       const widths = Array.from(
         node.querySelectorAll<HTMLElement>("[data-choice]"),
         (badge) => {
@@ -1028,9 +1048,16 @@ function CellChoices({
           tabIndex={tabIndex}
         />
       )}
-      {/* Kept at their own width, off the line: a wider column knows at once how many more fit. */}
+      {/* Kept at their own width, in the line's flow but shrunk away (its -ms-1 takes back the
+          line's gap before it): they count in how wide the
+          line would like to be, so a line that shows fewer than all of them still reaches the
+          room the cell has, and a wider column or a closed editor knows at once how many fit. */}
       {rest.length > 0 ? (
-        <span aria-hidden className="invisible absolute start-0 flex">
+        <span
+          aria-hidden
+          data-slot="field-cell-choices-rest"
+          className="invisible -ms-1 flex h-0 min-w-0 shrink-[99999] overflow-hidden"
+        >
           {rest.map((option, i) => badge(option, shown + i))}
         </span>
       ) : null}
@@ -1409,6 +1436,8 @@ export function FieldCellDisplay({
   const numbers = useNumberFormat();
   const contact = useContactKit(CONTACT_TYPES.has(type));
   const lines = useTextLines();
+  // A grid's search marks its words in a text cell (`DataGrid highlight`).
+  const highlight = useTextHighlight();
   const cell = variant === "cell";
   // Inside a grid the cell is the tab stop (`TruncationFocusProvider focusable={false}`); a
   // standalone display's checkbox and links are reachable themselves.
@@ -1475,7 +1504,11 @@ export function FieldCellDisplay({
       if (cell && lines > 1)
         return root(
           <TruncatedText className="min-h-5 whitespace-pre-wrap wrap-anywhere">
-            {type === "long_text" ? <WrappedMarkdown text={value} /> : value}
+            {type === "long_text" ? (
+              <WrappedMarkdown text={value} />
+            ) : (
+              highlightText(value, highlight)
+            )}
           </TruncatedText>,
           "h-auto items-start",
         );
@@ -1491,7 +1524,9 @@ export function FieldCellDisplay({
         type === "long_text"
           ? firstLineText(value, resolver)
           : value.split("\n")[0]!;
-      return root(<TruncatedText>{firstLine}</TruncatedText>);
+      return root(
+        <TruncatedText>{highlightText(firstLine, highlight)}</TruncatedText>,
+      );
     }
     case "number":
     case "currency":
@@ -2288,6 +2323,8 @@ export function FieldInput({
           size={variant === "cell" ? "sm" : "default"}
           variant={variant === "cell" ? "ghost" : "outline"}
           flat={variant === "cell"}
+          // cell390: on a phone the calendar is a sheet named by the field, with Clear.
+          phoneSheet
           clearable
           className={className}
           value={
@@ -3362,6 +3399,10 @@ function FieldCellEditorBody({
   const root = React.useRef<HTMLSpanElement | null>(null);
   const longText = React.useRef<TextEditHandle | null>(null);
   const addressForm = React.useRef<HTMLDivElement | null>(null);
+  // cell390: on a phone (its width and a finger) the address form is a sheet, as a calendar is.
+  const phoneWindow = useMediaQuery(layoutTierQuery(undefined, "tablet"));
+  const finger = useMediaQuery("(pointer: coarse)");
+  const sheet = phoneWindow && finger;
   const longTextLimitId = React.useId();
   const commit = (next: FieldValue, move?: EditableCellMove) => {
     if (done.current) return;
@@ -3636,6 +3677,79 @@ function FieldCellEditorBody({
       if (JSON.stringify(next) === JSON.stringify(value ?? null)) cancel();
       else commit(next);
     };
+    const addressKeys = (event: React.KeyboardEvent<HTMLDivElement>) => {
+      if (event.key !== "Enter" || event.defaultPrevented) return;
+      // IME composition never commits: the key stays with the input.
+      if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+      // Enter with the country list open picks the country; the edit goes on. The list is
+      // portalled, but its keys bubble here through React.
+      const target = event.target as Element;
+      if (
+        target.getAttribute("aria-expanded") === "true" ||
+        target.closest('[role="listbox"], [role="option"]')
+      )
+        return;
+      // Only from the form's own fields: Enter on a button (the sheet's Clear, its ×) is the
+      // button's.
+      if (!(target instanceof HTMLInputElement)) return;
+      event.preventDefault();
+      finishAddress();
+    };
+    const addressForm_ = contact ? (
+      <contact.AddressFieldInput
+        value={address}
+        defaultCountry={config.defaultCountry}
+        onChange={setDraft}
+      />
+    ) : null;
+    if (sheet)
+      // cell390: ×, the field's name and Clear over the form. Closing saves, as a press outside the
+      // popover does; Escape cancels; Clear empties the field.
+      return (
+        <span
+          ref={root}
+          data-slot="field-cell-editor"
+          data-type={type}
+          className="relative flex min-w-0 flex-1 items-center"
+        >
+          <span className="min-w-0 truncate">
+            {address && contact ? <contact.AddressText value={address} /> : ""}
+          </span>
+          <Drawer
+            open
+            showSwipeHandle
+            onOpenChange={(open, details) => {
+              if (open) return;
+              if (details?.reason === "escape-key") return cancel();
+              finishAddress();
+            }}
+          >
+            <DrawerContent
+              ref={addressForm}
+              showCloseButton
+              data-slot="field-cell-address-sheet"
+              onKeyDown={addressKeys}
+            >
+              <DrawerHeader>
+                <DrawerTitle>{label}</DrawerTitle>
+                {value != null ? (
+                  <DrawerAction>
+                    <Button
+                      variant="ghost"
+                      data-slot="field-cell-address-clear"
+                      className="h-11 px-3 text-base font-normal"
+                      onClick={() => commit(null)}
+                    >
+                      Clear
+                    </Button>
+                  </DrawerAction>
+                ) : null}
+              </DrawerHeader>
+              <DrawerBody>{addressForm_}</DrawerBody>
+            </DrawerContent>
+          </Drawer>
+        </span>
+      );
     return (
       <Popover
         open
@@ -3698,29 +3812,9 @@ function FieldCellEditorBody({
           align={cell ? "end" : "start"}
           size="lg"
           className={cell ? "w-81" : undefined}
-          onKeyDown={(event) => {
-            if (event.key !== "Enter" || event.defaultPrevented) return;
-            // IME composition never commits: the key stays with the input.
-            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-            // Enter with the country list open picks the country; the edit goes on. The list is
-            // portalled, but its keys bubble here through React.
-            const target = event.target as Element;
-            if (
-              target.getAttribute("aria-expanded") === "true" ||
-              target.closest('[role="listbox"], [role="option"]')
-            )
-              return;
-            event.preventDefault();
-            finishAddress();
-          }}
+          onKeyDown={addressKeys}
         >
-          {contact ? (
-            <contact.AddressFieldInput
-              value={address}
-              defaultCountry={config.defaultCountry}
-              onChange={setDraft}
-            />
-          ) : null}
+          {addressForm_}
         </PopoverContent>
       </Popover>
     );
@@ -3880,9 +3974,14 @@ function FieldCellEditorBody({
           else refuse();
         } else if (event.key === "Tab") {
           // Tab commits and moves across. Inside a date-time's popup it steps between the calendar
-          // and the time instead (the popup is portaled: outside the editor's own DOM).
+          // and the time instead, and inside a phone's date sheet between its controls (both are
+          // portaled: outside the editor's own DOM).
           if (
-            type === "datetime" &&
+            (type === "datetime" ||
+              (type === "date" &&
+                (event.target as Element).closest?.(
+                  '[data-slot="date-picker-sheet"]',
+                ))) &&
             !event.currentTarget.contains(event.target as Node)
           )
             return;
@@ -3991,6 +4090,8 @@ function FieldCellEditorBody({
           // A cell's floating editor has that × itself.
           clearable={!cellClear}
           calendarProps={{ required: true }}
+          // cell390: on a phone the calendar is a sheet named by the field, with Clear.
+          phoneSheet
           renderValue={cell ? () => cellMoment : undefined}
           // Figures as wide as the resting cell's: the text keeps its width too.
           className={cn("w-full tabular-nums", UNDER_CLEAR)}

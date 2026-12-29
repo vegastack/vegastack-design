@@ -85,7 +85,7 @@
 #     save runs (`HELD_CLOSE` of `use-modal-inert`): `aria-disabled`, no press, the focus kept.
 #   FOC-13: a side drawer opens onto its first field or the popup, so it never lights the ×.
 diff --git a/drawer.tsx b/drawer.tsx
-index 42d7186..9de4ef4 100644
+index 42d7186..d8896a4 100644
 --- a/drawer.tsx
 +++ b/drawer.tsx
 @@ -1,42 +1,283 @@
@@ -110,7 +110,7 @@ index 42d7186..9de4ef4 100644
 +import { Button } from "@/components/ui/button";
 +import type { ConfirmOptions } from "@/components/ui/confirm-dialog";
 +import { SectionHeader } from "@/components/ui/section-header";
-+import { XIcon } from "lucide-react";
++import { ChevronLeft, XIcon } from "lucide-react";
  
  type DrawerContextProps = {
 -  hasSnapPoints: boolean
@@ -152,8 +152,9 @@ index 42d7186..9de4ef4 100644
 +    },
 +  );
 +  return questionLoad;
-+}
-+
+ }
+ 
+-const DrawerContext = React.createContext<DrawerContextProps | null>(null)
 +/** What a form holds an answer in: a drawer with one of these is a form. */
 +const ANSWERS =
 +  'input:not([type="hidden"]), textarea, select, [contenteditable="true"], [role="textbox"], [role="combobox"], [role="checkbox"], [role="switch"], [role="radio"], [role="slider"], [aria-pressed]';
@@ -178,7 +179,7 @@ index 42d7186..9de4ef4 100644
 +interface WayOut {
 +  press: (event: Parameters<PressHandler>[0]) => void;
 +  disabled: boolean;
- }
++}
 +type PressHandler = NonNullable<DrawerPrimitive.Close.Props["onClick"]>;
 +type FollowWayOut = (wayOut: WayOut | null) => void;
 +/** Set by a phone's sheet with a ×, and passed on by its footer to the closes in it. */
@@ -188,8 +189,7 @@ index 42d7186..9de4ef4 100644
 +/** …and a face written before the title stands beside it and its line, the pair centred as one. */
 +const PHONE_FACE =
 +  "has-[>:is([data-slot=avatar],[data-slot=agent-face])]:gap-x-3 has-[>:is([data-slot=avatar],[data-slot=agent-face])]:text-start has-[>:is([data-slot=avatar],[data-slot=agent-face])]:[--title:auto_var(--name)] [&>:is([data-slot=avatar],[data-slot=agent-face])]:row-span-2 [&>:is([data-slot=avatar],[data-slot=agent-face])]:self-center [&>:is([data-slot=avatar],[data-slot=agent-face])~:not([data-slot=drawer-action])]:col-start-3 @min-[17rem]/drawer:[&>:is([data-slot=avatar],[data-slot=agent-face])~[data-slot=drawer-action]]:col-start-4";
- 
--const DrawerContext = React.createContext<DrawerContextProps | null>(null)
++
 +/** No store to watch: `useSyncExternalStore` only tells the hydration render from the ones after. */
 +const subscribeNothing = () => () => {};
 +
@@ -1067,7 +1067,7 @@ index 42d7186..9de4ef4 100644
    DrawerPortal,
    DrawerOverlay,
    DrawerSwipeHandle,
-@@ -221,7 +896,13 @@ export {
+@@ -221,7 +896,75 @@ export {
    DrawerClose,
    DrawerContent,
    DrawerHeader,
@@ -1076,9 +1076,70 @@ index 42d7186..9de4ef4 100644
    DrawerFooter,
    DrawerTitle,
    DrawerDescription,
--}
 +  DrawerSection,
 +  type DrawerSectionProps,
 +  DrawerSectionLabel,
 +  DrawerSectionDescription,
 +};
++
++/** Props accepted by `DrawerBack`. */
++export interface DrawerBackProps {
++  /** Goes back a page inside the sheet. */
++  onBack: () => void;
++  /** The button's name. @default "Back" */
++  label?: string;
++  /** @default undefined */
++  className?: string;
++  /** The button's slot, for a part that finds its own ‹ by it. @default "drawer-back" */
++  "data-slot"?: string;
++}
++
++/**
++ * `DrawerBack` — a phone sheet's ‹ for a page opened from another: the ×'s place, size and ink,
++ * on the title's first line. Put it first in a `DrawerHeader` whose `DrawerContent` has
++ * `showCloseButton={false}`, and give that header `className="[--start:3.25rem]"` so the title
++ * stays centred.
++ *
++ * @example
++ * <DrawerContent showCloseButton={false}>
++ *   <DrawerHeader className="[--start:3.25rem]">
++ *     <DrawerBack onBack={() => setPage("main")} />
++ *     <DrawerTitle>Status</DrawerTitle>
++ *   </DrawerHeader>
++ * </DrawerContent>
++ */
++export function DrawerBack({
++  onBack,
++  label = "Back",
++  className,
++  "data-slot": slot = "drawer-back",
++}: DrawerBackProps) {
++  return (
++    // In the ×'s column, across from the action. The header keeps its title column for
++    // everything but an action, so this one is an action too.
++    <div
++      data-slot="drawer-action"
++      data-drawer-back=""
++      className={cn(
++        "col-start-1 row-span-2 row-start-1 -mt-3 -mb-10 flex h-13 items-center self-start justify-self-start ps-1",
++        className,
++      )}
++    >
++      <Button
++        variant="ghost"
++        size="icon"
++        aria-label={label}
++        data-slot={slot}
++        onClick={onBack}
++        className="size-11 rounded-full"
++      >
++        {/* The ×'s size and ink: one weight for the head's start control on every page. */}
++        {/* Mirrored in a right-to-left page, where back points the other way. */}
++        <ChevronLeft
++          aria-hidden
++          className="size-5 text-foreground rtl:rotate-180"
++        />
++      </Button>
++    </div>
++  );
+ }

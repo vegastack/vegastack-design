@@ -2125,7 +2125,7 @@
         "whenToUse": "Choosing from a large or dynamic set that benefits from typing to narrow it down — searchable pickers, tag/label multi-select, async-loaded results. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
         "whenNotToUse": "A small, fixed set with no need to search (Select), boolean on/off (Switch), or a few always-visible options (radios/checkboxes).",
         "version": "0.223.1",
-        "integrity": "sha256-RCjqqblCFyQJ+2WzCCO74wLP3ayHnUAVNfWa6lUi3EI="
+        "integrity": "sha256-F2pSuD/r8dbUIVvPmOn2QxJSZP0WLWRdGraG0t9+Tjo="
       }
     },
     {
@@ -2280,7 +2280,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.223.1",
-        "integrity": "sha256-E/ksggSZfOy+5YfUh2WRyPyh1K9+hfARvKiLqImpU8o="
+        "integrity": "sha256-WyUr13SznU8Ewz/xtAGHx4t5YWGWp7Sfo9uLxegvUiM="
       }
     },
     {
@@ -2468,7 +2468,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.223.1",
-        "integrity": "sha256-xtTYrCAX5uqg15QO6xVJz6bKT0jUqvkVr2wMxMz+ao8="
+        "integrity": "sha256-eWSOOxKxRVYe5CCV26PUOaWDIS98oeCsU0DPhxP8qu0="
       }
     },
     {
@@ -2795,7 +2795,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.223.1",
-        "integrity": "sha256-vWdZMKpnWOGOHG8JhLg2NdHtnBebIP6GVyEEdYPShD8="
+        "integrity": "sha256-W5m4esg8tLmvw7BTrBy8z3vmKtYoBps204K2+uTt9NI="
       }
     },
     {
@@ -2878,7 +2878,7 @@
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
         "version": "0.223.1",
-        "integrity": "sha256-5gsihbMOAMKQc/6AvRotzTz4/eAdLk9OcfbKLMn+55Q="
+        "integrity": "sha256-r7IGY0WYFe4m2u/y+LPa8s3un8TMAIIn8ueA9pRVbFk="
       }
     },
     {
@@ -2945,7 +2945,7 @@
         "whenToUse": "How a list's rows look and which lifecycle states it includes, from a ListToolbar.",
         "whenNotToUse": "Actions on the view (ListToolbarMenu), or filters on rows (FilterRow).",
         "version": "0.223.1",
-        "integrity": "sha256-8iYa9n+U3Rg8Xp45eSw3UcpgDT8KqJTMWfg4ih/R9Ek="
+        "integrity": "sha256-9aP3OCpSKaNlgWqALYeJyBUgrcUKEIaj1XpUuWVVTi0="
       }
     },
     {
@@ -3009,6 +3009,9 @@
         "@vegastack/design-tokens@^0.61.1"
       ],
       "registryDependencies": [
+        "@vegastack/drawer",
+        "@vegastack/use-media-query",
+        "@vegastack/page-layout",
         "@vegastack/button",
         "@vegastack/calendar",
         "@vegastack/date-time",
@@ -3036,7 +3039,7 @@
         "whenToUse": "Selecting a single date, a date with a time of day (DateTimePicker: the calendar and the time in one popup, on the reader's clock), or a range (with optional Today/Last-7-days presets) from a popover. size=\"sm\" + variant=\"ghost\" is the inline row tier; clearable adds a clear control that returns focus to the trigger.",
         "whenNotToUse": "Free-form/partial dates (masked Input) or inline-only calendars (use Calendar directly).",
         "version": "0.223.1",
-        "integrity": "sha256-dOcWQQ/+2xs+9qi3CzF2WfACUOjHWNkUm357HNvOBP0="
+        "integrity": "sha256-gOmjGpXG6ZrTXyBJy4R0YRyigJ7NFm+FTwFGKcDZhjQ="
       }
     },
     {
@@ -4083,7 +4086,7 @@
         "whenToUse": "Every form and record editor, and every side panel over a page: a detail or research view, a record peek, a panel the user drags.",
         "whenNotToUse": "A short confirmation or choice (ConfirmDialog, ResponsiveDialog), a quick pick (DropdownMenu, Popover), or a panel docked beside the page with no backdrop (the shell's panel, RecordPanel).",
         "version": "0.223.1",
-        "integrity": "sha256-B62pEcok3KdSEvAp7OL8YckKx+FE0n5PAlJ/JFm1XCc="
+        "integrity": "sha256-r3CzpgNh3Xjnk6smGvC5vEpVikP+hntepcBPULYiliI="
       }
     },
     {
@@ -4250,6 +4253,9 @@
         "@vegastack/design-tokens@^0.61.1"
       ],
       "registryDependencies": [
+        "@vegastack/drawer",
+        "@vegastack/use-media-query",
+        "@vegastack/page-layout",
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/checkbox",
@@ -4305,7 +4311,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.223.1",
-        "integrity": "sha256-2Ccotk7sQecpnU7lEJvRk579Mr5m6JSxvXisYRIYJgY="
+        "integrity": "sha256-NwbQfgwqjLP0HoLw3eyJU0kyZ6lgI0e7hxcSmgngcVw="
       }
     },
     {
@@ -4363,7 +4369,7 @@
         "whenToUse": "A popover whose lines are buttons, borderless selects or switches: pad the panel p-1.25 and give each line panelRowClasses, so it reads as a menu.",
         "whenNotToUse": "A list of actions or choices — DropdownMenu, Select and Combobox bring their own rows; a popover of text or a form — PopoverContent's own padding.",
         "version": "0.219.0",
-        "integrity": "sha256-0n0PtPjUsSPfpdgIvhjdrzj2+zwZPm3VSIukiRVCs1o="
+        "integrity": "sha256-FdgrmfDaDrUH42ASGxY5U9y5mPfUgoJyfWNASA6IxHU="
       }
     },
     {
@@ -4466,7 +4472,7 @@
         "whenToUse": "Installed automatically with EmojiPicker or ShortcutOverlay; import it directly when building another popup that filters its own contents.",
         "whenNotToUse": "A standalone search field on a page — that is Input, or InputGroup with a leading addon. A command palette is Command, which brings its own input.",
         "version": "0.223.1",
-        "integrity": "sha256-QaNk++cwnJ/jJUpZTGm+9aLlVu0+aIZX1OvefeAk7L8="
+        "integrity": "sha256-RI3wl59uFhcwl1hohk1EXty4swKfbbKcyGKHOpzJHBg="
       }
     },
     {
@@ -4638,7 +4644,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.223.1",
-        "integrity": "sha256-Q9jqwYP1TRiILtH1AsUaqrHNeczwhXq0y1/mNZ5pi5k="
+        "integrity": "sha256-YET+d8IlOhpZ52jdg9F778sJrX1KXnSlaXGQBL5ZUOs="
       }
     },
     {
@@ -20106,7 +20112,7 @@
         "whenToUse": "Any date, time, duration, due label or day grouping shown in UI — pick the function per the Dates & times page's where-to-use table.",
         "whenNotToUse": "API/JSON output — keep ISO strings there.",
         "version": "0.223.1",
-        "integrity": "sha256-Ac/d0kEGEew1q7if3HJYkQIr1f3hjyDWGfHrRJg23Sw="
+        "integrity": "sha256-bmvpRlp7eMvHKt5waf752WvbhbOvuhwknLVGpIcCd+g="
       }
     },
     {
@@ -23640,7 +23646,7 @@
         "whenToUse": "Long values in constrained layouts — table cells, nav labels, IDs/paths.",
         "whenNotToUse": "Essential action text or content that must be fully visible.",
         "version": "0.223.1",
-        "integrity": "sha256-RjqLCVO05D2BNBIiXk83ffHJwMzicShjCq302m/k94k="
+        "integrity": "sha256-QizdWsrxpS7XmSf9RkYiJNv7OgHuXipKcegZpdnTMQ8="
       }
     },
     {
@@ -28311,7 +28317,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.223.1",
-        "integrity": "sha256-dj31vsywEfi+bW9aRL2Dulamq2y7Cvi3Kqcfoset2ms="
+        "integrity": "sha256-hlOSvA5ON7dco0u8raYFd7Llw2KTKFy5SZVTqVUoAIU="
       }
     },
     {

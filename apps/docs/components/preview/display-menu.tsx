@@ -52,6 +52,8 @@ export function displayMenu(): ReactNode {
             }),
           onShowAll: () =>
             setColumns((all) => all.map((c) => ({ ...c, visible: true }))),
+          // "New field" closes the menu first, then opens what the app adds a field with.
+          onAdd: () => {},
         }}
         toggles={[
           {

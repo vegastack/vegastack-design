@@ -859,6 +859,37 @@ test("selectionActions docks a bar with the count, the host's actions and Clear 
   await expect.poll(checkedNames).toEqual([]);
 });
 
+test("a selection the page empties (a new sort) forgets the shift anchor: no range reaches back to it", async () => {
+  function Emptied() {
+    const [selected, setSelected] = React.useState(() => new Set<string>());
+    return (
+      <>
+        <button type="button" onClick={() => setSelected(new Set())}>
+          Sort
+        </button>
+        <Files selectedIds={selected} onSelectionChange={setSelected} />
+      </>
+    );
+  }
+  const screen = await render(<Emptied />);
+  await toggle("Projects");
+  await expect.poll(checkedNames).toEqual(["Projects"]);
+  await screen.getByRole("button", { name: "Sort" }).click();
+  await expect.poll(checkedNames).toEqual([]);
+  await toggle("notes.md", true);
+  await expect.poll(checkedNames).toEqual(["notes.md"]);
+  // A row let go is an anchor too, until the page changes the selection: then it is forgotten.
+  await toggle("notes.md");
+  await toggle("Projects");
+  await toggle("brief.pdf");
+  await toggle("Projects");
+  await expect.poll(checkedNames).toEqual(["brief.pdf"]);
+  await screen.getByRole("button", { name: "Sort" }).click();
+  await expect.poll(checkedNames).toEqual([]);
+  await toggle("notes.md", true);
+  await expect.poll(checkedNames).toEqual(["notes.md"]);
+});
+
 test("the grid view carries the same checkboxes, ranges and selected state", async () => {
   await render(<Files view="grid" onViewChange={() => {}} initial={["f2"]} />);
   const items = document.querySelectorAll('[data-slot="data-list-grid-item"]');

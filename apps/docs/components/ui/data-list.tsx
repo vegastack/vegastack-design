@@ -1,4 +1,4 @@
-// @vegastack data-list@0.223.1 sha256-xtTYrCAX5uqg15QO6xVJz6bKT0jUqvkVr2wMxMz+ao8=
+// @vegastack data-list@0.223.1 sha256-eWSOOxKxRVYe5CCV26PUOaWDIS98oeCsU0DPhxP8qu0=
 
 "use client";
 
@@ -3749,6 +3749,27 @@ export function DataList<T>({
 
   // The last row toggled one at a time: a shift-toggle selects (or clears) everything from it.
   const anchorId = React.useRef<string | null>(null);
+  // The selection that toggle left. A page that changes the selection itself (a new filter, sort
+  // or search empties it) leaves another: then the anchor is forgotten, and a shift-toggle never
+  // reaches back to a row from before.
+  const anchorLeft = React.useRef<ReadonlySet<string> | null>(null);
+  const setAnchor = (id: string, left?: ReadonlySet<string>) => {
+    anchorId.current = id;
+    if (left) anchorLeft.current = left;
+    else {
+      const next = new Set(selected);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      anchorLeft.current = next;
+    }
+  };
+  const anchorHolds = () => {
+    const left = anchorLeft.current;
+    if (anchorId.current === null || !left || left.size !== selected.size)
+      return false;
+    for (const id of left) if (!selected.has(id)) return false;
+    return true;
+  };
   // Whether Shift was down on the gesture that is toggling a checkbox. Base UI toggles through
   // its hidden input's change event, which carries no modifiers, so the pointer or key press
   // that started it is read in the capture phase.
@@ -3771,11 +3792,11 @@ export function DataList<T>({
         ?.focus();
     const range = shiftHeld.current;
     shiftHeld.current = false;
-    const anchor = anchorId.current;
-    anchorId.current = id;
+    const anchor = anchorHolds() ? anchorId.current : null;
     const from = anchor === null ? -1 : displayOrder.indexOf(anchor);
     const to = displayOrder.indexOf(id);
     if (!range || from < 0 || to < 0 || from === to) {
+      setAnchor(id);
       toggleRow(id);
       return;
     }
@@ -3789,6 +3810,7 @@ export function DataList<T>({
       if (!on) next.delete(rangeId);
       else if (canSelectIds.has(rangeId)) next.add(rangeId);
     }
+    setAnchor(id, next);
     setSelected(next);
   };
   const clearSelection = React.useCallback(() => {
@@ -3803,7 +3825,7 @@ export function DataList<T>({
     selecting: picking,
     toggle: (id) => {
       if (!isSelectable(id)) return;
-      anchorId.current = id;
+      setAnchor(id);
       toggleRow(id);
     },
   });
@@ -3840,7 +3862,7 @@ export function DataList<T>({
         ?.getAttribute("data-row-id");
       if (id == null || !isSelectable(id)) return;
       event.preventDefault();
-      anchorId.current = id;
+      setAnchor(id);
       toggleRow(id);
     }
   };

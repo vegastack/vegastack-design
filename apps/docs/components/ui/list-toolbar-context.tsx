@@ -1,9 +1,10 @@
-// @vegastack list-toolbar@0.223.1 sha256-vWdZMKpnWOGOHG8JhLg2NdHtnBebIP6GVyEEdYPShD8=
+// @vegastack list-toolbar@0.223.1 sha256-W5m4esg8tLmvw7BTrBy8z3vmKtYoBps204K2+uTt9NI=
 
 "use client";
 
 import * as React from "react";
 import type { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
+import { useMediaQuery } from "@/components/ui/use-media-query";
 import type {
   ListToolbarLayout,
   ListToolbarMenuItem,
@@ -93,3 +94,22 @@ export function useListToolbar() {
 export const FilterBuilderHeadContext = React.createContext<HTMLElement | null>(
   null,
 );
+
+/**
+ * Whether a list's highlighted row shows. With a mouse it always does, from the first row, as a
+ * menu's; under a finger only once the keys have moved it, so no row looks chosen before it is.
+ * Every opening starts again.
+ */
+export function useKeyedHighlight(open: boolean) {
+  const coarse = useMediaQuery("(pointer: coarse)");
+  const [keyed, setKeyed] = React.useState(false);
+  React.useEffect(() => {
+    if (!open) setKeyed(false);
+  }, [open]);
+  return {
+    shown: !coarse || keyed,
+    set: () => {
+      if (coarse && !keyed) setKeyed(true);
+    },
+  };
+}

@@ -1,4 +1,4 @@
-// @vegastack truncated-text@0.223.1 sha256-RjqLCVO05D2BNBIiXk83ffHJwMzicShjCq302m/k94k=
+// @vegastack truncated-text@0.223.1 sha256-QizdWsrxpS7XmSf9RkYiJNv7OgHuXipKcegZpdnTMQ8=
 
 "use client";
 
@@ -111,6 +111,74 @@ export function TextLinesProvider({
   children: React.ReactNode;
 }) {
   return <TextLinesContext value={lines}>{children}</TextLinesContext>;
+}
+
+const TextHighlightContext = React.createContext<string | null>(null);
+
+/**
+ * The words a search is looking for, so the texts inside that ask (`useTextHighlight`, a grid's
+ * text cells) mark them where they appear. With nothing searched it costs the texts nothing.
+ *
+ * @example
+ * <TextHighlightProvider term={query}>{cells}</TextHighlightProvider>
+ */
+export function TextHighlightProvider({
+  term,
+  children,
+}: {
+  /** The searched words; empty or `null` marks nothing. */
+  term: string | null | undefined;
+  children: React.ReactNode;
+}) {
+  const trimmed = term?.trim() || null;
+  return (
+    <TextHighlightContext value={trimmed}>{children}</TextHighlightContext>
+  );
+}
+
+/** The searched words to mark here, or `null` when nothing is searched. */
+export function useTextHighlight(): string | null {
+  return React.useContext(TextHighlightContext);
+}
+
+/**
+ * `text` with each match of `term` (any case) marked as a search's match is (`Transcript`). With
+ * no term, or none found, the text itself — a plain string, so a cell with nothing found renders
+ * as it did. The match runs on the text as written (Unicode case folding, never a lowercased copy
+ * whose lengths can differ), so a mark covers exactly the letters that matched.
+ *
+ * @example
+ * <TruncatedText>{highlightText(name, useTextHighlight())}</TruncatedText>
+ */
+export function highlightText(
+  text: string,
+  term: string | null,
+): React.ReactNode {
+  if (!term) return text;
+  const pattern = new RegExp(
+    term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+    "giu",
+  );
+  const parts: React.ReactNode[] = [];
+  let from = 0;
+  for (const match of text.matchAll(pattern)) {
+    const at = match.index;
+    if (match[0] === "") break;
+    if (at > from) parts.push(text.slice(from, at));
+    parts.push(
+      <mark
+        key={at}
+        data-slot="text-highlight"
+        className="rounded-mark bg-mark text-foreground [box-decoration-break:clone]"
+      >
+        {match[0]}
+      </mark>,
+    );
+    from = at + match[0].length;
+  }
+  if (parts.length === 0) return text;
+  if (from < text.length) parts.push(text.slice(from));
+  return parts;
 }
 
 /** The lines a text may take here: 1, unless a `TextLinesProvider` gives more. */

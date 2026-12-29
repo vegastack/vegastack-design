@@ -1,4 +1,4 @@
-// @vegastack date-picker@0.223.1 sha256-dOcWQQ/+2xs+9qi3CzF2WfACUOjHWNkUm357HNvOBP0=
+// @vegastack date-picker@0.223.1 sha256-gOmjGpXG6ZrTXyBJy4R0YRyigJ7NFm+FTwFGKcDZhjQ=
 
 "use client";
 
@@ -26,6 +26,8 @@ import {
   X,
 } from "lucide-react";
 import { Field as FieldPrimitive } from "@base-ui/react/field";
+import type { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
+import type { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { cn, mergeRefs } from "@vegastack/design";
 import { fieldTriggerClasses } from "@/lib/field-trigger";
 import { loadPart } from "@/lib/load-part";
@@ -37,11 +39,23 @@ import {
   PopoverContent,
 } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
+import {
+  Drawer,
+  DrawerAction,
+  DrawerBody,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
+import { useMediaQuery } from "@/components/ui/use-media-query";
+import { layoutTierQuery } from "@/lib/page-layout";
 import { ListError } from "@/components/ui/list-error";
 import {
   useDateFormat,
   useDateTimeNow,
   useTimeZone,
+  useWeekStart,
 } from "@/components/ui/relative-time";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
@@ -149,7 +163,32 @@ export function CalendarBody({
 }: {
   children: (parts: CalendarParts) => React.ReactNode;
 }) {
-  return <CalendarReady>{children}</CalendarReady>;
+  // The week starts where the provider says (`TimeZoneProvider weekStartsOn`), as the app's own
+  // calendar views do; a calendar's own `weekStartsOn` still wins.
+  const weekStart = useWeekStart();
+  return (
+    <CalendarReady>
+      {(parts) =>
+        children(
+          weekStart === undefined ? parts : weekStartParts(parts, weekStart),
+        )
+      }
+    </CalendarReady>
+  );
+}
+
+/** One `Calendar` per week start, made once, so a redraw never remounts an open calendar. */
+const weekStartCalendars = new Map<0 | 1, CalendarParts>();
+function weekStartParts(parts: CalendarParts, weekStart: 0 | 1): CalendarParts {
+  const made = weekStartCalendars.get(weekStart);
+  if (made) return made;
+  const Base = parts.Calendar;
+  const Calendar = ((props: React.ComponentProps<typeof Base>) => (
+    <Base weekStartsOn={weekStart} {...props} />
+  )) as typeof Base;
+  const next = { ...parts, Calendar };
+  weekStartCalendars.set(weekStart, next);
+  return next;
 }
 
 /* ------------------------------------------------------------------------------------------------
@@ -265,6 +304,22 @@ export interface DatePreset {
   label: string;
   /** The date this preset selects. */
   date: Date;
+}
+
+/**
+ * A row of the picker's rail that is not a day: a relative date ("This week", "Last N days") the
+ * host stores in its own shape. Choosing it closes the picker.
+ */
+export interface DatePickerAction {
+  /** The row's words. */
+  label: string;
+  /**
+   * The value is this one now: the row reads as pressed.
+   * @default false
+   */
+  selected?: boolean;
+  /** Called when the row is chosen. */
+  onSelect: () => void;
 }
 
 /** Strip the time component so two dates on the same day compare equal. */
@@ -434,10 +489,39 @@ export interface DatePickerProps {
    * @default undefined
    */
   presets?: DatePreset[];
+  /**
+   * Rows in the rail, after `presets`, that are not days: a filter's relative dates. With them the
+   * picker is one box for a day or a relative date (a filter condition's value).
+   * @default undefined
+   */
+  actions?: DatePickerAction[];
+  /**
+   * What the trigger says while no day is chosen, in the value's own ink rather than the
+   * placeholder's: the relative date an `actions` row stands for ("This week").
+   * @default undefined — the placeholder
+   */
+  valueLabel?: React.ReactNode;
   /** Dates to disable, forwarded to the calendar's `disabled` matcher.
    * @default undefined
    */
   disabledDates?: Matcher | Matcher[];
+  /**
+   * On a phone (its width and a finger) the calendar opens in a bottom sheet: ×, the sheet's title
+   * (`sheetTitle`, else `aria-label`) and Clear while a day is set (cell390). Elsewhere a popover,
+   * as without it.
+   * @default false
+   */
+  phoneSheet?: boolean;
+  /**
+   * The phone sheet's title — the field's name ("Due").
+   * @default `aria-label`, else the placeholder
+   */
+  sheetTitle?: React.ReactNode;
+  /**
+   * The phone sheet's Clear, which reports `undefined` and closes the sheet.
+   * @default "Clear"
+   */
+  sheetClearLabel?: string;
   /**
    * Props forwarded to the inner `Calendar` for DayPicker features such as
    * `timeZone`, `locale`, `footer`, `captionLayout`, `startMonth`,
@@ -592,6 +676,45 @@ const FLAT_TRIGGER =
   "border-transparent bg-transparent shadow-none hover:border-transparent data-flat:aria-expanded:bg-none dark:border-transparent dark:bg-transparent dark:hover:border-transparent";
 
 /**
+ * A phone sheet's open-change reasons, told as the popover's that `onOpenChange` promises: a
+ * swipe down is a press outside, a system back (`close-watcher`, Android's Back) is Escape. Every
+ * drawer reason is named here, so a new one is a type error, not a reason the host never heard of.
+ */
+function popoverReason(
+  reason: DrawerPrimitive.Root.ChangeEventReason,
+): PopoverPrimitive.Root.ChangeEventReason {
+  switch (reason) {
+    case "swipe":
+      return "outside-press";
+    case "close-watcher":
+      return "escape-key";
+    case "trigger-press":
+    case "outside-press":
+    case "escape-key":
+    case "close-press":
+    case "focus-out":
+    case "imperative-action":
+    case "none":
+      return reason;
+    default:
+      return reason satisfies never;
+  }
+}
+
+/**
+ * The drawer's own event details with the popover's reason in front: the original object stays
+ * underneath, so its live state (`isCanceled`) and `cancel()` still work on it.
+ */
+function asPopoverDetails(
+  details: DrawerPrimitive.Root.ChangeEventDetails,
+): PopoverPrimitive.Root.ChangeEventDetails {
+  const reason = popoverReason(details.reason);
+  return Object.create(details, {
+    reason: { value: reason, enumerable: true },
+  }) as PopoverPrimitive.Root.ChangeEventDetails;
+}
+
+/**
  * `DatePicker` — pick a single date. Renders an outline `Button` showing the formatted date (or the
  * placeholder), opening a `Calendar` in a `Popover`. Selecting a day fires `onValueChange` and
  * closes the popover. Add `presets` for a Today / Tomorrow quick rail.
@@ -620,7 +743,12 @@ export function DatePicker({
   formatOptions = DEFAULT_TRIGGER_FORMAT,
   locale,
   presets,
+  actions,
+  valueLabel,
   disabledDates,
+  phoneSheet = false,
+  sheetTitle,
+  sheetClearLabel = "Clear",
   calendarProps,
   disabled,
   side = "bottom",
@@ -645,8 +773,10 @@ export function DatePicker({
     next,
     eventDetails,
   ) => {
-    setOpenState(next);
+    // The host hears it first: a host that cancels a close (`eventDetails.cancel()`) keeps the
+    // calendar open, in the popover and the phone sheet alike.
     onOpenChange?.(next, eventDetails);
+    if (!eventDetails?.isCanceled) setOpenState(next);
   };
   const [trigger, setTrigger] = React.useState<HTMLButtonElement | null>(null);
   const triggerRef = React.useMemo(() => mergeRefs(setTrigger, ref), [ref]);
@@ -671,8 +801,132 @@ export function DatePicker({
     onValueChange?.(date);
     if (date) setOpen(false);
   };
+  // cell390: a phone's calendar is a sheet, as its lists are (`SearchableSelect`).
+  const phoneWindow = useMediaQuery(layoutTierQuery(undefined, "tablet"));
+  const finger = useMediaQuery("(pointer: coarse)");
+  const sheet = phoneSheet && phoneWindow && finger;
 
-  const picker = (
+  const triggerButton = (
+    <Button
+      ref={triggerRef}
+      variant="outline"
+      // Fetch the calendar engine as soon as the picker is likely to open.
+      onPointerEnter={prefetchCalendar}
+      onFocus={prefetchCalendar}
+      size={size === "sm" ? "sm" : "default"}
+      data-slot="date-picker-trigger"
+      data-size={size}
+      data-variant={variant}
+      data-flat={flat ? "" : undefined}
+      data-empty={value || valueLabel != null ? undefined : ""}
+      aria-label={ariaLabel}
+      className={cn(
+        // `w-full` like upstream's Input, Select trigger and Combobox trigger — a form
+        // control takes its width from its parent. A fixed-width trigger overflowed a 320px
+        // content area and was the only fixed-width control in the system (audit B8-03).
+        "w-full justify-start gap-2 font-normal data-[empty]:text-muted-foreground",
+        // A field at rest looks like every other field (FOC-17): `border` in both
+        // themes and no light fill; the outline Button's `bg-background` and dark
+        // `border-input` would set it apart.
+        !ghost && !chip && !flat && fieldTriggerClasses,
+        // The `sm` tier keeps 14px text, like `Select size="sm"`.
+        size === "sm" && "text-sm",
+        ghost && GHOST_TRIGGER,
+        flat && FLAT_TRIGGER,
+        // Content width for the inline tier. A clearable picker's wrapper carries the
+        // width instead, and the trigger fills it, so the clear control always sits in
+        // the trigger's own trailing reserve.
+        ghost && !clearable && "w-fit",
+        chip && CHIP_TRIGGER,
+        // The clear control's reserve, so the label does not move when a date is set.
+        clearable && (chip ? "pe-7" : "pe-9"),
+        className,
+      )}
+    >
+      <CalendarIcon className="size-4 text-muted-foreground" aria-hidden />
+      {/* A flex child only truncates with `min-w-0` (LAY-11). */}
+      <span className="min-w-0 truncate">
+        {value
+          ? (renderValue?.(value) ??
+            (chip
+              ? formatChipDate(value, chipToday, locale)
+              : formatDate(value, formatOptions, locale, dateFormat)))
+          : valueLabel != null
+            ? valueLabel
+            : chip && placeholder === "Pick a date"
+              ? "No date"
+              : placeholder}
+      </span>
+    </Button>
+  );
+  const calendarContent = (
+    <CalendarBody>
+      {({ Calendar }) => (
+        <>
+          {presets || actions ? (
+            <PresetRail>
+              {(presets ?? []).map((preset) => {
+                // Honor the SAME `disabledDates` policy the calendar applies — a preset whose date
+                // is blocked must be inert (disabled UI) and must never emit a value.
+                const presetDisabled = isDateDisabled(
+                  preset.date,
+                  disabledDates,
+                );
+                return (
+                  <Button
+                    key={preset.label}
+                    variant="ghost"
+                    size="sm"
+                    disabled={presetDisabled}
+                    aria-disabled={presetDisabled || undefined}
+                    className="justify-start font-normal"
+                    onClick={() => {
+                      // Defense in depth: never emit a disabled value even if the click slips through.
+                      if (isDateDisabled(preset.date, disabledDates)) return;
+                      onValueChange?.(preset.date);
+                      setOpen(false);
+                    }}
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+              {(actions ?? []).map((action) => (
+                <Button
+                  key={action.label}
+                  variant="ghost"
+                  size="sm"
+                  aria-pressed={action.selected ?? false}
+                  data-slot="date-picker-action"
+                  className="justify-start font-normal aria-pressed:bg-state-selected"
+                  onClick={() => {
+                    action.onSelect();
+                    setOpen(false);
+                  }}
+                >
+                  {action.label}
+                </Button>
+              ))}
+            </PresetRail>
+          ) : null}
+          <Calendar
+            components={POPOVER_CALENDAR_COMPONENTS}
+            {...calendarRestProps}
+            className={cn(POPUP_CALENDAR_CLASSES, calendarRestProps.className)}
+            today={today}
+            mode="single"
+            selected={value}
+            onSelect={handleSelect}
+            defaultMonth={defaultMonth ?? value ?? today}
+            disabled={disabledDates}
+            autoFocus={autoFocus}
+          />
+        </>
+      )}
+    </CalendarBody>
+  );
+
+  const picker = sheet ? null : (
     <Popover open={open} onOpenChange={setOpen}>
       {/* DS-47: the trigger renders through Base UI `Field.Control`, so inside a `Field` it takes
             its label, description and error ids and `aria-invalid` from the Field. The explicit
@@ -682,127 +936,72 @@ export function DatePicker({
         disabled={disabled}
         aria-describedby={ariaDescribedBy}
         aria-invalid={ariaInvalid}
-        render={
-          <PopoverTrigger
-            render={
-              <Button
-                ref={triggerRef}
-                variant="outline"
-                // Fetch the calendar engine as soon as the picker is likely to open.
-                onPointerEnter={prefetchCalendar}
-                onFocus={prefetchCalendar}
-                size={size === "sm" ? "sm" : "default"}
-                data-slot="date-picker-trigger"
-                data-size={size}
-                data-variant={variant}
-                data-flat={flat ? "" : undefined}
-                data-empty={value ? undefined : ""}
-                aria-label={ariaLabel}
-                className={cn(
-                  // `w-full` like upstream's Input, Select trigger and Combobox trigger — a form
-                  // control takes its width from its parent. A fixed-width trigger overflowed a 320px
-                  // content area and was the only fixed-width control in the system (audit B8-03).
-                  "w-full justify-start gap-2 font-normal data-[empty]:text-muted-foreground",
-                  // A field at rest looks like every other field (FOC-17): `border` in both
-                  // themes and no light fill; the outline Button's `bg-background` and dark
-                  // `border-input` would set it apart.
-                  !ghost && !chip && !flat && fieldTriggerClasses,
-                  // The `sm` tier keeps 14px text, like `Select size="sm"`.
-                  size === "sm" && "text-sm",
-                  ghost && GHOST_TRIGGER,
-                  flat && FLAT_TRIGGER,
-                  // Content width for the inline tier. A clearable picker's wrapper carries the
-                  // width instead, and the trigger fills it, so the clear control always sits in
-                  // the trigger's own trailing reserve.
-                  ghost && !clearable && "w-fit",
-                  chip && CHIP_TRIGGER,
-                  // The clear control's reserve, so the label does not move when a date is set.
-                  clearable && (chip ? "pe-7" : "pe-9"),
-                  className,
-                )}
-              >
-                <CalendarIcon
-                  className="size-4 text-muted-foreground"
-                  aria-hidden
-                />
-                {/* A flex child only truncates with `min-w-0` (LAY-11). */}
-                <span className="min-w-0 truncate">
-                  {value
-                    ? (renderValue?.(value) ??
-                      (chip
-                        ? formatChipDate(value, chipToday, locale)
-                        : formatDate(value, formatOptions, locale, dateFormat)))
-                    : chip && placeholder === "Pick a date"
-                      ? "No date"
-                      : placeholder}
-                </span>
-              </Button>
-            }
-          />
-        }
+        render={<PopoverTrigger render={triggerButton} />}
       />
       <PopoverContent
         data-slot="date-picker-content"
         finalFocus={finalFocus}
         side={side}
         align={align}
-        className={cn(POPUP_CLASSES, presets && "flex-row max-sm:flex-col")}
+        className={cn(
+          POPUP_CLASSES,
+          (presets || actions) && "flex-row max-sm:flex-col",
+        )}
       >
-        <CalendarBody>
-          {({ Calendar }) => (
-            <>
-              {presets ? (
-                <PresetRail>
-                  {presets.map((preset) => {
-                    // Honor the SAME `disabledDates` policy the calendar applies — a preset whose date
-                    // is blocked must be inert (disabled UI) and must never emit a value.
-                    const presetDisabled = isDateDisabled(
-                      preset.date,
-                      disabledDates,
-                    );
-                    return (
-                      <Button
-                        key={preset.label}
-                        variant="ghost"
-                        size="sm"
-                        disabled={presetDisabled}
-                        aria-disabled={presetDisabled || undefined}
-                        className="justify-start font-normal"
-                        onClick={() => {
-                          // Defense in depth: never emit a disabled value even if the click slips through.
-                          if (isDateDisabled(preset.date, disabledDates))
-                            return;
-                          onValueChange?.(preset.date);
-                          setOpen(false);
-                        }}
-                      >
-                        {preset.label}
-                      </Button>
-                    );
-                  })}
-                </PresetRail>
-              ) : null}
-              <Calendar
-                components={POPOVER_CALENDAR_COMPONENTS}
-                {...calendarRestProps}
-                className={cn(
-                  POPUP_CALENDAR_CLASSES,
-                  calendarRestProps.className,
-                )}
-                today={today}
-                mode="single"
-                selected={value}
-                onSelect={handleSelect}
-                defaultMonth={defaultMonth ?? value ?? today}
-                disabled={disabledDates}
-                autoFocus={autoFocus}
-              />
-            </>
-          )}
-        </CalendarBody>
+        {calendarContent}
       </PopoverContent>
     </Popover>
   );
+
+  if (sheet)
+    return (
+      <Drawer
+        showSwipeHandle
+        open={open}
+        onOpenChange={(next, details) =>
+          setOpen(next, asPopoverDetails(details))
+        }
+      >
+        <FieldPrimitive.Control
+          id={id}
+          disabled={disabled}
+          aria-describedby={ariaDescribedBy}
+          aria-invalid={ariaInvalid}
+          render={<DrawerTrigger render={triggerButton} />}
+        />
+        <DrawerContent
+          showCloseButton
+          data-slot="date-picker-sheet"
+          finalFocus={finalFocus}
+        >
+          <DrawerHeader>
+            <DrawerTitle>{sheetTitle ?? ariaLabel ?? placeholder}</DrawerTitle>
+            {value !== undefined ? (
+              <DrawerAction>
+                <Button
+                  variant="ghost"
+                  data-slot="date-picker-sheet-clear"
+                  className="h-11 px-3 text-base font-normal"
+                  onClick={() => {
+                    onValueChange?.(undefined);
+                    setOpen(false);
+                  }}
+                >
+                  {sheetClearLabel}
+                </Button>
+              </DrawerAction>
+            ) : null}
+          </DrawerHeader>
+          {/* cell390: the month across the sheet, seven days to a row, each at most 48px. */}
+          <DrawerBody
+            data-slot="date-picker-sheet-body"
+            className="[&_[data-slot=calendar]]:w-full [&_[data-slot=calendar]]:[--cell-size:min(3rem,calc((100cqw-3rem)/7))]"
+          >
+            {calendarContent}
+          </DrawerBody>
+        </DrawerContent>
+      </Drawer>
+    );
 
   if (!clearable) return picker;
 
