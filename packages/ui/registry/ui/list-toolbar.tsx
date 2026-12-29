@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.224.0 sha256-J/9WwvDLRnoQfObsOIEGD7RRB0T0ADRKAM6ysDv0IuA=
+// @vegastack list-toolbar@0.224.0 sha256-vNXTnR5kKhx211bZzCTvgAWdfiZBYYUTGgL9rrHOSTY=
 
 "use client";
 
@@ -983,10 +983,10 @@ export function ListToolbarPopover({
         open={open}
         onOpenChange={(next, details) => {
           // A page that asks for it takes Escape one page back (a value's sub-page), wherever the
-          // focus is in the sheet; a control that handled the key first never lets it reach here.
+          // focus is in the sheet. An Escape a control inside already took does neither.
           if (!next && details.reason === "escape-key" && head?.escapeBack) {
             details.cancel();
-            head.onBack();
+            if (!details.event.defaultPrevented) head.onBack();
             return;
           }
           onOpenChange?.(next);

@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.224.0 sha256-toUsx9/kM0foN93yCbbwkqw7ICgkWdqEXCBKn6jcbPE=
+// @vegastack add-filter-menu@0.224.0 sha256-EkjTWI3YQ4VzlCP9ZN7uo3traDJI7/GmzS5tCuT+j0A=
 
 "use client";
 
@@ -1243,7 +1243,8 @@ export function FilterValueList({
   React.useEffect(() => {
     if (busy || answered.current) return;
     answered.current = true;
-    if (!moved.current) setActive(firstChosen);
+    // Words typed meanwhile keep the first result highlighted.
+    if (!moved.current && query === "") setActive(firstChosen);
   }, [busy]); // eslint-disable-line react-hooks/exhaustive-deps
   const subBodyRef = React.useRef<HTMLDivElement | null>(null);
   const host = React.useContext(FilterSubPageContext);

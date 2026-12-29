@@ -216,7 +216,18 @@ test("TBH-4: a field's page takes the keys at once; Back returns to the search o
                           label: "Choose a date…",
                           page: {
                             title: "Due",
-                            content: <button type="button">{picker}</button>,
+                            // A control that takes Escape for itself.
+                            content: (
+                              <button
+                                type="button"
+                                onKeyDown={(event) => {
+                                  if (event.key === "Escape")
+                                    event.preventDefault();
+                                }}
+                              >
+                                {picker}
+                              </button>
+                            ),
                           },
                         },
                       ]
@@ -271,6 +282,15 @@ test("TBH-4: a field's page takes the keys at once; Back returns to the search o
     .element(screen.getByRole("button", { name: "First" }))
     .toBeVisible();
   React.startTransition(() => setPicker("Second"));
+  await expect
+    .element(screen.getByRole("button", { name: "Second" }))
+    .toBeVisible();
+  // An Escape a control inside took goes neither back nor out.
+  (
+    screen.getByRole("button", { name: "Second" }).element() as HTMLElement
+  ).focus();
+  await userEvent.keyboard("{Escape}");
+  await new Promise((done) => setTimeout(done, 200));
   await expect
     .element(screen.getByRole("button", { name: "Second" }))
     .toBeVisible();
@@ -340,4 +360,38 @@ test("a search typed while loading stays in view when the answer is short", asyn
   const search = screen.getByRole("combobox", { name: "Search" });
   await expect.element(search).toBeVisible();
   await expect.element(search).toHaveValue("zzz");
+});
+
+test("one choice: the first answer highlights the chosen row, unless words were typed meanwhile", async () => {
+  function Harness({ loading }: { loading: boolean }) {
+    return (
+      <FilterValueList
+        loading={loading}
+        multiple={false}
+        options={
+          loading
+            ? []
+            : [
+                { value: "a", label: "Ana" },
+                { value: "c", label: "Cal" },
+              ]
+        }
+        value={["c"]}
+        onValueChange={() => {}}
+      />
+    );
+  }
+  const screen = await render(<Harness loading />);
+  await screen.getByRole("combobox", { name: "Search" }).click();
+  await userEvent.keyboard("a");
+  await screen.rerender(<Harness loading={false} />);
+  const field = screen.getByRole("combobox", { name: "Search" }).element();
+  await expect
+    .poll(
+      () =>
+        document.getElementById(
+          field.getAttribute("aria-activedescendant") ?? "",
+        )?.textContent,
+    )
+    .toBe("Ana");
 });
