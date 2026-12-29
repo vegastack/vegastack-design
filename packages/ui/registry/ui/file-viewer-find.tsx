@@ -37,14 +37,19 @@ export type FileMatch = {
 /** A find stops counting here: past it the words are too common to step through. */
 export const MAX_MATCHES = 1_000;
 
-/** Lower-cased with every character kept in its place: "İ" alone would lower to two. */
+/**
+ * Lower-cased with every character kept in its place ("İ" alone would lower to two), and a final
+ * sigma read as any sigma, so "ΟΣ" finds the start of "ΟΣΟΙ".
+ */
 const fold = (text: string) => {
   const lower = text.toLowerCase();
-  return lower.length === text.length
-    ? lower
-    : Array.from(text, (char) => char.toLowerCase().slice(0, char.length)).join(
-        "",
-      );
+  return (
+    lower.length === text.length
+      ? lower
+      : Array.from(text, (char) =>
+          char.toLowerCase().slice(0, char.length),
+        ).join("")
+  ).replaceAll("ς", "σ");
 };
 
 /** A run of letters, their marks and digits: a word. */
@@ -92,16 +97,19 @@ function compile(query: string): Compiled {
  * `text` as find reads it: NFC by whole grapheme, lower-cased, with a hyphen at a line end taken
  * out so a word's halves are one word. `start` and `end` give, for each of its characters, where the
  * grapheme it came from starts and ends in `text`; null when every character is where it was.
+ * `joints` are where a hyphen was taken out: a word may also end there, as the app's search reads
+ * "self-" + line end + "contained".
  */
 type Prepared = {
   text: string;
   start: number[] | null;
   end: number[] | null;
+  joints: number[];
 };
 function prepare(text: string): Prepared {
   const composed = text.normalize("NFC") === text;
   if (composed && !MAY_HYPHEN.test(text))
-    return { text: fold(text), start: null, end: null };
+    return { text: fold(text), start: null, end: null, joints: [] };
   let out = "";
   let start: number[] = [];
   let end: number[] = [];
@@ -122,14 +130,17 @@ function prepare(text: string): Prepared {
           index: each.index,
         }));
     for (const { segment, index } of pieces) {
-      const made = fold(segment.normalize("NFC"));
+      const made = segment.normalize("NFC");
       out += made;
       for (let i = 0; i < made.length; i++) {
         start.push(index);
         end.push(index + segment.length);
       }
     }
+    // Lower-cased whole once composed, so a letter's case can follow its neighbours (a final sigma).
+    out = fold(out);
   }
+  const joints: number[] = [];
   if (MAY_HYPHEN.test(out)) {
     let joined = "";
     const keptStart: number[] = [];
@@ -144,6 +155,8 @@ function prepare(text: string): Prepared {
     };
     for (const hyphen of out.matchAll(LINE_HYPHEN)) {
       keep(hyphen.index);
+      // A soft hyphen only ever breaks a word; any other may also stand between two.
+      if (hyphen[0][0] !== "\u00AD") joints.push(joined.length);
       from = hyphen.index + hyphen[0].length;
     }
     keep(out.length);
@@ -151,7 +164,7 @@ function prepare(text: string): Prepared {
     start = keptStart;
     end = keptEnd;
   }
-  return { text: out, start, end };
+  return { text: out, start, end, joints };
 }
 
 /** Matches per kind already in a find's list, so each kind stops at `MAX_MATCHES`. */
@@ -182,9 +195,13 @@ export function addMatches(
   const prepared = prepare(text);
   const read = prepared.text;
   const found: FileMatch[] = [];
+  // Where a match of each kind already starts: the two readings of a joint find some twice.
+  const taken = new Set<string>();
   const add = (from: number, to: number, loose?: FileMatch["loose"]) => {
     const kind = loose ?? "tight";
     if (count[kind] >= MAX_MATCHES || to <= from) return;
+    if (taken.has(`${kind}:${from}`)) return;
+    taken.add(`${kind}:${from}`);
     count[kind]++;
     const start = prepared.start?.[from] ?? from;
     let end = prepared.end?.[to - 1] ?? to;
@@ -195,27 +212,55 @@ export function addMatches(
   };
   if (words.length) {
     // Each word's start and end, read once.
-    const bounds: number[] = [];
+    const joined: number[] = [];
     for (const word of read.matchAll(WORD))
-      bounds.push(word.index, word.index + word[0].length);
-    const begins = (token: number, word: string) =>
-      bounds[2 * token + 1]! - bounds[2 * token]! >= word.length &&
-      read.startsWith(word, bounds[2 * token]!);
-    const tokens = bounds.length / 2;
-    // The words together, each the start of a word that follows the last.
-    for (let token = 0; token + words.length <= tokens; token++) {
-      if (!words.every((word, k) => begins(token + k, word))) continue;
-      const last = token + words.length - 1;
-      add(bounds[2 * token]!, bounds[2 * last]! + words.at(-1)!.length);
-      token = last;
-    }
-    // Each word on its own.
-    if (apart.length)
-      for (let token = 0; token < tokens; token++) {
-        const word = apart.find((each) => begins(token, each));
-        if (word)
-          add(bounds[2 * token]!, bounds[2 * token]! + word.length, "apart");
+      joined.push(word.index, word.index + word[0].length);
+    // The other reading of a hyphen at a line end: a word ends there too, as the app's search
+    // reads it, so "self contained" finds "self-" + line end + "contained" as "selfcontained" does.
+    const readings = [joined];
+    if (prepared.joints.length) {
+      const split: number[] = [];
+      let joint = 0;
+      for (let token = 0; token < joined.length; token += 2) {
+        let from = joined[token]!;
+        const to = joined[token + 1]!;
+        while (
+          joint < prepared.joints.length &&
+          prepared.joints[joint]! <= from
+        )
+          joint++;
+        for (
+          ;
+          joint < prepared.joints.length && prepared.joints[joint]! < to;
+          joint++
+        ) {
+          split.push(from, prepared.joints[joint]!);
+          from = prepared.joints[joint]!;
+        }
+        split.push(from, to);
       }
+      readings.push(split);
+    }
+    for (const bounds of readings) {
+      const begins = (token: number, word: string) =>
+        bounds[2 * token + 1]! - bounds[2 * token]! >= word.length &&
+        read.startsWith(word, bounds[2 * token]!);
+      const tokens = bounds.length / 2;
+      // The words together, each the start of a word that follows the last.
+      for (let token = 0; token + words.length <= tokens; token++) {
+        if (!words.every((word, k) => begins(token + k, word))) continue;
+        const last = token + words.length - 1;
+        add(bounds[2 * token]!, bounds[2 * last]! + words.at(-1)!.length);
+        token = last;
+      }
+      // Each word on its own.
+      if (apart.length)
+        for (let token = 0; token < tokens; token++) {
+          const word = apart.find((each) => begins(token, each));
+          if (word)
+            add(bounds[2 * token]!, bounds[2 * token]! + word.length, "apart");
+        }
+    }
   }
   // The query as typed, inside words.
   for (
@@ -343,7 +388,10 @@ export function useFileFind(
   seed?: FindSeed,
 ): FileFind {
   // Read once: a host seeds again by keying the stage that holds the find.
-  const [{ words: seedWords, at: seedAt }] = React.useState(() => ({
+  const [{ words: seedWords, at: seedAt }] = React.useState<{
+    words: string;
+    at: number | null;
+  }>(() => ({
     words: seed?.words?.trim() ?? "",
     at: seed?.at ?? null,
   }));
@@ -360,7 +408,9 @@ export function useFileFind(
     // A seeded find is searching from its first frame, not saying "No matches".
   }>({ matches: [], busy: seedWords !== "" });
   // Null until the reader steps: the find then sits on the first match from where they are.
-  const [picked, setPicked] = React.useState<number | null>(null);
+  // Kept as the match itself, not its number: matches read later (a PDF's earlier pages, read
+  // after the page it opened at) come in before it and move the numbers, never the place.
+  const [picked, setPicked] = React.useState<FileMatch | null>(null);
   const [from, setFrom] = React.useState(0);
   const startRef = React.useRef(startAt);
   React.useLayoutEffect(() => {
@@ -411,7 +461,18 @@ export function useFileFind(
         first === -1 && busy && matches.length
         ? -1
         : Math.max(0, first);
-  const current = Math.min(picked ?? landed, Math.max(0, matches.length - 1));
+  const pickedAt = picked
+    ? matches.findIndex(
+        (match) =>
+          match.at === picked.at &&
+          match.start === picked.start &&
+          match.end === picked.end,
+      )
+    : -1;
+  const current = Math.min(
+    pickedAt !== -1 ? pickedAt : landed,
+    Math.max(0, matches.length - 1),
+  );
   return {
     open,
     query,
@@ -442,13 +503,13 @@ export function useFileFind(
       if (!length) return;
       // From no match, the next is the first after the reader's place and the previous the last
       // before it.
-      if (current === -1)
-        setPicked(
-          by === 1
+      const next =
+        current === -1
+          ? by === 1
             ? Math.max(0, first)
-            : ((first === -1 ? length : first) - 1 + length) % length,
-        );
-      else setPicked((current + by + length) % length);
+            : ((first === -1 ? length : first) - 1 + length) % length
+          : (current + by + length) % length;
+      setPicked(matches[next] ?? null);
     },
   };
 }

@@ -1022,7 +1022,12 @@ export function FileViewerGrid({
   );
   // The host's words go to the sheet it opens on, once: another tab opens with no find. A new
   // sheet or new words from the host open there afresh.
-  const [seed, setSeed] = React.useState(() => ({
+  const [seed, setSeed] = React.useState<{
+    sheet: string | null;
+    words: string | null;
+    on: string | null;
+    round: number;
+  }>(() => ({
     sheet: askedSheet ?? null,
     words: askedFind ?? null,
     on: source.sheets[active]?.id ?? null,

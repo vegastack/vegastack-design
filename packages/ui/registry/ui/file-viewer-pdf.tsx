@@ -272,13 +272,15 @@ export function usePdf(
  * Find over a PDF's words, page by page from where it opens, then on to the end and round from the
  * first, so the cap never leaves out the page it opens at: the find, and its matches on each page
  * (from 1), in the file's order. `startAt` is the page the reader is on, from 0; `seed` the words
- * it opens with.
+ * it opens with; `onWords` hears the words Find holds (null when it is closed or empty), so a host
+ * that swaps one view of the file for another can carry them over.
  */
 export function usePdfFind(
   pdf: PDFDocumentProxy,
   startAt: () => number,
   findRef: React.RefObject<(() => void) | null>,
   seed?: FindSeed,
+  onWords?: (words: string | null) => void,
 ) {
   // Each page's words, read once for find. Only the words: where they sit is read again by the page
   // that draws them, so a long file's find doesn't keep every page.
@@ -328,6 +330,14 @@ export function usePdfFind(
   );
   const find = useFileFind(search, startAt, seed);
   const { show } = find;
+  const onWordsRef = React.useRef(onWords);
+  React.useEffect(() => {
+    onWordsRef.current = onWords;
+  });
+  const words = find.open && find.query.trim() ? find.query : null;
+  React.useEffect(() => {
+    onWordsRef.current?.(words);
+  }, [words]);
   React.useEffect(() => {
     findRef.current = show;
     return () => {
@@ -447,6 +457,7 @@ export function PdfPages({
   counts = "Page",
   startAt: askedAt = 1,
   find: seedWords,
+  onFind,
   zoomRef,
   findRef,
   onReopen,
@@ -462,6 +473,8 @@ export function PdfPages({
   startAt?: number;
   /** Words Find opens with, on the page it opens at. Read when it mounts. */
   find?: string | null;
+  /** Called with the words Find holds, null when it is closed or empty. */
+  onFind?: (words: string | null) => void;
   zoomRef: FileViewerPdfProps["zoomRef"];
   findRef: FileViewerPdfProps["findRef"];
   /** A page didn't arrive and the reader asked for it again. */
@@ -611,10 +624,13 @@ export function PdfPages({
 
   const near = (number: number) =>
     number >= view.first - OVERSCAN && number <= view.last + OVERSCAN;
-  const { find, byPage, match } = usePdfFind(pdf, () => page - 1, findRef, {
-    words: seedWords,
-    at: startAt - 1,
-  });
+  const { find, byPage, match } = usePdfFind(
+    pdf,
+    () => page - 1,
+    findRef,
+    { words: seedWords, at: startAt - 1 },
+    onFind,
+  );
 
   // The find's match: its page scrolls near first, then the page brings the words into view.
   const shown = React.useRef<FileMatch | null>(null);

@@ -154,15 +154,10 @@ function Deck({
   const [presenting, setPresenting] = React.useState(false);
   const [stageRef, { width }] = useSize();
   const narrow = width > 0 && width < STRIP_FROM;
-  // The host's words go to the layout the deck opens in, once: crossing to the other layout (a
-  // window made narrower) doesn't bring back words the reader closed or changed.
-  const [seededIn, setSeededIn] = React.useState<boolean | "spent" | null>(
-    null,
-  );
-  if (width > 0 && seededIn === null) setSeededIn(narrow);
-  else if (width > 0 && seededIn !== "spent" && seededIn !== narrow)
-    setSeededIn("spent");
-  const seedWords = seededIn === null || seededIn === narrow ? find : null;
+  // The words Find holds, carried to the other layout when the window crosses to it: words the
+  // reader typed go on there, and words they closed don't come back. The layout reads them when it
+  // mounts, so the words changing under it don't seed it again.
+  const [carried, setCarried] = React.useState<string | null>(find ?? null);
 
   React.useEffect(() => {
     if (narrow) return;
@@ -190,7 +185,8 @@ function Deck({
       name={name}
       counts="Slide"
       startAt={at + 1}
-      find={seedWords}
+      find={carried}
+      onFind={setCarried}
       zoomRef={zoomRef}
       findRef={findRef}
       onReopen={onReopen}
@@ -216,7 +212,8 @@ function Deck({
       notes={notes}
       at={at}
       onAt={setAt}
-      find={seedWords}
+      find={carried}
+      onFind={setCarried}
       zoomRef={zoomRef}
       findRef={findRef}
       onReopen={onReopen}
@@ -262,6 +259,7 @@ function SlideByside({
   at,
   onAt,
   find: seedWords,
+  onFind,
   zoomRef,
   findRef,
   onReopen,
@@ -275,6 +273,8 @@ function SlideByside({
   onAt: (index: number) => void;
   /** Words Find opens with, on the slide it opens at. Read when it mounts. */
   find?: string | null;
+  /** Called with the words Find holds, null when it is closed or empty. */
+  onFind?: (words: string | null) => void;
   zoomRef: FileViewerPdfProps["zoomRef"];
   findRef: FileViewerPdfProps["findRef"];
   onReopen: () => void;
@@ -284,10 +284,13 @@ function SlideByside({
   const count = pdf.numPages;
   const { zoom, step } = useStageZoom(zoomRef, ZOOM_STEPS);
   const [scrollerRef, room] = useSize();
-  const { find, byPage, match } = usePdfFind(pdf, () => at, findRef, {
-    words: seedWords,
-    at,
-  });
+  const { find, byPage, match } = usePdfFind(
+    pdf,
+    () => at,
+    findRef,
+    { words: seedWords, at },
+    onFind,
+  );
 
   // A find's match turns to its slide, then the slide brings the words into view.
   const matchAt = match?.at;
