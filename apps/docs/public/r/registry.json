@@ -1416,8 +1416,8 @@
       "meta": {
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
-        "version": "0.223.1",
-        "integrity": "sha256-t3ezYKzYDGcIhniUSqllbA6Llii2eW3G8gpEJuWFob8="
+        "version": "0.225.0",
+        "integrity": "sha256-TQ8RzoTOxvY8KQiF2MHJ7cpeCp+04KSMueTQaWBLEZY="
       }
     },
     {
@@ -2794,8 +2794,8 @@
       "meta": {
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
-        "version": "0.224.0",
-        "integrity": "sha256-vNXTnR5kKhx211bZzCTvgAWdfiZBYYUTGgL9rrHOSTY="
+        "version": "0.225.0",
+        "integrity": "sha256-4DsMIDmUwV3TBWpO6dW+HPePl6AFnynAFGiSbPsu9OM="
       }
     },
     {
@@ -2841,8 +2841,8 @@
       "meta": {
         "whenToUse": "The filters a ListToolbar's Filter tool opens: facets, applied chips, the AI note.",
         "whenNotToUse": "A single search box, or a condition builder (FilterBuilder in a dialog).",
-        "version": "0.223.1",
-        "integrity": "sha256-yAx1vruyfEueE6Xf2XWFYWszWBradpI29NeXimpxpm4="
+        "version": "0.225.0",
+        "integrity": "sha256-eZRAmvSdJxJjzQGKzifRfZJsaXzf2amxEjrx62PgZL0="
       }
     },
     {
@@ -2878,8 +2878,8 @@
       "meta": {
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
-        "version": "0.224.0",
-        "integrity": "sha256-EkjTWI3YQ4VzlCP9ZN7uo3traDJI7/GmzS5tCuT+j0A="
+        "version": "0.225.0",
+        "integrity": "sha256-OVBViRCSvDCQAQcnUIqqjWR74kffua9Yo2vwd3DNe6E="
       }
     },
     {
