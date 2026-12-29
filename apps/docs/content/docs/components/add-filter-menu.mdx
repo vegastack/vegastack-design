@@ -103,6 +103,29 @@ fields show ten whole rows and scroll.
   file="components/preview/add-filter-menu.tsx"
 />
 
+### A search the server answers
+
+With `onQueryChange` the list hands its search to the page, which passes the answer as `options`
+(and `loading` meanwhile); they are shown as given. A row with `keep` stays while a search is typed
+and when nothing matches. The page keeps only its newest answer, so a late one never replaces it.
+
+<ComponentPreview
+  name="addFilterMenuServerSearch"
+  file="components/preview/add-filter-menu.tsx"
+/>
+
+### A value page's own page, and a chip with the same head
+
+An option with `page` opens it in the same panel, headed "‹ title": "Choose a date…" opens the
+calendar, and on a phone it is the sheet's next page. Back and Escape go one page back. A
+`FilterChip` with `editorHead` heads its menu as Filter's page does: the field's name and is / is
+not.
+
+<ComponentPreview
+  name="addFilterMenuChipHead"
+  file="components/preview/add-filter-menu.tsx"
+/>
+
 ## API Reference
 
 <ApiTable

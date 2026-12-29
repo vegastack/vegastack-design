@@ -170,12 +170,16 @@ test("ai.maxLength: nothing is cut; past it the AI waits with the host's message
     .toBe("That request was refused.");
 });
 
-test("TBH-4: a field's page takes the keys at once; Back returns to the search on that field", async () => {
+test("TBH-4: a field's page takes the keys at once; Back returns to the search on that field; a value's own page shows the host's option as it is now", async () => {
   const onOwners = vi.fn();
   const onAmount = vi.fn();
+  let setPicker: (next: string | null) => void = () => {};
   function Harness() {
     const [owners, setOwners] = React.useState<string[]>([]);
     const [amount, setAmount] = React.useState("");
+    // The page row's content, as the host has it now; `null` takes the row away.
+    const [picker, setPickerState] = React.useState<string | null>("First");
+    setPicker = setPickerState;
     return (
       <AddFilterMenu
         fields={[
@@ -193,6 +197,43 @@ test("TBH-4: a field's page takes the keys at once; Back returns to the search o
                   setOwners(next);
                   onOwners(next);
                 }}
+              />
+            ),
+          },
+          {
+            key: "due",
+            label: "Due",
+            editor: (
+              <FilterValueList
+                multiple={false}
+                options={[{ value: "today", label: "Today" }]}
+                extra={
+                  picker == null
+                    ? []
+                    : [
+                        {
+                          value: "pick",
+                          label: "Choose a date…",
+                          page: {
+                            title: "Due",
+                            // A control that takes Escape for itself.
+                            content: (
+                              <button
+                                type="button"
+                                onKeyDown={(event) => {
+                                  if (event.key === "Escape")
+                                    event.preventDefault();
+                                }}
+                              >
+                                {picker}
+                              </button>
+                            ),
+                          },
+                        },
+                      ]
+                }
+                value={[]}
+                onValueChange={() => {}}
               />
             ),
           },
@@ -233,6 +274,45 @@ test("TBH-4: a field's page takes the keys at once; Back returns to the search o
   await screen.getByRole("option", { name: /Amount/ }).click();
   await userEvent.keyboard("12");
   await expect.poll(() => onAmount.mock.lastCall?.[0]).toBe("12");
+  // A value's own page shows what the host passes now, not what it passed when it opened.
+  await screen.getByRole("button", { name: "Back" }).click();
+  await screen.getByRole("option", { name: /^Due/ }).click();
+  await screen.getByRole("option", { name: /Choose a date/ }).click();
+  await expect
+    .element(screen.getByRole("button", { name: "First" }))
+    .toBeVisible();
+  React.startTransition(() => setPicker("Second"));
+  await expect
+    .element(screen.getByRole("button", { name: "Second" }))
+    .toBeVisible();
+  // An Escape a control inside took goes neither back nor out.
+  (
+    screen.getByRole("button", { name: "Second" }).element() as HTMLElement
+  ).focus();
+  await userEvent.keyboard("{Escape}");
+  await new Promise((done) => setTimeout(done, 200));
+  await expect
+    .element(screen.getByRole("button", { name: "Second" }))
+    .toBeVisible();
+  // In the phone sheet, Escape on its own Back goes one page back, not out of the sheet.
+  const backs = screen.getByRole("button", { name: "Back" }).elements();
+  (backs[backs.length - 1] as HTMLElement).focus();
+  await userEvent.keyboard("{Escape}");
+  await expect
+    .element(screen.getByRole("option", { name: /Choose a date/ }))
+    .toBeVisible();
+  // A page whose row the host takes away goes back to the list.
+  await screen.getByRole("option", { name: /Choose a date/ }).click();
+  await expect
+    .element(screen.getByRole("button", { name: "Second" }))
+    .toBeVisible();
+  React.startTransition(() => setPicker(null));
+  await expect
+    .element(screen.getByRole("option", { name: "Today" }))
+    .toBeVisible();
+  expect(
+    screen.getByRole("button", { name: "Second" }).elements(),
+  ).toHaveLength(0);
 });
 
 test("Enter while the list is loading chooses nothing it is not showing", async () => {
@@ -280,4 +360,38 @@ test("a search typed while loading stays in view when the answer is short", asyn
   const search = screen.getByRole("combobox", { name: "Search" });
   await expect.element(search).toBeVisible();
   await expect.element(search).toHaveValue("zzz");
+});
+
+test("one choice: the first answer highlights the chosen row, unless words were typed meanwhile", async () => {
+  function Harness({ loading }: { loading: boolean }) {
+    return (
+      <FilterValueList
+        loading={loading}
+        multiple={false}
+        options={
+          loading
+            ? []
+            : [
+                { value: "a", label: "Ana" },
+                { value: "c", label: "Cal" },
+              ]
+        }
+        value={["c"]}
+        onValueChange={() => {}}
+      />
+    );
+  }
+  const screen = await render(<Harness loading />);
+  await screen.getByRole("combobox", { name: "Search" }).click();
+  await userEvent.keyboard("a");
+  await screen.rerender(<Harness loading={false} />);
+  const field = screen.getByRole("combobox", { name: "Search" }).element();
+  await expect
+    .poll(
+      () =>
+        document.getElementById(
+          field.getAttribute("aria-activedescendant") ?? "",
+        )?.textContent,
+    )
+    .toBe("Ana");
 });

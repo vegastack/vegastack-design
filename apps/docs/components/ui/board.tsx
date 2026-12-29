@@ -1,17 +1,11 @@
-// @vegastack board@0.223.1 sha256-OI4AXE9kpKqRUPtAbjSZnlCkv/A47Z1lCAo4p7uaSyo=
+// @vegastack board@0.223.1 sha256-t3ezYKzYDGcIhniUSqllbA6Llii2eW3G8gpEJuWFob8=
 
 "use client";
 
 import * as React from "react";
 import { AppLink } from "@/components/ui/link-provider";
 import { flushSync } from "react-dom";
-import {
-  Ellipsis,
-  EyeOff,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Plus,
-} from "lucide-react";
+import { Ellipsis, EyeOff, PanelLeftClose, Plus } from "lucide-react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cn, mergeRefs } from "@vegastack/design";
@@ -131,6 +125,17 @@ export interface BoardColumn<T> {
    * @default undefined
    */
   total?: React.ReactNode;
+  /**
+   * The folded lane's small line under its name ("7 in January"), in place of its count; its
+   * name says it too ("Won, 7 in January").
+   * @default the lane's count
+   */
+  collapsedSummary?: React.ReactNode;
+  /**
+   * The words of `collapsedSummary` when it is not a string, for the lane's name.
+   * @default `collapsedSummary` when it is a string
+   */
+  collapsedSummaryLabel?: string;
   /**
    * A lane that asks for less attention: its header is muted.
    * @default false
@@ -897,6 +902,17 @@ export function Board<T>({
   /** "Open, 14 tasks" — the lane's accessible name, from its total. */
   const laneName = (column: BoardColumn<T>) =>
     `${laneLabel(column)}, ${countLabel(laneCount(column))}`;
+  // A folded lane says what it shows: its summary ("Won, 7 in January") when it has one.
+  const foldedName = (column: BoardColumn<T>) => {
+    const summary =
+      column.collapsedSummaryLabel ??
+      (typeof column.collapsedSummary === "string"
+        ? column.collapsedSummary
+        : undefined);
+    return summary != null
+      ? `${laneLabel(column)}, ${summary}`
+      : laneName(column);
+  };
 
   // A lane whose title is a node has no name to read unless the host gives one.
   React.useEffect(() => {
@@ -1990,10 +2006,6 @@ export function Board<T>({
                 // the page, where its static x would widen the page's scroll area.
                 className="relative h-full min-h-48 w-10 shrink-0 flex-col max-md:snap-start items-center justify-start gap-2 rounded-card border border-dashed border-border px-1 py-3 state-layer data-drop-over:bg-state-selected"
               >
-                <PanelLeftOpen
-                  aria-hidden="true"
-                  data-slot="board-column-expand-icon"
-                />
                 {column.icon != null ? (
                   <span
                     aria-hidden="true"
@@ -2003,26 +2015,36 @@ export function Board<T>({
                     {column.icon}
                   </span>
                 ) : null}
-                {countPending ? null : (
-                  <span
-                    aria-hidden="true"
-                    data-slot="board-column-count"
-                    className="text-xs text-muted-foreground tabular-nums"
-                  >
-                    {formatCount(count)}
-                  </span>
-                )}
+                {/* The lane's dot, then its name from the top, then its small line under it (lsBoard):
+                    one vertical run, read top to bottom. */}
                 <span
                   aria-hidden="true"
                   data-slot="board-column-collapsed-title"
-                  className="min-h-0 flex-1 [writing-mode:vertical-rl] text-xs font-medium text-muted-foreground"
+                  className="flex min-h-0 flex-1 items-start gap-2 [writing-mode:vertical-rl]"
                 >
-                  {column.title}
+                  <span className="text-sm font-medium text-foreground">
+                    {column.title}
+                  </span>
+                  {column.collapsedSummary != null ? (
+                    <span
+                      data-slot="board-column-collapsed-summary"
+                      className="min-h-0 truncate text-xs text-muted-foreground"
+                    >
+                      {column.collapsedSummary}
+                    </span>
+                  ) : countPending ? null : (
+                    <span
+                      data-slot="board-column-count"
+                      className="text-xs text-muted-foreground tabular-nums"
+                    >
+                      {formatCount(count)}
+                    </span>
+                  )}
                 </span>
                 <span className="sr-only">
                   {readOnly
-                    ? `${laneName(column)}. Expand column, read-only`
-                    : `${laneName(column)}. Expand column`}
+                    ? `${foldedName(column)}. Expand column, read-only`
+                    : `${foldedName(column)}. Expand column`}
                 </span>
               </Button>
             }

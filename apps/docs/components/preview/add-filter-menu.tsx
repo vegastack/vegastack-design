@@ -8,6 +8,7 @@ import {
   CircleDot,
   Flag,
   Hash,
+  Search,
   Type,
   UserRound,
 } from "lucide-react";
@@ -20,6 +21,8 @@ import {
   FilterValueList,
 } from "@/components/ui/add-filter-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Calendar as DayCalendar } from "@/components/ui/calendar";
+import { FilterChip } from "@/components/ui/filter-row";
 import { StatusChip, type StatusOption } from "@/components/ui/status-chip";
 import {
   DateValueEditor,
@@ -231,6 +234,75 @@ const initials = (name: string) =>
     .join("");
 
 /** Every field kind the table header filters by, each with its own value page (TBH-4). */
+const DUE_PRESETS = [
+  { value: "today", label: "Today" },
+  { value: "this-week", label: "This week" },
+  { value: "last-7", label: "Last 7 days" },
+  { value: "this-month", label: "This month" },
+  { value: "overdue", label: "Overdue" },
+];
+const dayLabel = (iso: string) =>
+  new Date(`${iso}T00:00:00`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+const dueSummary = (value: string) =>
+  DUE_PRESETS.find((p) => p.value === value)?.label ??
+  (value === "none" ? "No date" : dayLabel(value));
+const isoDay = (day: Date) =>
+  `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+
+/** A date field's values: presets, then "Choose a date…", a sub-page with the calendar. */
+function DueValues({
+  title,
+  value,
+  onValueChange,
+}: {
+  title: string;
+  value: string[];
+  onValueChange: (value: string[]) => void;
+}) {
+  const picked = value[0] && /^\d{4}-/.test(value[0]) ? value[0] : undefined;
+  return (
+    <FilterValueList
+      multiple={false}
+      value={value}
+      onValueChange={onValueChange}
+      options={DUE_PRESETS}
+      extra={[
+        {
+          // The picked date is this row's value, so the list opens on it, checked.
+          value: picked ?? "pick",
+          label: picked ? dayLabel(picked) : "Choose a date…",
+          icon: <CalendarDays />,
+          page: {
+            title,
+            content: (back) => (
+              <DayCalendar
+                mode="single"
+                autoFocus
+                defaultMonth={
+                  picked
+                    ? new Date(`${picked}T00:00:00`)
+                    : new Date(2026, 11, 1)
+                }
+                selected={picked ? new Date(`${picked}T00:00:00`) : undefined}
+                onSelect={(day) => {
+                  if (!day) return;
+                  onValueChange([isoDay(day)]);
+                  back();
+                }}
+              />
+            ),
+          },
+        },
+        { value: "none", label: "No date" },
+      ]}
+    />
+  );
+}
+
 function useKindFields(
   people: "ready" | "loading" | "failed",
 ): AddFilterField[] {
@@ -251,7 +323,7 @@ function useKindFields(
       key: "due",
       label: "Due date",
       icon: <Calendar />,
-      summary: date.length ? "This week" : undefined,
+      summary: date.length ? dueSummary(date[0]!) : undefined,
       operators: [
         { value: "is", label: "is" },
         { value: "before", label: "is before" },
@@ -260,27 +332,7 @@ function useKindFields(
       operator: dateOp,
       onOperatorChange: setDateOp,
       editor: (
-        <FilterValueList
-          multiple={false}
-          value={date}
-          onValueChange={setDate}
-          options={[
-            { value: "today", label: "Today" },
-            { value: "this-week", label: "This week" },
-            { value: "last-7", label: "Last 7 days" },
-            { value: "this-month", label: "This month" },
-            { value: "overdue", label: "Overdue" },
-          ]}
-          extra={[
-            {
-              value: "pick",
-              label: "Choose a date…",
-              icon: <CalendarDays />,
-              onSelect: () => {},
-            },
-            { value: "none", label: "No date" },
-          ]}
-        />
+        <DueValues title="Due date" value={date} onValueChange={setDate} />
       ),
     },
     {
@@ -447,6 +499,139 @@ export function addFilterMenuStates(): ReactNode {
         fields={many}
         onPick={() => {}}
         trigger={<Button variant="outline">Filter · 50 fields</Button>}
+      />
+    </Wrapper>
+  );
+}
+
+const SUPPLIERS = [
+  "Carver Lighting",
+  "Northwind Fixtures",
+  "Atlas Electric",
+  "Brightline Supply",
+  "Cobalt Lamps",
+  "Delta Wiring",
+  "Evergreen Lighting",
+  "Fulton & Co",
+  "Granite Hardware",
+  "Harbor Electric",
+  "Ironwood Lighting",
+  "Juniper Supply",
+];
+
+/** A server's search, slower for short words: each answer keeps its request number, and only the
+ *  newest is shown, so an old answer that comes late never replaces a newer one. `offline` fails
+ *  every search, as a lost connection does. */
+function useSupplierSearch(offline = false) {
+  const [answer, setAnswer] = React.useState<{
+    options: string[];
+    loading: boolean;
+    failed: boolean;
+  }>({ options: SUPPLIERS.slice(0, 10), loading: false, failed: false });
+  const latest = React.useRef(0);
+  const words = React.useRef("");
+  const search = (next: string) => {
+    words.current = next;
+    const request = ++latest.current;
+    setAnswer((a) => ({ ...a, loading: true, failed: false }));
+    const needle = next.trim().toLowerCase();
+    window.setTimeout(
+      () => {
+        if (request !== latest.current) return;
+        setAnswer(
+          offline
+            ? { options: [], loading: false, failed: true }
+            : {
+                options: SUPPLIERS.filter((s) =>
+                  s.toLowerCase().includes(needle),
+                ).slice(0, 10),
+                loading: false,
+                failed: false,
+              },
+        );
+      },
+      needle.length < 3 ? 900 : 300,
+    );
+  };
+  return { answer, search, retry: () => search(words.current) };
+}
+
+function SupplierValues({ offline = false }: { offline?: boolean }) {
+  const [chosen, setChosen] = React.useState<string[]>([]);
+  const { answer, search, retry } = useSupplierSearch(offline);
+  return (
+    <FilterValueList
+      value={chosen}
+      onValueChange={setChosen}
+      searchable
+      onQueryChange={search}
+      loading={answer.loading}
+      error={answer.failed ? "Couldn't search suppliers" : undefined}
+      onRetry={retry}
+      options={answer.options.map((name) => ({ value: name, label: name }))}
+      extra={[
+        {
+          value: "find",
+          label: "Find another supplier…",
+          icon: <Search />,
+          keep: true,
+          onSelect: () => {},
+        },
+      ]}
+    />
+  );
+}
+
+/** A value list the server searches (`onQueryChange`), with a row that stays (`keep`), and the
+ *  same list when the search fails. */
+export function addFilterMenuServerSearch(): ReactNode {
+  const supplier = (offline: boolean): AddFilterField[] => [
+    {
+      key: "supplier",
+      label: "Supplier",
+      icon: <Type />,
+      operators: [
+        { value: "is", label: "is" },
+        { value: "is-not", label: "is not" },
+      ],
+      editor: <SupplierValues offline={offline} />,
+    },
+  ];
+  return (
+    <Wrapper className="gap-3">
+      <AddFilterMenu fields={supplier(false)} onPick={() => {}} />
+      <AddFilterMenu
+        fields={supplier(true)}
+        onPick={() => {}}
+        trigger={<Button variant="outline">Filter · search fails</Button>}
+      />
+    </Wrapper>
+  );
+}
+
+/** A filter chip whose menu has + Filter's head: the field's name and is / is not. */
+export function addFilterMenuChipHead(): ReactNode {
+  const [date, setDate] = React.useState<string[]>(["2026-12-19"]);
+  const [op, setOp] = React.useState("is");
+  const operators = [
+    { value: "is", label: "is" },
+    { value: "before", label: "is before" },
+    { value: "after", label: "is after" },
+  ];
+  return (
+    <Wrapper>
+      <FilterChip
+        label="Due"
+        operator={operators.find((o) => o.value === op)?.label}
+        value={date.length ? dueSummary(date[0]!) : undefined}
+        onRemove={() => setDate([])}
+        editorHead={{
+          label: "Due",
+          operators,
+          operator: op,
+          onOperatorChange: setOp,
+        }}
+        editor={<DueValues title="Due" value={date} onValueChange={setDate} />}
       />
     </Wrapper>
   );

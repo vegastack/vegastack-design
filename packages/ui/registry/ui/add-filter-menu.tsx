@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.224.0 sha256-mQdOgEjwOWrXbXkoBU6Wj92G23WVIr7LCEViLwZtVfA=
+// @vegastack add-filter-menu@0.224.0 sha256-EkjTWI3YQ4VzlCP9ZN7uo3traDJI7/GmzS5tCuT+j0A=
 
 "use client";
 
@@ -34,6 +34,7 @@ import {
   ListToolbarPopover,
   type ListToolbarPopoverProps,
   ListToolbarSheetDone,
+  useInListToolbarSheet,
 } from "@/components/ui/list-toolbar";
 import { FieldCounter } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
@@ -342,6 +343,8 @@ export function AddFilterMenu({
   );
   const [query, setQuery] = React.useState("");
   const [page, setPage] = React.useState<string | null>(null);
+  // A value page's own sub-page is up ("Choose a date…"): it heads the panel in place of the page.
+  const [subOpen, setSubOpen] = React.useState(false);
   const [active, setActive] = React.useState(0);
   const [pending, setPending] = React.useState(false);
   const [message, setMessage] = React.useState<{
@@ -549,33 +552,12 @@ export function AddFilterMenu({
   const [headSlot, setHeadSlot] = React.useState<HTMLElement | null>(null);
   const operatorPicker =
     drilled?.operators && drilled.operators.length > 0 ? (
-      <Select
-        items={Object.fromEntries(
-          drilled.operators.map((o) => [o.value, o.label]),
-        )}
-        value={drilled.operator ?? drilled.operators[0]!.value}
-        onValueChange={(next) => {
-          if (next != null) drilled.onOperatorChange?.(String(next));
-        }}
-      >
-        <SelectTrigger
-          size="sm"
-          variant="ghost"
-          aria-label={labels.operator}
-          data-slot="add-filter-menu-operator"
-          // The pressed fill at most: no border after a click (judge 25).
-          className="w-fit shrink-0 gap-1 border-transparent ps-2 pe-1.5 text-muted-foreground hover:border-transparent aria-expanded:border-transparent dark:border-transparent dark:hover:border-transparent"
-        >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent alignItemWithTrigger={false} align="end">
-          {drilled.operators.map((o) => (
-            <SelectItem key={o.value} value={o.value}>
-              {o.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <FilterOperatorPicker
+        operators={drilled.operators}
+        operator={drilled.operator}
+        onOperatorChange={drilled.onOperatorChange}
+        label={labels.operator}
+      />
     ) : undefined;
 
   const body =
@@ -591,7 +573,7 @@ export function AddFilterMenu({
         {/* The header draws its own hairline (adv: one line under the head). On a phone it is
             the sheet's own head, with Done at its end (filter390, adv390), and this box holds at
             most the comparison picker, at the top of the page. */}
-        <div className="empty:hidden">
+        <FilterPageHeadSlot hidden={subOpen} className="empty:hidden">
           <ListToolbarDrillHeader
             title={drilledTitle}
             backLabel={labels.back}
@@ -614,26 +596,28 @@ export function AddFilterMenu({
               )
             }
           />
-        </div>
+        </FilterPageHeadSlot>
         <div
           ref={pageBodyRef}
           data-slot="add-filter-menu-page-body"
           className="flex min-w-0 flex-col"
         >
-          {page === ADVANCED ? (
-            // The builder brings its own padding; a long one scrolls inside the panel, never past
-            // the window.
-            <FilterBuilderHeadContext.Provider value={headSlot}>
-              <div
-                data-slot="add-filter-menu-advanced-body"
-                className="relative -mx-1.25 -mb-1.25 -mt-1.25 flex max-h-[min(28rem,60dvh)] min-h-0 flex-col overflow-hidden"
-              >
-                {drilledContent}
-              </div>
-            </FilterBuilderHeadContext.Provider>
-          ) : (
-            drilledContent
-          )}
+          <FilterSubPageContext.Provider value={setSubOpen}>
+            {page === ADVANCED ? (
+              // The builder brings its own padding; a long one scrolls inside the panel, never past
+              // the window.
+              <FilterBuilderHeadContext.Provider value={headSlot}>
+                <div
+                  data-slot="add-filter-menu-advanced-body"
+                  className="relative -mx-1.25 -mb-1.25 -mt-1.25 flex max-h-[min(28rem,60dvh)] min-h-0 flex-col overflow-hidden"
+                >
+                  {drilledContent}
+                </div>
+              </FilterBuilderHeadContext.Provider>
+            ) : (
+              drilledContent
+            )}
+          </FilterSubPageContext.Provider>
         </div>
       </div>
     ) : (
@@ -877,6 +861,139 @@ export function AddFilterMenu({
 }
 
 /* ------------------------------------------------------------------------------------------------
+ * A value page's head and sub-page, shared by + Filter's pages and a FilterChip's menu
+ * ----------------------------------------------------------------------------------------------*/
+
+/**
+ * Where a value page stands (+ Filter's field page, a `FilterChip`'s menu): a `FilterValueList`
+ * that opens one of its options' `page` says so here, and the host takes its own head away while
+ * that sub-page heads the panel with its "‹ title". In a phone's sheet the heads stack instead.
+ */
+export const FilterSubPageContext = React.createContext<
+  ((open: boolean) => void) | null
+>(null);
+
+/** A host's head, gone while a sub-page is up — except in a phone's sheet, whose one head stacks. */
+function FilterPageHeadSlot({
+  hidden,
+  className,
+  children,
+}: {
+  hidden: boolean;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const inSheet = useInListToolbarSheet();
+  if (hidden && !inSheet) return null;
+  // In a sheet the page stays under the sub-page (its ‹ and Done come back with it); only what it
+  // draws on the page (its is / is not) goes.
+  return <div className={cn(className, hidden && "hidden")}>{children}</div>;
+}
+
+/** The comparisons a value page offers ("is", "is not"), as a quiet picker at its head's end. */
+function FilterOperatorPicker({
+  operators,
+  operator,
+  onOperatorChange,
+  label = "Condition",
+}: {
+  operators: readonly { value: string; label: string }[];
+  operator?: string;
+  onOperatorChange?: (operator: string) => void;
+  label?: string;
+}) {
+  return (
+    <Select
+      items={Object.fromEntries(operators.map((o) => [o.value, o.label]))}
+      value={operator ?? operators[0]!.value}
+      onValueChange={(next) => {
+        if (next != null) onOperatorChange?.(String(next));
+      }}
+    >
+      <SelectTrigger
+        size="sm"
+        variant="ghost"
+        aria-label={label}
+        data-slot="add-filter-menu-operator"
+        // The pressed fill at most: no border after a click (judge 25).
+        className="w-fit shrink-0 gap-1 border-transparent ps-2 pe-1.5 text-muted-foreground hover:border-transparent aria-expanded:border-transparent dark:border-transparent dark:hover:border-transparent"
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent alignItemWithTrigger={false} align="end">
+        {operators.map((o) => (
+          <SelectItem key={o.value} value={o.value}>
+            {o.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+/** Props accepted by `FilterPageHead`. */
+export interface FilterPageHeadProps {
+  /** The field's name ("Status"). */
+  label: string;
+  /**
+   * The comparisons offered ("is", "is not"), as a quiet picker at the head's end.
+   * @default undefined
+   */
+  operators?: readonly { value: string; label: string }[];
+  /**
+   * The comparison chosen now.
+   * @default the first of `operators`
+   */
+  operator?: string;
+  /**
+   * Called with the next comparison.
+   * @default undefined
+   */
+  onOperatorChange?: (operator: string) => void;
+  /**
+   * The picker's accessible name.
+   * @default "Condition"
+   */
+  operatorLabel?: string;
+}
+
+/**
+ * `FilterPageHead` — a value page's head where there is no page to go back to (a `FilterChip`'s
+ * menu): + Filter's field-page head without the ‹ — the field's name, and is / is not at its end.
+ * A sub-page a `FilterValueList` opens under it takes its place, with its own ‹.
+ *
+ * @example
+ * <FilterPageHead label="Status" operators={[{ value: "is", label: "is" }]} operator="is" />
+ */
+export function FilterPageHead({
+  label,
+  operators,
+  operator,
+  onOperatorChange,
+  operatorLabel,
+}: FilterPageHeadProps) {
+  return (
+    <div
+      data-slot="filter-page-head"
+      // + Filter's page head: 36px, a line under it from edge to edge (the panel's 5px taken back).
+      className="-mx-1.25 -mt-1.25 mb-1.25 flex h-9 min-w-0 items-center gap-1 border-b border-border px-1.25"
+    >
+      <span className="flex h-7 min-w-0 flex-1 items-center px-2 text-sm font-medium">
+        <span className="min-w-0 truncate">{label}</span>
+      </span>
+      {operators && operators.length > 0 ? (
+        <FilterOperatorPicker
+          operators={operators}
+          operator={operator}
+          onOperatorChange={onOperatorChange}
+          label={operatorLabel}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------------------------------------
  * FilterValueList, FilterValueInput — a field's values page inside Filter (TBH-4)
  * ----------------------------------------------------------------------------------------------*/
 
@@ -902,10 +1019,27 @@ export interface FilterValueOption {
    */
   hint?: React.ReactNode;
   /**
-   * An action instead of a value ("Choose a date…"): choosing the row calls it.
+   * An action instead of a value: choosing the row calls it.
    * @default undefined
    */
   onSelect?: () => void;
+  /**
+   * A page instead of a value ("Choose a date…" opens the calendar): choosing the row opens it in
+   * the same panel, headed "‹ title" (a phone sheet's next page). Back and Escape return to the
+   * row. A function gets `back`, to return once a choice is made. While `value` holds the row's
+   * own `value` (give it the picked date's) the row reads as the choice, with the check.
+   * @default undefined
+   */
+  page?: {
+    title: string;
+    content: React.ReactNode | ((back: () => void) => React.ReactNode);
+  };
+  /**
+   * An `extra` row that stays while a search is typed and when nothing matches ("Find another
+   * record…").
+   * @default false
+   */
+  keep?: boolean;
 }
 
 /** The words `FilterValueList` shows. */
@@ -922,6 +1056,8 @@ export interface FilterValueListLabels {
   retry: string;
   /** The list's name. */
   list: string;
+  /** A sub-page's back control. */
+  back?: string;
 }
 
 const VALUE_LIST_LABELS: FilterValueListLabels = {
@@ -931,6 +1067,7 @@ const VALUE_LIST_LABELS: FilterValueListLabels = {
   error: "Couldn't load the options",
   retry: "Try again",
   list: "Values",
+  back: "Back",
 };
 
 /** Props accepted by `FilterValueList`. */
@@ -977,6 +1114,13 @@ export interface FilterValueListProps {
    */
   skeleton?: "plain" | "people";
   /**
+   * Called as the search row changes, for a search the server answers: the host passes the
+   * answer as `options` (with `loading` and `error` meanwhile), and they are shown as given, not
+   * filtered again. The search row then stays when an answer fails, so the words can change.
+   * @default undefined — the list filters its own options
+   */
+  onQueryChange?: (query: string) => void;
+  /**
    * The component's words.
    * @default English
    */
@@ -1021,6 +1165,7 @@ export function FilterValueList({
   onRetry,
   searchable,
   skeleton = "plain",
+  onQueryChange,
   labels: labelsProp,
 }: FilterValueListProps) {
   const labels = { ...VALUE_LIST_LABELS, ...labelsProp };
@@ -1043,10 +1188,13 @@ export function FilterValueList({
   }, [wantsSearch]);
   const showSearch = searchable ?? (wantsSearch || searchShown);
   const needle = query.trim().toLowerCase();
-  const shown = options.filter(
-    (o) => needle === "" || o.label.toLowerCase().includes(needle),
-  );
-  const tail = needle === "" ? extra : [];
+  // A server's answer is shown as it came.
+  const shown = onQueryChange
+    ? options
+    : options.filter(
+        (o) => needle === "" || o.label.toLowerCase().includes(needle),
+      );
+  const tail = needle === "" ? extra : extra.filter((o) => o.keep);
   const rows = [...shown, ...tail];
   const busy = loading || error != null;
 
@@ -1074,13 +1222,92 @@ export function FilterValueList({
   // aren't drawn.
   const activeId =
     !busy && rows[active] ? `${listId}-${rows[active].value}` : undefined;
+  // One sub-page at most (an option's `page`), in place of the search and the rows. Only its
+  // row's value is kept: the option is read anew on every render, so the page shows the host's
+  // current content, and one whose row is gone goes back to the list.
+  const [subKey, setSubKey] = React.useState<string | null>(null);
+  const sub =
+    subKey == null
+      ? null
+      : ([...options, ...extra].find(
+          (o) => o.value === subKey && o.page != null,
+        ) ?? null);
   React.useEffect(() => {
-    if (!activeId) return;
+    if (subKey != null && sub == null) setSubKey(null);
+  }, [subKey, sub]);
+  // The row that opened it, by value: Back finds it again wherever it now stands.
+  const opener = React.useRef<string | null>(null);
+  // The person has moved the highlight: a first answer arriving no longer moves it to the choice.
+  const moved = React.useRef(false);
+  const answered = React.useRef(!busy);
+  React.useEffect(() => {
+    if (busy || answered.current) return;
+    answered.current = true;
+    // Words typed meanwhile keep the first result highlighted.
+    if (!moved.current && query === "") setActive(firstChosen);
+  }, [busy]); // eslint-disable-line react-hooks/exhaustive-deps
+  const subBodyRef = React.useRef<HTMLDivElement | null>(null);
+  const host = React.useContext(FilterSubPageContext);
+  const inSheet = useInListToolbarSheet();
+  const subUp = sub != null;
+  React.useLayoutEffect(() => {
+    host?.(subUp);
+  }, [host, subUp]);
+  React.useEffect(() => () => host?.(false), [host]);
+  const back = React.useCallback(() => setSubKey(null), []);
+  // In view in the list, also after Back remounts it at the top.
+  React.useEffect(() => {
+    if (!activeId || subUp) return;
     document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
-  }, [activeId]);
+  }, [activeId, subUp]);
+  // Focus follows the page (TBH-4): the sub-page's first control (`data-autofocus` first) when it
+  // opens; Back hands it to the row that opened it. The panel's own focus handling may move focus
+  // when the focused row unmounts, so each hand-over repeats until it holds.
+  const wasUp = React.useRef(false);
+  React.useLayoutEffect(() => {
+    if (!subUp && !wasUp.current) return;
+    wasUp.current = subUp;
+    if (!subUp) {
+      // Its row again; gone (its value changed with the choice made there), the chosen row; else
+      // the first.
+      const again = rows.findIndex((o) => o.value === opener.current);
+      setActive(again >= 0 ? again : firstChosen);
+    }
+    const place = () => {
+      if (subUp) {
+        const body = subBodyRef.current;
+        if (!body || body.contains(document.activeElement)) return;
+        // A calendar opens on its chosen (or today's) day, the one day it lets Tab reach.
+        (
+          body.querySelector<HTMLElement>("[data-autofocus]") ??
+          body.querySelector<HTMLElement>('[role="grid"] [tabindex="0"]') ??
+          body.querySelector<HTMLElement>(
+            'input:not([type=hidden]):not([disabled]), textarea, [role="listbox"][tabindex], [role="combobox"], button:not([disabled])',
+          )
+        )?.focus({ preventScroll: true });
+        return;
+      }
+      const target = showSearch ? inputRef.current : listRef.current;
+      if (target && document.activeElement !== target)
+        target.focus({ preventScroll: true });
+    };
+    place();
+    const frame = requestAnimationFrame(place);
+    const timers = [50, 150].map((ms) => window.setTimeout(place, ms));
+    return () => {
+      cancelAnimationFrame(frame);
+      timers.forEach(clearTimeout);
+    };
+  }, [subUp]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const choose = (option: FilterValueOption | undefined) => {
     if (!option || busy) return;
+    if (option.page) {
+      keyed.set();
+      opener.current = option.value;
+      setSubKey(option.value);
+      return;
+    }
     if (option.onSelect) return option.onSelect();
     const on = value.includes(option.value);
     if (multiple)
@@ -1094,6 +1321,8 @@ export function FilterValueList({
       if (event.key === "Enter") event.preventDefault();
       return;
     }
+    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key))
+      moved.current = true;
     if (event.key === "ArrowDown") {
       event.preventDefault();
       keyed.set();
@@ -1120,7 +1349,12 @@ export function FilterValueList({
   };
 
   const row = (option: FilterValueOption, index: number) => {
-    const checked = !option.onSelect && value.includes(option.value);
+    const action = option.onSelect != null || option.page != null;
+    // A page row is chosen when its value is (the date "Choose a date…" set): it opens on it and
+    // carries the check, as a preset does.
+    const checked =
+      (option.onSelect == null || option.page != null) &&
+      value.includes(option.value);
     return (
       <div
         key={option.value}
@@ -1129,13 +1363,23 @@ export function FilterValueList({
         aria-selected={checked}
         data-slot="filter-value-option"
         data-highlighted={index === active && keyed.shown ? "" : undefined}
-        onPointerMove={() => setActive(index)}
+        onPointerMove={() => {
+          moved.current = true;
+          setActive(index);
+        }}
         onClick={() => choose(option)}
         className="flex h-7 min-w-0 shrink-0 cursor-default items-center gap-2 rounded-item px-2 text-sm data-highlighted:bg-state-hover pointer-coarse:touch-row pointer-coarse:active:bg-state-hover [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0"
       >
-        {multiple && !option.onSelect ? <CheckMark checked={checked} /> : null}
+        {multiple && !action ? <CheckMark checked={checked} /> : null}
         {option.icon != null ? (
-          <span className="flex shrink-0 items-center text-muted-foreground">
+          <span
+            className={cn(
+              "flex shrink-0 items-center text-muted-foreground",
+              // In the checkbox's place (an action row of a several-choice list) the glyph takes
+              // the checkbox's 16px box, on touch too, so its words line up with the names above.
+              multiple && action && "size-4 justify-center",
+            )}
+          >
             {option.icon}
           </span>
         ) : null}
@@ -1150,13 +1394,55 @@ export function FilterValueList({
         {!multiple && checked ? (
           <Check aria-hidden className="ms-auto size-4" />
         ) : null}
+        {option.page && !(!multiple && checked) ? (
+          <ChevronRight
+            aria-hidden
+            className="ms-auto size-4 text-muted-foreground"
+          />
+        ) : null}
       </div>
     );
   };
 
+  if (sub?.page) {
+    const content = sub.page.content;
+    return (
+      <div
+        data-slot="filter-value-subpage"
+        className="flex min-w-0 flex-col"
+        // Escape goes one page back, not out of the panel.
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || event.defaultPrevented) return;
+          event.preventDefault();
+          event.stopPropagation();
+          back();
+        }}
+      >
+        <ListToolbarDrillHeader
+          title={sub.page.title}
+          onBack={back}
+          backLabel={labels.back}
+          escapeBack
+        />
+        <div
+          ref={subBodyRef}
+          data-slot="filter-value-subpage-body"
+          // In a phone's sheet a calendar spans it, as the date sheet's does.
+          className={cn(
+            "flex min-w-0 flex-col",
+            inSheet &&
+              "[&_[data-slot=calendar]]:w-full [&_[data-slot=calendar]]:bg-transparent [&_[data-slot=calendar]]:[--cell-size:min(3rem,calc((100cqw-3rem)/7))]",
+          )}
+        >
+          {typeof content === "function" ? content(back) : content}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div data-slot="filter-value-list" className="flex min-w-0 flex-col">
-      {showSearch && error == null ? (
+      {showSearch && (error == null || onQueryChange != null) ? (
         <PanelSearch
           data-slot="filter-value-search"
           // The list scrolls on its own, so the search stands still without sticking (and keeps
@@ -1168,12 +1454,16 @@ export function FilterValueList({
             data-autofocus=""
             type="search"
             value={query}
-            onChange={(event) => setQuery(event.currentTarget.value)}
+            onChange={(event) => {
+              setQuery(event.currentTarget.value);
+              onQueryChange?.(event.currentTarget.value);
+            }}
             placeholder={labels.search}
             aria-label={labels.search}
             role="combobox"
-            aria-expanded
-            aria-controls={listId}
+            aria-expanded={!busy}
+            // No list to point at while it loads or failed (the status stands in its place).
+            aria-controls={busy ? undefined : listId}
             aria-autocomplete="list"
             aria-activedescendant={activeId}
             onKeyDown={onKeyDown}
