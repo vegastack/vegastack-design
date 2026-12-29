@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.221.0 sha256-jHS3tUq+xwpcOOLRxAPsu3DQXeMNBWsACwsNaJp+3RY=
+// @vegastack media-player-controls@0.221.0 sha256-LWzZ3I4/crzobrff54pohBhR2zeiKyGZQ6BVk++bKBM=
 
 "use client";
 
@@ -2222,7 +2222,7 @@ function MediaWaveformSeek({
     <div
       ref={rootRef}
       data-slot="media-player-waveform"
-      className="relative h-8 w-full min-w-0 hover:[&_[data-slot=media-player-waveform-played]_span]:bg-foreground focus-within:[&_[data-slot=media-player-waveform-played]_span]:bg-foreground has-[[data-slot=slider-thumb][data-dragging]]:[&_[data-slot=media-player-waveform-played]_span]:bg-foreground"
+      className="relative h-8 w-full min-w-0 [--wave-ink:var(--muted-foreground)] hover:[--wave-ink:var(--foreground)] focus-within:[--wave-ink:var(--foreground)] has-[[data-slot=slider-thumb][data-dragging]]:[--wave-ink:var(--foreground)]"
     >
       {/*
         Bars are decoration only (`aria-hidden`); the transparent Slider on top
@@ -2246,7 +2246,7 @@ function MediaWaveformSeek({
           className="absolute inset-0 [clip-path:inset(0_calc(100%_-_var(--played))_0_0)] rtl:[clip-path:inset(0_0_0_calc(100%_-_var(--played)))]"
           style={{ "--played": `${ratio * 100}%` } as React.CSSProperties}
         >
-          {renderBars("bg-muted-foreground")}
+          {renderBars("bg-(--wave-ink)")}
         </div>
       </div>
       <Slider

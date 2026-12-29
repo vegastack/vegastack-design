@@ -1,4 +1,4 @@
-// @vegastack multi-value-field@0.221.0 sha256-pcY8CkGJIjDkefdYP36UZc9AZrfopFvLN/IiqMOzoBY=
+// @vegastack multi-value-field@0.221.0 sha256-zYwEslO+UMJ1iWTskXFRxKba69lmRf3cBCfCzKAdR7w=
 
 "use client";
 
@@ -241,7 +241,7 @@ export function MultiValueField<T extends MultiValueItem>({
         // and flag still say what it picks — a phone's country shows its flag alone (the dial code
         // stays in its name), and the input's padding beside a picker tightens, so a number reads whole (a row with no
         // picker at its start keeps its text edge, in line with the rows below).
-        "@max-sm/multi-value-field:[&_[data-slot=phone-input-country]>span:not([data-slot])]:hidden @max-sm/multi-value-field:[&_[data-slot=multi-value-field-label]>svg:last-child]:hidden @max-sm/multi-value-field:[&_[data-slot=phone-input-country]>svg:last-child]:hidden @max-sm/multi-value-field:[&_[data-slot=input-group]:has(>[data-align=inline-start])>[data-slot=input-group-control]]:ps-1 @max-sm/multi-value-field:[&_[data-slot=input-group]:has(>[data-align=inline-end])>[data-slot=input-group-control]]:pe-1",
+        "@max-sm/multi-value-field:[&_[data-slot=phone-input-country]>span:not([data-slot])]:hidden @max-sm/multi-value-field:[&_[data-slot=multi-value-field-label]>svg:last-child]:hidden @max-sm/multi-value-field:[&_[data-slot=phone-input-country]>svg:last-child]:hidden @max-sm/multi-value-field:[&_[data-slot=input-group]>[data-slot=input-group-control]:is(:has(~[data-align=inline-start]),[data-align=inline-start]~*)]:ps-1 @max-sm/multi-value-field:[&_[data-slot=input-group]>[data-slot=input-group-control]:is(:has(~[data-align=inline-end]),[data-align=inline-end]~*)]:pe-1",
         className,
       )}
     >

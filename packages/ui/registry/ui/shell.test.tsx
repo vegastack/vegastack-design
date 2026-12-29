@@ -394,7 +394,9 @@ test("on a phone the top bar's way back and actions stand at its ends in glass, 
           </ShellTopBarActions>
         </ShellTopBar>
         <ShellMain>
-          <h1 data-slot="page-header-title">Samples</h1>
+          <h1 data-slot="page-header-title" className="text-page-title">
+            Samples
+          </h1>
         </ShellMain>
       </Shell>
     </div>,

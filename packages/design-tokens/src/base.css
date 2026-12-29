@@ -119,6 +119,9 @@
      drawer, a growing field) with no per-part opt-in. */
   :root {
     interpolate-size: allow-keywords;
+    /* How far a `RadioGroupItem` steps down: 1px where a horizontal `Field` holds a
+       `FieldContent` beside it (the Field sets it), else none. */
+    --field-radio-nudge: 0px;
   }
 
   /* DS-2.11: body text wraps without a lone last word; short headings wrap evenly. A part never
