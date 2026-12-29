@@ -3693,6 +3693,19 @@ test("a header's end icon stays whole beside a cut name, and a name gets no new 
     expect(icon.right).toBeLessThanOrEqual(cell.right);
     return [name.left, name.top, getComputedStyle(label).fontSize];
   };
+  // Read once the page has settled: the sheet added above starts a near-zero transition on every
+  // element (the body's border among them, which moves the whole grid), and under load its end
+  // can wait several frames. Transitions only: a scroll-driven fade never ends, and a transition
+  // that is replaced rejects, so the next one is waited for in turn.
+  await expect
+    .poll(async () => {
+      const moving = document
+        .getAnimations()
+        .filter((motion) => motion instanceof CSSTransition);
+      await Promise.allSettled(moving.map((motion) => motion.finished));
+      return moving.length;
+    })
+    .toBe(0);
   const before = read();
   await screen.rerender(grid(true));
   // Polled: the test sheet's near-zero transition holds the old padding for a frame.

@@ -30683,6 +30683,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "FilterRelativeDateKind",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/filter-builder.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -31482,6 +31491,24 @@
         {
           "name": "cellBareClassName",
           "kind": "constant",
+          "source": "packages/ui/registry/ui/floating-cell-editor.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CellEditorListProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/floating-cell-editor.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "useCellEditorList",
+          "kind": "hook",
           "source": "packages/ui/registry/ui/floating-cell-editor.tsx",
           "ref": {
             "status": "not-applicable",
