@@ -132,7 +132,7 @@
 #     (`my-1.25`), so it scrolls and opens on the picked option at a whole row.
 #   BRD-12 (TBH-7): the check's room is the `--item-end` property the popup sets, not a `:has()` rule on the row.
 diff --git a/combobox.tsx b/combobox.tsx
-index 39e776a..eba40f6 100644
+index 39e776a..78b1e73 100644
 --- a/combobox.tsx
 +++ b/combobox.tsx
 @@ -1,52 +1,99 @@
@@ -550,7 +550,7 @@ index 39e776a..eba40f6 100644
  }
  
  function ComboboxSeparator({
-@@ -206,27 +379,47 @@ function ComboboxSeparator({
+@@ -206,27 +379,57 @@ function ComboboxSeparator({
    return (
      <ComboboxPrimitive.Separator
        data-slot="combobox-separator"
@@ -567,10 +567,17 @@ index 39e776a..eba40f6 100644
 +  children,
 +  showClear = false,
 +  clearLabel = "Clear all",
++  flat = false,
    ...props
  }: React.ComponentPropsWithRef<typeof ComboboxPrimitive.Chips> &
 -  ComboboxPrimitive.Chips.Props) {
 +  ComboboxPrimitive.Chips.Props & {
++    /**
++     * A grid cell is the field's box (link-picked): no border or fill of its own, the picks on one
++     * line as the cell shows them, the search after them, cut at the cell's end rather than wrapped.
++     * @default false
++     */
++    flat?: boolean;
 +    /** API-34: a × at the end of the field that removes every chip. @default false */
 +    showClear?: boolean;
 +    /** API-34: the clear-all control's accessible name. @default "Clear all" */
@@ -580,10 +587,13 @@ index 39e776a..eba40f6 100644
      <ComboboxPrimitive.Chips
        data-slot="combobox-chips"
 +      data-field-group=""
++      data-flat={flat ? "" : undefined}
        className={cn(
 -        "flex min-h-8 flex-wrap items-center gap-1 rounded-lg border border-input bg-transparent bg-clip-padding px-2.5 py-1 text-sm transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40",
 -        className
-+        "flex min-h-8 flex-wrap items-center gap-1 rounded-control border border-border bg-transparent bg-clip-padding px-2.5 py-1 text-sm transition-[color,background-color,border-color] duration-quick ease-standard hover:border-input-hover has-[input:focus]:not-has-aria-invalid:border-input-focus has-aria-invalid:border-destructive has-data-[slot=combobox-chip]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50",
++        flat
++          ? "flex h-full min-h-0 flex-nowrap items-center gap-1 overflow-hidden bg-transparent px-2 text-sm [&>[data-slot=combobox-chip]]:shrink-0"
++          : "flex min-h-8 flex-wrap items-center gap-1 rounded-control border border-border bg-transparent bg-clip-padding px-2.5 py-1 text-sm transition-[color,background-color,border-color] duration-quick ease-standard hover:border-input-hover has-[input:focus]:not-has-aria-invalid:border-input-focus has-aria-invalid:border-destructive has-data-[slot=combobox-chip]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50",
 +        // API-34: the clear-all × holds the trailing edge in its own reserve, centred on the
 +        // field, so it never wraps alone onto a row of its own.
 +        showClear && "relative pe-8 has-data-[slot=combobox-chip]:pe-8",
@@ -605,7 +615,7 @@ index 39e776a..eba40f6 100644
  }
  
  function ComboboxChip({
-@@ -235,21 +428,28 @@ function ComboboxChip({
+@@ -235,21 +438,28 @@ function ComboboxChip({
    showRemove = true,
    ...props
  }: ComboboxPrimitive.Chip.Props & {
@@ -638,7 +648,7 @@ index 39e776a..eba40f6 100644
            className="-ms-1 opacity-50 hover:opacity-100"
            data-slot="combobox-chip-remove"
          >
-@@ -257,24 +457,29 @@ function ComboboxChip({
+@@ -257,24 +467,29 @@ function ComboboxChip({
          </ComboboxPrimitive.ChipRemove>
        )}
      </ComboboxPrimitive.Chip>
@@ -672,7 +682,7 @@ index 39e776a..eba40f6 100644
  }
  
  export {
-@@ -287,6 +492,7 @@ export {
+@@ -287,6 +502,7 @@ export {
    ComboboxLabel,
    ComboboxCollection,
    ComboboxEmpty,
@@ -680,7 +690,7 @@ index 39e776a..eba40f6 100644
    ComboboxSeparator,
    ComboboxChips,
    ComboboxChip,
-@@ -294,4 +500,4 @@ export {
+@@ -294,4 +510,4 @@ export {
    ComboboxTrigger,
    ComboboxValue,
    useComboboxAnchor,
