@@ -1,4 +1,4 @@
-// @vegastack check-in-mic@0.226.0 sha256-cn8EQBI2DSv0/b+9T3y42vNvYssraUH0do33xqKKbzc=
+// @vegastack check-in-mic@0.226.0 sha256-VGIcGylOJs0K8v/FI3DxVjxXPrXIGWv/BCvsaqwudKE=
 
 "use client";
 
@@ -113,11 +113,11 @@ const LIGHTS = [
   },
 ] as const;
 
-/** Each light's ground: a soft round of one hero colour; a little quieter in dark. */
+/** Each light's ground: a soft round of one hero colour; stronger in dark, so it never reads as a hole. */
 const LIGHT_PAINT = [
-  "bg-[radial-gradient(50%_50%_at_50%_50%,color-mix(in_oklab,var(--hero-a)_60%,transparent),transparent)] dark:bg-[radial-gradient(50%_50%_at_50%_50%,color-mix(in_oklab,var(--hero-a)_50%,transparent),transparent)]",
-  "bg-[radial-gradient(50%_50%_at_50%_50%,color-mix(in_oklab,var(--hero-b)_44%,transparent),transparent)] dark:bg-[radial-gradient(50%_50%_at_50%_50%,color-mix(in_oklab,var(--hero-b)_38%,transparent),transparent)]",
-  "bg-[radial-gradient(50%_50%_at_50%_50%,color-mix(in_oklab,var(--hero-c)_52%,transparent),transparent)] dark:bg-[radial-gradient(50%_50%_at_50%_50%,color-mix(in_oklab,var(--hero-c)_44%,transparent),transparent)]",
+  "bg-[radial-gradient(50%_50%_at_50%_50%,color-mix(in_oklab,var(--hero-a)_60%,transparent),transparent)] dark:bg-[radial-gradient(50%_50%_at_50%_50%,color-mix(in_oklab,var(--hero-a)_72%,transparent),transparent)]",
+  "bg-[radial-gradient(50%_50%_at_50%_50%,color-mix(in_oklab,var(--hero-b)_44%,transparent),transparent)] dark:bg-[radial-gradient(50%_50%_at_50%_50%,color-mix(in_oklab,var(--hero-b)_58%,transparent),transparent)]",
+  "bg-[radial-gradient(50%_50%_at_50%_50%,color-mix(in_oklab,var(--hero-c)_52%,transparent),transparent)] dark:bg-[radial-gradient(50%_50%_at_50%_50%,color-mix(in_oklab,var(--hero-c)_64%,transparent),transparent)]",
 ] as const;
 
 /** Whether the person asked for less motion, kept current. */
