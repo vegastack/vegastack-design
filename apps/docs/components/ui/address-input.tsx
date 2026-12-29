@@ -1,4 +1,4 @@
-// @vegastack address-input@0.223.1 sha256-XWeDkChJsuQQIC2gyaKgZDq8YXme8jFPsb21gSfJVh8=
+// @vegastack address-input@0.223.1 sha256-0GYe+pCS7CWBBIuEVupq2AlxqW0TMqs/eQt4DRqTP1c=
 
 "use client";
 
@@ -125,8 +125,9 @@ export function AddressInput({
     change: (text: string) => void,
     autoComplete: string,
     wide = false,
+    fieldClassName?: string,
   ) => (
-    <Field className={cn("min-w-0", wide && "col-span-2")}>
+    <Field className={cn("min-w-0", wide && "col-span-2", fieldClassName)}>
       <FieldLabel>
         {key === "postalCode"
           ? labels.postalCode(address.country)
@@ -176,55 +177,70 @@ export function AddressInput({
           (t) => set({ postalCode: t }),
           "postal-code",
         )}
-        {text(
-          "state",
-          address.state,
-          (t) => set({ state: t }),
-          "address-level1",
-        )}
-        <Field className="min-w-0">
-          <FieldLabel>{labels.country}</FieldLabel>
-          <Combobox
-            items={all}
-            value={country}
-            disabled={disabled}
-            // The input shows the country's name; the form value is its code.
-            itemToStringLabel={(item: Country) => item.name}
-            itemToStringValue={(item: Country) => item.code}
-            onValueChange={(next: Country | null) => {
-              if (!next) return;
-              const updated = { ...address, country: next.code };
-              onChange(updated);
-              onCommit?.(updated);
-            }}
+        {/* State and Country share a row, half each as City and the postal code above, until the
+            country's name would not show whole at half (United States in a phone's sheet): then
+            each takes the whole row. Its least width is its name in `ch` and the flag, arrow and
+            padding around it. */}
+        <div className="col-span-2 flex min-w-0 flex-wrap gap-3">
+          {text(
+            "state",
+            address.state,
+            (t) => set({ state: t }),
+            "address-level1",
+            false,
+            "flex-[1_1_calc(50%-var(--spacing)*1.5)]",
+          )}
+          <Field
+            className="min-w-[min(100%,calc(var(--name-ch,0)*1ch+4.5rem))] flex-[1_1_calc(50%-var(--spacing)*1.5)]"
+            style={
+              country
+                ? ({ "--name-ch": country.name.length } as React.CSSProperties)
+                : undefined
+            }
           >
-            <ComboboxInput
+            <FieldLabel>{labels.country}</FieldLabel>
+            <Combobox
+              items={all}
+              value={country}
               disabled={disabled}
-              aria-invalid={invalid}
-              aria-describedby={describedBy}
-              className="w-full"
+              // The input shows the country's name; the form value is its code.
+              itemToStringLabel={(item: Country) => item.name}
+              itemToStringValue={(item: Country) => item.code}
+              onValueChange={(next: Country | null) => {
+                if (!next) return;
+                const updated = { ...address, country: next.code };
+                onChange(updated);
+                onCommit?.(updated);
+              }}
             >
-              {country ? (
-                <InputGroupAddon align="inline-start">
-                  <CountryFlag country={country.code} />
-                </InputGroupAddon>
-              ) : null}
-            </ComboboxInput>
-            <ComboboxContent>
-              <ComboboxEmpty>{labels.empty}</ComboboxEmpty>
-              <ComboboxList>
-                {(item: Country) => (
-                  <ComboboxItem key={item.code} value={item}>
-                    <CountryFlag country={item.code} />
-                    <span className="min-w-0 flex-1 wrap-break-word">
-                      {item.name}
-                    </span>
-                  </ComboboxItem>
-                )}
-              </ComboboxList>
-            </ComboboxContent>
-          </Combobox>
-        </Field>
+              <ComboboxInput
+                disabled={disabled}
+                aria-invalid={invalid}
+                aria-describedby={describedBy}
+                className="w-full"
+              >
+                {country ? (
+                  <InputGroupAddon align="inline-start">
+                    <CountryFlag country={country.code} />
+                  </InputGroupAddon>
+                ) : null}
+              </ComboboxInput>
+              <ComboboxContent>
+                <ComboboxEmpty>{labels.empty}</ComboboxEmpty>
+                <ComboboxList>
+                  {(item: Country) => (
+                    <ComboboxItem key={item.code} value={item}>
+                      <CountryFlag country={item.code} />
+                      <span className="min-w-0 flex-1 wrap-break-word">
+                        {item.name}
+                      </span>
+                    </ComboboxItem>
+                  )}
+                </ComboboxList>
+              </ComboboxContent>
+            </Combobox>
+          </Field>
+        </div>
       </div>
       {error ? (
         <p id={messageId} className="text-xs text-destructive-text">

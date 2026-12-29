@@ -986,7 +986,7 @@ export function listToolbarViews(): ReactNode {
                 <Plus aria-hidden />
                 New row
               </Button>
-              <ButtonGroupSeparator />
+              <ButtonGroupSeparator on="primary" />
               <DropdownMenu>
                 <DropdownMenuTrigger
                   render={

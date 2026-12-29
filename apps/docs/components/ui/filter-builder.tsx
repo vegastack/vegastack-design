@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.224.0 sha256-Vfjsx6f4s+IpvyajpUoQma+EHyyVf7zGv6em1OTiXKQ=
+// @vegastack filter-builder@0.224.0 sha256-iZTwzAsNjljHyMj+L4zZxXWwoZHtXRv6tLkbsndPjqk=
 
 "use client";
 
@@ -934,6 +934,92 @@ export function OptionsValueEditor<V>({
 }
 
 /**
+ * A condition's value control. It is left (`onLeave`) when the focus is neither in it nor in a
+ * picker it opened: those are portals, inside its React tree but not its DOM, so its `focus`
+ * events say where they are. A picker is up (`onPicking`) while one of its controls is expanded or
+ * the focus is in one of its portals. Both are read from where the focus is, at each focus and a
+ * task after a blur or a picker's closing: a closing picker can take its focused element away
+ * with no blur, and its focus guards take the focus on the way out.
+ */
+function FilterValueBox({
+  onLeave,
+  onPicking,
+  children,
+}: {
+  onLeave: () => void;
+  onPicking: (up: boolean) => void;
+  children: React.ReactNode;
+}) {
+  const box = React.useRef<HTMLSpanElement>(null);
+  const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** The last element of its own portals that had the focus. */
+  const portalFocus = React.useRef<Element | null>(null);
+  const latest = React.useRef({ onLeave, onPicking });
+  React.useEffect(() => {
+    latest.current = { onLeave, onPicking };
+  });
+  const settle = React.useCallback(() => {
+    const node = box.current;
+    if (!node) return;
+    const active = document.activeElement;
+    const was = portalFocus.current;
+    const inPortal =
+      active != null &&
+      was != null &&
+      was.isConnected &&
+      (active === was ||
+        (was.closest("[data-base-ui-portal]")?.contains(active) ?? false));
+    if (!inPortal) portalFocus.current = null;
+    const inside = active != null && node.contains(active);
+    latest.current.onPicking(
+      inPortal || node.querySelector('[aria-expanded="true"]') != null,
+    );
+    if (!inside && !inPortal) latest.current.onLeave();
+  }, []);
+  const later = React.useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      settle();
+    }, 0);
+  }, [settle]);
+  React.useEffect(() => {
+    const node = box.current;
+    if (!node || typeof MutationObserver === "undefined") return;
+    // A picker opening or closing; closed with the focus gone elsewhere, the value was left.
+    const observer = new MutationObserver(later);
+    observer.observe(node, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["aria-expanded"],
+    });
+    return () => {
+      observer.disconnect();
+      if (timer.current) clearTimeout(timer.current);
+      // Gone with its picker (a phone's Value page): its condition reads as it is again.
+      latest.current.onPicking(false);
+    };
+  }, [later]);
+  return (
+    <span
+      ref={box}
+      data-slot="filter-builder-value"
+      className="flex min-w-0 *:w-full *:min-w-0"
+      onFocus={(event) => {
+        if (timer.current) clearTimeout(timer.current);
+        timer.current = null;
+        if (!event.currentTarget.contains(event.target))
+          portalFocus.current = event.target;
+        settle();
+      }}
+      onBlur={later}
+    >
+      {children}
+    </span>
+  );
+}
+
+/**
  * `FilterBuilder` — the stateful nested and/or filter builder
  * (`filter-bar-managed`). The host injects the grammar (`vocabulary` +
  * `editors`); the component owns the tree editing surface: group op pickers,
@@ -996,6 +1082,8 @@ export function FilterBuilder<V = unknown>({
     () => new Set(),
   );
   const [submitted, setSubmitted] = React.useState(false);
+  // The value whose picker is up (a calendar, a list): its "Value required" waits until it closes.
+  const [picking, setPicking] = React.useState<string | null>(null);
   const markTouched = React.useCallback((key: string) => {
     setTouched((prev) => (prev.has(key) ? prev : new Set(prev).add(key)));
   }, []);
@@ -1409,6 +1497,7 @@ export function FilterBuilder<V = unknown>({
     const missingValue =
       needsValue &&
       (touched.has(touchKey) || submitted) &&
+      picking !== touchKey &&
       (child.value === undefined ||
         child.value === ("" as unknown) ||
         (Array.isArray(child.value) && child.value.length === 0));
@@ -1560,10 +1649,11 @@ export function FilterBuilder<V = unknown>({
     );
     const valueControl =
       needsValue && Editor && field ? (
-        <span
-          data-slot="filter-builder-value"
-          className="flex min-w-0 *:w-full *:min-w-0"
-          onBlur={() => markTouched(touchKey)}
+        <FilterValueBox
+          onLeave={() => markTouched(touchKey)}
+          onPicking={(up) =>
+            setPicking((was) => (up ? touchKey : was === touchKey ? null : was))
+          }
         >
           <Editor
             field={field}
@@ -1583,7 +1673,7 @@ export function FilterBuilder<V = unknown>({
             aria-describedby={invalid ? errorId : undefined}
             placeholder={labels.chooseValue}
           />
-        </span>
+        </FilterValueBox>
       ) : null;
     const error = invalid ? (
       <span

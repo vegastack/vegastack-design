@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.224.0 sha256-Mzg1hXlifp9Xt7Sq68eAMwj9Y0I6x50GLX9akkt5qe4=
+// @vegastack field-cell@0.224.0 sha256-4Ao9PWBTUcE5nffLwUgUiJVZQTVeO0w8h6IPdw3woZs=
 
 "use client";
 
@@ -3745,7 +3745,13 @@ function FieldCellEditorBody({
                   </DrawerAction>
                 ) : null}
               </DrawerHeader>
-              <DrawerBody>{addressForm_}</DrawerBody>
+              {/* cell390: 40px under the last field, or the body's 16px over the home indicator
+                  where that is more. */}
+              <DrawerBody>
+                <div className="pb-[max(0px,calc(--spacing(6)-env(safe-area-inset-bottom)))]">
+                  {addressForm_}
+                </div>
+              </DrawerBody>
             </DrawerContent>
           </Drawer>
         </span>

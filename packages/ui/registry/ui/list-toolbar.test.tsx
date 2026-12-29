@@ -28,6 +28,13 @@ import { DisplayMenu } from "./display-menu";
 import { FilterRow } from "./filter-row";
 import { SortMenu } from "./sort-menu";
 import { Button } from "./button";
+import { ButtonGroup, ButtonGroupSeparator } from "./button-group";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./dropdown-menu";
 import { ScopeTabs } from "./scope-tabs";
 
 const sheet = document.createElement("style");
@@ -1309,6 +1316,63 @@ test("phonePrimary float: on a phone the main button shows, and makes way for th
   await expect.element(add).not.toBeVisible();
   await screen.getByText("Unpick", { exact: true }).click();
   await expect.element(add).toBeVisible();
+});
+
+test("phonePrimary float: a split floats as one round capsule, its arrow centred and still while its menu opens", async () => {
+  await page.viewport(390, 700);
+  onTestFinished(() => page.viewport(414, 896));
+  const screen = await render(
+    <ListToolbar
+      tabs={
+        <ScopeTabs label="Views" items={[{ value: "all", label: "All" }]} />
+      }
+      tabsPlacement="inline"
+      phonePrimary="float"
+      primary={
+        <ButtonGroup>
+          <Button>New row</Button>
+          <ButtonGroupSeparator on="primary" />
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={<Button size="icon" aria-label="More ways to add" />}
+            >
+              <svg aria-hidden viewBox="0 0 16 16" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem>Import rows</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </ButtonGroup>
+      }
+    />,
+  );
+  const arrow = screen.getByRole("button", { name: "More ways to add" });
+  const node = arrow.element() as HTMLElement;
+  const group = node.closest<HTMLElement>("[data-slot=button-group]")!;
+  const label = screen.getByRole("button", { name: "New row" }).element();
+  // One 44px capsule: no padding of its own around the buttons, its ends round, the label's
+  // padding even.
+  expect(group.getBoundingClientRect().height).toBe(44);
+  expect(getComputedStyle(group).paddingLeft).toBe("0px");
+  expect(getComputedStyle(group).borderTopLeftRadius).toBe("9999px");
+  expect(getComputedStyle(label).paddingLeft).toBe(
+    getComputedStyle(label).paddingRight,
+  );
+  const centre = () => {
+    const box = node.getBoundingClientRect();
+    const glyph = node.querySelector("svg")!.getBoundingClientRect();
+    return {
+      button: box.left + box.width / 2,
+      glyph: glyph.left + glyph.width / 2,
+    };
+  };
+  const shut = centre();
+  expect(Math.abs(shut.glyph - shut.button)).toBeLessThan(1);
+  await arrow.click();
+  await expect
+    .element(screen.getByRole("menuitem", { name: "Import rows" }))
+    .toBeVisible();
+  expect(centre()).toEqual(shut);
 });
 
 test("a set tool shows a dot, never a number: its count is in its tooltip and its name", async () => {

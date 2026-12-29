@@ -23563,6 +23563,7 @@
         "@vegastack/tabs",
         "@vegastack/tooltip",
         "@vegastack/use-announcer",
+        "@vegastack/use-media-query",
         "@vegastack/use-overflow"
       ],
       "files": [

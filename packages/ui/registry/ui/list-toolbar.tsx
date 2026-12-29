@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.225.0 sha256-4DsMIDmUwV3TBWpO6dW+HPePl6AFnynAFGiSbPsu9OM=
+// @vegastack list-toolbar@0.225.0 sha256-j5zHW9UXwbg0g/QiLW3d+gOlnO5CLvc8dgmYZ2+HiOI=
 
 "use client";
 
@@ -483,6 +483,35 @@ export interface ListToolbarButtonProps extends Omit<
 }
 
 /**
+ * Whether a tool's panel or menu has just closed, so the focus coming back to it is that return:
+ * set while it is open, kept a moment after it closes (a panel gives the focus back after its exit
+ * motion), dropped at the next key or press.
+ */
+function useMenuReturn(expanded: unknown) {
+  const returning = React.useRef(false);
+  const open = expanded === true || expanded === "true";
+  React.useEffect(() => {
+    if (open) {
+      returning.current = true;
+      return;
+    }
+    if (!returning.current) return;
+    const drop = () => {
+      returning.current = false;
+    };
+    const timer = setTimeout(drop, 1000);
+    window.addEventListener("keydown", drop, true);
+    window.addEventListener("pointerdown", drop, true);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("keydown", drop, true);
+      window.removeEventListener("pointerdown", drop, true);
+    };
+  }, [open]);
+  return returning;
+}
+
+/**
  * `ListToolbarButton` — one icon tool of a `ListToolbar`: a borderless 32px button (28px in a
  * compact toolbar), muted until hovered or open, with a tooltip naming it (and its shortcut). A set
  * tool stands in the foreground ink with a 6px dot at its corner; its count is only in the tooltip
@@ -520,10 +549,20 @@ export function ListToolbarButton({
   const tip: ListToolbarTip = counted
     ? { label: `${label} (${count})` }
     : { label, shortcut };
+  const returning = useMenuReturn(props["aria-expanded"]);
   const trigger = (
     <TooltipTrigger
       handle={tooltip}
       payload={tip}
+      // The focus its own panel gives back as it closes is no reason for its tip (restStates: the
+      // tip is for a hover or a Tab onto it), even where the search typed in it left the focus
+      // "visible".
+      onFocus={(event) => {
+        if (returning.current) {
+          returning.current = false;
+          event.preventBaseUIHandler();
+        }
+      }}
       render={
         <Button
           variant="ghost"
@@ -1368,9 +1407,12 @@ interface ToolbarParts {
  * server's HTML has it in place.
  */
 // A split primary ("New row | ⌄", a `ButtonGroup`) floats as one 44px capsule: its outer ends
-// round, one shadow on the group, the separator as on the desktop.
+// round, one shadow on the group and no padding of its own (the slot's 16px is a single button's),
+// the label 16px each side as a single pill, the arrow centred in a 44px square at the round end.
+// The arrow is found by its menu (`aria-haspopup`), not as the last child: an open menu puts its
+// focus guards after it.
 const FLOATING_PRIMARY_CLASS =
-  "max-sm:fixed max-sm:end-4 max-sm:bottom-[calc(env(safe-area-inset-bottom)+1rem)] max-sm:z-40 max-sm:data-selecting:hidden max-sm:in-data-has-bottombar:bottom-[calc(var(--shell-bottombar-height)+env(safe-area-inset-bottom)+1rem)] max-sm:[&>:is(a,button)]:rounded-capsule max-sm:[&>:is(a,button)]:px-5 max-sm:[&>:is(a,button)]:shadow-lg max-sm:[&>[data-slot=button-group]]:overflow-hidden max-sm:[&>[data-slot=button-group]]:rounded-capsule max-sm:[&>[data-slot=button-group]]:shadow-lg max-sm:[&>[data-slot=button-group]>:is(a,button)]:h-11 max-sm:[&>[data-slot=button-group]>:first-child]:ps-5 max-sm:[&>[data-slot=button-group]>:last-child]:pe-4 print:hidden";
+  "max-sm:fixed max-sm:end-4 max-sm:bottom-[calc(env(safe-area-inset-bottom)+1rem)] max-sm:z-40 max-sm:data-selecting:hidden max-sm:in-data-has-bottombar:bottom-[calc(var(--shell-bottombar-height)+env(safe-area-inset-bottom)+1rem)] max-sm:[&>:is(a,button)]:rounded-capsule max-sm:[&>:is(a,button)]:px-5 max-sm:[&>:is(a,button)]:shadow-lg max-sm:[&>[data-slot=button-group]]:overflow-hidden max-sm:[&>[data-slot=button-group]]:rounded-capsule max-sm:[&>[data-slot=button-group]]:shadow-lg max-sm:[&>[data-slot=button-group]]:px-0 max-sm:[&>[data-slot=button-group]>:is(a,button)]:h-11 max-sm:[&>[data-slot=button-group]>:is(a,button)]:gap-2 max-sm:[&>[data-slot=button-group]>:is(a,button)]:px-4 max-sm:[&>[data-slot=button-group]>:is(a,button)]:text-base max-sm:[&>[data-slot=button-group]>[aria-haspopup]:not(:first-child)]:w-11 max-sm:[&>[data-slot=button-group]>[aria-haspopup]:not(:first-child)]:px-0 print:hidden";
 
 /** A list's docked selection bar is showing (it takes the floating primary's place). */
 const SELECTION_BAR = '[data-slot$="selection-bar"][data-active="true"]';
