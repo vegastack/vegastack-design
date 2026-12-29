@@ -1,4 +1,4 @@
-// @vegastack floating-cell-editor@0.222.0 sha256-wCPI9DlFxUHCV2xs+gisU0Cw2jy1+ja2dgx9iYPKuJQ=
+// @vegastack floating-cell-editor@0.222.0 sha256-v06dROT4WnWbeeIRm8rchjOaUBFqgrFUFZoQHHj1stc=
 
 "use client";
 
@@ -191,6 +191,58 @@ export const cellBareClassName =
 const BARE =
   "[&_[data-slot=input-group-control]]:ps-2 [&>[data-slot=input-group]]:h-(--editor-line)";
 
+/** The editor's frame, for a list that joins it (`useCellEditorList`). */
+interface CellEditorFrame {
+  frame: HTMLElement | null;
+  join: (side: "top" | "bottom" | null) => void;
+}
+const CellEditorFrameContext = React.createContext<CellEditorFrame | null>(
+  null,
+);
+
+/** A list joined to the editor: its own edge at the join gives way to the editor's line. */
+const JOINED_LIST =
+  "w-(--anchor-width) min-w-(--anchor-width) border-muted-foreground data-[side=bottom]:rounded-t-none data-[side=bottom]:border-t-0 data-[side=top]:rounded-b-none data-[side=top]:border-b-0 data-open:zoom-in-100 data-closed:zoom-out-100";
+
+/** What `useCellEditorList` puts on a list: its anchor, side and frame. */
+export interface CellEditorListProps {
+  anchor?: Element | null;
+  side?: "top" | "bottom";
+  sideOffset?: number;
+  className?: string;
+}
+
+/**
+ * A list a cell's editor opens (a `ComboboxContent` under a `ComboboxInput`), joined to the
+ * `FloatingCellEditor` around it as one frame: the list hangs from the editor's edge, as wide as
+ * the editor, the search line and the list parted by one hairline. Spread the result on the
+ * list; outside a floating editor it is empty and the list stays as it is.
+ *
+ * @example
+ * const list = useCellEditorList(open, "bottom");
+ * <ComboboxContent {...list}>…</ComboboxContent>
+ */
+export function useCellEditorList(
+  open: boolean,
+  side: "top" | "bottom" = "bottom",
+): CellEditorListProps {
+  const editor = React.useContext(CellEditorFrameContext);
+  const join = editor?.join;
+  React.useLayoutEffect(() => {
+    if (!join) return;
+    join(open ? side : null);
+    return () => join(null);
+  }, [join, open, side]);
+  if (!editor?.frame) return {};
+  return {
+    anchor: editor.frame,
+    side,
+    // Over the editor's own line: the list's sides go on from the editor's.
+    sideOffset: 0,
+    className: JOINED_LIST,
+  };
+}
+
 /** Props accepted by `FloatingCellEditor`. */
 export interface FloatingCellEditorProps {
   /** The cell as it rests: it keeps drawing while its editor floats over it. */
@@ -275,6 +327,13 @@ export function FloatingCellEditor({
   const cleared = React.useRef(false);
   const [anchor, setAnchor] = React.useState<Anchor | null>(null);
   const [above, setAbove] = React.useState(false);
+  // A list joined to the editor (`useCellEditorList`): the side it hangs from.
+  const [frame, setFrame] = React.useState<HTMLElement | null>(null);
+  const [joined, setJoined] = React.useState<"top" | "bottom" | null>(null);
+  const editorFrame = React.useMemo<CellEditorFrame>(
+    () => ({ frame, join: setJoined }),
+    [frame],
+  );
   React.useLayoutEffect(() => {
     const node = host.current;
     const cell =
@@ -403,6 +462,7 @@ export function FloatingCellEditor({
           {/* Open for as long as the editor is mounted: the editor itself decides when it is done. */}
           <Popover open>
             <PopoverContent
+              ref={setFrame}
               anchor={at}
               align="start"
               side={above ? "top" : "bottom"}
@@ -430,7 +490,12 @@ export function FloatingCellEditor({
                   "pointer-events-auto mt-[max(0px,calc(var(--editor-room)-var(--editor-height)))]",
                 // Nothing to scroll: a finger's room around the × reaches past the line.
                 height <= Math.max(roomAbove, roomBelow) && "overflow-visible",
-                !over && "shadow-none",
+                !over && !joined && "shadow-none",
+                // A list hangs from it: one frame, as wide as the list needs, one hairline between.
+                joined &&
+                  "min-w-[max(--spacing(56),var(--editor-width))] shadow-md",
+                joined === "bottom" && "rounded-b-none border-b-border",
+                joined === "top" && "rounded-t-none border-t-border",
                 className,
               )}
               style={
@@ -490,9 +555,11 @@ export function FloatingCellEditor({
                 )}
                 style={{ paddingInlineStart: anchor.inset }}
               >
-                <CellClearContext value={onClear ? cleared : null}>
-                  {children}
-                </CellClearContext>
+                <CellEditorFrameContext value={editorFrame}>
+                  <CellClearContext value={onClear ? cleared : null}>
+                    {children}
+                  </CellClearContext>
+                </CellEditorFrameContext>
               </div>
             </PopoverContent>
           </Popover>

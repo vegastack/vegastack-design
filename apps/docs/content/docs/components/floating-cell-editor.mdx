@@ -62,6 +62,9 @@ for an editor that lives outside a grid's slots (a file dialog opened from a cel
 - `bare` takes the box off the control inside, for an editor made of a `ComboboxInput` or an `Input`:
   its words start where the cell's do. A `FieldCellEditor` does it itself.
 
+- `useCellEditorList(open, side)` joins the list such an editor opens to it: spread what it returns on
+  the `ComboboxContent`, and the search line and its list are one frame, parted by one hairline.
+
 ## Anatomy
 
 <Anatomy name="floating-cell-editor" />
@@ -72,6 +75,13 @@ for an editor that lives outside a grid's slots (a file dialog opened from a cel
 
 <ComponentPreview
   name="floatingCellEditor"
+  file="components/preview/floating-cell-editor.tsx"
+/>
+
+### A linked row
+
+<ComponentPreview
+  name="floatingCellEditorLink"
   file="components/preview/floating-cell-editor.tsx"
 />
 
