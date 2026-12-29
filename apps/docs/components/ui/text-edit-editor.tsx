@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.223.1 sha256-46IBatz1VZbBDIJyFXpRIhtqdhUlifkyJaBeM9q2tj8=
+// @vegastack text-edit@0.223.1 sha256-puNwfNNxNeRQjVdqYU54EF+lkJkuiWjbfYkzYBgEujs=
 
 "use client";
 
@@ -1059,6 +1059,9 @@ function phraseMatch({
   };
 }
 
+/** The words each wish row answered: the sheet shows a row only for the words in its field. */
+const WISH_FOR = new WeakMap<SlashSpec, string>();
+
 /** From how many words on a `/` query is a wish, and how long after the last key it is asked. */
 const WISH_WORDS = 3;
 const WISH_PAUSE_MS = 400;
@@ -1121,6 +1124,7 @@ function useSlashWish(
           hostSlashRun((ctx) => answer.onSelect(ctx, typed))(ed, range);
         },
       };
+      if (spec) WISH_FOR.set(spec, asked);
       if (!answer) refused = asked;
       show();
       if (!answer && state.current?.items.length === 0)
@@ -9583,6 +9587,18 @@ function SelectionBar({
   const rootRef = React.useRef<HTMLDivElement>(null);
   const [folded, setFolded] = React.useState(false);
   const need = React.useRef(0);
+  // A new selection is measured unfolded again (its host actions may be shorter now); before the
+  // paint, so it never shows.
+  React.useLayoutEffect(() => setFolded(false), [context.text]);
+  // The bubble attaches after it draws (the plugin shows it later): measure once it has a size.
+  const [, remeasure] = React.useReducer((times: number) => times + 1, 0);
+  React.useEffect(() => {
+    const root = rootRef.current;
+    if (!root || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => remeasure());
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, []);
   // Fold when the bar is wider than its column; measured after every draw (its words and the
   // host's actions change with the selection), only while it is on screen.
   React.useLayoutEffect(() => {
@@ -9785,6 +9801,8 @@ function SelectionMore({
   // A row chosen hands the focus to the words (its command focuses them); Escape gives it back to
   // More.
   const chosen = React.useRef(false);
+  // A host row chosen: the focus goes back to the words unless the row took it somewhere.
+  const hostChosen = React.useRef(false);
   const moreHas = (id: (typeof MARKS)[number]["id"]) =>
     marks.some((mark) => mark.id === id);
   const highlightAllowed = moreHas("highlight");
@@ -9809,8 +9827,9 @@ function SelectionMore({
   if (highlightAllowed)
     say("Highlight", state.highlight, state.partly.highlight);
   if (moreHas("code")) say("Inline code", state.code, state.partly.code);
-  const styled = on.length > 0;
   if (blockTypes.length > 1 && state.block !== "text") on.unshift(blockLabel);
+  // Pressed whenever its name says a style is on in it, a heading's included.
+  const styled = on.length > 0;
 
   const markRow = (id: "bold" | "italic" | "strike" | "code") => {
     const mark = MARKS.find((each) => each.id === id)!;
@@ -9959,7 +9978,7 @@ function SelectionMore({
           variant={item.destructive ? "destructive" : "default"}
           disabled={item.disabled}
           onClick={() => {
-            chosen.current = true;
+            hostChosen.current = true;
             item.onSelect();
           }}
         >
@@ -9981,6 +10000,7 @@ function SelectionMore({
       onOpenChange={(next) => {
         if (next) {
           chosen.current = false;
+          hostChosen.current = false;
           setHostRows(more?.(context) ?? []);
         }
         setOpen(next);
@@ -10020,7 +10040,17 @@ function SelectionMore({
         data-text-edit-menu=""
         aria-label="More formatting"
         className="w-56"
-        finalFocus={() => !chosen.current}
+        finalFocus={() => {
+          if (hostChosen.current) {
+            const at = document.activeElement;
+            const tookIt =
+              at instanceof HTMLElement &&
+              at !== document.body &&
+              !at.closest("[data-text-edit-menu]");
+            return tookIt ? false : editor.view.dom;
+          }
+          return !chosen.current;
+        }}
       >
         {rows.map((group, index) => (
           <React.Fragment key={index}>
@@ -15539,10 +15569,13 @@ export function TextEditEditor({
       slashActions,
       menuLg,
     );
-    // The wish's row under the matches, or alone.
-    const wished = sheetWishWords
-      ? slash.items.find((spec) => spec.id === "wish")
-      : undefined;
+    // The wish's row under the matches, or alone: only the answer for the words in the field (an
+    // answer for words since changed would act on the wrong wish).
+    const shown = slash.items.find((spec) => spec.id === "wish");
+    const wished =
+      sheetWishWords && shown && WISH_FOR.get(shown) === sheetQuery.trim()
+        ? shown
+        : undefined;
     return wished ? [...matches, wished] : matches;
   }, [
     slash,

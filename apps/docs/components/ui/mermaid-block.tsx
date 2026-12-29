@@ -1,4 +1,4 @@
-// @vegastack mermaid-block@0.223.1 sha256-jSUiQIksn0ShhJZHw7whXA0IHYrQC2xXWnJguoVGEEs=
+// @vegastack mermaid-block@0.223.1 sha256-7hVBzPsjApkKEbv+X1in/mCRmV2fSFrPesbdT4jqvko=
 
 "use client";
 
@@ -543,6 +543,18 @@ async function draw(
       cacheSet(key, svg);
       return { svg };
     } catch (error) {
+      // A diagram kind's own code is fetched while parsing: a lost chunk is not the diagram's fault.
+      if (
+        /dynamically imported module|loading chunk|importing a module script|failed to fetch/i.test(
+          String((error as { message?: unknown } | null)?.message ?? error),
+        )
+      )
+        return {
+          error: {
+            message: "The diagram tool couldn't load.",
+            unavailable: true,
+          },
+        };
       return { error: toRenderError(error) };
     } finally {
       box.remove();

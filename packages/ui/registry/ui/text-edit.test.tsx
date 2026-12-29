@@ -2776,6 +2776,8 @@ test("the calm bar: arrows walk it, ↓ opens More with the words kept, a style 
     ),
   );
   expect(asked).toHaveBeenCalledWith("lamps");
+  // The row took no focus: it goes back to the words.
+  await vi.waitFor(() => expect(document.activeElement).toBe(box));
 
   // Strikethrough from More takes it off the words; the shortcut still works too.
   selectText(line, "lamps");
@@ -8250,9 +8252,22 @@ test("a wish typed in the phone's / sheet: asked for the field's words, a late a
   expect(labels()).not.toContain("Old words");
   asked.get("checklist of what to order")!(wishOf("Checklist to order"));
   await vi.waitFor(() => expect(labels()).toEqual(["Checklist to order"]));
+  // More words: the answer for the words before goes, never chosen for the new ones.
+  await userEvent.keyboard(" today");
+  await vi.waitFor(() => expect(labels()).toEqual([]));
+  expect(sheetSays()).not.toContain("No results");
+  await vi.waitFor(() =>
+    expect(asked.has("checklist of what to order today")).toBe(true),
+  );
+  asked.get("checklist of what to order today")!(
+    wishOf("Checklist to order today"),
+  );
+  await vi.waitFor(() =>
+    expect(labels()).toEqual(["Checklist to order today"]),
+  );
   await userEvent.keyboard("{Enter}");
   await vi.waitFor(() =>
-    expect(chosen).toHaveBeenCalledWith("checklist of what to order"),
+    expect(chosen).toHaveBeenCalledWith("checklist of what to order today"),
   );
   await vi.waitFor(() =>
     expect(
