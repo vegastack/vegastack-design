@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.226.0 sha256-Rk4WuanQjZ9g8q7UtpD89AD+d+kj1zn0MXB9FaNEfk8=
+// @vegastack list-toolbar@0.226.0 sha256-JsNvXonM46RsPr/t3RZDzGx5BDAH1IHtNppTRA9HbU4=
 
 "use client";
 
@@ -518,9 +518,26 @@ function handBackFocus(tool: HTMLElement | null | undefined) {
   tool?.focus();
 }
 
-/** A popup's `finalFocus` for a tool's own menu or sheet: back to its trigger, as a hand-back. */
-function handBackOnClose(trigger: React.RefObject<HTMLElement | null>) {
+/**
+ * A popup's `finalFocus` for a tool's own menu or sheet: back to its trigger, as a hand-back, unless
+ * the close came from the focus moving somewhere else (a press into the search field, another
+ * tool, an item whose action focuses a field). A function `finalFocus` turns off Base UI's own
+ * check for that, so it is made here: the focus stays where the person put it.
+ */
+function handBackOnClose(
+  trigger: React.RefObject<HTMLElement | null>,
+  popup: React.RefObject<HTMLElement | null>,
+) {
   return () => {
+    const active = document.activeElement;
+    if (
+      active &&
+      active !== document.body &&
+      active !== trigger.current &&
+      !popup.current?.contains(active)
+    ) {
+      return false;
+    }
     markHandBack(trigger.current);
     return true;
   };
@@ -950,6 +967,7 @@ export function ListToolbarPopover({
   const phoneWindow = useMediaQuery(layoutTierQuery(undefined, "tablet"));
   const phone = toolbar?.phone ?? phoneWindow;
   const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const popupRef = React.useRef<HTMLDivElement>(null);
   // One head per sheet: pages and actions inside claim it, never a second head in the body.
   const pagesRef = React.useRef<({ id: number } & ListToolbarSheetHead)[]>([]);
   const [pages, setPages] = React.useState(pagesRef.current);
@@ -1049,8 +1067,11 @@ export function ListToolbarPopover({
         {trigger ? <DrawerTrigger ref={triggerRef} render={trigger} /> : null}
         <DrawerContent
           showCloseButton={!head?.onBack}
+          ref={popupRef}
           data-slot={dataSlot}
-          finalFocus={trigger ? handBackOnClose(triggerRef) : undefined}
+          finalFocus={
+            trigger ? handBackOnClose(triggerRef, popupRef) : undefined
+          }
         >
           <ListToolbarSheetHeader
             title={title}
@@ -1095,13 +1116,14 @@ export function ListToolbarPopover({
     >
       {trigger ? <PopoverTrigger ref={triggerRef} render={trigger} /> : null}
       <PopoverContent
+        ref={popupRef}
         align={align}
         anchor={anchor}
         // Kept inside the page, not under the shell's bars.
         collisionBoundary="page"
         finalFocus={
           trigger
-            ? handBackOnClose(triggerRef)
+            ? handBackOnClose(triggerRef, popupRef)
             : () =>
                 tabbedOut.current ? false : (anchorElement(anchor) ?? true)
         }
@@ -1283,6 +1305,7 @@ export function ListToolbarMenu({
 }: ListToolbarMenuProps) {
   const toolbar = React.useContext(ListToolbarContext);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const popupRef = React.useRef<HTMLDivElement>(null);
   const folded = toolbar?.foldedEdit ?? null;
   const all: (ListToolbarMenuItem | "separator")[] = [
     ...(folded ?? []),
@@ -1310,7 +1333,11 @@ export function ListToolbarMenu({
           />
         }
       />
-      <DropdownMenuContent align="end" finalFocus={handBackOnClose(triggerRef)}>
+      <DropdownMenuContent
+        ref={popupRef}
+        align="end"
+        finalFocus={handBackOnClose(triggerRef, popupRef)}
+      >
         {clean.map((item, index) =>
           item === "separator" ? (
             <DropdownMenuSeparator key={`separator-${index}`} />

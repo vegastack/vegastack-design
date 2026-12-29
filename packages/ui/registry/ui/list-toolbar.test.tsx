@@ -1311,6 +1311,56 @@ test("a tool's tip: a person's focus shows it, the focus the toolbar hands back 
   expect(tips()).toEqual([]);
 });
 
+test("a tool's menu closed by a press into another field leaves the focus in that field", async () => {
+  await page.viewport(1440, 900);
+  onTestFinished(() => page.viewport(414, 896));
+  const screen = await render(
+    <>
+      <ListToolbar
+        sort={{ content: <p>Sort rows</p> }}
+        more={
+          <ListToolbarMenu
+            items={[{ id: "note", label: "Add a note", onSelect: () => {} }]}
+          />
+        }
+      />
+      {/* Above the ⋯ menu's backdrop, as a field in a bar over the page is, so a press reaches it. */}
+      <input aria-label="Notes" className="relative z-[100]" />
+    </>,
+  );
+  const sort = screen.getByRole("button", { name: /^Sort/ });
+  const notes = screen.getByRole("textbox", { name: "Notes" });
+  await userEvent.click(sort);
+  await expect.element(screen.getByText("Sort rows")).toBeVisible();
+  await userEvent.click(notes);
+  await expect.element(screen.getByText("Sort rows")).not.toBeInTheDocument();
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  expect(document.activeElement).toBe(notes.element());
+  expect(document.querySelector('[data-slot="tooltip-content"]')).toBeNull();
+  // The ⋯ menu (modal, so Base UI's own focus-out check never runs): the press lands in the field,
+  // and typing stays there.
+  await userEvent.click(screen.getByRole("button", { name: /^More/ }));
+  await expect
+    .element(screen.getByRole("menuitem", { name: "Add a note" }))
+    .toBeVisible();
+  await userEvent.click(notes);
+  await expect
+    .element(screen.getByRole("menuitem", { name: "Add a note" }))
+    .not.toBeInTheDocument();
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  expect(document.activeElement).toBe(notes.element());
+  await userEvent.keyboard("ab ");
+  expect((notes.element() as HTMLInputElement).value).toBe("ab ");
+  expect(document.querySelector('[role="menu"]')).toBeNull();
+  // Escape still hands the focus back to the tool, with no tip.
+  await userEvent.click(sort);
+  await expect.element(screen.getByText("Sort rows")).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => document.activeElement).toBe(sort.element());
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  expect(document.querySelector('[data-slot="tooltip-content"]')).toBeNull();
+});
+
 test("phonePrimary float: on a phone the main button shows, and makes way for the bar of picked rows", async () => {
   await page.viewport(390, 700);
   onTestFinished(() => page.viewport(414, 896));
