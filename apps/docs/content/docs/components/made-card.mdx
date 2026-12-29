@@ -1,6 +1,6 @@
 ---
 title: Made Card
-description: A page, table, deck or file the agent made, in the thread as a compact card — the title, its place, Open, and its start fading at the foot.
+description: A page, table, deck or file the agent made, or an automation it offers, in the thread as a compact card — the title, its place, Open, and its start fading at the foot.
 audience: public
 registry: made-card
 status: stable
@@ -59,6 +59,18 @@ can go to a new tab. The tile comes from the file's name, or `contentType` when 
 
 <ComponentPreview
   name="madeCardFiles"
+  file="components/preview/made-card.tsx"
+/>
+
+### An automation it offers
+
+When an answer is worth having again, the agent can offer to repeat it: `kind="automation"`, its
+name, a quiet line, and the instruction it would follow as the preview. The button opens the form
+for a new automation, filled in (`onOpen`, with `labels` for its words); nothing exists until the
+person saves it there.
+
+<ComponentPreview
+  name="madeCardAutomation"
   file="components/preview/made-card.tsx"
 />
 

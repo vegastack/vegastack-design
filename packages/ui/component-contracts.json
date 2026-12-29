@@ -74591,7 +74591,7 @@
       },
       "registryType": "registry:ui",
       "title": "Made Card",
-      "summary": "A page, table, deck or file the agent made, shown in the thread as a compact transparent card: a neutral kind tile, the title, a quiet line, Open, and the first lines, rows or slide fading at the foot. Replaces FilePreview for what an agent generates.",
+      "summary": "A page, table, deck or file the agent made, or an automation it offers, shown in the thread as a compact transparent card: a neutral kind tile, the title, a quiet line, Open, and the first lines, rows or slide fading at the foot. Replaces FilePreview for what an agent generates.",
       "status": "stable",
       "since": "0.183.0",
       "family": "chat",
@@ -74631,7 +74631,7 @@
         "dimensions": [
           {
             "name": "kind",
-            "values": ["page", "table", "deck", "file"]
+            "values": ["page", "table", "deck", "file", "automation"]
           }
         ],
         "rationale": "What the agent made picks the preview's treatment."

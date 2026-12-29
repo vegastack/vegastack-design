@@ -1,4 +1,4 @@
-// @vegastack file-kind@0.221.0 sha256-aktYwQu7E02GFKI6Xy6rPACKz3t/F0Ir6gf9R6ZNTEU=
+// @vegastack file-kind@0.221.0 sha256-p5JCWpnzbEGbwrJPCTytExPg1cC8BVHN0tH6a9oBjOM=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -31,6 +31,7 @@ import {
   Link2Icon,
   NotebookTextIcon,
   PresentationIcon,
+  RepeatIcon,
   Table2Icon,
   WandSparklesIcon,
   type LucideIcon,
@@ -696,7 +697,7 @@ export type FileTileKind =
 
 /** What a tile or glyph shows: a classifier kind, or a Library item type. */
 export type FileShownKind =
-  FileKind | "page" | "table" | "link" | "folder" | "skill";
+  FileKind | "page" | "table" | "link" | "folder" | "skill" | "automation";
 
 type ItemKind = Exclude<FileShownKind, FileKind>;
 
@@ -706,6 +707,7 @@ const ITEM_KINDS: Record<ItemKind, { icon: LucideIcon; label: string }> = {
   link: { icon: Link2Icon, label: "Link" },
   folder: { icon: FolderIcon, label: "Folder" },
   skill: { icon: WandSparklesIcon, label: "Skill" },
+  automation: { icon: RepeatIcon, label: "Automation" },
 };
 
 /** A coloured tile's glyph where it differs from the file silhouette (media reads by its picture). */
