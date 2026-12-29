@@ -165,7 +165,7 @@
         "whenToUse": "The review step before a change that touches many records: an edited family, a generate run, a bulk edit, a restore.",
         "whenNotToUse": "An agent's proposed tasks in a thread (ReviewBlock), two versions of a text (DiffView), or a plain yes or no (ConfirmDialog).",
         "version": "0.223.1",
-        "integrity": "sha256-BXFQXuN3aMHps6wJwK5pLxbnT8uPcTivZFvOKqeu12k="
+        "integrity": "sha256-cMLFvegeogwGG4UQZxT8jk9WBgLh1/xfSSCVFtkVYxM="
       }
     },
     {
@@ -543,7 +543,7 @@
         "whenToUse": "A record page (a task, a meeting, a page, a company): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
         "version": "0.223.1",
-        "integrity": "sha256-OEET9r2H0Kkq7Yis8I0V6F9cZMQydoz4l5Pn7eqaRGw="
+        "integrity": "sha256-HtCLuExaMz7hnR4g5X6+RgUO0dfMnNZz3wIA/3c+x5A="
       }
     },
     {
@@ -17874,7 +17874,7 @@
         "whenToUse": "Opening stored files full screen from attachment tiles, a product's files or a gallery — images to zoom, PDFs to read, video and audio to play, text, CSV and Markdown to read, Word, PowerPoint and Excel files as they were made (through the host's viewing copy), anything else as a card (or the app's own parsed preview through loadPreview).",
         "whenNotToUse": "An inline player on a page (VideoPlayer, AudioPlayer), or a general-purpose modal (Dialog).",
         "version": "0.223.1",
-        "integrity": "sha256-bCuSL9oNXZLfrModcF5ENRi4a0VvNiiV9f7r714PhK8="
+        "integrity": "sha256-x4z0nuohFn1aMISY5yZRJQGx6qpdpSuprmXA8nve1Ns="
       }
     },
     {
@@ -24277,7 +24277,7 @@
         "whenToUse": "Share a record, page or meeting with people and teams, set its space access and publish it to the web — canManage gates access changes and canPublish the Publish tab.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
         "version": "0.223.1",
-        "integrity": "sha256-PF92jopj/Ozaan0hToNmXb64//xeV+ikM/39VgydoyA="
+        "integrity": "sha256-uzRXltcOqmI6URfgZCgNJynCKybGNzrBgFvUWsvLOxk="
       }
     },
     {

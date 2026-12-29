@@ -1,4 +1,4 @@
-// @vegastack change-review@0.223.1 sha256-BXFQXuN3aMHps6wJwK5pLxbnT8uPcTivZFvOKqeu12k=
+// @vegastack change-review@0.223.1 sha256-cMLFvegeogwGG4UQZxT8jk9WBgLh1/xfSSCVFtkVYxM=
 
 "use client";
 
@@ -1118,7 +1118,8 @@ export function ChangeReview({
         >
           <TabsList
             size="sm"
-            className="group-not-data-vertical/tabs:pointer-coarse:h-12"
+            // A few tabs never scroll, so a finger keeps its 44px (the trigger's own hit area).
+            overflow="visible"
             aria-label={labels.tabs}
           >
             {tabs.map((tab) => (

@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.223.1 sha256-bCuSL9oNXZLfrModcF5ENRi4a0VvNiiV9f7r714PhK8=
+// @vegastack file-viewer@0.223.1 sha256-x4z0nuohFn1aMISY5yZRJQGx6qpdpSuprmXA8nve1Ns=
 
 "use client";
 
@@ -41,7 +41,7 @@ import {
   isRefusal,
   useStageZoom,
 } from "@/components/ui/file-viewer-stage";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsLabel, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 /* ---
 A spreadsheet as it was made: every sheet's tab, column widths, colours, borders, merged cells,
@@ -1135,7 +1135,7 @@ export function FileViewerGrid({
                   value={index}
                   className="shrink-0"
                 >
-                  {entry.name}
+                  <TabsLabel text={entry.name} />
                   {entry.tab ? (
                     <span
                       aria-hidden

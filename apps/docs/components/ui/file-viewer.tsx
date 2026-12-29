@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.223.1 sha256-bCuSL9oNXZLfrModcF5ENRi4a0VvNiiV9f7r714PhK8=
+// @vegastack file-viewer@0.223.1 sha256-x4z0nuohFn1aMISY5yZRJQGx6qpdpSuprmXA8nve1Ns=
 
 "use client";
 
@@ -2536,7 +2536,8 @@ export function FileViewer({
       >
         <TabsList
           size="sm"
-          className="group-not-data-vertical/tabs:pointer-coarse:h-12"
+          // A few tabs never scroll, so a finger keeps its 44px (the trigger's own hit area).
+          overflow="visible"
           aria-label={labels.rail}
         >
           {railTabs.map((key) => (
