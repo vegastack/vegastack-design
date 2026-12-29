@@ -33,7 +33,7 @@
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/empty.tsx b/empty.tsx
-index e11ce34..2e30a3e 100644
+index e11ce34..352b976 100644
 --- a/empty.tsx
 +++ b/empty.tsx
 @@ -1,43 +1,230 @@
@@ -226,7 +226,7 @@ index e11ce34..2e30a3e 100644
 +        "flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-5 rounded-card border-dashed p-6 text-center text-balance",
 +        // An empty state always shows an icon: the default one stands down when the
 +        // composition brings its own `EmptyMedia`.
-+        "[&>[data-default]:has(~[data-slot=empty-icon],~*_[data-slot=empty-icon])]:hidden",
++        "[&>[data-default]:has(~[data-slot=empty-icon]:not([data-default]),~*_[data-slot=empty-icon]:not([data-default]))]:hidden",
 +        // The compact size for a small inline empty — "No tasks yet" inside a card.
 +        "data-[size=sm]:gap-3 data-[size=sm]:rounded-block data-[size=sm]:p-4 data-[size=sm]:[&_[data-slot=empty-icon]]:mb-0 data-[size=sm]:[&_[data-slot=empty-icon][data-variant=icon]]:size-10 data-[size=sm]:[&_[data-slot=empty-icon][data-variant=icon]_svg]:size-5",
 +        className,

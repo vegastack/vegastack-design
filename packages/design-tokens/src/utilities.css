@@ -3094,12 +3094,17 @@
     text-wrap: balance;
   }
   /* The title and the mark themselves. Nothing here has a `:has()` in front of the element it styles:
-     that restyles most of a page on every press. */
-  & [data-slot$="-title"]:not(.truncate, .flex):has(+ [data-slot="info-hint"]) {
+     that restyles most of a page on every press. A title and mark side by side count inside a
+     wrapper (`* >`), as for the line around them, not as the header's own children. */
+  &
+    *
+    > [data-slot$="-title"]:not(.truncate, .flex):has(
+      + [data-slot="info-hint"]
+    ) {
     display: inline;
   }
   & [data-slot$="-title"] > [data-slot="info-hint"],
-  & [data-slot$="-title"]:not(.truncate, .flex) + [data-slot="info-hint"] {
+  & * > [data-slot$="-title"]:not(.truncate, .flex) + [data-slot="info-hint"] {
     margin-block: calc(var(--spacing) * -1);
     margin-inline: calc(var(--spacing) * 1) calc(var(--spacing) * -7);
     vertical-align: middle;

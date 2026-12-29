@@ -4533,7 +4533,7 @@
         "whenToUse": "When a list, table, or panel has no content — communicate the zero state and offer the next action.",
         "whenNotToUse": "While loading (skeleton/spinner) or for transient post-action feedback (toast).",
         "version": "0.221.0",
-        "integrity": "sha256-YJCs15JvxH708MIEoIi9sh4vHKuMXzasM5o2vCtGPYk="
+        "integrity": "sha256-ZsV8XACOuuHNkJtor55ZomkLIo5Vand4/tMRTLoezkM="
       }
     },
     {
