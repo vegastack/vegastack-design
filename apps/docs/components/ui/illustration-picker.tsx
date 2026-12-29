@@ -1,4 +1,4 @@
-// @vegastack illustration-picker@0.223.1 sha256-H9ABleQb6mSciAfubd0MJxo8wuqbx0MpjY3+ebsSSzU=
+// @vegastack illustration-picker@0.226.0 sha256-wQmhiQgkFilkqWnjs/SxnGIhjgCnxgLFyeMpTvt7kdg=
 
 "use client";
 
@@ -176,7 +176,7 @@ export function IllustrationPicker({
 function Art({ name, size }: { name: IllustrationName; size: number }) {
   return (
     <span className="flex aspect-4/3 max-w-full" style={{ width: size }}>
-      <Illustration name={name} size={size} className="size-full" />
+      <Illustration name={name} size={size} className="size-full" still />
     </span>
   );
 }

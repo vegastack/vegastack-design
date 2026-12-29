@@ -1,4 +1,4 @@
-// @vegastack run-details@0.223.1 sha256-XVV5PspC8ImT2Bl9p9UViMu64zsrCURm88wAGowsqx8=
+// @vegastack run-details@0.226.0 sha256-TzsTgH9h8tg+SJtELrKRX9YMoegJENDGozBZOEWSsBc=
 
 import * as React from "react";
 import { ChevronRight } from "lucide-react";

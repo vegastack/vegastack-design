@@ -65,16 +65,30 @@ a drawing is crisp at any size.
   dont="Draw a new illustration inline, scale a Lucide icon up as art, or colour both layers."
 />
 
+## Moving now and then
+
+Every sketch has one small movement of one object: the paper plane bobs over the inbox, a flag lifts,
+steam rises from the cup, the last tick is made. It comes a moment after the drawing appears and twice
+more about ten seconds apart, then the drawing rests: alive, never a loop that pulls the eye. Only that
+object's position, turn, size or opacity changes. Reduced motion keeps the drawing at rest, and `still`
+does too where several drawings share a view (a picker). Check-in and thread drawings don't move.
+
+The moving shapes are marked `data-move` in the drawing's source and their keys stand in
+`registry/illustrations/motion.json`; web and phone play the same numbers.
+
 ## Drawing on
 
-Still by default. `animate="draw"` uncovers a drawing once, from its start edge; `animate="erase"` runs
-it back as it leaves. It is for an empty state's first view or an end state, one drawing a view, never a
-list or a re-render.
+`animate="draw"` uncovers a drawing once, from its start edge; `animate="erase"` runs it back as it
+leaves. It is for an empty state's first view or an end state, one drawing a view, never a list or a
+re-render. The movement goes on after it is drawn.
 
 ## Phone
 
 `AppIllustration` draws the same assets as two layers, ink and accent, so Flutter can colour the
-accent with the agent's colour. The paths, wobble included, are the web's.
+accent with the agent's colour. The paths, wobble included, are the web's. A sketch's movement is
+`IllustrationName.motion` in `illustrations.g.dart`: the drawing without its moving part
+(`rest.ink`, `rest.accent`), the moving part (`move.ink`, `move.accent`) under one transform, eased
+between the same keys as the web.
 
 ## Related
 

@@ -38,14 +38,22 @@ To draw, change or review a drawing, read [references/drawing.md](references/dra
 
 ## Motion
 
-Still by default. `animate="draw"` draws it on once and `animate="erase"` runs it back (remove it in
-`onAnimateEnd`), for an empty state's first view or an end state such as expired or cancelled. Not on a
-re-render, a tab switch back, a hover, or two drawings at once. Under reduced motion the finished drawing
-shows or goes at once.
+Every sketch moves one object now and then: a moment after it appears and twice more about ten seconds
+apart, then it rests (the plane over the inbox bobs, a flag lifts, steam rises). Small, quiet, never a
+loop that pulls the eye; still under reduced motion. Pass `still` where several drawings share a view (a
+picker's tiles). Check-in and thread drawings don't move. A new sketch ships with its movement: how to
+draw one is in [references/drawing.md](references/drawing.md).
+
+`animate="draw"` draws it on once and `animate="erase"` runs it back (remove it in `onAnimateEnd`), for an
+empty state's first view or an end state such as expired or cancelled. Not on a re-render, a tab switch
+back or a hover. Under reduced motion the finished drawing shows or goes at once.
 
 ## On the phone
 
 The assets and `illustrations.g.dart` come from the design-system pull, not a hand copy.
 `AppIllustration(name:, size:, accent:)` tints two layers separately: the ink with the foreground, the
-accent with the tone or, in a thread, the agent's colour. A phone sketch with ruler-straight strokes
-beside a wobbly web one is a defect. Compare light and dark with the web preview.
+accent with the tone or, in a thread, the agent's colour. A sketch's `motion` plays the web's keys: the
+rest assets, then the move assets under one transform about the pivot, eased by the standard curve
+between keys, three cycles, then the whole drawing at rest; reduced motion draws the whole drawing
+only. A phone sketch with ruler-straight strokes beside a wobbly web one is a defect. Compare light and
+dark with the web preview.
