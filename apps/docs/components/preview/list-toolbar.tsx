@@ -5,6 +5,11 @@ import type { ReactNode } from "react";
 import {
   CalendarDays,
   Check,
+  ChevronDown,
+  Copy,
+  Kanban,
+  Pencil,
+  Trash2,
   ChevronLeft,
   ChevronRight,
   CircleDot,
@@ -54,6 +59,17 @@ import {
   type SortMenuValue,
 } from "@/components/ui/sort-menu";
 import { ScopeTabs } from "@/components/ui/scope-tabs";
+import {
+  ButtonGroup,
+  ButtonGroupSeparator,
+} from "@/components/ui/button-group";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 type Opt = { id: string; name: string };
 const optProps = {
@@ -963,24 +979,75 @@ export function listToolbarViews(): ReactNode {
         <ListToolbar
           // A table's own page: on a phone New row floats in the thumb's reach.
           phonePrimary="float"
+          // A split primary floats on a phone as one capsule.
           primary={
-            <Button>
-              <Plus aria-hidden />
-              New row
-            </Button>
+            <ButtonGroup>
+              <Button>
+                <Plus aria-hidden />
+                New row
+              </Button>
+              <ButtonGroupSeparator />
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <Button size="icon" aria-label="More ways to add">
+                      <ChevronDown aria-hidden />
+                    </Button>
+                  }
+                />
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem>Import rows</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </ButtonGroup>
           }
           tabsPlacement="inline"
           tabs={
             <ScopeTabs
               label="Views"
+              actionsIn="tab"
               value={view}
               onValueChange={(next) => setView(next as typeof view)}
               items={[
-                { value: "grid", label: "Grid" },
-                { value: "board", label: "Board" },
-                { value: "calendar", label: "Calendar" },
+                { value: "grid", label: "Grid", icon: <Table2 aria-hidden /> },
+                {
+                  value: "board",
+                  label: "Board",
+                  icon: <Kanban aria-hidden />,
+                },
+                {
+                  value: "calendar",
+                  label: "Calendar",
+                  icon: <CalendarDays aria-hidden />,
+                },
               ]}
               onCreate={() => {}}
+              createKinds={[
+                { value: "grid", label: "Grid", icon: <Table2 aria-hidden /> },
+                {
+                  value: "board",
+                  label: "Board",
+                  icon: <Kanban aria-hidden />,
+                },
+              ]}
+              // On a phone the view's actions come in the views menu, Delete last.
+              getItemActions={() => (
+                <>
+                  <DropdownMenuItem>
+                    <Pencil aria-hidden />
+                    Rename view
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <Copy aria-hidden />
+                    Duplicate view
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem variant="destructive">
+                    <Trash2 aria-hidden />
+                    Delete view
+                  </DropdownMenuItem>
+                </>
+              )}
             />
           }
           search={{

@@ -209,6 +209,8 @@ export function scopeTabsMenu(): ReactNode {
       <ScopeTabs
         label="Views"
         actionsIn="tab"
+        // The views that don't fit go to "+n"; the + for a new view stays.
+        overflow="rest"
         value={view}
         onValueChange={setView}
         items={[
@@ -217,6 +219,19 @@ export function scopeTabsMenu(): ReactNode {
             value: "status",
             label: "By status",
             icon: <SquareKanban aria-hidden />,
+          },
+          { value: "due", label: "Due dates", icon: <Table2 aria-hidden /> },
+          {
+            value: "late",
+            label: "Late deliveries",
+            icon: <Table2 aria-hidden />,
+            section: "Mine",
+          },
+          {
+            value: "suppliers",
+            label: "By supplier",
+            icon: <Table2 aria-hidden />,
+            section: "Mine",
           },
         ]}
         onCreate={() => {}}

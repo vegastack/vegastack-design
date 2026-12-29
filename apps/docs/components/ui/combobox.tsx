@@ -1,4 +1,4 @@
-// @vegastack combobox@0.221.0 sha256-eM5YwcxOD9OmhCBVYBdt3eiqL6GoP8yBoa19aEcKu78=
+// @vegastack combobox@0.221.0 sha256-t86uNOSy4TqMQHvcbqGAw2QqBq55dBFBcDrqiullSmQ=
 
 "use client";
 
@@ -392,9 +392,16 @@ function ComboboxChips({
   children,
   showClear = false,
   clearLabel = "Clear all",
+  flat = false,
   ...props
 }: React.ComponentPropsWithRef<typeof ComboboxPrimitive.Chips> &
   ComboboxPrimitive.Chips.Props & {
+    /**
+     * A grid cell is the field's box (link-picked): no border or fill of its own, the picks on one
+     * line as the cell shows them, the search after them, cut at the cell's end rather than wrapped.
+     * @default false
+     */
+    flat?: boolean;
     /** API-34: a × at the end of the field that removes every chip. @default false */
     showClear?: boolean;
     /** API-34: the clear-all control's accessible name. @default "Clear all" */
@@ -404,8 +411,11 @@ function ComboboxChips({
     <ComboboxPrimitive.Chips
       data-slot="combobox-chips"
       data-field-group=""
+      data-flat={flat ? "" : undefined}
       className={cn(
-        "flex min-h-8 flex-wrap items-center gap-1 rounded-control border border-border bg-transparent bg-clip-padding px-2.5 py-1 text-sm transition-[color,background-color,border-color] duration-quick ease-standard hover:border-input-hover has-[input:focus]:not-has-aria-invalid:border-input-focus has-aria-invalid:border-destructive has-data-[slot=combobox-chip]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50",
+        flat
+          ? "flex h-full min-h-0 flex-nowrap items-center gap-1 overflow-hidden bg-transparent px-2 text-sm [&>[data-slot=combobox-chip]]:shrink-0"
+          : "flex min-h-8 flex-wrap items-center gap-1 rounded-control border border-border bg-transparent bg-clip-padding px-2.5 py-1 text-sm transition-[color,background-color,border-color] duration-quick ease-standard hover:border-input-hover has-[input:focus]:not-has-aria-invalid:border-input-focus has-aria-invalid:border-destructive has-data-[slot=combobox-chip]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50",
         // API-34: the clear-all × holds the trailing edge in its own reserve, centred on the
         // field, so it never wraps alone onto a row of its own.
         showClear && "relative pe-8 has-data-[slot=combobox-chip]:pe-8",

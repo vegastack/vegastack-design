@@ -842,22 +842,24 @@ test("DateValueEditor: a relative date or an exact day; N days keeps its count; 
       onChange={onChange}
     />,
   );
-  await screen.getByRole("combobox", { name: /kind of date/ }).click();
-  await screen.getByRole("option", { name: "Last N days" }).click();
+  // One box: the relative dates stand in the calendar's rail.
+  const dateBox = () => screen.getByRole("button", { name: /^Due value: / });
+  await dateBox().click();
+  await screen.getByRole("button", { name: "Last N days" }).click();
   expect(onChange.mock.lastCall![0].children[0].value).toEqual({
     relative: "last_days",
     days: 7,
   });
-  await screen.getByRole("combobox", { name: /kind of date/ }).click();
-  await screen.getByRole("option", { name: "Next N days" }).click();
+  await dateBox().click();
+  await screen.getByRole("button", { name: "Next N days" }).click();
   expect(onChange.mock.lastCall![0].children[0].value).toEqual({
     relative: "next_days",
     days: 7,
   });
   // Choosing the kind already chosen changes nothing: the count stays, nothing is saved again.
   const calls = onChange.mock.calls.length;
-  await screen.getByRole("combobox", { name: /kind of date/ }).click();
-  await screen.getByRole("option", { name: "Next N days" }).click();
+  await dateBox().click();
+  await screen.getByRole("button", { name: "Next N days" }).click();
   expect(onChange.mock.calls.length).toBe(calls);
   // A kind the editor doesn't offer, saved by the host, is kept and read in words.
   const onOwn = vi.fn();
@@ -878,11 +880,11 @@ test("DateValueEditor: a relative date or an exact day; N days keeps its count; 
       onChange={onOwn}
     />,
   );
-  const ownKind = own.getByRole("combobox", { name: /kind of date/ }).last();
+  const ownKind = own.getByRole("button", { name: /^Due value: / }).last();
   await expect.element(ownKind).toHaveTextContent("Last month");
   // Chosen again, the host's own kind keeps its `days`.
   await ownKind.click();
-  await own.getByRole("option", { name: "Last month" }).click();
+  await own.getByRole("button", { name: "Last month" }).click();
   expect(onOwn).not.toHaveBeenCalled();
   const sentence = (value: unknown) =>
     describeFilter(

@@ -3710,8 +3710,8 @@ test("a header's end icon stays whole beside a cut name, and a name gets no new 
   await screen.rerender(grid(true));
   // Polled: the test sheet's near-zero transition holds the old padding for a frame.
   await expect.poll(read).toEqual(before);
-  // Too narrow for all of it: the type icon goes first, then the end icon. A sorted column keeps its
-  // name's start and its arrow, and nothing reaches the next column.
+  // Too narrow for all of it: the type icon goes first — before the name is cut — then the end icon.
+  // A sorted column keeps its name's start and its arrow, and nothing reaches the next column.
   const shown = () =>
     ["icon", "icon-end", "sort"].filter((slot) =>
       document.querySelector(
@@ -3719,7 +3719,7 @@ test("a header's end icon stays whole beside a cut name, and a name gets no new 
       ),
     );
   await screen.rerender(grid(true, 160));
-  expect(shown()).toEqual(["icon", "icon-end"]);
+  expect(shown()).toEqual(["icon-end"]);
   await screen.rerender(grid(true, 110));
   expect(shown()).toEqual(["icon-end"]);
   await screen.rerender(grid(true, 80, true));

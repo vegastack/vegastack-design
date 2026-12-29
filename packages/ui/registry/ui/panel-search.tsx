@@ -1,4 +1,4 @@
-// @vegastack panel-search@0.221.0 sha256-kK+CxFdCiQ8C+WhbYspYth8YNIx3dkCJvn+PmQfWKtM=
+// @vegastack panel-search@0.221.0 sha256-2IAz0zN9/EM9CXlNoADySFAWeI+sNLEihJb1ihIKZtk=
 
 "use client";
 
@@ -164,6 +164,10 @@ export function PanelActions({
       data-slot="panel-actions"
       className={cn(
         "sticky bottom-0 z-10 -mx-1.25 -mb-1.25 border-t border-border bg-popover p-1.25",
+        // A menu's scroller lies inside the menu's inset: reaching into it there would run 5px past
+        // the scroller, which then scrolls when the highlight reaches the last action. There the
+        // menu's own inset is the room below the actions.
+        "in-data-[slot=dropdown-menu-scroller]:mb-0 in-data-[slot=dropdown-menu-scroller]:pb-0",
         className,
       )}
       {...props}

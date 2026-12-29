@@ -1,4 +1,4 @@
-// @vegastack display-menu@0.222.0 sha256-IXATQSp/vKoJMFY9R51lQETGTpZrawuSs1+cYvXoUXc=
+// @vegastack display-menu@0.222.0 sha256-QavfI0iwSm8IcVlISKqtyR4NfXLdbCqQmeSXsOKdNgI=
 
 "use client";
 
@@ -876,7 +876,14 @@ export function DisplayMenu({
               variant="ghost"
               data-slot="display-menu-new-field"
               className={cn(panelRowClasses, "w-full justify-start gap-2")}
-              onClick={columns.onAdd}
+              // As a menu's action: the menu closes first, so what onAdd opens (the new-field
+              // menu) is the one panel. The focus goes back to the trigger unless onAdd moved it.
+              onClick={() => {
+                const add = columns.onAdd;
+                setOpen(false);
+                setPage("main");
+                add?.();
+              }}
             >
               <Plus aria-hidden className="text-muted-foreground" />
               {labels.newField}

@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.222.0 sha256-YGRQNfIYtH8Cq2c8ajU2sZ1O1EXi4nUPFpoZ59JLLlA=
+// @vegastack list-toolbar@0.222.0 sha256-GECPIK2GddmHvoq9a0hM5egWujC89fNe5L0Chir6SLg=
 
 "use client";
 
@@ -38,6 +38,7 @@ import {
 import {
   Drawer,
   DrawerAction,
+  DrawerBack,
   DrawerBody,
   DrawerClose,
   DrawerContent,
@@ -793,10 +794,29 @@ const ListToolbarFilterClearContext = React.createContext<{
  */
 export function ListToolbarSheetDone({
   children = "Done",
+  onDone,
 }: {
   /** @default "Done" */
   children?: React.ReactNode;
+  /**
+   * Finishes this page instead of closing the sheet: a page drilled into from another (a
+   * condition's value inside Advanced filter) goes back to the page it came from, whose Done
+   * closes.
+   * @default undefined — closes the sheet
+   */
+  onDone?: () => void;
 }) {
+  if (onDone)
+    return (
+      <Button
+        variant="ghost"
+        data-slot="list-toolbar-sheet-done"
+        className="font-medium"
+        onClick={onDone}
+      >
+        {children}
+      </Button>
+    );
   return (
     <DrawerClose
       render={
@@ -829,24 +849,11 @@ function ListToolbarSheetHeader({
       className={cn("pb-2", head?.onBack && "[--start:3.25rem]")}
     >
       {head?.onBack ? (
-        // In the ×'s column, across from the action, on the title's first line. The header
-        // keeps its title column for everything but an action, so this one is an action too.
-        <div
-          data-slot="drawer-action"
-          className="col-start-1 row-span-2 row-start-1 -mt-3 -mb-10 flex h-13 items-center self-start justify-self-start ps-1"
-        >
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={head.backLabel ?? "Back"}
-            data-slot="list-toolbar-sheet-back"
-            onClick={head.onBack}
-            className="size-11 rounded-full"
-          >
-            {/* The ×'s size and ink: one weight for the head's start control on every page. */}
-            <ChevronLeft aria-hidden className="size-5 text-foreground" />
-          </Button>
-        </div>
+        <DrawerBack
+          onBack={head.onBack}
+          label={head.backLabel ?? "Back"}
+          data-slot="list-toolbar-sheet-back"
+        />
       ) : null}
       <DrawerTitle>{head?.title ?? title}</DrawerTitle>
       {/* Always there: the action that shows is drawn into it (`ListToolbarSheetAction`). */}
@@ -1333,8 +1340,10 @@ interface ToolbarParts {
  * picked, their docked bar has the place. In CSS, so the
  * server's HTML has it in place.
  */
+// A split primary ("New row | ⌄", a `ButtonGroup`) floats as one 44px capsule: its outer ends
+// round, one shadow on the group, the separator as on the desktop.
 const FLOATING_PRIMARY_CLASS =
-  "max-sm:fixed max-sm:end-4 max-sm:bottom-[calc(env(safe-area-inset-bottom)+1rem)] max-sm:z-40 max-sm:data-selecting:hidden max-sm:in-data-has-bottombar:bottom-[calc(var(--shell-bottombar-height)+env(safe-area-inset-bottom)+1rem)] max-sm:[&>:is(a,button)]:rounded-capsule max-sm:[&>:is(a,button)]:px-5 max-sm:[&>:is(a,button)]:shadow-lg print:hidden";
+  "max-sm:fixed max-sm:end-4 max-sm:bottom-[calc(env(safe-area-inset-bottom)+1rem)] max-sm:z-40 max-sm:data-selecting:hidden max-sm:in-data-has-bottombar:bottom-[calc(var(--shell-bottombar-height)+env(safe-area-inset-bottom)+1rem)] max-sm:[&>:is(a,button)]:rounded-capsule max-sm:[&>:is(a,button)]:px-5 max-sm:[&>:is(a,button)]:shadow-lg max-sm:[&>[data-slot=button-group]]:overflow-hidden max-sm:[&>[data-slot=button-group]]:rounded-capsule max-sm:[&>[data-slot=button-group]]:shadow-lg max-sm:[&>[data-slot=button-group]>:is(a,button)]:h-11 max-sm:[&>[data-slot=button-group]>:first-child]:ps-5 max-sm:[&>[data-slot=button-group]>:last-child]:pe-4 print:hidden";
 
 /** A list's docked selection bar is showing (it takes the floating primary's place). */
 const SELECTION_BAR = '[data-slot$="selection-bar"][data-active="true"]';

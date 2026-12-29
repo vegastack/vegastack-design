@@ -1,4 +1,4 @@
-// @vegastack relative-time@0.221.0 sha256-pfGVWGL+D3NHY6PS5NVW6Q1fu0ITfXu55/3AH8Qkv+E=
+// @vegastack relative-time@0.221.0 sha256-zLfMufVABGt659i6026nRLCBRENAcnMG9E70ifFyWXM=
 
 "use client";
 
@@ -39,6 +39,9 @@ const TimeZoneContext = React.createContext<string | undefined>(undefined);
 const DateFormatContext = React.createContext<DateFormat | undefined>(
   undefined,
 );
+
+/** The first day of the viewer's week (0 Sunday, 1 Monday), or `undefined` for each part's own. */
+const WeekStartContext = React.createContext<0 | 1 | undefined>(undefined);
 
 /** The number style that was chosen, provided once at the root. */
 const NumberFormatContext = React.createContext<NumberFormat | undefined>(
@@ -178,6 +181,7 @@ export function TimeZoneProvider({
   dateFormat,
   numberFormat,
   referenceNow,
+  weekStartsOn,
   children,
 }: {
   timeZone: string;
@@ -197,6 +201,12 @@ export function TimeZoneProvider({
   numberFormat?: NumberFormat;
   /** Request timestamp serialized with the page, for stable relative SSR and hydration. */
   referenceNow?: number;
+  /**
+   * The first day of the week every date picker's calendar starts on (0 Sunday, 1 Monday), as the
+   * app's own calendar views do. Omit it and each calendar's `locale` decides.
+   * @default undefined
+   */
+  weekStartsOn?: 0 | 1;
   children: React.ReactNode;
 }) {
   const dateStyle = dateFormat?.dateStyle;
@@ -219,7 +229,9 @@ export function TimeZoneProvider({
       <DateFormatContext.Provider value={format}>
         <NumberFormatContext.Provider value={numbers}>
           <ReferenceClockContext.Provider value={referenceNow}>
-            {children}
+            <WeekStartContext.Provider value={weekStartsOn}>
+              {children}
+            </WeekStartContext.Provider>
           </ReferenceClockContext.Provider>
         </NumberFormatContext.Provider>
       </DateFormatContext.Provider>
@@ -248,6 +260,17 @@ export function useTimeZone(): string | undefined {
  */
 export function useDateFormat(): DateFormat | undefined {
   return React.useContext(DateFormatContext);
+}
+
+/**
+ * The first day of the week from the nearest `TimeZoneProvider` (0 Sunday, 1 Monday), or
+ * `undefined` (the calendar's `locale` decides).
+ *
+ * @example
+ * <Calendar weekStartsOn={useWeekStart()} />
+ */
+export function useWeekStart(): 0 | 1 | undefined {
+  return React.useContext(WeekStartContext);
 }
 
 /**

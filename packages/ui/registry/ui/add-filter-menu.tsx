@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.221.0 sha256-1FaBj95Cbb1ZszpzoX3M9gHPMSpMEWkftpfiaZv/rAU=
+// @vegastack add-filter-menu@0.221.0 sha256-rrfKjk5L0YR86uCGf47lLh+y3tjlbduAxwY/PAMvGf8=
 
 "use client";
 
@@ -14,7 +14,10 @@ import {
 import { cn } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
 import { PanelSearch, PanelSearchField } from "@/components/ui/panel-search";
-import { FilterBuilderHeadContext } from "@/components/ui/list-toolbar-context";
+import {
+  FilterBuilderHeadContext,
+  useKeyedHighlight,
+} from "@/components/ui/list-toolbar-context";
 import {
   LIST_SEARCH_FROM,
   OptionSkeletons,
@@ -25,7 +28,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { checkMarkClasses } from "@/lib/panel-row";
+import { checkMarkClasses, TEN_ROWS, tenRows } from "@/lib/panel-row";
 import {
   ListToolbarDrillHeader,
   ListToolbarPopover,
@@ -278,6 +281,22 @@ type Option =
   | { kind: "ai"; id: string }
   | { kind: "field"; id: string; field: AddFilterField };
 
+/** How many section hairlines the field list draws among its first ten rows. */
+function fieldDividers(options: readonly Option[]): number {
+  let count = 0;
+  for (let i = 1; i < Math.min(options.length, 10); i++) {
+    const previous = options[i - 1]!;
+    const option = options[i]!;
+    if (
+      option.kind === "field" &&
+      previous.kind === "field" &&
+      (previous.field.section ?? "") !== (option.field.section ?? "")
+    )
+      count++;
+  }
+  return count;
+}
+
 /**
  * `AddFilterMenu` — `+ Filter`: one input ("Filter by…") that both narrows the field list and, when
  * the page passes `ai` and the text reads as a phrase, offers "✦ Filter with AI: “…”" first —
@@ -333,6 +352,10 @@ export function AddFilterMenu({
   const messageId = React.useId();
   const inputRef = React.useRef<HTMLInputElement | null>(null);
   const lastField = React.useRef<string | null>(null);
+  // Back from a field's page selects the search's words, so the next field is typed fresh.
+  const selectSearch = React.useRef(false);
+  // Under a finger the highlight is the keys' cue only: no row reads as chosen before a key moves it.
+  const keyed = useKeyedHighlight(open);
 
   // Every opening starts fresh, focus in the input.
   React.useEffect(() => {
@@ -412,7 +435,14 @@ export function AddFilterMenu({
     };
     const place = () => {
       const el = target();
-      if (!el || document.activeElement === el) return;
+      if (!el) return;
+      if (el === inputRef.current && selectSearch.current) {
+        selectSearch.current = false;
+        el.focus({ preventScroll: true });
+        inputRef.current?.select();
+        return;
+      }
+      if (document.activeElement === el) return;
       // Never take the keys back from a control the person is already in on this page.
       const current = document.activeElement as HTMLElement | null;
       if (
@@ -565,7 +595,10 @@ export function AddFilterMenu({
           <ListToolbarDrillHeader
             title={drilledTitle}
             backLabel={labels.back}
-            onBack={() => setPage(null)}
+            onBack={() => {
+              selectSearch.current = query !== "";
+              setPage(null);
+            }}
             sheetAction={
               <ListToolbarSheetDone>{labels.done}</ListToolbarSheetDone>
             }
@@ -637,9 +670,11 @@ export function AddFilterMenu({
             onKeyDown={(event) => {
               if (event.key === "ArrowDown") {
                 event.preventDefault();
+                keyed.set();
                 setActive((index) => Math.min(index + 1, options.length - 1));
               } else if (event.key === "ArrowUp") {
                 event.preventDefault();
+                keyed.set();
                 setActive((index) => Math.max(index - 1, 0));
               } else if (
                 event.key === "Enter" &&
@@ -691,13 +726,17 @@ export function AddFilterMenu({
           ref={listRef}
           role="listbox"
           aria-label={labels.fields}
+          style={tenRows(fieldDividers(options)) as React.CSSProperties}
           data-slot="add-filter-menu-list"
           // The field keeps the focus and moves the highlight, so the scroller is no Tab stop. Ten
           // whole rows, then it scrolls (TBH-7); a phone's sheet scrolls round it.
           tabIndex={-1}
           // Full-bleed (`-mx-1.25 px-1.25`), so a section's hairline runs from edge to edge inside
           // it with nothing to scroll sideways.
-          className="relative -mx-1.25 flex max-h-70 min-w-0 flex-col overflow-x-hidden overflow-y-auto scrollbar-shown overscroll-contain px-1.25 pointer-coarse:max-h-110"
+          className={cn(
+            "relative -mx-1.25 flex min-w-0 flex-col overflow-x-hidden overflow-y-auto scrollbar-shown overscroll-contain px-1.25",
+            TEN_ROWS,
+          )}
         >
           {options.map((option, index) => {
             const previous = options[index - 1];
@@ -720,10 +759,12 @@ export function AddFilterMenu({
                     role="option"
                     aria-selected={index === active}
                     data-slot="add-filter-menu-ai"
-                    data-highlighted={index === active ? "" : undefined}
+                    data-highlighted={
+                      index === active && keyed.shown ? "" : undefined
+                    }
                     onPointerMove={() => setActive(index)}
                     onClick={() => choose(option)}
-                    className="flex h-7 min-w-0 shrink-0 cursor-default items-center gap-1.5 rounded-item px-2 text-sm data-highlighted:bg-state-hover pointer-coarse:touch-row"
+                    className="flex h-7 min-w-0 shrink-0 cursor-default items-center gap-1.5 rounded-item px-2 text-sm data-highlighted:bg-state-hover pointer-coarse:touch-row pointer-coarse:active:bg-state-hover"
                   >
                     <Sparkles
                       aria-hidden
@@ -739,10 +780,12 @@ export function AddFilterMenu({
                     role="option"
                     aria-selected={index === active}
                     data-slot="add-filter-menu-field"
-                    data-highlighted={index === active ? "" : undefined}
+                    data-highlighted={
+                      index === active && keyed.shown ? "" : undefined
+                    }
                     onPointerMove={() => setActive(index)}
                     onClick={() => choose(option)}
-                    className="flex h-7 min-w-0 shrink-0 cursor-default items-center gap-1.5 rounded-item px-2 text-sm data-highlighted:bg-state-hover pointer-coarse:touch-row [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
+                    className="flex h-7 min-w-0 shrink-0 cursor-default items-center gap-1.5 rounded-item px-2 text-sm data-highlighted:bg-state-hover pointer-coarse:touch-row pointer-coarse:active:bg-state-hover [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
                   >
                     {option.field.icon}
                     <span className="min-w-0 flex-1 truncate">
@@ -986,6 +1029,7 @@ export function FilterValueList({
   const listId = React.useId();
   const inputRef = React.useRef<HTMLInputElement | null>(null);
   const listRef = React.useRef<HTMLDivElement | null>(null);
+  const keyed = useKeyedHighlight(true);
   // One rule for the search row (TBH-7): from nine options, while loading (the count isn't known
   // yet), and while a search is typed. Once shown it stays until the page closes, so a list that
   // arrives short — or shrinks — never hides a query still filtering it.
@@ -1052,15 +1096,19 @@ export function FilterValueList({
     }
     if (event.key === "ArrowDown") {
       event.preventDefault();
+      keyed.set();
       setActive((i) => Math.min(i + 1, rows.length - 1));
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
+      keyed.set();
       setActive((i) => Math.max(i - 1, 0));
     } else if (event.key === "Home" && !showSearch) {
       event.preventDefault();
+      keyed.set();
       setActive(0);
     } else if (event.key === "End" && !showSearch) {
       event.preventDefault();
+      keyed.set();
       setActive(rows.length - 1);
     } else if (
       (event.key === "Enter" || (event.key === " " && !showSearch)) &&
@@ -1080,10 +1128,10 @@ export function FilterValueList({
         role="option"
         aria-selected={checked}
         data-slot="filter-value-option"
-        data-highlighted={index === active ? "" : undefined}
+        data-highlighted={index === active && keyed.shown ? "" : undefined}
         onPointerMove={() => setActive(index)}
         onClick={() => choose(option)}
-        className="flex h-7 min-w-0 shrink-0 cursor-default items-center gap-2 rounded-item px-2 text-sm data-highlighted:bg-state-hover pointer-coarse:touch-row [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0"
+        className="flex h-7 min-w-0 shrink-0 cursor-default items-center gap-2 rounded-item px-2 text-sm data-highlighted:bg-state-hover pointer-coarse:touch-row pointer-coarse:active:bg-state-hover [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0"
       >
         {multiple && !option.onSelect ? <CheckMark checked={checked} /> : null}
         {option.icon != null ? (
@@ -1172,9 +1220,18 @@ export function FilterValueList({
           tabIndex={showSearch ? -1 : 0}
           onKeyDown={showSearch ? undefined : onKeyDown}
           data-slot="filter-value-options"
+          // The hairline before the extra rows, when it stands among the first ten.
+          style={
+            tenRows(
+              tail.length > 0 && shown.length < 10 ? 1 : 0,
+            ) as React.CSSProperties
+          }
           // The list keeps the focus and points at its highlighted row, which is its focus cue:
           // the global tint over the whole list would read as every row chosen (TBH-4).
-          className="relative -mx-1.25 flex max-h-70 min-w-0 flex-col overflow-x-hidden overflow-y-auto scrollbar-shown overscroll-contain px-1.25 outline-none focus-visible:bg-none pointer-coarse:max-h-110"
+          className={cn(
+            "relative -mx-1.25 flex min-w-0 flex-col overflow-x-hidden overflow-y-auto scrollbar-shown overscroll-contain px-1.25 outline-none focus-visible:bg-none",
+            TEN_ROWS,
+          )}
         >
           {shown.map((option, index) => row(option, index))}
           {shown.length === 0 ? (

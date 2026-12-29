@@ -2686,6 +2686,9 @@
         "@vegastack/design-tokens@^0.60.0"
       ],
       "registryDependencies": [
+        "@vegastack/drawer",
+        "@vegastack/use-media-query",
+        "@vegastack/page-layout",
         "@vegastack/button",
         "@vegastack/calendar",
         "@vegastack/date-time",
@@ -3766,6 +3769,9 @@
         "@vegastack/design-tokens@^0.60.0"
       ],
       "registryDependencies": [
+        "@vegastack/drawer",
+        "@vegastack/use-media-query",
+        "@vegastack/page-layout",
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/checkbox",

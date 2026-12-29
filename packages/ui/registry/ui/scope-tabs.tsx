@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.221.0 sha256-IdC3rZ682msLhOturl3a4FCT8DeB12XS5w6imtSbuyU=
+// @vegastack scope-tabs@0.221.0 sha256-dbTh2WVKaZ77F9kM1njMZ1ifzn5kIrGg3s809CK/4Qc=
 
 "use client";
 
@@ -348,6 +348,45 @@ function useCutName(name: string) {
 }
 
 /** The inside of a tab, a folded trigger or a menu row: icon, name, marks, count. */
+/**
+ * A menu's nodes, fragments opened, split into the destructive items (`variant="destructive"`)
+ * and the rest. A divider left at either end of the rest goes: the caller draws its own.
+ */
+function splitDestructive(node: React.ReactNode): {
+  rest: React.ReactNode[];
+  destructive: React.ReactNode[];
+} {
+  const flat: React.ReactNode[] = [];
+  // `toArray` keys every node; a fragment's own key prefixes its children's, so none collide.
+  const open = (n: React.ReactNode, prefix: string) =>
+    React.Children.toArray(n).forEach((child) => {
+      if (!React.isValidElement(child)) return void flat.push(child);
+      const key = `${prefix}${String(child.key)}`;
+      if (child.type === React.Fragment)
+        open((child.props as { children?: React.ReactNode }).children, key);
+      else flat.push(React.cloneElement(child, { key }));
+    });
+  open(node, "");
+  const destructive: React.ReactNode[] = [];
+  const rest: React.ReactNode[] = [];
+  for (const child of flat) {
+    if (
+      React.isValidElement(child) &&
+      (child.props as { variant?: string }).variant === "destructive"
+    )
+      destructive.push(child);
+    else rest.push(child);
+  }
+  const isDivider = (n: React.ReactNode) =>
+    React.isValidElement(n) && n.type === DropdownMenuSeparator;
+  // A divider never ends the rest or doubles up once the destructive items left.
+  const tidy = rest.filter(
+    (n, i) => !(isDivider(n) && (i === 0 || isDivider(rest[i - 1]))),
+  );
+  while (tidy.length > 0 && isDivider(tidy[tidy.length - 1])) tidy.pop();
+  return { rest: tidy, destructive };
+}
+
 function ScopeTabsLabel({
   item,
   formatCount,
@@ -1091,12 +1130,13 @@ export function ScopeTabs<K extends string = string>({
       ) * 2,
     deps: [layoutKey],
   });
-  // With no tab current there is no menu to hold it: the `+` stays where it is.
+  // With no tab current there is no menu to hold it: the `+` stays where it is. Views that only
+  // overflow into "+n" keep it too (restStates-more-views-bar): the rest is measured with its room.
   const createInTab =
     inTab &&
     onCreate != null &&
     currentItem != null &&
-    (folded || rest.length > 0 || beside.folded);
+    (folded || beside.folded);
 
   const stripRef = React.useMemo(
     () => mergeRefs<HTMLDivElement>(strip, fold.contentRef, beside.contentRef),
@@ -1452,7 +1492,16 @@ export function ScopeTabs<K extends string = string>({
             </Button>
           }
         />
-        <DropdownMenuContent align="start">
+        <DropdownMenuContent
+          align="start"
+          // views390: one icon size in the menu — the view's actions' glyphs at the views' 16px
+          // (said with two :not()s to outrank the touch row's own 20px).
+          className={
+            phoneMenu
+              ? "pointer-coarse:[&_[data-slot=dropdown-menu-item]>svg:not([class*='size-']):not([class*='size-'])]:size-4 pointer-coarse:[&_[data-slot=dropdown-menu-sub-trigger]>svg:first-child:not([class*='size-'])]:size-4"
+              : undefined
+          }
+        >
           {links ? (
             foldRows((item) => (
               <DropdownMenuItem
@@ -1492,18 +1541,49 @@ export function ScopeTabs<K extends string = string>({
               {foldRows(radioRow)}
             </DropdownMenuRadioGroup>
           )}
-          {tabMenu ? (
+          {phoneMenu && tabMenu ? (
+            // views390: a destructive action ("Delete view") comes last, after New view.
+            (() => {
+              const { rest: kept, destructive } = splitDestructive(tabMenu);
+              return (
+                <>
+                  {kept.length > 0 ? (
+                    <>
+                      <DropdownMenuSeparator />
+                      {kept}
+                    </>
+                  ) : null}
+                  {createGroup && !createInTab && !merged ? (
+                    <>
+                      <DropdownMenuSeparator />
+                      {createGroup}
+                    </>
+                  ) : null}
+                  {destructive.length > 0 ? (
+                    <>
+                      <DropdownMenuSeparator />
+                      {destructive}
+                    </>
+                  ) : null}
+                </>
+              );
+            })()
+          ) : (
             <>
-              <DropdownMenuSeparator />
-              {tabMenu}
+              {tabMenu ? (
+                <>
+                  <DropdownMenuSeparator />
+                  {tabMenu}
+                </>
+              ) : null}
+              {phoneMenu && createGroup && !createInTab && !merged ? (
+                <>
+                  <DropdownMenuSeparator />
+                  {createGroup}
+                </>
+              ) : null}
             </>
-          ) : null}
-          {phoneMenu && createGroup && !createInTab && !merged ? (
-            <>
-              <DropdownMenuSeparator />
-              {createGroup}
-            </>
-          ) : null}
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     ) : null;

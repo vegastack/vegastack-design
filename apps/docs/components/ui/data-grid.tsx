@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.222.0 sha256-9PQrBeKqY9FHgWoJUoDpu5P4MzG01HG+oh84rrVJKf4=
+// @vegastack data-grid@0.222.0 sha256-Cti7GgiaAfz67F3SGgAV/og0lMP9274PRIMvmQTR/fQ=
 
 "use client";
 
@@ -126,6 +126,7 @@ import {
   type GridClipboardMatrix,
 } from "@/lib/grid-clipboard";
 import {
+  TextHighlightProvider,
   TextLinesProvider,
   TruncationFocusProvider,
 } from "@/components/ui/truncated-text";
@@ -600,6 +601,12 @@ export type DataGridLoadMoreProps = Omit<LoadMoreProps, "className" | "ref">;
 export interface DataGridProps<T> {
   /** Column definitions, left to right (base order; see `columnOrder`). Keep it memoised. */
   columns: DataGridColumn<T>[];
+  /**
+   * The words a search over the rows is looking for: text cells mark them where they appear. Empty
+   * or left out, nothing is marked and the cells do no work for it.
+   * @default undefined
+   */
+  highlight?: string;
   /** Row data — every loaded row (with `sections`, every loaded row of every group). */
   data: T[];
   /** Stable, unique row id — focus, selection and edit identity. */
@@ -1834,7 +1841,7 @@ function valueParts(cell: HTMLElement): (Element | Range | null)[] {
 function toolsBeside(
   cell: HTMLElement,
   { clear, wrap, open }: { clear: boolean; wrap: boolean; open: boolean },
-): { clear: boolean; copy: boolean } {
+): { clear: boolean; copy: boolean; cut?: boolean } {
   // The name column's place holds Open.
   const copies = open
     ? null
@@ -1889,6 +1896,8 @@ function toolsBeside(
       copies != null &&
       !cut &&
       fits((shown ? CLEAR_ROOM_PX : 0) + COPY_ROOM_PX),
+    // A value already cut ("+1") keeps its drawing: the × lies over its end, taking no room.
+    cut: shown && !wrap && !fits(CLEAR_ROOM_PX),
   };
 }
 
@@ -1935,6 +1944,7 @@ function GridCellImpl<T>({
   const [tools, setTools] = React.useState<{
     clear: boolean;
     copy: boolean;
+    cut?: boolean;
     value: unknown;
     width: number;
   } | null>(null);
@@ -2244,6 +2254,7 @@ function GridCellImpl<T>({
               clearing &&
                 fixed &&
                 !placed.wrap &&
+                !(pointed && beside?.cut) &&
                 CLEAR_ROOM_CLASS[
                   columnAlign(column) === "end" ? "start" : "end"
                 ][pointed ? "pointed" : "current"],
@@ -2343,8 +2354,10 @@ function GridCellImpl<T>({
             "absolute z-2 size-5 rounded-segment bg-state-hover text-muted-foreground hover:text-foreground dark:bg-state-selected pointer-coarse:hidden",
             columnAlign(column) === "end" ? "start-2" : "end-2",
             lineBox == null && "inset-y-0 my-auto",
-            // Only the current cell, not under the pointer: while the grid has the focus.
-            !pointed && "hidden group-focus-within/grid:inline-flex",
+            // Only the current cell, not under the pointer: while the grid has the focus, and not
+            // while the pointer rests on another row (one × in sight, on the row pointed at).
+            !pointed &&
+              "hidden group-focus-within/grid:inline-flex [[data-slot=table]:hover_[data-slot=data-grid-row]:not(:hover)_&]:hidden",
           )}
           style={
             lineBox == null ? undefined : { top: (lineBox - CLEAR_PX) / 2 }
@@ -2780,12 +2793,18 @@ function GridHeadCellImpl<T>({
     ) : null;
   // In a narrow column the type icon goes first, then the end icon: the name and the sort arrow
   // stay. Told from the width the column is given, so nothing is measured.
-  const forName = headNameRoom(column);
+  // The whole name, as far as it can be told: a sorted column's arrow takes room, and the type
+  // icon gives way before the name would be cut.
+  const forName =
+    typeof column.header === "string"
+      ? Math.ceil(column.header.length * CHARACTER_PX)
+      : headNameRoom(column);
   const room = fixed
     ? p.width - headTaken(direction != null, order != null)
     : Infinity;
+  // The end icon says something (a link, a lock): it keeps its place beside a cut name.
   const endRoom =
-    column.iconEnd != null && room - HEAD_GLYPH_PX >= forName
+    column.iconEnd != null && room - HEAD_GLYPH_PX >= headNameRoom(column)
       ? HEAD_GLYPH_PX
       : 0;
   const iconRoom =
@@ -2793,7 +2812,7 @@ function GridHeadCellImpl<T>({
       ? HEAD_GLYPH_PX
       : 0;
   // Then the chevron's own room.
-  const tight = room - endRoom - iconRoom < forName;
+  const tight = room - endRoom - iconRoom < headNameRoom(column);
   const icon = iconRoom ? glyph("data-grid-head-icon", column.icon) : null;
   const text = (
     <>
@@ -4841,6 +4860,7 @@ function GridBlockFooter({
  */
 export function DataGrid<T>({
   columns: declaredColumns,
+  highlight,
   data,
   getRowId,
   sortMode = "client",
@@ -7166,128 +7186,132 @@ export function DataGrid<T>({
       <TextLinesProvider
         lines={cellsMode || wraps || (fixed && rowHeight) ? 1 : null}
       >
-        <AnnouncerScope announce={announce}>
-          <table
-            ref={setTableNode}
-            data-slot="table"
-            role="grid"
-            aria-label={ariaLabel}
-            aria-describedby={
-              [
-                hiddenColumns.length > 0 ? hiddenHintId : null,
-                sortSummary != null ? sortHintId : null,
-              ]
-                .filter(Boolean)
-                .join(" ") || undefined
-            }
-            aria-rowcount={ariaRowTotal}
-            aria-colcount={ariaColTotal}
-            aria-busy={loading || undefined}
-            data-grid-id={gridId}
-            data-layout={fixed ? "fixed" : "auto"}
-            data-page={page ? "" : undefined}
-            onKeyDown={handleGridKeyDown}
-            onKeyDownCapture={handleGridKeyDownCapture}
-            onFocusCapture={handleGridFocus}
-            onCopy={handleCopy}
-            onCut={handleCut}
-            onPaste={handlePaste}
-            className={cn(
-              "group/grid caption-bottom text-sm",
-              PAGE_LINES_CLASS,
-              // A drag or Shift+click extends the cell range, never a text selection; the cell
-              // being edited keeps its own.
-              cellsMode && "select-none [&_[data-editing]]:select-text",
-              fixed ? "table-fixed" : "w-full",
-            )}
-            // FIXED: the columns' own widths, and never narrower than the viewport — the filler
-            // track takes the rest (DS-1).
-            style={fixed ? { width: tableWidth, minWidth: "100%" } : undefined}
-          >
-            {fixed ? (
-              <colgroup>
-                {selectable ? (
-                  <col style={{ width: SELECTION_COLUMN_WIDTH }} />
-                ) : null}
-                {w.frozen.map((p) => (
-                  <col key={p.key} style={{ width: p.width }} />
-                ))}
-                <col style={{ width: w.padStart }} />
-                {w.center.map((p) => (
-                  <col key={p.key} style={{ width: p.width }} />
-                ))}
-                <col style={{ width: w.padEnd }} />
-                {headerTrailing ? (
-                  <col style={{ width: TRAILING_WIDTH }} />
-                ) : null}
-                <col data-slot="data-grid-filler-col" />
-              </colgroup>
-            ) : null}
-            <thead
-              data-slot="table-header"
+        <TextHighlightProvider term={highlight}>
+          <AnnouncerScope announce={announce}>
+            <table
+              ref={setTableNode}
+              data-slot="table"
+              role="grid"
+              aria-label={ariaLabel}
+              aria-describedby={
+                [
+                  hiddenColumns.length > 0 ? hiddenHintId : null,
+                  sortSummary != null ? sortHintId : null,
+                ]
+                  .filter(Boolean)
+                  .join(" ") || undefined
+              }
+              aria-rowcount={ariaRowTotal}
+              aria-colcount={ariaColTotal}
+              aria-busy={loading || undefined}
+              data-grid-id={gridId}
+              data-layout={fixed ? "fixed" : "auto"}
+              data-page={page ? "" : undefined}
+              onKeyDown={handleGridKeyDown}
+              onKeyDownCapture={handleGridKeyDownCapture}
+              onFocusCapture={handleGridFocus}
+              onCopy={handleCopy}
+              onCut={handleCut}
+              onPaste={handlePaste}
               className={cn(
-                (bounded || fixed) && "sticky top-0 z-20 bg-(--data-grid-bg)",
+                "group/grid caption-bottom text-sm",
+                PAGE_LINES_CLASS,
+                // A drag or Shift+click extends the cell range, never a text selection; the cell
+                // being edited keeps its own.
+                cellsMode && "select-none [&_[data-editing]]:select-text",
+                fixed ? "table-fixed" : "w-full",
               )}
+              // FIXED: the columns' own widths, and never narrower than the viewport — the filler
+              // track takes the rest (DS-1).
+              style={
+                fixed ? { width: tableWidth, minWidth: "100%" } : undefined
+              }
             >
-              {headerRow}
-            </thead>
+              {fixed ? (
+                <colgroup>
+                  {selectable ? (
+                    <col style={{ width: SELECTION_COLUMN_WIDTH }} />
+                  ) : null}
+                  {w.frozen.map((p) => (
+                    <col key={p.key} style={{ width: p.width }} />
+                  ))}
+                  <col style={{ width: w.padStart }} />
+                  {w.center.map((p) => (
+                    <col key={p.key} style={{ width: p.width }} />
+                  ))}
+                  <col style={{ width: w.padEnd }} />
+                  {headerTrailing ? (
+                    <col style={{ width: TRAILING_WIDTH }} />
+                  ) : null}
+                  <col data-slot="data-grid-filler-col" />
+                </colgroup>
+              ) : null}
+              <thead
+                data-slot="table-header"
+                className={cn(
+                  (bounded || fixed) && "sticky top-0 z-20 bg-(--data-grid-bg)",
+                )}
+              >
+                {headerRow}
+              </thead>
 
-            {loading ? (
-              <TableBody>
-                <GridSkeletonRows w={w} rows={loadingRows} />
-              </TableBody>
-            ) : !hasItems && !hasRows ? (
-              <TableBody>
-                <EmptyRow
-                  colSpan={w.span}
-                  slot="data-grid-empty-row"
-                  // Held to the viewport, so a wide grid's empty or error state is centred where
-                  // the reader is and never clipped by the columns scrolled off (UX-10).
-                  viewportWidth={containerWidth ?? undefined}
-                >
-                  {embedded && emptyState != null ? (
-                    // On the block's 12px, with the first column.
-                    <div className="ps-1">{emptyState}</div>
-                  ) : (
-                    emptyState
-                  )}
-                </EmptyRow>
-              </TableBody>
-            ) : (
-              <GridBody
-                viewport={viewport}
-                items={items}
-                w={w}
-                virtualize={rowVirtual}
-                headerPx={headerHeight}
-                footerPx={summaryRow ? HEADER_PX : 0}
-                tabStop={bodyTabStop}
-                editing={editing}
-                selected={selected}
-                cellStatus={cellStatus}
-                sort={activeSort}
-                rowNumbers={rowNumbers}
-                cellsMode={cellsMode}
-                range={cellsMode ? range : null}
-                fill={fillRows}
-                remoteChanges={remoteChanges}
-                fillEnabled={cellsMode && onFill != null}
-                ariaRowIndexBase={ariaRowIndexBase}
-                onVirtualizer={onVirtualizer}
-                onCommit={onBodyCommit}
-                activeRowId={activeRowId}
-                getRowLabel={getRowLabel}
-              />
-            )}
-            {/* The next page loading: skeleton rows the height of real ones, appended in place. */}
-            {!loading && hasRows && loadMore?.hasMore && loadMore.loading ? (
-              <TableBody data-slot="data-grid-more">
-                <GridSkeletonRows w={w} rows={3} />
-              </TableBody>
-            ) : null}
-            {summary}
-          </table>
-        </AnnouncerScope>
+              {loading ? (
+                <TableBody>
+                  <GridSkeletonRows w={w} rows={loadingRows} />
+                </TableBody>
+              ) : !hasItems && !hasRows ? (
+                <TableBody>
+                  <EmptyRow
+                    colSpan={w.span}
+                    slot="data-grid-empty-row"
+                    // Held to the viewport, so a wide grid's empty or error state is centred where
+                    // the reader is and never clipped by the columns scrolled off (UX-10).
+                    viewportWidth={containerWidth ?? undefined}
+                  >
+                    {embedded && emptyState != null ? (
+                      // On the block's 12px, with the first column.
+                      <div className="ps-1">{emptyState}</div>
+                    ) : (
+                      emptyState
+                    )}
+                  </EmptyRow>
+                </TableBody>
+              ) : (
+                <GridBody
+                  viewport={viewport}
+                  items={items}
+                  w={w}
+                  virtualize={rowVirtual}
+                  headerPx={headerHeight}
+                  footerPx={summaryRow ? HEADER_PX : 0}
+                  tabStop={bodyTabStop}
+                  editing={editing}
+                  selected={selected}
+                  cellStatus={cellStatus}
+                  sort={activeSort}
+                  rowNumbers={rowNumbers}
+                  cellsMode={cellsMode}
+                  range={cellsMode ? range : null}
+                  fill={fillRows}
+                  remoteChanges={remoteChanges}
+                  fillEnabled={cellsMode && onFill != null}
+                  ariaRowIndexBase={ariaRowIndexBase}
+                  onVirtualizer={onVirtualizer}
+                  onCommit={onBodyCommit}
+                  activeRowId={activeRowId}
+                  getRowLabel={getRowLabel}
+                />
+              )}
+              {/* The next page loading: skeleton rows the height of real ones, appended in place. */}
+              {!loading && hasRows && loadMore?.hasMore && loadMore.loading ? (
+                <TableBody data-slot="data-grid-more">
+                  <GridSkeletonRows w={w} rows={3} />
+                </TableBody>
+              ) : null}
+              {summary}
+            </table>
+          </AnnouncerScope>
+        </TextHighlightProvider>
       </TextLinesProvider>
     </TruncationFocusProvider>
   );

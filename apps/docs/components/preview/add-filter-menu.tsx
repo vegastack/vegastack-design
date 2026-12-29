@@ -22,9 +22,11 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { StatusChip, type StatusOption } from "@/components/ui/status-chip";
 import {
+  DateValueEditor,
   FilterBuilder,
   type FilterField,
   type FilterNode,
+  OptionsValueEditor,
 } from "@/components/ui/filter-builder";
 
 const FIELDS = [
@@ -71,21 +73,27 @@ const PEOPLE_OPTIONS = [
   { value: "u3", label: "Chris Lee" },
 ];
 
-type AdvancedGroup = Extract<FilterNode<string>, { type: "group" }>;
-const ADVANCED_FIELDS: FilterField<string>[] = [
+type AdvancedGroup = Extract<FilterNode<unknown>, { type: "group" }>;
+const ADVANCED_FIELDS: FilterField<unknown>[] = [
   {
     key: "stage",
     label: "Status",
     icon: <CircleDot />,
-    type: "option",
+    type: "options",
     options: STATUSES.map((x) => ({
       value: x.id,
       label: x.label,
       render: <StatusChip status={x} />,
     })),
+    // One value reads "is" and "is not"; several, "is any of" and "is none of".
     operators: [
-      { value: "is", label: "is" },
-      { value: "is-not", label: "is not" },
+      { value: "any", label: "is any of", oneLabel: "is", valueShape: "list" },
+      {
+        value: "none",
+        label: "is none of",
+        oneLabel: "is not",
+        valueShape: "list",
+      },
     ],
   },
   {
@@ -103,10 +111,20 @@ const ADVANCED_FIELDS: FilterField<string>[] = [
     key: "due",
     label: "Due",
     icon: <Calendar />,
+    type: "date",
+    operators: [
+      { value: "on", label: "is" },
+      { value: "before", label: "is before" },
+    ],
+  },
+  {
+    key: "supplier",
+    label: "Supplier",
+    icon: <Type />,
     type: "text",
     operators: [
+      { value: "contains", label: "contains" },
       { value: "is", label: "is" },
-      { value: "before", label: "is before" },
     ],
   },
 ];
@@ -120,15 +138,33 @@ function AdvancedFilter() {
       {
         type: "condition",
         field: "stage",
-        operator: "is-not",
-        value: "delivered",
+        operator: "none",
+        value: ["delivered"],
       },
-      { type: "condition", field: "due", operator: "before", value: "12 Jan" },
+      {
+        type: "group",
+        op: "or",
+        children: [
+          {
+            type: "condition",
+            field: "due",
+            operator: "before",
+            value: "2027-01-12",
+          },
+          {
+            type: "condition",
+            field: "supplier",
+            operator: "contains",
+            value: "Carver",
+          },
+        ],
+      },
     ],
   });
   return (
-    <FilterBuilder<string>
+    <FilterBuilder<unknown>
       vocabulary={ADVANCED_FIELDS}
+      editors={{ options: OptionsValueEditor, date: DateValueEditor }}
       value={tree}
       onValueChange={setTree}
     />

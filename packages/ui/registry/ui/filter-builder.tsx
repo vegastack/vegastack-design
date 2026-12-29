@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.221.0 sha256-CJSctZIM1j72xK9abG3Myjr0wiF7Md4omGlrPWyaN2s=
+// @vegastack filter-builder@0.221.0 sha256-WYJ61G/1Ae+UtX5HIpEZ7JKaRMpbAwiEoFuvG24DpqE=
 
 "use client";
 
@@ -29,6 +29,7 @@ import {
   ListToolbarDrillHeader,
   ListToolbarSheetAction,
   ListToolbarSheetClear,
+  ListToolbarSheetDone,
   useInListToolbarSheet,
 } from "@/components/ui/list-toolbar";
 import {
@@ -48,6 +49,7 @@ import {
   panelRowListClasses,
   panelRowUnderGripClasses,
   panelRowWordsClasses,
+  TEN_ROWS,
 } from "@/lib/panel-row";
 import { PanelSearch, PanelSearchField } from "@/components/ui/panel-search";
 import {
@@ -66,7 +68,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { FilterBuilderHeadContext } from "@/components/ui/list-toolbar-context";
+import {
+  FilterBuilderHeadContext,
+  useKeyedHighlight,
+} from "@/components/ui/list-toolbar-context";
 
 /* ---
 `FilterBuilder` (the `filter-bar-managed` item) is the condition builder a list's
@@ -130,6 +135,20 @@ export interface FilterOperator {
    * @default "scalar"
    */
   valueShape?: "none" | "scalar" | "list" | "range";
+  /**
+   * A `list` operator's words while its condition holds one value or none: "is" for "is any of",
+   * "is not" for "is none of", so a condition on one value reads as plainly as it means.
+   * @default undefined — always `label`
+   */
+  oneLabel?: string;
+}
+
+/** An operator's words for a condition's value: `oneLabel` while a list holds at most one. */
+function operatorLabel(operator: FilterOperator, value: unknown): string {
+  if (!operator.oneLabel) return operator.label;
+  return Array.isArray(value) && value.length > 1
+    ? operator.label
+    : operator.oneLabel;
 }
 
 /** The value shape an operator declares, falling back to `requiresValue`. */
@@ -482,6 +501,8 @@ export interface FilterBuilderLabels {
   removeCondition?: string;
   /** The narrow page's back button. */
   back?: string;
+  /** A phone sheet's Done on a condition's pages: back to the list of conditions. */
+  done?: string;
   /** The add-condition button. */
   addCondition: string;
   /**
@@ -524,6 +545,7 @@ const DEFAULT_LABELS: Required<FilterBuilderLabels> = {
   value: "Value",
   removeCondition: "Remove",
   back: "Back",
+  done: "Done",
   addCondition: "Add condition",
   addGroup: "Add condition group",
   empty: "No filters",
@@ -618,7 +640,7 @@ export function describeFilter<V>(
       const value = formatFilterValue(field, node.value, ` ${or} `);
       return [
         field?.label ?? node.field,
-        operator?.label ?? node.operator,
+        operator ? operatorLabel(operator, node.value) : node.operator,
         value,
       ]
         .filter(Boolean)
@@ -856,10 +878,35 @@ export function OptionsValueEditor<V>({
   // person removes it: it reads by its stored key and is kept, by key, on every change.
   const known = new Map(options.map((o) => [o.value, o]));
   const current = selected.map((v) => known.get(v) ?? { value: v, label: v });
+  // Up to two values show as their tags on the field (advA), as one value does; more as a count.
+  const words = (list: FilterOption[]) =>
+    list.length === 0
+      ? placeholder
+      : list.length > 2
+        ? `${list.length} selected`
+        : list.map((o) => o.label).join(", ");
   return (
     <Select<FilterOption, true>
       search
       {...optionPicker}
+      renderTriggerValue={words}
+      renderTriggerContent={(list) =>
+        list.length === 0 ? (
+          <span className="min-w-0 truncate text-muted-foreground">
+            {placeholder}
+          </span>
+        ) : list.length <= 2 && list.some((o) => o.render != null) ? (
+          <span className="flex min-w-0 items-center gap-1 overflow-hidden">
+            {list.map((o) => (
+              <span key={o.value} className="flex min-w-0 shrink items-center">
+                {o.render ?? o.label}
+              </span>
+            ))}
+          </span>
+        ) : (
+          <span className="min-w-0 truncate">{words(list)}</span>
+        )
+      }
       multiple
       items={options}
       value={current}
@@ -1141,7 +1188,12 @@ export function FilterBuilder<V = unknown>({
               <FilterChip
                 key={path.join("-")}
                 label={label}
-                value={[operator?.label ?? condition.operator, formatted]
+                value={[
+                  operator
+                    ? operatorLabel(operator, condition.value)
+                    : condition.operator,
+                  formatted,
+                ]
                   .filter(Boolean)
                   .join(" ")}
                 removeLabel={`Remove ${label} filter`}
@@ -1479,7 +1531,10 @@ export function FilterBuilder<V = unknown>({
     const operatorControl = (
       <Select
         items={Object.fromEntries(
-          (field?.operators ?? []).map((op) => [op.value, op.label]),
+          (field?.operators ?? []).map((op) => [
+            op.value,
+            operatorLabel(op, child.value),
+          ]),
         )}
         value={field ? child.operator : null}
         onValueChange={(next) => changeOperator(String(next))}
@@ -1489,7 +1544,7 @@ export function FilterBuilder<V = unknown>({
           size="sm"
           aria-label={labels.operator}
           // A long condition still cut at this width reads whole on hover.
-          title={operator?.label}
+          title={operator ? operatorLabel(operator, child.value) : undefined}
           className="w-full min-w-0"
         >
           <SelectValue />
@@ -1497,7 +1552,7 @@ export function FilterBuilder<V = unknown>({
         <SelectContent alignItemWithTrigger={false} align="start">
           {(field?.operators ?? []).map((op) => (
             <SelectItem key={op.value} value={op.value}>
-              {op.label}
+              {operatorLabel(op, child.value)}
             </SelectItem>
           ))}
         </SelectContent>
@@ -1542,6 +1597,7 @@ export function FilterBuilder<V = unknown>({
     return {
       field,
       operator,
+      value: child.value,
       invalid,
       changeField,
       changeOperator,
@@ -1791,7 +1847,11 @@ export function FilterBuilder<V = unknown>({
         >
           {field?.icon}
           <span className="min-w-0 flex-1 truncate">
-            {[field?.label ?? labels.field, operator?.label, formatted]
+            {[
+              field?.label ?? labels.field,
+              operator ? operatorLabel(operator, child.value) : undefined,
+              formatted,
+            ]
               .filter(Boolean)
               .join(" ")}
             {formatted == null && valueShapeOf(operator) !== "none" ? (
@@ -1821,6 +1881,13 @@ export function FilterBuilder<V = unknown>({
       if (from) armFocus(editRowId(path, from));
     };
     const parts = conditionParts(node, [...path], { onChosen: back });
+    // A phone sheet's Done on a condition's pages (A7): back to the list of conditions, where Done
+    // closes the sheet.
+    const toList = () => {
+      setEditStep(null);
+      armFocus(rowId(path));
+      setEditing(null);
+    };
     // adv390: in a phone's sheet each page's ‹ and name are the sheet's one head; elsewhere a
     // 44px back row heads the page.
     const backTo = (label: string, onBack: () => void) =>
@@ -1829,6 +1896,11 @@ export function FilterBuilder<V = unknown>({
           title={label}
           onBack={onBack}
           backLabel={labels.back}
+          sheetAction={
+            <ListToolbarSheetDone onDone={toList}>
+              {labels.done}
+            </ListToolbarSheetDone>
+          }
         />
       ) : (
         <Button
@@ -1921,8 +1993,8 @@ export function FilterBuilder<V = unknown>({
           autoFocus
           items={parts.field?.operators ?? []}
           itemToKey={(op) => op.value}
-          itemToStringLabel={(op) => op.label}
-          renderItem={(op) => op.label}
+          itemToStringLabel={(op) => operatorLabel(op, parts.value)}
+          renderItem={(op) => operatorLabel(op, parts.value)}
           value={parts.operator ?? null}
           isItemEqualToValue={(a, b) => a.value === b.value}
           onValueChange={(next) => {
@@ -1936,7 +2008,8 @@ export function FilterBuilder<V = unknown>({
     if (editStep === "value" && parts.valueControl)
       return stepPage(
         "value",
-        labels.value,
+        // The value's page is named by its field ("Status"), as Filter's own value pages are.
+        parts.field?.label ?? labels.value,
         <div className="pb-2 *:w-full">{parts.valueControl}</div>,
       );
     const formatted =
@@ -1951,7 +2024,11 @@ export function FilterBuilder<V = unknown>({
           setEditing(null);
         })}
         {row("field", labels.field, parts.field?.label ?? labels.field)}
-        {row("operator", labels.condition, parts.operator?.label ?? "")}
+        {row(
+          "operator",
+          labels.condition,
+          parts.operator ? operatorLabel(parts.operator, parts.value) : "",
+        )}
         {parts.needsValue
           ? row("value", labels.value, formatted ?? labels.chooseValue)
           : null}
@@ -2294,66 +2371,53 @@ export function DateValueEditor<V>({
     ...RELATIVE_DATE_LABELS,
     ...(known ? null : { [mode]: relativeKindWords(mode) }),
   };
+  const choose = (chosen: DateMode) => {
+    // The kind already chosen: the day or the count it holds stays.
+    if (chosen === mode) return;
+    if (counted(chosen))
+      commit({ relative: chosen, days: relative?.days ?? 7 });
+    else commit({ relative: chosen });
+  };
+  // One box (advA): the day, or the relative date, on its trigger; the relative dates stand in
+  // the calendar's rail, so a narrow condition (a group's, a phone's) still reads whole.
   return (
     <span
       role="group"
       aria-label={ariaLabel}
       data-slot="filter-date-editor"
-      className="flex w-full min-w-0 items-center gap-1.5 *:min-w-0 *:flex-1"
+      data-kind={mode}
+      className="flex w-full min-w-0 items-center gap-1.5"
     >
-      <Select
-        items={modeLabels}
-        value={mode}
-        onValueChange={(next) => {
-          const chosen = (next ?? "on") as DateMode;
-          // The kind already chosen: the day or the count it holds stays.
-          if (chosen === mode) return;
-          if (chosen === "on") commit(undefined);
-          else if (counted(chosen))
-            commit({ relative: chosen, days: relative?.days ?? 7 });
-          else commit({ relative: chosen });
-        }}
+      <DatePicker
+        id={id}
+        size="sm"
+        aria-label={`${ariaLabel}: ${mode === "on" ? "Exact date" : modeLabels[mode]}`}
+        aria-invalid={ariaInvalid || undefined}
+        aria-describedby={ariaDescribedBy}
         disabled={disabled}
-      >
-        <SelectTrigger
-          size="sm"
-          aria-label={`${ariaLabel}: kind of date`}
-          aria-invalid={ariaInvalid || undefined}
-          aria-describedby={ariaDescribedBy}
-          className="w-full min-w-0"
-        >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {modes.map((m) => (
-            <SelectItem key={m} value={m}>
-              {modeLabels[m]}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      {mode === "on" ? (
-        <DatePicker
-          id={id}
-          size="sm"
-          aria-label={ariaLabel}
-          aria-invalid={ariaInvalid || undefined}
-          aria-describedby={ariaDescribedBy}
-          disabled={disabled}
-          value={typeof value === "string" ? day(value) : undefined}
-          onValueChange={(date) =>
-            commit(date ? toCalendarDay(date) : undefined)
-          }
-        />
-      ) : counted(mode) ? (
+        placeholder="Choose a date"
+        className="min-w-0 flex-1"
+        value={
+          mode === "on" && typeof value === "string" ? day(value) : undefined
+        }
+        valueLabel={mode === "on" ? undefined : modeLabels[mode]}
+        onValueChange={(date) => commit(date ? toCalendarDay(date) : undefined)}
+        actions={modes
+          .filter((m) => m !== "on")
+          .map((m) => ({
+            label: modeLabels[m]!,
+            selected: m === mode,
+            onSelect: () => choose(m),
+          }))}
+      />
+      {counted(mode) ? (
         <NumberField
-          id={id}
           aria-label="Days"
           aria-invalid={ariaInvalid || undefined}
           aria-describedby={ariaDescribedBy}
           disabled={disabled}
           min={1}
-          className="w-24"
+          className="w-20 shrink-0"
           value={relative?.days ?? 7}
           onValueChange={(days) =>
             commit({ relative: mode, days: Math.max(1, days ?? 1) })
@@ -2656,6 +2720,8 @@ export interface SortBuilderLabels {
   noMatch?: string;
   /** Back from the field list to the sorts. */
   back?: string;
+  /** The field picker's name, where one sort at a time (`max` 1) changes field in place. */
+  field?: string;
 }
 
 const SORT_BUILDER_LABELS: Required<SortBuilderLabels> = {
@@ -2667,6 +2733,7 @@ const SORT_BUILDER_LABELS: Required<SortBuilderLabels> = {
   searchFields: "Search fields",
   noMatch: "No fields match",
   back: "Back",
+  field: "Sort by",
 };
 
 /**
@@ -3003,20 +3070,35 @@ export function SortBuilder({
           const field = vocabulary.find((f) => f.key === item.key);
           return (
             <span className="flex min-w-0 items-center gap-1">
-              <span
-                data-slot="sort-builder-field"
-                className={cn(
-                  "flex h-7 min-w-0 flex-1 items-center gap-2 pointer-coarse:h-11",
-                  items.length > 1 ? "ps-0.5 pointer-coarse:ps-0" : "ps-2",
-                  "[&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground pointer-coarse:[&>svg]:size-5",
-                )}
-              >
-                {/* sort390: a phone's rows are the field's name alone; 1440 keeps its icon. */}
-                {inSheet ? null : field?.icon}
-                <span className="min-w-0 truncate text-sm pointer-coarse:text-base">
-                  {item.label}
+              {max === 1 ? (
+                // One sort at a time: its field is a picker, so another field replaces it at once,
+                // keeping the direction.
+                <FieldSelect
+                  fields={vocabulary}
+                  value={item.key}
+                  onChange={(key) => {
+                    if (key !== item.key) onChange([{ key, dir: item.dir }]);
+                  }}
+                  disabled={disabled}
+                  label={labels.field}
+                  className="min-w-0 flex-1 pointer-coarse:text-base"
+                />
+              ) : (
+                <span
+                  data-slot="sort-builder-field"
+                  className={cn(
+                    "flex h-7 min-w-0 flex-1 items-center gap-2 pointer-coarse:h-11",
+                    items.length > 1 ? "ps-0.5 pointer-coarse:ps-0" : "ps-2",
+                    "[&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground pointer-coarse:[&>svg]:size-5",
+                  )}
+                >
+                  {/* sort390: a phone's rows are the field's name alone; 1440 keeps its icon. */}
+                  {inSheet ? null : field?.icon}
+                  <span className="min-w-0 truncate text-sm pointer-coarse:text-base">
+                    {item.label}
+                  </span>
                 </span>
-              </span>
+              )}
               <Select
                 items={{
                   asc: labels.ascending,
@@ -3144,6 +3226,7 @@ function FieldPickList({
 }) {
   const [query, setQuery] = React.useState("");
   const [active, setActive] = React.useState(0);
+  const keyed = useKeyedHighlight(true);
   const listId = React.useId();
   const input = React.useRef<HTMLInputElement | null>(null);
   const needle = query.trim().toLowerCase();
@@ -3185,9 +3268,11 @@ function FieldPickList({
           onKeyDown={(event) => {
             if (event.key === "ArrowDown") {
               event.preventDefault();
+              keyed.set();
               setActive((i) => Math.min(i + 1, shown.length - 1));
             } else if (event.key === "ArrowUp") {
               event.preventDefault();
+              keyed.set();
               setActive((i) => Math.max(i - 1, 0));
             } else if (
               event.key === "Enter" &&
@@ -3210,7 +3295,10 @@ function FieldPickList({
         role="listbox"
         aria-label={searchLabel}
         tabIndex={-1}
-        className="relative flex max-h-70 min-w-0 flex-col overflow-y-auto scrollbar-shown overscroll-contain pointer-coarse:max-h-110"
+        className={cn(
+          "relative flex min-w-0 flex-col overflow-y-auto scrollbar-shown overscroll-contain",
+          TEN_ROWS,
+        )}
       >
         {shown.map((field, index) => (
           <div
@@ -3219,10 +3307,10 @@ function FieldPickList({
             role="option"
             aria-selected={index === active}
             data-slot="sort-builder-field-option"
-            data-highlighted={index === active ? "" : undefined}
+            data-highlighted={index === active && keyed.shown ? "" : undefined}
             onPointerMove={() => setActive(index)}
             onClick={() => onPick(field.key)}
-            className="flex h-7 min-w-0 shrink-0 cursor-default items-center gap-2 rounded-item px-2 text-sm data-highlighted:bg-state-hover pointer-coarse:touch-row [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
+            className="flex h-7 min-w-0 shrink-0 cursor-default items-center gap-2 rounded-item px-2 text-sm data-highlighted:bg-state-hover pointer-coarse:touch-row pointer-coarse:active:bg-state-hover [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
           >
             {/* A box that states its size: the icon stays 16px under a finger too, as in
                 Filter's list (a touch row's own glyph is 20px). */}

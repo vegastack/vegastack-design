@@ -1,4 +1,4 @@
-// @vegastack truncated-text@0.221.0 sha256-8X0oRyyZukqKAPz8/7H9xFaFd9MJ1kgfUENw5YCqkJc=
+// @vegastack truncated-text@0.221.0 sha256-hujY1+WJdOSfRRjgutNj8uIzxBjGj9jMwiWhz+z9vSs=
 
 "use client";
 
@@ -111,6 +111,73 @@ export function TextLinesProvider({
   children: React.ReactNode;
 }) {
   return <TextLinesContext value={lines}>{children}</TextLinesContext>;
+}
+
+const TextHighlightContext = React.createContext<string | null>(null);
+
+/**
+ * The words a search is looking for, so the texts inside that ask (`useTextHighlight`, a grid's
+ * text cells) mark them where they appear. With nothing searched it costs the texts nothing.
+ *
+ * @example
+ * <TextHighlightProvider term={query}>{cells}</TextHighlightProvider>
+ */
+export function TextHighlightProvider({
+  term,
+  children,
+}: {
+  /** The searched words; empty or `null` marks nothing. */
+  term: string | null | undefined;
+  children: React.ReactNode;
+}) {
+  const trimmed = term?.trim() || null;
+  return (
+    <TextHighlightContext value={trimmed}>{children}</TextHighlightContext>
+  );
+}
+
+/** The searched words to mark here, or `null` when nothing is searched. */
+export function useTextHighlight(): string | null {
+  return React.useContext(TextHighlightContext);
+}
+
+/**
+ * `text` with each match of `term` (any case) marked as a search's match is (`Transcript`). With
+ * no term, or none found, the text itself.
+ *
+ * @example
+ * <HighlightedText text={name} term={useTextHighlight()} />
+ */
+export function HighlightedText({
+  text,
+  term,
+}: {
+  text: string;
+  term: string | null;
+}): React.ReactNode {
+  if (!term) return text;
+  const lower = text.toLocaleLowerCase();
+  const needle = term.toLocaleLowerCase();
+  let at = lower.indexOf(needle);
+  if (at < 0) return text;
+  const parts: React.ReactNode[] = [];
+  let from = 0;
+  while (at >= 0) {
+    if (at > from) parts.push(text.slice(from, at));
+    parts.push(
+      <mark
+        key={at}
+        data-slot="text-highlight"
+        className="rounded-mark bg-mark text-foreground [box-decoration-break:clone]"
+      >
+        {text.slice(at, at + needle.length)}
+      </mark>,
+    );
+    from = at + needle.length;
+    at = lower.indexOf(needle, from);
+  }
+  if (from < text.length) parts.push(text.slice(from));
+  return parts;
 }
 
 /** The lines a text may take here: 1, unless a `TextLinesProvider` gives more. */

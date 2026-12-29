@@ -1,4 +1,4 @@
-// @vegastack data-list@0.222.0 sha256-Du35dqWa8WPU895+zML7ckvtJRqX2CkW5M97ve8GWl4=
+// @vegastack data-list@0.222.0 sha256-mS2ky8awL8pd8km0eFRte6vlyOJARy+NRzIfuUed82Y=
 
 "use client";
 
@@ -3742,6 +3742,14 @@ export function DataList<T>({
 
   // The last row toggled one at a time: a shift-toggle selects (or clears) everything from it.
   const anchorId = React.useRef<string | null>(null);
+  // Whether that toggle chose its row (true) or let it go. A page that empties or changes the
+  // selection itself (a new filter, sort or search) leaves the anchor's row otherwise than it was
+  // toggled: then the anchor is forgotten, and a shift-toggle never reaches back to that row.
+  const anchorOn = React.useRef(false);
+  const setAnchor = (id: string) => {
+    anchorId.current = id;
+    anchorOn.current = !selected.has(id);
+  };
   // Whether Shift was down on the gesture that is toggling a checkbox. Base UI toggles through
   // its hidden input's change event, which carries no modifiers, so the pointer or key press
   // that started it is read in the capture phase.
@@ -3764,8 +3772,12 @@ export function DataList<T>({
         ?.focus();
     const range = shiftHeld.current;
     shiftHeld.current = false;
-    const anchor = anchorId.current;
-    anchorId.current = id;
+    const anchor =
+      anchorId.current !== null &&
+      selected.has(anchorId.current) === anchorOn.current
+        ? anchorId.current
+        : null;
+    setAnchor(id);
     const from = anchor === null ? -1 : displayOrder.indexOf(anchor);
     const to = displayOrder.indexOf(id);
     if (!range || from < 0 || to < 0 || from === to) {
@@ -3796,7 +3808,7 @@ export function DataList<T>({
     selecting: picking,
     toggle: (id) => {
       if (!isSelectable(id)) return;
-      anchorId.current = id;
+      setAnchor(id);
       toggleRow(id);
     },
   });
@@ -3833,7 +3845,7 @@ export function DataList<T>({
         ?.getAttribute("data-row-id");
       if (id == null || !isSelectable(id)) return;
       event.preventDefault();
-      anchorId.current = id;
+      setAnchor(id);
       toggleRow(id);
     }
   };
