@@ -137,6 +137,8 @@ describe("affected component closure", () => {
       // composer-pill's preview opens into a ChatComposer.
       "composer-pill",
       // day-line's preview sets its lines between ThreadMessages, which read through a MarkdownView (DS-2.38).
+      // data-grid's preview draws its cells with field-cell (a search's words marked in them).
+      "data-grid",
       "day-line",
       // document-layout's preview reads its page through a MarkdownView at the document scale.
       "document-layout",
