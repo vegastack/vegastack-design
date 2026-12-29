@@ -796,7 +796,7 @@ test("on a phone every lane keeps its name, count and controls in its own header
   }
 });
 
-test("a phone's dots follow the lanes as they expand, collapse and finish loading", async () => {
+test("a phone's dots follow the lanes as they expand, collapse and finish loading; a folded lane's name says the summary it shows", async () => {
   const style = document.createElement("style");
   style.textContent = geometryCss;
   document.head.append(style);
@@ -808,7 +808,11 @@ test("a phone's dots follow the lanes as they expand, collapse and finish loadin
       loadingLanes={4}
       initial={makeColumns()
         .slice(0, 2)
-        .map((column) => ({ ...column, defaultCollapsed: true }))}
+        .map((column) => ({
+          ...column,
+          defaultCollapsed: true,
+          collapsedSummary: column.id === "won" ? "7 in January" : undefined,
+        }))}
     />
   );
   const screen = await render(board(true));
@@ -822,6 +826,14 @@ test("a phone's dots follow the lanes as they expand, collapse and finish loadin
     document.querySelectorAll<HTMLElement>(
       "[data-slot=board-column-collapsed]",
     );
+  // It reads what it shows ("Won, 7 in January"), not a count of the cards it has loaded.
+  await expect
+    .element(
+      screen.getByRole("button", {
+        name: /^Won, 7 in January\. Expand column/,
+      }),
+    )
+    .toBeInTheDocument();
   lanes()[0]!.click();
   await expect.poll(() => lanes().length).toBe(1);
   lanes()[0]!.click();

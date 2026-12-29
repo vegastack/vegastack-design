@@ -1,4 +1,4 @@
-// @vegastack board@0.223.1 sha256-vpqp/0Q+GkHuGU+gjHfiMAPCShJNhiLeKiTDpZovnr0=
+// @vegastack board@0.223.1 sha256-t3ezYKzYDGcIhniUSqllbA6Llii2eW3G8gpEJuWFob8=
 
 "use client";
 
@@ -126,10 +126,16 @@ export interface BoardColumn<T> {
    */
   total?: React.ReactNode;
   /**
-   * The folded lane's small line under its name ("7 in January"), in place of its count.
+   * The folded lane's small line under its name ("7 in January"), in place of its count; its
+   * name says it too ("Won, 7 in January").
    * @default the lane's count
    */
   collapsedSummary?: React.ReactNode;
+  /**
+   * The words of `collapsedSummary` when it is not a string, for the lane's name.
+   * @default `collapsedSummary` when it is a string
+   */
+  collapsedSummaryLabel?: string;
   /**
    * A lane that asks for less attention: its header is muted.
    * @default false
@@ -896,6 +902,17 @@ export function Board<T>({
   /** "Open, 14 tasks" — the lane's accessible name, from its total. */
   const laneName = (column: BoardColumn<T>) =>
     `${laneLabel(column)}, ${countLabel(laneCount(column))}`;
+  // A folded lane says what it shows: its summary ("Won, 7 in January") when it has one.
+  const foldedName = (column: BoardColumn<T>) => {
+    const summary =
+      column.collapsedSummaryLabel ??
+      (typeof column.collapsedSummary === "string"
+        ? column.collapsedSummary
+        : undefined);
+    return summary != null
+      ? `${laneLabel(column)}, ${summary}`
+      : laneName(column);
+  };
 
   // A lane whose title is a node has no name to read unless the host gives one.
   React.useEffect(() => {
@@ -2026,8 +2043,8 @@ export function Board<T>({
                 </span>
                 <span className="sr-only">
                   {readOnly
-                    ? `${laneName(column)}. Expand column, read-only`
-                    : `${laneName(column)}. Expand column`}
+                    ? `${foldedName(column)}. Expand column, read-only`
+                    : `${foldedName(column)}. Expand column`}
                 </span>
               </Button>
             }

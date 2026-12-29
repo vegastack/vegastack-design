@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.224.0 sha256-LB+/5bZfPc97UYnPPZAoI3Ehf8/+7JgkUARKfR7a8xA=
+// @vegastack list-toolbar@0.224.0 sha256-J/9WwvDLRnoQfObsOIEGD7RRB0T0ADRKAM6ysDv0IuA=
 
 "use client";
 
@@ -638,6 +638,8 @@ interface ListToolbarSheetHead {
   onBack: () => void;
   /** The back control's accessible name. */
   backLabel: string;
+  /** Escape anywhere in the sheet goes back to the page before, not out of the sheet. */
+  escapeBack?: boolean;
 }
 
 /**
@@ -976,7 +978,20 @@ export function ListToolbarPopover({
   };
   if (phone)
     return (
-      <Drawer showSwipeHandle open={open} onOpenChange={onOpenChange}>
+      <Drawer
+        showSwipeHandle
+        open={open}
+        onOpenChange={(next, details) => {
+          // A page that asks for it takes Escape one page back (a value's sub-page), wherever the
+          // focus is in the sheet; a control that handled the key first never lets it reach here.
+          if (!next && details.reason === "escape-key" && head?.escapeBack) {
+            details.cancel();
+            head.onBack();
+            return;
+          }
+          onOpenChange?.(next);
+        }}
+      >
         {trigger ? <DrawerTrigger render={trigger} /> : null}
         <DrawerContent showCloseButton={!head?.onBack} data-slot={dataSlot}>
           <ListToolbarSheetHeader
@@ -1098,6 +1113,12 @@ export interface ListToolbarDrillHeaderProps {
    * @default undefined — `action` goes into the head's end
    */
   sheetAction?: React.ReactNode;
+  /**
+   * Escape goes back to the page before rather than out of the surface: in a phone's sheet
+   * wherever the focus is (its own ‹ included), unless a control inside took the key.
+   * @default false
+   */
+  escapeBack?: boolean;
 }
 
 /**
@@ -1114,6 +1135,7 @@ export function ListToolbarDrillHeader({
   backLabel = "Back",
   action,
   sheetAction,
+  escapeBack = false,
 }: ListToolbarDrillHeaderProps) {
   // In a phone's sheet the page's name and ‹ go into the sheet's one head, and its action into the
   // head's end, drawn from here so it stays as live as the page. A page inside it takes the head
@@ -1128,9 +1150,14 @@ export function ListToolbarDrillHeader({
   const end = sheetAction ?? action;
   React.useLayoutEffect(() => {
     if (!registry) return;
-    registry.page(id, { title, backLabel, onBack: () => back.current() });
+    registry.page(id, {
+      title,
+      backLabel,
+      onBack: () => back.current(),
+      escapeBack,
+    });
     return () => registry.page(id, null);
-  }, [registry, id, title, backLabel]);
+  }, [registry, id, title, backLabel, escapeBack]);
   // Its action belongs to its own page.
   const endNode = useSheetEnd(registry != null && end != null, id);
   if (state) {

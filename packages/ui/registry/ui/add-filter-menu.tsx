@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.224.0 sha256-irm4utJcg3DLRJy2eI51aGht+ZN9WK4PnGJHGYGpd0M=
+// @vegastack add-filter-menu@0.224.0 sha256-toUsx9/kM0foN93yCbbwkqw7ICgkWdqEXCBKn6jcbPE=
 
 "use client";
 
@@ -1222,15 +1222,29 @@ export function FilterValueList({
   // aren't drawn.
   const activeId =
     !busy && rows[active] ? `${listId}-${rows[active].value}` : undefined;
+  // One sub-page at most (an option's `page`), in place of the search and the rows. Only its
+  // row's value is kept: the option is read anew on every render, so the page shows the host's
+  // current content, and one whose row is gone goes back to the list.
+  const [subKey, setSubKey] = React.useState<string | null>(null);
+  const sub =
+    subKey == null
+      ? null
+      : ([...options, ...extra].find(
+          (o) => o.value === subKey && o.page != null,
+        ) ?? null);
   React.useEffect(() => {
-    if (!activeId) return;
-    document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
-  }, [activeId]);
-
-  // One sub-page at most (an option's `page`), in place of the search and the rows.
-  const [sub, setSub] = React.useState<FilterValueOption | null>(null);
-  // The row that opened it, by place: its value may change with the choice made there.
-  const opener = React.useRef(-1);
+    if (subKey != null && sub == null) setSubKey(null);
+  }, [subKey, sub]);
+  // The row that opened it, by value: Back finds it again wherever it now stands.
+  const opener = React.useRef<string | null>(null);
+  // The person has moved the highlight: a first answer arriving no longer moves it to the choice.
+  const moved = React.useRef(false);
+  const answered = React.useRef(!busy);
+  React.useEffect(() => {
+    if (busy || answered.current) return;
+    answered.current = true;
+    if (!moved.current) setActive(firstChosen);
+  }, [busy]); // eslint-disable-line react-hooks/exhaustive-deps
   const subBodyRef = React.useRef<HTMLDivElement | null>(null);
   const host = React.useContext(FilterSubPageContext);
   const inSheet = useInListToolbarSheet();
@@ -1239,7 +1253,12 @@ export function FilterValueList({
     host?.(subUp);
   }, [host, subUp]);
   React.useEffect(() => () => host?.(false), [host]);
-  const back = React.useCallback(() => setSub(null), []);
+  const back = React.useCallback(() => setSubKey(null), []);
+  // In view in the list, also after Back remounts it at the top.
+  React.useEffect(() => {
+    if (!activeId || subUp) return;
+    document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
+  }, [activeId, subUp]);
   // Focus follows the page (TBH-4): the sub-page's first control (`data-autofocus` first) when it
   // opens; Back hands it to the row that opened it. The panel's own focus handling may move focus
   // when the focused row unmounts, so each hand-over repeats until it holds.
@@ -1248,8 +1267,10 @@ export function FilterValueList({
     if (!subUp && !wasUp.current) return;
     wasUp.current = subUp;
     if (!subUp) {
-      if (opener.current >= 0 && opener.current < rows.length)
-        setActive(opener.current);
+      // Its row again; gone (its value changed with the choice made there), the chosen row; else
+      // the first.
+      const again = rows.findIndex((o) => o.value === opener.current);
+      setActive(again >= 0 ? again : firstChosen);
     }
     const place = () => {
       if (subUp) {
@@ -1282,8 +1303,8 @@ export function FilterValueList({
     if (!option || busy) return;
     if (option.page) {
       keyed.set();
-      opener.current = rows.indexOf(option);
-      setSub(option);
+      opener.current = option.value;
+      setSubKey(option.value);
       return;
     }
     if (option.onSelect) return option.onSelect();
@@ -1299,6 +1320,8 @@ export function FilterValueList({
       if (event.key === "Enter") event.preventDefault();
       return;
     }
+    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key))
+      moved.current = true;
     if (event.key === "ArrowDown") {
       event.preventDefault();
       keyed.set();
@@ -1339,7 +1362,10 @@ export function FilterValueList({
         aria-selected={checked}
         data-slot="filter-value-option"
         data-highlighted={index === active && keyed.shown ? "" : undefined}
-        onPointerMove={() => setActive(index)}
+        onPointerMove={() => {
+          moved.current = true;
+          setActive(index);
+        }}
         onClick={() => choose(option)}
         className="flex h-7 min-w-0 shrink-0 cursor-default items-center gap-2 rounded-item px-2 text-sm data-highlighted:bg-state-hover pointer-coarse:touch-row pointer-coarse:active:bg-state-hover [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0"
       >
@@ -1395,6 +1421,7 @@ export function FilterValueList({
           title={sub.page.title}
           onBack={back}
           backLabel={labels.back}
+          escapeBack
         />
         <div
           ref={subBodyRef}
@@ -1433,8 +1460,9 @@ export function FilterValueList({
             placeholder={labels.search}
             aria-label={labels.search}
             role="combobox"
-            aria-expanded
-            aria-controls={listId}
+            aria-expanded={!busy}
+            // No list to point at while it loads or failed (the status stands in its place).
+            aria-controls={busy ? undefined : listId}
             aria-autocomplete="list"
             aria-activedescendant={activeId}
             onKeyDown={onKeyDown}
