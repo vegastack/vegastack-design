@@ -1,4 +1,4 @@
-// @vegastack download-01@0.223.1 sha256-k3pXLjtssisg6+1yOEtjMBcdU+nEQ6dIRhI3xX8WAJ8=
+// @vegastack download-01@0.226.0 sha256-oQlMGio79ZDqSM99vNofIReX3g/C2t+e/fLY9W73Gco=
 
 import { Globe, Monitor } from "lucide-react";
 import { Button } from "@/components/ui/button";

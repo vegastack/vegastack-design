@@ -1,4 +1,4 @@
-// @vegastack use-async-search@0.221.0 sha256-uEJmUO9tu4N6Xl0CDYh7y2muczQAo1poBE5BE7xsW1Q=
+// @vegastack use-async-search@0.226.0 sha256-RYtjzGBcKUSD6imsiESNQEI+IlO+/D9U89tomb8XgaQ=
 
 "use client";
 
