@@ -1,4 +1,4 @@
-// @vegastack date-picker@0.221.0 sha256-kVfX+7aWUr/7ppQmwFxshW74N31s4J5ndXRV+2d0YWg=
+// @vegastack date-picker@0.221.0 sha256-q7CB+Pi+J3DCxivnRKBxSXBFcp3oxL2Y43z6f5u1arQ=
 
 "use client";
 
@@ -773,8 +773,10 @@ export function DatePicker({
     next,
     eventDetails,
   ) => {
-    setOpenState(next);
+    // The host hears it first: a host that cancels a close (`eventDetails.cancel()`) keeps the
+    // calendar open, in the popover and the phone sheet alike.
     onOpenChange?.(next, eventDetails);
+    if (!eventDetails?.isCanceled) setOpenState(next);
   };
   const [trigger, setTrigger] = React.useState<HTMLButtonElement | null>(null);
   const triggerRef = React.useMemo(() => mergeRefs(setTrigger, ref), [ref]);
