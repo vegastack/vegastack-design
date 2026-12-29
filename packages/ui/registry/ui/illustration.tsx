@@ -1,4 +1,4 @@
-// @vegastack illustration@0.223.1 sha256-2KlxUZMIOab609F8P8AkGvSRPk0zfK5hryEBji/0Wuc=
+// @vegastack illustration@0.223.1 sha256-yBbJUZdb9hgtqjwLWSV583H0vowV1c0Ug4aSkNgEOao=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -8,6 +8,7 @@ import {
   ILLUSTRATION_NAMES,
   type IllustrationArt,
   type IllustrationFamily,
+  type IllustrationMove,
   type IllustrationName,
 } from "@/components/ui/illustration-art";
 
@@ -20,6 +21,10 @@ in the agent's colour). One ink in the foreground colour, one accent: the drawin
 (`tooling/gen-illustrations.mjs`); the phone's `AppIllustration` draws the same assets.
 It is crisp at any size: the wobble is geometry, and the line keeps its weight when the drawing grows
 past its use size. A host that shrinks one with CSS sets `--illustration-scale` (0.5 at half size).
+Every sketch makes one small movement now and then: a bird lands, a flag lifts, steam rises. The moving
+part, its pivot and its keys come from the set (`registry/illustrations/motion.json`), the same numbers
+the phone plays. It moves a few seconds after it appears and twice more about ten seconds apart, then
+rests; `still` keeps it at rest, and so does reduced motion. Only a transform and an opacity change.
 `animate` draws it on or erases it, once: a clip and the drawing slide against each other, so the
 drawing stands still while it is uncovered. Two transforms; nothing repaints.
 Each drawing is a module of its own (`illustration-art/<name>.tsx`): a page loads the ones it draws.
@@ -120,9 +125,16 @@ export interface IllustrationProps extends Omit<
    * @default undefined
    */
   onAnimateEnd?: () => void;
+  /**
+   * Keeps a sketch at rest: no movement now and then. For a grid of drawings (a picker) or a
+   * drawing beside another that moves; reduced motion is always still.
+   * @default false
+   */
+  still?: boolean;
 }
 
-type LoadedProps = IllustrationProps & {
+type LoadedProps = Omit<IllustrationProps, "still"> & {
+  still: boolean;
   size: number;
   family: IllustrationFamily;
   art: IllustrationArt;
@@ -140,6 +152,7 @@ function Box({
   className,
   accentClass,
   children,
+  still: _still,
   ...props
 }: Omit<LoadedProps, "art" | "accent" | "onAnimateEnd"> & {
   accentClass?: string;
@@ -176,8 +189,44 @@ const motionBox = (size: number, className?: string) => ({
   style: { "--illustration-width": `${size}px` } as React.CSSProperties,
 });
 
+/** The sketch accent's offset under the ink, in its paths: its moving part pivots that far off too. */
+const ACCENT_SHIFT = 4;
+
+/**
+ * A layer's moving part, in a group that plays the drawing's keyframes about its pivot. A still
+ * drawing draws the same shapes in place.
+ */
+function Moving({
+  name,
+  move,
+  shift,
+  still,
+  children,
+}: {
+  name: IllustrationName;
+  move: IllustrationMove;
+  shift: number;
+  still: boolean;
+  children: React.ReactNode;
+}) {
+  if (still) return children;
+  return (
+    <g
+      data-move=""
+      style={{
+        transformBox: "view-box",
+        transformOrigin: `${move.at[0] + shift}px ${move.at[1] + shift}px`,
+        animation: `vs-illustration-${name} ${move.dur}s var(--ease-standard) ${move.plays}`,
+      }}
+    >
+      {children}
+    </g>
+  );
+}
+
 function Drawing({ art, accent, onAnimateEnd, ...box }: LoadedProps) {
-  const { family, size, animate, className } = box;
+  const { name, family, size, animate, className, still } = box;
+  const move = art.move;
   const tone =
     accent ?? (art.tone === "agent" ? undefined : (art.tone as TagHue));
   const thread = family === "thread";
@@ -192,6 +241,11 @@ function Drawing({ art, accent, onAnimateEnd, ...box }: LoadedProps) {
       style={{ strokeWidth: line(INK[family]) }}
     >
       {art.ink}
+      {move?.ink ? (
+        <Moving name={name} move={move} shift={0} still={still}>
+          {move.ink}
+        </Moving>
+      ) : null}
     </g>
   );
   const drawing = (
@@ -214,11 +268,31 @@ function Drawing({ art, accent, onAnimateEnd, ...box }: LoadedProps) {
         style={thread ? { strokeWidth: line(2) } : undefined}
       >
         {art.accent}
+        {move?.accent ? (
+          <Moving name={name} move={move} shift={ACCENT_SHIFT} still={still}>
+            {move.accent}
+          </Moving>
+        ) : null}
       </g>
       {thread ? null : ink}
     </Box>
   );
-  if (!animate) return drawing;
+  // The keyframes once per drawing in the document's head, however many are on the page.
+  const keyframes =
+    move && !still ? (
+      <style href={`vs-illustration-${name}`} precedence="default">
+        {`@keyframes vs-illustration-${name}{${move.keyframes}}`}
+      </style>
+    ) : null;
+  if (!animate)
+    return keyframes ? (
+      <>
+        {keyframes}
+        {drawing}
+      </>
+    ) : (
+      drawing
+    );
   return (
     <span
       // Switching draw to erase on a mounted drawing starts a new run, so its end is reported too.
@@ -238,6 +312,7 @@ function Drawing({ art, accent, onAnimateEnd, ...box }: LoadedProps) {
         })
       }
     >
+      {keyframes}
       {drawing}
     </span>
   );
@@ -284,11 +359,16 @@ function drawingOf(name: IllustrationName) {
  * <Illustration name="sketch-inbox" />
  * <Illustration name="thread-result" size={40} />
  * <Illustration name="sketch-people" animate="draw" />
+ * <Illustration name="sketch-tasks" still />
  */
-export function Illustration({ size = 150, ...props }: IllustrationProps) {
+export function Illustration({
+  size = 150,
+  still = false,
+  ...props
+}: IllustrationProps) {
   const { name, animate, className } = props;
   const family = familyOf(name);
-  const box = { ...props, size, family };
+  const box = { ...props, size, family, still };
   const { accent: _accent, onAnimateEnd: _end, ...space } = box;
   return (
     <React.Suspense
