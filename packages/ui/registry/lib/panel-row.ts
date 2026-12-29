@@ -1,4 +1,4 @@
-// @vegastack panel-row@0.219.0 sha256-FdgrmfDaDrUH42ASGxY5U9y5mPfUgoJyfWNASA6IxHU=
+// @vegastack panel-row@0.224.0 sha256-xlX9iKrE972LcKBJR9ik2icx/3h2RT/XqB8mMOQlIdA=
 
 /**
  * panel-row — the ONE row of a panel that is made of rows: a menu's 28px line, for a popover whose
