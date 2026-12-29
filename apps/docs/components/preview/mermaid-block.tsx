@@ -33,11 +33,23 @@ export function mermaidBlock(): ReactNode {
   );
 }
 
-/** Another diagram type, and a source that does not parse: the line, the problem and the source. */
+const CHART = `xychart-beta
+  accTitle: Fittings per floor
+  title "Fittings per floor"
+  x-axis [Ground, First, Second, Third]
+  y-axis "Fittings" 0 --> 80
+  bar [64, 58, 41, 22]
+  line [60, 55, 45, 30]`;
+
+/**
+ * Other diagram types — a sequence, a bar and line chart in the chart tokens — and a source that
+ * does not parse: the line, the problem and the source.
+ */
 export function mermaidBlockStates(): ReactNode {
   return (
     <Wrapper className="grid grid-cols-1 gap-6">
       <MermaidBlock source={SEQUENCE} />
+      <MermaidBlock source={CHART} />
       <MermaidBlock source={"flowchart LR\n  draft --> review\n  review -->"} />
     </Wrapper>
   );

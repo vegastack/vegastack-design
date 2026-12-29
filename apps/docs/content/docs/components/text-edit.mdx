@@ -168,9 +168,15 @@ Inside, it composes these pieces:
   while the editor holds focus and turns destructive when invalid. Carries `data-editable` and
   `data-invalid` when it wraps an `aria-invalid` control. Clicking its blank space focuses the end
   of the document.
-- **Bubble menu** (`data-slot="text-edit-bubble-menu"`, `role="toolbar"`) — a Turn into button,
-  `Toggle` buttons for bold, italic, strikethrough, inline code and link, Clear formatting, and
-  Comment last when the host takes comments; link swaps it for an inline URL input with Open and
+- **Bubble menu** (`data-slot="text-edit-bubble-menu"`, `role="toolbar"`) — calm, as drawn: the
+  host's lead (`bubbleLead`), `Toggle` buttons for bold, italic and link, Comment when the host takes
+  comments, the host's actions (`bubbleActions`), then **More** (⋯). More holds Text style,
+  Strikethrough, Highlight with its colours, Inline code and Clear formatting, only those that work
+  where the selection is, then the host's own rows (`bubbleMore`) after a divider. A style in More
+  that is on gives More a pressed look and an accessible name that says which ("More formatting:
+  Strikethrough"). When the bar would not fit its column, bold, italic, link and Comment go into
+  More too. A coarse pointer keeps its own bars (`toolbar="dock"`, `"actions"`) with every control
+  in sight. Link swaps the bar for an inline URL input with Open and
   Remove (`data-slot="text-edit-link"`). With the caret in a link, a link card
   (`data-slot="text-edit-link-card"`) shows where it goes (a click opens it), Edit and Remove. Link
   and media panels open under the caret's line. It
@@ -213,8 +219,8 @@ spells first (`/chart` is a host's Chart before Diagram, whose keywords say "cha
 
 <kbd>Enter</kbd> picks what was typed. `slashCommands` limits it, and
 `blocks` limits every surface at once ([memory mode](#memory-mode-allowed-blocks-line-asides-and-line-menus)).
-Pasting from Notion keeps its to-dos as a checklist and its callouts as callouts (its HTML, and its Markdown's `<aside>`). Select text for a bubble menu with Turn into, bold, italic, strikethrough, inline code, link and
-clear formatting. Every menu floats in a portal on `<body>` and flips to stay in view, so no
+Pasting from Notion keeps its to-dos as a checklist and its callouts as callouts (its HTML, and its Markdown's `<aside>`). Select text for a bubble menu with bold, italic, link and Comment, and a More menu with text style,
+strikethrough, highlight, inline code and clear formatting. Every menu floats in a portal on `<body>` and flips to stay in view, so no
 overflow container clips it. The editor has no view mode: leaving it calls `onCommit` when the text
 changed, <kbd>Esc</kbd> reverts (`onRevert`), and `autosave` commits after an idle gap. Every
 command, the shortcuts, the input rules and a view/edit parity example are on the
@@ -445,7 +451,11 @@ and a table keeps its own grips.
 - **A typed wish** (`slashWish`): what is typed after `/` in one's own words, from three words on. Once
   the typing pauses your function gets the phrase and answers with the row the menu shows ("Table: Floor,
   Fittings, Watts each"), or null, and then the menu closes. Its `onSelect` gets the same `ctx` as a host
-  item's, and the phrase as it stands. The phrase is only asked for where you set `slashWish`.
+  item's, and the phrase as it stands. The phrase is only asked for where you set `slashWish`. In the
+  phone's sheet (`menuPresentation="auto"`) the words typed in its search field are the phrase: its
+  row stands under the matches (or alone), "No results" shows only once the answer is null, an
+  answer for words since changed is dropped, and choosing it closes the sheet, takes the `/` out of
+  the text and hands over the field's words.
 - **Host slash items** (`slashActions`): your own `/` menu rows after the built-in ones, matched by
   label and `keywords`. `onSelect` gets `insertMention`, the same chip the `@` menu inserts, and `insertContent(json)` for a block. A
   `disabled` item shows its `disabledReason` and cannot be chosen.
@@ -763,10 +773,11 @@ still shows as a card.
   a bar along its foot; a file chip with a ring — instead of a spinner. The insert panel closes the
   moment a file is picked.
 - **The selection bubble** stays inside the text column (never over an outline rail or a comment
-  margin beside it), wrapping onto a second row when the column is narrower. With `onMakeTask`, a
+  margin beside it); in a narrow column bold, italic, link and Comment fold into More. With `onMakeTask`, a
   selection reaching unlinked
   checklist lines offers **Create task** / **Create N tasks**, and `bubbleActions({ text, close })`
-  adds the host's own actions ("Ask agent…") after Comment. `toolbar="dock"` puts the selection's
+  adds the host's own actions after Comment; `bubbleMore({ text, close })` adds rows at the end of
+  More ("Ask Assistant"), asked when More opens, so a row acts on the words selected then. `toolbar="dock"` puts the selection's
   formatting in a 44px bar along the bottom of the window on a coarse pointer, above the on-screen
   keyboard.
 
@@ -790,7 +801,10 @@ types words that wouldn't be kept. Once the part is live the caret stands where 
 
 `bubbleLead({ text, close })` puts the host's first action before everything else in the bubble, in
 the dock and in the phone's action bar. Draw it, and every host action, with `TextEditAction`: 34px
-at 14px in the bubble, 32px on a coarse pointer, and a press keeps the selection. `accent` is the one
+at 14px in the bubble, 32px on a coarse pointer, and a press keeps the selection. An icon-only
+action (an `icon` and an `aria-label`, no words) shows its label as its tooltip, with `shortcut`
+after it, so a lone "?" reads as "Request information", not Help. `bubbleMore` rows go at the end
+of More over the text, and are buttons after the host's actions on a coarse pointer. `accent` is the one
 action that stands out, an AI edit: purple words on a lavender ground, solid purple while its menu
 is open. `bubblePlacement="below"` floats the bubble under the selection at its left edge, so it
 never covers the line before. `toolbar="actions"` gives a coarse pointer a bar of actions there in
@@ -1490,9 +1504,16 @@ the composer's own card.
   and <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Enter</kbd> and <kbd>Esc</kbd> drive it. Moving the pointer
   over a row makes it the active one too. With no matches the menu is a `status` (“No results”),
   not an empty listbox.
-- The bubble menu is a Base UI `Toolbar` labelled “Selection formatting”: one tab stop, arrow keys
-  between its `Toggle`s, each with an `aria-label` and `aria-pressed`. With `onCreateAnnotation`
-  it leads with a **Comment** button; read-only, the toolbar (“Selection actions”) holds only that.
+- The bubble menu is a Base UI `Toolbar` labelled “Selection formatting”. <kbd>Alt</kbd> +
+  <kbd>F10</kbd> enters it; <kbd>←</kbd> <kbd>→</kbd> walk every button in it,
+  the host's lead and actions included, and <kbd>Home</kbd> <kbd>End</kbd> go to
+  its ends. Each icon has an `aria-label`, `aria-pressed` where it toggles, and
+  a tooltip with its keys. **More** (“More formatting”) opens with a click,
+  <kbd>Enter</kbd>, <kbd>Space</kbd> or <kbd>↓</kbd>; the arrows walk its rows
+  and submenus; <kbd>Esc</kbd> closes the menu first, back on More, then leaves
+  the bar for the words. The words stay selected (drawn) while the menu is open,
+  and every shortcut (⌘B, ⌘I, ⌘K, ⇧⌘X, ⇧⌘H, ⌘E) works as before. Read-only, the
+  toolbar (“Selection actions”) holds only Comment and the host's actions.
 - The mention menu is a `listbox` labelled “Mention” whose `group`s are named by their headings
   (People, Pages, Files, Tasks); focus stays in the textbox, as with the slash menu, with the same
   `aria-activedescendant` wiring. Its placeholder rows are hidden from assistive technology; when

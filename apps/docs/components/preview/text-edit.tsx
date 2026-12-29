@@ -21,6 +21,7 @@ import {
   ListTodo,
   Pencil,
   Sparkles,
+  CircleHelp,
   Trash2,
   Table2,
 } from "lucide-react";
@@ -1985,8 +1986,10 @@ const EDIT_CHOICES = [
  * Edit the words you select: the host's action first in the bar (`bubbleLead`, an `accent`
  * `TextEditAction`), the bar below the selection (`bubblePlacement="below"`), a `comfortable` menu
  * with the purple field and its mic, then the new words with Stop while they come, a quiet Try
- * again, and the words to check (`check`). On a phone the bar is Edit, Copy, Comment, Ask
- * (`toolbar="actions"`) and the capsule runs along the bottom.
+ * again, and the words to check (`check`). Over the text the bar is calm: Edit, Bold, Italic, Link,
+ * Comment, Request information (an icon-only `TextEditAction`) and More, whose last row is the
+ * host's Ask Assistant (`bubbleMore`). On a phone the bar is Edit, Copy, Comment, Request, Ask
+ * Assistant (`toolbar="actions"`) and the capsule runs along the bottom.
  */
 export function textEditSelectionEdit(): ReactNode {
   const [asked, setAsked] = useState<string | null>(null);
@@ -2079,13 +2082,24 @@ export function textEditSelectionEdit(): ReactNode {
         )}
         bubbleActions={({ text }) => (
           <TextEditAction
+            icon={<CircleHelp />}
+            aria-label="Request information"
             onClick={() =>
-              toast.add({ title: `Asked about ${text.length} characters` })
+              toast.add({
+                title: `Requested information on ${text.length} characters`,
+              })
             }
-          >
-            Ask
-          </TextEditAction>
+          />
         )}
+        bubbleMore={({ text }) => [
+          {
+            id: "ask",
+            label: "Ask Assistant",
+            icon: <Sparkles />,
+            onSelect: () =>
+              toast.add({ title: `Asked about ${text.length} characters` }),
+          },
+        ]}
         onCreateAnnotation={() => {
           toast.add({ title: "Comment started" });
         }}
@@ -2314,16 +2328,18 @@ export function textEditWriting(): ReactNode {
 /**
  * Moving blocks: a block goes into a toggle or a callout, a list line out of its list or into
  * another, and what is inside comes out again. With the + beside the grip (`blockAdd`), Tab that
- * stays in the text, and a `/` menu that answers a typed wish.
+ * stays in the text, and a `/` menu that answers a typed wish ("table of floors with fittings"),
+ * in the phone's sheet too, from the words typed in its search field (`menuPresentation="auto"`).
  */
 export function textEditBlockAdd(): ReactNode {
   return (
-    <Wrapper className="flex-col items-stretch px-20">
+    <Wrapper className="flex-col items-stretch px-20 max-sm:px-4">
       <TextEdit
         format="markdown"
         typeScale="document"
         blockAdd
         tabKey="stay"
+        menuPresentation="auto"
         slashWish={async (query) => {
           await new Promise((next) => setTimeout(next, 600));
           return /table/i.test(query)

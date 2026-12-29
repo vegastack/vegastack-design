@@ -39,7 +39,9 @@ import { TextEdit } from "@/components/ui/text-edit";
 engine (mermaid 12.1.0) loads in its own chunks the first time a diagram comes within 200px of the
 viewport, and draws after the page's fonts are ready, so labels measure right. Colours are the
 design tokens of the scheme around it — light, or dark under `.dark` — re-drawn when it changes;
-writers can colour flowchart nodes with `class A start|step|decision|outcome|stop|muted`. The
+writers can colour flowchart nodes with `class A start|step|decision|outcome|stop|muted`. A bar
+and line chart (`xychart-beta`) takes the chart tokens for its series, the first the strong blue,
+and the text colours for its title and axes. The
 diagram is drawn at its natural size, or scaled down to fit its column (never up). One that would
 fall below a legible size — 0.6 of its drawn size, about 10px labels — stays at that size and
 scrolls sideways inside its box instead, its overflowing edge faded as a table's is, and the box is
@@ -64,8 +66,11 @@ document keeps an ordinary fenced code block, so exports, search and agents read
 Every diagram type mermaid draws works. When a source stops parsing, the last diagram that worked
 stays, dimmed, with one calm status line: "This change can't be drawn — check line 3. Showing the
 last diagram that worked." With nothing to keep, the block says "Couldn't draw this diagram — check
-line 3." and shows the source. The parser's own words ("Expected '-->'.") sit behind **Details**. A
-browser that cannot run the engine (Safari before 17.4) gets the source too.
+line 3." and shows the source. The parser's own words ("Expected '-->'.") sit behind **Details**.
+When mermaid's own code couldn't load (a dropped connection, a browser that cannot run it, such as
+Safari before 17.4), nothing is wrong with the diagram: the block says "This diagram couldn't be
+drawn." with **Try again**, and its source is one press away behind **Code**. `useMermaidSvg`
+returns `retry` for the same; the error carries `unavailable: true`.
 
 <ComponentPreview
   name="mermaidBlockStates"

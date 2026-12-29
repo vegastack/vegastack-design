@@ -1,4 +1,4 @@
-// @vegastack mermaid-block@0.223.1 sha256-iEZLCFAOZC+rnjvnr3jMOcQfSXCKDMf03PecOoK51Cg=
+// @vegastack mermaid-block@0.223.1 sha256-jSUiQIksn0ShhJZHw7whXA0IHYrQC2xXWnJguoVGEEs=
 
 "use client";
 
@@ -6,6 +6,7 @@ import * as React from "react";
 import { Copy, Download } from "lucide-react";
 import { cn, mergeRefs } from "@vegastack/design";
 import { tokens as designTokens } from "@vegastack/design-tokens";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /* ------------------------------------------------------------------------------------------------
@@ -34,6 +35,12 @@ export interface MermaidRenderError {
   line?: number;
   /** A short, plain sentence: "Expected '-->'." */
   message: string;
+  /**
+   * Mermaid's own code couldn't load (a lost chunk, a dropped connection): nothing is wrong with
+   * the diagram, and drawing it again may work.
+   * @default undefined
+   */
+  unavailable?: boolean;
 }
 
 /** `renderMermaid`'s answer: the sanitised SVG, or why there is none. */
@@ -83,6 +90,33 @@ function pinnedConfig(theme: MermaidTheme, t: Tokens): MermaidConfig {
       lineColor: t.mutedForeground,
       textColor: t.foreground,
       edgeLabelBackground: t.background,
+      // Bar and line charts: the chart tokens as the series' colours (the first the strong blue),
+      // words in the text colours, as the other kinds have; without them the plot takes a pale
+      // tint of the card colour.
+      xyChart: {
+        backgroundColor: t.background,
+        titleColor: t.foreground,
+        dataLabelColor: t.foreground,
+        legendTextColor: t.mutedForeground,
+        xAxisLabelColor: t.mutedForeground,
+        xAxisTitleColor: t.mutedForeground,
+        xAxisTickColor: t.border,
+        xAxisLineColor: t.border,
+        yAxisLabelColor: t.mutedForeground,
+        yAxisTitleColor: t.mutedForeground,
+        yAxisTickColor: t.border,
+        yAxisLineColor: t.border,
+        plotColorPalette: [
+          t.chart1,
+          t.chart2,
+          t.chart3,
+          t.chart4,
+          t.chart5,
+          t.chart6,
+          t.chart7,
+          t.chart8,
+        ].join(","),
+      },
     },
   };
 }
@@ -104,7 +138,15 @@ type Tokens = Record<
   | "success"
   | "successText"
   | "destructive"
-  | "destructiveText",
+  | "destructiveText"
+  | "chart1"
+  | "chart2"
+  | "chart3"
+  | "chart4"
+  | "chart5"
+  | "chart6"
+  | "chart7"
+  | "chart8",
   string
 >;
 
@@ -122,6 +164,14 @@ const TOKEN_VARS: Record<keyof Tokens, keyof typeof designTokens.light> = {
   successText: "success-text",
   destructive: "destructive",
   destructiveText: "destructive-text",
+  chart1: "chart-1",
+  chart2: "chart-2",
+  chart3: "chart-3",
+  chart4: "chart-4",
+  chart5: "chart-5",
+  chart6: "chart-6",
+  chart7: "chart-7",
+  chart8: "chart-8",
 };
 
 /**
@@ -460,7 +510,12 @@ async function draw(
   try {
     mermaid = await loadMermaid();
   } catch {
-    return { error: { message: "Diagrams can't be drawn in this browser." } };
+    return {
+      error: {
+        message: "The diagram tool couldn't load.",
+        unavailable: true,
+      },
+    };
   }
   // Labels are measured as they are drawn: wait for the page's fonts.
   try {
@@ -521,6 +576,8 @@ export interface UseMermaidSvgResult {
   error: MermaidRenderError | null;
   /** A drawing is under way (or waiting for its debounce). */
   pending: boolean;
+  /** Draw it again (after Mermaid's code couldn't load). */
+  retry: () => void;
 }
 
 /**
@@ -539,10 +596,14 @@ export function useMermaidSvg(
     enabled = true,
   }: UseMermaidSvgOptions = {},
 ): UseMermaidSvgResult {
-  const [state, setState] = React.useState<UseMermaidSvgResult>(() => {
-    const hit = cachedSvg(source, theme);
-    return { svg: hit ?? null, error: null, pending: hit === undefined };
-  });
+  const [state, setState] = React.useState<Omit<UseMermaidSvgResult, "retry">>(
+    () => {
+      const hit = cachedSvg(source, theme);
+      return { svg: hit ?? null, error: null, pending: hit === undefined };
+    },
+  );
+  const [attempt, setAttempt] = React.useState(0);
+  const retry = React.useCallback(() => setAttempt((n) => n + 1), []);
   const seq = React.useRef(0);
   const drawn = React.useRef(state.svg !== null);
   React.useEffect(() => {
@@ -573,8 +634,8 @@ export function useMermaidSvg(
       drawn.current ? debounce : 0,
     );
     return () => clearTimeout(timer);
-  }, [source, theme, enabled, debounce]);
-  return state;
+  }, [source, theme, enabled, debounce, attempt]);
+  return React.useMemo(() => ({ ...state, retry }), [state, retry]);
 }
 
 /* ------------------------------------------------------------------------------------------------
@@ -758,7 +819,7 @@ export function MermaidBlock({
   const near = useNearViewport(figureRef);
   // Only comments (a new diagram's starter) or nothing: a calm line, never an error.
   const blank = blankMermaid(source);
-  const { svg, error, pending } = useMermaidSvg(source, {
+  const { svg, error, pending, retry } = useMermaidSvg(source, {
     debounce,
     theme,
     enabled: near && !blank,
@@ -830,13 +891,18 @@ export function MermaidBlock({
   }, [svg, error, pending, source, theme]);
 
   const failed = !svg && error !== null && !blank;
+  // Mermaid's own code didn't load: nothing is wrong with the diagram. A plain sentence with Try
+  // again, its code one press away.
+  const unavailable = failed && error?.unavailable === true;
   // One calm sentence pointing at the line; the parser's own words sit behind Details.
   const check = error?.line ? `check line ${error.line}` : "check its source";
-  const status = error
-    ? svg
-      ? `This change can't be drawn — ${check}. Showing the last diagram that worked.`
-      : `Couldn't draw this diagram — ${check}.`
-    : "";
+  const status = unavailable
+    ? "This diagram couldn't be drawn."
+    : error
+      ? svg
+        ? `This change can't be drawn — ${check}. Showing the last diagram that worked.`
+        : `Couldn't draw this diagram — ${check}.`
+      : "";
   const state = svg
     ? error
       ? "error"
@@ -944,12 +1010,30 @@ export function MermaidBlock({
           data-slot="mermaid-block-source"
           className={cn(
             "relative m-0 overflow-x-auto px-4 pt-3 pb-1 font-mono text-xs text-muted-foreground print:whitespace-pre-wrap",
-            !failed && "hidden print:block",
+            (!failed || unavailable) && "hidden print:block",
           )}
         >
           <code>{source}</code>
         </pre>
       )}
+      {unavailable ? (
+        <div
+          data-slot="mermaid-block-unavailable"
+          className="flex flex-col items-start gap-1 px-4 pt-2 pb-3 print:hidden"
+        >
+          <Button variant="outline" size="sm" onClick={retry}>
+            Try again
+          </Button>
+          <details className="w-full text-xs text-muted-foreground">
+            <summary className="flex min-h-6 w-fit cursor-pointer items-center select-none hover:text-foreground">
+              Code
+            </summary>
+            <pre className="relative m-0 overflow-x-auto pt-1 font-mono text-xs">
+              <code>{source}</code>
+            </pre>
+          </details>
+        </div>
+      ) : null}
       <p
         role="status"
         data-slot="mermaid-block-status"
@@ -960,7 +1044,7 @@ export function MermaidBlock({
       >
         {status}
       </p>
-      {error ? (
+      {error && !unavailable ? (
         <details
           data-slot="mermaid-block-detail"
           className={cn(
