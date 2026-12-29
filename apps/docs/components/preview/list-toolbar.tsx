@@ -990,7 +990,11 @@ export function listToolbarViews(): ReactNode {
               <DropdownMenu>
                 <DropdownMenuTrigger
                   render={
-                    <Button size="icon" aria-label="More ways to add">
+                    <Button
+                      size="icon"
+                      aria-label="More ways to add"
+                      data-split="arrow"
+                    >
                       <ChevronDown aria-hidden />
                     </Button>
                   }

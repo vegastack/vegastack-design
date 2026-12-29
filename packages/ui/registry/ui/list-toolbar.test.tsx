@@ -1271,6 +1271,46 @@ test("B-90: Tab through the tools shows one tooltip at a time, and leaving close
   await vi.waitFor(() => expect(tips()).toEqual([]));
 });
 
+test("a tool's tip: a person's focus shows it, the focus the toolbar hands back does not", async () => {
+  await page.viewport(1440, 900);
+  onTestFinished(() => page.viewport(414, 896));
+  const tips = () =>
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        '[data-slot="tooltip-content"]',
+      ),
+    ].map((tip) => tip.textContent ?? "");
+  function Page() {
+    const [chips, setChips] = React.useState([
+      { id: "s", label: "Status", value: "Open", onRemove: () => setChips([]) },
+    ]);
+    return (
+      <ListToolbar
+        filter={{ defaultOpen: true, count: chips.length }}
+        filterRow={<FilterRow chips={chips} />}
+      />
+    );
+  }
+  const screen = await render(<Page />);
+  const filter = screen
+    .getByRole("button", { name: /^Filter/ })
+    .element() as HTMLElement;
+  // Open from the start (`aria-expanded`), reached by a Tab from nothing before it (the browser's
+  // own bar): a person's focus, so its tip shows.
+  (document.activeElement as HTMLElement | null)?.blur();
+  await userEvent.tab();
+  expect(document.activeElement).toBe(filter);
+  await vi.waitFor(() => expect(tips().join()).toMatch(/^Filter/));
+  // The last chip's × closes the row and hands the focus back to Filter: no tip.
+  const clear = screen.getByRole("button", { name: /^(Clear|Remove) / });
+  (clear.element() as HTMLElement).focus();
+  await vi.waitFor(() => expect(tips()).toEqual([]));
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(() => document.activeElement).toBe(filter);
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  expect(tips()).toEqual([]);
+});
+
 test("phonePrimary float: on a phone the main button shows, and makes way for the bar of picked rows", async () => {
   await page.viewport(390, 700);
   onTestFinished(() => page.viewport(414, 896));
@@ -1334,7 +1374,13 @@ test("phonePrimary float: a split floats as one round capsule, its arrow centred
           <ButtonGroupSeparator on="primary" />
           <DropdownMenu>
             <DropdownMenuTrigger
-              render={<Button size="icon" aria-label="More ways to add" />}
+              render={
+                <Button
+                  size="icon"
+                  aria-label="More ways to add"
+                  data-split="arrow"
+                />
+              }
             >
               <svg aria-hidden viewBox="0 0 16 16" />
             </DropdownMenuTrigger>
@@ -1373,7 +1419,8 @@ test("phonePrimary float: a split floats as one round capsule, its arrow centred
     .element(screen.getByRole("menuitem", { name: "Import rows" }))
     .toBeVisible();
   expect(centre()).toEqual(shut);
-  // A worded menu button in a floating group is no arrow: its words keep 16px and show whole.
+  // A worded menu button in a floating group is no arrow, named or not: its words keep 16px and
+  // show whole.
   await userEvent.keyboard("{Escape}");
   const worded = await render(
     <ListToolbar
@@ -1382,7 +1429,9 @@ test("phonePrimary float: a split floats as one round capsule, its arrow centred
         <ButtonGroup>
           <Button>New</Button>
           <DropdownMenu>
-            <DropdownMenuTrigger render={<Button />}>
+            <DropdownMenuTrigger
+              render={<Button aria-label="Import records from a file" />}
+            >
               Import records
             </DropdownMenuTrigger>
             <DropdownMenuContent>
@@ -1394,7 +1443,7 @@ test("phonePrimary float: a split floats as one round capsule, its arrow centred
     />,
   );
   const words = worded
-    .getByRole("button", { name: "Import records" })
+    .getByRole("button", { name: "Import records from a file" })
     .element() as HTMLElement;
   expect(getComputedStyle(words).paddingLeft).toBe("16px");
   expect(words.scrollWidth).toBeLessThanOrEqual(words.clientWidth);

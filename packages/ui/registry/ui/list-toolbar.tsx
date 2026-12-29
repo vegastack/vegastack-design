@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.225.0 sha256-QCilQkXm/M9XhKvIgJYDXE6yV0NvXAl1WXFkFd29FA0=
+// @vegastack list-toolbar@0.225.0 sha256-A6m55vgVuQMe8OxejyMU+13iiIe1acNVv3cvWPn2GpA=
 
 "use client";
 
@@ -410,7 +410,9 @@ export interface ListToolbarProps extends Omit<
    * The page's one primary button, the row's last control after the tools: a filled `<Button>`
    * (32px, the row's height; `size="sm"`, 28px, in a compact toolbar) with a verb and a noun
    * ("New task"), or a "New ▾" menu trigger. The slot holds it to the row's height either way. It
-   * never folds away.
+   * never folds away. A split ("New row | ⌄", a `ButtonGroup`) marks its icon-only arrow with
+   * `data-split="arrow"`: floating on a phone, that arrow is a 44px square at the capsule's round
+   * end, the other buttons 16px each side.
    * @default undefined
    */
   primary?: React.ReactNode;
@@ -482,45 +484,46 @@ export interface ListToolbarButtonProps extends Omit<
   shortcut?: string;
 }
 
-/**
- * Whether a focus came back from a popup: from inside a portal (a popover, menu or sheet) or one of
- * its focus guards, or from an element the closing popup took away. A Tab from the page (an open
- * filter row's Filter, `aria-expanded` all along) is not one.
- */
-function handedBack(from: EventTarget | null) {
-  return (
-    !(from instanceof Element) ||
-    from.closest("[data-base-ui-portal], [data-base-ui-focus-guard]") != null
-  );
-}
+/** The tool the focus is being given back to on purpose, for that one focus. */
+let handBackTo: HTMLElement | null = null;
+let dropHandBack: (() => void) | null = null;
 
 /**
- * Whether a tool's panel or menu has just closed, so the focus coming back to it is that return:
- * set while it is open, kept a moment after it closes (a panel gives the focus back after its exit
- * motion), dropped at the next key or press.
+ * Marks the next focus of `tool` as a hand-back: the toolbar giving the focus back on purpose (its
+ * menu or sheet closing, the filter row closing, its last chip gone), not a person reaching it. That
+ * focus opens no tooltip (restStates); any other focus does. The mark lasts for that one focus, and
+ * is dropped at the next key or press, or after a second if the focus never comes (a popup whose
+ * press outside landed elsewhere).
  */
-function useMenuReturn(expanded: unknown) {
-  const returning = React.useRef(false);
-  const open = expanded === true || expanded === "true";
-  React.useEffect(() => {
-    if (open) {
-      returning.current = true;
-      return;
-    }
-    if (!returning.current) return;
-    const drop = () => {
-      returning.current = false;
-    };
-    const timer = setTimeout(drop, 1000);
-    window.addEventListener("keydown", drop, true);
-    window.addEventListener("pointerdown", drop, true);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("keydown", drop, true);
-      window.removeEventListener("pointerdown", drop, true);
-    };
-  }, [open]);
-  return returning;
+function markHandBack(tool: HTMLElement | null | undefined) {
+  dropHandBack?.();
+  if (!tool) return;
+  handBackTo = tool;
+  const drop = () => {
+    if (handBackTo === tool) handBackTo = null;
+    clearTimeout(timer);
+    window.removeEventListener("keydown", drop, true);
+    window.removeEventListener("pointerdown", drop, true);
+    if (dropHandBack === drop) dropHandBack = null;
+  };
+  const timer = setTimeout(drop, 1000);
+  window.addEventListener("keydown", drop, true);
+  window.addEventListener("pointerdown", drop, true);
+  dropHandBack = drop;
+}
+
+/** Gives the focus back to `tool` on purpose (see `markHandBack`). */
+function handBackFocus(tool: HTMLElement | null | undefined) {
+  markHandBack(tool);
+  tool?.focus();
+}
+
+/** A popup's `finalFocus` for a tool's own menu or sheet: back to its trigger, as a hand-back. */
+function handBackOnClose(trigger: React.RefObject<HTMLElement | null>) {
+  return () => {
+    markHandBack(trigger.current);
+    return true;
+  };
 }
 
 /**
@@ -561,17 +564,17 @@ export function ListToolbarButton({
   const tip: ListToolbarTip = counted
     ? { label: `${label} (${count})` }
     : { label, shortcut };
-  const returning = useMenuReturn(props["aria-expanded"]);
   const trigger = (
     <TooltipTrigger
       handle={tooltip}
       payload={tip}
-      // The focus its own panel gives back as it closes is no reason for its tip (restStates: the
-      // tip is for a hover or a Tab onto it), even where the search typed in it left the focus
-      // "visible".
+      // The focus the toolbar gives back to it on purpose (`handBackFocus`, a popup's
+      // `finalFocus`) is no reason for its tip (restStates: the tip is for a hover or a person's
+      // focus), even where the search typed in its panel left the focus "visible".
       onFocus={(event) => {
-        if (!returning.current || !handedBack(event.relatedTarget)) return;
-        returning.current = false;
+        if (event.currentTarget !== handBackTo) return;
+        handBackTo = null;
+        dropHandBack?.();
         event.preventBaseUIHandler();
       }}
       render={
@@ -946,6 +949,7 @@ export function ListToolbarPopover({
   const toolbar = React.useContext(ListToolbarContext);
   const phoneWindow = useMediaQuery(layoutTierQuery(undefined, "tablet"));
   const phone = toolbar?.phone ?? phoneWindow;
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
   // One head per sheet: pages and actions inside claim it, never a second head in the body.
   const pagesRef = React.useRef<({ id: number } & ListToolbarSheetHead)[]>([]);
   const [pages, setPages] = React.useState(pagesRef.current);
@@ -1042,8 +1046,12 @@ export function ListToolbarPopover({
           onOpenChange?.(next);
         }}
       >
-        {trigger ? <DrawerTrigger render={trigger} /> : null}
-        <DrawerContent showCloseButton={!head?.onBack} data-slot={dataSlot}>
+        {trigger ? <DrawerTrigger ref={triggerRef} render={trigger} /> : null}
+        <DrawerContent
+          showCloseButton={!head?.onBack}
+          data-slot={dataSlot}
+          finalFocus={trigger ? handBackOnClose(triggerRef) : undefined}
+        >
           <ListToolbarSheetHeader
             title={title}
             head={head}
@@ -1085,7 +1093,7 @@ export function ListToolbarPopover({
         onOpenChange?.(next);
       }}
     >
-      {trigger ? <PopoverTrigger render={trigger} /> : null}
+      {trigger ? <PopoverTrigger ref={triggerRef} render={trigger} /> : null}
       <PopoverContent
         align={align}
         anchor={anchor}
@@ -1093,7 +1101,7 @@ export function ListToolbarPopover({
         collisionBoundary="page"
         finalFocus={
           trigger
-            ? undefined
+            ? handBackOnClose(triggerRef)
             : () =>
                 tabbedOut.current ? false : (anchorElement(anchor) ?? true)
         }
@@ -1274,6 +1282,7 @@ export function ListToolbarMenu({
   label = "More",
 }: ListToolbarMenuProps) {
   const toolbar = React.useContext(ListToolbarContext);
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
   const folded = toolbar?.foldedEdit ?? null;
   const all: (ListToolbarMenuItem | "separator")[] = [
     ...(folded ?? []),
@@ -1292,6 +1301,7 @@ export function ListToolbarMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
+        ref={triggerRef}
         render={
           <ListToolbarButton
             data-slot="list-toolbar-more"
@@ -1300,7 +1310,7 @@ export function ListToolbarMenu({
           />
         }
       />
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" finalFocus={handBackOnClose(triggerRef)}>
         {clean.map((item, index) =>
           item === "separator" ? (
             <DropdownMenuSeparator key={`separator-${index}`} />
@@ -1420,10 +1430,11 @@ interface ToolbarParts {
 // A split primary ("New row | ⌄", a `ButtonGroup`) floats as one 44px capsule: its outer ends
 // round, one shadow on the group and no padding of its own (the slot's 16px is a single button's),
 // the label 16px each side as a single pill, the arrow centred in a 44px square at the round end.
-// The arrow is found as a named menu trigger (`aria-haspopup` with `aria-label`: icon-only), not as
-// the last child: an open menu puts its focus guards after it. A worded menu button keeps 16px.
+// The arrow is the button the caller marks `data-split="arrow"` (a split's icon-only menu trigger),
+// never found by place (an open menu puts its focus guards after it) or by name; any other button
+// in the group, a worded menu button too, keeps 16px each side.
 const FLOATING_PRIMARY_CLASS =
-  "max-sm:fixed max-sm:end-4 max-sm:bottom-[calc(env(safe-area-inset-bottom)+1rem)] max-sm:z-40 max-sm:data-selecting:hidden max-sm:in-data-has-bottombar:bottom-[calc(var(--shell-bottombar-height)+env(safe-area-inset-bottom)+1rem)] max-sm:[&>:is(a,button)]:rounded-capsule max-sm:[&>:is(a,button)]:px-5 max-sm:[&>:is(a,button)]:shadow-lg max-sm:[&>[data-slot=button-group]]:overflow-hidden max-sm:[&>[data-slot=button-group]]:rounded-capsule max-sm:[&>[data-slot=button-group]]:shadow-lg max-sm:[&>[data-slot=button-group]]:px-0 max-sm:[&>[data-slot=button-group]>:is(a,button)]:h-11 max-sm:[&>[data-slot=button-group]>:is(a,button)]:gap-2 max-sm:[&>[data-slot=button-group]>:is(a,button)]:px-4 max-sm:[&>[data-slot=button-group]>:is(a,button)]:text-base max-sm:[&>[data-slot=button-group]>[aria-haspopup][aria-label]:not(:first-child)]:w-11 max-sm:[&>[data-slot=button-group]>[aria-haspopup][aria-label]:not(:first-child)]:px-0 print:hidden";
+  "max-sm:fixed max-sm:end-4 max-sm:bottom-[calc(env(safe-area-inset-bottom)+1rem)] max-sm:z-40 max-sm:data-selecting:hidden max-sm:in-data-has-bottombar:bottom-[calc(var(--shell-bottombar-height)+env(safe-area-inset-bottom)+1rem)] max-sm:[&>:is(a,button)]:rounded-capsule max-sm:[&>:is(a,button)]:px-5 max-sm:[&>:is(a,button)]:shadow-lg max-sm:[&>[data-slot=button-group]]:overflow-hidden max-sm:[&>[data-slot=button-group]]:rounded-capsule max-sm:[&>[data-slot=button-group]]:shadow-lg max-sm:[&>[data-slot=button-group]]:px-0 max-sm:[&>[data-slot=button-group]>:is(a,button)]:h-11 max-sm:[&>[data-slot=button-group]>:is(a,button)]:gap-2 max-sm:[&>[data-slot=button-group]>:is(a,button)]:px-4 max-sm:[&>[data-slot=button-group]>:is(a,button)]:text-base max-sm:[&>[data-slot=button-group]>[data-split=arrow]]:w-11 max-sm:[&>[data-slot=button-group]>[data-split=arrow]]:px-0 print:hidden";
 
 /** A list's docked selection bar is showing (it takes the floating primary's place). */
 const SELECTION_BAR = '[data-slot$="selection-bar"][data-active="true"]';
@@ -2112,9 +2123,11 @@ export function ListToolbar({
   const closeFilterRow = React.useCallback((keepOpen = false) => {
     if (!keepOpen && openRef.current.filterOpen)
       openRef.current.setFilterOpen(false);
-    rootRef.current
-      ?.querySelector<HTMLElement>('[data-slot="list-toolbar-filter"]')
-      ?.focus();
+    handBackFocus(
+      rootRef.current?.querySelector<HTMLElement>(
+        '[data-slot="list-toolbar-filter"]',
+      ),
+    );
   }, []);
 
   const [filterClear, setFilterClear] = React.useState<{

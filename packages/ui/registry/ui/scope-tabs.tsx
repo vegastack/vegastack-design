@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.224.0 sha256-32XzoM3tvPAIfS0w61SjMAbR6p13kSmuMSJed8u5uK0=
+// @vegastack scope-tabs@0.224.0 sha256-Rx1BRH0ApoBDReip9CELbeKUOt7Pn7FDtGjXiDfQZOQ=
 
 "use client";
 
@@ -1542,11 +1542,12 @@ export function ScopeTabs<K extends string = string>({
         />
         <DropdownMenuContent
           align="start"
-          // views390: one icon size in the menu — the view's actions' glyphs at the views' 16px
-          // (said with two :not()s to outrank the touch row's own 20px).
+          // views390: one icon size in the menu — the view's actions' glyphs at the views' 16px,
+          // plain, checkbox and radio rows alike, so every label stands on one line (said with two
+          // :not()s to outrank the touch row's own 20px).
           className={
             phoneMenu
-              ? "pointer-coarse:[&_[data-slot=dropdown-menu-item]>svg:not([class*='size-']):not([class*='size-'])]:size-4 pointer-coarse:[&_[data-slot=dropdown-menu-sub-trigger]>svg:first-child:not([class*='size-'])]:size-4"
+              ? "pointer-coarse:[&_:is([data-slot=dropdown-menu-item],[data-slot=dropdown-menu-checkbox-item],[data-slot=dropdown-menu-radio-item])>svg:not([class*='size-']):not([class*='size-'])]:size-4 pointer-coarse:[&_[data-slot=dropdown-menu-sub-trigger]>svg:first-child:not([class*='size-'])]:size-4"
               : undefined
           }
         >
