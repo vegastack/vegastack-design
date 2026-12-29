@@ -1,4 +1,4 @@
-// @vegastack effect-pill@0.221.0 sha256-owqO79X3SbuzSr63irVmvMvQcIA3/6nIIWZMPiqjDfM=
+// @vegastack effect-pill@0.223.1 sha256-iZVB7XAiq3HC9HrgWOkQizBeif6Y8fMvkmhtI+42tyk=
 
 import type * as React from "react";
 import {

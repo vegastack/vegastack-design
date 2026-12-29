@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.221.0 sha256-w/YUm2ZFgzEstgMBv0I6ivsl6FvVR+R3F145yXiE0Rk=
+// @vegastack agent-panel@0.223.1 sha256-7Fl4gPBj+cBmML29E9xcA6jKwKfmb+jdX0Sz1iR5KdY=
 
 "use client";
 
@@ -364,12 +364,12 @@ export function AgentStateRing({
       data-slot="agent-state-ring"
       data-state={state}
       className={cn(
-        "inline-flex shrink-0 rounded-full",
+        "group/agent-state-ring inline-flex shrink-0 rounded-full",
         turns && "items-center gap-1",
         badged && "relative",
         needsYou && "outline-2 outline-foreground",
         // An agent's face shows its own state, so it takes no ring and no corner glyph.
-        "has-data-[kind=agent]:outline-0 has-data-[kind=agent]:[&>[data-slot=agent-state-ring-glyph]]:hidden",
+        "has-data-[kind=agent]:outline-0",
         className,
       )}
       {...props}
@@ -382,7 +382,7 @@ export function AgentStateRing({
         <span
           aria-hidden
           data-slot="agent-state-ring-glyph"
-          className="absolute -end-1 -bottom-1 inline-flex rounded-full bg-background"
+          className="absolute -end-1 -bottom-1 inline-flex rounded-full bg-background group-has-data-[kind=agent]/agent-state-ring:hidden"
         >
           <AgentStateIcon state={state} className="size-2.5" />
         </span>

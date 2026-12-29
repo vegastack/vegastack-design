@@ -1,4 +1,4 @@
-// @vegastack input-group@0.222.0 sha256-G+jzljIn0Iw80och2BBnjsDMIAWmGEBBKBlEQqM7108=
+// @vegastack input-group@0.223.1 sha256-aqpT3J514tsbo9+e/KU8Ehmr2Kee43osQ5oLw7QBDmo=
 
 "use client";
 
@@ -34,7 +34,7 @@ function InputGroup({
       data-shape={shape === "pill" ? "pill" : undefined}
       role="group"
       className={cn(
-        "group/input-group relative flex h-8 w-full min-w-0 items-center rounded-control border border-border bg-background bg-clip-padding transition-[color,background-color,border-color] duration-quick ease-standard outline-none hover:border-input-hover has-[[data-slot=input-group-control]:read-only]:border-transparent has-[[data-slot=input-group-control]:read-only]:bg-readonly has-[input:focus,textarea:focus]:not-has-aria-invalid:border-input-focus has-disabled:bg-input/50 has-disabled:opacity-50 has-[[data-slot][aria-invalid=true]]:border-destructive has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto has-[>textarea]:rounded-card has-[>[data-align=block-start]]:rounded-card has-[>[data-align=block-end]]:rounded-card dark:bg-input/30 dark:has-disabled:bg-input/80 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5",
+        "group/input-group relative flex h-8 w-full min-w-0 items-center rounded-control border border-border bg-background bg-clip-padding transition-[color,background-color,border-color] duration-quick ease-standard outline-none hover:border-input-hover has-[[data-slot=input-group-control]:read-only]:border-transparent has-[[data-slot=input-group-control]:read-only]:bg-readonly has-[input:focus,textarea:focus]:not-has-aria-invalid:border-input-focus has-disabled:bg-input/50 has-disabled:opacity-50 has-[[data-slot][aria-invalid=true]]:border-destructive has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto has-[>textarea]:rounded-card has-[>[data-align=block-start]]:rounded-card has-[>[data-align=block-end]]:rounded-card dark:bg-input/30 dark:has-disabled:bg-input/80 [&>input:is(:has(~[data-align=block-end]),[data-align=block-end]~*)]:pt-3 [&>input:is(:has(~[data-align=block-start]),[data-align=block-start]~*)]:pb-3 [&>input:is(:has(~[data-align=inline-end]),[data-align=inline-end]~*)]:pe-1.5 [&>input:is(:has(~[data-align=inline-start]),[data-align=inline-start]~*)]:ps-1.5",
         shape === "pill" && "rounded-capsule capsule-scope",
         className,
       )}

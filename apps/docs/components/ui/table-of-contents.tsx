@@ -1,4 +1,4 @@
-// @vegastack table-of-contents@0.221.0 sha256-tC2yIu509L/BJw/o/XP6Nc60Ij7iR42F5iADugQWBH0=
+// @vegastack table-of-contents@0.223.1 sha256-k/XirnjrbfcN/yL6lxwebwNvY3roVtCx/I6riisRKUA=
 
 "use client";
 

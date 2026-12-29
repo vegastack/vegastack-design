@@ -1,4 +1,4 @@
-// @vegastack button-group@0.221.0 sha256-xt6UGTwo3QGVPEGEIObx6lOjB7DaOXNYtDRxO3suwRw=
+// @vegastack button-group@0.223.1 sha256-AtedP2L2PHNsfXvPSFDQq4NIPhRRhHeevHStxG/yuMw=
 
 "use client";
 
@@ -11,7 +11,7 @@ import { Separator } from "@/components/ui/separator";
 
 const buttonGroupVariants = cva(
   // A button's edge is see-through: beside a separator it would show the page as a second line.
-  "flex w-fit items-stretch data-[orientation=vertical]:[&>[data-slot]:has(+[data-slot=button-group-separator])]:border-b-0 not-data-[orientation=vertical]:[&>[data-slot]:has(+[data-slot=button-group-separator])]:border-e-0 *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-e-control [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
+  "flex w-fit items-stretch data-[orientation=vertical]:[&>[data-slot]:has(+[data-slot=button-group-separator])]:border-b-0 not-data-[orientation=vertical]:[&>[data-slot]:has(+[data-slot=button-group-separator])]:border-e-0 *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 [&>[data-slot=select-trigger]:last-of-type:has(~select[aria-hidden=true]:last-child)]:rounded-e-control [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
   {
     variants: {
       orientation: {

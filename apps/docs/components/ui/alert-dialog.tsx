@@ -1,4 +1,4 @@
-// @vegastack alert-dialog@0.221.0 sha256-OIvE35QYxsnROOqOOW6vGQBmdtIkeyphpo2qDpBXc9Y=
+// @vegastack alert-dialog@0.223.1 sha256-DEmolCJ6FSaJX+Nmmuuhthl5EDb7SrWQzSbrsOAz034=
 
 "use client";
 
@@ -377,7 +377,7 @@ function AlertDialogHeader({
       className={cn(
         "grid shrink-0 grid-cols-[minmax(0,1fr)] place-items-start gap-1.5 text-start wrap-anywhere has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_minmax(0,1fr)] has-data-[slot=alert-dialog-media]:gap-x-4 sm:group-data-[size=sm]/alert-dialog-content:place-items-center sm:group-data-[size=sm]/alert-dialog-content:text-center sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_minmax(0,1fr)] sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-cols-[auto_minmax(0,1fr)]",
         alertDialogSheet.header,
-        "[[role=alertdialog]:not([data-cramped])_&:has(+[data-slot=alert-dialog-footer])]:min-h-0 [[role=alertdialog]:not([data-cramped])_&:has(+[data-slot=alert-dialog-footer])]:shrink [[role=alertdialog]:not([data-cramped])_&:has(+[data-slot=alert-dialog-body])>[data-slot=alert-dialog-description]]:max-h-[30dvh]",
+        "[[role=alertdialog]:not([data-cramped])_&:has(+[data-slot=alert-dialog-footer])]:min-h-0 [[role=alertdialog]:not([data-cramped])_&:has(+[data-slot=alert-dialog-footer])]:shrink",
         className,
       )}
       {...props}
@@ -488,7 +488,7 @@ function AlertDialogDescription({
       data-slot="alert-dialog-description"
       className={cn(
         // Longer than the room there is, it scrolls under the title: see `alertDialogSheet`.
-        "relative -ms-1 -me-4 min-h-0 scroll-fade-y self-stretch transition-none overflow-y-auto overscroll-contain ps-1 pe-4 focus-visible:-outline-offset-2 max-sm:-me-5 max-sm:pe-5 in-data-cramped:max-h-none in-data-cramped:overflow-visible",
+        "relative -ms-1 -me-4 min-h-0 scroll-fade-y self-stretch transition-none overflow-y-auto overscroll-contain ps-1 pe-4 focus-visible:-outline-offset-2 max-sm:-me-5 max-sm:pe-5 in-data-cramped:max-h-none in-data-cramped:overflow-visible [[role=alertdialog]:not([data-cramped])_[data-slot=alert-dialog-header]:has(+[data-slot=alert-dialog-body])>&]:max-h-[30dvh]",
         "text-sm text-balance text-muted-foreground md:text-pretty *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
         className,
       )}

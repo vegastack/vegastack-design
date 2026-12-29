@@ -2988,7 +2988,7 @@ recipes:
 
 # VegaStack design
 
-This system **is** shadcn `base-nova`, plus 223 recorded exceptions. Every component we share with
+This system **is** shadcn `base-nova`, plus 224 recorded exceptions. Every component we share with
 shadcn is upstream's own file with an approved patch applied; every difference traces to a decision
 ID; and three offline gates prove both claims on every pull request. That is the whole doctrine, and
 this document is deliberately thin because most of what used to be written here is now upstream's
@@ -3095,7 +3095,7 @@ All four scripts under `tooling/upstream/` carry a `--self-test` that observes t
 
 ## What we add — the recorded exceptions
 
-`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 223 rows, every one **ours**.
+`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 224 rows, every one **ours**.
 Everything it does not list follows base-nova. `packages/ui/upstream/decisions.json` is its machine
 copy and the only thing a gate reads; `packages/ui/upstream/exception-map.json` records which shared
 component each exception is assigned to. Re-opening a row is the operator's decision. They group into

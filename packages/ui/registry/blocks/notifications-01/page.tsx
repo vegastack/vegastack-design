@@ -1,4 +1,4 @@
-// @vegastack notifications-01@0.219.0 sha256-KrKg9b4cBaYo2kx7PDmC/K0vBShnkrCWru5Auznfxk8=
+// @vegastack notifications-01@0.223.1 sha256-OyynI3N/DOr9Baz/P7m0l/88TnNj76Npk+tNb2VFPtg=
 
 "use client";
 
