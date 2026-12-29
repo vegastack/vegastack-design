@@ -38,7 +38,7 @@ tab marked `aria-current="page"`, rendered through `linkRender` (your router's `
 is current at once while its page loads. `mode="state"` switches in place: controlled with `value` /
 `onValueChange`, or uncontrolled with `defaultValue`, and optional `TabsContent` panels as children.
 Either way a soft pill glides under the current tab, the others are plain muted text, a count sits
-inside its tab in muted tabular figures, and when the row does not fit the room it is given (measured, not a
+inside its tab in muted tabular figures (only above zero: a `0` shows no count), and when the row does not fit the room it is given (measured, not a
 breakpoint) it folds into one menu showing the current tab and ▾ — never clipped, never scrolled.
 `overflow="none"` never folds; `overflow="rest"` folds only the tabs without room.
 

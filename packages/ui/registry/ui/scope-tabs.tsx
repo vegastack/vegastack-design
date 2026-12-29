@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.224.0 sha256-xTcb0otJ2GRsEwt7JpzKsYPJ2ZbZVfUr89aSEg/6xGU=
+// @vegastack scope-tabs@0.224.0 sha256-TmooXOCIE8k1p3UB1RkzbsQ/RlLtLBmR5h02tFcIvWg=
 
 "use client";
 
@@ -86,7 +86,8 @@ export interface ScopeTabsItem {
   /** The tab's text: sentence case, a noun or a short phrase ("My tasks"). */
   label: string;
   /**
-   * A muted tabular count after the label (`null` or omitted: none). Counts only what needs a look.
+   * A muted tabular count after the label, inside the pill. Shown only above zero: `0`, `null` or
+   * omitted show none ("Created 0" is noise). Counts only what needs a look.
    * @default undefined
    */
   count?: number | null;
@@ -412,7 +413,7 @@ function ScopeTabsLabel({
           <span className="sr-only">, {labels.locked}</span>
         </>
       ) : null}
-      {item.count == null ? null : (
+      {item.count == null || item.count <= 0 ? null : (
         <span
           data-slot="scope-tabs-count"
           className="font-normal text-muted-foreground tabular-nums"
@@ -587,7 +588,7 @@ function foldsOnPhone(items: readonly ScopeTabsItem[]) {
       Math.min(label.length * letter, 192) +
       around +
       (icon ? 22 : 0) +
-      (count === undefined ? 0 : 14),
+      (count != null && count > 0 ? 14 : 0),
     0,
   );
   // A 390px phone's room beside the page's gutters.
