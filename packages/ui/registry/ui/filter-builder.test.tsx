@@ -830,7 +830,7 @@ function R4Builder({
   );
 }
 
-test("DateValueEditor: a relative date or an exact day; last N days keeps its count", async () => {
+test("DateValueEditor: a relative date or an exact day; N days keeps its count; a host's own kind stays", async () => {
   const onChange = vi.fn();
   const screen = await render(
     <R4Builder
@@ -848,6 +848,45 @@ test("DateValueEditor: a relative date or an exact day; last N days keeps its co
     relative: "last_days",
     days: 7,
   });
+  await screen.getByRole("combobox", { name: /kind of date/ }).click();
+  await screen.getByRole("option", { name: "Next N days" }).click();
+  expect(onChange.mock.lastCall![0].children[0].value).toEqual({
+    relative: "next_days",
+    days: 7,
+  });
+  // A kind the editor doesn't offer, saved by the host, is kept and read in words.
+  const own = await render(
+    <R4Builder
+      initial={{
+        type: "group",
+        op: "and",
+        children: [
+          {
+            type: "condition",
+            field: "due",
+            operator: "on",
+            value: { relative: "last_month" },
+          },
+        ],
+      }}
+    />,
+  );
+  await expect
+    .element(own.getByRole("combobox", { name: /kind of date/ }).last())
+    .toHaveTextContent("Last month");
+  const sentence = (value: unknown) =>
+    describeFilter(
+      {
+        type: "group",
+        op: "and",
+        children: [{ type: "condition", field: "due", operator: "on", value }],
+      },
+      R4_VOCABULARY,
+    );
+  expect(sentence({ relative: "next_days", days: 3 })).toContain(
+    "the next 3 days",
+  );
+  expect(sentence({ relative: "last_month" })).toContain("last month");
 });
 
 test("PersonValueEditor offers Me first and stores ids; describeFilter reads them", async () => {

@@ -63,6 +63,20 @@ const VOCABULARY: FilterField<string>[] = [
     ],
   },
   {
+    key: "visit",
+    label: "Type of visit",
+    icon: <CircleDot />,
+    type: "option",
+    options: ["Site visit", "Showroom", "Call"].map((kind) => ({
+      value: kind,
+      label: kind,
+    })),
+    operators: [
+      { value: "is", label: "is" },
+      { value: "is-not", label: "is not" },
+    ],
+  },
+  {
     key: "amount",
     label: "Amount",
     icon: <Hash />,
@@ -79,6 +93,7 @@ const SEED: Group = {
   op: "and",
   children: [
     { type: "condition", field: "stage", operator: "is", value: "Qualified" },
+    { type: "condition", field: "visit", operator: "is", value: "Site visit" },
     {
       type: "group",
       op: "or",
