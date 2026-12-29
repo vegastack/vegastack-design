@@ -26,8 +26,18 @@ One `<svg aria-hidden="true">` with exactly two layers; the design system's illu
 Leave a little air inside the viewBox. The accent covers about 15% of the drawing: one object, not the
 scene.
 
+**A sketch's movement.** Pick one object the words are about (the plane, the flag, the tick), never the
+whole scene. Mark its shapes in both layers `data-move=""` (split a path if the object shares one), and
+give the drawing an entry in `registry/illustrations/motion.json`: `at`, the pivot in the viewBox (a
+hinge, a base, a centre); `dur`, one cycle in seconds (9 to 11); `keys`, `[share of the cycle, pose]`
+from `[0, {}]` to `[1, {}]`, the gesture about two seconds in and under a second and a half long. A pose
+moves by `x`, `y` (at most about 6), turns by `r` degrees (at most about 16), scales by `sx`, `sy`
+(0.5 to 1.2) and fades by `o`. A hop, a nod, a lift, a pulse or a flicker; nothing that spins or
+travels across the drawing.
+
 Run the illustration lint, then capture the drawing light and dark, at its use size and at 48 px, beside
-its family's reference. A new drawing ships only with those captures.
+its family's reference, at rest and at the gesture's fullest pose. A new drawing ships only with those
+captures.
 
 ## Review
 
@@ -39,3 +49,5 @@ A drawing that fails one of these is redrawn, not patched with a style:
 - **One accent:** one object carries colour, on the family's side of the ink.
 - **Honest subject:** the module or moment the words name; no decorative sparkle, people or brand marks.
 - **Both themes:** the ink holds contrast in light and dark, and the dark accent is quiet.
+- **Quiet movement:** one object moves, it reads as the same object at its fullest pose, and the
+  drawing at rest (reduced motion) is complete.

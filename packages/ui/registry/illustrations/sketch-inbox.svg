@@ -12,8 +12,8 @@
     <g data-layer="ink" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
       <path d="M40 74 52 44h56l12 30v22a4 4 0 0 1-4 4H44a4 4 0 0 1-4-4V74Z" />
       <path d="M40 74h22l6 10h24l6-10h22" />
-      <path d="M92 18 70 40l-4-10-10-4 36-8Z" />
-      <path d="M66 30l26-12" />
+      <path d="M92 18 70 40l-4-10-10-4 36-8Z" data-move="" />
+      <path d="M66 30l26-12" data-move="" />
     </g>
   </g>
 </svg>

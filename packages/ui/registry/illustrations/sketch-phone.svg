@@ -7,15 +7,15 @@
   </defs>
   <g filter="url(#vs-sketch)">
     <g data-layer="accent" fill="var(--illustration-accent)" stroke="none" transform="translate(4 4)">
-      <rect x="84" y="36" width="48" height="26" rx="8" />
+      <rect x="84" y="36" width="48" height="26" rx="8" data-move="" />
     </g>
     <g data-layer="ink" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
       <path d="M98 36V25a9 9 0 0 0-9-9H59a9 9 0 0 0-9 9v70a9 9 0 0 0 9 9h30a9 9 0 0 0 9-9V62" />
       <path d="M69 25h10" />
       <path d="M67 95h14" />
-      <rect x="84" y="36" width="48" height="26" rx="8" />
-      <path d="M95 49.5l5 5 9-10" />
-      <path d="M116 49h8" />
+      <rect x="84" y="36" width="48" height="26" rx="8" data-move="" />
+      <path d="M95 49.5l5 5 9-10" data-move="" />
+      <path d="M116 49h8" data-move="" />
       <path d="M60 48h14M60 58h14M60 74h26" />
     </g>
   </g>

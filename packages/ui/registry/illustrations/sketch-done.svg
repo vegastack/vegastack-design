@@ -7,11 +7,11 @@
   </defs>
   <g filter="url(#vs-sketch)">
     <g data-layer="accent" fill="var(--illustration-accent)" stroke="none" transform="translate(4 4)">
-      <path d="M84 18h30l-8 10 8 10H84z" />
+      <path d="M84 18h30l-8 10 8 10H84z" data-move="" />
     </g>
     <g data-layer="ink" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
       <path d="M84 60V16" />
-      <path d="M84 18h30l-8 10 8 10H84" />
+      <path d="M84 18h30l-8 10 8 10H84" data-move="" />
       <path d="M28 96c16-6 22-34 56-36 26 0 34 26 48 36" />
       <path d="M20 96h120" />
       <path d="M52 94L55.2 91M59.5 88.8L63.3 87.5M68 85.9L71.8 84.2M75.3 81.1L76.9 77.4M77.4 72.8L78.2 68.8" />

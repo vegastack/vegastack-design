@@ -13,8 +13,8 @@
       <path d="M50 92V18a4 4 0 0 1 4-4h52a4 4 0 0 1 4 4v74" />
       <path d="M58 92V24h44v68" />
       <path d="M67 34h26v18H67zM67 62h12M67 72h12" />
-      <circle cx="93" cy="62" r="3" />
-      <path d="M93 68v5" />
+      <circle cx="93" cy="62" r="3" data-move="" />
+      <path d="M93 68v5" data-move="" />
       <path d="M34 92h92M56 100h48" />
     </g>
   </g>
