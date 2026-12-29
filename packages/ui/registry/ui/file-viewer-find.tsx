@@ -195,13 +195,27 @@ export function addMatches(
   const prepared = prepare(text);
   const read = prepared.text;
   const found: FileMatch[] = [];
-  // Where a match of each kind already starts: the two readings of a joint find some twice.
-  const taken = new Set<string>();
-  const add = (from: number, to: number, loose?: FileMatch["loose"]) => {
+  // The joined reading's matches of each kind, in order: one the split reading finds over the same
+  // place is the same match, once. `seen` walks them, as the split reading's come in order too.
+  const first = { tight: [] as number[], inside: [], apart: [] } as Record<
+    "tight" | "inside" | "apart",
+    number[]
+  >;
+  const seen = { tight: 0, inside: 0, apart: 0 };
+  const add = (
+    from: number,
+    to: number,
+    loose?: FileMatch["loose"],
+    split = false,
+  ) => {
     const kind = loose ?? "tight";
     if (count[kind] >= MAX_MATCHES || to <= from) return;
-    if (taken.has(`${kind}:${from}`)) return;
-    taken.add(`${kind}:${from}`);
+    const known = first[kind];
+    if (split) {
+      while (seen[kind] < known.length && known[seen[kind] + 1]! <= from)
+        seen[kind] += 2;
+      if (seen[kind] < known.length && known[seen[kind]]! < to) return;
+    } else known.push(from, to);
     count[kind]++;
     const start = prepared.start?.[from] ?? from;
     let end = prepared.end?.[to - 1] ?? to;
@@ -242,6 +256,7 @@ export function addMatches(
       readings.push(split);
     }
     for (const bounds of readings) {
+      const split = bounds !== joined;
       const begins = (token: number, word: string) =>
         bounds[2 * token + 1]! - bounds[2 * token]! >= word.length &&
         read.startsWith(word, bounds[2 * token]!);
@@ -250,7 +265,12 @@ export function addMatches(
       for (let token = 0; token + words.length <= tokens; token++) {
         if (!words.every((word, k) => begins(token + k, word))) continue;
         const last = token + words.length - 1;
-        add(bounds[2 * token]!, bounds[2 * last]! + words.at(-1)!.length);
+        add(
+          bounds[2 * token]!,
+          bounds[2 * last]! + words.at(-1)!.length,
+          undefined,
+          split,
+        );
         token = last;
       }
       // Each word on its own.
@@ -258,7 +278,12 @@ export function addMatches(
         for (let token = 0; token < tokens; token++) {
           const word = apart.find((each) => begins(token, each));
           if (word)
-            add(bounds[2 * token]!, bounds[2 * token]! + word.length, "apart");
+            add(
+              bounds[2 * token]!,
+              bounds[2 * token]! + word.length,
+              "apart",
+              split,
+            );
         }
     }
   }
