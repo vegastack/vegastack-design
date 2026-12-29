@@ -45,8 +45,10 @@ Pass `render` when an action needs a different shape (a destructive button, an i
 `Button size="icon-sm"`, a menu trigger).
 
 **On a phone** (below 640px) the bar docks full width, 8px in from each edge, above the safe area,
-and an `ActionBarButton` whose children are an icon and a text label shows its icon alone — the text
-stays its accessible name — so the count, the actions, ⋯ and × fit one row.
+and its actions keep their words while they fit between the count and ×. Only when they don't
+does an `ActionBarButton` whose children are an icon and a text label show its icon alone — the
+text stays its accessible name — so the count, the actions, ⋯ and × fit one row. One or two actions
+("2 selected · Compare · ×") keep saying what they do.
 
 ## Scope
 
