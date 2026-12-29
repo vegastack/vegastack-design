@@ -277,11 +277,42 @@ export function FileViewerCode({
 
   const scrollerRef = React.useRef<HTMLDivElement | null>(null);
   const blocksRef = React.useRef<HTMLDivElement | null>(null);
+  // The whole text at once, so a phrase or a word split over a line end is found; each match is
+  // then placed on the line it starts on, with the line it ends on when that's another.
   const search = React.useCallback(
     (query: string, report: (matches: FileMatch[], done: boolean) => void) => {
-      const matches: FileMatch[] = [];
-      lines.every((line, at) => addMatches(line, query, at, matches));
-      report(matches, true);
+      const found: FileMatch[] = [];
+      addMatches(lines.join("\n"), query, 0, found);
+      const starts: number[] = [];
+      let offset = 0;
+      for (const line of lines) {
+        starts.push(offset);
+        offset += line.length + 1;
+      }
+      const lineOf = (index: number) => {
+        let low = 0;
+        let high = starts.length - 1;
+        while (low < high) {
+          const middle = (low + high + 1) >> 1;
+          if (starts[middle]! <= index) low = middle;
+          else high = middle - 1;
+        }
+        return low;
+      };
+      report(
+        found.map(({ start, end, loose }) => {
+          const at = lineOf(start);
+          const last = lineOf(Math.max(start, end - 1));
+          return {
+            at,
+            start: start - starts[at]!,
+            end: end - starts[last]!,
+            ...(last !== at && { to: last }),
+            ...(loose && { loose }),
+          };
+        }),
+        true,
+      );
     },
     [lines],
   );
@@ -353,11 +384,10 @@ export function FileViewerCode({
       paint([], []);
       return;
     }
-    const at = (match: FileMatch) => rangeIn(lineIn(blocks, match.at), match);
-    const now = matches[current] ? at(matches[current]) : null;
+    const now = matches[current];
     paint(
-      matches.flatMap((match) => at(match) ?? []),
-      now ? [now] : [],
+      matches.flatMap((match) => rangesOf(blocks, match)),
+      now ? rangesOf(blocks, now) : [],
     );
     // `coloured` and `near` swap the text nodes the ranges sit in.
   }, [open, matches, current, coloured, near, paint]);
@@ -366,8 +396,7 @@ export function FileViewerCode({
     const scroller = scrollerRef.current;
     const match = open ? matches[current] : undefined;
     if (!match || !blocks || !scroller) return;
-    const boxOf = () =>
-      rangeIn(lineIn(blocks, match.at), match)?.getBoundingClientRect();
+    const boxOf = () => rangesOf(blocks, match)[0]?.getBoundingClientRect();
     const place = () => {
       // The scroller alone: `scrollIntoView` would also move a page this viewer sits in.
       const row = lineIn(blocks, match.at)?.getBoundingClientRect();
@@ -514,10 +543,24 @@ function lineIn(blocks: HTMLElement, at: number): Element | undefined {
   return blocks.children[Math.floor(at / BLOCK)]?.children[at % BLOCK];
 }
 
-/** A match as a DOM range inside its line, across the colour marks it crosses. */
+/** A match as DOM ranges, one a line it is on, each across the colour marks it crosses. */
+function rangesOf(blocks: HTMLElement, match: FileMatch): Range[] {
+  const last = match.to ?? match.at;
+  const ranges: Range[] = [];
+  for (let at = match.at; at <= last; at++) {
+    const line = lineIn(blocks, at);
+    const start = at === match.at ? match.start : 0;
+    const end = at === last ? match.end : (line?.textContent?.length ?? 0);
+    const range = end > start ? rangeIn(line, { start, end }) : null;
+    if (range) ranges.push(range);
+  }
+  return ranges;
+}
+
+/** Characters of a line as a DOM range, across the colour marks they cross. */
 function rangeIn(
   line: Element | undefined,
-  { start, end }: FileMatch,
+  { start, end }: { start: number; end: number },
 ): Range | null {
   if (!line) return null;
   const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);

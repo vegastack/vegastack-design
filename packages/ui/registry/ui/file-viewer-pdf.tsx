@@ -269,8 +269,10 @@ export function usePdf(
 }
 
 /**
- * Find over a PDF's words, page by page from the first: the find, and its matches on each page
- * (from 1). `startAt` is the page the reader is on, from 0; `seed` the words it opens with.
+ * Find over a PDF's words, page by page from where it opens, then on to the end and round from the
+ * first, so the cap never leaves out the page it opens at: the find, and its matches on each page
+ * (from 1), in the file's order. `startAt` is the page the reader is on, from 0; `seed` the words
+ * it opens with.
  */
 export function usePdfFind(
   pdf: PDFDocumentProxy,
@@ -290,6 +292,7 @@ export function usePdfFind(
       query: string,
       report: (matches: FileMatch[], done: boolean) => void,
       signal: AbortSignal,
+      from: number,
     ) => {
       const readText = (number: number) => {
         const known = texts.current.get(number);
@@ -302,17 +305,24 @@ export function usePdfFind(
         texts.current.set(number, read);
         return read;
       };
+      const count = pdf.numPages;
+      const first = Math.min(Math.max(0, from), count - 1);
+      const matches: FileMatch[] = [];
+      const inOrder = () =>
+        [...matches].sort((a, b) => a.at - b.at || a.start - b.start);
       void (async () => {
-        const matches: FileMatch[] = [];
-        for (let at = 0; at < pdf.numPages && !signal.aborted; at++) {
+        for (let step = 0; step < count && !signal.aborted; step++) {
+          const at = (first + step) % count;
           const before = matches.length;
           // A page that can't be read has nothing to find; the rest still do.
           const read = await readText(at + 1).catch(() => null);
           if (read && !addMatches(read, query, at, matches)) break;
-          if (matches.length > before) report(matches, false);
+          if (matches.length > before) report(inOrder(), false);
         }
-        report(matches, true);
-      })();
+      })()
+        // What it found stands, and the find stops searching, whatever stopped it.
+        .catch(() => undefined)
+        .finally(() => report(inOrder(), true));
     },
     [pdf],
   );

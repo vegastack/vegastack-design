@@ -21,14 +21,16 @@ the query as typed inside words ("1234" in "INV-001234"), then to each word on i
 --- */
 
 /**
- * One match: the line or page it is in (0-based) and its characters there. `loose` marks a match
- * of a fallback: `"inside"` the query as typed inside a word, `"apart"` one of its words on its
- * own. A find shows those only when no match has the words together at word starts.
+ * One match: the line or page it is in (0-based) and its characters there. `to` is the line a
+ * text's match ends on, when it runs over a line end; `end` is then on that line. `loose` marks a
+ * match of a fallback: `"inside"` the query as typed inside a word, `"apart"` one of its words on
+ * its own. A find shows those only when no match has the words together at word starts.
  */
 export type FileMatch = {
   at: number;
   start: number;
   end: number;
+  to?: number;
   loose?: "inside" | "apart";
 };
 
@@ -45,79 +47,111 @@ const fold = (text: string) => {
       );
 };
 
-const LETTER = "\\p{L}\\p{M}\\p{N}";
-/** A hyphen at a line end: the word goes on on the next line. */
-const LINE_HYPHEN = "[-\\u00AD\\u2010\\u2011][ \\t\\r]*\\n\\s*";
-/**
- * A query word, any of whose letters a hyphen at a line end may split. Its characters are letters,
- * marks and digits only (the query was cut at everything else), so none needs escaping.
- */
-const wordPattern = (word: string) =>
-  Array.from(word).join(`(?:${LINE_HYPHEN})?`);
-const WORD_START = `(?<![${LETTER}])`;
-/** The rest of a word that started with the query's word, over a line end's hyphen too. */
-const WORD_REST = `(?:[${LETTER}]|${LINE_HYPHEN}(?=[${LETTER}]))*`;
+/** A run of letters, their marks and digits: a word. */
+const WORD = /[\p{L}\p{M}\p{N}]+/gu;
+const NOT_WORD = /[^\p{L}\p{M}\p{N}]+/u;
+/** A hyphen at a line end inside a word: its halves on the two lines are one word. */
+const LINE_HYPHEN =
+  /(?<=[\p{L}\p{M}\p{N}])[-\u00AD\u2010\u2011][ \t\r]*\n\s*(?=[\p{L}\p{M}\p{N}])/gu;
+const MAY_HYPHEN = /[-\u00AD\u2010\u2011][ \t\r]*\n/;
+/** Marks and joiners after a match's end: they belong to its last character. */
+const TAIL = /[\p{M}\u200C\u200D]+/uy;
+/** Grapheme clusters, so a letter and everything that composes with it normalise together. */
+const graphemes =
+  typeof Intl !== "undefined" && "Segmenter" in Intl
+    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+    : null;
 
-/** A query, compiled once for every page or line it is matched in. */
+/** A query, read once for every page, line or cell it is matched in. */
 type Compiled = {
-  /** The words together, each at a word start. Null when the query has no words ("%"). */
-  together: RegExp | null;
-  /** The query as typed, lower-cased. */
+  /** The query as typed: NFC, lower-cased, trimmed. */
   typed: string;
-  /** Each word on its own, when there are several. */
-  apart: RegExp | null;
+  /** Its words, in order. Empty when it has none ("%"). */
+  words: string[];
+  /** Its different words, longest first, for each word on its own. */
+  apart: string[];
 };
 const compiled = new Map<string, Compiled>();
 function compile(query: string): Compiled {
   const known = compiled.get(query);
   if (known) return known;
   const typed = fold(query.normalize("NFC")).trim();
-  const words = typed.split(new RegExp(`[^${LETTER}]+`, "u")).filter(Boolean);
-  const together = words.length
-    ? new RegExp(
-        WORD_START +
-          words
-            .map((word, index) =>
-              index < words.length - 1
-                ? `${wordPattern(word)}${WORD_REST}[^${LETTER}]+?`
-                : wordPattern(word),
-            )
-            .join(""),
-        "gu",
-      )
-    : null;
+  const words = typed.split(NOT_WORD).filter(Boolean);
   const apart =
     words.length > 1
-      ? new RegExp(
-          `${WORD_START}(?:${[...new Set(words)]
-            .sort((a, b) => b.length - a.length)
-            .map(wordPattern)
-            .join("|")})`,
-          "gu",
-        )
-      : null;
-  const entry = { together, typed, apart };
-  // A few recent queries: each keystroke compiles one.
+      ? [...new Set(words)].sort((a, b) => b.length - a.length)
+      : [];
+  const entry = { typed, words, apart };
+  // A few recent queries: each keystroke reads one.
   if (compiled.size > 32) compiled.clear();
   compiled.set(query, entry);
   return entry;
 }
 
-/** `text` in NFC and lower case, with where each of its characters was in `text` (null: the same). */
-function prepare(text: string): { text: string; from: number[] | null } {
-  const composed = text.normalize("NFC");
-  if (composed === text) return { text: fold(text), from: null };
-  // A letter and its marks compose on their own: each keeps its place, at its start.
+/**
+ * `text` as find reads it: NFC by whole grapheme, lower-cased, with a hyphen at a line end taken
+ * out so a word's halves are one word. `start` and `end` give, for each of its characters, where the
+ * grapheme it came from starts and ends in `text`; null when every character is where it was.
+ */
+type Prepared = {
+  text: string;
+  start: number[] | null;
+  end: number[] | null;
+};
+function prepare(text: string): Prepared {
+  const composed = text.normalize("NFC") === text;
+  if (composed && !MAY_HYPHEN.test(text))
+    return { text: fold(text), start: null, end: null };
   let out = "";
-  const from: number[] = [];
-  for (const { 0: group, index } of text.matchAll(/\P{M}\p{M}*|\p{M}+/gu)) {
-    const made = group.normalize("NFC");
-    for (let i = 0; i < made.length; i++)
-      from.push(made === group ? index + i : index);
-    out += made;
+  let start: number[] = [];
+  let end: number[] = [];
+  if (composed) {
+    out = fold(text);
+    for (let i = 0; i < text.length; i++) {
+      start.push(i);
+      end.push(i + 1);
+    }
+  } else {
+    const pieces = graphemes
+      ? Array.from(graphemes.segment(text), ({ segment, index }) => ({
+          segment,
+          index,
+        }))
+      : Array.from(text.matchAll(/\P{M}\p{M}*|\p{M}+/gu), (each) => ({
+          segment: each[0],
+          index: each.index,
+        }));
+    for (const { segment, index } of pieces) {
+      const made = fold(segment.normalize("NFC"));
+      out += made;
+      for (let i = 0; i < made.length; i++) {
+        start.push(index);
+        end.push(index + segment.length);
+      }
+    }
   }
-  from.push(text.length);
-  return { text: fold(out), from };
+  if (MAY_HYPHEN.test(out)) {
+    let joined = "";
+    const keptStart: number[] = [];
+    const keptEnd: number[] = [];
+    let from = 0;
+    const keep = (to: number) => {
+      joined += out.slice(from, to);
+      for (let i = from; i < to; i++) {
+        keptStart.push(start[i]!);
+        keptEnd.push(end[i]!);
+      }
+    };
+    for (const hyphen of out.matchAll(LINE_HYPHEN)) {
+      keep(hyphen.index);
+      from = hyphen.index + hyphen[0].length;
+    }
+    keep(out.length);
+    out = joined;
+    start = keptStart;
+    end = keptEnd;
+  }
+  return { text: out, start, end };
 }
 
 /** Matches per kind already in a find's list, so each kind stops at `MAX_MATCHES`. */
@@ -132,7 +166,7 @@ const counts = new WeakMap<
  *
  * @example
  * const matches: FileMatch[] = [];
- * lines.every((line, at) => addMatches(line, "fade", at, matches));
+ * pages.every((page, at) => addMatches(page, "fade", at, matches));
  */
 export function addMatches(
   text: string,
@@ -140,37 +174,56 @@ export function addMatches(
   at: number,
   into: FileMatch[],
 ): boolean {
-  const { together, typed, apart } = compile(query);
+  const { typed, words, apart } = compile(query);
   if (!typed) return true;
   let count = counts.get(into);
   if (!count) counts.set(into, (count = { tight: 0, inside: 0, apart: 0 }));
   if (count.tight >= MAX_MATCHES) return false;
   const prepared = prepare(text);
-  const place = (index: number) => prepared.from?.[index] ?? index;
+  const read = prepared.text;
   const found: FileMatch[] = [];
-  const add = (start: number, end: number, loose?: FileMatch["loose"]) => {
+  const add = (from: number, to: number, loose?: FileMatch["loose"]) => {
     const kind = loose ?? "tight";
-    if (count[kind] >= MAX_MATCHES) return;
+    if (count[kind] >= MAX_MATCHES || to <= from) return;
     count[kind]++;
-    found.push({
-      at,
-      start: place(start),
-      end: place(end),
-      ...(loose && { loose }),
-    });
+    const start = prepared.start?.[from] ?? from;
+    let end = prepared.end?.[to - 1] ?? to;
+    // A match that ends on a letter ends after its marks, so it never cuts a grapheme.
+    TAIL.lastIndex = end;
+    end += TAIL.exec(text)?.[0].length ?? 0;
+    found.push({ at, start, end, ...(loose && { loose }) });
   };
-  if (together)
-    for (const match of prepared.text.matchAll(together))
-      add(match.index, match.index + match[0].length);
+  if (words.length) {
+    // Each word's start and end, read once.
+    const bounds: number[] = [];
+    for (const word of read.matchAll(WORD))
+      bounds.push(word.index, word.index + word[0].length);
+    const begins = (token: number, word: string) =>
+      bounds[2 * token + 1]! - bounds[2 * token]! >= word.length &&
+      read.startsWith(word, bounds[2 * token]!);
+    const tokens = bounds.length / 2;
+    // The words together, each the start of a word that follows the last.
+    for (let token = 0; token + words.length <= tokens; token++) {
+      if (!words.every((word, k) => begins(token + k, word))) continue;
+      const last = token + words.length - 1;
+      add(bounds[2 * token]!, bounds[2 * last]! + words.at(-1)!.length);
+      token = last;
+    }
+    // Each word on its own.
+    if (apart.length)
+      for (let token = 0; token < tokens; token++) {
+        const word = apart.find((each) => begins(token, each));
+        if (word)
+          add(bounds[2 * token]!, bounds[2 * token]! + word.length, "apart");
+      }
+  }
+  // The query as typed, inside words.
   for (
-    let start = prepared.text.indexOf(typed);
+    let start = read.indexOf(typed);
     start !== -1;
-    start = prepared.text.indexOf(typed, start + typed.length)
+    start = read.indexOf(typed, start + typed.length)
   )
     add(start, start + typed.length, "inside");
-  if (apart)
-    for (const match of prepared.text.matchAll(apart))
-      add(match.index, match.index + match[0].length, "apart");
   // In reading order, whatever kind each is.
   found.sort((a, b) => a.start - b.start);
   into.push(...found);
@@ -257,6 +310,8 @@ export interface FileFind {
   elsewhere: boolean;
   /** It opened with the host's words, and the reader hasn't opened it since. */
   seeded: boolean;
+  /** Counts the reader's own asks for Find (the button, Ctrl/Cmd+F): each one focuses the field. */
+  asked: number;
   show: () => void;
   close: () => void;
   setQuery: (query: string) => void;
@@ -266,7 +321,7 @@ export interface FileFind {
 /**
  * Words a find opens with, from the host: where search found them. `at` is the page or slide
  * (0-based) the file opens at; the find lands on its first match there, and on none when it has
- * none. Without `at` it lands on the first match from the reader's place.
+ * none. Without `at` it lands on the first match from the top.
  */
 export type FindSeed = { words?: string | null; at?: number | null };
 
@@ -281,6 +336,8 @@ export function useFileFind(
     query: string,
     report: (matches: FileMatch[], done: boolean) => void,
     signal: AbortSignal,
+    /** Where the find opens from (a page or line, 0-based): a search reads there first. */
+    from: number,
   ) => void,
   startAt: () => number,
   seed?: FindSeed,
@@ -300,7 +357,8 @@ export function useFileFind(
   const [found, setFound] = React.useState<{
     matches: FileMatch[];
     busy: boolean;
-  }>({ matches: [], busy: false });
+    // A seeded find is searching from its first frame, not saying "No matches".
+  }>({ matches: [], busy: seedWords !== "" });
   // Null until the reader steps: the find then sits on the first match from where they are.
   const [picked, setPicked] = React.useState<number | null>(null);
   const [from, setFrom] = React.useState(0);
@@ -308,24 +366,34 @@ export function useFileFind(
   React.useLayoutEffect(() => {
     startRef.current = startAt;
   });
+  const [asked, setAsked] = React.useState(0);
   const words = open ? query.trim() : "";
+  const holding = held !== null;
   const heldAt = held?.at ?? null;
   React.useEffect(() => {
+    // A seeded find reads from where the file opens, or from the top; the reader's from their place.
+    const start = holding ? (heldAt ?? 0) : startRef.current();
     setPicked(null);
-    setFrom(heldAt ?? startRef.current());
+    setFrom(start);
     setFound({ matches: [], busy: words !== "" });
     if (!words) return;
     const controller = new AbortController();
-    search(
-      words,
-      (matches, done) => {
-        if (!controller.signal.aborted)
-          setFound({ matches: [...matches], busy: !done });
-      },
-      controller.signal,
-    );
+    try {
+      search(
+        words,
+        (matches, done) => {
+          if (!controller.signal.aborted)
+            setFound({ matches: [...matches], busy: !done });
+        },
+        controller.signal,
+        start,
+      );
+    } catch {
+      // A search that fails has found nothing; it never stays on "Searching…".
+      setFound({ matches: [], busy: false });
+    }
     return () => controller.abort();
-  }, [words, search, heldAt]);
+  }, [words, search, holding, heldAt]);
   const { busy } = found;
   const matches = React.useMemo(
     () => shownOf(found.matches, busy),
@@ -352,9 +420,11 @@ export function useFileFind(
     busy,
     elsewhere: held !== null && current === -1 && !busy && matches.length > 0,
     seeded,
+    asked,
     show: React.useCallback(() => {
       setOpen(true);
       setSeeded(false);
+      setAsked((times) => times + 1);
     }, []),
     close: React.useCallback(() => {
       setOpen(false);
@@ -399,6 +469,14 @@ export function FileViewerFindBar({
   /** What the stage opens at, for "No matches on this page". @default "page" */
   unit?: "page" | "slide";
 }) {
+  // The reader asking for Find focuses its field, open already or not (a phone's keyboard, say).
+  const barRef = React.useRef<HTMLDivElement | null>(null);
+  const askedRef = React.useRef(find.asked);
+  React.useEffect(() => {
+    if (askedRef.current === find.asked) return;
+    askedRef.current = find.asked;
+    barRef.current?.querySelector("input")?.focus();
+  }, [find.asked]);
   if (!find.open) return null;
   const { matches, current, busy, query } = find;
   const full = matches.length >= MAX_MATCHES;
@@ -426,6 +504,7 @@ export function FileViewerFindBar({
         {PAINT}
       </style>
       <div
+        ref={barRef}
         className="contents"
         // Escape anywhere in the bar closes the find, not the viewer around it.
         onKeyDown={(event) => {

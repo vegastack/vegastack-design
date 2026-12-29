@@ -1032,7 +1032,8 @@ export function FileViewerGrid({
     seed.sheet !== (askedSheet ?? null) ||
     seed.words !== (askedFind ?? null)
   ) {
-    const next = sheetIndexOf(source.sheets, askedSheet, active);
+    // A name it doesn't have opens the workbook's own sheet, as on opening.
+    const next = sheetIndexOf(source.sheets, askedSheet, source.active);
     setActive(next);
     setSeed({
       sheet: askedSheet ?? null,
@@ -1624,8 +1625,9 @@ function Sheet({
       report: (matches: FileMatch[], done: boolean) => void,
       signal: AbortSignal,
     ) => {
+      const matches: FileMatch[] = [];
+      let settled = false;
       void (async () => {
-        const matches: FileMatch[] = [];
         // Cells per kind of match: each kind stops at the cap, and the find at the cap of cells
         // with the words together.
         const kinds = { tight: 0, inside: 0, apart: 0 };
@@ -1670,8 +1672,12 @@ function Sheet({
           if (matches.length > before) report(matches, false);
         }
         setUnread(lost);
+        settled = true;
         report(matches, true);
-      })();
+      })().catch(() => {
+        // What it found stands, and the find stops searching, whatever stopped it.
+        if (!settled) report(matches, true);
+      });
     },
     // A search is run again once the rows it couldn't read are asked for again.
     // eslint-disable-next-line react-hooks/exhaustive-deps

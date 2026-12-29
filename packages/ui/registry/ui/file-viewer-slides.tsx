@@ -154,6 +154,15 @@ function Deck({
   const [presenting, setPresenting] = React.useState(false);
   const [stageRef, { width }] = useSize();
   const narrow = width > 0 && width < STRIP_FROM;
+  // The host's words go to the layout the deck opens in, once: crossing to the other layout (a
+  // window made narrower) doesn't bring back words the reader closed or changed.
+  const [seededIn, setSeededIn] = React.useState<boolean | "spent" | null>(
+    null,
+  );
+  if (width > 0 && seededIn === null) setSeededIn(narrow);
+  else if (width > 0 && seededIn !== "spent" && seededIn !== narrow)
+    setSeededIn("spent");
+  const seedWords = seededIn === null || seededIn === narrow ? find : null;
 
   React.useEffect(() => {
     if (narrow) return;
@@ -181,7 +190,7 @@ function Deck({
       name={name}
       counts="Slide"
       startAt={at + 1}
-      find={find}
+      find={seedWords}
       zoomRef={zoomRef}
       findRef={findRef}
       onReopen={onReopen}
@@ -207,7 +216,7 @@ function Deck({
       notes={notes}
       at={at}
       onAt={setAt}
-      find={find}
+      find={seedWords}
       zoomRef={zoomRef}
       findRef={findRef}
       onReopen={onReopen}
