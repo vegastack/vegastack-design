@@ -20081,7 +20081,7 @@
         "whenToUse": "The tasks, deals, contacts or products an agent created or changed in a reply, with Undo.",
         "whenNotToUse": "One record shown as a card (Card), a link to a record in running text (RecordChip).",
         "version": "0.223.1",
-        "integrity": "sha256-TQen//xoQ9LhBxH2h2N24ufuK5x46QhVOf9/jTur+fc="
+        "integrity": "sha256-eyKzT4G3uYMbYDuODqdt/L/z/Lg3NrpKPaWL8CCcNZM="
       }
     },
     {
