@@ -2507,6 +2507,7 @@
         "@vegastack/design-tokens@^0.61.1"
       ],
       "registryDependencies": [
+        "@vegastack/add-filter-menu",
         "@vegastack/button",
         "@vegastack/calendar",
         "@vegastack/chip",

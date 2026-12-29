@@ -2242,6 +2242,33 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "FilterPageHead",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/add-filter-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FilterPageHeadProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/add-filter-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FilterSubPageContext",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/add-filter-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -2342,7 +2369,6 @@
                 "add-filter-menu-input",
                 "add-filter-menu-list",
                 "add-filter-menu-message",
-                "add-filter-menu-operator",
                 "add-filter-menu-page-body",
                 "add-filter-menu-summary",
                 "add-filter-menu-trigger"
@@ -2351,6 +2377,15 @@
             {
               "name": "data-state",
               "values": ["error"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "FilterPageHead": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["filter-page-head"]
             }
           ],
           "cssVariables": []
@@ -2374,7 +2409,9 @@
                 "filter-value-loading",
                 "filter-value-option",
                 "filter-value-options",
-                "filter-value-search"
+                "filter-value-search",
+                "filter-value-subpage",
+                "filter-value-subpage-body"
               ]
             }
           ],
@@ -31328,7 +31365,8 @@
         "@vegastack/dropdown-menu",
         "@vegastack/toggle",
         "@vegastack/load-part",
-        "@vegastack/list-error"
+        "@vegastack/list-error",
+        "@vegastack/add-filter-menu"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",

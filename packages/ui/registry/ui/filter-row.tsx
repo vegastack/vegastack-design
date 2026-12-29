@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.223.1 sha256-yxE0VQp8AhyQehYk1vT551jYKfSt7bF4cOhkn1gFRaA=
+// @vegastack filter-row@0.223.1 sha256-854cJft//XaVTIDuyX1+HLcVZWLl+8EnRrjJ9b00tlU=
 
 "use client";
 
@@ -47,6 +47,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ListError } from "@/components/ui/list-error";
+import {
+  FilterPageHead,
+  type FilterPageHeadProps,
+  FilterSubPageContext,
+} from "@/components/ui/add-filter-menu";
 import { toast } from "@/components/ui/toast";
 import { useMediaQuery } from "@/components/ui/use-media-query";
 import { useDateFormat } from "@/components/ui/relative-time";
@@ -134,6 +139,11 @@ export interface FilterRowChip {
    * @default undefined
    */
   editor?: React.ReactNode;
+  /**
+   * The editor's head: the field's name and is / is not (`FilterChip`'s `editorHead`).
+   * @default undefined
+   */
+  editorHead?: FilterPageHeadProps;
   /** Clear the filter: the chip's ×. */
   onRemove: () => void;
 }
@@ -585,6 +595,7 @@ export function FilterRow({
       icon={chip.icon}
       ai={chip.source === "ai"}
       editor={chip.editor}
+      editorHead={chip.editorHead}
       onRemove={removing(index, chip.onRemove)}
     />
   );
@@ -1138,6 +1149,13 @@ export interface FilterChipProps extends Omit<
    */
   onEditorOpenChange?: (open: boolean) => void;
   /**
+   * The editor's head, as + Filter's page for the field has it: the field's name, and is / is not
+   * when `operators` are given. With it the editor stands on the panel's edge as on that page (a
+   * `FilterValueList` and its sub-pages look the same in both).
+   * @default undefined — the editor alone, padded
+   */
+  editorHead?: FilterPageHeadProps;
+  /**
    * Made by an AI filter: a ✦ leads the chip until the filter is edited (the host clears it).
    * @default false
    */
@@ -1202,6 +1220,7 @@ export function FilterChip({
   active = true,
   editor,
   onEditorOpenChange,
+  editorHead,
   ai = false,
   unset = false,
   operator,
@@ -1212,8 +1231,17 @@ export function FilterChip({
     (typeof label === "string" ? `Clear ${label}` : "Clear filter");
   // In a filter row a chip stands on the row's quiet fill and carries its ×.
   const inRow = React.useContext(InFilterRowContext);
+  // While a `FilterValueList`'s sub-page is up it heads the menu in the head's place.
+  const [subOpen, setSubOpen] = React.useState(false);
   const menu =
-    editor != null ? <div className="px-2 py-1.25">{editor}</div> : null;
+    editor == null ? null : editorHead != null ? (
+      <FilterSubPageContext.Provider value={setSubOpen}>
+        {subOpen ? null : <FilterPageHead {...editorHead} />}
+        {editor}
+      </FilterSubPageContext.Provider>
+    ) : (
+      <div className="px-2 py-1.25">{editor}</div>
+    );
 
   return (
     <Chip
