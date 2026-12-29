@@ -1,4 +1,4 @@
-// @vegastack date-picker@0.221.0 sha256-QIR6SP8/4ujW34/FMPVQjzLnc9PIkJDiSq2dvZP4zyg=
+// @vegastack date-picker@0.221.0 sha256-lBRot0YpXazy0dfrSw1PwHIWclbktScgpqliA647yeo=
 
 "use client";
 
@@ -912,7 +912,19 @@ export function DatePicker({
 
   if (sheet)
     return (
-      <Drawer showSwipeHandle open={open} onOpenChange={setOpen}>
+      <Drawer
+        showSwipeHandle
+        open={open}
+        // The sheet's own reasons, told as the popover's: a swipe down is a dismissal, as a press
+        // outside is.
+        onOpenChange={(next, details) =>
+          setOpen(next, {
+            ...details,
+            reason:
+              details.reason === "swipe" ? "outside-press" : details.reason,
+          } as unknown as Parameters<typeof setOpen>[1])
+        }
+      >
         <FieldPrimitive.Control
           id={id}
           disabled={disabled}
@@ -920,7 +932,11 @@ export function DatePicker({
           aria-invalid={ariaInvalid}
           render={<DrawerTrigger render={triggerButton} />}
         />
-        <DrawerContent showCloseButton data-slot="date-picker-sheet">
+        <DrawerContent
+          showCloseButton
+          data-slot="date-picker-sheet"
+          finalFocus={finalFocus}
+        >
           <DrawerHeader>
             <DrawerTitle>{sheetTitle ?? ariaLabel ?? placeholder}</DrawerTitle>
             {value !== undefined ? (

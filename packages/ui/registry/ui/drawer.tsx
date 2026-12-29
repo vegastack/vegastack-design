@@ -1,4 +1,4 @@
-// @vegastack drawer@0.221.0 sha256-0lvZHvIsSloK3WH2VFqnQoqr0frn3sZQh26XhgBFTww=
+// @vegastack drawer@0.221.0 sha256-+LqNkhdpuRGxSipIV4K0/9zVwTeiIYfVUlNEk5Fr20I=
 
 "use client";
 
@@ -961,7 +961,11 @@ export function DrawerBack({
         className="size-11 rounded-full"
       >
         {/* The ×'s size and ink: one weight for the head's start control on every page. */}
-        <ChevronLeft aria-hidden className="size-5 text-foreground" />
+        {/* Mirrored in a right-to-left page, where back points the other way. */}
+        <ChevronLeft
+          aria-hidden
+          className="size-5 text-foreground rtl:rotate-180"
+        />
       </Button>
     </div>
   );

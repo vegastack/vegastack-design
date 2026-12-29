@@ -1,4 +1,4 @@
-// @vegastack data-list@0.222.0 sha256-mS2ky8awL8pd8km0eFRte6vlyOJARy+NRzIfuUed82Y=
+// @vegastack data-list@0.222.0 sha256-En4dkip/8rv48ONHDl+kRRbqDr6xt2VBd9Z7pj+41xo=
 
 "use client";
 
@@ -3742,13 +3742,26 @@ export function DataList<T>({
 
   // The last row toggled one at a time: a shift-toggle selects (or clears) everything from it.
   const anchorId = React.useRef<string | null>(null);
-  // Whether that toggle chose its row (true) or let it go. A page that empties or changes the
-  // selection itself (a new filter, sort or search) leaves the anchor's row otherwise than it was
-  // toggled: then the anchor is forgotten, and a shift-toggle never reaches back to that row.
-  const anchorOn = React.useRef(false);
-  const setAnchor = (id: string) => {
+  // The selection that toggle left. A page that changes the selection itself (a new filter, sort
+  // or search empties it) leaves another: then the anchor is forgotten, and a shift-toggle never
+  // reaches back to a row from before.
+  const anchorLeft = React.useRef<ReadonlySet<string> | null>(null);
+  const setAnchor = (id: string, left?: ReadonlySet<string>) => {
     anchorId.current = id;
-    anchorOn.current = !selected.has(id);
+    if (left) anchorLeft.current = left;
+    else {
+      const next = new Set(selected);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      anchorLeft.current = next;
+    }
+  };
+  const anchorHolds = () => {
+    const left = anchorLeft.current;
+    if (anchorId.current === null || !left || left.size !== selected.size)
+      return false;
+    for (const id of left) if (!selected.has(id)) return false;
+    return true;
   };
   // Whether Shift was down on the gesture that is toggling a checkbox. Base UI toggles through
   // its hidden input's change event, which carries no modifiers, so the pointer or key press
@@ -3772,15 +3785,11 @@ export function DataList<T>({
         ?.focus();
     const range = shiftHeld.current;
     shiftHeld.current = false;
-    const anchor =
-      anchorId.current !== null &&
-      selected.has(anchorId.current) === anchorOn.current
-        ? anchorId.current
-        : null;
-    setAnchor(id);
+    const anchor = anchorHolds() ? anchorId.current : null;
     const from = anchor === null ? -1 : displayOrder.indexOf(anchor);
     const to = displayOrder.indexOf(id);
     if (!range || from < 0 || to < 0 || from === to) {
+      setAnchor(id);
       toggleRow(id);
       return;
     }
@@ -3794,6 +3803,7 @@ export function DataList<T>({
       if (!on) next.delete(rangeId);
       else if (canSelectIds.has(rangeId)) next.add(rangeId);
     }
+    setAnchor(id, next);
     setSelected(next);
   };
   const clearSelection = React.useCallback(() => {

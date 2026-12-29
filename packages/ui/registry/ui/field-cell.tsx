@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.222.0 sha256-1Duc5an0I5nEPYPkQ5t13Zly2Nu24yujHjowvHfMuM8=
+// @vegastack field-cell@0.222.0 sha256-EowCKBtd5oSkb+OKeM2asxl12rz4rp6cRE5+em38iKA=
 
 "use client";
 
@@ -106,7 +106,7 @@ import {
 import { useMediaQuery } from "@/components/ui/use-media-query";
 import { layoutTierQuery } from "@/lib/page-layout";
 import {
-  HighlightedText,
+  highlightText,
   TruncatedText,
   TruncationFocusProvider,
   useTextHighlight,
@@ -1507,7 +1507,7 @@ export function FieldCellDisplay({
             {type === "long_text" ? (
               <WrappedMarkdown text={value} />
             ) : (
-              <HighlightedText text={value} term={highlight} />
+              highlightText(value, highlight)
             )}
           </TruncatedText>,
           "h-auto items-start",
@@ -1525,9 +1525,7 @@ export function FieldCellDisplay({
           ? firstLineText(value, resolver)
           : value.split("\n")[0]!;
       return root(
-        <TruncatedText>
-          <HighlightedText text={firstLine} term={highlight} />
-        </TruncatedText>,
+        <TruncatedText>{highlightText(firstLine, highlight)}</TruncatedText>,
       );
     }
     case "number":
@@ -3691,6 +3689,9 @@ function FieldCellEditorBody({
         target.closest('[role="listbox"], [role="option"]')
       )
         return;
+      // Only from the form's own fields: Enter on a button (the sheet's Clear, its ×) is the
+      // button's.
+      if (!(target instanceof HTMLInputElement)) return;
       event.preventDefault();
       finishAddress();
     };
@@ -3973,9 +3974,14 @@ function FieldCellEditorBody({
           else refuse();
         } else if (event.key === "Tab") {
           // Tab commits and moves across. Inside a date-time's popup it steps between the calendar
-          // and the time instead (the popup is portaled: outside the editor's own DOM).
+          // and the time instead, and inside a phone's date sheet between its controls (both are
+          // portaled: outside the editor's own DOM).
           if (
-            type === "datetime" &&
+            (type === "datetime" ||
+              (type === "date" &&
+                (event.target as Element).closest?.(
+                  '[data-slot="date-picker-sheet"]',
+                ))) &&
             !event.currentTarget.contains(event.target as Node)
           )
             return;

@@ -1,4 +1,4 @@
-// @vegastack truncated-text@0.221.0 sha256-hujY1+WJdOSfRRjgutNj8uIzxBjGj9jMwiWhz+z9vSs=
+// @vegastack truncated-text@0.221.0 sha256-YcSszH0LtGhX31BjqdnxlfR1JHPqVGiuUwBJ+MekMWk=
 
 "use client";
 
@@ -143,26 +143,27 @@ export function useTextHighlight(): string | null {
 
 /**
  * `text` with each match of `term` (any case) marked as a search's match is (`Transcript`). With
- * no term, or none found, the text itself.
+ * no term, or none found, the text itself — a plain string, so a cell with nothing found renders
+ * as it did. The match runs on the text as written (Unicode case folding, never a lowercased copy
+ * whose lengths can differ), so a mark covers exactly the letters that matched.
  *
  * @example
- * <HighlightedText text={name} term={useTextHighlight()} />
+ * <TruncatedText>{highlightText(name, useTextHighlight())}</TruncatedText>
  */
-export function HighlightedText({
-  text,
-  term,
-}: {
-  text: string;
-  term: string | null;
-}): React.ReactNode {
+export function highlightText(
+  text: string,
+  term: string | null,
+): React.ReactNode {
   if (!term) return text;
-  const lower = text.toLocaleLowerCase();
-  const needle = term.toLocaleLowerCase();
-  let at = lower.indexOf(needle);
-  if (at < 0) return text;
+  const pattern = new RegExp(
+    term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+    "giu",
+  );
   const parts: React.ReactNode[] = [];
   let from = 0;
-  while (at >= 0) {
+  for (const match of text.matchAll(pattern)) {
+    const at = match.index;
+    if (match[0] === "") break;
     if (at > from) parts.push(text.slice(from, at));
     parts.push(
       <mark
@@ -170,12 +171,12 @@ export function HighlightedText({
         data-slot="text-highlight"
         className="rounded-mark bg-mark text-foreground [box-decoration-break:clone]"
       >
-        {text.slice(at, at + needle.length)}
+        {match[0]}
       </mark>,
     );
-    from = at + needle.length;
-    at = lower.indexOf(needle, from);
+    from = at + match[0].length;
   }
+  if (parts.length === 0) return text;
   if (from < text.length) parts.push(text.slice(from));
   return parts;
 }

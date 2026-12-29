@@ -878,6 +878,16 @@ test("a selection the page empties (a new sort) forgets the shift anchor: no ran
   await expect.poll(checkedNames).toEqual([]);
   await toggle("notes.md", true);
   await expect.poll(checkedNames).toEqual(["notes.md"]);
+  // A row let go is an anchor too, until the page changes the selection: then it is forgotten.
+  await toggle("notes.md");
+  await toggle("Projects");
+  await toggle("brief.pdf");
+  await toggle("Projects");
+  await expect.poll(checkedNames).toEqual(["brief.pdf"]);
+  await screen.getByRole("button", { name: "Sort" }).click();
+  await expect.poll(checkedNames).toEqual([]);
+  await toggle("notes.md", true);
+  await expect.poll(checkedNames).toEqual(["notes.md"]);
 });
 
 test("the grid view carries the same checkboxes, ranges and selected state", async () => {

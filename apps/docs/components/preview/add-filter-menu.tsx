@@ -142,6 +142,18 @@ function AdvancedFilter() {
         value: ["delivered"],
       },
       {
+        type: "condition",
+        field: "due",
+        operator: "on",
+        value: "2026-12-19",
+      },
+      {
+        type: "condition",
+        field: "due",
+        operator: "on",
+        value: { relative: "next_days", days: 7 },
+      },
+      {
         type: "group",
         op: "or",
         children: [
@@ -150,6 +162,12 @@ function AdvancedFilter() {
             field: "due",
             operator: "before",
             value: "2027-01-12",
+          },
+          {
+            type: "condition",
+            field: "due",
+            operator: "on",
+            value: { relative: "last_days", days: 14 },
           },
           {
             type: "condition",
