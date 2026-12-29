@@ -165,7 +165,7 @@
         "whenToUse": "The review step before a change that touches many records: an edited family, a generate run, a bulk edit, a restore.",
         "whenNotToUse": "An agent's proposed tasks in a thread (ReviewBlock), two versions of a text (DiffView), or a plain yes or no (ConfirmDialog).",
         "version": "0.223.1",
-        "integrity": "sha256-4JRM9N65o/xTgjAzmA2y8zc4gJOVGe+wZzQ0RlxeV2s="
+        "integrity": "sha256-BXFQXuN3aMHps6wJwK5pLxbnT8uPcTivZFvOKqeu12k="
       }
     },
     {
@@ -17874,7 +17874,7 @@
         "whenToUse": "Opening stored files full screen from attachment tiles, a product's files or a gallery — images to zoom, PDFs to read, video and audio to play, text, CSV and Markdown to read, Word, PowerPoint and Excel files as they were made (through the host's viewing copy), anything else as a card (or the app's own parsed preview through loadPreview).",
         "whenNotToUse": "An inline player on a page (VideoPlayer, AudioPlayer), or a general-purpose modal (Dialog).",
         "version": "0.223.1",
-        "integrity": "sha256-NfaZeP8r02kJmrimSTnCjjivzqdaY9E4C86XQPkPp2A="
+        "integrity": "sha256-bCuSL9oNXZLfrModcF5ENRi4a0VvNiiV9f7r714PhK8="
       }
     },
     {
@@ -18956,7 +18956,7 @@
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Drawer, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
         "version": "0.223.1",
-        "integrity": "sha256-3sp+oh7FEGVGd3HncywNrllyoZVxqGZ39JkfbChrHEo="
+        "integrity": "sha256-TCI8+4h2z/Ufsai8fdvMCQHwi4B/MvkR+nSfQZr9I5A="
       }
     },
     {
@@ -21565,7 +21565,7 @@
         "whenToUse": "Organize related content into peer sections the user switches between in place; a count after a trigger's label is an aria-hidden tabular number plus an sr-only suffix, so it reads as part of the tab's name. A line list scrolls sideways inside itself when the tabs outnumber the width; orientation=\"vertical\" suits a stable column of settings sections. For tabs that are separate pages, draw a nav of links from tabsListVariants and tabsTriggerVariants with aria-current=\"page\" (route tabs).",
         "whenNotToUse": "Sequential multi-step flows (stepper), single-select form input (radio/select), sections that must be visible at once, or page-level navigation rendered as a tablist — route tabs are links, not tabs.",
         "version": "0.223.1",
-        "integrity": "sha256-DytvsZvkv9R1xEc+uojomgRYofcRHvdW4wpXsApyLSM="
+        "integrity": "sha256-yLOVZ47gtogq5jS3VNLWIu/ML7YaqMFtQM675ItHR5I="
       }
     },
     {
@@ -28318,7 +28318,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.224.0",
-        "integrity": "sha256-bHrXa2x5nwG9VI+9Pmb5ylroJyLvR4RcWax8cdJZ5yc="
+        "integrity": "sha256-xTcb0otJ2GRsEwt7JpzKsYPJ2ZbZVfUr89aSEg/6xGU="
       }
     },
     {

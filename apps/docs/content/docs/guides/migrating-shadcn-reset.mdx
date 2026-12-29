@@ -892,7 +892,8 @@ never the signal.
 
 ### 10.4 Tabs
 
-`variant` on `TabsList` is `default` (upstream's grey segmented track) and `line`. `pill` and `chip` are
+`variant` on `TabsList` is `default` and `line`; since DS-2.29 `default` is the one tab look (a soft
+pill under the current tab, no track; see [Tabs](/docs/components/tabs#the-look)). `pill` and `chip` are
 gone, as is `TabsTrigger`'s `count` badge — compose a `Badge` inside the trigger instead. There is no
 `loading` prop: a tab reveals a panel that is already mounted.
 

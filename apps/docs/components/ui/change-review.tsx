@@ -1,4 +1,4 @@
-// @vegastack change-review@0.223.1 sha256-4JRM9N65o/xTgjAzmA2y8zc4gJOVGe+wZzQ0RlxeV2s=
+// @vegastack change-review@0.223.1 sha256-BXFQXuN3aMHps6wJwK5pLxbnT8uPcTivZFvOKqeu12k=
 
 "use client";
 
@@ -25,7 +25,13 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Tabs,
+  TabsContent,
+  TabsLabel,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 import { ValueChange } from "@/components/ui/value-change";
@@ -1120,9 +1126,11 @@ export function ChangeReview({
                 key={tab.id}
                 value={tab.id}
                 disabled={tab !== active && !usable(tab)}
-                className="flex-none tabular-nums"
               >
-                {tab.label} · {tab.count.toLocaleString("en")}
+                <TabsLabel text={tab.label} />
+                <span className="font-normal text-muted-foreground tabular-nums">
+                  {tab.count.toLocaleString("en")}
+                </span>
               </TabsTrigger>
             ))}
           </TabsList>

@@ -125,8 +125,9 @@ The operator's standing rulings and defects seen before that no number above cov
 - Every action a person needs on a record is one click away. More details holds only rare fields.
 - A record's people show strength as four signal bars.
 - Overview cards in a row share one height, with the time on the title line and one content order.
-- Line tabs keep their line, segmented tabs their track. In dark a segmented thumb is tone only, with no
-  outline ring (BRD-1).
+- Every tab bar has the one look: plain words, the current tab on a soft neutral pill that hugs its
+  words, a count inside it in quieter ink. No track, underline or border, and no tab wider than what
+  it holds to keep room for a number; picking a tab nudges no other.
 - A notice's actions and links are ink; only its icon carries the variant colour.
 - Values an AI filled show as Suggested until kept or changed.
 - Stages and statuses keep one hue everywhere; their text stays ink.

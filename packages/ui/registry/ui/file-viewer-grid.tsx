@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.223.1 sha256-NfaZeP8r02kJmrimSTnCjjivzqdaY9E4C86XQPkPp2A=
+// @vegastack file-viewer@0.223.1 sha256-bCuSL9oNXZLfrModcF5ENRi4a0VvNiiV9f7r714PhK8=
 
 "use client";
 
@@ -1126,14 +1126,14 @@ export function FileViewerGrid({
             <TabsList
               data-slot="file-viewer-sheets"
               aria-label={`Sheets in ${name}`}
-              className="relative max-w-full justify-start overflow-x-auto bg-transparent scrollbar-none"
+              className="relative max-w-full overflow-x-auto scrollbar-none"
             >
               {source.sheets.map((entry, index) => (
                 <TabsTrigger
                   key={entry.id}
                   ref={index === active ? tabRef : undefined}
                   value={index}
-                  className="shrink-0 px-3 data-active:bg-muted data-active:shadow-none"
+                  className="shrink-0"
                 >
                   {entry.name}
                   {entry.tab ? (

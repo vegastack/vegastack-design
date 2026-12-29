@@ -61930,6 +61930,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "TabsLabel",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/tabs.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -62050,6 +62059,19 @@
             },
             {
               "name": "data-variant",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "TabsLabel": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["tabs-label"]
+            },
+            {
+              "name": "data-text",
               "values": []
             }
           ],
@@ -75043,10 +75065,6 @@
                 "tabs-indicator",
                 "tabs-list"
               ]
-            },
-            {
-              "name": "data-variant",
-              "values": []
             }
           ],
           "cssVariables": []
