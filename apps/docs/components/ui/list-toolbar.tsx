@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.225.0 sha256-j5zHW9UXwbg0g/QiLW3d+gOlnO5CLvc8dgmYZ2+HiOI=
+// @vegastack list-toolbar@0.225.0 sha256-QCilQkXm/M9XhKvIgJYDXE6yV0NvXAl1WXFkFd29FA0=
 
 "use client";
 
@@ -483,6 +483,18 @@ export interface ListToolbarButtonProps extends Omit<
 }
 
 /**
+ * Whether a focus came back from a popup: from inside a portal (a popover, menu or sheet) or one of
+ * its focus guards, or from an element the closing popup took away. A Tab from the page (an open
+ * filter row's Filter, `aria-expanded` all along) is not one.
+ */
+function handedBack(from: EventTarget | null) {
+  return (
+    !(from instanceof Element) ||
+    from.closest("[data-base-ui-portal], [data-base-ui-focus-guard]") != null
+  );
+}
+
+/**
  * Whether a tool's panel or menu has just closed, so the focus coming back to it is that return:
  * set while it is open, kept a moment after it closes (a panel gives the focus back after its exit
  * motion), dropped at the next key or press.
@@ -558,10 +570,9 @@ export function ListToolbarButton({
       // tip is for a hover or a Tab onto it), even where the search typed in it left the focus
       // "visible".
       onFocus={(event) => {
-        if (returning.current) {
-          returning.current = false;
-          event.preventBaseUIHandler();
-        }
+        if (!returning.current || !handedBack(event.relatedTarget)) return;
+        returning.current = false;
+        event.preventBaseUIHandler();
       }}
       render={
         <Button
@@ -1409,10 +1420,10 @@ interface ToolbarParts {
 // A split primary ("New row | ⌄", a `ButtonGroup`) floats as one 44px capsule: its outer ends
 // round, one shadow on the group and no padding of its own (the slot's 16px is a single button's),
 // the label 16px each side as a single pill, the arrow centred in a 44px square at the round end.
-// The arrow is found by its menu (`aria-haspopup`), not as the last child: an open menu puts its
-// focus guards after it.
+// The arrow is found as a named menu trigger (`aria-haspopup` with `aria-label`: icon-only), not as
+// the last child: an open menu puts its focus guards after it. A worded menu button keeps 16px.
 const FLOATING_PRIMARY_CLASS =
-  "max-sm:fixed max-sm:end-4 max-sm:bottom-[calc(env(safe-area-inset-bottom)+1rem)] max-sm:z-40 max-sm:data-selecting:hidden max-sm:in-data-has-bottombar:bottom-[calc(var(--shell-bottombar-height)+env(safe-area-inset-bottom)+1rem)] max-sm:[&>:is(a,button)]:rounded-capsule max-sm:[&>:is(a,button)]:px-5 max-sm:[&>:is(a,button)]:shadow-lg max-sm:[&>[data-slot=button-group]]:overflow-hidden max-sm:[&>[data-slot=button-group]]:rounded-capsule max-sm:[&>[data-slot=button-group]]:shadow-lg max-sm:[&>[data-slot=button-group]]:px-0 max-sm:[&>[data-slot=button-group]>:is(a,button)]:h-11 max-sm:[&>[data-slot=button-group]>:is(a,button)]:gap-2 max-sm:[&>[data-slot=button-group]>:is(a,button)]:px-4 max-sm:[&>[data-slot=button-group]>:is(a,button)]:text-base max-sm:[&>[data-slot=button-group]>[aria-haspopup]:not(:first-child)]:w-11 max-sm:[&>[data-slot=button-group]>[aria-haspopup]:not(:first-child)]:px-0 print:hidden";
+  "max-sm:fixed max-sm:end-4 max-sm:bottom-[calc(env(safe-area-inset-bottom)+1rem)] max-sm:z-40 max-sm:data-selecting:hidden max-sm:in-data-has-bottombar:bottom-[calc(var(--shell-bottombar-height)+env(safe-area-inset-bottom)+1rem)] max-sm:[&>:is(a,button)]:rounded-capsule max-sm:[&>:is(a,button)]:px-5 max-sm:[&>:is(a,button)]:shadow-lg max-sm:[&>[data-slot=button-group]]:overflow-hidden max-sm:[&>[data-slot=button-group]]:rounded-capsule max-sm:[&>[data-slot=button-group]]:shadow-lg max-sm:[&>[data-slot=button-group]]:px-0 max-sm:[&>[data-slot=button-group]>:is(a,button)]:h-11 max-sm:[&>[data-slot=button-group]>:is(a,button)]:gap-2 max-sm:[&>[data-slot=button-group]>:is(a,button)]:px-4 max-sm:[&>[data-slot=button-group]>:is(a,button)]:text-base max-sm:[&>[data-slot=button-group]>[aria-haspopup][aria-label]:not(:first-child)]:w-11 max-sm:[&>[data-slot=button-group]>[aria-haspopup][aria-label]:not(:first-child)]:px-0 print:hidden";
 
 /** A list's docked selection bar is showing (it takes the floating primary's place). */
 const SELECTION_BAR = '[data-slot$="selection-bar"][data-active="true"]';

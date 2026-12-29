@@ -400,6 +400,7 @@ test("a toolbar's views: a focused tab hands its focus to the menu as the window
         value="a"
         onValueChange={() => {}}
         items={["a", "b"].map((value) => ({ value, label: `View ${value}` }))}
+        onCreate={() => {}}
       />
     </TabsFoldContext.Provider>,
   );
@@ -415,4 +416,12 @@ test("a toolbar's views: a focused tab hands its focus to the menu as the window
   await expect.poll(() => document.activeElement).toBe(trigger);
   await page.viewport(1024, 700);
   await expect.poll(() => document.activeElement).toBe(tab);
+  // The + beside the strip folds into the same menu: its focus goes there too.
+  const create = screen.container.querySelector<HTMLElement>(
+    "[data-slot=scope-tabs-create]",
+  )!;
+  create.focus();
+  await page.viewport(390, 700);
+  await expect.poll(() => document.activeElement).toBe(trigger);
+  await page.viewport(1024, 700);
 });

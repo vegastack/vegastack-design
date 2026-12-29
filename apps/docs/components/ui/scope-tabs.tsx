@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.224.0 sha256-NB9a7MdsQ0YWeOObHjVTDbXDqvMpwAxFpVv8ri7dEa0=
+// @vegastack scope-tabs@0.224.0 sha256-32XzoM3tvPAIfS0w61SjMAbR6p13kSmuMSJed8u5uK0=
 
 "use client";
 
@@ -951,7 +951,11 @@ function useFoldFocus(
     // Still on the control the fold hid or took away, or dropped to the page.
     if (active && active !== document.body && active !== was) return;
     const target = folded
-      ? row.contains(was)
+      ? // A tab, or a control beside the strip the fold hid ("+n", a phone's `+`).
+        row.contains(was) ||
+        (root.contains(was) &&
+          !was.hasAttribute("data-fold-trigger") &&
+          was.checkVisibility?.({ visibilityProperty: true }) === false)
         ? root.querySelector<HTMLElement>("[data-fold-trigger]")
         : null
       : was.hasAttribute("data-no-room")
@@ -1053,7 +1057,8 @@ export function ScopeTabs<K extends string = string>({
     (items.length > 0 && items.every((item) => item.href) ? "links" : "state");
   const links = mode === "links";
   /** A toolbar's views on a phone (CSS, so the server's HTML already has it): one filled menu. */
-  const phoneMenu = overflowProp == null && hostFold === "rest";
+  const phoneMenu =
+    hostFold === "rest" && (overflowProp == null || overflowProp === "rest");
 
   // State mode's value: controlled, or held here so the folded menu can pick too.
   const [own, setOwn] = React.useState(defaultValue ?? items[0]?.value);

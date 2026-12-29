@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.224.0 sha256-iZTwzAsNjljHyMj+L4zZxXWwoZHtXRv6tLkbsndPjqk=
+// @vegastack filter-builder@0.224.0 sha256-pupFpKYxUeUHRQ0SqrbbaOZt6RIwsSUCSh3CWc/s4cs=
 
 "use client";
 
@@ -1496,8 +1496,8 @@ export function FilterBuilder<V = unknown>({
     const touchKey = `${childPath.join("-")}-`;
     const missingValue =
       needsValue &&
-      (touched.has(touchKey) || submitted) &&
-      picking !== touchKey &&
+      // An open picker holds a left value's red back; a submitted form shows it regardless.
+      (submitted || (touched.has(touchKey) && picking !== touchKey)) &&
       (child.value === undefined ||
         child.value === ("" as unknown) ||
         (Array.isArray(child.value) && child.value.length === 0));

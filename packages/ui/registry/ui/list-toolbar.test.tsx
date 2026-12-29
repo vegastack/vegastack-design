@@ -1373,6 +1373,31 @@ test("phonePrimary float: a split floats as one round capsule, its arrow centred
     .element(screen.getByRole("menuitem", { name: "Import rows" }))
     .toBeVisible();
   expect(centre()).toEqual(shut);
+  // A worded menu button in a floating group is no arrow: its words keep 16px and show whole.
+  await userEvent.keyboard("{Escape}");
+  const worded = await render(
+    <ListToolbar
+      phonePrimary="float"
+      primary={
+        <ButtonGroup>
+          <Button>New</Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button />}>
+              Import records
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem>From a file</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </ButtonGroup>
+      }
+    />,
+  );
+  const words = worded
+    .getByRole("button", { name: "Import records" })
+    .element() as HTMLElement;
+  expect(getComputedStyle(words).paddingLeft).toBe("16px");
+  expect(words.scrollWidth).toBeLessThanOrEqual(words.clientWidth);
 });
 
 test("a set tool shows a dot, never a number: its count is in its tooltip and its name", async () => {
