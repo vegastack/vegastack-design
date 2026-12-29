@@ -1,5 +1,17 @@
 # @vegastack/ui
 
+## 0.223.1
+
+### Patch Changes
+
+- [#1336](https://github.com/vegastack/vegastack-design/pull/1336) [`504cb79`](https://github.com/vegastack/vegastack-design/commit/504cb79404a0ec7789fe3068c7f64eee16be5104) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Menus, dropdowns and table cells open sooner: a press no longer makes the browser restyle nearly the whole page
+
+  - Selectors with `:has()` in front of the element they style are written another way in `ButtonGroup`, `Field`, `SettingsRow`, `DataList`, `Drawer`, `AlertDialog`, `ShareDialog`, `MultiValueField`, `OptionListEditor`, `AgentStateRing`, `Shell`, `WorkLog`, `InputGroup`, `Empty`, `SortableList`, `RadioGroup`, the media player and the `title-hint` utility. Everything looks the same.
+
+- Updated dependencies [[`504cb79`](https://github.com/vegastack/vegastack-design/commit/504cb79404a0ec7789fe3068c7f64eee16be5104)]:
+  - @vegastack/design-tokens@0.61.1
+  - @vegastack/design@0.61.1
+
 ## 0.223.0
 
 ### Minor Changes

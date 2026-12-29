@@ -1,4 +1,4 @@
-// @vegastack nav-tree@0.221.0 sha256-7L/oIdV15FlcW8ReP6SAk5MvQt5Fl/7uBFcZ5/EQXvU=
+// @vegastack nav-tree@0.223.1 sha256-MXS7WiNM1jVXWxP5yNwDvfZaoA5qk8L22Ca2HmVNmo0=
 
 "use client";
 

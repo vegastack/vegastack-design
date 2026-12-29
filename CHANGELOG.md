@@ -9,6 +9,23 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.223.1] — December 29, 2026
+
+<!-- assembled from 1 changeset: f35dd97d37a8 -->
+
+### 🔧 Changed components
+
+- Menus, dropdowns and table cells open sooner: a press no longer makes the browser restyle nearly the whole page
+
+  - Selectors with `:has()` in front of the element they style are written another way in `ButtonGroup`, `Field`, `SettingsRow`, `DataList`, `Drawer`, `AlertDialog`, `ShareDialog`, `MultiValueField`, `OptionListEditor`, `AgentStateRing`, `Shell`, `WorkLog`, `InputGroup`, `Empty`, `SortableList`, `RadioGroup`, the media player and the `title-hint` utility. Everything looks the same.
+    [`504cb79`](https://github.com/VegaStack/vegastack-design/commit/504cb79)
+
+### 📦 npm
+
+- **`@vegastack/design-tokens`** → **`0.61.1`** (was `0.60.0`).
+- **`@vegastack/design`** → **`0.61.1`** (was `0.61.0`).
+- The design-system registry (`@vegastack/ui`) bumps 0.223.0 → 0.223.1.
+
 ## [0.223.0] — December 29, 2026
 
 <!-- assembled from 1 changeset: 48fd9bccfbae -->

@@ -1,4 +1,4 @@
-// @vegastack dropzone@0.221.0 sha256-qZymMD+HlNpKeuElGUKUKU/JQhgI6Kck/zmgAtb1GTw=
+// @vegastack dropzone@0.223.1 sha256-geGD9kEwrVL/TyTCIB+KyzzcguxUnC7sNz6rcx93c2g=
 
 "use client";
 

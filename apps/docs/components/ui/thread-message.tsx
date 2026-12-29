@@ -1,4 +1,4 @@
-// @vegastack thread-message@0.221.0 sha256-7yRpqK4XY2KnYj1jbZgv9PxbsQ7RQwn9sJzlRqXoXTs=
+// @vegastack thread-message@0.223.1 sha256-9Mr1yqoYhUyG8U20S4/0oC+AyjHxcJTEXA9+ucUCYjI=
 
 "use client";
 

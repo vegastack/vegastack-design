@@ -1,4 +1,4 @@
-// @vegastack brand-logo@0.221.0 sha256-oChjhUyOqp4BPP3mHyyemYTrCEnWv4npDOXTTOVecXU=
+// @vegastack brand-logo@0.223.1 sha256-H81f9eC+e5NGfb7KtMO48KUeSIxPFbBo5rgLZyXbZ6A=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
