@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.221.0 sha256-aWTXJbfXUfRSa0IY2+TTBBIyqHE6A4ta8Ucd102uYfc=
+// @vegastack filter-builder@0.221.0 sha256-CJSctZIM1j72xK9abG3Myjr0wiF7Md4omGlrPWyaN2s=
 
 "use client";
 
@@ -2306,6 +2306,8 @@ export function DateValueEditor<V>({
         value={mode}
         onValueChange={(next) => {
           const chosen = (next ?? "on") as DateMode;
+          // The kind already chosen: the day or the count it holds stays.
+          if (chosen === mode) return;
           if (chosen === "on") commit(undefined);
           else if (counted(chosen))
             commit({ relative: chosen, days: relative?.days ?? 7 });

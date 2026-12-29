@@ -1,4 +1,4 @@
-// @vegastack floating-cell-editor@0.222.0 sha256-v06dROT4WnWbeeIRm8rchjOaUBFqgrFUFZoQHHj1stc=
+// @vegastack floating-cell-editor@0.222.0 sha256-1rdyCyoUa3V6zQEWqudacFa31WqCaRHXxJdydUQ8kYw=
 
 "use client";
 
@@ -206,6 +206,7 @@ const JOINED_LIST =
 
 /** What `useCellEditorList` puts on a list: its anchor, side and frame. */
 export interface CellEditorListProps {
+  ref?: React.Ref<HTMLDivElement>;
   anchor?: Element | null;
   side?: "top" | "bottom";
   sideOffset?: number;
@@ -228,13 +229,32 @@ export function useCellEditorList(
 ): CellEditorListProps {
   const editor = React.useContext(CellEditorFrameContext);
   const join = editor?.join;
+  const [list, setList] = React.useState<HTMLElement | null>(null);
+  // The side the list really stands on (it flips near the window's edge), not the one asked for.
   React.useLayoutEffect(() => {
     if (!join) return;
-    join(open ? side : null);
-    return () => join(null);
-  }, [join, open, side]);
+    if (!open || !list) {
+      join(null);
+      return;
+    }
+    const read = () => {
+      const placed = list.getAttribute("data-side");
+      join(placed === "top" || placed === "bottom" ? placed : null);
+    };
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(list, {
+      attributes: true,
+      attributeFilter: ["data-side"],
+    });
+    return () => {
+      observer.disconnect();
+      join(null);
+    };
+  }, [join, open, list]);
   if (!editor?.frame) return {};
   return {
+    ref: setList,
     anchor: editor.frame,
     side,
     // Over the editor's own line: the list's sides go on from the editor's.

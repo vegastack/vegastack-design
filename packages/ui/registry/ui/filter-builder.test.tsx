@@ -854,7 +854,13 @@ test("DateValueEditor: a relative date or an exact day; N days keeps its count; 
     relative: "next_days",
     days: 7,
   });
+  // Choosing the kind already chosen changes nothing: the count stays, nothing is saved again.
+  const calls = onChange.mock.calls.length;
+  await screen.getByRole("combobox", { name: /kind of date/ }).click();
+  await screen.getByRole("option", { name: "Next N days" }).click();
+  expect(onChange.mock.calls.length).toBe(calls);
   // A kind the editor doesn't offer, saved by the host, is kept and read in words.
+  const onOwn = vi.fn();
   const own = await render(
     <R4Builder
       initial={{
@@ -865,15 +871,19 @@ test("DateValueEditor: a relative date or an exact day; N days keeps its count; 
             type: "condition",
             field: "due",
             operator: "on",
-            value: { relative: "last_month" },
+            value: { relative: "last_month", days: 2 },
           },
         ],
       }}
+      onChange={onOwn}
     />,
   );
-  await expect
-    .element(own.getByRole("combobox", { name: /kind of date/ }).last())
-    .toHaveTextContent("Last month");
+  const ownKind = own.getByRole("combobox", { name: /kind of date/ }).last();
+  await expect.element(ownKind).toHaveTextContent("Last month");
+  // Chosen again, the host's own kind keeps its `days`.
+  await ownKind.click();
+  await own.getByRole("option", { name: "Last month" }).click();
+  expect(onOwn).not.toHaveBeenCalled();
   const sentence = (value: unknown) =>
     describeFilter(
       {

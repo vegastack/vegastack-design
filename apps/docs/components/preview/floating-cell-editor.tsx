@@ -115,6 +115,13 @@ function LinkedRowEditor({
 export function floatingCellEditorLink(): ReactNode {
   const [value, setValue] = React.useState("Carver & Sons");
   const [editing, setEditing] = React.useState(false);
+  // After Esc or a choice the keys go back to the button that opened the editor.
+  const change = React.useRef<HTMLButtonElement>(null);
+  const opened = React.useRef(false);
+  React.useEffect(() => {
+    if (editing) opened.current = true;
+    else if (opened.current) change.current?.focus();
+  }, [editing]);
   return (
     <Wrapper>
       <div
@@ -145,6 +152,7 @@ export function floatingCellEditorLink(): ReactNode {
               <>
                 <span className="truncate">{value}</span>
                 <Button
+                  ref={change}
                   variant="ghost"
                   size="sm"
                   onClick={() => setEditing(true)}
