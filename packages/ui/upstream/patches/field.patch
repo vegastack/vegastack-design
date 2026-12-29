@@ -62,7 +62,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/field.tsx b/field.tsx
-index 8bb6199..c06a880 100644
+index 8bb6199..1f2c1e6 100644
 --- a/field.tsx
 +++ b/field.tsx
 @@ -1,23 +1,63 @@
@@ -154,7 +154,7 @@ index 8bb6199..c06a880 100644
  }
  
  function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
-@@ -44,45 +84,77 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
+@@ -44,45 +84,79 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="field-group"
        className={cn(
          "group/field-group @container/field-group flex w-full flex-col gap-5 data-[slot=checkbox-group]:gap-3 *:data-[slot=field-group]:gap-4",
@@ -190,10 +190,12 @@ index 8bb6199..c06a880 100644
 +      // the end of the label's row.
 +      vertical:
 +        "flex-col *:w-full [&>.sr-only]:w-auto has-[>[data-slot=field-action]]:grid has-[>[data-slot=field-action]]:grid-cols-[minmax(min-content,1fr)_auto] has-[>[data-slot=field-action]]:items-baseline has-[>[data-slot=field-action]]:gap-x-4 [&>:not([data-slot=field-label],[data-slot=field-action]):is(:has(~[data-slot=field-action]),[data-slot=field-action]~*)]:col-span-full",
++      // A radio beside its text steps 1px down; one inside a `RadioGroup` takes it through
++      // `--field-radio-nudge` (read by `RadioGroupItem`), with no `:has()` in front of it.
 +      horizontal:
-+        "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto [&>:is([role=checkbox],[role=radio]):is(:has(~[data-slot=field-content]),[data-slot=field-content]~*)]:mt-px [&>[data-slot=field-content]_[role=radio],&>[data-slot=field-content]~*_[role=radio]]:mt-px",
++        "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto [&>:is([role=checkbox],[role=radio]):is(:has(~[data-slot=field-content]),[data-slot=field-content]~*)]:mt-px [&>[data-slot=field-content]_[role=radio],&>[data-slot=field-content]~*_[role=radio]]:mt-px has-[>[data-slot=field-content]]:[--field-radio-nudge:1px]",
 +      responsive:
-+        "flex-col *:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:[&>:is([role=checkbox],[role=radio]):is(:has(~[data-slot=field-content]),[data-slot=field-content]~*)]:mt-px @md/field-group:[&>[data-slot=field-content]_[role=radio],&>[data-slot=field-content]~*_[role=radio]]:mt-px",
++        "flex-col *:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:[&>:is([role=checkbox],[role=radio]):is(:has(~[data-slot=field-content]),[data-slot=field-content]~*)]:mt-px @md/field-group:[&>[data-slot=field-content]_[role=radio],&>[data-slot=field-content]~*_[role=radio]]:mt-px @md/field-group:has-[>[data-slot=field-content]]:[--field-radio-nudge:1px]",
      },
 -  }
 -)
@@ -257,7 +259,7 @@ index 8bb6199..c06a880 100644
  }
  
  function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
-@@ -91,56 +163,257 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
+@@ -91,56 +165,257 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="field-content"
        className={cn(
          "group/field-content flex flex-1 flex-col gap-0.5 leading-snug",
@@ -529,7 +531,7 @@ index 8bb6199..c06a880 100644
  }
  
  function FieldSeparator({
-@@ -148,7 +421,7 @@ function FieldSeparator({
+@@ -148,7 +423,7 @@ function FieldSeparator({
    className,
    ...props
  }: React.ComponentProps<"div"> & {
@@ -538,7 +540,7 @@ index 8bb6199..c06a880 100644
  }) {
    return (
      <div
-@@ -156,7 +429,7 @@ function FieldSeparator({
+@@ -156,7 +431,7 @@ function FieldSeparator({
        data-content={!!children}
        className={cn(
          "relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2",
@@ -547,7 +549,7 @@ index 8bb6199..c06a880 100644
        )}
        {...props}
      >
-@@ -170,7 +443,7 @@ function FieldSeparator({
+@@ -170,7 +445,7 @@ function FieldSeparator({
          </span>
        )}
      </div>
@@ -556,7 +558,7 @@ index 8bb6199..c06a880 100644
  }
  
  function FieldError({
-@@ -179,49 +452,54 @@ function FieldError({
+@@ -179,49 +454,54 @@ function FieldError({
    errors,
    ...props
  }: React.ComponentProps<"div"> & {
@@ -626,7 +628,7 @@ index 8bb6199..c06a880 100644
  }
  
  export {
-@@ -235,4 +513,9 @@ export {
+@@ -235,4 +515,9 @@ export {
    FieldSet,
    FieldContent,
    FieldTitle,

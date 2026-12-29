@@ -4567,7 +4567,7 @@
         "whenToUse": "Wrap any form control to give it a label, description and error message: inside a Field the control gets its label, aria-describedby ids and aria-invalid from Base UI Field with no ids to wire.",
         "whenNotToUse": "A bare control with its own label already wired — Field is for the label+message+a11y scaffold.",
         "version": "0.221.0",
-        "integrity": "sha256-7cnl57E1Nl0gJ7Nf+4bI5UFkhWjLyCCbuHK4nijzPYE="
+        "integrity": "sha256-BcfiqSUF/Wr9mbkl+rAg3cfLo4NS35n67veFSpSPveQ="
       }
     },
     {
@@ -19893,7 +19893,7 @@
         "whenToUse": "A form value from 2–5 mutually-exclusive choices, all visible at once.",
         "whenNotToUse": "An immediate view or scope switch over the same content (ToggleGroup), many options (Select), or non-exclusive multi-select (Checkboxes).",
         "version": "0.221.0",
-        "integrity": "sha256-QOWxwgKwSe6bvo6RzP+xJUTQO/QfqjlozZBnbIn8zuQ="
+        "integrity": "sha256-8Gio23fAQICTHNUKW60ac80Kaa9gBV1V2y7r3KvJ9JM="
       }
     },
     {

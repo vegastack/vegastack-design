@@ -1,4 +1,4 @@
-// @vegastack field@0.221.0 sha256-7cnl57E1Nl0gJ7Nf+4bI5UFkhWjLyCCbuHK4nijzPYE=
+// @vegastack field@0.221.0 sha256-BcfiqSUF/Wr9mbkl+rAg3cfLo4NS35n67veFSpSPveQ=
 
 "use client";
 
@@ -100,10 +100,12 @@ const fieldVariants = cva("group/field flex w-full gap-2", {
       // the end of the label's row.
       vertical:
         "flex-col *:w-full [&>.sr-only]:w-auto has-[>[data-slot=field-action]]:grid has-[>[data-slot=field-action]]:grid-cols-[minmax(min-content,1fr)_auto] has-[>[data-slot=field-action]]:items-baseline has-[>[data-slot=field-action]]:gap-x-4 [&>:not([data-slot=field-label],[data-slot=field-action]):is(:has(~[data-slot=field-action]),[data-slot=field-action]~*)]:col-span-full",
+      // A radio beside its text steps 1px down; one inside a `RadioGroup` takes it through
+      // `--field-radio-nudge` (read by `RadioGroupItem`), with no `:has()` in front of it.
       horizontal:
-        "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto [&>:is([role=checkbox],[role=radio]):is(:has(~[data-slot=field-content]),[data-slot=field-content]~*)]:mt-px [&>[data-slot=field-content]_[role=radio],&>[data-slot=field-content]~*_[role=radio]]:mt-px",
+        "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto [&>:is([role=checkbox],[role=radio]):is(:has(~[data-slot=field-content]),[data-slot=field-content]~*)]:mt-px [&>[data-slot=field-content]_[role=radio],&>[data-slot=field-content]~*_[role=radio]]:mt-px has-[>[data-slot=field-content]]:[--field-radio-nudge:1px]",
       responsive:
-        "flex-col *:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:[&>:is([role=checkbox],[role=radio]):is(:has(~[data-slot=field-content]),[data-slot=field-content]~*)]:mt-px @md/field-group:[&>[data-slot=field-content]_[role=radio],&>[data-slot=field-content]~*_[role=radio]]:mt-px",
+        "flex-col *:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:[&>:is([role=checkbox],[role=radio]):is(:has(~[data-slot=field-content]),[data-slot=field-content]~*)]:mt-px @md/field-group:[&>[data-slot=field-content]_[role=radio],&>[data-slot=field-content]~*_[role=radio]]:mt-px @md/field-group:has-[>[data-slot=field-content]]:[--field-radio-nudge:1px]",
     },
   },
   defaultVariants: {
