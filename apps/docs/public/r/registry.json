@@ -4533,7 +4533,7 @@
         "whenToUse": "When a list, table, or panel has no content — communicate the zero state and offer the next action.",
         "whenNotToUse": "While loading (skeleton/spinner) or for transient post-action feedback (toast).",
         "version": "0.221.0",
-        "integrity": "sha256-CXVfeL6dtR4S/TtZ8NhdC++kTGCmOzhMbz/raz5FWRg="
+        "integrity": "sha256-YJCs15JvxH708MIEoIi9sh4vHKuMXzasM5o2vCtGPYk="
       }
     },
     {
@@ -18102,7 +18102,7 @@
         "whenToUse": "A text control that needs an affordance on the same surface — a search icon, a currency prefix, a reveal button, a character counter.",
         "whenNotToUse": "A control whose affordance belongs outside the field — use a Field description or a ButtonGroup.",
         "version": "0.222.0",
-        "integrity": "sha256-G+jzljIn0Iw80och2BBnjsDMIAWmGEBBKBlEQqM7108="
+        "integrity": "sha256-dyMDUnPMdZK70IOBFPgqiqCCK1aSF9JsaTs3+rE0v+w="
       }
     },
     {
@@ -20771,7 +20771,7 @@
         "whenToUse": "User-orderable single lists and tile grids — settings sections, pipeline stages, attribute values with locked built-ins, editable rows with inline actions, ordered product photos and attachments — where the host persists (and may refuse) the order.",
         "whenNotToUse": "Cross-container card movement (board), selectable data tables (DataList — never mix selection with reordering), or read-only lists (ItemGroup).",
         "version": "0.221.0",
-        "integrity": "sha256-QzPFuCF8NIb5UxQc/2csA59NNbF9g3dGwlkPe2xHpHY="
+        "integrity": "sha256-qe7u1MDgwJ4K5ytXUQEKxvy9Fab5JpJCm1Sj8pPxRbA="
       }
     },
     {

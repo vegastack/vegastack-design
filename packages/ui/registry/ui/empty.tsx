@@ -1,4 +1,4 @@
-// @vegastack empty@0.221.0 sha256-CXVfeL6dtR4S/TtZ8NhdC++kTGCmOzhMbz/raz5FWRg=
+// @vegastack empty@0.221.0 sha256-YJCs15JvxH708MIEoIi9sh4vHKuMXzasM5o2vCtGPYk=
 
 "use client";
 
@@ -184,7 +184,7 @@ function Empty({
         "flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-5 rounded-card border-dashed p-6 text-center text-balance",
         // An empty state always shows an icon: the default one stands down when the
         // composition brings its own `EmptyMedia`.
-        "has-[[data-slot=empty-icon]:not([data-default])]:[&>[data-default]]:hidden",
+        "[&>[data-default]:has(~[data-slot=empty-icon],~*_[data-slot=empty-icon])]:hidden",
         // The compact size for a small inline empty — "No tasks yet" inside a card.
         "data-[size=sm]:gap-3 data-[size=sm]:rounded-block data-[size=sm]:p-4 data-[size=sm]:[&_[data-slot=empty-icon]]:mb-0 data-[size=sm]:[&_[data-slot=empty-icon][data-variant=icon]]:size-10 data-[size=sm]:[&_[data-slot=empty-icon][data-variant=icon]_svg]:size-5",
         className,
