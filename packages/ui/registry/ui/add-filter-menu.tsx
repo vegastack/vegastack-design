@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.224.0 sha256-6x3k/Ps/0aazU/5kTfkSCnmFDv4XKzgMwG2n+/IQlN4=
+// @vegastack add-filter-menu@0.224.0 sha256-irm4utJcg3DLRJy2eI51aGht+ZN9WK4PnGJHGYGpd0M=
 
 "use client";
 
@@ -961,6 +961,9 @@ export interface FilterPageHeadProps {
  * `FilterPageHead` — a value page's head where there is no page to go back to (a `FilterChip`'s
  * menu): + Filter's field-page head without the ‹ — the field's name, and is / is not at its end.
  * A sub-page a `FilterValueList` opens under it takes its place, with its own ‹.
+ *
+ * @example
+ * <FilterPageHead label="Status" operators={[{ value: "is", label: "is" }]} operator="is" />
  */
 export function FilterPageHead({
   label,
