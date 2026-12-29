@@ -14,7 +14,7 @@
       <path d="M70 36v-6h20v6" />
       <path d="M56 40l5 60h38l5-60" />
       <path d="M72 52v36M80 52v36M88 52v36" />
-      <path d="M118 24l4 8M126 20l-2 9M112 30l9 2" />
+      <path d="M118 24l4 8M126 20l-2 9M112 30l9 2" data-move="" />
     </g>
   </g>
 </svg>

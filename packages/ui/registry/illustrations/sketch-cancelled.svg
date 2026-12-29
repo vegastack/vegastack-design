@@ -13,7 +13,7 @@
       <path d="M52 22h48v76H52z" />
       <path d="M52 22l24 8v76l-24-8" />
       <circle cx="70" cy="62" r="2" />
-      <path d="M110 60h18M122 54l6 6-6 6" />
+      <path d="M110 60h18M122 54l6 6-6 6" data-move="" />
     </g>
   </g>
 </svg>

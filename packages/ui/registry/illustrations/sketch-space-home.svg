@@ -14,9 +14,9 @@
       <path d="M46 50v52h68V50" />
       <path d="M72 102V80h16v22" />
       <path d="M56 64h10v10H56zM94 64h10v10H94z" />
-      <circle cx="24" cy="80" r="6" />
+      <circle cx="24" cy="80" r="6" data-move="" />
       <circle cx="136" cy="80" r="6" />
-      <path d="M14 102c0-7 4.5-12 10-12s10 5 10 12" />
+      <path d="M14 102c0-7 4.5-12 10-12s10 5 10 12" data-move="" />
       <path d="M126 102c0-7 4.5-12 10-12s10 5 10 12" />
       <path d="M10 106h140" />
     </g>

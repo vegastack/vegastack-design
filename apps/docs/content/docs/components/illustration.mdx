@@ -59,6 +59,18 @@ drawing can fill half a page; below it the line thins in step. If your own CSS s
   file="components/preview/illustration.tsx"
 />
 
+### Moving now and then
+
+A sketch moves one object a moment after it appears and twice more about ten seconds apart, then
+rests: the plane over the inbox bobs, the flag lifts, the last tick is made. Reduced motion keeps it at
+rest. Pass `still` where several drawings share a view, such as a picker's tiles. Check-in and thread
+drawings stand still.
+
+```tsx
+<Illustration name="sketch-inbox" />;
+<Illustration name="sketch-inbox" still />;
+```
+
 ### Drawing itself on
 
 `animate="draw"` uncovers the drawing once, from its start edge, over `duration-draw` (800ms); then it
@@ -83,8 +95,8 @@ shows, or goes, at once.
 
 - Every drawing is decorative (`aria-hidden`): the empty state's title and description, or the
   message, say what it shows.
-- Still by default. `animate` runs once, keeps the drawing's size
-  and stays `aria-hidden`.
+- A sketch's movement is small, plays three times after it appears and then stops (WCAG 2.2.2), and
+  never under reduced motion. `animate` runs once, keeps the drawing's size and stays `aria-hidden`.
 
 <StatesTested name="illustration" />
 

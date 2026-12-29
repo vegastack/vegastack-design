@@ -11,7 +11,7 @@
     </g>
     <g data-layer="ink" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
       <rect x="44" y="36" width="34" height="34" rx="8" />
-      <rect x="84" y="36" width="34" height="34" rx="17" />
+      <rect x="84" y="36" width="34" height="34" rx="17" data-move="" />
       <rect x="44" y="76" width="34" height="20" rx="6" />
       <path d="M84 86h34" />
     </g>

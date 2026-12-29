@@ -28613,7 +28613,7 @@
         "whenToUse": "A person choosing the drawing of a page they write: a form's thank-you page, a start page.",
         "whenNotToUse": "Our own empty and error states — Empty with its `art`; a space's or project's mark — PlaceIconPicker; a photo — Cover.",
         "version": "0.223.1",
-        "integrity": "sha256-H9ABleQb6mSciAfubd0MJxo8wuqbx0MpjY3+ebsSSzU="
+        "integrity": "sha256-q1Ay9hyDh4WO87ik15dCHeUJmHNBImZQ3EF1PQnqM1E="
       }
     },
     {
@@ -29115,7 +29115,7 @@
         "whenToUse": "An empty state's art (a sketch), a check-in card's drawing, the line art that opens an agent's brief, result or question.",
         "whenNotToUse": "An icon (lucide), a logo (Logo), a hero ground or card texture (HeroSurface, Card pattern), a person (PersonAvatar).",
         "version": "0.223.1",
-        "integrity": "sha256-2KlxUZMIOab609F8P8AkGvSRPk0zfK5hryEBji/0Wuc="
+        "integrity": "sha256-yBbJUZdb9hgtqjwLWSV583H0vowV1c0Ug4aSkNgEOao="
       }
     },
     {

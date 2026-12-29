@@ -11,7 +11,7 @@
     </g>
     <g data-layer="ink" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
       <path d="M36 96h88M40 90l20-30 20 12 20-26 20 10" />
-      <path d="M110 44l10-6v12" />
+      <path d="M110 44l10-6v12" data-move="" />
       <circle cx="60" cy="60" r="3" />
       <circle cx="80" cy="72" r="3" />
     </g>
