@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.222.0 sha256-8+KyodKf9toMN2FXU1R/JHqaIzDxsNlS9EbxutYOeuc=
+// @vegastack filter-row@0.222.0 sha256-17S5cx7FoObJJdAoNggTtPjn7A1NTFDg+YkcV7JQFSw=
 
 "use client";
 
@@ -10,8 +10,10 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
+  Compass,
   Link,
   Plus,
+  RefreshCw,
   Sparkles,
   Undo2,
   UserRound,
@@ -181,6 +183,23 @@ export interface FilterRowSaveView {
    * @default undefined
    */
   onReset?: () => void;
+  /**
+   * For a list whose views are saved by name: the open view, to save these changes into it.
+   * `Update "<name>"` then stands first in the menu.
+   * @default undefined
+   */
+  update?: {
+    /** The open view's name, as its tab reads. */
+    name: string;
+    /** Save the changes into that view. A promise holds the button busy, as `onSave`'s does. */
+    onUpdate: () => void | Promise<unknown>;
+  };
+  /**
+   * Save the view into a space (the host asks which one): "Save to a space…" after
+   * "Save as personal view".
+   * @default undefined
+   */
+  onSaveToSpace?: () => void;
 }
 
 /** The words `FilterRow` shows. */
@@ -195,6 +214,10 @@ export interface FilterRowLabels {
   saveForEveryone: string;
   /** Save as a view of the reader's own. */
   savePersonal: string;
+  /** Save into the open view, by its name (`saveView.update`). */
+  update: (name: string) => string;
+  /** Save into a space (`saveView.onSaveToSpace`). */
+  saveToSpace: string;
   /** Copy a link to the view. */
   copyLink: string;
   /** Put the view back as saved. */
@@ -219,6 +242,8 @@ const DEFAULT_LABELS: FilterRowLabels = {
   saveView: "Save view",
   saveForEveryone: "Save for everyone",
   savePersonal: "Save as personal view",
+  update: (name) => `Update "${name}"`,
+  saveToSpace: "Save to a space…",
   copyLink: "Copy link",
   reset: "Reset",
   more: (count) => `+${count}`,
@@ -742,9 +767,7 @@ function FilterRowSaveViewMenu({
       live.current = false;
     };
   }, []);
-  const save = (audience: "everyone" | "personal") => {
-    setOpen(false);
-    const done = saveView.onSave(audience);
+  const hold = (done: void | Promise<unknown>) => {
     if (!(done instanceof Promise)) return;
     setBusy(true);
     void done
@@ -753,6 +776,10 @@ function FilterRowSaveViewMenu({
         if (live.current) setBusy(false);
       });
   };
+  const save = (audience: "everyone" | "personal") => {
+    setOpen(false);
+    hold(saveView.onSave(audience));
+  };
   const entries: {
     id: string;
     label: string;
@@ -760,6 +787,20 @@ function FilterRowSaveViewMenu({
     onSelect: () => void;
     group: 0 | 1;
   }[] = [
+    ...(saveView.update
+      ? [
+          {
+            id: "update",
+            label: labels.update(saveView.update.name),
+            icon: <RefreshCw aria-hidden />,
+            onSelect: () => {
+              setOpen(false);
+              hold(saveView.update?.onUpdate());
+            },
+            group: 0 as const,
+          },
+        ]
+      : []),
     ...(saveView.canSaveForEveryone === false
       ? []
       : [
@@ -778,6 +819,20 @@ function FilterRowSaveViewMenu({
       onSelect: () => save("personal"),
       group: 0,
     },
+    ...(saveView.onSaveToSpace
+      ? [
+          {
+            id: "save-to-space",
+            label: labels.saveToSpace,
+            icon: <Compass aria-hidden />,
+            onSelect: () => {
+              setOpen(false);
+              saveView.onSaveToSpace?.();
+            },
+            group: 0 as const,
+          },
+        ]
+      : []),
     ...(saveView.onCopyLink
       ? [
           {
@@ -1657,6 +1712,8 @@ export function ListFacet<Item, Multiple extends boolean | undefined = false>({
           // A short list is as wide as its words; one that is searched keeps a width, so it stays
           // still while it is filtered.
           contentClassName={searches ? "min-w-56" : "w-max min-w-40 max-w-80"}
+          // A short list opens below its chip, as a searched one does: the chip says what is set.
+          alignItemWithTrigger={false}
           data-slot="list-facet-select"
         />
         {ai ? <FacetAiMark /> : null}

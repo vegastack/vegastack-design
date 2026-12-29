@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.222.0 sha256-DU13iB7mQlD5/Kf+idGjMeHHahrt5Iqu39UOcvaYs7g=
+// @vegastack searchable-select@0.222.0 sha256-hb8CsLZSb76RP/3C5w0XHcHCrVUM5ejlbo2B34w80D8=
 
 "use client";
 
@@ -395,6 +395,13 @@ export interface SearchableSelectProps<
    * @default 6
    */
   contentSideOffset?: number;
+  /**
+   * A short list without a search field (a plain `Select`) opens over its trigger, its chosen
+   * option on the trigger's line. `false` opens it below the trigger, from its start edge, so the
+   * trigger stays in sight: for a chip whose words are the filter.
+   * @default true
+   */
+  alignItemWithTrigger?: boolean;
   /** Open state of the panel (controlled).
    * @default undefined
    */
@@ -607,6 +614,7 @@ export function SearchableSelect<
   wrap = false,
   contentClassName,
   contentSideOffset,
+  alignItemWithTrigger = true,
   open,
   onOpenChange,
   inline: inlineProp = false,
@@ -1884,6 +1892,13 @@ export function SearchableSelect<
           </PlainSelectTrigger>
           <PlainSelectContent
             className={contentClassName}
+            {...(alignItemWithTrigger
+              ? null
+              : {
+                  alignItemWithTrigger: false,
+                  align: "start" as const,
+                  sideOffset: contentSideOffset ?? 6,
+                })}
             emptyLabel={emptyMessage}
             // Select's own status, beside the listbox and announced: skeleton rows while the
             // first rows load, the reason and Try again after a failure (API-38).

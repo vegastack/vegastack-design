@@ -90,6 +90,15 @@ export function filterRow(): ReactNode {
           </>
         }
         chips={chips}
+        // A list whose views are saved by name: Update the open one, or save it to a space.
+        saveView={{
+          changed: chips.length > 0,
+          onSave: () => {},
+          update: { name: "Downlights", onUpdate: () => {} },
+          onSaveToSpace: () => {},
+          onCopyLink: () => {},
+          onReset: () => {},
+        }}
         onClear={() => {
           setStatus([]);
           setDue(null);
