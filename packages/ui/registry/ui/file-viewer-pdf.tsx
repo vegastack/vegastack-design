@@ -14,6 +14,7 @@ import {
   useFileFind,
   useFindPaint,
   type FileMatch,
+  type FindSeed,
 } from "@/components/ui/file-viewer-find";
 import {
   FindAction,
@@ -66,6 +67,16 @@ export interface FileViewerPdfProps {
   turns?: boolean;
   /** Called with the page count, once it is known. @default undefined */
   onPages?: (count: number) => void;
+  /**
+   * The page it opens at, from 1, already in place on the first frame; past the end, the last.
+   * @default 1
+   */
+  startAt?: number | null;
+  /**
+   * Words Find opens with, landing on their first match on the page it opens at, or on none when
+   * that page doesn't hold them. @default undefined
+   */
+  find?: string | null;
 }
 
 /**
@@ -140,14 +151,17 @@ type PageLink = {
 type TextContent = Awaited<
   ReturnType<Awaited<ReturnType<PDFDocumentProxy["getPage"]>>["getTextContent"]>
 >;
-/** A page's words as one string, with where each of pdf.js's text items starts in it. */
+/**
+ * A page's words as one string, with where each of pdf.js's text items starts in it. A line ends
+ * in a line break, so find can join a word a hyphen splits over two lines.
+ */
 function pageTextOf(content: TextContent): { text: string; starts: number[] } {
   let text = "";
   const starts: number[] = [];
   for (const item of content.items) {
     if (!("str" in item)) continue;
     starts.push(text.length);
-    text += item.str + (item.hasEOL ? " " : "");
+    text += item.str + (item.hasEOL ? "\n" : "");
   }
   return { text, starts };
 }
@@ -256,12 +270,13 @@ export function usePdf(
 
 /**
  * Find over a PDF's words, page by page from the first: the find, and its matches on each page
- * (from 1). `startAt` is the page the reader is on, from 0.
+ * (from 1). `startAt` is the page the reader is on, from 0; `seed` the words it opens with.
  */
 export function usePdfFind(
   pdf: PDFDocumentProxy,
   startAt: () => number,
   findRef: React.RefObject<(() => void) | null>,
+  seed?: FindSeed,
 ) {
   // Each page's words, read once for find. Only the words: where they sit is read again by the page
   // that draws them, so a long file's find doesn't keep every page.
@@ -301,7 +316,7 @@ export function usePdfFind(
     },
     [pdf],
   );
-  const find = useFileFind(search, startAt);
+  const find = useFileFind(search, startAt, seed);
   const { show } = find;
   React.useEffect(() => {
     findRef.current = show;
@@ -380,6 +395,8 @@ export function FileViewerPdf({
   loading,
   turns = true,
   onPages,
+  startAt,
+  find,
 }: FileViewerPdfProps) {
   const { doc, prompt, reopen } = usePdf(src, onError);
   const count = doc?.pdf.numPages;
@@ -393,8 +410,12 @@ export function FileViewerPdf({
   if (!doc) return prompt ?? <div className="absolute inset-0">{loading}</div>;
   return (
     <PdfPages
+      // A new place or new words open the pages afresh there; the document stays open.
+      key={`${startAt ?? 1}:${find ?? ""}`}
       doc={doc}
       name={name}
+      startAt={startAt ?? 1}
+      find={find}
       zoomRef={zoomRef}
       findRef={findRef}
       onReopen={reopen}
@@ -414,7 +435,8 @@ export function PdfPages({
   doc,
   name,
   counts = "Page",
-  startAt = 1,
+  startAt: askedAt = 1,
+  find: seedWords,
   zoomRef,
   findRef,
   onReopen,
@@ -426,8 +448,10 @@ export function PdfPages({
   name: string;
   /** What a page is called. */
   counts?: "Page" | "Slide";
-  /** The page it opens at, from 1. */
+  /** The page it opens at, from 1; past the end, the last. Read when it mounts. */
   startAt?: number;
+  /** Words Find opens with, on the page it opens at. Read when it mounts. */
+  find?: string | null;
   zoomRef: FileViewerPdfProps["zoomRef"];
   findRef: FileViewerPdfProps["findRef"];
   /** A page didn't arrive and the reader asked for it again. */
@@ -440,6 +464,7 @@ export function PdfPages({
 }) {
   const { pdf, first: firstSize } = doc;
   const count = pdf.numPages;
+  const startAt = Math.min(count, Math.max(1, Math.floor(askedAt) || 1));
   // Pages that aren't page 1's size, by number, once each is read.
   const [sizes, setSizes] = React.useState<ReadonlyMap<number, PageSize>>(
     () => new Map(),
@@ -576,7 +601,10 @@ export function PdfPages({
 
   const near = (number: number) =>
     number >= view.first - OVERSCAN && number <= view.last + OVERSCAN;
-  const { find, byPage, match } = usePdfFind(pdf, () => page - 1, findRef);
+  const { find, byPage, match } = usePdfFind(pdf, () => page - 1, findRef, {
+    words: seedWords,
+    at: startAt - 1,
+  });
 
   // The find's match: its page scrolls near first, then the page brings the words into view.
   const shown = React.useRef<FileMatch | null>(null);
@@ -635,7 +663,11 @@ export function PdfPages({
           </div>
         ) : null}
       </div>
-      <FileViewerFindBar find={find} stage={scrollerRef} />
+      <FileViewerFindBar
+        find={find}
+        stage={scrollerRef}
+        unit={counts === "Slide" ? "slide" : "page"}
+      />
       <StageActions>
         <FindAction find={find} />
       </StageActions>

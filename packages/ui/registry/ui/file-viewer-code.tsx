@@ -211,6 +211,11 @@ export interface FileViewerCodeProps {
   truncated?: boolean;
   /** The viewer's find command slot: ⌘/Ctrl+F calls it. */
   findRef: React.RefObject<(() => void) | null>;
+  /**
+   * Words Find opens with, on their first match from the top. Read when it mounts.
+   * @default undefined
+   */
+  find?: string | null;
   /** The viewer's sheet around the text, with the stage's own bars over it. */
   renderSheet: (sheet: {
     scrollerRef: React.RefObject<HTMLDivElement | null>;
@@ -232,6 +237,7 @@ export function FileViewerCode({
   contentType,
   truncated = false,
   findRef,
+  find: seedWords,
   renderSheet,
 }: FileViewerCodeProps) {
   const kind = fileKindOf(contentType, name);
@@ -279,19 +285,23 @@ export function FileViewerCode({
     },
     [lines],
   );
-  const find = useFileFind(search, () => {
-    // The first line in view.
-    const top = scrollerRef.current?.getBoundingClientRect().top ?? 0;
-    const blocks = [...(blocksRef.current?.children ?? [])];
-    const block = blocks.findIndex(
-      (each) => each.getBoundingClientRect().bottom > top,
-    );
-    if (block < 0) return 0;
-    const line = [...blocks[block]!.children].findIndex(
-      (each) => each.getBoundingClientRect().bottom > top,
-    );
-    return block * BLOCK + Math.max(0, line);
-  });
+  const find = useFileFind(
+    search,
+    () => {
+      // The first line in view.
+      const top = scrollerRef.current?.getBoundingClientRect().top ?? 0;
+      const blocks = [...(blocksRef.current?.children ?? [])];
+      const block = blocks.findIndex(
+        (each) => each.getBoundingClientRect().bottom > top,
+      );
+      if (block < 0) return 0;
+      const line = [...blocks[block]!.children].findIndex(
+        (each) => each.getBoundingClientRect().bottom > top,
+      );
+      return block * BLOCK + Math.max(0, line);
+    },
+    { words: seedWords },
+  );
   const { show, open, matches, current } = find;
 
   // The blocks to build, of a long file: those near the view, and the one the find is on.
