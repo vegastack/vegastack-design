@@ -2311,7 +2311,7 @@
         "whenToUse": "An editor too big for its cell (a long text, a picker, a date) that should open over the cell and keep the cell's own face visible; DataGrid uses it for `editing=\"floating\"`.",
         "whenNotToUse": "A pop-up that is not tied to a cell (Popover), or an editor that fits the cell (EditableCell inline).",
         "version": "0.222.0",
-        "integrity": "sha256-wCPI9DlFxUHCV2xs+gisU0Cw2jy1+ja2dgx9iYPKuJQ="
+        "integrity": "sha256-v06dROT4WnWbeeIRm8rchjOaUBFqgrFUFZoQHHj1stc="
       }
     },
     {
@@ -2841,7 +2841,7 @@
         "whenToUse": "The filters a ListToolbar's Filter tool opens: facets, applied chips, the AI note.",
         "whenNotToUse": "A single search box, or a condition builder (FilterBuilder in a dialog).",
         "version": "0.222.0",
-        "integrity": "sha256-8+KyodKf9toMN2FXU1R/JHqaIzDxsNlS9EbxutYOeuc="
+        "integrity": "sha256-17S5cx7FoObJJdAoNggTtPjn7A1NTFDg+YkcV7JQFSw="
       }
     },
     {
@@ -4638,7 +4638,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.221.0",
-        "integrity": "sha256-yNpXgJfqLUmTpaCHJCHMulpkviVJYQmTHrp8iqT4Ltw="
+        "integrity": "sha256-aWTXJbfXUfRSa0IY2+TTBBIyqHE6A4ta8Ucd102uYfc="
       }
     },
     {
@@ -20206,7 +20206,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.222.0",
-        "integrity": "sha256-DU13iB7mQlD5/Kf+idGjMeHHahrt5Iqu39UOcvaYs7g="
+        "integrity": "sha256-hb8CsLZSb76RP/3C5w0XHcHCrVUM5ejlbo2B34w80D8="
       }
     },
     {
