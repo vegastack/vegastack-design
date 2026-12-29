@@ -2,7 +2,7 @@
 "@vegastack/ui": minor
 ---
 
-Tables, as drawn: filters, cells, views and phone sheets
+🔧 Tables, as drawn: filters, cells, views and phone sheets
 
 - `FieldCellDisplay`: a several-choice cell shows every choice that fits again once its column widens or its editor closes ("Lobby | Terrace", no longer "Lobby +1"). A hover's × lies over a value already cut instead of cutting it further.
 - `AddFilterMenu`, `FilterValueList`, `FieldPickList`: ten whole rows, then the list scrolls (a section's hairline counted); Back from a value page selects the words searched for; on touch no row looks chosen until the arrow keys move.
