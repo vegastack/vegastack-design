@@ -826,6 +826,25 @@ const PIPELINE: BoardColumn<PipelineDeal>[] = [
     ],
   },
   { id: "negotiation", title: "Negotiation", items: [] },
+  // Won and Lost start folded: the lane's dot, its name, and its month under it (lsBoard).
+  {
+    id: "won",
+    title: "Won",
+    icon: stageIcon("won", "Won"),
+    items: [],
+    count: 0,
+    collapsedSummary: "7 in January",
+    defaultCollapsed: true,
+  },
+  {
+    id: "lost",
+    title: "Lost",
+    icon: stageIcon("lost", "Lost"),
+    items: [],
+    count: 0,
+    collapsedSummary: "3 in January",
+    defaultCollapsed: true,
+  },
 ];
 
 /** Plain lanes with totals, a quiet lane before them, and a card that waits on a person. */

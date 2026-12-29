@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.223.1 sha256-854cJft//XaVTIDuyX1+HLcVZWLl+8EnRrjJ9b00tlU=
+// @vegastack filter-row@0.223.1 sha256-yAx1vruyfEueE6Xf2XWFYWszWBradpI29NeXimpxpm4=
 
 "use client";
 
@@ -596,6 +596,8 @@ export function FilterRow({
       ai={chip.source === "ai"}
       editor={chip.editor}
       editorHead={chip.editorHead}
+      // On a phone the row's chips stand as tall as Save view beside them (set390: 32px).
+      className={phone ? "min-h-8" : undefined}
       onRemove={removing(index, chip.onRemove)}
     />
   );
@@ -616,6 +618,7 @@ export function FilterRow({
         }
         label={<span className="text-foreground">{sort.label}</span>}
         editor={sort.editor}
+        className={phone ? "min-h-8" : undefined}
         removeLabel={labels.removeSort(name)}
         onRemove={removing(chips.length + index, sort.onRemove)}
       />

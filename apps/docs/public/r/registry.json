@@ -1417,7 +1417,7 @@
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
         "version": "0.223.1",
-        "integrity": "sha256-OI4AXE9kpKqRUPtAbjSZnlCkv/A47Z1lCAo4p7uaSyo="
+        "integrity": "sha256-vpqp/0Q+GkHuGU+gjHfiMAPCShJNhiLeKiTDpZovnr0="
       }
     },
     {
@@ -2842,7 +2842,7 @@
         "whenToUse": "The filters a ListToolbar's Filter tool opens: facets, applied chips, the AI note.",
         "whenNotToUse": "A single search box, or a condition builder (FilterBuilder in a dialog).",
         "version": "0.223.1",
-        "integrity": "sha256-854cJft//XaVTIDuyX1+HLcVZWLl+8EnRrjJ9b00tlU="
+        "integrity": "sha256-yAx1vruyfEueE6Xf2XWFYWszWBradpI29NeXimpxpm4="
       }
     },
     {
@@ -2879,7 +2879,7 @@
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
         "version": "0.224.0",
-        "integrity": "sha256-6JBZQNdsYmcN76wi5cQWsRJT08FsDH7Qps+afnWAxVo="
+        "integrity": "sha256-6x3k/Ps/0aazU/5kTfkSCnmFDv4XKzgMwG2n+/IQlN4="
       }
     },
     {

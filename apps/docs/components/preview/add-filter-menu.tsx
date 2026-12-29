@@ -272,7 +272,8 @@ function DueValues({
       options={DUE_PRESETS}
       extra={[
         {
-          value: "pick",
+          // The picked date is this row's value, so the list opens on it, checked.
+          value: picked ?? "pick",
           label: picked ? dayLabel(picked) : "Choose a date…",
           icon: <CalendarDays />,
           page: {
@@ -519,76 +520,91 @@ const SUPPLIERS = [
 ];
 
 /** A server's search, slower for short words: each answer keeps its request number, and only the
- *  newest is shown, so an old answer that comes late never replaces a newer one. */
-function useSupplierSearch() {
-  const [query, setQuery] = React.useState("");
+ *  newest is shown, so an old answer that comes late never replaces a newer one. `offline` fails
+ *  every search, as a lost connection does. */
+function useSupplierSearch(offline = false) {
   const [answer, setAnswer] = React.useState<{
     options: string[];
     loading: boolean;
-  }>({
-    options: SUPPLIERS.slice(0, 10),
-    loading: false,
-  });
+    failed: boolean;
+  }>({ options: SUPPLIERS.slice(0, 10), loading: false, failed: false });
   const latest = React.useRef(0);
-  const search = (words: string) => {
-    setQuery(words);
+  const words = React.useRef("");
+  const search = (next: string) => {
+    words.current = next;
     const request = ++latest.current;
-    setAnswer((a) => ({ ...a, loading: true }));
-    const needle = words.trim().toLowerCase();
+    setAnswer((a) => ({ ...a, loading: true, failed: false }));
+    const needle = next.trim().toLowerCase();
     window.setTimeout(
       () => {
         if (request !== latest.current) return;
-        setAnswer({
-          options: SUPPLIERS.filter((s) =>
-            s.toLowerCase().includes(needle),
-          ).slice(0, 10),
-          loading: false,
-        });
+        setAnswer(
+          offline
+            ? { options: [], loading: false, failed: true }
+            : {
+                options: SUPPLIERS.filter((s) =>
+                  s.toLowerCase().includes(needle),
+                ).slice(0, 10),
+                loading: false,
+                failed: false,
+              },
+        );
       },
       needle.length < 3 ? 900 : 300,
     );
   };
-  return { query, answer, search };
+  return { answer, search, retry: () => search(words.current) };
 }
 
-/** A value list the server searches (`onQueryChange`), with a row that stays (`keep`). */
-export function addFilterMenuServerSearch(): ReactNode {
+function SupplierValues({ offline = false }: { offline?: boolean }) {
   const [chosen, setChosen] = React.useState<string[]>([]);
-  const { answer, search } = useSupplierSearch();
-  const fields: AddFilterField[] = [
+  const { answer, search, retry } = useSupplierSearch(offline);
+  return (
+    <FilterValueList
+      value={chosen}
+      onValueChange={setChosen}
+      searchable
+      onQueryChange={search}
+      loading={answer.loading}
+      error={answer.failed ? "Couldn't search suppliers" : undefined}
+      onRetry={retry}
+      options={answer.options.map((name) => ({ value: name, label: name }))}
+      extra={[
+        {
+          value: "find",
+          label: "Find another supplier…",
+          icon: <Search />,
+          keep: true,
+          onSelect: () => {},
+        },
+      ]}
+    />
+  );
+}
+
+/** A value list the server searches (`onQueryChange`), with a row that stays (`keep`), and the
+ *  same list when the search fails. */
+export function addFilterMenuServerSearch(): ReactNode {
+  const supplier = (offline: boolean): AddFilterField[] => [
     {
       key: "supplier",
       label: "Supplier",
       icon: <Type />,
-      summary: chosen.length ? `${chosen.length} selected` : undefined,
       operators: [
         { value: "is", label: "is" },
         { value: "is-not", label: "is not" },
       ],
-      editor: (
-        <FilterValueList
-          value={chosen}
-          onValueChange={setChosen}
-          searchable
-          onQueryChange={search}
-          loading={answer.loading}
-          options={answer.options.map((name) => ({ value: name, label: name }))}
-          extra={[
-            {
-              value: "find",
-              label: "Find another supplier…",
-              icon: <Search />,
-              keep: true,
-              onSelect: () => {},
-            },
-          ]}
-        />
-      ),
+      editor: <SupplierValues offline={offline} />,
     },
   ];
   return (
-    <Wrapper>
-      <AddFilterMenu fields={fields} onPick={() => {}} />
+    <Wrapper className="gap-3">
+      <AddFilterMenu fields={supplier(false)} onPick={() => {}} />
+      <AddFilterMenu
+        fields={supplier(true)}
+        onPick={() => {}}
+        trigger={<Button variant="outline">Filter · search fails</Button>}
+      />
     </Wrapper>
   );
 }

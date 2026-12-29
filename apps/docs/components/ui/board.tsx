@@ -1,17 +1,11 @@
-// @vegastack board@0.223.1 sha256-OI4AXE9kpKqRUPtAbjSZnlCkv/A47Z1lCAo4p7uaSyo=
+// @vegastack board@0.223.1 sha256-vpqp/0Q+GkHuGU+gjHfiMAPCShJNhiLeKiTDpZovnr0=
 
 "use client";
 
 import * as React from "react";
 import { AppLink } from "@/components/ui/link-provider";
 import { flushSync } from "react-dom";
-import {
-  Ellipsis,
-  EyeOff,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Plus,
-} from "lucide-react";
+import { Ellipsis, EyeOff, PanelLeftClose, Plus } from "lucide-react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cn, mergeRefs } from "@vegastack/design";
@@ -131,6 +125,11 @@ export interface BoardColumn<T> {
    * @default undefined
    */
   total?: React.ReactNode;
+  /**
+   * The folded lane's small line under its name ("7 in January"), in place of its count.
+   * @default the lane's count
+   */
+  collapsedSummary?: React.ReactNode;
   /**
    * A lane that asks for less attention: its header is muted.
    * @default false
@@ -1990,10 +1989,6 @@ export function Board<T>({
                 // the page, where its static x would widen the page's scroll area.
                 className="relative h-full min-h-48 w-10 shrink-0 flex-col max-md:snap-start items-center justify-start gap-2 rounded-card border border-dashed border-border px-1 py-3 state-layer data-drop-over:bg-state-selected"
               >
-                <PanelLeftOpen
-                  aria-hidden="true"
-                  data-slot="board-column-expand-icon"
-                />
                 {column.icon != null ? (
                   <span
                     aria-hidden="true"
@@ -2003,21 +1998,31 @@ export function Board<T>({
                     {column.icon}
                   </span>
                 ) : null}
-                {countPending ? null : (
-                  <span
-                    aria-hidden="true"
-                    data-slot="board-column-count"
-                    className="text-xs text-muted-foreground tabular-nums"
-                  >
-                    {formatCount(count)}
-                  </span>
-                )}
+                {/* The lane's dot, then its name from the top, then its small line under it (lsBoard):
+                    one vertical run, read top to bottom. */}
                 <span
                   aria-hidden="true"
                   data-slot="board-column-collapsed-title"
-                  className="min-h-0 flex-1 [writing-mode:vertical-rl] text-xs font-medium text-muted-foreground"
+                  className="flex min-h-0 flex-1 items-start gap-2 [writing-mode:vertical-rl]"
                 >
-                  {column.title}
+                  <span className="text-sm font-medium text-foreground">
+                    {column.title}
+                  </span>
+                  {column.collapsedSummary != null ? (
+                    <span
+                      data-slot="board-column-collapsed-summary"
+                      className="min-h-0 truncate text-xs text-muted-foreground"
+                    >
+                      {column.collapsedSummary}
+                    </span>
+                  ) : countPending ? null : (
+                    <span
+                      data-slot="board-column-count"
+                      className="text-xs text-muted-foreground tabular-nums"
+                    >
+                      {formatCount(count)}
+                    </span>
+                  )}
                 </span>
                 <span className="sr-only">
                   {readOnly

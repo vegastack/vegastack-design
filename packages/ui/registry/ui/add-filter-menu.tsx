@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.224.0 sha256-6JBZQNdsYmcN76wi5cQWsRJT08FsDH7Qps+afnWAxVo=
+// @vegastack add-filter-menu@0.224.0 sha256-6x3k/Ps/0aazU/5kTfkSCnmFDv4XKzgMwG2n+/IQlN4=
 
 "use client";
 
@@ -1023,7 +1023,8 @@ export interface FilterValueOption {
   /**
    * A page instead of a value ("Choose a date…" opens the calendar): choosing the row opens it in
    * the same panel, headed "‹ title" (a phone sheet's next page). Back and Escape return to the
-   * row. A function gets `back`, to return once a choice is made.
+   * row. A function gets `back`, to return once a choice is made. While `value` holds the row's
+   * own `value` (give it the picked date's) the row reads as the choice, with the check.
    * @default undefined
    */
   page?: {
@@ -1225,7 +1226,8 @@ export function FilterValueList({
 
   // One sub-page at most (an option's `page`), in place of the search and the rows.
   const [sub, setSub] = React.useState<FilterValueOption | null>(null);
-  const opener = React.useRef<string | null>(null);
+  // The row that opened it, by place: its value may change with the choice made there.
+  const opener = React.useRef(-1);
   const subBodyRef = React.useRef<HTMLDivElement | null>(null);
   const host = React.useContext(FilterSubPageContext);
   const inSheet = useInListToolbarSheet();
@@ -1243,8 +1245,8 @@ export function FilterValueList({
     if (!subUp && !wasUp.current) return;
     wasUp.current = subUp;
     if (!subUp) {
-      const index = rows.findIndex((o) => o.value === opener.current);
-      if (index >= 0) setActive(index);
+      if (opener.current >= 0 && opener.current < rows.length)
+        setActive(opener.current);
     }
     const place = () => {
       if (subUp) {
@@ -1277,7 +1279,7 @@ export function FilterValueList({
     if (!option || busy) return;
     if (option.page) {
       keyed.set();
-      opener.current = option.value;
+      opener.current = rows.indexOf(option);
       setSub(option);
       return;
     }
@@ -1321,7 +1323,11 @@ export function FilterValueList({
 
   const row = (option: FilterValueOption, index: number) => {
     const action = option.onSelect != null || option.page != null;
-    const checked = !action && value.includes(option.value);
+    // A page row is chosen when its value is (the date "Choose a date…" set): it opens on it and
+    // carries the check, as a preset does.
+    const checked =
+      (option.onSelect == null || option.page != null) &&
+      value.includes(option.value);
     return (
       <div
         key={option.value}
@@ -1336,7 +1342,14 @@ export function FilterValueList({
       >
         {multiple && !action ? <CheckMark checked={checked} /> : null}
         {option.icon != null ? (
-          <span className="flex shrink-0 items-center text-muted-foreground">
+          <span
+            className={cn(
+              "flex shrink-0 items-center text-muted-foreground",
+              // In the checkbox's place (an action row of a several-choice list) the glyph takes
+              // the checkbox's 16px box, on touch too, so its words line up with the names above.
+              multiple && action && "size-4 justify-center",
+            )}
+          >
             {option.icon}
           </span>
         ) : null}
@@ -1351,7 +1364,7 @@ export function FilterValueList({
         {!multiple && checked ? (
           <Check aria-hidden className="ms-auto size-4" />
         ) : null}
-        {option.page ? (
+        {option.page && !(!multiple && checked) ? (
           <ChevronRight
             aria-hidden
             className="ms-auto size-4 text-muted-foreground"
