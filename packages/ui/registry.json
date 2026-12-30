@@ -3617,7 +3617,7 @@
       "meta": {
         "whenToUse": "Every form and record editor, and every side panel over a page: a detail or research view, a record peek, a panel the user drags.",
         "whenNotToUse": "A short confirmation or choice (ConfirmDialog, ResponsiveDialog), a quick pick (DropdownMenu, Popover), or a panel docked beside the page with no backdrop (the shell's panel, RecordPanel).",
-        "version": "0.235.0"
+        "version": "0.235.1"
       }
     },
     {

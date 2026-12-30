@@ -1,5 +1,13 @@
 # @vegastack/ui
 
+## 0.235.1
+
+### Patch Changes
+
+- [#1377](https://github.com/vegastack/vegastack-design/pull/1377) [`b9e94f4`](https://github.com/vegastack/vegastack-design/commit/b9e94f42a8d3e8986d109189c2323dd5c2e53fd7) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Drawer: a sheet closed in the same frame its page changed height now finishes closing
+
+  - A closing drawer's height no longer animates. Base UI pins a closing drawer to the last height it measured. A sheet closed in the same frame its page grew or shrank (Done pressed right after Clear on a phone's sort page) animated to that stale height while Base UI measured the animation and pinned it back, frame after frame. Under reduced motion it stayed on screen for seconds, flickering between the two heights, and the keys never went back to the trigger.
+
 ## 0.235.0
 
 ### Minor Changes

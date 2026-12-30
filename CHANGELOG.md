@@ -9,6 +9,21 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.235.1] — December 30, 2026
+
+<!-- assembled from 1 changeset: 07bdd9f97dcb -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.235.0 → 0.235.1.
+
+### 🐛 Fixed
+
+- Drawer: a sheet closed in the same frame its page changed height now finishes closing
+
+  - A closing drawer's height no longer animates. Base UI pins a closing drawer to the last height it measured. A sheet closed in the same frame its page grew or shrank (Done pressed right after Clear on a phone's sort page) animated to that stale height while Base UI measured the animation and pinned it back, frame after frame. Under reduced motion it stayed on screen for seconds, flickering between the two heights, and the keys never went back to the trigger.
+    [`b9e94f4`](https://github.com/VegaStack/vegastack-design/commit/b9e94f4)
+
 ## [0.235.0] — December 30, 2026
 
 <!-- assembled from 1 changeset: 8d3c9bf6db14 -->
