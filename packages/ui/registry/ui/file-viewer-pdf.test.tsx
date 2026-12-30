@@ -161,7 +161,30 @@ test("on a line that saves data, find reads on only when the reader steps past i
 
   await screen.getByRole("button", { name: "Next match" }).click();
   await expect.element(screen.getByText("2 of 2+")).toBeVisible();
+  // Page 6 scrolls into view and draws: it is not read a second time for that.
+  await new Promise((resolve) => setTimeout(resolve, 500));
   expect(pagesAfter3()).toEqual([4, 5, 6]);
+});
+
+// On a phone line the pages either side aren't downloaded behind the page: each draws once the
+// reader scrolls it into view.
+test("on a line that saves data, only the pages in view are drawn", async () => {
+  Object.defineProperty(navigator, "connection", {
+    value: { saveData: true, effectiveType: "4g" },
+    configurable: true,
+  });
+  const screen = await openBrochure();
+  await expect.element(screen.getByText("2 / 8")).toBeVisible();
+  await new Promise((resolve) => setTimeout(resolve, 800));
+  expect(opened.drawn).toEqual([2]);
+
+  const scroller = document.querySelector<HTMLElement>(
+    '[data-slot="file-viewer-pdf"] [role="group"]',
+  )!;
+  const page3 = document.querySelector<HTMLElement>('[data-page-number="3"]')!;
+  scroller.scrollTop = page3.offsetTop - 200;
+  await expect.poll(() => opened.drawn).toContain(3);
+  expect(opened.drawn).not.toContain(4);
 });
 
 test("on a fast line, find counts the rest of the file once the page is drawn", async () => {
