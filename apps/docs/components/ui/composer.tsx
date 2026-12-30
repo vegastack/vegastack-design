@@ -1,4 +1,4 @@
-// @vegastack composer@0.234.0 sha256-b8yn2w6OyXiM9cK+rBWQz1KClpTmgi8ByE1imRYyOXE=
+// @vegastack composer@0.234.0 sha256-k75J/qdkSNy7DpVjVq3nzLTYuOT72a8O98CiG4tZaT0=
 
 "use client";
 
@@ -892,7 +892,7 @@ export function Composer({
   // `line`: the card keeps the resting line's shape while the words fit it. Once they wrap it opens,
   // and stays open until the box is empty again (so it never flickers at the edge of a line).
   const [wrapped, setWrapped] = React.useState(false);
-  if (wrapped && !sendable(body)) setWrapped(false);
+  if (wrapped && resting) setWrapped(false);
   const lined =
     line &&
     !lead &&
@@ -901,20 +901,38 @@ export function Composer({
     !hasAttachments &&
     uploading === 0 &&
     !hearing;
+  // Measured on the text itself, as it changes size: a word that wraps, Enter's empty line, a
+  // narrower column, a late font, a restored draft whether or not it can be edited yet. The open
+  // card goes back to the line only once it is empty and one line tall again.
+  const lineOpen = line && !lead && !resting;
   React.useLayoutEffect(() => {
-    if (!lined) return;
-    const text = card.current?.querySelector<HTMLElement>(
-      "[contenteditable=true]",
-    );
-    if (!text) return;
-    const style = getComputedStyle(text);
-    const lineHeight = parseFloat(style.lineHeight) || 20;
-    const height =
-      text.scrollHeight -
-      (parseFloat(style.paddingTop) || 0) -
-      (parseFloat(style.paddingBottom) || 0);
-    if (height > lineHeight * 1.5) setWrapped(true);
-  }, [lined, body]);
+    const el = card.current;
+    if (!lineOpen || !el) return;
+    let text: HTMLElement | null = null;
+    const measure = () => {
+      if (!text?.isConnected)
+        text = el.querySelector<HTMLElement>(
+          "[data-slot=composer-input] .tiptap, [data-slot=composer-input] [data-slot=text-edit-read]",
+        );
+      if (!text) return;
+      const style = getComputedStyle(text);
+      const lineHeight = parseFloat(style.lineHeight) || 20;
+      const height =
+        text.scrollHeight -
+        (parseFloat(style.paddingTop) || 0) -
+        (parseFloat(style.paddingBottom) || 0);
+      const tall = height > lineHeight * 1.5;
+      setWrapped((was) =>
+        tall ? true : was && !sendable(latest.current) ? false : was,
+      );
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    if (text) observer.observe(text);
+    return () => observer.disconnect();
+  }, [lineOpen, body]);
   React.useLayoutEffect(() => {
     wasResting.current = resting;
   }, [resting]);

@@ -1,4 +1,4 @@
-// @vegastack comments@0.234.0 sha256-zBITcWEVpEun90Sg9Ylb3BfYC80OIPFg10kkfr2FTZs=
+// @vegastack comments@0.234.0 sha256-KgfB7U2yNGupbbFB+B09ayIdehFJVEMTp6PTsbLmDB8=
 
 "use client";
 
@@ -2088,6 +2088,8 @@ export function CommentComposer({
   const handle = handleRef ?? ownHandle;
   const [ownTitle, setOwnTitle] = React.useState("");
   const titleText = title?.value ?? ownTitle;
+  const titleNow = React.useRef(titleText);
+  titleNow.current = titleText;
   const setTitle = (next: string) => {
     if (title?.value === undefined) setOwnTitle(next);
     title?.onChange?.(next);
@@ -2115,8 +2117,10 @@ export function CommentComposer({
     try {
       const words = guest ? plainText(postable(raw)) : postable(raw);
       if (title) {
-        await onSubmit(words, { title: titleText.trim() });
-        setTitle("");
+        const sent = titleText;
+        await onSubmit(words, { title: sent.trim() });
+        // A title changed while it posted is the next post's: it stays.
+        if (titleNow.current === sent) setTitle("");
       } else await onSubmit(words);
     } catch (e) {
       setErrorState(errorMessage(e, "Couldn't post the comment."));
@@ -2208,7 +2212,9 @@ export function CommentComposer({
           !askName &&
           lead == null &&
           !onCancel &&
-          submitVariant === "icon"
+          submitVariant === "icon" &&
+          // The host's own controls (Add email, @) need the open row to stand in.
+          attachments == null
         }
         // A title written and left keeps the post open, so it never hides under the resting line.
         holdOpen={!!title && !!titleText.trim()}
@@ -2987,6 +2993,11 @@ export function CommentThread({
   );
   const [generation, setGeneration] = React.useState(0);
   const [draft, setDraft] = React.useState(composer?.defaultValue ?? "");
+  // The box's words as they are now (a reply's promise reads them after it settles), and whether a
+  // reply is on its way: the box clears as it sends, but the host's draft keeps its words until
+  // the reply is in, so a press elsewhere or a reload never loses them.
+  const draftNow = React.useRef(draft);
+  const replying = React.useRef(false);
   const [pending, setPending] = React.useState(false);
   const posting = pending || !!composer?.posting;
   const [errorState, setError] = React.useState<string | null>(null);
@@ -3150,6 +3161,7 @@ export function CommentThread({
     // It reopens empty, never on a restored draft that was cleared.
     setGeneration((g) => g + 1);
     setDraft("");
+    draftNow.current = "";
     if (focusReply)
       requestAnimationFrame(() =>
         card.current?.querySelector<HTMLElement>(REPLY_FROM)?.focus(),
@@ -3187,15 +3199,22 @@ export function CommentThread({
       return;
     setPending(true);
     setError(null);
+    replying.current = true;
     try {
       posted.current = true;
       await onReply?.(body);
-      // The box cleared itself as it sent; words typed since stay in it.
+      replying.current = false;
+      // The box cleared itself as it sent; words typed since stay in it, and the host hears ""
+      // only when nothing was.
+      const typedSince = !!postable(draftNow.current).trim();
+      if (!typedSince) composer?.onValueChange?.("");
       setOpenedHere(true);
       changeReplies(true);
-      // An Activity thread keeps its open replies and their box, with the caret in it.
-      if (compact && !rowThread) closeReply(true);
+      // An Activity thread keeps its open replies and their box, with the caret in it; a compact
+      // card's folds away, unless words were typed while it posted.
+      if (compact && !rowThread && !typedSince) closeReply(true);
     } catch (e) {
+      replying.current = false;
       posted.current = false;
       const message = errorMessage(e, "Couldn't post the reply.");
       setError(message);
@@ -3495,6 +3514,8 @@ export function CommentThread({
           submitLabel={composer?.submitLabel ?? "Send reply"}
           onValueChange={(value) => {
             setDraft(value);
+            draftNow.current = value;
+            if (replying.current && !value) return;
             composer?.onValueChange?.(value);
           }}
           onSubmit={(value) => reply(value)}
