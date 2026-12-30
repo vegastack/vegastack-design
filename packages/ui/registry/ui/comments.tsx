@@ -1,4 +1,4 @@
-// @vegastack comments@0.234.0 sha256-ei676h4vdVy/uYXsJ2Wnr4ECfqqSyl6tLN9XXdfITJY=
+// @vegastack comments@0.234.0 sha256-gp1MCbIOujySnu9XOv5jk9UTmCwCce/6Xv3spErF+OI=
 
 "use client";
 
@@ -1890,11 +1890,13 @@ export interface CommentComposerProps {
    * Post the Markdown, and with `title` the post's title. The box clears at once; a rejection puts
    * the words back and shows its message.
    */
-  onSubmit: MaybeAsync<[body: string, details: CommentComposerSubmitDetails]>;
+  onSubmit: MaybeAsync<[body: string, details?: CommentComposerSubmitDetails]>;
   /** The starting text on mount: a restored draft. @default undefined */
   defaultValue?: string;
   /** Shown in the empty box. @default "Add a comment…" */
   placeholder?: string;
+  /** The text box's name, for a screen reader: "Reply" in a thread's reply box. @default "Comment" */
+  label?: string;
   /** The round send button's name, or the words on the button with `submitVariant="text"`. @default "Send comment" */
   submitLabel?: string;
   /**
@@ -2050,6 +2052,7 @@ export function CommentComposer({
   onSubmit,
   defaultValue,
   placeholder = "Add a comment…",
+  label = "Comment",
   submitLabel = "Send comment",
   submitVariant = "icon",
   attachments,
@@ -2110,10 +2113,11 @@ export function CommentComposer({
       if (!(await guest.onRequestName())) return false;
     }
     try {
-      await onSubmit(guest ? plainText(postable(raw)) : postable(raw), {
-        title: title ? titleText.trim() : undefined,
-      });
-      if (title) setTitle("");
+      const words = guest ? plainText(postable(raw)) : postable(raw);
+      if (title) {
+        await onSubmit(words, { title: titleText.trim() });
+        setTitle("");
+      } else await onSubmit(words);
     } catch (e) {
       setErrorState(errorMessage(e, "Couldn't post the comment."));
       return false;
@@ -2196,7 +2200,15 @@ export function CommentComposer({
         size={size}
         // One box everywhere (CMT-7 v3): a comment or a reply stays one line while you write; a
         // post with a title grows to hold it.
-        line={!title && !quiet && !askName && lead == null}
+        // A box with Cancel or a labelled Send (an edit, a page's first comment) opens as it did.
+        line={
+          !title &&
+          !quiet &&
+          !askName &&
+          lead == null &&
+          !onCancel &&
+          submitVariant === "icon"
+        }
         // A title written and left keeps the post open, so it never hides under the resting line.
         holdOpen={!!title && !!titleText.trim()}
         state={posting ? "sending" : "idle"}
@@ -2223,7 +2235,7 @@ export function CommentComposer({
         maxLength={maxLength}
         maxLengthMessage={maxLengthMessage}
         labels={{
-          message: "Comment",
+          message: label,
           send: submitLabel,
           drop: "Drop files to attach",
         }}
@@ -3480,6 +3492,7 @@ export function CommentThread({
               ? `Reply to ${root.author.name.split(/\s+/)[0]}`
               : "Reply")
           }
+          label="Reply"
           submitLabel={composer?.submitLabel ?? "Send reply"}
           onValueChange={(value) => {
             setDraft(value);
