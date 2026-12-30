@@ -1,9 +1,9 @@
-// @vegastack signed-out-frame@0.234.0 sha256-sMgxW5N/CZ3MlQ+ZpKclNviHdPJcBssG6ZTaB5ysslc=
+// @vegastack signed-out-frame@0.234.0 sha256-4Uo4MI14yfQgc8c/dyvckSfcsUYzLbxQrxCtCQJHxPg=
 
 "use client";
 
 import * as React from "react";
-import { cn } from "@vegastack/design";
+import { cn, mergeRefs } from "@vegastack/design";
 
 /** Props accepted by `SignedOutLine`. */
 export interface SignedOutLineProps extends Omit<
@@ -40,9 +40,11 @@ export function SignedOutLine({
   line,
   status,
   className,
+  ref,
   ...props
 }: SignedOutLineProps) {
   const root = React.useRef<HTMLDivElement | null>(null);
+  const mergedRef = React.useMemo(() => mergeRefs(ref, root), [ref]);
   // A hidden tab holds the light where it is; it goes on from there when the tab is back.
   React.useEffect(() => {
     const element = root.current;
@@ -58,19 +60,19 @@ export function SignedOutLine({
   const arrived = status != null;
   return (
     <div
-      ref={root}
+      ref={mergedRef}
       data-slot="signed-out-line"
       data-arrived={arrived ? "" : undefined}
       className={cn("flex flex-col", className)}
       {...props}
     >
-      {/* A new line arrives as the page changes; the light starts again with it. */}
-      <p
-        key={typeof line === "string" ? line : undefined}
-        className="max-w-180 motion-enter-up text-display-lg text-pretty motion-light-pass @5xl/frame:text-display-xl @7xl/frame:text-display-statement"
-      >
-        {line}
-      </p>
+      {/* A new line arrives as the page changes, and the light starts again with it. Two elements:
+          each animation needs its own, or one `animation` would replace the other. */}
+      <div key={typeof line === "string" ? line : undefined} className="motion-enter-up">
+        <p className="max-w-180 text-display-lg text-pretty motion-light-pass @5xl/frame:text-display-xl @7xl/frame:text-display-statement">
+          {line}
+        </p>
+      </div>
       <div
         className={cn(
           "relative mt-5.5 h-0.5 w-30 rounded-full transition-[width] duration-draw ease-emphasized @5xl/frame:mt-9 @5xl/frame:w-50",

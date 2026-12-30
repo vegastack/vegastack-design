@@ -22,8 +22,8 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 104636
-      sha256: "703b6e273c55a1971d551ea11a4820668115f428d878b06af6c9290efd97b387"
+      bytes: 104712
+      sha256: "b2a696a0618248036cfca2325af9778130aa92279a1cc4f2c3194971e57fd462"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 45160
@@ -897,11 +897,11 @@ themes:
     light-pass:
       type: "duration"
       value: "2600ms"
-      description: "SIG-5: how long the band of light takes to cross the line; the rest of the period the line is plain ink."
+      description: "How long the progress fill under a signed-out page's greeting runs, and the band of light's crossing as drawn (its keyframes hold it at 28.89% of light-pass-period: change both together)."
     light-pass-period:
       type: "duration"
       value: "9000ms"
-      description: "SIG-5: a signed-out page's line: once in this time a band of light in the hero colours passes through its words."
+      description: "A signed-out page's line: once in this time a band of light in the hero colours passes through its words."
     link:
       type: "color"
       value: "oklch(0.456 0.156 256)"
@@ -2364,11 +2364,11 @@ themes:
     light-pass:
       type: "duration"
       value: "2600ms"
-      description: "SIG-5: how long the band of light takes to cross the line; the rest of the period the line is plain ink."
+      description: "How long the progress fill under a signed-out page's greeting runs, and the band of light's crossing as drawn (its keyframes hold it at 28.89% of light-pass-period: change both together)."
     light-pass-period:
       type: "duration"
       value: "9000ms"
-      description: "SIG-5: a signed-out page's line: once in this time a band of light in the hero colours passes through its words."
+      description: "A signed-out page's line: once in this time a band of light in the hero colours passes through its words."
     link:
       type: "color"
       value: "oklch(0.76 0.124 256)"
