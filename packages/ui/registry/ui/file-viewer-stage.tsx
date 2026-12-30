@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.231.2 sha256-QCvZFPMS1UEMYNCCLHrb+jD0Wvs86xRoZ7lqsCxKpMY=
+// @vegastack file-viewer@0.231.2 sha256-8ROJ6skMTwtQeJoH8gpZI/KfkYo2ynVteRzgvt57KyA=
 
 "use client";
 
@@ -8,6 +8,7 @@ import { cn } from "@vegastack/design";
 import { MinusIcon, PlusIcon, SearchIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 /* ---
 What `FileViewer`'s stages share: the place in the viewer's header where a stage puts its own
@@ -272,5 +273,48 @@ export function StageZoom({
         <PlusIcon />
       </Button>
     </>
+  );
+}
+
+/** The lines of a page as `PaperSketch` draws them, in order; null is a paragraph's gap. */
+const SKETCH_LINES = [
+  "w-full",
+  "w-full",
+  "w-11/12",
+  "w-2/3",
+  null,
+  "w-full",
+  "w-full",
+  "w-5/6",
+  "w-full",
+  "w-1/2",
+] as const;
+
+/**
+ * The lines of a page breathing on its paper, while the page's picture is drawn (or, in the
+ * stage's page-shaped frame, while the file opens). Fills the paper it sits in and sizes itself
+ * from its width; the paper is white in both themes, so the lines are its own ink, not the theme's.
+ *
+ * @example
+ * <div className="relative aspect-[210/297] bg-white"><PaperSketch /></div>
+ */
+export function PaperSketch() {
+  return (
+    <div
+      aria-hidden
+      data-slot="file-viewer-paper-sketch"
+      className="@container absolute inset-0 overflow-hidden [--skeleton:rgb(0_0_0/0.07)]"
+    >
+      <div className="flex flex-col gap-[2.4cqw] p-[11cqw]">
+        <Skeleton className="mb-[2.4cqw] h-[3.6cqw] w-1/2" />
+        {SKETCH_LINES.map((width, i) =>
+          width ? (
+            <Skeleton key={i} className={cn("h-[1.8cqw]", width)} />
+          ) : (
+            <span key={i} className="h-[1.8cqw]" />
+          ),
+        )}
+      </div>
+    </div>
   );
 }
