@@ -1,4 +1,4 @@
-// @vegastack drawer@0.235.0 sha256-Q4GD9mXWuOs80I6eZqmlhnBU6j25kfwjNdNNUowk4Oc=
+// @vegastack drawer@0.235.0 sha256-4uSW9auD1X3xNxdi5gmF1hmy00Y7qsoE/JUG00qiI9A=
 
 "use client";
 
@@ -599,8 +599,11 @@ function DrawerContent({
               "data-[swipe-axis=x]:[--drawer-content-width:min(var(--drawer-size),calc(100vw-2*var(--drawer-inset,0px)))] data-[size=sm]:[--drawer-size:24rem] data-[size=md]:[--drawer-size:32rem] data-[size=lg]:[--drawer-size:40rem] data-[size=xl]:[--drawer-size:64rem]",
               // Stack.
               "[--bleed:3rem] [--peek:1rem] [--stack-height:var(--drawer-frontmost-height,var(--drawer-height,0px))] [--stack-peek-offset:max(0px,calc((var(--nested-drawers)-var(--stack-progress))*var(--peek)))] [--stack-progress:clamp(0,var(--drawer-swipe-progress),1)] [--stack-scale-base:max(0,calc(1-(var(--nested-drawers)*var(--stack-step))))] [--stack-scale:clamp(0,calc(var(--stack-scale-base)+(var(--stack-step)*var(--stack-progress))),1)] [--stack-shrink:calc(1-var(--stack-scale))] [--stack-step:0.05]",
-              // Transitions.
-              "data-ending-style:ease-exit data-ending-style:transform-(--closed-transform) data-ending-style:opacity-[min(0.9999,var(--motion-travel,1))] data-ending-style:duration-panel-exit data-nested-drawer-swiping:duration-0 data-ending-style:data-nested-drawer-swiping:duration-panel-exit data-starting-style:transform-(--closed-transform) data-starting-style:opacity-[var(--motion-travel,1)] data-swiping:duration-0 data-ending-style:data-swiping:duration-panel-exit",
+              // Transitions. A closing sheet's height never animates: Base UI pins it to the last height
+              // it measured, and a sheet closed in the same frame its page grew or shrank would animate
+              // to that stale height while Base UI measures the animation and pins it back, frame after
+              // frame, so it never finished closing and the keys never went back to the trigger.
+              "data-ending-style:transition-[transform,opacity] data-ending-style:ease-exit data-ending-style:transform-(--closed-transform) data-ending-style:opacity-[min(0.9999,var(--motion-travel,1))] data-ending-style:duration-panel-exit data-nested-drawer-swiping:duration-0 data-ending-style:data-nested-drawer-swiping:duration-panel-exit data-starting-style:transform-(--closed-transform) data-starting-style:opacity-[var(--motion-travel,1)] data-swiping:duration-0 data-ending-style:data-swiping:duration-panel-exit",
               // Axis: y.
               "data-[swipe-axis=y]:inset-x-0 data-[swipe-axis=y]:data-nested-drawer-open:h-(--stack-height)",
               // The phone keyboard (`VirtualKeyboardProvider` measures it): the drawer sits on it, so its
