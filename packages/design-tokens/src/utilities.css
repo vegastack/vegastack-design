@@ -1638,7 +1638,12 @@
  * darker border. An invalid field keeps its destructive edge. */
 @utility signed-out-fields {
   /* On the fields only: a button's outline or a separator in the panel keeps its own edge. */
-  & :is([data-slot="input"], [data-slot="input-group"], [data-slot="input-otp-slot"]) {
+  &
+    :is(
+      [data-slot="input"],
+      [data-slot="input-group"],
+      [data-slot="input-otp-slot"]
+    ) {
     --border: var(--control-boundary);
     --input-hover: var(--muted-foreground);
     @variant dark {
@@ -1646,9 +1651,13 @@
     }
   }
 
-  & [data-slot="input"]:focus,
-  & [data-slot="input-group"]:has(input:focus),
-  & [data-slot="input-otp-slot"][data-active="true"] {
+  /* Not on a refused field: its red edge says it, and the tint would wash the boxes blue. */
+  &
+    :is(
+      [data-slot="input"]:focus,
+      [data-slot="input-group"]:has(input:focus),
+      [data-slot="input-otp-slot"][data-active="true"]
+    ):not([data-invalid] *, [aria-invalid="true"]) {
     background-image: linear-gradient(var(--state-focus), var(--state-focus));
   }
 }
