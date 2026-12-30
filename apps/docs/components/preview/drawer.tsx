@@ -732,8 +732,7 @@ function SideDrawer({ size }: { size: "sm" | "md" | "lg" | "xl" }): ReactNode {
         <DrawerHeader>
           <DrawerTitle>Side drawer · {size}</DrawerTitle>
           <DrawerDescription>
-            Inset from the frame, its own scroll, the header and footer stay
-            put.
+            Its own scroll; the header and footer stay put.
           </DrawerDescription>
         </DrawerHeader>
         <DrawerBody onChange={form.edited}>
