@@ -41,11 +41,17 @@ Every time in and out is in seconds on the media's own clock.
 
 ### A recording's page
 
-`chapters` break the rail and add a menu that jumps between them. `markers` are pins inside the
-bar, over the waveform: a comment shows its author's face, a reaction its emoji, and pins too close to tell apart
-share one that opens a list. Pressing a pin seeks, then calls `onMarkerSelect(marker, rect)`, so
+`chapters` break the rail and add a menu that jumps between them. `markers` are pins above the
+waveform, each with a thin line down to its moment: a comment shows its author's face (a thread's
+`people`, with `count` comments), a reaction its emoji, and pins closer than 24 px join into one
+stack with a count that opens a list. Pressing a pin seeks, then calls `onMarkerSelect(marker, rect)`, so
 the page can open the thread beside it. With `onCommentAt` the rail's hover card offers "+ Comment"
 and C comments at the playhead.
+
+The waveform draws a bar every 5 px, never more bars than there are `peaks`: each bar is the
+average of its slice, scaled between the quietest tenth and the 95th percentile, so speech stands
+tall and pauses drop low whatever the scale of the levels. The played part is dark, with a thin
+line at the playhead.
 
 `skipRanges` plays an edit before it is rendered: playback jumps those stretches, and the time, the
 length, the pins, the chapters and the waveform show only what people hear. The numbers you pass
@@ -59,6 +65,19 @@ only if it was. `defaultPlaybackRate` and `onPlaybackRateChange` keep the listen
 
 <ComponentPreview
   name="mediaDockRecording"
+  file="components/preview/media-dock.tsx"
+/>
+
+### Comments on the waveform
+
+Avatars sit above the bars. Where many comments fall within a few seconds they stack with a count,
+and the stack lists them ("6 comments at 1:01 to 1:03", the first four, then "Show 2 more"). A
+marker with `pending` is the comment being written: a dashed avatar at its moment, over the other
+pins and never joined with them. A short recording keeps the player's size: its bars spread over
+the width.
+
+<ComponentPreview
+  name="mediaDockComments"
   file="components/preview/media-dock.tsx"
 />
 

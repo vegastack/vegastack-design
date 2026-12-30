@@ -203,10 +203,9 @@ test("the rail draws only the bars that fit, so the whole recording shows", asyn
   const rail = screen.container.querySelector<HTMLElement>(
     '[data-slot="media-dock-rail"]',
   )!;
+  // A bar every 5px.
   await vi.waitFor(() =>
-    expect(Number(rail.dataset.bars)).toBe(
-      Math.floor((rail.clientWidth + 2) / 4),
-    ),
+    expect(Number(rail.dataset.bars)).toBe(Math.floor(rail.clientWidth / 5)),
   );
   await vi.waitFor(() => {
     const bars = rail.querySelectorAll("span");
@@ -214,6 +213,22 @@ test("the rail draws only the bars that fit, so the whole recording shows", asyn
     expect(played.length / bars.length).toBeCloseTo(0.25, 1);
   });
   expect(rail.scrollWidth).toBeLessThanOrEqual(rail.clientWidth);
+});
+
+test("never more bars than levels: a short recording's bars spread over the rail", async () => {
+  const { screen } = await renderDock({
+    style: { width: 700 },
+    peaks: Array.from({ length: 20 }, (_, i) => (i % 4) * 60),
+  });
+  const rail = screen.container.querySelector<HTMLElement>(
+    '[data-slot="media-dock-rail"]',
+  )!;
+  await vi.waitFor(() => expect(Number(rail.dataset.bars)).toBe(20));
+  const bars = [...rail.querySelectorAll<HTMLElement>("span")];
+  const first = bars[0]!.getBoundingClientRect();
+  const last = bars.at(-1)!.getBoundingClientRect();
+  // From one edge of the rail to the other: a seek lands where its bar is.
+  expect(last.right - first.left).toBeGreaterThan(rail.clientWidth - 4);
 });
 
 test("a skipped stretch leaves the time, the length and the seeks: its edges are one moment", async () => {

@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.231.8 sha256-jc6P1CelL3wApa1EZV9E0mRa6UkHE8ZpxCxvTCnXr5Y=
+// @vegastack media-player-controls@0.231.8 sha256-byq4Rh7rXG/A74FqJvNRmcVbsrVGzQPrYFKocnY9zXQ=
 
 "use client";
 
@@ -27,6 +27,7 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
@@ -387,8 +388,23 @@ export interface MediaMarker {
   end_ms?: number;
   /** Who wrote it: a comment pin shows their avatar instead of a count. @default undefined */
   author?: Pick<Person, "name" | "image" | "hue">;
+  /**
+   * Everyone in the thread, its author first (who replied too): the pin stacks their avatars, and
+   * `count` says how many comments it holds. @default undefined
+   */
+  people?: ReadonlyArray<Pick<Person, "name" | "image" | "hue">>;
+  /**
+   * The comment's words as a list of the comments at one place shows them, beside the avatar and
+   * the time (the label otherwise). @default undefined
+   */
+  text?: string;
   /** A resolved thread: its pin steps back. @default false */
   resolved?: boolean;
+  /**
+   * A comment being written at this moment: a dashed avatar marks it, above every other pin and
+   * never joined with them. It opens nothing (the composer is already open). @default false
+   */
+  pending?: boolean;
 }
 
 /** A stretch of the media, in its own milliseconds (a range comment being written). */
@@ -1185,8 +1201,16 @@ export interface RailRange {
 
 /** Half the gap between two chapter segments, in px: segments read as separate at a glance. */
 const CHAPTER_GAP_HALF_PX = 1.5;
-/** Space kept between two pins, in px. */
-const MARKER_GAP_PX = 2;
+/**
+ * Space kept between two pins, in px: two single avatars closer than 24px (20px each and this)
+ * join into one stack with a count (CMT-6).
+ */
+const MARKER_GAP_PX = 4;
+/** The thin line from a pin down to its moment, and the room it takes under the pin. */
+const PIN_STEM_CLASS =
+  "pointer-events-none absolute top-full start-1/2 h-2.5 w-px -translate-x-1/2 rtl:translate-x-1/2";
+/** A list of the comments at one place shows this many, then "Show N more". */
+const PIN_LIST_SHOWN = 4;
 /** A comment pin's avatar (`PersonAvatar` `xs`), and how much the next one in a stack covers. */
 const PIN_AVATAR_PX = 20;
 const PIN_AVATAR_OVERLAP_PX = 5; // `MembersStack size={20}` tucks 5px
@@ -1256,14 +1280,19 @@ function pinShape(markers: readonly MediaMarker[]): PinShape {
       0,
     );
     const authors: PinShape["avatars"] = [];
-    for (const marker of comments) {
-      if (!marker.author) continue;
-      if (authors.some((a) => a.name === marker.author!.name)) continue;
-      authors.push(marker.author);
+    // A thread's people (its author, then who replied), else its author.
+    for (const person of comments.flatMap(
+      (marker) => marker.people ?? (marker.author ? [marker.author] : []),
+    )) {
+      if (authors.some((a) => a.name === person.name)) continue;
+      authors.push(person);
       if (authors.length === PIN_AVATARS_MAX) break;
     }
     // Avatars only when every comment names its author: a count never undercounts.
-    if (authors.length > 0 && comments.every((marker) => marker.author)) {
+    if (
+      authors.length > 0 &&
+      comments.every((marker) => marker.author || marker.people?.length)
+    ) {
       const more = total - authors.length;
       return {
         avatars: authors,
@@ -1402,6 +1431,8 @@ function MarkerPin({
   const anchor = () =>
     pinRef.current?.getBoundingClientRect() ?? new DOMRect(0, 0, 0, 0);
   const range = clusterRange(cluster);
+  // A long list of the moments it holds, unfolded ("Show N more") until it closes.
+  const [showAll, setShowAll] = React.useState(false);
 
   const pin = (
     <Button
@@ -1455,6 +1486,16 @@ function MarkerPin({
       )}
       style={{ insetInlineStart: `${(cluster.at / max) * 100}%` }}
     >
+      <span
+        aria-hidden="true"
+        data-slot="media-player-pin-stem"
+        className={cn(
+          PIN_STEM_CLASS,
+          surface === "overlay"
+            ? "bg-media-foreground/60"
+            : "bg-muted-foreground/60",
+        )}
+      />
       {avatars ? (
         <>
           <MembersStack popover={false} people={shape.avatars} size={20} />
@@ -1474,38 +1515,76 @@ function MarkerPin({
   );
   if (!several)
     return <MediaControlTooltip content={label}>{pin}</MediaControlTooltip>;
+  const comments = cluster.items.filter((item) => item.marker.emoji == null);
+  const reactions = cluster.items.length - comments.length;
+  const first = formatTime(cluster.items[0]!.at);
+  const last = formatTime(cluster.items[cluster.items.length - 1]!.at);
+  // "6 comments at 10:12 to 10:15": what the pin holds and where.
+  const heading = [
+    comments.length > 0 &&
+      `${comments.length} ${comments.length === 1 ? "comment" : "comments"}`,
+    reactions > 0 &&
+      `${reactions} ${reactions === 1 ? "reaction" : "reactions"}`,
+  ]
+    .filter(Boolean)
+    .join(" and ");
+  // A long list shows its first few and "Show N more"; one more than that just shows.
+  const folded = !showAll && cluster.items.length > PIN_LIST_SHOWN + 1;
+  const listed = folded
+    ? cluster.items.slice(0, PIN_LIST_SHOWN)
+    : cluster.items;
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={(open) => !open && setShowAll(false)}>
       <MediaControlTooltip content={label}>
         <DropdownMenuTrigger render={pin} />
       </MediaControlTooltip>
       <DropdownMenuContent
         align="center"
         side="top"
-        className="max-w-72"
+        className="w-80 max-w-[calc(100vw-2rem)]"
         container={container}
       >
-        {cluster.items.map((item, index) => (
-          <DropdownMenuItem
-            key={item.marker.id ?? index}
-            data-slot="media-player-marker-choice"
-            onClick={() => onSelect(item.at, item.marker, anchor())}
-          >
-            {item.marker.emoji == null && item.marker.author ? (
-              <PersonAvatar
-                person={item.marker.author}
-                size="2xs"
-                aria-hidden="true"
-              />
-            ) : null}
-            <span className="min-w-0 flex-1 truncate">
-              {markerText(item.marker)}
-            </span>
-            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-              {formatTime(item.at)}
-            </span>
-          </DropdownMenuItem>
-        ))}
+        <DropdownMenuGroup>
+          <DropdownMenuLabel data-slot="media-player-marker-heading">
+            {heading} at {first}
+            {last !== first ? ` to ${last}` : ""}
+          </DropdownMenuLabel>
+          {listed.map((item, index) => (
+            <DropdownMenuItem
+              key={item.marker.id ?? index}
+              data-slot="media-player-marker-choice"
+              className="gap-2"
+              onClick={() => onSelect(item.at, item.marker, anchor())}
+            >
+              {item.marker.emoji == null &&
+              (item.marker.people?.[0] ?? item.marker.author) ? (
+                <PersonAvatar
+                  person={(item.marker.people?.[0] ?? item.marker.author)!}
+                  size="2xs"
+                  aria-hidden="true"
+                />
+              ) : null}
+              <span className="shrink-0 text-link tabular-nums">
+                {formatTime(item.at)}
+              </span>
+              <span className="min-w-0 flex-1 truncate">
+                {item.marker.emoji == null && item.marker.text != null
+                  ? item.marker.text
+                  : markerText(item.marker)}
+              </span>
+            </DropdownMenuItem>
+          ))}
+          {folded ? (
+            <DropdownMenuItem
+              data-slot="media-player-marker-more"
+              closeOnClick={false}
+              className="text-link"
+              onClick={() => setShowAll(true)}
+            >
+              Show {cluster.items.length - PIN_LIST_SHOWN} more
+            </DropdownMenuItem>
+          ) : null}
+        </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -1582,8 +1661,17 @@ function MediaMarkerPins({
           (shape.avatars.length - 1) * PIN_AVATAR_OVERLAP_PX +
           (shape.text ? measure(shape.text) : 0)
         : measure(shape.text);
-    setClusters(clusterMarkers(markers, max, layout.width, pinWidth));
+    setClusters(
+      clusterMarkers(
+        markers.filter((item) => !item.marker.pending),
+        max,
+        layout.width,
+        pinWidth,
+      ),
+    );
   }, [markers, max, layout]);
+  // The comment being written: drawn over the others, never joined with them.
+  const pending = markers.filter((item) => item.marker.pending);
   const [active, setActive] = React.useState(0);
   const activeIndex = Math.min(active, clusters.length - 1);
 
@@ -1616,10 +1704,9 @@ function MediaMarkerPins({
       onKeyDown={handleKeyDown}
       className={cn(
         "pointer-events-none absolute inset-x-0 h-5 [&_[data-media-marker]]:pointer-events-auto",
-        surface === "page" ? "top-0" : "bottom-full",
-        surface === "overlay" && "mb-1.5",
-        // Inside the bar, over the waveform's top: the page's words are right above it.
-        surface === "dock" && "-mb-2",
+        // Above the rail, each with a thin line down to its moment (CMT-6): over video, in the
+        // dock's bar (which keeps room for them) and in a page's card (the rail's own row).
+        surface === "page" ? "top-0" : "bottom-full mb-2.5",
       )}
     >
       <span
@@ -1652,6 +1739,18 @@ function MediaMarkerPins({
           onFocus={() => setActive(index)}
           onPreview={onPreview}
         />
+      ))}
+      {pending.map((item, index) => (
+        <span
+          key={`pending-${index}`}
+          aria-hidden="true"
+          data-slot="media-player-pending-pin"
+          className="pointer-events-none absolute bottom-0 flex size-5 -translate-x-1/2 items-center justify-center rounded-full border border-dashed border-primary bg-background text-primary-text rtl:translate-x-1/2"
+          style={{ insetInlineStart: `${(item.at / max) * 100}%` }}
+        >
+          <Plus className="size-3" />
+          <span className={cn(PIN_STEM_CLASS, "bg-primary")} />
+        </span>
       ))}
     </div>
   );
@@ -1873,8 +1972,9 @@ export function MediaSeekRail({
       className={cn(
         "relative",
         gapRatios.length > 0 && CHAPTER_GAP_CLASS,
-        // On the page the pins get their own row above the rail, inside the card.
-        surface === "page" && shownMarkers?.length && "pt-6",
+        // On the page the pins get their own row above the rail, inside the card, with room for
+        // their lines down to the rail.
+        surface === "page" && shownMarkers?.length && "pt-7.5",
       )}
       style={
         gapRatios.length
@@ -2015,11 +2115,7 @@ export function MediaSeekRail({
             "[--media-tile-scale:0.6] @md/media-controls:[--media-tile-scale:1]",
             "[&_[data-slot=media-player-seek-thumbnail]]:hidden @xs/media-controls:[&_[data-slot=media-player-seek-thumbnail]]:block",
             // Clear of the pins over the rail.
-            shownMarkers?.length && surface !== "page"
-              ? surface === "dock"
-                ? "mb-4"
-                : "mb-8"
-              : "mb-2",
+            shownMarkers?.length && surface !== "page" ? "mb-9" : "mb-2",
             surface === "overlay"
               ? "bg-media-scrim-strong text-media-foreground"
               : "border border-popover-border surface-popup bg-popover text-popover-foreground shadow-md",
@@ -2116,34 +2212,81 @@ function MediaProgressSlider({
 
 /**
  * The room one waveform bar takes, its gap included: a 3px bar and a 2px gap (`gap-0.5`). Wide
- * enough apart that the bars read as a waveform, not a barcode (operator, 2026-11-30); the phone
- * app draws the same geometry.
+ * enough apart that the bars read as a waveform, not a barcode (operator, 2026-11-30); the
+ * recording player (`media-dock`) and the phone app draw the same geometry (CMT-6).
  */
-const WAVEFORM_BAR_PITCH_PX = 5;
+export const WAVEFORM_BAR_PITCH_PX = 5;
 
 /** The quietest bar's height: a small rounded dot, never a hairline. */
 const WAVEFORM_MIN_PEAK = 0.12;
 
+/** The level at quantile `q` (0–1) of `sorted`, which is in ascending order. */
+function quantile(sorted: Float64Array, q: number): number {
+  return (
+    sorted[Math.min(sorted.length - 1, Math.floor(q * (sorted.length - 1)))] ??
+    0
+  );
+}
+
 /**
- * `levels` as exactly `count` bars: each the loudest level of its span when there are more levels,
- * each level repeated across its span when there are fewer, so every bar keeps the 3px width.
+ * How tall a level of `levels` draws (0–1, at least `WAVEFORM_MIN_PEAK`): between the quietest
+ * tenth and the 95th percentile of them (CMT-6), so speech fills the height and pauses drop low
+ * whatever the source's own scale.
+ *
+ * @example
+ * const height = waveformScale(levels);
+ * height(levels[0]);
  */
-function fitBars(levels: readonly number[], count: number): readonly number[] {
-  if (levels.length === count || levels.length === 0) return levels;
-  if (levels.length < count)
-    return Array.from(
-      { length: count },
-      (_, bar) => levels[Math.floor((bar * levels.length) / count)]!,
+export function waveformScale(
+  levels: ArrayLike<number>,
+): (level: number) => number {
+  const sorted = Float64Array.from(levels).sort();
+  const quiet = quantile(sorted, 0.1);
+  const loud = quantile(sorted, 0.95);
+  return (level) => {
+    // Nearly all one level (a tone, a silence): what sounds stands full, silence at the floor.
+    const height =
+      loud > quiet ? (level - quiet) / (loud - quiet) : level > 0 ? 1 : 0;
+    return Math.max(WAVEFORM_MIN_PEAK, Math.min(1, height));
+  };
+}
+
+/**
+ * `levels` (any count, any scale) as at most `count` bars, never more bars than levels: each the
+ * average of its slice, on `waveformScale` of the bars. One rule for every waveform that draws a
+ * recording's levels: the dock's rail and the attachment player (the editor's timeline scales the
+ * same way).
+ *
+ * @example
+ * waveformBars(peaks, Math.floor(width / WAVEFORM_BAR_PITCH_PX));
+ */
+export function waveformBars(
+  levels: readonly number[],
+  count: number,
+): number[] {
+  if (levels.length === 0) return [];
+  const bars = Math.max(1, Math.min(Math.floor(count), levels.length));
+  const averages = new Float64Array(bars);
+  for (let bar = 0; bar < bars; bar += 1) {
+    const from = Math.floor((bar * levels.length) / bars);
+    const to = Math.max(
+      from + 1,
+      Math.floor(((bar + 1) * levels.length) / bars),
     );
-  const out: number[] = [];
-  for (let bar = 0; bar < count; bar += 1) {
-    const end = Math.floor(((bar + 1) * levels.length) / count);
-    let loudest = 0;
-    for (let i = Math.floor((bar * levels.length) / count); i < end; i += 1)
-      if (levels[i]! > loudest) loudest = levels[i]!;
-    out.push(loudest);
+    let sum = 0;
+    for (let i = from; i < to; i += 1) sum += levels[i] ?? 0;
+    averages[bar] = sum / (to - from);
   }
-  return out;
+  return Array.from(averages, waveformScale(averages));
+}
+
+/** Placeholder heights as `count` bars: each the level under it, unscaled. */
+function spreadFlat(levels: readonly number[], count: number): number[] {
+  if (levels.length === 0) return [];
+  return Array.from(
+    { length: count },
+    (_, bar) => levels[Math.floor((bar * levels.length) / count)]!,
+  );
 }
 
 function MediaWaveformSeek({
@@ -2182,17 +2325,13 @@ function MediaWaveformSeek({
     observer.observe(root);
     return () => observer.disconnect();
   }, []);
-  const source = peaks.length > 0 ? peaks : flatPeaks;
-  const bars = React.useMemo(
-    () =>
-      fitBars(
-        source,
-        width > 0
-          ? Math.max(1, Math.floor(width / WAVEFORM_BAR_PITCH_PX))
-          : source.length,
-      ),
-    [source, width],
-  );
+  const bars = React.useMemo(() => {
+    const fits =
+      width > 0 ? Math.max(1, Math.floor(width / WAVEFORM_BAR_PITCH_PX)) : null;
+    return peaks.length > 0
+      ? waveformBars(peaks, fits ?? peaks.length)
+      : spreadFlat(flatPeaks, fits ?? flatPeaks.length);
+  }, [peaks, flatPeaks, width]);
   // Both layers render the identical bar set so they overlay pixel-for-pixel; the
   // colour class is all that differs. `data-slot` is carried by the base layer
   // only so it stays the single queryable bars node.
@@ -2200,7 +2339,8 @@ function MediaWaveformSeek({
     <div
       aria-hidden="true"
       data-slot={slot}
-      className="absolute inset-0 flex items-center justify-center gap-0.5 overflow-hidden"
+      // Spread over the width: fewer levels than the width fits keep the player its size.
+      className="absolute inset-0 flex items-center justify-between gap-0.5 overflow-hidden"
     >
       {bars.map((peak, index) => (
         <span
