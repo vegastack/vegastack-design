@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.226.0 sha256-fURBN8fsAs2ypSO42lStEV284nYwXgreiqgdRV9JzG4=
+// @vegastack file-viewer@0.226.0 sha256-XjQuRy5KxnCGt85JDA7WfqK1niiqAV7jhpq5lHCSNX4=
 
 "use client";
 
@@ -41,7 +41,7 @@ import {
   isRefusal,
   useStageZoom,
 } from "@/components/ui/file-viewer-stage";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsLabel, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 /* ---
 A spreadsheet as it was made: every sheet's tab, column widths, colours, borders, merged cells,
@@ -1184,16 +1184,16 @@ export function FileViewerGrid({
             <TabsList
               data-slot="file-viewer-sheets"
               aria-label={`Sheets in ${name}`}
-              className="relative max-w-full justify-start overflow-x-auto bg-transparent scrollbar-none"
+              className="relative max-w-full overflow-x-auto scrollbar-none"
             >
               {source.sheets.map((entry, index) => (
                 <TabsTrigger
                   key={entry.id}
                   ref={index === active ? tabRef : undefined}
                   value={index}
-                  className="shrink-0 px-3 data-active:bg-muted data-active:shadow-none"
+                  className="shrink-0"
                 >
-                  {entry.name}
+                  <TabsLabel text={entry.name} />
                   {entry.tab ? (
                     <span
                       aria-hidden

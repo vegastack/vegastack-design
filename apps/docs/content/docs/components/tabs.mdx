@@ -52,21 +52,29 @@ Tabs
 
 <ComponentPreview name="tabsComposition" file="components/preview/tabs.tsx" />
 
+### The look
+
+Every tab bar has one look (DS-2.29), the default: plain words, the current tab on a soft neutral
+pill (`rounded-capsule`, `foreground` at 7%, 10% in dark) that hugs its words, the others in muted
+ink. There is no track, underline or border. Each tab is as wide as what it holds, never given a
+fixed or minimum width to make room for a number, and the pill glides to the tab picked (none
+under reduced motion). The current tab's words are medium weight and keep the width they have in
+the regular weight, so picking a tab never nudges the ones beside it: `TabsTrigger` does it for a
+plain string, and `<TabsLabel text>` does it for the words when a tab holds more (an icon, a
+count). A binary setting choice (Light · Dark) is not a tab bar: use
+[`ToggleGroup`](/docs/components/toggle-group).
+
 ### Line
 
-Use the `variant="line"` prop on `TabsList` for a line style. A product screen takes the segmented
-track instead ([which look](/docs/components/scope-tabs#which-look)). The default is `variant="default"`,
-the segmented track (`rounded-control`, its triggers `rounded-segment`) — the two are the whole variant set.
-Each keeps its defining line (R9): a line list draws a full-width 1px baseline with the active line
-sitting on it, and the segmented track (`bg-state-tile`) stays visible on every surface tone, the
-sliding thumb riding on it.
+`variant="line"` is upstream's underline, kept for parity with shadcn: a full-width 1px baseline
+with the active line on it. No VegaStack tab bar uses it; take the default.
 
 <ComponentPreview name="tabsLine" file="components/preview/tabs.tsx" />
 
 ### Views and scope
 
-Views of one list — _My tasks | My reports_ — are **Tabs**: the default (segmented) variant, not
-`line`, at the compact `size="sm"` (h-7), with optional leading icons. This is what a
+Views of one list — _My tasks | My reports_ — are **Tabs** in the default look, at the compact
+`size="sm"` (h-7) where the row is tight, with optional leading icons. This is what a
 `ListToolbar`'s `tabs` slot takes. A **layout** switch (List | Board) is not a view of different
 rows, so it is the `ListToolbar`'s Layout tool.
 
@@ -102,7 +110,7 @@ column is the point — a settings page with a stable set of sections.
 ### Vertical in a narrow container
 
 A vertical list needs room beside its panel. Below an `@md` container width (448px) switch the
-same tabs to a horizontal `line` list, which scrolls inside itself instead of widening the page
+same tabs to a horizontal list, which scrolls inside itself instead of widening the page
 (LAY-14). The orientation is a prop, not a style, because it also turns the keyboard axis and
 `aria-orientation`, so measure the container and keep the tabs hidden (`visibility`, which keeps
 their box) until it is measured, so the first paint is already the right orientation:
@@ -111,10 +119,7 @@ their box) until it is measured, so the first paint is already the right orienta
 const [ref, wide] = useWiderThan(448); // a ResizeObserver on the wrapper, null until measured
 <div ref={ref} style={{ visibility: wide === null ? "hidden" : undefined }}>
   <Tabs orientation={wide ? "vertical" : "horizontal"} defaultValue="general">
-    <TabsList variant="line" aria-label="Family settings">
-      …
-    </TabsList>
-    …
+    <TabsList aria-label="Family settings">…</TabsList>…
   </Tabs>
 </div>;
 ```
@@ -153,16 +158,18 @@ so a panel's blocks are never re-stacked with `flex flex-col gap-N`.
 
 ### With counts
 
-A count goes inside the trigger, after the label, so it is part of the tab's accessible name. Show
-the number in a muted `tabular-nums` span marked `aria-hidden`, and follow it with an `sr-only`
+A count goes inside the trigger, after the label, so it sits in the same pill and is part of the
+tab's accessible name. Show the number in a quieter `font-normal text-muted-foreground
+tabular-nums` span marked `aria-hidden` (no fixed or minimum width: the tab grows with the number),
+and follow it with an `sr-only`
 suffix that says what it counts, so a screen reader hears "Open 12 tasks" rather than "Open12" or a
 bare number. Leave the suffix without a leading comma: the trigger lays its children out in a row,
 so a separate span is already read as its own word.
 
 ```tsx
 <TabsTrigger value="open">
-  Open
-  <span aria-hidden className="text-muted-foreground tabular-nums">
+  <TabsLabel text="Open" />
+  <span aria-hidden className="font-normal text-muted-foreground tabular-nums">
     12
   </span>
   <span className="sr-only">12 tasks</span>
@@ -173,11 +180,11 @@ so a separate span is already read as its own word.
 
 ### Many tabs
 
-`TabsList` takes `overflow`: `"scroll"` or `"visible"`. Both variants default to `"scroll"` (LAY-14):
+`TabsList` takes `overflow`: `"scroll"` or `"visible"`, defaulting to `"scroll"` (LAY-14):
 the row scrolls sideways inside itself, never the page, with the same edge fades and hidden
 scrollbar as `AttachmentGroup`. The selected tab is kept in view on mount and whenever the
-selection changes, and the keyboard's roving stop scrolls in as it moves. The segmented track scrolls
-inside itself the same way (polish L17); pass `overflow="visible"` for upstream's behaviour.
+selection changes, and the keyboard's roving stop scrolls in as it moves (polish L17); pass
+`overflow="visible"` for upstream's behaviour.
 
 A page's scope or view row that should fold into a menu is
 [`ScopeTabs`](/docs/components/scope-tabs).
@@ -186,8 +193,8 @@ A page's scope or view row that should fold into a menu is
 
 ### Full width with swipe
 
-The default variant stretched across its column (`className="w-full"` on `TabsList`) is the
-record-page pattern: Summary · Action items · Transcript over full-width panels with no card
+A list across its column (`className="w-full"` on `TabsList`; the tabs still stand at the start,
+each as wide as its words) is the record-page pattern: Summary · Action items · Transcript over full-width panels with no card
 around them. On touch, `useTabsSwipe` lets a horizontal swipe on the panels move to the
 neighbouring tab. Spread its result on the element that wraps the `TabsContent` panels; only touch
 pointers count, a mostly vertical gesture stays a scroll, and the direction follows RTL. The hook
@@ -215,11 +222,11 @@ const swipe = useTabsSwipe({
 
 When each tab is its own page, the tabs are navigation, not a tablist: render a named `nav` of links
 and mark the current one with `aria-current="page"`. The two recipes, `tabsListVariants` and
-`tabsTriggerVariants` (API-25), draw it exactly like the line tabs beside it. The trigger recipe
-paints `data-active` and reads the list's `data-variant`, so set that and give the `nav` the
-`group/tabs` class. Neither needs an orientation: with none, the list scrolls as a horizontal one
-(`overflow: "scroll"` — `max-w-full`, `overflow-x-auto`) and the active link draws the horizontal
-line indicator. Only `data-orientation="vertical"` — on the `nav` and the list — switches both to
+`tabsTriggerVariants` (API-25), draw it exactly like the tabs beside it. The trigger recipe paints
+`data-active` (the pill stands still on the current link: a link row has no measured indicator;
+`ScopeTabs` adds the glide), so give the `nav` the `group/tabs` class. Neither needs an orientation:
+with none, the list scrolls as a horizontal one (`overflow: "scroll"` — `max-w-full`,
+`overflow-x-auto`). Only `data-orientation="vertical"` — on the `nav` and the list — switches both to
 the vertical layout.
 
 ```tsx
@@ -235,10 +242,7 @@ function ProjectTabs({
   const pathname = usePathname();
   return (
     <nav aria-label="Project" className="group/tabs">
-      <div
-        data-variant="line"
-        className={tabsListVariants({ variant: "line", overflow: "scroll" })}
-      >
+      <div className={tabsListVariants({ overflow: "scroll" })}>
         {routes.map((route) => {
           const current = pathname === route.href;
           return (
@@ -287,11 +291,7 @@ route's name the way a tab carries one: the visible number `aria-hidden`, a spok
     data-orientation="vertical"
     className="group/tabs hidden @md:block"
   >
-    <div
-      data-orientation="vertical"
-      data-variant="line"
-      className={`${tabsListVariants({ variant: "line" })} w-full`}
-    >
+    <div data-orientation="vertical" className={`${tabsListVariants()} w-full`}>
       {/* the same links as above, each ending in its count */}
     </div>
   </nav>
@@ -305,8 +305,8 @@ route's name the way a tab carries one: the visible number `aria-hidden`, a spok
 
 ## Playground
 
-Switch the list between its two variants and the root between its two orientations, then copy the
-generated JSX.
+Switch the list between the default look and upstream's `line`, and the root between its two
+orientations, then copy the generated JSX.
 
 <TabsPlayground />
 
@@ -314,15 +314,15 @@ generated JSX.
 
 <ApiTable path="lib/api-props.ts" name="TabsListProps" />
 
-`TabsList` adds `variant` (`"default"` or `"line"`), `size` (`"default"` or `"sm"`, the compact h-7
-list for views) and `overflow` (`"scroll"` or `"visible"`,
-defaulting to `"scroll"` for both variants). `Tabs`, `TabsTrigger` and
+`TabsList` adds `variant` (`"default"`, the one look, or upstream's `"line"`, kept for parity),
+`size` (`"default"` or `"sm"`, the compact h-7 list) and `overflow` (`"scroll"` or `"visible"`,
+defaulting to `"scroll"`). `Tabs`, `TabsTrigger` and
 `TabsContent` add no props of their own — each accepts everything the corresponding Base UI Tabs
 part accepts (`Root`, `Tab`, `Panel`): `value` / `defaultValue` / `onValueChange` and `orientation`
 on the root, `value` and `disabled` on a tab, `value` and `keepMounted` on a panel, plus
 `className`, `ref` and `render` everywhere.
 
-Every `TabsList` draws **one sliding indicator** — the segmented fill for `default`, the 2px
+Every `TabsList` draws **one sliding indicator** — the soft pill for `default`, the 2px
 underline for `line` (an inline-end bar when vertical) — and moves it to the active tab on
 `motion-indicator` (`state` on `enter`, MOT-16). You render nothing for it. `TabsIndicator` (Base
 UI's `Tabs.Indicator`, positioned before hydration) and `tabsIndicatorVariants({ variant })` are
@@ -330,9 +330,10 @@ exported for a custom `TabsPrimitive.List`; `ScopeTabs` draws the same indicator
 measurement of the current link.
 
 Three class recipes are exported for markup that is not a Base UI tablist: `tabsListVariants({ variant,
-overflow })`, `tabsTriggerVariants()` (the trigger's whole class string) and
-`tabsIndicatorVariants()`. A list drawn from the recipes without an indicator falls back to a
-still fill or line on the `data-active` trigger.
+overflow })`, `tabsTriggerVariants()` (the trigger's whole class string) and `tabsIndicatorVariants()`;
+`TabsLabel` keeps a tab's words as wide in either weight there too. A list drawn
+from the recipes without an indicator falls back to a still pill (or line) on the `data-active`
+trigger.
 
 ## Accessibility
 
@@ -380,9 +381,14 @@ Upstream's file plus `packages/ui/upstream/patches/tabs.patch`. Every hunk:
   starts at the inline start, pulls the line indicator 1px up so the scroll box does not clip it, and
   keeps the selected tab in view when the selection changes. The scroll box applies to every list
   that is not vertical, so a route list with no `data-orientation` scrolls too.
+- **DS-2.29** — the default list has no track: the current tab sits on a soft neutral pill
+  (`rounded-capsule`, `bg-foreground/7`, `/10` in dark) that hugs its words and glides between
+  tabs; triggers are `flex-none` (as wide as what they hold, upstream's `flex-1` stretched them),
+  `px-3`, regular and muted, the current one medium in `foreground`, its words as wide in either
+  weight (`TabsLabel`, exported: an empty `aria-hidden` twin in medium holds the width, so the name
+  is read once; `TabsTrigger` wraps a plain string label in it).
 - **BRD-14 (R9)** — a `line` list keeps a full-width 1px `border-border` baseline (`border-b`, or
-  `border-e` when vertical) under its active line; the segmented track is `bg-state-tile` rather
-  than `bg-muted`, so it reads on `canvas`, `surface` and `raised` alike.
+  `border-e` when vertical) under its active line.
 - **MOT-16** — one sliding indicator (`TabsIndicator`, rendered first in every list) replaces the trigger's own active fill, shadow and fading `after:` line, which stays only as
   the no-indicator fallback; the list is `relative` so the indicator measures against it, and the
   triggers' `transition-all` becomes `transition-colors` on `quick`.

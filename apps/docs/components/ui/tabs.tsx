@@ -1,4 +1,4 @@
-// @vegastack tabs@0.226.0 sha256-rp1J04hTC2DDZsBV5iYiO0XUOK6Vi7lmkRUUMqvfFKc=
+// @vegastack tabs@0.226.0 sha256-bD/N7Xnnu8W9YepMdfb/fKp59usgCqcFlKtYhzm1fLA=
 
 "use client";
 
@@ -26,17 +26,25 @@ function Tabs({
   );
 }
 
+/**
+ * DS-2.29: the one tab look, for every tab bar on the web and the phone. Plain words; the current
+ * tab on a soft neutral pill that hugs its words, a count inside the same pill in quieter ink. No
+ * track, no underline, no border, and no width set aside for a number: each tab is as wide as
+ * what it holds. The pill glides to the tab picked (`motion-indicator`; none under reduced
+ * motion). A binary setting choice (Light · Dark) is not a tab bar: it is `ToggleGroup`.
+ * `variant="line"` is upstream's underline, kept for parity; no VegaStack tab bar uses it.
+ */
 const tabsListVariants = cva(
-  "group/tabs-list relative inline-flex w-fit items-center justify-center rounded-control group-data-vertical/tabs:rounded-card text-muted-foreground group-not-data-vertical/tabs:h-8 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none",
+  "group/tabs-list relative inline-flex w-fit items-center justify-start text-muted-foreground group-not-data-vertical/tabs:h-8 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col group-data-vertical/tabs:items-stretch",
   {
     variants: {
       variant: {
-        // R9: the segmented track stays visible on every tone (`state-tile` steps from canvas,
-        // surface and raised by the gated minimum); the sliding thumb rides on it.
+        // Before the pill is measured (or in a list drawn from the recipe without one) the current
+        // tab wears the fill itself, so the first picture already shows it.
         default:
-          "bg-state-tile p-0.5 group-data-vertical/tabs:p-1.5 [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-background [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:shadow-sm dark:[&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-input/30",
+          "gap-1 [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-foreground/7 dark:[&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-foreground/10",
         // R9: an underline list keeps its full-width 1px baseline; the active line rides on it.
-        line: "gap-1 border-border bg-transparent p-[3px] group-not-data-vertical/tabs:w-full group-not-data-vertical/tabs:justify-start group-not-data-vertical/tabs:border-b group-data-vertical/tabs:border-e [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:after:opacity-100",
+        line: "gap-1 border-border bg-transparent p-[3px] group-not-data-vertical/tabs:w-full group-not-data-vertical/tabs:border-b group-data-vertical/tabs:border-e [&:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:after:opacity-100 not-data-vertical:[&>*]:after:bottom-[-4px]",
       },
       size: {
         default: "",
@@ -45,7 +53,7 @@ const tabsListVariants = cva(
       overflow: {
         visible: "",
         scroll:
-          "relative not-data-vertical:max-w-full not-data-vertical:min-w-0 not-data-vertical:scroll-fade-x not-data-vertical:justify-start not-data-vertical:scrollbar-none not-data-vertical:overflow-x-auto not-data-vertical:overflow-y-hidden not-data-vertical:overscroll-x-contain not-data-vertical:[--scroll-fade-reveal:min(100%,--spacing(4))] not-data-vertical:[&>*]:after:bottom-[-4px]",
+          "relative not-data-vertical:max-w-full not-data-vertical:min-w-0 not-data-vertical:scroll-fade-x not-data-vertical:scrollbar-none not-data-vertical:overflow-x-auto not-data-vertical:overflow-y-hidden not-data-vertical:overscroll-x-contain not-data-vertical:[--scroll-fade-reveal:min(100%,--spacing(4))]",
       },
     },
     defaultVariants: {
@@ -57,10 +65,11 @@ const tabsListVariants = cva(
 );
 
 /**
- * MOT-16: the one sliding indicator. Base UI's `Tabs.Indicator` measures the active tab and writes
+ * MOT-16: the one sliding pill. Base UI's `Tabs.Indicator` measures the active tab and writes
  * `--active-tab-left|top|width|height` (px, from the list's padding box, scroll included); the
- * indicator translates and resizes onto it with `motion-indicator` (`state` on `enter`). `default`
- * draws the segmented fill, `line` the 2px underline (an inline-end bar in a vertical list).
+ * pill translates and resizes onto it with `motion-indicator` (`state` on `enter`), so it hugs
+ * whatever the tab holds: a longer name, or a count that arrives later, widens it. `line` draws
+ * the 2px underline (an inline-end bar in a vertical list).
  * `left-0` is physical on purpose: the measured offset is physical, so RTL needs no mirror.
  */
 const tabsIndicatorVariants = cva(
@@ -69,7 +78,7 @@ const tabsIndicatorVariants = cva(
     variants: {
       variant: {
         default:
-          "top-0 left-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top) rounded-segment bg-background shadow-sm data-[orientation=vertical]:rounded-item dark:bg-input/30",
+          "top-0 left-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top) rounded-capsule bg-foreground/7 data-[orientation=vertical]:rounded-item dark:bg-foreground/10",
         line: "bg-foreground data-[orientation=horizontal]:bottom-0 data-[orientation=horizontal]:left-0 data-[orientation=horizontal]:h-0.5 data-[orientation=horizontal]:w-(--active-tab-width) data-[orientation=horizontal]:translate-x-(--active-tab-left) data-[orientation=vertical]:end-0 data-[orientation=vertical]:top-0 data-[orientation=vertical]:h-(--active-tab-height) data-[orientation=vertical]:w-0.5 data-[orientation=vertical]:translate-y-(--active-tab-top)",
       },
     },
@@ -78,9 +87,9 @@ const tabsIndicatorVariants = cva(
 );
 
 /**
- * `TabsIndicator` — the sliding active fill (or line) of a tab list. `TabsList` renders it for
- * you; render it yourself only inside a custom `TabsPrimitive.List`. It positions itself before
- * hydration, so a server-rendered list never shows a tab without its fill.
+ * `TabsIndicator` — the sliding pill of a tab list. `TabsList` renders it for you; render it
+ * yourself only inside a custom `TabsPrimitive.List`. It positions itself before hydration, so a
+ * server-rendered list never shows a tab without its pill.
  *
  * @example
  * <TabsPrimitive.List className={tabsListVariants()}>
@@ -142,8 +151,8 @@ function TabsList({
   children,
   ...props
 }: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
-  // Both variants scroll by default (L17): a segmented list wider than its column used to run
-  // past the edge with no cue; now it scrolls inside its own track with an edge fade.
+  // A list scrolls by default (L17): wider than its column, it scrolls inside itself with an edge
+  // fade instead of running past the edge.
   const resolvedOverflow = overflow ?? "scroll";
   const [list, setList] = React.useState<HTMLDivElement | null>(null);
   const mergedRef = React.useMemo(() => mergeRefs(setList, ref), [ref]);
@@ -168,29 +177,66 @@ function TabsList({
 }
 
 const tabsTriggerVariants = cva([
-  "relative inline-flex h-full group-data-[variant=line]/tabs-list:h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-segment group-data-vertical/tabs:rounded-item border border-transparent px-2 py-0.5 text-sm font-medium whitespace-nowrap text-foreground/60 transition-colors duration-quick ease-standard group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start not-data-active:state-layer hover:text-foreground disabled:opacity-50 has-data-[icon=inline-end]:pe-1 has-data-[icon=inline-start]:ps-1 aria-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-  // BRD-14 (R9): line tabs stand at the start, as wide as their words, over the full-width baseline.
-  "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:group-not-data-vertical/tabs:flex-none",
-  "data-active:text-foreground dark:data-active:text-foreground",
-  "group-data-[size=sm]/tabs-list:px-2 group-data-[size=sm]/tabs-list:[&_svg:not([class*='size-'])]:size-3.5",
+  "relative inline-flex h-full flex-none items-center justify-center gap-1.5 rounded-capsule group-data-vertical/tabs:rounded-item border border-transparent px-3 text-sm font-normal whitespace-nowrap text-muted-foreground transition-colors duration-quick ease-standard group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start not-data-active:state-layer hover:text-foreground disabled:opacity-50 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2 aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  // The current tab: ink and medium weight on the pill. Its words keep their width in either
+  // weight (`TabsLabel`), so picking a tab never nudges the ones beside it.
+  "data-active:font-medium data-active:text-foreground",
+  // Upstream's underline (`line`): square tabs over the baseline, the fallback line under the current.
+  "group-data-[variant=line]/tabs-list:h-[calc(100%-1px)] group-data-[variant=line]/tabs-list:rounded-segment after:absolute after:bg-foreground after:opacity-0 group-not-data-vertical/tabs:after:inset-x-0 group-not-data-vertical/tabs:after:bottom-[-5px] group-not-data-vertical/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-end-1 group-data-vertical/tabs:after:w-0.5",
+  "group-data-[size=sm]/tabs-list:px-2.5 group-data-[size=sm]/tabs-list:text-small group-data-[size=sm]/tabs-list:[&_svg:not([class*='size-'])]:size-3.5",
   // A11Y-24: on a coarse pointer a horizontal tab's hit area reaches 44px tall (an invisible
-  // `before:` box; `after:` is the no-indicator fallback line), never wider, so neighbouring tabs never
-  // overlap. Only where the list does not scroll: a scrolling list clips its overflow, and a
-  // vertical list's neighbours sit above and below.
+  // `before:` box), never wider, so neighbouring tabs never overlap. Only where the list does not
+  // scroll: a scrolling list clips its overflow, and a vertical list's neighbours sit above and
+  // below.
   "group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:absolute group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:-inset-x-px group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:top-1/2 group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:-translate-y-1/2 group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:h-11 group-data-[overflow=visible]/tabs-list:group-not-data-vertical/tabs:pointer-coarse:before:content-['']",
-  // MOT-16: the sliding `TabsIndicator` draws the active fill or line. This `after:` line is only
-  // the fallback a list shows while it has no visible indicator (before hydration, or a list drawn
-  // from the recipe without one); it never fades.
-  "after:absolute after:bg-foreground after:opacity-0 group-not-data-vertical/tabs:after:inset-x-0 group-not-data-vertical/tabs:after:bottom-[-5px] group-not-data-vertical/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-end-1 group-data-vertical/tabs:after:w-0.5",
 ]);
 
-function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
+/**
+ * A tab's words, as wide as the current tab's medium weight makes them whichever weight they wear,
+ * so picking a tab never nudges the ones beside it. An empty, hidden twin (`aria-hidden`, zero
+ * height) draws the words in medium from `data-text` and holds the width; being hidden from the
+ * accessibility tree and holding no text, it is never read aloud or counted in the tab's text.
+ * `TabsTrigger` wraps a plain string in it; use it for the words when a tab holds more (an icon, a
+ * count). `children` replaces the drawn words (a truncating span, say); `text` is what they say.
+ */
+function TabsLabel({
+  text,
+  className,
+  children,
+  ...props
+}: Omit<React.ComponentProps<"span">, "children"> & {
+  text: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <span
+      data-slot="tabs-label"
+      className={cn("inline-flex min-w-0 flex-col", className)}
+      {...props}
+    >
+      {children ?? text}
+      <span
+        aria-hidden
+        data-text={text}
+        className="invisible h-0 overflow-hidden font-medium whitespace-nowrap select-none after:content-[attr(data-text)]"
+      />
+    </span>
+  );
+}
+
+function TabsTrigger({
+  className,
+  children,
+  ...props
+}: TabsPrimitive.Tab.Props) {
   return (
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(tabsTriggerVariants(), className)}
       {...props}
-    />
+    >
+      {typeof children === "string" ? <TabsLabel text={children} /> : children}
+    </TabsPrimitive.Tab>
   );
 }
 
@@ -268,6 +314,7 @@ export {
   TabsTrigger,
   TabsContent,
   TabsIndicator,
+  TabsLabel,
   tabsListVariants,
   tabsTriggerVariants,
   tabsIndicatorVariants,

@@ -194,7 +194,7 @@ export function pageHeaderMark(): ReactNode {
         meta={<span>Private · 6 members</span>}
         tabs={
           <Tabs defaultValue="overview">
-            <TabsList variant="line" aria-label="Space sections">
+            <TabsList aria-label="Space sections">
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="tasks">Tasks</TabsTrigger>
               <TabsTrigger value="library">Library</TabsTrigger>

@@ -79,7 +79,12 @@ above the list, or Backspace in the empty box, climbs back. Typing searches ever
 `search`, wherever it lives; a folder found that way opens from the top of the trail. `recents`
 show at the top only. With `multiple`, ticks survive moving between folders, and `selectAll` adds
 a "Select all" for the rows on screen. `kindFilter={false}` hides the kind filter when the
-loaders can't narrow by kind.
+loaders can't narrow by kind. `defaultPath` opens the picker with folders already open, top first
+— a product's own family and sub-family, so its siblings come first — and the breadcrumb climbs
+back from there.
+
+`titleLines={2}` lets a row's title take a second line before it is cut, for records whose names
+differ only at their end ("Rea 80 Reflector HE Ra>80 3000K 24°" beside "… 36°").
 
 In a dialog, `confirmLabel` can count the picks ("Add 3"), `cancelLabel` adds a Cancel button, and
 an async `onConfirm` keeps the dialog open and the button busy until it settles — `false` keeps it

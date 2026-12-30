@@ -62,7 +62,7 @@ point of the release, not side effects.
 | Three named z-bands (`--z-raised/overlay/toast`)                            | `z-50` and DOM order; only the Toast viewport sits above it, at `z-60`                                                                                                                                                                                                                                                             |
 | The modal scrim was `--overlay` at 28% alpha                                | Upstream's `bg-black/10` with a `backdrop-blur-xs` — noticeably lighter                                                                                                                                                                                                                                                            |
 | `Sheet` ran on Base UI **Drawer** (swipe, snap points)                      | `Sheet` is Base UI **Dialog** with `side` on the content; the gesture work moved to the new `Drawer`                                                                                                                                                                                                                               |
-| Tabs' default list was the underline                                        | Tabs' default list is upstream's grey segmented track (`rounded-control`, triggers `rounded-segment`); `line` is the alternative                                                                                                                                                                                                   |
+| Tabs' default list was the underline                                        | Tabs' default list puts a soft pill on the current tab (no track, DS-2.29); `line` is upstream's underline                                                                                                                                                                                                                         |
 | Table body cells wrapped                                                    | Every cell is `whitespace-nowrap`; a wide table scrolls in a plain container                                                                                                                                                                                                                                                       |
 
 Three of those can read as regressions and are not:
@@ -892,7 +892,8 @@ never the signal.
 
 ### 10.4 Tabs
 
-`variant` on `TabsList` is `default` (upstream's grey segmented track) and `line`. `pill` and `chip` are
+`variant` on `TabsList` is `default` and `line`; since DS-2.29 `default` is the one tab look (a soft
+pill under the current tab, no track; see [Tabs](/docs/components/tabs#the-look)). `pill` and `chip` are
 gone, as is `TabsTrigger`'s `count` badge — compose a `Badge` inside the trigger instead. There is no
 `loading` prop: a tab reveals a panel that is already mounted.
 
