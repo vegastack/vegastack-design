@@ -688,6 +688,66 @@ export function fileViewerOffice(): ReactNode {
   );
 }
 
+/**
+ * Files opened where the host's search found the words: a PDF at its page, a workbook on its sheet
+ * and a deck at its slide, each with Find open on them.
+ */
+const FOUND: FileViewerItem[] = [
+  {
+    id: "found-agreement",
+    name: "Supply agreement.pdf",
+    contentType: "application/pdf",
+    size: 87_765,
+    pdfSrc: "/preview/supply-agreement.pdf",
+    downloadHref: "/preview/supply-agreement.pdf",
+    page: 12,
+    find: "lift size",
+  },
+  { ...OFFICE[1]!, id: "found-schedule", sheet: "by zone", find: "lift lobby" },
+  { ...OFFICE[0]!, id: "found-deck", slide: 1, find: "dimmed after" },
+  // Words without a place: the file opens on their first match.
+  {
+    id: "found-anywhere",
+    name: "Supply agreement.pdf",
+    contentType: "application/pdf",
+    size: 87_765,
+    pdfSrc: "/preview/supply-agreement.pdf",
+    downloadHref: "/preview/supply-agreement.pdf",
+    find: "lift size",
+  },
+];
+
+/**
+ * Opened at the words: the page, sheet or slide search found them on, with Find on the first; with
+ * no place, the first match in the file.
+ */
+export function fileViewerFound(): ReactNode {
+  const viewer = useViewer();
+  return (
+    <Wrapper>
+      <div className="flex flex-wrap gap-2">
+        {FOUND.map((item, i) => (
+          <Button
+            key={item.id}
+            variant="outline"
+            onClick={() => viewer.open(i)}
+          >
+            {item.name}
+            {item.page
+              ? `, page ${item.page}`
+              : item.sheet
+                ? `, sheet ${item.sheet}`
+                : item.slide !== undefined && item.slide !== null
+                  ? `, slide ${item.slide + 1}`
+                  : ", first match"}
+          </Button>
+        ))}
+      </div>
+      <FileViewer items={FOUND} {...viewer.props} />
+    </Wrapper>
+  );
+}
+
 /** The host read the deck: its slides, one after another, with Present in the header. */
 async function loadDeck(
   item: FileViewerItem,

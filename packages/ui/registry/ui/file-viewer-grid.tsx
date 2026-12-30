@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.229.0 sha256-F+P2mSQZPMLdxHtj8ZB2tQH8zGdfSapesOfZYcbXBXY=
+// @vegastack file-viewer@0.229.0 sha256-tt0TUxV0Wp6v6W93jkAdNYyyAzmu+1OM+ixuDwGvFTs=
 
 "use client";
 
@@ -956,6 +956,29 @@ export interface FileViewerGridProps {
   onError: (error: unknown) => void;
   /** Shown until the first sheet is ready. */
   loading: React.ReactNode;
+  /**
+   * The sheet it opens on, by name in any case; a name it doesn't have opens the copy's own.
+   * @default undefined
+   */
+  sheet?: string | null;
+  /**
+   * Words Find opens with on the sheet it opens on, at their first cell. @default undefined
+   */
+  find?: string | null;
+}
+
+/** The index of the sheet called `name`, in any case; `fallback` when none is. */
+function sheetIndexOf(
+  sheets: readonly { name: string }[],
+  name: string | null | undefined,
+  fallback: number,
+): number {
+  const wanted = name?.trim().toLocaleLowerCase();
+  if (!wanted) return fallback;
+  const index = sheets.findIndex(
+    (sheet) => sheet.name.trim().toLocaleLowerCase() === wanted,
+  );
+  return index === -1 ? fallback : index;
 }
 
 type Chosen = readonly [row: number, column: number];
@@ -987,12 +1010,43 @@ export function FileViewerGrid({
   keysRef,
   onError,
   loading,
+  sheet: askedSheet,
+  find: askedFind,
 }: FileViewerGridProps) {
   const source = React.useMemo(
     () => ("base" in from ? copySource(from) : tablesSource(from)),
     [from],
   );
-  const [active, setActive] = React.useState(source.active);
+  const [active, setActive] = React.useState(() =>
+    sheetIndexOf(source.sheets, askedSheet, source.active),
+  );
+  // The host's words go to the sheet it opens on, once: another tab opens with no find. A new
+  // sheet or new words from the host open there afresh.
+  const [seed, setSeed] = React.useState<{
+    sheet: string | null;
+    words: string | null;
+    on: string | null;
+    round: number;
+  }>(() => ({
+    sheet: askedSheet ?? null,
+    words: askedFind ?? null,
+    on: source.sheets[active]?.id ?? null,
+    round: 0,
+  }));
+  if (
+    seed.sheet !== (askedSheet ?? null) ||
+    seed.words !== (askedFind ?? null)
+  ) {
+    // A name it doesn't have opens the workbook's own sheet, as on opening.
+    const next = sheetIndexOf(source.sheets, askedSheet, source.active);
+    setActive(next);
+    setSeed({
+      sheet: askedSheet ?? null,
+      words: askedFind ?? null,
+      on: source.sheets[next]?.id ?? null,
+      round: seed.round + 1,
+    });
+  }
   const { zoom, step } = useStageZoom(zoomRef, STEPS);
   const info = source.sheets[active] ?? source.sheets[0]!;
   const parts = React.useRef(new Map<string, SheetParts>());
@@ -1078,8 +1132,9 @@ export function FileViewerGrid({
     >
       {shape?.id === info.id ? (
         <Sheet
-          key={info.id}
+          key={`${info.id}:${seed.on === info.id ? seed.round : ""}`}
           info={info}
+          find={seed.on === info.id ? seed.words : null}
           sheet={shape.sheet}
           parts={partsOf(info.id)}
           source={source}
@@ -1120,7 +1175,10 @@ export function FileViewerGrid({
         {source.sheets.length > 1 ? (
           <Tabs
             value={active}
-            onValueChange={(value) => setActive(Number(value))}
+            onValueChange={(value) => {
+              setActive(Number(value));
+              setSeed((known) => ({ ...known, on: null }));
+            }}
             className="min-w-0 flex-1"
           >
             <TabsList
@@ -1160,6 +1218,7 @@ export function FileViewerGrid({
 
 function Sheet({
   info,
+  find: seedWords,
   sheet,
   parts,
   source,
@@ -1172,6 +1231,8 @@ function Sheet({
   onError,
 }: {
   info: GridSheetInfo;
+  /** Words Find opens with. Read when it mounts. */
+  find: string | null | undefined;
   sheet: GridSheet;
   parts: SheetParts;
   source: GridSource;
@@ -1569,8 +1630,12 @@ function Sheet({
       report: (matches: FileMatch[], done: boolean) => void,
       signal: AbortSignal,
     ) => {
+      const matches: FileMatch[] = [];
+      let settled = false;
       void (async () => {
-        const matches: FileMatch[] = [];
+        // Cells per kind of match: each kind stops at the cap, and the find at the cap of cells
+        // with the words together.
+        const kinds = { tight: 0, inside: 0, apart: 0 };
         const lost: number[] = [];
         setUnread([]);
         for (let number = 1; number <= info.blocks; number++) {
@@ -1587,25 +1652,43 @@ function Sheet({
             if (!sizeOf(rows, row)) continue;
             for (const [column, text] of cells) {
               if (!sizeOf(columns, column)) continue;
-              if (matches.length >= MAX_MATCHES) break;
+              if (kinds.tight >= MAX_MATCHES) break;
               const inCell: FileMatch[] = [];
               addMatches(text, query, row, inCell);
-              if (inCell.length)
-                matches.push({ at: row, start: column, end: column });
+              if (!inCell.length) continue;
+              // One match a cell, of the best kind in it.
+              const loose = inCell.some((each) => !each.loose)
+                ? undefined
+                : inCell.some((each) => each.loose === "inside")
+                  ? "inside"
+                  : "apart";
+              const kind = loose ?? "tight";
+              if (kinds[kind] >= MAX_MATCHES) continue;
+              kinds[kind]++;
+              matches.push({
+                at: row,
+                start: column,
+                end: column,
+                ...(loose && { loose }),
+              });
             }
           }
-          if (matches.length >= MAX_MATCHES) break;
+          if (kinds.tight >= MAX_MATCHES) break;
           if (matches.length > before) report(matches, false);
         }
         setUnread(lost);
+        settled = true;
         report(matches, true);
-      })();
+      })().catch(() => {
+        // What it found stands, and the find stops searching, whatever stopped it.
+        if (!settled) report(matches, true);
+      });
     },
     // A search is run again once the rows it couldn't read are asked for again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [info.blocks, load, tries, onError],
   );
-  const find = useFileFind(search, () => nearRows.from);
+  const find = useFileFind(search, () => nearRows.from, { words: seedWords });
   const { show: openFind } = find;
   React.useEffect(() => {
     findRef.current = openFind;

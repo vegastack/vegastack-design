@@ -223,6 +223,35 @@ A document that is still being prepared shows its shape and says so after two se
   file="components/preview/file-viewer.tsx"
 />
 
+### Opened at the words
+
+When the host's search found words inside a file, the item says where: `page` (a PDF, or a
+document's copy, from 1), `slide` (a deck, from 0) or `sheet` (a workbook, by name in any case),
+and `find`, the words. The file opens there with that place already in view — no first frame of
+page 1, and the loading frame of a PDF opening past page 1 is the spinner, not page 1's thumbnail —
+and Find is open with the words in it, on their first match there. The count ("1 of 2") is over
+the whole file; <kbd>↓</kbd> or <kbd>Enter</kbd> goes on, <kbd>↑</kbd> or <kbd>Shift</kbd> +
+
+<kbd>Enter</kbd> goes back, and clearing the words leaves the file where it is.
+When the page or slide doesn't hold the words (a scan, a file changed since it
+was read), the file stays there and Find says "No matches on this page"; the
+arrows still go to the matches elsewhere. On a touch screen the words don't open
+the keyboard. With `find` but no `page` or `slide`, the file opens on its first
+match. New words or a new place for the open file find again; another file opens
+without them unless it has its own.
+
+Find matches by words, as the app's search does: a word matches the words that start with it
+("lift" finds "Lifts"), and several words match where they stand together, over a line end or a
+hyphen that splits a word between lines. Accented letters and Hindi's vowel signs are part of the
+word (no accent folding). Where the words never stand together, Find shows the words typed inside
+other words ("1234" in "INV-001234"), then each word on its own. The current match is the stronger
+tint over an underline, so it reads apart from the others in either theme without its colour.
+
+<ComponentPreview
+  name="fileViewerFound"
+  file="components/preview/file-viewer.tsx"
+/>
+
 ### A deck the app reads itself
 
 `loadPreview` can return `{ kind: "deck", slides }` — each slide's title and lines, or a picture of
@@ -528,6 +557,9 @@ closes.
 | `refreshSrc`   | `() => Promise<string>`                                           | Renews an expired video or audio URL; the player resumes where it stopped.                                                                                                                                                              |
 | `peaks`        | `readonly number[] \| null`                                       | An audio file's stored waveform; the audio plays in the waveform player.                                                                                                                                                                |
 | `slide`        | `number \| null`                                                  | A deck opens scrolled to this slide (0-based), and Present starts there.                                                                                                                                                                |
+| `page`         | `number \| null`                                                  | A PDF or a document's copy opens at this page (from 1), in place on its first frame; past the end, at the last.                                                                                                                         |
+| `sheet`        | `string \| null`                                                  | A workbook opens on this sheet, by name in any case; an unknown name opens as usual.                                                                                                                                                    |
+| `find`         | `string \| null`                                                  | Find opens with these words on their first match at or after the opening page, slide or sheet; a page or slide asked for without them stays put; with no page or slide, the first match.                                                |
 
 ### FileViewerPreview
 
@@ -581,6 +613,10 @@ sniffed from the first line unless given, and `truncated` when rows remained pas
 | <kbd>0</kbd>                | Back to fit (fit width for a PDF).  |
 | <kbd>Esc</kbd>              | Close and return focus (overlay).   |
 | <kbd>Tab</kbd>              | Move between the viewer's controls. |
+
+In Find, <kbd>Enter</kbd> or <kbd>↓</kbd> goes to the next match, <kbd>Shift</kbd> + <kbd>Enter</kbd>
+or <kbd>↑</kbd> to the previous, and <kbd>Esc</kbd> closes Find and returns focus to the file. Where
+it stands ("1 of 2", "No matches on this page") is a status read out as it changes.
 
 <StatesTested name="file-viewer" />
 

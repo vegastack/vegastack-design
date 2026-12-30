@@ -1,4 +1,4 @@
-// @vegastack document-layout@0.226.0 sha256-55XozNX6SNSnh3eTYKYqgW/KCx2em4AN6Bv7w++IOOI=
+// @vegastack document-layout@0.226.0 sha256-FQ/+dXXD6gmFTQ2NOuk/dy691QmdAdE1QGQBzMSIXuM=
 
 "use client";
 
@@ -35,9 +35,9 @@ export interface DocumentLayoutFindBarProps {
   status?: string;
   /** There are matches to step through (Previous and Next are disabled without). */
   hasMatches: boolean;
-  /** The previous match (also Shift+Enter in the field). */
+  /** The previous match (also Shift+Enter or ↑ in the field). */
   onPrevious: () => void;
-  /** The next match (also Enter in the field). */
+  /** The next match (also Enter or ↓ in the field). */
   onNext: () => void;
   /** Closes the find (also Escape in the field). */
   onClose: () => void;
@@ -60,8 +60,8 @@ const HIGHLIGHT_NAME = /^[A-Za-z_][\w-]*$/;
 /**
  * `DocumentLayoutFindBar` — find in a document's text: a search field docked at the top of the
  * text on a band of the page's own background (text scrolling under it never shows around the
- * field), with where the find stands ("3 of 12") and Previous, Next and Close. Enter steps on,
- * Shift+Enter back, Escape closes. The host finds the matches; with `highlights` the bar paints
+ * field), with where the find stands ("3 of 12") and Previous, Next and Close. Enter or ↓ steps
+ * on, Shift+Enter or ↑ back, Escape closes. The host finds the matches; with `highlights` the bar paints
  * them (the CSS Custom Highlight API). Put it at the top of `DocumentLayoutBody`. Hidden in print.
  *
  * @example
@@ -124,6 +124,18 @@ export function DocumentLayoutFindBar({
               event.preventDefault();
               if (!hasMatches) return;
               if (event.shiftKey) onPrevious();
+              else onNext();
+            } else if (
+              (event.key === "ArrowDown" || event.key === "ArrowUp") &&
+              !event.altKey &&
+              !event.metaKey &&
+              !event.ctrlKey &&
+              !event.shiftKey
+            ) {
+              // One line of words: the arrows have nothing to move in it, so they step.
+              event.preventDefault();
+              if (!hasMatches) return;
+              if (event.key === "ArrowUp") onPrevious();
               else onNext();
             } else if (event.key === "Escape") {
               event.preventDefault();
