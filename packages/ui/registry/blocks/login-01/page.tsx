@@ -1,4 +1,4 @@
-// @vegastack login-01@0.234.0 sha256-hvuLbtDoVVilNLb6L1m8kUTX5zWZPiJpPEnEViZVsqM=
+// @vegastack login-01@0.234.0 sha256-viN1Qxp4rkVOZzXgf6dbjAceRS8uQbv5EqQshhwAj/A=
 
 import {
   SignedOutFrame,
@@ -22,7 +22,7 @@ import { LoginForm } from "./components/login-form";
 export default function Page() {
   return (
     <SignedOutFrame
-      line={<SignedOutLine line="Where your team and its agents work." />}
+      line={<SignedOutLine line="Where people and their agents work." />}
     >
       <LoginForm />
     </SignedOutFrame>

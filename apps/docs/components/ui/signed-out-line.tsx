@@ -1,4 +1,4 @@
-// @vegastack signed-out-frame@0.234.0 sha256-xZ0g1PqIpko5pm4OGolL5TWnTm5aBHeMaIGPXLPJGtk=
+// @vegastack signed-out-frame@0.234.0 sha256-oL8CsmOdBi9DYESyN73hcc2ARKW6H0CvcSkVl0pxyh0=
 
 "use client";
 
@@ -11,7 +11,7 @@ export interface SignedOutLineProps extends Omit<
   "children"
 > {
   /**
-   * What the page is for, in one short sentence with its full stop: "Where your team and its agents
+   * What the page is for, in one short sentence with its full stop: "Where people and their agents
    * work.", "One more code, and you're in.". Up to about 40 characters. Another line fades in.
    */
   line: React.ReactNode;
@@ -33,7 +33,7 @@ const STROKE = "bg-linear-to-r from-hero-a via-hero-b to-hero-c";
  * reader. The light rests while the tab is hidden and under reduced motion.
  *
  * @example
- * <SignedOutFrame line={<SignedOutLine line="Where your team and its agents work." />}>…</SignedOutFrame>
+ * <SignedOutFrame line={<SignedOutLine line="Where people and their agents work." />}>…</SignedOutFrame>
  * <SignedOutLine line="Good morning, Priya." status="Opening your workspace." />
  */
 export function SignedOutLine({

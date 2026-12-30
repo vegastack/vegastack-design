@@ -28,7 +28,7 @@ export function signedOutFrame(): ReactNode {
   return (
     <SignedOutFrame
       className={IN_PREVIEW}
-      line={<SignedOutLine line="Where your team and its agents work." />}
+      line={<SignedOutLine line="Where people and their agents work." />}
     >
       <SignedOutPanel
         title="Welcome back"
@@ -114,7 +114,7 @@ export function signedOutFrameLoading(): ReactNode {
   return (
     <SignedOutFrame
       className={IN_PREVIEW}
-      line={<SignedOutLine line="Where your team and its agents work." />}
+      line={<SignedOutLine line="Where people and their agents work." />}
     >
       <SignedOutPanelSkeleton />
     </SignedOutFrame>
