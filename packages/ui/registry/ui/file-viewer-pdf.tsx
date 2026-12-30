@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.226.0 sha256-XjQuRy5KxnCGt85JDA7WfqK1niiqAV7jhpq5lHCSNX4=
+// @vegastack file-viewer@0.226.0 sha256-GZLWdeziz+V047FKj3fzvReS4NfdUYKgA9FjpKuLH0g=
 
 "use client";
 
@@ -737,30 +737,45 @@ export function PdfPages({
 }
 
 /**
- * How much further down a page goes so it starts below the find bar, where the bar floats across
- * the page (a phone, a narrow stage): the end of the page before it is under the bar, not the
- * page's own top. Nothing where the bar sits beside the page's middle, or is closed.
+ * How far down from the top of `scroller` the find bar covers, where it floats across `box` (the
+ * part a page or a match takes across); 0 where it sits beside it, or is closed.
  */
-function findRoom(scroller: HTMLElement, frame: HTMLElement): number {
-  const bar = scroller.parentElement?.querySelector<HTMLElement>(
-    '[data-slot="document-layout-find-bar"] [data-slot="input-group"]',
-  );
+function findBarOver(scroller: HTMLElement, box: DOMRect): number {
+  const bar = scroller
+    .closest('[data-slot="file-viewer-pdf"],[data-slot="file-viewer-slides"]')
+    ?.querySelector<HTMLElement>(
+      '[data-slot="document-layout-find-bar"] [data-slot="input-group"]',
+    );
   if (!bar) return 0;
-  const box = bar.getBoundingClientRect();
-  const page = frame.getBoundingClientRect();
-  const middle = page.left + page.width / 2;
-  if (box.left > middle || box.right < middle) return 0;
-  const top = scroller.getBoundingClientRect().top;
-  return Math.max(0, box.bottom - top + PAGE_GAP - PAD);
+  const over = bar.getBoundingClientRect();
+  if (over.right <= box.left || over.left >= box.right) return 0;
+  return Math.max(0, over.bottom - scroller.getBoundingClientRect().top);
 }
 
-/** Scroll `el` until a match's words are in view, a third of the way down when they weren't. */
+/**
+ * How much further down a page goes so it starts below the find bar, where the bar floats across
+ * the page's middle (a phone, a narrow stage): the end of the page before it is under the bar, not
+ * the page's own top.
+ */
+function findRoom(scroller: HTMLElement, frame: HTMLElement): number {
+  const page = frame.getBoundingClientRect();
+  const middle = page.left + page.width / 2;
+  const covered = findBarOver(scroller, new DOMRect(middle, page.top, 1, 1));
+  return covered ? Math.max(0, covered + PAGE_GAP - PAD) : 0;
+}
+
+/**
+ * Scroll `el` until a match's words are in view, a third of the way down when they weren't. Where
+ * the find bar floats over them, the view starts below the bar, so it never hides the match.
+ */
 export function bringIntoView(el: HTMLElement, range: Range) {
   const box = range.getBoundingClientRect();
   const view = el.getBoundingClientRect();
-  const margin = Math.min(120, view.height / 4);
-  if (box.top < view.top + margin || box.bottom > view.bottom - margin)
-    el.scrollTop += box.top - view.top - view.height / 3;
+  const top = view.top + findBarOver(el, box);
+  const height = view.bottom - top;
+  const margin = Math.min(120, height / 4);
+  if (box.top < top + margin || box.bottom > view.bottom - margin)
+    el.scrollTop += box.top - top - height / 3;
   if (box.left < view.left || box.right > view.right)
     el.scrollLeft += box.left - view.left - view.width / 3;
 }

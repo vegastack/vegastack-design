@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.226.0 sha256-XjQuRy5KxnCGt85JDA7WfqK1niiqAV7jhpq5lHCSNX4=
+// @vegastack file-viewer@0.226.0 sha256-GZLWdeziz+V047FKj3fzvReS4NfdUYKgA9FjpKuLH0g=
 
 "use client";
 
@@ -316,12 +316,13 @@ function shownOf(all: readonly FileMatch[], busy: boolean): FileMatch[] {
 const ALL = "vs-file-find";
 const CURRENT = "vs-file-find-current";
 /**
- * Tints, not fills: a PDF's words are in the picture under the text the highlight paints. The
- * current match is the stronger tint over an underline, so it is told apart without its colour: in
- * the page's ink on a themed ground, and in `ink`'s dark on a PDF's page, which stays white in both
- * themes.
+ * Tints, not fills. The current match is the stronger tint over an underline, so it is told apart
+ * without its colour: in the page's ink on a themed ground, and in `ink`'s dark on a PDF's page,
+ * which stays white in both themes. A PDF's words are in the picture under the text the highlight
+ * paints, so its marks are a highlighter's (`paper-mark`, pale for the others) multiplied over
+ * the page: the words under them keep their black.
  */
-const PAINT = `::highlight(${ALL}){background-color:color-mix(in oklab,var(--tag-yellow) 25%,transparent)}::highlight(${CURRENT}){background-color:color-mix(in oklab,var(--tag-yellow) 55%,transparent);text-decoration:underline 2px var(--foreground)}[data-slot=file-viewer-pdf-text] ::highlight(${CURRENT}){text-decoration-color:var(--ink)}.dark [data-slot=file-viewer-pdf-text] ::highlight(${CURRENT}){text-decoration-color:var(--ink-foreground)}`;
+const PAINT = `::highlight(${ALL}){background-color:color-mix(in oklab,var(--tag-yellow) 25%,transparent)}::highlight(${CURRENT}){background-color:color-mix(in oklab,var(--tag-yellow) 55%,transparent);text-decoration:underline 2px var(--foreground)}[data-slot=file-viewer-pdf-text]{mix-blend-mode:multiply}[data-slot=file-viewer-pdf-text] ::highlight(${ALL}){background-color:color-mix(in oklab,var(--paper-mark) 45%,transparent)}[data-slot=file-viewer-pdf-text] ::highlight(${CURRENT}){background-color:var(--paper-mark);text-decoration-color:var(--ink)}.dark [data-slot=file-viewer-pdf-text] ::highlight(${CURRENT}){text-decoration-color:var(--ink-foreground)}`;
 
 /** Every open stage's (or page's) ranges: the two highlight names are the document's own. */
 const painted = new Map<string, { all: Range[]; current: Range[] }>();
