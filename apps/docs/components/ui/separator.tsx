@@ -1,4 +1,4 @@
-// @vegastack separator@0.234.0 sha256-TbaUPogeQO9jJmlrMCnWm7OVWpmrpH2Z9Eof1pMrJSw=
+// @vegastack separator@0.235.0 sha256-x6L+qbrg9a8UQIn5iCcpbeuxLDKURoD8keYLQqzxDD8=
 
 "use client";
 

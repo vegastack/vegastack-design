@@ -1,4 +1,4 @@
-// @vegastack level-meter@0.234.0 sha256-cAJV2XKei0G2UrHbTUheJPghZgC83koaEYkH67b1Aqk=
+// @vegastack level-meter@0.235.0 sha256-M/Ny1rI7B69Fv2cNr6HvI+9pIU+dKJPQPMlE/Ga4QII=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

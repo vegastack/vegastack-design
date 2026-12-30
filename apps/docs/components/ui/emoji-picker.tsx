@@ -1,4 +1,4 @@
-// @vegastack emoji-picker@0.234.0 sha256-85l2OH9b0NXAcmKR3obpMGl2p9PF2l58hawDPDLY4mc=
+// @vegastack emoji-picker@0.235.0 sha256-Own76M4WQjOVHWdRAxq+C90e1g7cXrZSZs5bw0VUiP8=
 
 "use client";
 

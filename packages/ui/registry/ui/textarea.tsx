@@ -1,4 +1,4 @@
-// @vegastack textarea@0.234.0 sha256-JOzgFY1kKdeR3hrql4OW+H8ynptwL27jSPnc2UwqVOU=
+// @vegastack textarea@0.235.0 sha256-HOKx5d4Q9Um+rJdpJLXsNvjxtp8WmFxskRfwf2vrnC0=
 
 "use client";
 

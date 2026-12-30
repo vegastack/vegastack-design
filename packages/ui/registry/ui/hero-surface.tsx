@@ -1,4 +1,4 @@
-// @vegastack hero-surface@0.234.0 sha256-FMfCRDw83jORlLo4W14pkOzoSpfO+Oszvb9Pr0yVj3w=
+// @vegastack hero-surface@0.235.0 sha256-ZfCbA7EEmqzTLFuIoMUl4XkMkUR24CGVMVrYE/4WRWI=
 
 "use client";
 

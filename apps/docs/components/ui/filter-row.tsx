@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.234.0 sha256-zj7y+HOjN+VhXiom1FyN0YqyrS3KSqvu/G5UxUeXRE8=
+// @vegastack filter-row@0.235.0 sha256-IrEnCfTfYSvon40AAfpyMnZQ0TDhbKLYzPsxqm3zNCo=
 
 "use client";
 
