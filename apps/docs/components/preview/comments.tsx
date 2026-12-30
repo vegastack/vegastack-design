@@ -17,7 +17,17 @@ import {
   type CommentThreadData,
 } from "@/components/ui/comments";
 import { Button } from "@/components/ui/button";
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  HEALTH_LABEL,
+  HealthIndicator,
+} from "@/components/ui/health-indicator";
+import type { HealthPickerValue } from "@/components/ui/health-picker";
 import { agentFaceFor } from "@/components/ui/agent-face";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { AgentName } from "@/components/ui/person-hover-card";
@@ -26,7 +36,13 @@ import {
   InlineChipProvider,
   type InlineChipResolver,
 } from "@/components/ui/inline-chip";
-import { CalendarDays, ListTodo, Send } from "lucide-react";
+import {
+  CalendarDays,
+  ChevronDown,
+  ListTodo,
+  Send,
+  Sparkles,
+} from "lucide-react";
 import {
   ActivityDecided,
   ActivityEmailPreview,
@@ -41,7 +57,7 @@ import {
   type ActivityOrder,
 } from "@/components/ui/activity-feed";
 import { AttachmentPreview } from "@/components/ui/attachment";
-import { ComposerMic } from "@/components/ui/composer";
+import { ComposerMic, type ComposerHandle } from "@/components/ui/composer";
 import { FileCard } from "@/components/ui/file-card";
 import { FileTile } from "@/components/ui/file-tile";
 
@@ -192,12 +208,13 @@ function PreviewMic() {
 
 /**
  * The composer at rest: one line, + at its left and the mic at its right; Send takes the mic's
- * place once you type.
+ * place once you type, and the box stays one line until the words wrap.
  */
 export function commentsComposer(): ReactNode {
   return (
     <Demo className="flex max-w-2xl flex-col items-stretch gap-6">
       <CommentComposer
+        placeholder="Comment, or type @ to ask an agent"
         onSubmit={() => {}}
         onAttachFiles={() => {}}
         mic={() => <PreviewMic />}
@@ -211,6 +228,88 @@ export function commentsComposer(): ReactNode {
         hint="Asha can't see this page yet"
         defaultValue="Check the finish with the site team"
       />
+    </Demo>
+  );
+}
+
+const HEALTHS: readonly HealthPickerValue[] = [
+  "on_track",
+  "at_risk",
+  "off_track",
+];
+
+/** The host's health menu, in the Updates box's row. */
+function PreviewHealthMenu() {
+  const [health, setHealth] = React.useState<HealthPickerValue>("at_risk");
+  return (
+    <DropdownMenu density="compact">
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="sm"
+            shape="pill"
+            aria-label={`Health: ${HEALTH_LABEL[health]}`}
+          />
+        }
+      >
+        <HealthIndicator health={health} />
+        <ChevronDown aria-hidden className="text-muted-foreground" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="top" align="start">
+        {HEALTHS.map((value) => (
+          <DropdownMenuItem key={value} onClick={() => setHealth(value)}>
+            <HealthIndicator health={value} />
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function UpdatesBox() {
+  const handle = React.useRef<ComposerHandle>(null);
+  const [title, setTitle] = React.useState("");
+  return (
+    <CommentComposer
+      placeholder="Post an update, or type @ to ask an agent"
+      submitLabel="Post update"
+      title={{ placeholder: "Title", value: title, onChange: setTitle }}
+      handleRef={handle}
+      onSubmit={() => wait(400)}
+      onAttachFiles={() => {}}
+      mic={() => <PreviewMic />}
+      attachments={
+        <>
+          <PreviewHealthMenu />
+          <Button
+            variant="ghost"
+            size="sm"
+            shape="pill"
+            onClick={() => {
+              setTitle("Week 53: permit late");
+              handle.current?.setValue(
+                "The council hasn't confirmed the drainage permit.",
+              );
+            }}
+          >
+            <Sparkles aria-hidden />
+            Draft it for me
+          </Button>
+        </>
+      }
+    />
+  );
+}
+
+/**
+ * A project's Updates box: at rest the comment box with its own words; writing, it grows in place
+ * to a title, the words, and a row of +, the health, Draft it for me and Send.
+ */
+export function commentsUpdatesBox(): ReactNode {
+  return (
+    <Demo className="flex max-w-2xl flex-col items-stretch gap-6">
+      <UpdatesBox />
     </Demo>
   );
 }
@@ -1459,6 +1558,8 @@ function DealActivity({ newFrom }: { newFrom?: string }) {
           newFrom={newFrom}
           viewer={ASHA}
           onReply={() => wait(400)}
+          // Every reply box is the comment box, with the host's mic.
+          replyComposer={{ mic: () => <PreviewMic />, onAttachFiles: () => {} }}
           onReactionToggle={() => {}}
           // The host's own ⋯ items, beside Resolve, Edit and Delete where those apply.
           renderMenuItems={() => (

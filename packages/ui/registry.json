@@ -506,7 +506,6 @@
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/composer",
-        "@vegastack/composer-surface",
         "@vegastack/date-time",
         "@vegastack/day-line",
         "@vegastack/dropdown-menu",

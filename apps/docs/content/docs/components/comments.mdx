@@ -179,11 +179,29 @@ The add-reaction button sits in the hover actions and stays visible on touch scr
   file="components/preview/comments.tsx"
 />
 
-At rest the box is one line: + in its soft circle at the left, the placeholder, and the mic at the
-right when the host gives one (`mic`, handed the composer's handle so the dictated words land in
-the text). Once there are words or files the round Send takes the mic's place, and the mic comes
-back when the box is empty again; while someone speaks both stay. A labelled Send
-(`submitVariant="text"`) keeps the mic beside it.
+One box everywhere: the comment box, every reply box (a thread's open replies, under a post, a
+page's comment, a recording's moment) and a side panel's box are this `CommentComposer`. At rest it
+is one 44px line: + in its soft circle at the left, the placeholder, and the mic at the right when
+the host gives one (`mic`, handed the composer's handle so the dictated words land in the text). It
+stays one line while you write; it opens only when the words wrap, take a new paragraph or files
+come, and goes back to the line once it is empty. Once there are words or files the round Send
+takes the mic's place, and the mic comes back when the box is empty again; while someone speaks
+both stay. A labelled Send (`submitVariant="text"`) keeps the mic beside it. A thread's reply box
+says "Reply to \{name\}" and takes the same `mic` through `composer` (or `replyComposer` on
+`CommentStream`).
+
+### Updates box
+
+<ComponentPreview
+  name="commentsUpdatesBox"
+  file="components/preview/comments.tsx"
+/>
+
+A project's or a space's Updates box is the same box with `title`. At rest it is the comment box
+with its own placeholder; writing, it grows in place to the title, the words, and a row of +, the
+host's `attachments` (the health menu, Draft it for me) and Send. `onSubmit` gets the title beside
+the words (`details.title`). `title.value` and `onChange` make the title the host's, and
+`handleRef` reaches the words (`setValue`), so Draft it for me can fill both.
 
 `hint` adds a quiet line under the box — what the draft will do ("@Asha can't see this page
 yet"); a failed send is `error`, not a hint. A trailing lone "@" — a mention started and then
