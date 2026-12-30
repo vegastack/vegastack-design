@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.231.5 sha256-CnamXNyTXGOgv3nZq32+zbmZrEL5fESyXhQI9dFtTgY=
+// @vegastack file-viewer@0.231.5 sha256-eQuXVERgl1n8CNDcC5oDmkGA/Zr59GOEPh5iq0091VQ=
 
 "use client";
 
@@ -409,7 +409,9 @@ export type FindSeed = {
  * A find's state over `search`, which reads the text and reports matches as they come (a PDF's
  * pages one by one). A new search aborts the last; the first match in reading order from
  * `startAt()` is the one it opens on. With `seed` it opens with those words; the seed is read when
- * the hook mounts, so a host seeds again by keying the part that holds it.
+ * the hook mounts, so a host seeds again by keying the part that holds it. A search may wait for
+ * `more()` before reading on: it resolves when the reader steps on past the last match found, and
+ * the find then moves to the next match as it comes.
  */
 export function useFileFind(
   search: (
@@ -418,6 +420,8 @@ export function useFileFind(
     signal: AbortSignal,
     /** Where the find opens from (a page or line, 0-based): a search reads there first. */
     from: number,
+    /** Resolves when the reader steps on past the last match found while the search reads. */
+    more: () => Promise<void>,
   ) => void,
   startAt: () => number,
   seed?: FindSeed,
@@ -455,6 +459,10 @@ export function useFileFind(
     startRef.current = startAt;
   });
   const [asked, setAsked] = React.useState(0);
+  /** The search's `more`: wakes it, or tells it to read on when it next asks. */
+  const moreRef = React.useRef<() => void>(() => {});
+  /** The match the reader stepped on from while the next was still to be read. */
+  const [onward, setOnward] = React.useState<FileMatch | null>(null);
   const words = open ? query.trim() : "";
   const holding = held !== null;
   const heldAt = held?.at ?? null;
@@ -464,10 +472,18 @@ export function useFileFind(
     // reader's from their place.
     const start = holding ? (heldAt ?? heldFrom) : startRef.current();
     setPicked(null);
+    setOnward(null);
     setFrom(start);
     setFound({ matches: [], busy: words !== "" });
     if (!words) return;
     const controller = new AbortController();
+    let wake: (() => void) | null = null;
+    let wanted = false;
+    moreRef.current = () => {
+      if (wake) wake();
+      else wanted = true;
+      wake = null;
+    };
     try {
       search(
         words,
@@ -477,6 +493,13 @@ export function useFileFind(
         },
         controller.signal,
         start,
+        () =>
+          new Promise<void>((resolve) => {
+            if (wanted) {
+              wanted = false;
+              resolve();
+            } else wake = resolve;
+          }),
       );
     } catch {
       // A search that fails has found nothing; it never stays on "Searching…".
@@ -513,6 +536,24 @@ export function useFileFind(
     pickedAt !== -1 ? pickedAt : landed,
     Math.max(0, matches.length - 1),
   );
+  // Stepped on past the last match found: the next one read, or back to the first once all is read.
+  React.useEffect(() => {
+    if (!onward) return;
+    const at = matches.findIndex(
+      (match) =>
+        match.at === onward.at &&
+        match.start === onward.start &&
+        match.end === onward.end,
+    );
+    const next = matches[at + 1];
+    if (next && at !== -1) {
+      setPicked(next);
+      setOnward(null);
+    } else if (!busy) {
+      setPicked(matches[0] ?? null);
+      setOnward(null);
+    }
+  }, [onward, matches, busy]);
   return {
     open,
     query,
@@ -543,6 +584,16 @@ export function useFileFind(
       if (!length) return;
       // From no match, the next is the first after the reader's place and the previous the last
       // before it.
+      // On past the last match found while the rest is still to be read: read on, then move.
+      if (
+        busy &&
+        by === 1 &&
+        (current === -1 ? first === -1 : current === length - 1)
+      ) {
+        setOnward(matches[current === -1 ? length - 1 : current] ?? null);
+        moreRef.current();
+        return;
+      }
       const next =
         current === -1
           ? by === 1

@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.231.5 sha256-CnamXNyTXGOgv3nZq32+zbmZrEL5fESyXhQI9dFtTgY=
+// @vegastack file-viewer@0.231.5 sha256-eQuXVERgl1n8CNDcC5oDmkGA/Zr59GOEPh5iq0091VQ=
 
 "use client";
 
@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/file-viewer-find";
 import {
   FindAction,
+  PaperSketch,
   StageActions,
   StageCount,
   StageDivider,
@@ -291,7 +292,13 @@ export function usePdfFind(
   findRef: React.RefObject<(() => void) | null>,
   seed?: FindSeed,
   onWords?: (words: string | null) => void,
+  /** Resolves once the pages in view are drawn: the rest of the file is read for find after. */
+  drawn?: () => Promise<void>,
 ) {
+  const drawnRef = React.useRef(drawn);
+  React.useEffect(() => {
+    drawnRef.current = drawn;
+  });
   // Each page's words, read once for find. Only the words: where they sit is read again by the page
   // that draws them, so a long file's find doesn't keep every page.
   const texts = React.useRef(new Map<number, Promise<string>>());
@@ -305,6 +312,7 @@ export function usePdfFind(
       report: (matches: FileMatch[], done: boolean) => void,
       signal: AbortSignal,
       from: number,
+      more: () => Promise<void>,
     ) => {
       const readText = (number: number) => {
         const known = texts.current.get(number);
@@ -322,8 +330,26 @@ export function usePdfFind(
       const matches: FileMatch[] = [];
       const inOrder = () =>
         [...matches].sort((a, b) => a.at - b.at || a.start - b.start);
+      const stopped = new Promise<void>((resolve) =>
+        signal.addEventListener("abort", () => resolve(), { once: true }),
+      );
       void (async () => {
+        // It reads on without waiting until it has more matches than this.
+        let until = 0;
         for (let step = 0; step < count && !signal.aborted; step++) {
+          // Once a match is found, the rest of the file waits: for the pages in view to draw and the
+          // browser to be idle, or on a thin line for the reader to step on past the last match
+          // (then up to the next one). A large file isn't downloaded behind the page just to
+          // count its matches.
+          if (matches.length > until) {
+            const woke = await Promise.race([
+              readLater(drawnRef.current).then(() => "idle"),
+              more().then(() => "asked"),
+              stopped.then(() => "stopped"),
+            ]);
+            if (woke === "asked") until = matches.length;
+          }
+          if (signal.aborted) break;
           const at = (first + step) % count;
           const before = matches.length;
           // A page that can't be read has nothing to find; the rest still do.
@@ -560,10 +586,18 @@ export function PdfPages({
       }
       return low;
     };
-    const first = pageAt(el.scrollTop);
+    // What the find bar leaves in view: on a phone it floats across the pages.
+    const view = el.getBoundingClientRect();
+    const covered = findBarOver(
+      el,
+      new DOMRect(view.left + view.width / 2, view.top, 1, 1),
+    );
     const last = pageAt(el.scrollTop + el.clientHeight);
-    // The one being read: a third of the way down, or the last once there is nothing under it. No
-    // further than half a page, so slides that fit several to a view count from the top one.
+    // Not the end of the page before, a gap's height or under the bar: it draws after these.
+    const first = Math.min(last, pageAt(el.scrollTop + covered + PAGE_GAP));
+    // The one being read: a third of the way down what the bar leaves in view, or the last once
+    // there is nothing under it. No further than half a page, so slides that fit several to a view
+    // count from the top one.
     const half =
       (el.querySelector<HTMLElement>(`[data-page-number="${first}"]`)
         ?.offsetHeight ?? 0) / 2;
@@ -574,7 +608,8 @@ export function PdfPages({
         ? count
         : pageAt(
             el.scrollTop +
-              Math.min(el.clientHeight / 3, half + PAD || Infinity),
+              covered +
+              Math.min((el.clientHeight - covered) / 3, half + PAD || Infinity),
           ),
     );
     setView((known) =>
@@ -641,19 +676,55 @@ export function PdfPages({
     [pdf, scrollToPage],
   );
 
-  const near = (number: number) =>
+  // The pages either side draw once the ones in view are drawn: on a slow line the page asked for
+  // isn't kept waiting while its neighbours share the download. One already drawn stays drawn.
+  const [drawn, setDrawn] = React.useState<ReadonlySet<number>>(
+    () => new Set(),
+  );
+  const onDrawn = React.useCallback(
+    (number: number, isDrawn: boolean) =>
+      setDrawn((known) => {
+        if (known.has(number) === isDrawn) return known;
+        const next = new Set(known);
+        if (isDrawn) next.add(number);
+        else next.delete(number);
+        return next;
+      }),
+    [],
+  );
+  let viewDrawn = true;
+  for (let number = view.first; number <= view.last; number++)
+    if (!drawn.has(number)) viewDrawn = false;
+  // Find reads the rest of the file once the pages in view are first drawn.
+  const [viewFirstDrawn] = React.useState(() => {
+    let resolve = () => {};
+    const promise = new Promise<void>((done) => (resolve = done));
+    return { promise, resolve };
+  });
+  React.useEffect(() => {
+    if (viewDrawn) viewFirstDrawn.resolve();
+  }, [viewDrawn, viewFirstDrawn]);
+  const whenDrawn = React.useCallback(
+    () => viewFirstDrawn.promise,
+    [viewFirstDrawn],
+  );
+  const inWindow = (number: number) =>
     number >= view.first - OVERSCAN && number <= view.last + OVERSCAN;
+  const near = (number: number) =>
+    (number >= view.first && number <= view.last) ||
+    (inWindow(number) && (viewDrawn || drawn.has(number)));
   const { find, byPage, match } = usePdfFind(
     pdf,
     () => page - 1,
     findRef,
     { words: seedWords, at: hold ? startAt - 1 : null, from: startAt - 1 },
     onFind,
+    whenDrawn,
   );
 
   // The find's match: its page scrolls near first, then the page brings the words into view.
   const shown = React.useRef<FileMatch | null>(null);
-  const matchFar = match !== null && !near(match.at + 1);
+  const matchFar = match !== null && !inWindow(match.at + 1);
   React.useEffect(() => {
     if (!match) shown.current = null;
     else if (shown.current !== match && matchFar) scrollToPage(match.at + 1);
@@ -662,7 +733,11 @@ export function PdfPages({
     const el = scrollerRef.current;
     if (!el || shown.current === placed) return;
     shown.current = placed;
-    bringIntoView(el, range);
+    bringIntoView(
+      el,
+      range,
+      el.querySelector<HTMLElement>(`[data-page-number="${placed.at + 1}"]`),
+    );
   }, []);
 
   return (
@@ -695,6 +770,7 @@ export function PdfPages({
                   turn={turn}
                   size={size}
                   near={near(i + 1)}
+                  onDrawn={onDrawn}
                   label={`${name}, ${counts.toLowerCase()} ${i + 1}`}
                   onSize={onSize}
                   onReopen={onReopen}
@@ -774,18 +850,51 @@ function findRoom(scroller: HTMLElement, frame: HTMLElement): number {
   return covered ? Math.max(0, covered + PAGE_GAP - PAD) : 0;
 }
 
+/** On a line that saves data or is slower than 4G, nothing is read just to count matches. */
+function thinLine(): boolean {
+  const line = (
+    navigator as { connection?: { saveData?: boolean; effectiveType?: string } }
+  ).connection;
+  return !!line && (!!line.saveData || (line.effectiveType ?? "4g") !== "4g");
+}
+
+/** When find may read the next page on its own: after `drawn`, once the browser is idle. */
+async function readLater(drawn?: () => Promise<void>): Promise<void> {
+  if (thinLine()) return new Promise<void>(() => {});
+  await drawn?.();
+  await new Promise<void>((resolve) =>
+    typeof requestIdleCallback === "function"
+      ? requestIdleCallback(() => resolve(), { timeout: 2000 })
+      : setTimeout(resolve, 200),
+  );
+}
+
 /**
- * Scroll `el` until a match's words are in view, a third of the way down when they weren't. Where
- * the find bar floats over them, the view starts below the bar, so it never hides the match.
+ * Scroll `el` until a match's words are in view. Given their page, it starts at the top of the
+ * view when the words then sit in its upper two thirds, so no strip of the page before shows above
+ * it; otherwise the words go a third of the way down. Where the find bar floats over them, the
+ * view starts below the bar, so it never hides the match.
  */
-export function bringIntoView(el: HTMLElement, range: Range) {
+export function bringIntoView(
+  el: HTMLElement,
+  range: Range,
+  page?: HTMLElement | null,
+) {
   const box = range.getBoundingClientRect();
   const view = el.getBoundingClientRect();
   const top = view.top + findBarOver(el, box);
   const height = view.bottom - top;
   const margin = Math.min(120, height / 4);
-  if (box.top < top + margin || box.bottom > view.bottom - margin)
-    el.scrollTop += box.top - top - height / 3;
+  if (box.top < top + margin || box.bottom > view.bottom - margin) {
+    // How far its page's top is from where a page starts in the view: a gap under the bar.
+    const fromTop = page
+      ? page.getBoundingClientRect().top - top - PAGE_GAP
+      : null;
+    el.scrollTop +=
+      fromTop !== null && box.bottom - fromTop <= top + (height * 2) / 3
+        ? fromTop
+        : box.top - top - height / 3;
+  }
   if (box.left < view.left || box.right > view.right)
     el.scrollLeft += box.left - view.left - view.width / 3;
 }
@@ -1077,6 +1186,7 @@ export const PdfPage = React.memo(function PdfPage({
         } as React.CSSProperties
       }
     >
+      {!ready && !failed ? <PaperSketch /> : null}
       {near ? (
         <>
           <canvas

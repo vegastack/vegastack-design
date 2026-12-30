@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.231.5 sha256-CnamXNyTXGOgv3nZq32+zbmZrEL5fESyXhQI9dFtTgY=
+// @vegastack file-viewer@0.231.5 sha256-eQuXVERgl1n8CNDcC5oDmkGA/Zr59GOEPh5iq0091VQ=
 
 "use client";
 
@@ -38,7 +38,10 @@ import {
   type FileCopyShape,
 } from "@/components/ui/file-viewer-copy";
 import type { GridTables } from "@/components/ui/file-viewer-grid";
-import { FileViewerStageSlots } from "@/components/ui/file-viewer-stage";
+import {
+  FileViewerStageSlots,
+  PaperSketch,
+} from "@/components/ui/file-viewer-stage";
 import { Image } from "@/components/ui/image";
 import { MediaDock } from "@/components/ui/media-dock";
 import { Spinner } from "@/components/ui/spinner";
@@ -3123,24 +3126,35 @@ export function FileViewer({
 
 /** A PDF's loading frame: its preview image when it has one, else a spinner. */
 function PdfLoading({ item }: { item: FileViewerItem }) {
-  // The thumbnail is page 1: a file opening at another page waits on the spinner instead.
+  // The thumbnail is page 1: a file opening at another page shows a page-shaped frame instead.
   const thumb = (item.page ?? 1) > 1 ? undefined : item.thumb?.src;
+  if (!thumb)
+    // Where the page it opens at will be (the viewer's padding, its width up to a reader's page),
+    // A4 until the file says its own size.
+    return (
+      <div
+        role="status"
+        aria-label={`Opening ${item.name}`}
+        data-slot="file-viewer-pdf-loading"
+        className="size-full overflow-hidden p-4"
+      >
+        <div className="relative mx-auto aspect-[210/297] w-full max-w-[920px] bg-white shadow-md">
+          <PaperSketch />
+        </div>
+      </div>
+    );
   return (
     <div className="flex size-full items-center justify-center p-6">
-      {thumb ? (
-        <Image
-          src={thumb}
-          srcSet={item.thumb?.srcSet}
-          sizes="100vw"
-          placeholder={item.thumb?.blur ?? undefined}
-          alt=""
-          priority
-          rounded="none"
-          className="size-full bg-transparent opacity-60 [&_[data-slot=image-img]]:object-contain [&_[data-slot=image-placeholder]]:scale-100 [&_[data-slot=image-placeholder]]:bg-contain [&_[data-slot=image-placeholder]]:bg-no-repeat"
-        />
-      ) : (
-        <Spinner className="size-6 text-muted-foreground" />
-      )}
+      <Image
+        src={thumb}
+        srcSet={item.thumb?.srcSet}
+        sizes="100vw"
+        placeholder={item.thumb?.blur ?? undefined}
+        alt=""
+        priority
+        rounded="none"
+        className="size-full bg-transparent opacity-60 [&_[data-slot=image-img]]:object-contain [&_[data-slot=image-placeholder]]:scale-100 [&_[data-slot=image-placeholder]]:bg-contain [&_[data-slot=image-placeholder]]:bg-no-repeat"
+      />
     </div>
   );
 }
