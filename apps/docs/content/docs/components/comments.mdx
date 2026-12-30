@@ -391,29 +391,58 @@ floats over the page: + and Send come once it is open.
 
 ### Comments and changes in one stream
 
-`CommentStream` is a record's comments and changes in one column: a project's, a space's, a
-deal's Activity. Each thread is a plain `CommentThread` (`variant="plain"`: a 24px face, no card, no
-line beside its replies) with its replies folded to one line ("2 replies · last 09:34"), and a run of
-changes sits close together as muted lines on the same leading column. A host that lays out its own list
-gets the same look from `CommentThread` with `variant="plain" density="compact" foldReplies time="clock"`. A day label parts the days.
+`CommentStream` is a record's Activity in one column — a task's, a deal's, a project's — inside an
+`ActivityFeed`, whose **All** menu sets its `filter` and `order`. It reads oldest first, opens at the
+latest and keeps the box at its foot; newest first is the reader's remembered choice.
 
-A press on that line opens the replies and turns it into **Hide replies**, which folds them again; the
-focus stays on it and it doesn't move. While a reply is being edited, has the focus, is being
-written, waits for an answer or shows an error, the replies stay open and the line isn't there. Starting a reply and a link to one
-(`highlightedId`) open the fold too, once for each link. On `CommentThread`, `onRepliesOpenChange` tells you
-when it opens or folds, and `repliesOpen` lets you keep that yourself. For a shortcut, press the button
-at `[data-slot=comment-replies-fold]`: it is the same one both ways.
+Each person's row is a plain `CommentThread` (`variant="plain" density="compact" foldReplies
+time="clock"`): the 24px face, the name and the clock 8px apart on one 24px line, and the words,
+files, reactions and replies at the face's left edge, 6px under it, with no indent. People stand
+20px apart; the same person's next message within five minutes adds only its words, 4px down
+(`continuesThread` decides; the stream applies it). A change is one quiet `ActivityEvent` line: its
+small icon in the faces' column, the words at the name's edge, "· Undo" where it can be undone,
+the clock at the right; changes stand 8px apart. A day label and New sit in the middle of a
+hairline, 28px above and 12px below; `newFrom` places New, which carries the day when it lands on a
+day's first entry ("New · Today"). A host that lays out its own list gets the same rows from
+`CommentThread` with those props inside `ActivityFeedItem`s.
 
-A thread can't tell the same link followed twice from a refresh, so it stays as the reader left it. If
-that can happen in your app, keep `repliesOpen` yourself and set it to `true` each time the link is followed.
+Point at a row, or move the focus into it, and **React**, **Reply** and **⋯** float at its right on a
+soft tint; nothing shows until then. A finger can't point: on a touch screen a long press on the
+row opens the ⋯, which holds them all. Resolve, Copy link,
+Edit and Delete are in the ⋯, with the host's own items last (`renderMenuItems`).
 
-**All · Comments · Changes** show with
-`onFilterChange`; the host keeps the filter. Older entries load as the top scrolls into view. A reply or
-a comment being written stays through a filter change and through `loading`, which shows the skeleton
-only while there are no entries.
+Replies are one level. They fold to one line 10px under the comment — the faces, "2 replies" in the
+link ink and "Last reply 2:30 PM" — and a press opens them in place: behind a 2px line, 14px in,
+oldest first, with their own **Reply…** box and **Hide replies** at their foot. Opening puts the
+focus on the first reply; Hide replies gives it back to the line. While a reply is being written,
+edited, waits for an answer or shows an error, Hide replies holds its place unseen. Reply on a
+comment with no replies opens the box under it with the caret in it. Starting a reply and a link to
+one (`highlightedId`) open the fold too, once for each link. On `CommentThread`,
+`onRepliesOpenChange` tells you when it opens or folds, and `repliesOpen` lets you keep that
+yourself. On the phone the replies open in a sheet.
+
+A comment on its way (`sendState: "sending"`) shows its words muted; one that couldn't be sent
+(`"failed"`) says **Not sent** in place of its time and "Couldn't send the comment" with **Try
+again** (`onRetrySend`). A reply or a comment being written stays through a filter change and
+through `loading`, which shows the skeleton only while there are no entries. Older entries load as
+the top scrolls into view.
 
 <ComponentPreview
   name="commentsStream"
+  file="components/preview/comments.tsx"
+/>
+
+At 390px the rows keep their shape; the words wrap under the name line.
+
+<ComponentPreview
+  name="commentsStreamNarrow"
+  file="components/preview/comments.tsx"
+/>
+
+A reader who can only view gets `ActivityFeedNotice` in the box's place, saying why.
+
+<ComponentPreview
+  name="commentsStreamStates"
   file="components/preview/comments.tsx"
 />
 

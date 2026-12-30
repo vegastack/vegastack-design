@@ -26,7 +26,7 @@ const priya = {
 /** A scroll the reader made: the floating jump control only shows while they scroll. */
 const readerScrolls = () => document.dispatchEvent(new Event("scroll"));
 
-test("the header shows the count, the filter and the order toggle, and reports changes", async () => {
+test("the header shows the count and one All menu for what shows and the order, and reports changes", async () => {
   const onFilterChange = vi.fn();
   const onOrderChange = vi.fn();
   const screen = await render(
@@ -43,11 +43,13 @@ test("the header shows the count, the filter and the order toggle, and reports c
   await expect
     .element(screen.getByRole("heading", { name: /^Activity\s*3 comments$/ }))
     .toBeVisible();
-  await screen.getByRole("button", { name: "Oldest first" }).click();
+  const menu = screen.getByRole("button", { name: /^Show: All, oldest first$/ });
+  await menu.click();
+  await screen.getByRole("menuitemradio", { name: "Newest first" }).click();
   expect(onOrderChange).toHaveBeenCalledWith("newest");
-  await screen.getByRole("combobox", { name: "Show" }).click();
-  await screen.getByRole("option", { name: "Comments" }).click();
-  expect(onFilterChange).toHaveBeenCalledWith("comments");
+  await menu.click();
+  await screen.getByRole("menuitemradio", { name: "Changes" }).click();
+  expect(onFilterChange).toHaveBeenCalledWith("activity");
 });
 
 test("groupActivityRuns: one actor within the window, broken by comments and host boundaries", () => {
@@ -93,7 +95,7 @@ test("the unread divider reports once when it is on screen", async () => {
   const onVisible = vi.fn();
   const screen = await render(<ActivityUnreadDivider onVisible={onVisible} />);
   await expect
-    .element(screen.getByRole("separator", { name: "New" }))
+    .element(screen.getByRole("separator", { name: "New since you left" }))
     .toBeVisible();
   await vi.waitFor(() => expect(onVisible).toHaveBeenCalledTimes(1));
 });

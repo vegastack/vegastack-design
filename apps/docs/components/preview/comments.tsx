@@ -6,6 +6,7 @@ import { Wrapper } from "./wrapper";
 import {
   CommentComposer,
   CommentItem,
+  CommentMedia,
   CommentList,
   CommentStream,
   CommentThread,
@@ -13,7 +14,6 @@ import {
   type CommentData,
   type CommentOrder,
   type CommentStreamEntry,
-  type CommentStreamFilter,
   type CommentThreadData,
 } from "@/components/ui/comments";
 import { Button } from "@/components/ui/button";
@@ -25,7 +25,35 @@ import {
   InlineChipProvider,
   type InlineChipResolver,
 } from "@/components/ui/inline-chip";
-import { CalendarDays, ListTodo } from "lucide-react";
+import {
+  CalendarDays,
+  FileSpreadsheet,
+  FileText,
+  ListTodo,
+  Send,
+} from "lucide-react";
+import {
+  ActivityDecided,
+  ActivityEmailPreview,
+  ActivityFeed,
+  ActivityFeedNotice,
+  ActivityKindIcon,
+  ActivityTranscript,
+  ActivityTypeLine,
+  ActivityValue,
+  ActivityWorkSummary,
+  type ActivityFilter,
+  type ActivityOrder,
+} from "@/components/ui/activity-feed";
+import {
+  Attachment,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentGroup,
+  AttachmentMedia,
+  AttachmentPreview,
+  AttachmentTitle,
+} from "@/components/ui/attachment";
 
 const NOW = Date.parse("2026-09-26T10:00:00Z");
 const ME = { name: "Asha Rao", email: "asha@acme.com", hue: "blue" as const };
@@ -989,56 +1017,487 @@ export function commentsPanel(): ReactNode {
   );
 }
 
-const STREAM: CommentStreamEntry[] = [
+/* ------------------------------------------------------------------------------------------------
+ * A record's Activity: one thread of rows, every entry kind in one style
+ * ----------------------------------------------------------------------------------------------*/
+
+/** The clock of the deal below, in the reader's own zone: Wednesday 30 December, 5 PM. */
+const at = (day: number, hour: number, minute = 0) =>
+  new Date(2026, 11, day, hour, minute).getTime();
+const DEAL_NOW = at(30, 17);
+const VIKRAM = { id: "vikram", name: "Vikram Nair", hue: "purple" as const };
+const GAURAV = { id: "gaurav", name: "Gaurav Chopra", hue: "green" as const };
+const ASHA = { id: "asha", name: "Asha Rao", hue: "orange" as const };
+const SCOUT_AGENT = {
+  id: "scout",
+  name: "Scout",
+  kind: "agent" as const,
+  forPerson: { name: "Vikram" },
+};
+
+/** A file card as a row shows it under its words. */
+function FileCard({
+  name,
+  meta,
+  icon: Icon = FileText,
+}: {
+  name: string;
+  meta: string;
+  icon?: typeof FileText;
+}) {
+  return (
+    <Attachment>
+      <AttachmentMedia variant="icon">
+        <Icon />
+      </AttachmentMedia>
+      <AttachmentContent>
+        <AttachmentTitle>{name}</AttachmentTitle>
+        <AttachmentDescription>{meta}</AttachmentDescription>
+      </AttachmentContent>
+    </Attachment>
+  );
+}
+
+const VISIT_PHOTOS = [
+  "render-lobby",
+  "render-reception",
+  "render-corridor",
+  "render-office",
+  "render-aisle",
+].map((name, i) => ({
+  key: name,
+  src: `/preview/${name}.svg`,
+  name: `Clubhouse photo ${i + 1}`,
+}));
+
+/** What each row carries under its words, by its first comment's id. */
+const DEAL_FILES: Record<string, ReactNode> = {
+  email1: <FileCard name="site-plan.pdf" meta="1.2 MB" />,
+  visit: <CommentMedia items={VISIT_PHOTOS} max={3} />,
+  email2: (
+    <AttachmentGroup>
+      <FileCard name="clubhouse-layout-v2.pdf" meta="860 KB" />
+      <FileCard name="quote-Q-212.xlsx" meta="48 KB" icon={FileSpreadsheet} />
+    </AttachmentGroup>
+  ),
+  scout: <FileCard name="PO terms, draft" meta="Page" />,
+};
+
+const logged = (
+  id: string,
+  author: CommentData["author"],
+  createdAt: number,
+  content: ReactNode,
+  body: string,
+  extra?: Partial<CommentData>,
+): CommentStreamEntry => ({
+  type: "comment",
+  thread: {
+    id,
+    root: { id, author, body, content, createdAt, ...extra },
+    replies: [],
+  },
+});
+
+const undo = (
+  <Button variant="inline" size="xs">
+    Undo
+  </Button>
+);
+
+const DEAL: CommentStreamEntry[] = [
   {
     type: "change",
-    id: "s1",
-    date: NOW - 27 * 3_600_000,
-    body: "Priya moved the due date to 14 Dec",
+    id: "created",
+    date: at(28, 10, 2),
+    actor: VIKRAM,
+    icon: <ActivityKindIcon kind="created" />,
+    body: (
+      <>
+        created the deal · <ActivityValue>₹36,00,000</ActivityValue>
+      </>
+    ),
+  },
+  logged(
+    "email1",
+    GAURAV,
+    at(28, 11, 40),
+    <div className="flex flex-col gap-1">
+      <ActivityTypeLine icon={<ActivityKindIcon kind="email" />}>
+        Email to Vikram Nair
+      </ActivityTypeLine>
+      <ActivityEmailPreview subject="Clubhouse lighting: our site plan">
+        Hi Vikram, attached is the site plan for the clubhouse. We would like
+        the fittings in before the opening on 30 January. The lobby and the
+        hall come first.
+      </ActivityEmailPreview>
+    </div>,
+    "Clubhouse lighting: our site plan",
+  ),
+  logged(
+    "meeting",
+    ASHA,
+    at(28, 14),
+    <div className="flex flex-col gap-1">
+      <ActivityTypeLine
+        icon={<ActivityKindIcon kind="meeting" />}
+        meta="Meridian Heights · 45 min"
+      >
+        Meeting with Gaurav Chopra
+      </ActivityTypeLine>
+      <p>Went through the budget. They want a second option for the hall.</p>
+    </div>,
+    "Went through the budget.",
+  ),
+  logged(
+    "meeting-more",
+    ASHA,
+    at(28, 14, 3),
+    null,
+    "I'll share the budget sheet after lunch.",
+  ),
+  logged(
+    "visit",
+    VIKRAM,
+    at(28, 16, 31),
+    <div className="flex flex-col gap-1">
+      <ActivityTypeLine
+        icon={<ActivityKindIcon kind="site-visit" />}
+        meta="Meridian Heights · 1 h"
+      >
+        Site visit
+      </ActivityTypeLine>
+      <p>
+        Walked the clubhouse with the facilities team. The lobby ceiling is
+        lower than the plan shows.
+      </p>
+    </div>,
+    "Walked the clubhouse.",
+  ),
+  logged(
+    "note",
+    VIKRAM,
+    at(28, 18, 5),
+    <div className="flex flex-col gap-1">
+      <ActivityTypeLine icon={<ActivityKindIcon kind="note" />}>
+        Note
+      </ActivityTypeLine>
+      <p>The facilities manager prefers WhatsApp for quick questions.</p>
+    </div>,
+    "The facilities manager prefers WhatsApp.",
+  ),
+  {
+    type: "change",
+    id: "stage",
+    date: at(29, 9, 15),
+    actor: VIKRAM,
+    icon: <ActivityKindIcon kind="stage" />,
+    body: (
+      <>
+        moved the stage from <ActivityValue>Qualified</ActivityValue> to{" "}
+        <ActivityValue>Proposal</ActivityValue>
+      </>
+    ),
+    action: undo,
+  },
+  logged(
+    "email2",
+    VIKRAM,
+    at(29, 9, 20),
+    <div className="flex flex-col gap-1">
+      <ActivityTypeLine icon={<Send aria-hidden className="size-4 text-muted-foreground" />}>
+        Email to Gaurav Chopra
+      </ActivityTypeLine>
+      <ActivityEmailPreview subject="Revised layout and quote">
+        Hi Gaurav, here is the revised layout for the lower ceiling, with the
+        quote for 48 fittings…
+      </ActivityEmailPreview>
+    </div>,
+    "Revised layout and quote",
+  ),
+  {
+    type: "change",
+    id: "task-done",
+    date: at(29, 9, 21),
+    actor: VIKRAM,
+    icon: <ActivityKindIcon kind="task-done" />,
+    body: (
+      <>
+        completed the task <ActivityValue>Send the revised layout</ActivityValue>
+      </>
+    ),
   },
   {
     type: "change",
-    id: "s2",
-    date: NOW - 26.5 * 3_600_000,
-    body: "Priya added Arjun",
+    id: "task-created",
+    date: at(29, 9, 24),
+    actor: VIKRAM,
+    icon: <ActivityKindIcon kind="task-created" />,
+    body: (
+      <>
+        created the task <ActivityValue>Book the walkthrough</ActivityValue> ·
+        due Fri 8 Jan
+      </>
+    ),
   },
+  {
+    type: "change",
+    id: "recording",
+    date: at(29, 15),
+    actor: ASHA,
+    icon: <ActivityKindIcon kind="recording" />,
+    body: (
+      <>
+        linked the recording <ActivityValue>Clubhouse review</ActivityValue> ·
+        24:10
+      </>
+    ),
+    under: (
+      <ActivityDecided
+        items={[
+          {
+            id: "d1",
+            time: "12:31",
+            href: "#t=751",
+            text: "Delivery in two lots: lobby first, then the hall.",
+          },
+          {
+            id: "d2",
+            time: "18:05",
+            href: "#t=1085",
+            text: "Warm white for the lobby; neutral white for the hall.",
+          },
+        ]}
+      />
+    ),
+  },
+  {
+    type: "change",
+    id: "mentioned",
+    date: at(29, 17, 12),
+    actor: ASHA,
+    icon: <ActivityKindIcon kind="mentioned" />,
+    body: (
+      <>
+        mentioned this deal in <ActivityValue>Q1 lighting plan</ActivityValue>
+      </>
+    ),
+  },
+  logged(
+    "call",
+    ASHA,
+    at(30, 10, 5),
+    <div className="flex flex-col gap-1">
+      <ActivityTypeLine
+        icon={<ActivityKindIcon kind="call" />}
+        meta="Connected · 12 min"
+      >
+        Call with Gaurav Chopra
+      </ActivityTypeLine>
+      <p>
+        Wants delivery in two lots. Agreed ₹39,00,000 for the full order. Sends
+        the PO terms on Friday.
+      </p>
+      <ActivityTranscript length="0:48">
+        Gaurav: Two lots work for us, the lobby before the opening.{"\n"}Asha:
+        Then ₹39,00,000 for the full order, and you send the PO terms Friday.
+      </ActivityTranscript>
+    </div>,
+    "Wants delivery in two lots.",
+  ),
+  {
+    type: "change",
+    id: "close-date",
+    date: at(30, 10, 12),
+    actor: VIKRAM,
+    icon: <ActivityKindIcon kind="edited" />,
+    body: (
+      <>
+        changed <ActivityValue>Close date</ActivityValue> from 31 Jan to{" "}
+        <ActivityValue>15 Jan</ActivityValue>
+      </>
+    ),
+    action: undo,
+  },
+  logged(
+    "scout",
+    SCOUT_AGENT,
+    at(30, 10, 20),
+    null,
+    "Drafted the PO terms from the call and the quote. They're in the deal's Library.",
+    { agentWritten: true },
+  ),
   {
     type: "comment",
     thread: {
-      id: "s3",
-      root: COMMENTS[0]!,
+      id: "crew",
+      root: {
+        id: "crew",
+        author: VIKRAM,
+        body: "[@Asha Rao](mention://user/asha) nice. I'll book the crew for the 4th.",
+        createdAt: at(30, 11, 2),
+        reactions: [
+          {
+            emoji: "🎉",
+            count: 2,
+            reacted: true,
+            users: [ME_REACTOR, { id: "gaurav", name: "Gaurav Chopra" }],
+          },
+        ],
+      },
       replies: [
-        { ...COMMENTS[1]!, id: "s3r1" },
-        { ...COMMENTS[2]!, id: "s3r2" },
+        {
+          id: "crew-r1",
+          author: ASHA,
+          body: "Great, I'll tell the facilities team.",
+          createdAt: at(30, 11, 10),
+        },
       ],
     },
   },
   {
     type: "change",
-    id: "s4",
-    date: NOW - 3_600_000,
-    body: "Asha set the health to On track",
+    id: "won",
+    date: at(30, 16, 40),
+    actor: ASHA,
+    icon: <ActivityKindIcon kind="won" />,
+    body: (
+      <>
+        marked the deal <ActivityValue intent="success">Won</ActivityValue> ·
+        ₹39,00,000
+      </>
+    ),
   },
 ];
 
-/** Comments and changes in one column: replies fold to a line, and the chips filter. */
-export function commentsStream(): ReactNode {
-  const [filter, setFilter] = React.useState<CommentStreamFilter>("all");
+/** The words under an agent's row: its one line of work. */
+const DEAL_WORK: Record<string, ReactNode> = {
+  scout: (
+    <ActivityWorkSummary>
+      Read 1 call, 1 quote · drafted 1 page · 21s
+    </ActivityWorkSummary>
+  ),
+};
+
+/** A deal's Activity, oldest first, with the box at the foot and the All menu. */
+function DealActivity({ newFrom }: { newFrom?: string }) {
+  const [filter, setFilter] = React.useState<ActivityFilter>("all");
+  const [order, setOrder] = React.useState<ActivityOrder>("oldest");
   return (
-    <Demo>
-      <CommentStream
-        now={NOW}
-        entries={STREAM}
-        filter={filter}
-        onFilterChange={setFilter}
-        onReply={() => wait(400)}
-        composer={
-          <CommentComposer
-            placeholder="Add a comment…"
-            onSubmit={() => wait(400)}
-          />
-        }
-      />
+    <ActivityFeed
+      filter={filter}
+      onFilterChange={setFilter}
+      order={order}
+      onOrderChange={setOrder}
+    >
+      <AttachmentPreview>
+        <CommentStream
+          now={DEAL_NOW}
+          entries={DEAL}
+          filter={filter === "activity" ? "changes" : filter}
+          order={order}
+          newFrom={newFrom}
+          viewer={ASHA}
+          onReply={() => wait(400)}
+          onReactionToggle={() => {}}
+          renderAttachments={(comment) =>
+            DEAL_FILES[comment.id] || DEAL_WORK[comment.id] ? (
+              <div className="flex flex-col gap-2.5">
+                {DEAL_FILES[comment.id]}
+                {DEAL_WORK[comment.id]}
+              </div>
+            ) : undefined
+          }
+          composer={
+            <CommentComposer
+              placeholder="Log a call, a visit or a note…"
+              onSubmit={() => wait(400)}
+            />
+          }
+        />
+      </AttachmentPreview>
+    </ActivityFeed>
+  );
+}
+
+/**
+ * A deal's Activity in one thread: a change is one quiet line with its icon in the faces' column
+ * and its clock at the right; an email, a meeting, a visit, a note and a call are a person's rows
+ * with their type line; a linked recording shows what it decided; an agent says so beside its
+ * name. Point at a row for React, Reply and ⋯.
+ */
+export function commentsStream(): ReactNode {
+  return (
+    <Demo className="block max-w-3xl">
+      <DealActivity newFrom="call" />
+    </Demo>
+  );
+}
+
+/** At 390px: the same rows, the words wrapping under the name line. */
+export function commentsStreamNarrow(): ReactNode {
+  return (
+    <Demo className="block max-w-[390px]">
+      <DealActivity />
+    </Demo>
+  );
+}
+
+const FAILED_THREAD: CommentThreadData = {
+  id: "failed",
+  root: {
+    id: "failed",
+    author: { ...ASHA, name: "You" },
+    body: "Moving the walkthrough to Friday.",
+    createdAt: at(30, 9, 40),
+    sendState: "failed",
+  },
+  replies: [],
+};
+
+const READ_ONLY: CommentStreamEntry[] = [
+  logged("r1", VIKRAM, at(30, 9, 20), null, "Samples arrive on Thursday."),
+  logged("r2", ASHA, at(30, 9, 31), null, "Thanks, I'll add them to the walkthrough."),
+];
+
+/**
+ * The thread's states: a comment that couldn't be sent says so in place of its time, with Try
+ * again; a reader who can only view sees why where the box would be.
+ */
+export function commentsStreamStates(): ReactNode {
+  const [sent, setSent] = React.useState(false);
+  return (
+    <Demo className="grid max-w-4xl gap-8 md:grid-cols-2">
+      <ActivityFeed count={1}>
+        <CommentStream
+          now={DEAL_NOW}
+          entries={[
+            {
+              type: "comment",
+              thread: sent
+                ? {
+                    ...FAILED_THREAD,
+                    root: { ...FAILED_THREAD.root, sendState: undefined },
+                  }
+                : FAILED_THREAD,
+            },
+          ]}
+          viewer={ASHA}
+          onRetrySend={() => setSent(true)}
+        />
+      </ActivityFeed>
+      <ActivityFeed count={2}>
+        <CommentStream
+          now={DEAL_NOW}
+          entries={READ_ONLY}
+          composer={
+            <ActivityFeedNotice>
+              You can view this task, so you can read its activity but not
+              comment.
+            </ActivityFeedNotice>
+          }
+        />
+      </ActivityFeed>
     </Demo>
   );
 }
