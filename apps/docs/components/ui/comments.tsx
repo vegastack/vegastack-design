@@ -1,4 +1,4 @@
-// @vegastack comments@0.234.0 sha256-gp1MCbIOujySnu9XOv5jk9UTmCwCce/6Xv3spErF+OI=
+// @vegastack comments@0.234.0 sha256-zBITcWEVpEun90Sg9Ylb3BfYC80OIPFg10kkfr2FTZs=
 
 "use client";
 
@@ -2189,10 +2189,11 @@ export function CommentComposer({
           // As drawn: the idle mic is a plain muted glyph.
           "[&_[data-slot=composer-mic][data-state=idle]]:bg-transparent [&_[data-slot=composer-mic][data-state=idle]]:text-muted-foreground [&_[data-slot=composer-mic][data-state=idle]:hover]:text-foreground",
         ],
-        // The resting line as drawn (CMT-1 #11): + in a 32px soft circle, and the mic beside it.
+        // The resting line as drawn (CMT-1 #11, CMT-7 v3): + in a 32px soft circle, the mic or Send
+        // beside it, 44px with the edge.
         !quiet &&
           size === "default" &&
-          "[&_[data-slot=composer-box][data-rest]_:is([data-slot=composer-add],[data-slot=composer-mic])]:size-8 [&_[data-slot=composer-box][data-rest]_[data-slot=composer-parts]]:p-1.25",
+          "[&_[data-slot=composer-box][data-rest]_:is([data-slot=composer-add],[data-slot=composer-mic],[data-slot=composer-send])]:size-8 [&_[data-slot=composer-box][data-rest]_[data-slot=composer-parts]]:p-1.25",
         className,
       )}
     >
@@ -3189,11 +3190,9 @@ export function CommentThread({
     try {
       posted.current = true;
       await onReply?.(body);
-      setGeneration((g) => g + 1);
+      // The box cleared itself as it sent; words typed since stay in it.
       setOpenedHere(true);
-      setDraft("");
       changeReplies(true);
-      composer?.onValueChange?.("");
       // An Activity thread keeps its open replies and their box, with the caret in it.
       if (compact && !rowThread) closeReply(true);
     } catch (e) {
