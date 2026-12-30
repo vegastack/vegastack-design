@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.235.0 sha256-/mG9+uVIpco+mSkQNFeaYDTgwGAjH4AVZ1WerQRCUWM=
+// @vegastack record-layout@0.235.0 sha256-z9/JCUI1jZ0Nh1E+nkSDBN1ZF+qLgY+gM32tjWQqyp0=
 
 "use client";
 
@@ -13,7 +13,7 @@ import {
   Globe,
   Link2,
   Lock,
-  PanelRight,
+  PanelTopOpen,
   Plus,
   Star,
   UsersRound,
@@ -528,9 +528,11 @@ export type RecordPanelToggleProps = Omit<
 >;
 
 /**
- * `RecordPanelToggle` — ▥, the page bar's last control: shows and hides the side panel (⌘.).
- * A 28px ghost icon button, filled while the panel shows. On a phone it stays in the bar and
- * opens the panel's sections as the Details sheet (R2).
+ * `RecordPanelToggle` — the page bar's last control, the panel-top-open icon alone: shows and
+ * hides the side panel (⌘.). A 28px ghost icon button, as square as the bar's other icons and
+ * filled while the panel shows; its name and tooltip say "Show details" or "Hide details", the
+ * tooltip with ⌘. too. On a phone it stays in the bar and opens the panel's sections as the
+ * Details sheet (R2). A peek has no side panel, so no toggle.
  *
  * @example
  * <ShellTopBarPanel><RecordPanelToggle /></ShellTopBarPanel>
@@ -572,7 +574,7 @@ export function RecordPanelToggle({
           />
         }
       >
-        <PanelRight />
+        <PanelTopOpen />
       </TooltipTrigger>
       <TooltipContent>
         {name}
