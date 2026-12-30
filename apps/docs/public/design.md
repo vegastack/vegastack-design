@@ -22,8 +22,8 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 104145
-      sha256: "254ed6abfa87fe860a5f00c5c48b0b9ebe96f614c2947d60a171f2384ab2195e"
+      bytes: 104636
+      sha256: "703b6e273c55a1971d551ea11a4820668115f428d878b06af6c9290efd97b387"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 45160

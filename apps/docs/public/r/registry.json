@@ -26556,7 +26556,7 @@
         "whenToUse": "Sign-in page for an app — copy it once, then wire signIn to your auth provider.",
         "whenNotToUse": "Sign-up or password reset — reuse this card frame with their own fields (see the block's docs page); a tracked component to import in many places — install the components it composes instead.",
         "version": "0.234.0",
-        "integrity": "sha256-nh0fgusXu+tSqPFXlKl3nhVYo2QuWoY+zVJq1yYKQJw="
+        "integrity": "sha256-hvuLbtDoVVilNLb6L1m8kUTX5zWZPiJpPEnEViZVsqM="
       }
     },
     {
@@ -28413,7 +28413,7 @@
         "whenToUse": "Two-factor sign-in, an email or phone check: digits someone copies from elsewhere.",
         "whenNotToUse": "A code with letters in it, such as a backup code (Input); a number someone chooses (NumberField).",
         "version": "0.234.0",
-        "integrity": "sha256-kvPzXlqvd5doaLE40cAAgimIy06053dUCQzZ85jtrXs="
+        "integrity": "sha256-ba109G4mqxG9WLByFlJGq1OhWg5Qe8rvaOPclocz0s0="
       }
     },
     {
@@ -28458,7 +28458,7 @@
         "whenToUse": "Signing in, a new password, two-factor setup, connecting an app, a link that stopped, an unsubscribe.",
         "whenNotToUse": "Any page inside the app (Shell), a page that is missing or closed there (Empty with its sketch).",
         "version": "0.234.0",
-        "integrity": "sha256-hMXMjoxjaTEXi2fWe786eyfpX8DSkrxDQ4gdvHjsYjs="
+        "integrity": "sha256-sMgxW5N/CZ3MlQ+ZpKclNviHdPJcBssG6ZTaB5ysslc="
       }
     },
     {
