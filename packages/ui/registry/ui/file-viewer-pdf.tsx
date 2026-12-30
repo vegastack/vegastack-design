@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.231.6 sha256-j1pkUEnV2mdWjI4aZXXLUkGW7basmY+NIrJyTTuPy78=
+// @vegastack file-viewer@0.231.6 sha256-Cjns81vOIX0Q4WtjXx+Kp5nwEoNM6LGkMFaQzlLynZU=
 
 "use client";
 
@@ -710,9 +710,12 @@ export function PdfPages({
   );
   const inWindow = (number: number) =>
     number >= view.first - OVERSCAN && number <= view.last + OVERSCAN;
+  // On a thin line a page draws only once it comes into view: the ones either side would download
+  // pages the reader may never scroll to.
+  const [thin] = React.useState(thinLine);
   const near = (number: number) =>
     (number >= view.first && number <= view.last) ||
-    (inWindow(number) && (viewDrawn || drawn.has(number)));
+    (inWindow(number) && (drawn.has(number) || (viewDrawn && !thin)));
   const { find, byPage, match } = usePdfFind(
     pdf,
     () => page - 1,
@@ -850,7 +853,10 @@ function findRoom(scroller: HTMLElement, frame: HTMLElement): number {
   return covered ? Math.max(0, covered + PAGE_GAP - PAD) : 0;
 }
 
-/** On a line that saves data or is slower than 4G, nothing is read just to count matches. */
+/**
+ * A line that saves data or is slower than 4G: nothing is read just to count matches, and only
+ * the pages in view are drawn.
+ */
 function thinLine(): boolean {
   const line = (
     navigator as { connection?: { saveData?: boolean; effectiveType?: string } }
