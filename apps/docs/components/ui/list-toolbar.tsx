@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.228.0 sha256-VaPLXIhzdAMzt1p5dSd4EerCUngkAJgWiQnoNV66iig=
+// @vegastack list-toolbar@0.228.0 sha256-qhSZKLNMhqJ/0GEwjDdE8i/WZDGybWNXu7ARUgs4qWY=
 
 "use client";
 
@@ -1697,12 +1697,14 @@ const INLINE_FIELD_ROOM = 408;
 /**
  * An open search beside inline tabs: 280px next to the tools; the views keep their places and fold
  * only those without room into "+N". In less, it covers the tabs edge to edge while it is used (it has
- * the focus, or is still empty); a query left in it takes two fifths, so the tabs stay in reach.
+ * the focus, or is still empty); a query left in it takes two fifths, so the tabs stay in reach. Not
+ * on a phone: there the field holding a query is the whole row, the tools away (`coversRow`), so it
+ * keeps that row when the focus leaves.
  * The field's own state is CSS on the field itself; the tabs it covers follow it from the
  * toolbar's state (`covering`). The field's end never moves.
  */
 const INLINE_FIELD_CLASS =
-  "w-70 shrink @min-[25.5rem]/list-toolbar-start:min-w-60 @max-[25.5rem]/list-toolbar-start:w-2/5 @max-[25.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:absolute @max-[25.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:inset-x-0 @max-[25.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:w-auto";
+  "w-70 shrink @min-[25.5rem]/list-toolbar-start:min-w-60 sm:@max-[25.5rem]/list-toolbar-start:w-2/5 @max-[25.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:absolute @max-[25.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:inset-x-0 @max-[25.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:w-auto";
 /** The room covered tabs keep: the one beside the search's icon, so they never fold behind it. */
 const COVERED_TABS_ROOM = {
   7: "me-7",

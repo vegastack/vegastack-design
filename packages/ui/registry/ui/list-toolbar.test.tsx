@@ -528,6 +528,60 @@ test.each([
   },
 );
 
+test.each([390, 360])(
+  "on a %ipx phone a query left in the field keeps the whole row: the tools it covers stay away, it never shrinks to two fifths",
+  async (width) => {
+    await page.viewport(width, 844);
+    onTestFinished(() => page.viewport(414, 896));
+    const views = ["All", "Favourites", "Shared with me"].map((label) => ({
+      value: label,
+      label,
+    }));
+    function Page() {
+      const [query, setQuery] = React.useState("");
+      return (
+        <>
+          <ListToolbar
+            tabsPlacement="inline"
+            tabs={<ScopeTabs label="Views" items={views} />}
+            search={{
+              value: query,
+              onValueChange: setQuery,
+              placeholder: "Find a file",
+            }}
+            filter={{}}
+            display={<span />}
+          />
+          <button type="button">A row</button>
+        </>
+      );
+    }
+    const screen = await render(<Page />);
+    const q = (slot: string) =>
+      document.querySelector<HTMLElement>(`[data-slot="${slot}"]`)!;
+    await screen.getByRole("button", { name: "Find a file" }).click();
+    const field = screen.getByRole("searchbox", { name: "Find a file" });
+    await expect.element(field).toHaveFocus();
+    await userEvent.keyboard("corvo");
+    const covering = () => {
+      const row = q("list-toolbar-row").getBoundingClientRect();
+      const box = q("list-toolbar-search").getBoundingClientRect();
+      return Math.round(box.width) >= Math.round(row.width) - 1;
+    };
+    await expect.poll(covering).toBe(true);
+    // The focus goes (a file opened from the results, a tap on a row): the query stays, and so
+    // does the field's row; the tools it covers don't come back beside a narrow field.
+    await screen.getByRole("button", { name: "A row" }).click();
+    await expect.element(field).not.toHaveFocus();
+    await expect.element(field).toHaveValue("corvo");
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(covering()).toBe(true);
+    expect(getComputedStyle(q("list-toolbar-tabs")).visibility).toBe("hidden");
+    await screen.unmount();
+  },
+);
+
 test.each([390, 600, 768])(
   "a query left in the field at %i: the field stays inside the start box, two fifths of it where there is no room for 240",
   async (width) => {
