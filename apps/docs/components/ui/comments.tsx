@@ -1,4 +1,4 @@
-// @vegastack comments@0.234.0 sha256-TE5Vl/2WWqcAayhEzIBCRsz5Kvgo3aC7Za3MctvpXIU=
+// @vegastack comments@0.234.0 sha256-vuh52l8BnAiAgjxxkFrPwpxq+DyR7RFVqld3eZkYo3Q=
 
 "use client";
 
@@ -3207,7 +3207,8 @@ export function CommentThread({
       // The box cleared itself as it sent; words typed since stay in it, and the host hears ""
       // only when nothing was.
       const typedSince = !!postable(draftNow.current).trim();
-      if (!typedSince) composer?.onValueChange?.("");
+      // A host whose `onReply` cleared its draft hears the words typed since again.
+      composer?.onValueChange?.(typedSince ? draftNow.current : "");
       setOpenedHere(true);
       changeReplies(true);
       // An Activity thread keeps its open replies and their box, with the caret in it; a compact

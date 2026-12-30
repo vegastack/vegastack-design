@@ -1,4 +1,4 @@
-// @vegastack composer@0.234.0 sha256-k75J/qdkSNy7DpVjVq3nzLTYuOT72a8O98CiG4tZaT0=
+// @vegastack composer@0.234.0 sha256-hUdeIfrpv+44lreNbARWSyQ+3wqycIs9/l8ULEbz2tc=
 
 "use client";
 
@@ -909,11 +909,16 @@ export function Composer({
     const el = card.current;
     if (!lineOpen || !el) return;
     let text: HTMLElement | null = null;
+    let observer: ResizeObserver | undefined;
     const measure = () => {
-      if (!text?.isConnected)
+      if (!text?.isConnected) {
+        // The read view gives way to the editor as it loads: watch whichever is there now.
+        if (text) observer?.unobserve(text);
         text = el.querySelector<HTMLElement>(
           "[data-slot=composer-input] .tiptap, [data-slot=composer-input] [data-slot=text-edit-read]",
         );
+        if (text) observer?.observe(text);
+      }
       if (!text) return;
       const style = getComputedStyle(text);
       const lineHeight = parseFloat(style.lineHeight) || 20;
@@ -926,12 +931,18 @@ export function Composer({
         tall ? true : was && !sendable(latest.current) ? false : was,
       );
     };
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(measure);
+      observer.observe(el);
+    }
     measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    if (text) observer.observe(text);
-    return () => observer.disconnect();
+    const swapped = new MutationObserver(measure);
+    const input = el.querySelector("[data-slot=composer-input]");
+    if (input) swapped.observe(input, { childList: true, subtree: true });
+    return () => {
+      observer?.disconnect();
+      swapped.disconnect();
+    };
   }, [lineOpen, body]);
   React.useLayoutEffect(() => {
     wasResting.current = resting;
