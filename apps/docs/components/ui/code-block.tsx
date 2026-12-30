@@ -1,4 +1,4 @@
-// @vegastack code-block@0.226.0 sha256-WEg9jy+6SZYU0oLE73zC4WroQ3SoMxhcXa7El+9Yqqk=
+// @vegastack code-block@0.231.8 sha256-NaUCj1I7aoqWAtxlJA70DakExat1AUATslVSdql+B5Q=
 
 "use client";
 

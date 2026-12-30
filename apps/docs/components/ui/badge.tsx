@@ -1,4 +1,4 @@
-// @vegastack badge@0.226.0 sha256-uSpld+jmjHnnw9sMNa/FJqWhDBU3N8LiQMlAquQUUuM=
+// @vegastack badge@0.231.8 sha256-bjfTI9yq7skJRu6d9UTXYdcL57eCcY1l7e0d7Bzrng4=
 
 "use client";
 

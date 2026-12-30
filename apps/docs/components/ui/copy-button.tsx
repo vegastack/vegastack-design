@@ -1,4 +1,4 @@
-// @vegastack copy-button@0.226.0 sha256-1iM5K9fMP7y1PDudFwZQKJzVxsmh27hbXVnbRJy21v8=
+// @vegastack copy-button@0.231.8 sha256-WbiAPF4CqqBlnwL8be/m4HqCJ/Lxyy4H/cIQMGDWK0E=
 
 "use client";
 

@@ -1,4 +1,4 @@
-// @vegastack stage-dot@0.226.0 sha256-GfkqQxZf/3jqpFVJFlr+x1zitzWEZ0SYql378LRFYXo=
+// @vegastack stage-dot@0.231.8 sha256-I4QdtgvAW3SlN36adm51q4MDf7SutZEN1duo79lbcTE=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

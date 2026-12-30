@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.231.4 sha256-QhkFW1UnM38xkwpoG+OmCb1Lr0PWCsyTgJDkPHB0TQ0=
+// @vegastack list-toolbar@0.231.8 sha256-pGbohrEIkrV83sGVTRR5S8skyZuUssL1/raoy7MjJ/4=
 
 "use client";
 
@@ -848,6 +848,15 @@ export function ListToolbarSheetClear({
   );
 }
 
+/** The words in a node: a label's text, however it is wrapped. */
+function textOf(node: React.ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("").trim();
+  if (React.isValidElement<{ children?: React.ReactNode }>(node))
+    return textOf(node.props.children).trim();
+  return "";
+}
+
 /**
  * The filter row's Clear, handed by `ListToolbar` to its Filter sheet's head on a phone: the row
  * then draws none of its own.
@@ -867,10 +876,13 @@ const ListToolbarFilterClearContext = React.createContext<{
  */
 export function ListToolbarSheetDone({
   children = "Done",
+  label: name,
   onDone,
 }: {
-  /** @default "Done" */
+  /** Its words, the ✓'s accessible name. @default "Done" */
   children?: React.ReactNode;
+  /** The ✓'s accessible name where `children` is more than words. @default the text of `children` */
+  label?: string;
   /**
    * Finishes this page instead of closing the sheet: a page drilled into from another (a
    * condition's value inside Advanced filter) goes back to the page it came from, whose Done
@@ -879,7 +891,7 @@ export function ListToolbarSheetDone({
    */
   onDone?: () => void;
 }) {
-  const label = typeof children === "string" ? children : "Done";
+  const label = name ?? (textOf(children) || "Done");
   if (onDone)
     return (
       <DrawerCheck
@@ -909,7 +921,7 @@ function ListToolbarSheetHeader({
     <DrawerHeader
       data-slot="list-toolbar-sheet-header"
       // The ‹ takes the ×'s place and room, so the title stays centred.
-      className={cn("pb-2", head?.onBack && "[--start:3.25rem]")}
+      className="pb-2"
     >
       {head?.onBack ? (
         <DrawerBack

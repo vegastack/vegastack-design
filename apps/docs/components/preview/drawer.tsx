@@ -744,7 +744,7 @@ function SideDrawer({ size }: { size: "sm" | "md" | "lg" | "xl" }): ReactNode {
         <DrawerHeader>
           <DrawerTitle>Side drawer · {size}</DrawerTitle>
           <DrawerDescription>
-            Its own scroll; the header and footer stay put.
+            Its own scroll, under a header that stays put.
           </DrawerDescription>
         </DrawerHeader>
         <DrawerBody onChange={form.edited}>
