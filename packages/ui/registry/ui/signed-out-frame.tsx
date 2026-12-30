@@ -95,7 +95,7 @@ export function SignedOutFrame({
       data-slot="signed-out-frame"
       data-layout="line"
       className={cn(
-        "group/frame @container/frame relative isolate grid min-h-svh w-full grid-cols-1 grid-rows-[auto_auto_1fr] bg-background ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] text-foreground @5xl/frame:grid-cols-[minmax(0,1fr)_auto] @5xl/frame:grid-rows-[auto_1fr]",
+        "group/frame @container/frame relative isolate min-h-svh w-full bg-background text-foreground",
         className,
       )}
       {...props}
@@ -105,27 +105,30 @@ export function SignedOutFrame({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-1 hidden opacity-25 dark:block"
       />
-      <header
-        data-slot="signed-out-lockup"
-        className="col-start-1 row-start-1 self-start px-6 pt-[max(--spacing(6),env(safe-area-inset-top))] @xl/frame:px-8 @xl/frame:pt-8 @5xl/frame:px-18 @5xl/frame:pt-13"
-      >
-        <div className="flex h-7 items-center">{lockup}</div>
-      </header>
-      {/* Decoration: the panel's title says the page's task. */}
-      <div
-        aria-hidden="true"
-        className="col-start-1 row-start-2 px-6 pt-10 @xl/frame:px-8 @5xl/frame:self-end @5xl/frame:px-18 @5xl/frame:pt-12 @5xl/frame:pb-26"
-      >
-        {line}
-      </div>
-      <main
-        data-slot="signed-out-main"
-        className="signed-out-fields col-start-1 row-start-3 flex flex-col px-6 pt-14 pb-[max(--spacing(10),env(safe-area-inset-bottom))] @xl/frame:px-8 @5xl/frame:col-start-2 @5xl/frame:row-span-2 @5xl/frame:row-start-1 @5xl/frame:justify-center @5xl/frame:py-16 @5xl/frame:ps-12 @5xl/frame:pe-[max(--spacing(12),min(8cqi,--spacing(30)))]"
-      >
-        <div className="flex w-full max-w-sm flex-1 flex-col @5xl/frame:w-90 @5xl/frame:flex-none">
-          {children}
+      {/* The grid inside the container: a container query never reads its own element. */}
+      <div className="grid min-h-svh grid-cols-1 grid-rows-[auto_auto_1fr] ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] @5xl/frame:grid-cols-[minmax(0,1fr)_auto] @5xl/frame:grid-rows-[auto_1fr]">
+        <header
+          data-slot="signed-out-lockup"
+          className="col-start-1 row-start-1 self-start px-6 pt-[max(--spacing(6),env(safe-area-inset-top))] @xl/frame:px-8 @xl/frame:pt-8 @5xl/frame:px-18 @5xl/frame:pt-13"
+        >
+          <div className="flex h-7 items-center">{lockup}</div>
+        </header>
+        {/* Decoration: the panel's title says the page's task. */}
+        <div
+          aria-hidden="true"
+          className="col-start-1 row-start-2 px-6 pt-10 @xl/frame:px-8 @5xl/frame:self-end @5xl/frame:px-18 @5xl/frame:pt-12 @5xl/frame:pb-26"
+        >
+          {line}
         </div>
-      </main>
+        <main
+          data-slot="signed-out-main"
+          className="signed-out-fields col-start-1 row-start-3 flex flex-col px-6 pt-14 pb-[max(--spacing(10),env(safe-area-inset-bottom))] @xl/frame:px-8 @5xl/frame:col-start-2 @5xl/frame:row-span-2 @5xl/frame:row-start-1 @5xl/frame:justify-center @5xl/frame:py-16 @5xl/frame:ps-12 @5xl/frame:pe-[max(--spacing(12),min(8cqi,--spacing(30)))]"
+        >
+          <div className="flex w-full max-w-sm flex-1 flex-col @5xl/frame:w-90 @5xl/frame:flex-none">
+            {children}
+          </div>
+        </main>
+      </div>
     </div>
   );
 }
