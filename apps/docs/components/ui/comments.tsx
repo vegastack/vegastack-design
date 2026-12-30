@@ -1,4 +1,4 @@
-// @vegastack comments@0.234.0 sha256-KgfB7U2yNGupbbFB+B09ayIdehFJVEMTp6PTsbLmDB8=
+// @vegastack comments@0.234.0 sha256-TE5Vl/2WWqcAayhEzIBCRsz5Kvgo3aC7Za3MctvpXIU=
 
 "use client";
 
@@ -3515,8 +3515,16 @@ export function CommentThread({
           onValueChange={(value) => {
             setDraft(value);
             draftNow.current = value;
-            if (replying.current && !value) return;
-            composer?.onValueChange?.(value);
+            if (value) {
+              composer?.onValueChange?.(value);
+              return;
+            }
+            // The box empties just before it hands the words over: wait a beat to tell a send
+            // (the host hears "" once the reply is in) from words cleared by hand.
+            queueMicrotask(() => {
+              if (!replying.current && !draftNow.current)
+                composer?.onValueChange?.("");
+            });
           }}
           onSubmit={(value) => reply(value)}
           posting={posting}
