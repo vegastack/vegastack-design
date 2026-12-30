@@ -38,6 +38,7 @@ import {
   FieldTitle,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { PersonAvatar } from "@/components/ui/person-avatar";
 import { Label } from "@/components/ui/label";
 import { NavTree, NavTreeItem, NavTreeSection } from "@/components/ui/nav-tree";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -1066,6 +1067,32 @@ export function drawerSections(): ReactNode {
             </DrawerClose>
             <Button>Verify again</Button>
           </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
+    </Wrapper>
+  );
+}
+
+/** A person's drawer: their face before the name and line; on a phone the × stays at the end. */
+export function drawerPerson(): ReactNode {
+  return (
+    <Wrapper>
+      <Drawer swipeDirection="right">
+        <DrawerTrigger render={<Button variant="outline" />}>
+          Open a member
+        </DrawerTrigger>
+        <DrawerContent size="sm">
+          <DrawerHeader>
+            <PersonAvatar person={{ name: "Dana Whitfield", hue: "cyan" }} />
+            <DrawerTitle>Dana Whitfield</DrawerTitle>
+            <DrawerDescription>dana@harbor-supply.example</DrawerDescription>
+          </DrawerHeader>
+          <DrawerBody>
+            <p className="text-sm">Admin · joined 4 Nov</p>
+            <p className="text-sm text-muted-foreground">
+              Owns 12 records in Suppliers and 3 open tasks.
+            </p>
+          </DrawerBody>
         </DrawerContent>
       </Drawer>
     </Wrapper>
