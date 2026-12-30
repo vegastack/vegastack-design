@@ -105,10 +105,10 @@
 #     no style rule asks a parent what it holds (`:has()` before another selector is retired).
 #   FRM-4 (TBH-7): on touch the default-size trigger's words are 16px, as Input's; `sm` stays 14px.
 diff --git a/select.tsx b/select.tsx
-index e8a22e1..276c15c 100644
+index e8a22e1..1791b86 100644
 --- a/select.tsx
 +++ b/select.tsx
-@@ -1,58 +1,601 @@
+@@ -1,58 +1,604 @@
 -"use client"
 +"use client";
  
@@ -373,6 +373,9 @@ index e8a22e1..276c15c 100644
 +            <PersonAvatar person={person} className="data-[size=sm]:size-5" />
 +          ) : null}
 +          <span
++            // Its empty words carry the trigger's own mark, so a field that turns them red (a
++            // filter's "Value required") reaches them as it reaches the trigger's.
++            data-placeholder={list.length === 0 ? "" : undefined}
 +            className={cn(
 +              "min-w-0",
 +              !props.wrap && "truncate",
@@ -725,7 +728,7 @@ index e8a22e1..276c15c 100644
  }
  
  function SelectContent({
-@@ -63,35 +606,156 @@ function SelectContent({
+@@ -63,35 +609,156 @@ function SelectContent({
    align = "center",
    alignOffset = 0,
    alignItemWithTrigger = true,
@@ -891,7 +894,7 @@ index e8a22e1..276c15c 100644
  }
  
  function SelectLabel({
-@@ -101,10 +765,13 @@ function SelectLabel({
+@@ -101,10 +768,13 @@ function SelectLabel({
    return (
      <SelectPrimitive.GroupLabel
        data-slot="select-label"
@@ -907,7 +910,7 @@ index e8a22e1..276c15c 100644
  }
  
  function SelectItem({
-@@ -112,27 +779,31 @@ function SelectItem({
+@@ -112,27 +782,31 @@ function SelectItem({
    children,
    ...props
  }: SelectPrimitive.Item.Props) {
@@ -958,7 +961,7 @@ index e8a22e1..276c15c 100644
  }
  
  function SelectSeparator({
-@@ -142,10 +813,13 @@ function SelectSeparator({
+@@ -142,10 +816,13 @@ function SelectSeparator({
    return (
      <SelectPrimitive.Separator
        data-slot="select-separator"
@@ -974,7 +977,7 @@ index e8a22e1..276c15c 100644
  }
  
  function SelectScrollUpButton({
-@@ -157,14 +831,13 @@ function SelectScrollUpButton({
+@@ -157,14 +834,13 @@ function SelectScrollUpButton({
        data-slot="select-scroll-up-button"
        className={cn(
          "top-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -992,7 +995,7 @@ index e8a22e1..276c15c 100644
  }
  
  function SelectScrollDownButton({
-@@ -176,14 +849,13 @@ function SelectScrollDownButton({
+@@ -176,14 +852,13 @@ function SelectScrollDownButton({
        data-slot="select-scroll-down-button"
        className={cn(
          "bottom-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -1010,7 +1013,7 @@ index e8a22e1..276c15c 100644
  }
  
  export {
-@@ -197,4 +869,72 @@ export {
+@@ -197,4 +872,72 @@ export {
    SelectSeparator,
    SelectTrigger,
    SelectValue,
