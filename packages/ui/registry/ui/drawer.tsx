@@ -1,4 +1,4 @@
-// @vegastack drawer@0.231.8 sha256-pbY2aepq1IepLzhaqFU/+R03Yk9pV3joax6KRrRUfy8=
+// @vegastack drawer@0.231.8 sha256-vTwfUT5+jBSVpnONkp5qVW7n6Ozy2vwbR8EXqBs1HNc=
 
 "use client";
 
@@ -102,19 +102,28 @@ const DrawerDoneContext = React.createContext<FollowDone | null>(null);
 const DONE_BUTTON =
   ':scope > :is(button,a):is([data-slot="button"],[data-slot="drawer-close"])[data-variant="default"]';
 
+/** The footer's full-width buttons (a quiet Cancel or Close is hidden while the × stands in for it). */
+const FOOTER_BUTTON = ":scope > :is(button,a)";
+
 /**
- * The one size of a phone sheet's controls, `--sheet-control`, and what follows from it: each
- * centred on the title's first line (a 52px row), as far in from the edge as from its top, with a
- * 44px touch (counted from inside its 1px border). Changing the size is that one token.
+ * A phone sheet's header, as the phone app's (`SheetHeader`): a `--sheet-bar` (56px) bar whose
+ * circles are `--sheet-control` (44px) and stand 12px in from the sheet's sides, centred on the bar
+ * and so on the title's first line. The whole circle is the touch, at least 44px (counted from inside
+ * its 1px border). Changing a size is that one token.
  */
 const SHEET_CONTROL =
-  "size-(--sheet-control) rounded-full after:absolute after:content-[''] after:inset-[calc((var(--sheet-control)-2.75rem)/2-1px)] pointer-coarse:after:inset-[calc((var(--sheet-control)-2.75rem)/2-1px)]";
+  "size-(--sheet-control) rounded-full after:absolute after:content-[''] after:inset-[calc(min(0px,(var(--sheet-control)-2.75rem)/2)-1px)] pointer-coarse:after:inset-[calc(min(0px,(var(--sheet-control)-2.75rem)/2)-1px)]";
+/** The phone's glass circle and capsule (`surface-chrome`, R2) for the ×, the ‹ and a quiet action. */
+const SHEET_GLASS = "surface-chrome chrome-float text-glass-ink";
+/** Where a circle stands: 12px in, and as far from the bar's top as from its foot. */
+const SHEET_SPOT = "top-[calc((var(--sheet-bar)-var(--sheet-control))/2)]";
 
-/** On a phone: the header's controls are circles of the one `--sheet-control` size, words a capsule. */
+/** On a phone: the header's icon actions are glass circles of the ×'s size and glyph. */
 const PHONE_HEADER_ICON =
-  "[&_[data-variant][aria-label]:has(svg)_svg]:size-4 [&_[data-variant][aria-label]:has(svg):not([data-variant=default],[data-variant=destructive])_svg]:text-foreground [&_[data-variant][aria-label]:has(svg)]:size-(--sheet-control) [&_[data-variant][aria-label]:has(svg)]:rounded-full [&_[data-variant][aria-label]:has(svg):is([data-variant=ghost],[data-variant=link],[data-variant=inline])]:bg-secondary [&_[data-variant][aria-label]:has(svg):is([data-variant=ghost],[data-variant=link],[data-variant=inline])]:text-secondary-foreground";
+  "[&_[data-variant][aria-label]:has(svg)_svg]:size-5.5 [&_[data-variant][aria-label]:has(svg)]:size-(--sheet-control) [&_[data-variant][aria-label]:has(svg)]:rounded-full [&_[data-variant][aria-label]:has(svg):not([data-variant=default],[data-variant=destructive])]:surface-chrome [&_[data-variant][aria-label]:has(svg):not([data-variant=default],[data-variant=destructive])]:chrome-float [&_[data-variant][aria-label]:has(svg):not([data-variant=default],[data-variant=destructive])]:text-glass-ink";
+/** …and an action in words a glass capsule as tall, its words 16px. */
 const PHONE_HEADER_WORDS =
-  "[&_[data-variant]:not([aria-label]:has(svg))]:h-(--sheet-control) [&_[data-variant]:not([aria-label]:has(svg))]:rounded-capsule [&_[data-variant]:not([aria-label]:has(svg))]:px-3 [&_[data-variant]:not([aria-label]:has(svg))]:text-sm [&_[data-variant]:not([aria-label]:has(svg))]:font-medium [&_[data-variant]:not([aria-label]:has(svg)):is([data-variant=ghost],[data-variant=link],[data-variant=inline])]:bg-secondary [&_[data-variant]:not([aria-label]:has(svg)):is([data-variant=ghost],[data-variant=link],[data-variant=inline])]:text-secondary-foreground [&_[data-variant]:not([aria-label]:has(svg)):is([data-variant=link],[data-variant=inline])]:no-underline";
+  "[&_[data-variant]:not([aria-label]:has(svg))]:h-(--sheet-control) [&_[data-variant]:not([aria-label]:has(svg))]:rounded-capsule [&_[data-variant]:not([aria-label]:has(svg))]:px-4 [&_[data-variant]:not([aria-label]:has(svg))]:text-base [&_[data-variant]:not([aria-label]:has(svg))]:font-medium [&_[data-variant]:not([aria-label]:has(svg)):not([data-variant=default],[data-variant=destructive])]:surface-chrome [&_[data-variant]:not([aria-label]:has(svg)):not([data-variant=default],[data-variant=destructive])]:chrome-float [&_[data-variant]:not([aria-label]:has(svg)):not([data-variant=default],[data-variant=destructive])]:text-glass-ink [&_[data-variant]:not([aria-label]:has(svg)):is([data-variant=link],[data-variant=inline])]:no-underline";
 
 /** The footer's way out, which the × of a phone's sheet stands in for: what it does, and whether it can. */
 interface WayOut {
@@ -652,7 +661,7 @@ function DrawerContent({
               </DrawerDismissContext.Provider>
               {phone && closeButton && done ? (
                 // In a span of its own, so the × beside it in the page takes no room from its touch.
-                <span className="absolute end-(--inset) top-(--inset) flex [--inset:calc((3.25rem-var(--sheet-control))/2)]">
+                <span className={cn("absolute end-3 flex", SHEET_SPOT)}>
                   <DrawerCheck
                     ref={check}
                     label={done.label}
@@ -673,25 +682,24 @@ function DrawerContent({
                       })}
                   render={
                     <Button
-                      variant={phone ? "secondary" : "ghost"}
+                      variant="ghost"
                       size="icon-sm"
                       className={cn(
                         "absolute",
-                        // The phone app's sheet ×: a `--sheet-control` circle in the quiet fill,
-                        // centred on the title's first line, its touch 44px.
+                        // The phone app's sheet ×: a `--sheet-control` glass circle on the bar.
                         phone
                           ? cn(
-                              "start-(--inset) top-(--inset) [--inset:calc((3.25rem-var(--sheet-control))/2)]",
+                              "start-3",
+                              SHEET_SPOT,
                               SHEET_CONTROL,
+                              SHEET_GLASS,
                             )
                           : "end-3 top-3",
                       )}
                     />
                   }
                 >
-                  <XIcon
-                    className={phone ? "size-4 text-foreground" : undefined}
-                  />
+                  <XIcon className={phone ? "size-5.5" : undefined} />
                   <span className="sr-only">{closeLabel}</span>
                 </DrawerPrimitive.Close>
               )}
@@ -712,15 +720,16 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
         "group/drawer-header title-hint",
         context?.phone
           ? cn(
-              // OVL-33: the phone app's sheet header, 52px: the title centred on the sheet, moving
-              // over only for an action too wide for its side, and wrapping when it is long.
-              "relative grid shrink-0 grid-cols-[minmax(var(--start),1fr)_var(--title)_minmax(var(--end),1fr)] gap-y-0.5 not-has-data-[slot=drawer-description]:gap-y-0 py-3 text-center [--end:var(--start)] [--start:--spacing(4)] [--name:minmax(0,auto)] [--title:var(--name)] has-data-[slot=drawer-action]:[--end:max-content] in-data-close-button:[--start:calc(var(--sheet-control)+1.25rem)] has-data-drawer-back:[--start:calc(var(--sheet-control)+1.25rem)]",
+              // OVL-33: the phone app's sheet header, a `--sheet-bar`: the title's first line centred
+              // on it and on the sheet, moving over only for an action too wide for its side, and
+              // wrapping to three lines when it is long. `--bar-top` is the room over that line.
+              "relative grid shrink-0 grid-cols-[minmax(var(--start),1fr)_var(--title)_minmax(var(--end),1fr)] gap-y-0.5 not-has-data-[slot=drawer-description]:gap-y-0 pt-(--bar-top) pb-3 text-center [--bar-top:calc((var(--sheet-bar)-var(--text-xl--line-height))/2)] [--end:var(--start)] [--start:--spacing(4)] [--name:minmax(0,auto)] [--title:var(--name)] has-data-[slot=drawer-action]:[--end:max-content] in-data-close-button:[--start:calc(var(--sheet-control)+1.25rem)] has-data-drawer-back:[--start:calc(var(--sheet-control)+1.25rem)]",
               // Large text leaves no room beside the × or the action: the title goes under them.
-              "@max-[13rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] @max-[13rem]/drawer:[--name:minmax(0,1fr)] in-data-close-button:@max-[13rem]/drawer:pt-13 has-data-[slot=drawer-action]:@max-[17rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:[--name:minmax(0,1fr)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:pt-13",
+              "@max-[13rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] @max-[13rem]/drawer:[--name:minmax(0,1fr)] in-data-close-button:@max-[13rem]/drawer:pt-(--sheet-bar) has-data-[slot=drawer-action]:@max-[17rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:[--name:minmax(0,1fr)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:pt-(--sheet-bar)",
               "*:not-data-[slot=drawer-action]:col-start-2 *:not-data-[slot=drawer-action]:min-w-0",
               PHONE_FACE,
-              // A line under it makes the title a step smaller. An info mark beside it follows.
-              "[--title-hint-size:var(--text-xl)] has-data-[slot=drawer-description]:[--title-hint-size:var(--text-lg)]",
+              // An info mark beside the title follows its size.
+              "[--title-hint-size:var(--text-xl)]",
             )
           : cn(
               "flex shrink-0 flex-col gap-0.5 p-4 pb-0 has-data-[slot=drawer-action]:grid has-data-[slot=drawer-action]:grid-cols-[minmax(0,1fr)_auto] has-data-[slot=drawer-action]:gap-x-4 in-data-close-button:not-has-data-[slot=drawer-action]:pe-12",
@@ -755,7 +764,7 @@ function DrawerAction({ className, ...props }: React.ComponentProps<"div">) {
         phone
           ? cn(
               // Beside the title's first line, across from the ×; before the ✓ where there is one.
-              "col-start-3 row-span-2 row-start-1 -mt-3 -mb-10 flex h-13 items-center gap-1 self-start justify-self-end ps-2 pe-[calc((3.25rem-var(--sheet-control))/2)] in-data-done:me-[calc(var(--sheet-control)+1rem)] in-data-done:pe-0 @max-[17rem]/drawer:absolute @max-[17rem]/drawer:col-auto @max-[17rem]/drawer:row-auto @max-[17rem]/drawer:end-0 @max-[17rem]/drawer:top-0 @max-[17rem]/drawer:mt-0",
+              "col-start-3 row-span-2 row-start-1 -mt-(--bar-top) -mb-[calc(var(--sheet-bar)-var(--bar-top))] flex h-(--sheet-bar) items-center gap-2 self-start justify-self-end ps-2 pe-3 in-data-done:me-[calc(var(--sheet-control)+1.25rem)] in-data-done:pe-0 @max-[17rem]/drawer:absolute @max-[17rem]/drawer:col-auto @max-[17rem]/drawer:row-auto @max-[17rem]/drawer:end-0 @max-[17rem]/drawer:top-0 @max-[17rem]/drawer:mt-0",
               // Its controls: an icon on the ×'s circle, words a real button, never bare text.
               PHONE_HEADER_ICON,
               PHONE_HEADER_WORDS,
@@ -837,10 +846,21 @@ function DrawerFooter({
     if (!follow || !node) return;
     let marked: HTMLElement | null = null;
     const read = () => {
-      const button =
+      // Measured as it is shown, not as a footer an earlier read left hidden.
+      node.removeAttribute("data-empty");
+      const found =
         [...node.querySelectorAll<HTMLElement>(DONE_BUTTON)].find((element) =>
           DONE_WORDS.includes(element.textContent?.trim() ?? ""),
         ) ?? null;
+      // One way to save: where the footer keeps a full-width button of its own ("Create", "Not
+      // now"), the Save or Done stays beside it and the header draws no ✓.
+      const button =
+        found &&
+        ![...node.querySelectorAll<HTMLElement>(FOOTER_BUTTON)].some(
+          (other) => other !== found && other.getClientRects().length > 0,
+        )
+          ? found
+          : null;
       if (marked && marked !== button) marked.removeAttribute("data-gives-way");
       const focused = button?.contains(document.activeElement) ?? false;
       marked = button;
@@ -925,9 +945,10 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
       data-slot="drawer-title"
       className={cn(
         "font-heading text-base font-medium text-foreground",
-        // `justify-center`: a title with an icon beside its words is a flex row.
+        // `justify-center`: a title with an icon beside its words is a flex row. The phone app's
+        // sheet title: 20/26 semibold, centred, up to three lines.
         phone &&
-          "justify-center text-xl font-semibold text-balance group-has-data-[slot=drawer-description]/drawer-header:text-lg",
+          "line-clamp-3 justify-center text-xl font-semibold text-balance",
         className,
       )}
       {...props}
@@ -1100,24 +1121,21 @@ export function DrawerBack({
       data-slot="drawer-action"
       data-drawer-back=""
       className={cn(
-        "col-start-1 row-span-2 row-start-1 -mt-3 -mb-10 flex h-13 items-center self-start justify-self-start ps-[calc((3.25rem-var(--sheet-control))/2)]",
+        "col-start-1 row-span-2 row-start-1 -mt-(--bar-top) -mb-[calc(var(--sheet-bar)-var(--bar-top))] flex h-(--sheet-bar) items-center self-start justify-self-start ps-3",
         className,
       )}
     >
       <Button
-        variant="secondary"
+        variant="ghost"
         size="icon"
         aria-label={label}
         data-slot={slot}
         onClick={onBack}
-        className={SHEET_CONTROL}
+        className={cn(SHEET_CONTROL, SHEET_GLASS)}
       >
-        {/* The ×'s circle, size and ink: one weight for the head's start control on every page. */}
+        {/* The ×'s glass circle, size and ink: one weight for the head's start control on every page. */}
         {/* Mirrored in a right-to-left page, where back points the other way. */}
-        <ChevronLeft
-          aria-hidden
-          className="size-4 text-foreground rtl:rotate-180"
-        />
+        <ChevronLeft aria-hidden className="size-5.5 rtl:rotate-180" />
       </Button>
     </div>
   );
@@ -1156,13 +1174,15 @@ export function DrawerCheck({
       aria-label={label}
       loading={pending}
       className={cn(
-        // `success` under `success-foreground` is AA-gated as a fill in both themes (COL-12).
+        // `success` under `success-foreground` is AA-gated as a fill in both themes (COL-12). While
+        // it can't be pressed it is the ×'s grey glass, never a faded green.
         SHEET_CONTROL,
         "bg-success text-success-foreground hover:bg-success/90 focus-visible:bg-success/90 active:not-data-disabled:bg-success/90",
+        "data-disabled:not-data-loading:surface-chrome data-disabled:not-data-loading:chrome-float data-disabled:not-data-loading:text-glass-ink-muted data-disabled:not-data-loading:opacity-100",
         className,
       )}
     >
-      <CheckIcon aria-hidden className="size-4" />
+      <CheckIcon aria-hidden className="size-5.5" />
     </Button>
   );
 }

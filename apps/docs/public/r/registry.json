@@ -228,7 +228,7 @@
         "whenToUse": "A decision that must be made before anything else continues — deleting, discarding, signing out.",
         "whenNotToUse": "Anything dismissible by clicking away, or a form — use a Dialog.",
         "version": "0.231.8",
-        "integrity": "sha256-XJRx7LKvn03+O2hLeh2AfF9LlWu1Qx3t5t8QXMLOoSA="
+        "integrity": "sha256-tJFs0xbE7LVfP1fIdqR3qtztQH+vMLAPYtAn34iUvL8="
       }
     },
     {
@@ -4087,7 +4087,7 @@
         "whenToUse": "Every form and record editor, and every side panel over a page: a detail or research view, a record peek, a panel the user drags.",
         "whenNotToUse": "A short confirmation or choice (ConfirmDialog, ResponsiveDialog), a quick pick (DropdownMenu, Popover), or a panel docked beside the page with no backdrop (the shell's panel, RecordPanel).",
         "version": "0.231.8",
-        "integrity": "sha256-pbY2aepq1IepLzhaqFU/+R03Yk9pV3joax6KRrRUfy8="
+        "integrity": "sha256-vTwfUT5+jBSVpnONkp5qVW7n6Ozy2vwbR8EXqBs1HNc="
       }
     },
     {

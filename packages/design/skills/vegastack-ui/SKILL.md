@@ -78,7 +78,8 @@ overriding it in the app.
   anywhere, and left out a swipe closes only from the header. Cancel is a `DrawerClose`
   (`ResponsiveDialogClose` in a `ResponsiveDialog`), not a `Button` that sets `open`; on a phone it
   gives way to the ×, which takes its `disabled` and `onClick`. A footer primary whose only text is
-  "Save" or "Done" gives way the same way to the green ✓ at the header's end; other primaries stay. In
+  "Save" or "Done" gives way the same way to the green ✓ at the header's end; other primaries stay, and a
+  Save beside one stays with it. In
   a phone header an icon action takes an `aria-label` (it draws on the ×'s circle) and words are a
   `Button`, never bare text.
 - Footers are right-aligned, primary last, the rest `variant="secondary"`.

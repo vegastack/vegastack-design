@@ -650,8 +650,13 @@ test("OVL-33: on a phone the × starts the header on its circle, the title is ce
   const sheet = boxOf('[data-slot="drawer-popup"]');
   const close = boxOf('[data-slot="drawer-dismiss"]');
   const title = boxOf('[data-slot="drawer-title"]');
-  // The phone app's 32px circle (`--sheet-control`), its glyph's centre where a 44px target's was.
-  expect([close.width, close.height]).toEqual([32, 32]);
+  // The phone app's 44px glass circle (`--sheet-control`), 12px in from the sheet's side.
+  expect([close.width, close.height]).toEqual([44, 44]);
+  // From inside the sheet's 1px edge.
+  expect(close.left - boxOf('[data-slot="drawer-content"]').left).toBeCloseTo(
+    12,
+    0,
+  );
   expect(getComputedStyle(bySlot("drawer-dismiss")!).borderRadius).not.toBe(
     "0px",
   );
@@ -714,9 +719,11 @@ test("OVL-33: on a phone a footer Save gives way to the header's ✓, which save
   expect(bySlot("drawer-footer")!.getClientRects().length).toBe(0);
   check()!.click();
   expect(saved).toHaveBeenCalledOnce();
-  // It follows the footer's button: off while it is, busy while it saves.
+  // It follows the footer's button: off while it is (grey, no longer green), busy while it saves.
+  const green = getComputedStyle(check()!).backgroundColor;
   await screen.rerender(sheet("Save", { disabled: true }));
   await expect.poll(() => check()!.hasAttribute("data-disabled")).toBe(true);
+  expect(getComputedStyle(check()!).backgroundColor).not.toBe(green);
   check()!.click();
   expect(saved).toHaveBeenCalledOnce();
   await screen.rerender(sheet("Save", { loading: true }));
@@ -724,6 +731,24 @@ test("OVL-33: on a phone a footer Save gives way to the header's ✓, which save
   // Words that say more stay in the footer, and the header draws no ✓.
   await screen.rerender(sheet("Create"));
   await expect.poll(check).toBeNull();
+  // One way to save: beside a full-width button the footer keeps, the Save stays there too.
+  await screen.rerender(
+    <Drawer swipeDirection="right" defaultOpen>
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>Edit field</DrawerTitle>
+        </DrawerHeader>
+        <DrawerFooter>
+          <Button>Create</Button>
+          <Button>Save</Button>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>,
+  );
+  await expect
+    .poll(() => screen.getByRole("button", { name: "Save" }).element())
+    .toBeVisible();
+  expect(check()).toBeNull();
   expect(
     screen.getByRole("button", { name: "Create" }).element(),
   ).toBeVisible();
@@ -835,7 +860,7 @@ test("OVL-33: on a phone the ×, ✓ and ‹ are one `--sheet-control` size, eac
     const after = getComputedStyle(bySlot(slot)!, "::after");
     return [after.width, after.height];
   };
-  for (const size of [32, 36]) {
+  for (const size of [44, 36]) {
     popup()!.style.setProperty("--sheet-control", `${size}px`);
     const close = boxOf('[data-slot="drawer-dismiss"]');
     const done = boxOf('[data-slot="drawer-check"]');

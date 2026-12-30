@@ -1189,3 +1189,27 @@ export function drawerPages(): ReactNode {
     </Wrapper>
   );
 }
+
+/** A long title: on a phone it wraps to three lines, then ends in an ellipsis. */
+export function drawerLongTitle(): ReactNode {
+  return (
+    <Wrapper>
+      <Drawer swipeDirection="right">
+        <DrawerTrigger render={<Button variant="outline" />}>
+          Open the long title
+        </DrawerTrigger>
+        <DrawerContent size="sm">
+          <DrawerHeader>
+            <DrawerTitle>
+              Replacement fittings and wiring for the second-floor lobby,
+              corridor and stairwell downlights at Harbor Supply
+            </DrawerTitle>
+          </DrawerHeader>
+          <DrawerBody>
+            <p className="text-sm">12 items · Due 14 Jan</p>
+          </DrawerBody>
+        </DrawerContent>
+      </Drawer>
+    </Wrapper>
+  );
+}
