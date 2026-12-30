@@ -70,11 +70,12 @@ only if it was. `defaultPlaybackRate` and `onPlaybackRateChange` keep the listen
 
 ### Comments on the waveform
 
-Avatars sit above the bars. Where many comments fall within a few seconds they stack with a count,
-and the stack lists them ("6 comments at 1:01 to 1:03", the first four, then "Show 2 more"). A
+Avatars sit above the bars. Avatars closer than 24 px join into one stack with a count, so a long
+recording never crowds, and the stack lists them ("6 comments at 1:01 to 1:03", the first four, then "Show 2 more"). A
 marker with `pending` is the comment being written: a dashed avatar at its moment, over the other
-pins and never joined with them. A short recording keeps the player's size: its bars spread over
-the width.
+pins and never joined with them. A short recording keeps the player's size and its 5 px rhythm;
+only one with fewer levels than the rail has room for (a few seconds) spreads its bars over the
+width.
 
 <ComponentPreview
   name="mediaDockComments"

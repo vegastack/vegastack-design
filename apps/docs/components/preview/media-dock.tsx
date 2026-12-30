@@ -63,10 +63,10 @@ const MARKERS: MediaDockMarker[] = [
   {
     at: 12,
     label: "Priya Shah: can we get this in writing?",
-    author: { name: "Priya Shah", hue: "blue" },
+    author: { name: "Priya Shah", hue: "red" },
     // A thread with a reply: both faces, and two comments.
     people: [
-      { name: "Priya Shah", hue: "blue" },
+      { name: "Priya Shah", hue: "red" },
       { name: "Meera Iyer", hue: "green" },
     ],
     count: 2,
@@ -188,10 +188,10 @@ export function mediaDockComments(): ReactNode {
           onMarkerSelect={(marker) => setStatus(marker.label)}
           defaultPlaybackRate={1.2}
         />
-        {/* Very short: fewer levels than the bar fits, spread over its width. */}
+        {/* Very short (0:14): the same 5 px rhythm, the player its usual size. */}
         <MediaDock
           source={{ src: SAMPLE_AUDIO, kind: "audio", title: "Voice note" }}
-          peaks={speech(40, 4)}
+          peaks={speech(420, 4)}
           markers={[{ at: 2, label: "Asha Rao: Listen to this", author: ASHA }]}
         />
       </div>

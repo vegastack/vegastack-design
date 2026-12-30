@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.231.8 sha256-xUB90ERvBbb9+QpqI4Q39KZ7a8AUe1Lq3AmUYp78ktU=
+// @vegastack media-player-controls@0.231.8 sha256-jj5cDILr9w+D25rvl0vYIqZuzGA9Lpf5TY1P9n7qjz4=
 
 "use client";
 
@@ -1477,11 +1477,22 @@ function MarkerPin({
         // An avatar pin is the avatars: no box of its own, the count beside them on the surface.
         avatars &&
           cn(
-            "gap-0 border-0 p-0 hover:bg-transparent hover:bg-none",
+            "gap-0 border-0 p-0 hover:bg-none",
+            !shape.text && "hover:bg-transparent",
             surface === "overlay"
               ? "text-media-foreground [&_[data-slot=media-player-pin-count]]:bg-media-scrim-strong"
               : "text-foreground [&_[data-slot=media-player-pin-count]]:bg-muted",
+            // A stack with a count is one pill: the faces and "+4" together (CMT-6).
+            shape.text &&
+              cn(
+                "pe-1 [&_[data-slot=media-player-pin-count]]:bg-transparent",
+                surface === "overlay"
+                  ? "bg-media-scrim-strong"
+                  : "bg-background shadow-sm",
+              ),
           ),
+        // Its list is open: the stack that opened it is marked.
+        several && "aria-expanded:ring-2 aria-expanded:ring-link",
         // A resolved thread steps back; it still opens.
         resolved && "opacity-60 hover:opacity-100 focus-visible:opacity-100",
       )}
@@ -1553,13 +1564,17 @@ function MarkerPin({
       </MediaControlTooltip>
       <DropdownMenuContent
         align="center"
-        side="top"
+        // Over video above the scrubber; on the page under the player, as drawn.
+        side={surface === "overlay" ? "top" : "bottom"}
         className="w-80 max-w-[calc(100vw-2rem)]"
         container={container}
         ref={listRef}
       >
         <DropdownMenuGroup>
-          <DropdownMenuLabel data-slot="media-player-marker-heading">
+          <DropdownMenuLabel
+            data-slot="media-player-marker-heading"
+            className="font-normal"
+          >
             {heading} at {first}
             {last !== first ? ` to ${last}` : ""}
           </DropdownMenuLabel>
@@ -1567,14 +1582,14 @@ function MarkerPin({
             <DropdownMenuItem
               key={item.marker.id ?? index}
               data-slot="media-player-marker-choice"
-              className="gap-2"
+              className="min-h-10 gap-2.5"
               onClick={() => onSelect(item.at, item.marker, anchor())}
             >
               {item.marker.emoji == null &&
               (item.marker.people?.[0] ?? item.marker.author) ? (
                 <PersonAvatar
                   person={(item.marker.people?.[0] ?? item.marker.author)!}
-                  size="2xs"
+                  size="xs"
                   aria-hidden="true"
                 />
               ) : null}
