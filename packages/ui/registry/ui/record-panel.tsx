@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.235.0 sha256-z9/JCUI1jZ0Nh1E+nkSDBN1ZF+qLgY+gM32tjWQqyp0=
+// @vegastack record-layout@0.235.0 sha256-84S/8/U9la59C+cSNefWqI14bj2rDjtsFCOFu2V+YFw=
 
 "use client";
 
@@ -576,7 +576,7 @@ export function RecordPanelToggle({
       >
         <PanelTopOpen />
       </TooltipTrigger>
-      <TooltipContent>
+      <TooltipContent side="bottom" align="end">
         {name}
         <Kbd aria-hidden="true">{formatShortcut(["mod", "."], os)}</Kbd>
       </TooltipContent>
