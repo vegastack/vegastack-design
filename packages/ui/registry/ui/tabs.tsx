@@ -1,4 +1,4 @@
-// @vegastack tabs@0.226.0 sha256-fR+luVOTSwxf1s1/f+HbqVkhcKd/qYQgBzMA3IkBt30=
+// @vegastack tabs@0.226.0 sha256-bD/N7Xnnu8W9YepMdfb/fKp59usgCqcFlKtYhzm1fLA=
 
 "use client";
 
@@ -235,11 +235,7 @@ function TabsTrigger({
       className={cn(tabsTriggerVariants(), className)}
       {...props}
     >
-      {typeof children === "string" ? (
-        <TabsLabel text={children} />
-      ) : (
-        children
-      )}
+      {typeof children === "string" ? <TabsLabel text={children} /> : children}
     </TabsPrimitive.Tab>
   );
 }

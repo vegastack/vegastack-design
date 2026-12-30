@@ -93,7 +93,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/tabs.tsx b/tabs.tsx
-index c3262d3..c8be3fd 100644
+index c3262d3..b64cc57 100644
 --- a/tabs.tsx
 +++ b/tabs.tsx
 @@ -1,8 +1,9 @@
@@ -110,7 +110,7 @@ index c3262d3..c8be3fd 100644
  
  function Tabs({
    className,
-@@ -13,69 +14,310 @@ function Tabs({
+@@ -13,69 +14,306 @@ function Tabs({
      <TabsPrimitive.Root
        data-slot="tabs"
        data-orientation={orientation}
@@ -282,8 +282,9 @@ index c3262d3..c8be3fd 100644
 +      {children}
 +    </TabsPrimitive.List>
 +  );
-+}
-+
+ }
+ 
+-function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
 +const tabsTriggerVariants = cva([
 +  "relative inline-flex h-full flex-none items-center justify-center gap-1.5 rounded-capsule group-data-vertical/tabs:rounded-item border border-transparent px-3 text-sm font-normal whitespace-nowrap text-muted-foreground transition-colors duration-quick ease-standard group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start not-data-active:state-layer hover:text-foreground disabled:opacity-50 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2 aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 +  // The current tab: ink and medium weight on the pill. Its words keep their width in either
@@ -330,9 +331,8 @@ index c3262d3..c8be3fd 100644
 +      />
 +    </span>
 +  );
- }
- 
--function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
++}
++
 +function TabsTrigger({
 +  className,
 +  children,
@@ -353,11 +353,7 @@ index c3262d3..c8be3fd 100644
 -    />
 -  )
 +    >
-+      {typeof children === "string" ? (
-+        <TabsLabel text={children} />
-+      ) : (
-+        children
-+      )}
++      {typeof children === "string" ? <TabsLabel text={children} /> : children}
 +    </TabsPrimitive.Tab>
 +  );
  }

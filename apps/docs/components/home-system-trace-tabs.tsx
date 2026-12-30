@@ -22,9 +22,7 @@ export function TraceTabs({ items }: { items: TraceTab[] }) {
   return (
     <Tabs defaultValue={items[0]?.value} className="gap-0">
       <div className="border-b border-border p-3">
-        <TabsList
-          aria-label="Choose a component to trace through the system"
-        >
+        <TabsList aria-label="Choose a component to trace through the system">
           {items.map((item) => (
             <TabsTrigger key={item.value} value={item.value}>
               {item.label}

@@ -119,10 +119,7 @@ their box) until it is measured, so the first paint is already the right orienta
 const [ref, wide] = useWiderThan(448); // a ResizeObserver on the wrapper, null until measured
 <div ref={ref} style={{ visibility: wide === null ? "hidden" : undefined }}>
   <Tabs orientation={wide ? "vertical" : "horizontal"} defaultValue="general">
-    <TabsList aria-label="Family settings">
-      …
-    </TabsList>
-    …
+    <TabsList aria-label="Family settings">…</TabsList>…
   </Tabs>
 </div>;
 ```
@@ -294,10 +291,7 @@ route's name the way a tab carries one: the visible number `aria-hidden`, a spok
     data-orientation="vertical"
     className="group/tabs hidden @md:block"
   >
-    <div
-      data-orientation="vertical"
-      className={`${tabsListVariants()} w-full`}
-    >
+    <div data-orientation="vertical" className={`${tabsListVariants()} w-full`}>
       {/* the same links as above, each ending in its count */}
     </div>
   </nav>

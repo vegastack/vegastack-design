@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.228.0 sha256-3sDXtdq0kXFgBO09WaT5BFzHeaz6ymVP7P0BmVVX9c8=
+// @vegastack scope-tabs@0.228.0 sha256-D7s3TZA3nuniE4nPO7tyedbxjOsHbCFbpBRG8LfRN2k=
 
 "use client";
 
@@ -1068,10 +1068,7 @@ export function ScopeTabs<K extends string = string>({
   });
   const folded = fold.folded;
   /** Not measured yet: a phone gets the folded row, a wider page the tabs. */
-  const foldedOnPhone =
-    phoneMenu ||
-    (!fold.measured &&
-      foldsOnPhone(items));
+  const foldedOnPhone = phoneMenu || (!fold.measured && foldsOnPhone(items));
   const strip = React.useRef<HTMLDivElement>(null);
   const restTabs = useRestTabs(
     strip,
