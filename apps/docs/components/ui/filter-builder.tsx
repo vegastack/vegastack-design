@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.235.0 sha256-NXhuZrc28mmFaI2J4Aa9F/gnNYX9kadiy7LtIKdZqT0=
+// @vegastack filter-builder@0.236.0 sha256-/MPav8IrC1DKIME3ms31qRf6B/o0bs4rkBrSFx7ib30=
 
 "use client";
 

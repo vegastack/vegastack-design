@@ -1,4 +1,4 @@
-// @vegastack data-list@0.235.0 sha256-DRst6Nb+nBvPd3DK5AOWQR5enF5rQ9L77SRP5kGMbyU=
+// @vegastack data-list@0.236.0 sha256-iWUXOdFoVkWvCIlicQjBuHQSfnVWJLysY7oKdo6s5Bk=
 
 "use client";
 

@@ -2279,8 +2279,8 @@
       "meta": {
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
-        "version": "0.235.0",
-        "integrity": "sha256-Cn37Jn7mz7i5C4yAk+NNqqCg63pL0UhWVzQ3eTw4+QI="
+        "version": "0.236.0",
+        "integrity": "sha256-vMPWeeMz7+WXEMlPhkp+Ghl+Aph8G1t7DoOIaqaKIOE="
       }
     },
     {
@@ -2467,8 +2467,8 @@
       "meta": {
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
-        "version": "0.235.0",
-        "integrity": "sha256-DRst6Nb+nBvPd3DK5AOWQR5enF5rQ9L77SRP5kGMbyU="
+        "version": "0.236.0",
+        "integrity": "sha256-iWUXOdFoVkWvCIlicQjBuHQSfnVWJLysY7oKdo6s5Bk="
       }
     },
     {
@@ -2794,8 +2794,8 @@
       "meta": {
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
-        "version": "0.235.0",
-        "integrity": "sha256-6+34tRP9jBHc4KSqmCnaVTHGLWnsGnrYy0vcwsqIli4="
+        "version": "0.236.0",
+        "integrity": "sha256-IwXjg+Dv6OC11kMSedU7IlUSpkjUxKDhqrzhZ8E3900="
       }
     },
     {
@@ -2841,8 +2841,8 @@
       "meta": {
         "whenToUse": "The filters a ListToolbar's Filter tool opens: facets, applied chips, the AI note.",
         "whenNotToUse": "A single search box, or a condition builder (FilterBuilder in a dialog).",
-        "version": "0.235.0",
-        "integrity": "sha256-+DvlYMg04QrnQ/ZSfL7ElWUzucN+xU3UZSAFzB7WFMM="
+        "version": "0.236.0",
+        "integrity": "sha256-h8anxru89MyHGtVnUiu1ZIvN++IEz0FytvFiz4d6GIg="
       }
     },
     {
@@ -2878,8 +2878,8 @@
       "meta": {
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
-        "version": "0.235.0",
-        "integrity": "sha256-YhzYvi2fIB7QDHKDgSFM5bxf2VqVL0qnOCgVLs3jfrw="
+        "version": "0.236.0",
+        "integrity": "sha256-JuwfwRXoaAUddEbNejCtWqgFMb9xi5J22eANWqId44Y="
       }
     },
     {
@@ -4086,8 +4086,8 @@
       "meta": {
         "whenToUse": "Every form and record editor, and every side panel over a page: a detail or research view, a record peek, a panel the user drags.",
         "whenNotToUse": "A short confirmation or choice (ConfirmDialog, ResponsiveDialog), a quick pick (DropdownMenu, Popover), or a panel docked beside the page with no backdrop (the shell's panel, RecordPanel).",
-        "version": "0.235.1",
-        "integrity": "sha256-8/uP3Kyj7BUT9aEwCWjT/SL/+QwRoPY/yHCRXxnsQrQ="
+        "version": "0.236.0",
+        "integrity": "sha256-kyFGhsEHuOdpe3kvyt1RDlFwAOEXz1sEqRzL3edSsbY="
       }
     },
     {
@@ -4644,8 +4644,8 @@
       "meta": {
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
-        "version": "0.235.0",
-        "integrity": "sha256-NXhuZrc28mmFaI2J4Aa9F/gnNYX9kadiy7LtIKdZqT0="
+        "version": "0.236.0",
+        "integrity": "sha256-/MPav8IrC1DKIME3ms31qRf6B/o0bs4rkBrSFx7ib30="
       }
     },
     {
@@ -20212,8 +20212,8 @@
       "meta": {
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
-        "version": "0.235.0",
-        "integrity": "sha256-xZ4emjC/a+4Q/ApEk6uv83KzTJSZyllQ7jEkRJKlntc="
+        "version": "0.236.0",
+        "integrity": "sha256-6pJFC/G5OpEwfUg91JnaoGXcbDZ0kcJ6F3Q4+oW0kwc="
       }
     },
     {
@@ -20314,8 +20314,8 @@
       "meta": {
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), or free-text/async search (Combobox).",
-        "version": "0.235.0",
-        "integrity": "sha256-FsDt1HUc8SfWA6HrTQ4TwwZNrG3dZbXtmgNim5is/4M="
+        "version": "0.236.0",
+        "integrity": "sha256-dbhAFY2Pu9Y35F0aojbdE71dyETXT49P3Q9h22xA8/k="
       }
     },
     {
