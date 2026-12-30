@@ -134,6 +134,20 @@ export function filterRowChipEditor(): ReactNode {
     { value: "is", label: "is" },
     { value: "is-not", label: "is not" },
   ];
+  const values = (
+    <FilterValueList
+      value={status}
+      onValueChange={setStatus}
+      options={DELIVERY.map((x) => ({
+        value: x.id,
+        label: x.label,
+        render: <StatusChip status={x} />,
+      }))}
+    />
+  );
+  const summary = status
+    .map((id) => DELIVERY.find((x) => x.id === id)?.label)
+    .join(" or ");
   const chips: FilterRowChip[] =
     status.length > 0
       ? [
@@ -141,26 +155,14 @@ export function filterRowChipEditor(): ReactNode {
             id: "status",
             label: "Status",
             operator: operators.find((o) => o.value === op)?.label,
-            value: status
-              .map((id) => DELIVERY.find((x) => x.id === id)?.label)
-              .join(" or "),
+            value: summary,
             editorHead: {
               label: "Status",
               operators,
               operator: op,
               onOperatorChange: setOp,
             },
-            editor: (
-              <FilterValueList
-                value={status}
-                onValueChange={setStatus}
-                options={DELIVERY.map((x) => ({
-                  value: x.id,
-                  label: x.label,
-                  render: <StatusChip status={x} />,
-                }))}
-              />
-            ),
+            editor: values,
             onRemove: () => setStatus([]),
           },
         ]
@@ -169,6 +171,25 @@ export function filterRowChipEditor(): ReactNode {
     <Wrapper className="block p-4">
       <ListToolbar
         aria-label="Site deliveries"
+        // Filter opens the filter menu: the row shows while it holds something.
+        filter={{
+          menu: (trigger) => (
+            <AddFilterMenu
+              trigger={trigger}
+              fields={[
+                {
+                  key: "status",
+                  label: "Status",
+                  summary: summary || undefined,
+                  operators,
+                  operator: op,
+                  onOperatorChange: setOp,
+                  editor: values,
+                },
+              ]}
+            />
+          ),
+        }}
         filterRow={
           <FilterRow
             chips={chips}
