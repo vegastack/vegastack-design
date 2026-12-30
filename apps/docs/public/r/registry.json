@@ -636,7 +636,7 @@
         "whenToUse": "A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads.",
         "whenNotToUse": "Comments alone (Comments), a cross-record notification list (Inbox).",
         "version": "0.234.0",
-        "integrity": "sha256-I3yMs5Vd+VkDMYfn4LIkH6Al5TetwpGEjsk9bkTO4rE="
+        "integrity": "sha256-tDQ35Jeu0nqlhZh1IuoJD/6V5rKumSAIqeAFPuf/u9I="
       }
     },
     {

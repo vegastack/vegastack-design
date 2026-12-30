@@ -1,4 +1,4 @@
-// @vegastack activity-feed@0.234.0 sha256-I3yMs5Vd+VkDMYfn4LIkH6Al5TetwpGEjsk9bkTO4rE=
+// @vegastack activity-feed@0.234.0 sha256-tDQ35Jeu0nqlhZh1IuoJD/6V5rKumSAIqeAFPuf/u9I=
 
 "use client";
 
@@ -873,7 +873,7 @@ export function ActivityEvent({
   // An agent is its actor's `kind`.
   const agent = actor?.kind === "agent";
   const who: Person | null =
-    agent && actor ? { ...actor, kind: "agent" } : actor;
+    agent && actor ? { ...actor, kind: "agent" } : (actor ?? null);
   return (
     <div
       data-slot="activity-event"
