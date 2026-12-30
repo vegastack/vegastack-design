@@ -3747,8 +3747,8 @@
       "meta": {
         "whenToUse": "Any file surface that shows a size, picks an icon for a file, or branches on what kind of file it holds.",
         "whenNotToUse": "Previewing a file (FileViewer) or acquiring one (use-file-drop).",
-        "version": "0.226.0",
-        "integrity": "sha256-HZBbIf2UqpFVBbFXdhJFNO8JkreiLEef2ZwrAkMQsJg="
+        "version": "0.230.0",
+        "integrity": "sha256-xLqyauZdqNVW58z/427SW5X1aP2tY8NSM7qF5BGZpec="
       }
     },
     {
@@ -20047,10 +20047,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "A page, table, deck or file an agent made in a reply.",
+        "whenToUse": "A page, table, deck or file an agent made in a reply, or an automation it offers to set up from its answer.",
         "whenNotToUse": "A file somebody sent (FileCard size=\"lg\"), pictures (MediaGroup), a record (RecordChanges).",
-        "version": "0.226.0",
-        "integrity": "sha256-wuGObCNqJ13yO0sTmpoZ2rP9IlQM6tSdGdOLrYp/ucc="
+        "version": "0.230.0",
+        "integrity": "sha256-MAuK6a5QeIbtqadw2iKF0SbX5KhpY2YsH7+Ga1Z71VA="
       }
     },
     {
@@ -20080,8 +20080,8 @@
       "meta": {
         "whenToUse": "The tasks, deals, contacts or products an agent created or changed in a reply, with Undo.",
         "whenNotToUse": "One record shown as a card (Card), a link to a record in running text (RecordChip).",
-        "version": "0.226.0",
-        "integrity": "sha256-jGdwKDsnSVIx5MLuVaZPUJt4fl+1ILWxaEeh8tJzvVU="
+        "version": "0.230.0",
+        "integrity": "sha256-zkHgE5MjMZTdhKac9vVD51eHJPy6rbKIArvfsURJTcc="
       }
     },
     {

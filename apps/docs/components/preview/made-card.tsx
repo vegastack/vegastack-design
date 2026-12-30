@@ -113,3 +113,21 @@ export function madeCardFiles(): ReactNode {
     </Wrapper>
   );
 }
+
+/** An automation the agent offers from its answer: Set up opens the form, filled in. */
+export function madeCardAutomation(): ReactNode {
+  return (
+    <Wrapper className="flex-col flex-nowrap items-stretch bg-background">
+      <MadeCard
+        kind="automation"
+        title="Late deliveries"
+        meta="Automation · Repeats this answer"
+        onOpen={() => {}}
+        labels={{ open: "Set up", openNamed: (title) => `Set up ${title}` }}
+        preview={
+          <p>List the deliveries that are late, with supplier and days late.</p>
+        }
+      />
+    </Wrapper>
+  );
+}

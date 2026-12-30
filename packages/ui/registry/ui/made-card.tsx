@@ -1,4 +1,4 @@
-// @vegastack made-card@0.226.0 sha256-wuGObCNqJ13yO0sTmpoZ2rP9IlQM6tSdGdOLrYp/ucc=
+// @vegastack made-card@0.230.0 sha256-MAuK6a5QeIbtqadw2iKF0SbX5KhpY2YsH7+Ga1Z71VA=
 
 import * as React from "react";
 import type { FileShownKind } from "@/lib/file-kind";
@@ -15,7 +15,9 @@ import { TruncatedText } from "@/components/ui/truncated-text";
  * and place in Library), Open, and the first lines (a page), the first rows (a table) or the first
  * slide or page (a deck, a file) fading at the foot. Never a full preview in the thread: Open goes to
  * the page or table (`href`), or opens the file or deck in the viewer (`onOpen`). A file somebody sent
- * is a `FileCard size="lg"`, not this.
+ * is a `FileCard size="lg"`, not this. An `automation` is one the agent offers to set up from its
+ * answer: its tile, its name, a quiet line, a button that opens the form (`onOpen`, `labels.open`)
+ * and the instruction it would follow; nothing exists until the person saves it there.
  * ----------------------------------------------------------------------------------------------*/
 
 /** The words `MadeCard` says. */
@@ -37,6 +39,7 @@ const TILE_KIND: Record<MadeCardProps["kind"], FileShownKind | undefined> = {
   table: "table",
   deck: "presentation",
   file: undefined,
+  automation: "automation",
 };
 
 /** Props accepted by `MadeCard`. */
@@ -46,8 +49,11 @@ export interface MadeCardProps extends Omit<
 > {
   /** Its title: a page's or table's name, a file's or deck's file name. */
   title: string;
-  /** What the agent made. `deck` and `file` take their tile from `title`'s extension or `contentType`. */
-  kind: "page" | "table" | "deck" | "file";
+  /**
+   * What the agent made. `deck` and `file` take their tile from `title`'s extension or
+   * `contentType`; `automation` is one it offers to set up, with the instruction as its preview.
+   */
+  kind: "page" | "table" | "deck" | "file" | "automation";
   /** A `file`'s MIME type, for its tile when the name doesn't say. @default undefined */
   contentType?: string | null;
   /**
@@ -166,7 +172,7 @@ export function MadeCard({
           data-slot="made-card-preview"
           className={cn(
             "min-w-0 overflow-hidden text-small",
-            kind === "page"
+            kind === "page" || kind === "automation"
               ? "max-h-21 text-muted-foreground mask-b-from-55%"
               : kind === "table"
                 ? "mask-b-from-60%"
