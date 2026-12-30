@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "2e08f7357e9ab0b1e8054fd9764622da81772377693a07dde25b5b915848b391",
+  "contractSha256": "b56379c39783efdf126eaeb3f78c14c6fc135063116b121e6086bd315eed1dbf",
   "expectedCounts": {
     "totalRegistryItems": 960,
     "components": 343,

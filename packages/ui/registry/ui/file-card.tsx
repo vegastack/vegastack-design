@@ -1,4 +1,4 @@
-// @vegastack file-card@0.234.0 sha256-BWPhKyAzEvYXMePe1IwU6E36RpLPlfjo9tB6eE+6viY=
+// @vegastack file-card@0.234.0 sha256-IKdCp8SDtJqiLG1+MBqC873qAZmuHbtoTDSq94ce2kA=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -401,7 +401,14 @@ function FileCardTile({
     !row && !chip && !icon
       ? FILE_KIND_FILL[fileKindOf(contentType, name)]
       : undefined;
-  const menu = chip ? [] : actions;
+  // A chip that opens the viewer draws no ⋯ (the viewer downloads); one that can't open keeps its
+  // actions, so its file is never out of reach.
+  const menu =
+    chip &&
+    (file !== undefined || onOpen !== undefined || href !== undefined) &&
+    preview !== false
+      ? []
+      : actions;
   const card = (
     <Attachment
       role={row ? undefined : "listitem"}
@@ -415,7 +422,7 @@ function FileCardTile({
         chip
           ? // 44px on the surface beneath: the tile centred in 8px, the two lines in 6px; as wide as
             // the name, up to 240px.
-            "max-w-60 min-w-0 flex-nowrap items-center gap-2.5 bg-transparent has-data-[slot=attachment-content]:py-1.5 has-data-[slot=attachment-content]:ps-2.5 has-data-[slot=attachment-content]:pe-3 has-data-[slot=attachment-media]:py-1.5 has-data-[slot=attachment-media]:ps-2.5 has-data-[slot=attachment-media]:pe-3"
+            "max-w-60 min-w-0 flex-nowrap items-center gap-2.5 rounded-item bg-transparent has-data-[slot=attachment-content]:py-1.25 has-data-[slot=attachment-content]:ps-2.5 has-data-[slot=attachment-content]:pe-3 has-data-[slot=attachment-media]:py-1.25 has-data-[slot=attachment-media]:ps-2.5 has-data-[slot=attachment-media]:pe-3"
           : row
             ? // 44px and borderless, 8px in (RecordPanelItem's edge); its padding overrides the
               // tile's own, which is set per part present.
@@ -508,7 +515,7 @@ function FileCardTile({
                 : row
                   ? "font-normal"
                   : chip
-                    ? "leading-4"
+                    ? "text-sm leading-4"
                     : undefined
             }
           >

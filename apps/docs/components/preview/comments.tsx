@@ -1075,7 +1075,10 @@ function DealFile({
                 contentType === "application/pdf"
                   ? "/preview/spec-sheet.pdf"
                   : undefined,
-              downloadHref: "/preview/spec-sheet.pdf",
+              downloadHref:
+                contentType === "application/pdf"
+                  ? "/preview/spec-sheet.pdf"
+                  : "/preview/fixture-schedule.xlsx",
             }
       }
       href={page ? "#po-terms" : undefined}

@@ -1,4 +1,4 @@
-// @vegastack reactions@0.234.0 sha256-G1ho4tAB8NOJbAqj7U7pznT4nbrYtW0EFgETnCYF/+w=
+// @vegastack reactions@0.234.0 sha256-Jhk0Sk+Z/qVhEH58wdDXyVbXKjHKe/GmnXp1rD4cV7M=
 
 "use client";
 
@@ -185,7 +185,8 @@ function ReactionPill({
             }`}
             onClick={() => void toggle()}
             className={cn(
-              "rounded-capsule border-border bg-transparent tabular-nums shadow-none state-layer dark:border-border dark:bg-transparent",
+              // Everyone else's: a filled soft pill with no edge.
+              "rounded-capsule border-transparent bg-muted tabular-nums shadow-none state-layer dark:border-transparent dark:bg-muted",
               // Your own reaction: ringed in the link blue on its soft tint (the accent's ink once
               // a workspace picks one), so it reads apart from everyone else's at a glance (CMT-1).
               "data-[reacted]:border-link/50 data-[reacted]:bg-link/10 data-[reacted]:hover:bg-link/15 dark:data-[reacted]:border-link/50 dark:data-[reacted]:bg-link/15 dark:data-[reacted]:hover:bg-link/20",
@@ -319,7 +320,7 @@ export function Reactions({
         <ReactionAdd
           onSelect={add}
           quickReactions={quickReactions}
-          className="rounded-capsule bg-muted text-muted-foreground hover:bg-state-hover hover:text-foreground"
+          className="rounded-capsule bg-muted text-muted-foreground hover:text-foreground"
         />
       ) : null}
     </div>

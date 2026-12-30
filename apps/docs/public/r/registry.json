@@ -599,7 +599,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.234.0",
-        "integrity": "sha256-6WD901OnrD7ja+L3jGGhbIySvwb/zaC8+59c1EX0x6A="
+        "integrity": "sha256-l6rmz4lLiMwVhWaXILPQEASWsWfPEmVwodOgle81BVo="
       }
     },
     {
@@ -1099,7 +1099,7 @@
         "whenToUse": "Letting people react to a comment, message or post with emoji.",
         "whenNotToUse": "A single like or rating — use a toggle button.",
         "version": "0.234.0",
-        "integrity": "sha256-G1ho4tAB8NOJbAqj7U7pznT4nbrYtW0EFgETnCYF/+w="
+        "integrity": "sha256-Jhk0Sk+Z/qVhEH58wdDXyVbXKjHKe/GmnXp1rD4cV7M="
       }
     },
     {
@@ -18266,7 +18266,7 @@
         "whenToUse": "A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target.",
         "whenNotToUse": "A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).",
         "version": "0.234.0",
-        "integrity": "sha256-Y/9eCyNWMA++ZJBFyaLH7XShasd5EoIItUeAPcrIhkg="
+        "integrity": "sha256-J5AORAmlhzc4tOooI0Ub6D0Lr3sLZ24zh3k2BZ+M25E="
       }
     },
     {
@@ -18664,7 +18664,7 @@
         "whenToUse": "A record's or task's files as a list or grid of cards (put them in AttachmentGroup layout=\"cards\" or list): a thumbnail or type icon, name, size and who/when, a ⋯ menu, opening the viewer or linking to a download or page; upload for the files still uploading.",
         "whenNotToUse": "A square tile grid or a scrolling strip (compose Attachment with orientation=\"vertical\"), or a single inline chip in chat.",
         "version": "0.234.0",
-        "integrity": "sha256-BWPhKyAzEvYXMePe1IwU6E36RpLPlfjo9tB6eE+6viY="
+        "integrity": "sha256-IKdCp8SDtJqiLG1+MBqC873qAZmuHbtoTDSq94ce2kA="
       }
     },
     {

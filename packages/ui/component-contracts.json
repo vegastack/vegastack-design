@@ -19580,7 +19580,8 @@
               "values": [
                 "comment-media",
                 "comment-media-item",
-                "comment-media-more"
+                "comment-media-more",
+                "comment-media-more-words"
               ]
             }
           ],

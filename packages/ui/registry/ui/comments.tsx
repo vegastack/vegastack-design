@@ -1,4 +1,4 @@
-// @vegastack comments@0.234.0 sha256-6WD901OnrD7ja+L3jGGhbIySvwb/zaC8+59c1EX0x6A=
+// @vegastack comments@0.234.0 sha256-l6rmz4lLiMwVhWaXILPQEASWsWfPEmVwodOgle81BVo=
 
 "use client";
 
@@ -1462,6 +1462,9 @@ export function CommentMedia({
               "max-w-full overflow-hidden rounded-block border-border bg-transparent p-0 has-[>a,>button]:hover:not-focus-visible:bg-none",
               tiles && "aspect-square w-full min-w-0",
               hiddenTile && "hidden",
+              // With an open button, the button's own name says "+N"; without one, the words do.
+              more &&
+                "has-data-[slot=attachment-trigger]:[&_[data-slot=comment-media-more-words]]:hidden",
             )}
           >
             <img
@@ -1484,11 +1487,9 @@ export function CommentMedia({
                 className="pointer-events-none absolute inset-0 grid place-items-center bg-black/40 text-base font-medium text-white"
               >
                 <span aria-hidden>+{rest}</span>
-                {item.file ? null : (
-                  <span className="sr-only">
-                    , and {rest} more {rest === 1 ? "photo" : "photos"}
-                  </span>
-                )}
+                <span data-slot="comment-media-more-words" className="sr-only">
+                  , and {rest} more {rest === 1 ? "photo" : "photos"}
+                </span>
               </span>
             ) : null}
             {busy ? (
@@ -2141,9 +2142,38 @@ export function CommentComposer({
   // The mic and the round Send share the box's right: the mic while it is empty, Send once it
   // holds words or files. A labelled Send stays, the mic beside it.
   const micSwaps = micControl != null && submitVariant === "icon";
+  const root = React.useRef<HTMLDivElement>(null);
+  // The swap hides whichever of the two has the focus (the mic stopped over dictated words, Send
+  // pressed): the caret goes back into the text, so a keyboard never loses its place.
+  React.useEffect(() => {
+    const box = root.current?.querySelector("[data-slot=composer-box]");
+    if (!micSwaps || !box) return;
+    const observer = new MutationObserver(() => {
+      const active = box.ownerDocument.activeElement;
+      if (
+        !(active instanceof HTMLElement) ||
+        !box.contains(active) ||
+        !active.matches("[data-slot=composer-mic], [data-slot=composer-send]")
+      )
+        return;
+      requestAnimationFrame(() => {
+        const hidden =
+          typeof active.checkVisibility === "function"
+            ? !active.checkVisibility()
+            : active.offsetParent === null;
+        if (hidden) handle.current?.focus();
+      });
+    });
+    observer.observe(box, {
+      attributes: true,
+      attributeFilter: ["data-filled", "data-voice"],
+    });
+    return () => observer.disconnect();
+  }, [micSwaps]);
 
   return (
     <div
+      ref={root}
       data-slot="comment-composer"
       className={cn(
         // It stands in the page as part of what it answers: the edge alone. Only a box that floats
@@ -2156,9 +2186,17 @@ export function CommentComposer({
           "[&_[data-slot=composer-box][data-rest]_:is([data-slot=composer-add],[data-slot=composer-send])]:hidden",
         ],
         micSwaps && [
-          "[&_[data-slot=composer-box]:not([data-filled]):not([data-voice])_[data-slot=composer-send]]:hidden",
+          // Send stays while a comment is on its way, its spinner the sign.
+          "[&_[data-slot=composer-box]:not([data-filled]):not([data-voice])_[data-slot=composer-send]:not([data-loading])]:hidden",
           "[&_[data-slot=composer-box][data-filled]:not([data-voice])_[data-slot=composer-mic]]:hidden",
+          "[&_[data-slot=composer-box]:has([data-slot=composer-send][data-loading])_[data-slot=composer-mic]]:hidden",
+          // As drawn: the idle mic is a plain muted glyph.
+          "[&_[data-slot=composer-mic][data-state=idle]]:bg-transparent [&_[data-slot=composer-mic][data-state=idle]]:text-muted-foreground [&_[data-slot=composer-mic][data-state=idle]:hover]:text-foreground",
         ],
+        // The resting line as drawn (CMT-1 #11): + in a 32px soft circle, and the mic beside it.
+        !quiet &&
+          size === "default" &&
+          "[&_[data-slot=composer-box][data-rest]_:is([data-slot=composer-add],[data-slot=composer-mic])]:size-8",
         className,
       )}
     >

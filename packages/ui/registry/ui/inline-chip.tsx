@@ -1,4 +1,4 @@
-// @vegastack inline-chip@0.234.0 sha256-Y/9eCyNWMA++ZJBFyaLH7XShasd5EoIItUeAPcrIhkg=
+// @vegastack inline-chip@0.234.0 sha256-J5AORAmlhzc4tOooI0Ub6D0Lr3sLZ24zh3k2BZ+M25E=
 
 "use client";
 
@@ -527,8 +527,9 @@ export function inlineChipHeadingText(
  * The chip's ground and ink. Every chip — a person, an agent, a file, any record — wears the same
  * neutral page chip and is told apart by its glyph alone, so a paragraph of references reads as
  * text rather than a legend. The one coloured chip is the reader themselves (`self`): the soft tag
- * blue, as Slack and Linear tint your own name (chat artifacts M6). A thread's words (`mention`)
- * name every person and agent on that blue, as "@Name" without a face (CMT-1). A chip the reader can't open
+ * blue, as Slack and Linear tint your own name (chat artifacts M6). The exception is a thread's
+ * words (`mention`): there every person and agent, the reader too, reads "@Name" on that blue
+ * without a face (CMT-1), so the reader's own name is not set apart. A chip the reader can't open
  * or that no longer applies (restricted, deleted, trashed, former, loading) is muted whatever its
  * kind: the muted ink on the muted ground, gated at 4.5:1.
  */
