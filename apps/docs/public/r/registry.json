@@ -2879,7 +2879,7 @@
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
         "version": "0.226.0",
-        "integrity": "sha256-n/naRPWSCIcSm2qJCjr/46/YTyt8lXKyiIz1ca7ArKo="
+        "integrity": "sha256-UMi9RgefhviJmFgLNfk8zVb5o34GXz7lBvWEHD9Giyo="
       }
     },
     {
@@ -4645,7 +4645,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.228.0",
-        "integrity": "sha256-RB/CtIgbbwKUV7AoMvIiCem/TUnai662RG6mCk3h8cg="
+        "integrity": "sha256-V+/INL+83cJjv+ytXlyjH8M4iTn8dBSK8F07adUfu+w="
       }
     },
     {

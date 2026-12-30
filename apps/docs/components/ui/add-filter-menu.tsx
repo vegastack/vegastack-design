@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.226.0 sha256-n/naRPWSCIcSm2qJCjr/46/YTyt8lXKyiIz1ca7ArKo=
+// @vegastack add-filter-menu@0.226.0 sha256-UMi9RgefhviJmFgLNfk8zVb5o34GXz7lBvWEHD9Giyo=
 
 "use client";
 
@@ -95,7 +95,8 @@ export interface AddFilterField {
   summary?: React.ReactNode;
   /**
    * The comparisons the field's values page offers ("is", "is not", "contains"), as a quiet
-   * picker at the end of its header. Omitted, the header has none.
+   * picker at the end of its header. Just one stands there as plain words, not a menu. Omitted,
+   * the header has none.
    * @default undefined
    */
   operators?: readonly { value: string; label: string }[];
@@ -890,7 +891,11 @@ function FilterPageHeadSlot({
   return <div className={cn(className, hidden && "hidden")}>{children}</div>;
 }
 
-/** The comparisons a value page offers ("is", "is not"), as a quiet picker at its head's end. */
+/**
+ * The comparisons a value page offers ("is", "is not"), as a quiet picker at its head's end. One
+ * comparison is nothing to choose: its words stand in the same place as plain muted text, with no
+ * chevron and no stop for the keys, at the picker's height so the head does not move.
+ */
 function FilterOperatorPicker({
   operators,
   operator,
@@ -902,6 +907,17 @@ function FilterOperatorPicker({
   onOperatorChange?: (operator: string) => void;
   label?: string;
 }) {
+  if (operators.length === 1)
+    return (
+      <span
+        data-slot="add-filter-menu-operator"
+        data-single=""
+        // The ghost trigger's box (its clear 1px border, 8px in), so the words keep their place.
+        className="flex h-7 min-w-0 shrink-0 items-center border border-transparent px-2 text-sm text-muted-foreground"
+      >
+        <span className="min-w-0 truncate">{operators[0]!.label}</span>
+      </span>
+    );
   return (
     <Select
       items={Object.fromEntries(operators.map((o) => [o.value, o.label]))}
@@ -936,7 +952,8 @@ export interface FilterPageHeadProps {
   /** The field's name ("Status"). */
   label: string;
   /**
-   * The comparisons offered ("is", "is not"), as a quiet picker at the head's end.
+   * The comparisons offered ("is", "is not"), as a quiet picker at the head's end. Just one stands
+   * there as plain words, not a menu.
    * @default undefined
    */
   operators?: readonly { value: string; label: string }[];

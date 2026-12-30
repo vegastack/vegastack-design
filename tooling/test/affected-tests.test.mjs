@@ -99,6 +99,7 @@ describe("affected component closure", () => {
       "packages/ui/registry/ui/field-cell.test.tsx",
       "packages/ui/registry/ui/file-card.test.tsx",
       "packages/ui/registry/ui/file-preview.test.tsx",
+      "packages/ui/registry/ui/file-viewer-pdf.test.tsx",
       "packages/ui/registry/ui/file-viewer.test.tsx",
       "packages/ui/registry/ui/home.test.tsx",
       // markdown-view's measured lane: the reading scale and the citation pill (2026-11-10).
