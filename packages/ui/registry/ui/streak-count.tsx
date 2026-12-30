@@ -1,4 +1,4 @@
-// @vegastack streak-count@0.223.1 sha256-NDBf67koMz7+LY8pyAyE5puGBc7AkLTqvjsi0ApCx6I=
+// @vegastack streak-count@0.226.0 sha256-HgEk79sbfylVUPBJrGAYzz+Y3cT1exJ5OEYjvPoM6sI=
 
 "use client";
 

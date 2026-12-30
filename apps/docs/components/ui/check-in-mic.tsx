@@ -1,4 +1,4 @@
-// @vegastack check-in-mic@0.223.1 sha256-Ex0TyM8Y7fEtCzkfwksnnt1/e8mLFFPk/hV8RV6sFkA=
+// @vegastack check-in-mic@0.227.0 sha256-DD9/JUj888XcvarbFVlgwY9ihUcJxigDXQ70H/Krpw0=
 
 "use client";
 
@@ -16,7 +16,10 @@ export interface CheckInMicLabels {
   tapToSpeak?: string;
   /** Under the listening mic, after the time. @default "Tap to stop and send" */
   stopAndSend?: string;
-  /** Above the mic while it listens and no word has come yet. @default "Listening" */
+  /**
+   * Above the mic while it listens and no word has come yet, under reduced motion only (the lights
+   * say it otherwise); it is always announced. @default "Listening"
+   */
   listening?: string;
   /** The keyboard button's name. @default "Type instead" */
   typeInstead?: string;
@@ -32,13 +35,13 @@ export interface CheckInMicProps extends Omit<
   "children"
 > {
   /**
-   * `idle` — the primary mic with "Tap to speak" and the keyboard switch. `connecting` — the loader
-   * in the mic. `listening` — a stop square on the destructive colour, its rings following `level`,
-   * the words above and the time under it. `stopping` — the last words settle (the loader on the
-   * same red).
+   * `idle` — the primary mic with "Tap to speak" and the keyboard switch, its lights quiet.
+   * `connecting` — the loader in the mic, the lights breathing slowly. `listening` — a stop square
+   * on the destructive colour, the lights rising with `level`, the words above and the time under
+   * it. `stopping` — the last words settle (the loader on the same red), the lights breathing.
    */
   state: "idle" | "connecting" | "listening" | "stopping";
-  /** The latest sound level, 0..1: the rings grow with it and vanish at silence. @default 0 */
+  /** The latest sound level, 0..1: the lights rise with it and settle at silence. @default 0 */
   level?: number;
   /** How long it has listened, for the "0:07" under the mic. @default 0 */
   elapsedMs?: number;
@@ -56,7 +59,7 @@ export interface CheckInMicProps extends Omit<
   labels?: CheckInMicLabels;
 }
 
-/** The sound level as the rings read it: 0..1, anything else clamped. */
+/** The sound level as the lights read it: 0..1, anything else clamped. */
 function micLevel(level: number | undefined): number {
   return Number.isFinite(level) ? Math.min(1, Math.max(0, level ?? 0)) : 0;
 }
@@ -71,11 +74,170 @@ function clock(ms: number): string {
 }
 
 /**
+ * The three soft lights behind the mic, in the hero colours: where each stands (`x`, its centre;
+ * `w`, `h`, shares of the lights' box), how far it climbs at full voice (`rise`, a share of its
+ * height), how fast it follows the voice up and back down (ms), its opacity when quiet and the
+ * period of its breath while it thinks (ms). Each follows a little later than the one before, so the
+ * light breathes instead of blinking. The phone's lights use the same numbers.
+ */
+const LIGHTS = [
+  {
+    x: 0.32,
+    w: 0.7,
+    h: 0.82,
+    rise: 0.3,
+    up: 90,
+    down: 420,
+    rest: 0.5,
+    breath: 2400,
+  },
+  {
+    x: 0.7,
+    w: 0.62,
+    h: 0.72,
+    rise: 0.22,
+    up: 140,
+    down: 540,
+    rest: 0.38,
+    breath: 2900,
+  },
+  {
+    x: 0.5,
+    w: 0.86,
+    h: 0.56,
+    rise: 0.14,
+    up: 190,
+    down: 680,
+    rest: 0.44,
+    breath: 3400,
+  },
+] as const;
+
+/** Each light's ground: a soft round of one hero colour; stronger in dark, so it never reads as a hole. */
+const LIGHT_PAINT = [
+  "bg-[radial-gradient(50%_50%_at_50%_50%,color-mix(in_oklab,var(--hero-a)_60%,transparent),transparent)] dark:bg-[radial-gradient(50%_50%_at_50%_50%,color-mix(in_oklab,var(--hero-a)_72%,transparent),transparent)]",
+  "bg-[radial-gradient(50%_50%_at_50%_50%,color-mix(in_oklab,var(--hero-b)_44%,transparent),transparent)] dark:bg-[radial-gradient(50%_50%_at_50%_50%,color-mix(in_oklab,var(--hero-b)_58%,transparent),transparent)]",
+  "bg-[radial-gradient(50%_50%_at_50%_50%,color-mix(in_oklab,var(--hero-c)_52%,transparent),transparent)] dark:bg-[radial-gradient(50%_50%_at_50%_50%,color-mix(in_oklab,var(--hero-c)_64%,transparent),transparent)]",
+] as const;
+
+/** Whether the person asked for less motion, kept current. */
+function useReducedMotion(): boolean {
+  const [reduced, setReduced] = React.useState(false);
+  React.useEffect(() => {
+    const query = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (!query) return;
+    setReduced(query.matches);
+    const change = () => setReduced(query.matches);
+    query.addEventListener("change", change);
+    return () => query.removeEventListener("change", change);
+  }, []);
+  return reduced;
+}
+
+/**
+ * The lights: quiet at rest, up with the voice while it listens, a slow breath while it connects or
+ * the last words settle. While it is not at rest one frame loop writes each light's transform and
+ * opacity; nothing re-renders. Under reduced motion they never move, only brighten a little with
+ * the voice.
+ */
+function Lights({
+  state,
+  level,
+  reduced,
+}: {
+  state: CheckInMicProps["state"];
+  level: number;
+  reduced: boolean;
+}) {
+  const refs = React.useRef<(HTMLSpanElement | null)[]>([]);
+  const latest = React.useRef(level);
+  React.useEffect(() => {
+    latest.current = level;
+  }, [level]);
+  React.useEffect(() => {
+    const paint = (i: number, y: number, sx: number, sy: number, o: number) => {
+      const el = refs.current[i];
+      if (!el) return;
+      el.style.transform = `translateY(${(y * 100).toFixed(2)}%) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+      el.style.opacity = o.toFixed(3);
+    };
+    if (state === "idle") {
+      LIGHTS.forEach((l, i) => paint(i, 0, 1, 1, l.rest));
+      return;
+    }
+    const followed = LIGHTS.map(() => 0);
+    let last = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const dt = Math.min(64, now - last);
+      last = now;
+      LIGHTS.forEach((l, i) => {
+        if (reduced) {
+          // Still: a little brighter with the voice, never a move.
+          const v = state === "listening" ? latest.current : 0.3;
+          followed[i]! += (v - followed[i]!) * (1 - Math.exp(-dt / l.down));
+          paint(i, 0, 1, 1, l.rest + (1 - l.rest) * 0.5 * followed[i]!);
+          return;
+        }
+        // Thinking: a slow breath, each light a little behind the one before.
+        const target =
+          state === "listening"
+            ? latest.current
+            : 0.22 + 0.16 * Math.sin((now / l.breath) * 2 * Math.PI - i * 0.9);
+        const k = target > followed[i]! ? l.up : l.down;
+        followed[i]! += (target - followed[i]!) * (1 - Math.exp(-dt / k));
+        const v = followed[i]!;
+        paint(
+          i,
+          -l.rise * v * 0.45,
+          1 + 0.06 * v,
+          1 + l.rise * v * 1.9,
+          l.rest + (1 - l.rest) * v,
+        );
+      });
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [state, reduced]);
+  return (
+    <span
+      aria-hidden
+      data-slot="check-in-mic-lights"
+      className="pointer-events-none absolute inset-x-[-20%] -bottom-10 -z-10 h-48 forced-colors:hidden print:hidden"
+    >
+      {LIGHTS.map((l, i) => (
+        <span
+          key={i}
+          ref={(el) => {
+            refs.current[i] = el;
+          }}
+          className={cn(
+            "absolute origin-bottom will-change-transform",
+            LIGHT_PAINT[i],
+          )}
+          style={{
+            left: `${(l.x - l.w / 2) * 100}%`,
+            width: `${l.w * 100}%`,
+            height: `${l.h * 100}%`,
+            bottom: `${-l.h * 30}%`,
+            opacity: l.rest,
+          }}
+        />
+      ))}
+    </span>
+  );
+}
+
+/**
  * `CheckInMic` — the large mic of a check-in: 64px, primary at rest with "Tap to speak" and a
- * keyboard switch under it, over a soft blue-to-violet glow (45% at rest, 90% while it listens); while it listens a stop square on the destructive colour with two soft
- * rings that follow the voice, the words above it as they come (settled, then the unsettled ones in
- * muted) and "0:07 · Tap to stop and send" under it. It never draws bars and never captures
- * audio: the host does, and feeds it `state`, `level` and the words.
+ * keyboard switch under it, over three soft lights in the hero colours. They are quiet at rest, rise
+ * with the voice while it listens and breathe slowly while it connects or the last words settle:
+ * they say that it hears you, so no word does (under reduced motion they only brighten, and
+ * "Listening" stands above the mic before the first word). While it listens the mic is a stop square
+ * on the destructive colour, the words above it as they come (settled, then the unsettled ones in
+ * muted) and "0:07 · Tap to stop and send" under it. It never draws bars and never captures audio:
+ * the host does, and feeds it `state`, `level` and the words.
  *
  * @example
  * <CheckInMic
@@ -104,6 +266,7 @@ export function CheckInMic({
   const live = state === "listening" || state === "stopping";
   const busy = state === "connecting" || state === "stopping";
   const heard = Boolean(settled || interim);
+  const reduced = useReducedMotion();
   // Announced: that it listens, then each settled stretch of words; never the unsettled ones,
   // which change with every sound.
   const { announce, Announcer } = useAnnouncer();
@@ -134,18 +297,13 @@ export function CheckInMic({
       )}
       {...props}
     >
-      {/* The glow layer: a soft blue-to-violet light rising from under the mic, at 45% at rest
-          and 90% while it listens (the check-in thread's dock). Decorative. */}
-      <span
-        aria-hidden
-        data-slot="check-in-mic-glow"
-        className={cn(
-          "pointer-events-none absolute inset-x-[-20%] -bottom-10 -z-10 h-45 bg-[radial-gradient(60%_70%_at_50%_100%,color-mix(in_oklab,var(--tag-blue)_45%,transparent),color-mix(in_oklab,var(--tag-purple)_25%,transparent)_45%,transparent_75%)] blur-3xl transition-opacity duration-layout ease-standard forced-colors:hidden print:hidden",
-          live ? "opacity-90" : "opacity-45",
-        )}
+      <Lights
+        state={state}
+        level={state === "listening" ? micLevel(level) : 0}
+        reduced={reduced}
       />
       <Announcer />
-      {live ? (
+      {live && (heard || reduced) ? (
         <div
           data-slot="check-in-mic-words"
           className="max-w-prose text-center text-base text-pretty"
@@ -184,19 +342,11 @@ export function CheckInMic({
         data-state={state}
         disabled={!live && disabled}
         onClick={onToggle}
-        style={
-          {
-            "--mic-level": state === "listening" ? micLevel(level) : 0,
-          } as React.CSSProperties
-        }
         className={cn(
           "size-16 [&_svg:not([class*='size-'])]:size-6",
           live &&
             "bg-destructive text-destructive-foreground hover:bg-destructive/90 active:not-data-disabled:bg-destructive/90",
-          // The pulse: two rings at 11% and 23% of the mic (7px and 15px at 64px), in the
-          // destructive colour at 16% and 7%, spread by the level. A transition, never a loop
-          // (MOT-8); reduced motion zeroes the duration, so the rings jump to the level.
-          "shadow-[0_0_0_calc(var(--mic-level)*0.44rem)_color-mix(in_oklab,var(--destructive)_16%,transparent),0_0_0_calc(var(--mic-level)*0.92rem)_color-mix(in_oklab,var(--destructive)_7%,transparent)] transition-[box-shadow,background-color,color] duration-quick ease-standard",
+          "transition-[background-color,color] duration-quick ease-standard",
         )}
       >
         {busy ? (

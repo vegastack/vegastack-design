@@ -1,4 +1,4 @@
-// @vegastack change-review@0.223.1 sha256-cMLFvegeogwGG4UQZxT8jk9WBgLh1/xfSSCVFtkVYxM=
+// @vegastack change-review@0.226.0 sha256-Lc3wmob8RUnLc4C2b4EufPKspPs6mZBK/XtuSK7THjA=
 
 "use client";
 
@@ -25,13 +25,7 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
-import {
-  Tabs,
-  TabsContent,
-  TabsLabel,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 import { ValueChange } from "@/components/ui/value-change";
@@ -1118,8 +1112,7 @@ export function ChangeReview({
         >
           <TabsList
             size="sm"
-            // A few tabs never scroll, so a finger keeps its 44px (the trigger's own hit area).
-            overflow="visible"
+            className="group-not-data-vertical/tabs:pointer-coarse:h-12"
             aria-label={labels.tabs}
           >
             {tabs.map((tab) => (
@@ -1127,11 +1120,9 @@ export function ChangeReview({
                 key={tab.id}
                 value={tab.id}
                 disabled={tab !== active && !usable(tab)}
+                className="flex-none tabular-nums"
               >
-                <TabsLabel text={tab.label} />
-                <span className="font-normal text-muted-foreground tabular-nums">
-                  {tab.count.toLocaleString("en")}
-                </span>
+                {tab.label} · {tab.count.toLocaleString("en")}
               </TabsTrigger>
             ))}
           </TabsList>

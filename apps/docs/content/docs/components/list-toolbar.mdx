@@ -198,6 +198,26 @@ options with the chosen one checked; picking one goes back.
   file="components/preview/list-toolbar.tsx"
 />
 
+On a phone, `phonePrimary="float"` floats the primary over the list. A split primary (a
+`ButtonGroup`: the label, then a menu arrow) floats as one 44px capsule. Mark its icon-only arrow
+with `data-split="arrow"`: it becomes a 44px square at the round end, and it stays put while its
+menu opens. Every other button in the group, a worded menu button included, keeps 16px on each side.
+
+```tsx
+<ButtonGroup>
+  <Button>New row</Button>
+  <ButtonGroupSeparator on="primary" />
+  <DropdownMenu>
+    <DropdownMenuTrigger
+      render={
+        <Button size="icon" aria-label="More ways to add" data-split="arrow" />
+      }
+    />
+    …
+  </DropdownMenu>
+</ButtonGroup>
+```
+
 ### The header's other states
 
 View only leaves out `onCreate` and `primary`. Many views keep those that fit and fold the rest into

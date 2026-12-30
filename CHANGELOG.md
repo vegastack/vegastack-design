@@ -9,6 +9,41 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.227.0] — December 29, 2026
+
+<!-- assembled from 1 changeset: f760b7471c2f -->
+
+### 🔧 Changed components
+
+- Check-in Mic: three soft lights move with your voice
+
+  - `CheckInMic` stands over three soft lights in the hero colours instead of two rings, a glow and the word "Listening". They are quiet at rest, rise with the voice while it listens (each a little later than the one before, so the light breathes) and breathe slowly while it connects or the last words settle.
+  - Under reduced motion the lights don't move, they only brighten a little with the voice, and "Listening" stands above the mic before the first word. "Listening" is announced either way.
+    [`100ecb3`](https://github.com/VegaStack/vegastack-design/commit/100ecb3)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.226.0 → 0.227.0.
+
+## [0.226.0] — December 29, 2026
+
+<!-- assembled from 1 changeset: 18d01ae89e8f -->
+
+### 🧩 New components
+
+- Illustrations move now and then
+
+  - Every sketch has one small movement of one object: the plane over the inbox bobs, a flag lifts, steam rises, the last tick is made. It plays a moment after the drawing appears and twice more about ten seconds apart, then the drawing rests; reduced motion keeps it at rest. Check-in and thread drawings stand still.
+  - `Illustration` takes `still` to keep a sketch at rest where several share a view; `IllustrationPicker`'s tiles are still.
+  - The moving shapes are marked `data-move` in the sources and their keys stand in `registry/illustrations/motion.json`. The phone gets the same numbers as `IllustrationName.motion` in `illustrations.g.dart`, with `rest` and `move` assets per layer beside the whole drawing.
+  - The illustrations skill: drawings move now and then (the rule "still by default" is gone), and how to give a new sketch its movement.
+    [`b47dee1`](https://github.com/VegaStack/vegastack-design/commit/b47dee1)
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.62.0`** (was `0.61.1`).
+- The design-system registry (`@vegastack/ui`) bumps 0.225.0 → 0.226.0.
+
 ## [0.225.0] — December 29, 2026
 
 <!-- assembled from 1 changeset: a1631e03a574 -->

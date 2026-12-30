@@ -1,11 +1,12 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { expect, test, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { expect, onTestFinished, test, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
 // The fold measures the row against its room, which needs real layout.
 import geometryCss from "../../test/geometry.css?inline";
 import { DropdownMenuItem } from "./dropdown-menu";
 import { ScopeTabs, type ScopeTabsItem } from "./scope-tabs";
+import { TabsFoldContext } from "./use-overflow";
 
 const sheet = document.createElement("style");
 sheet.textContent = geometryCss;
@@ -352,4 +353,75 @@ test("overflow rest: the focus of a tab without room goes to the menu, and back 
   room.style.width = "600px";
   await expect.poll(menu).toBeNull();
   await expect.poll(() => document.activeElement).toBe(tab("a"));
+});
+
+test("overflow rest with links: the links without room go to +n as real links, out of the Tab order", async () => {
+  const items = ["a", "b", "c"].map((value) => ({
+    value,
+    label: `Family number ${value}`,
+    href: `/families/${value}`,
+  }));
+  const screen = await render(
+    <div data-testid="room" style={{ width: 170 }}>
+      <ScopeTabs
+        label="Families"
+        overflow="rest"
+        items={items}
+        currentHref="/families/a"
+        linkRender={<Inert />}
+      />
+    </div>,
+  );
+  const menu = () =>
+    screen.container.querySelector<HTMLElement>("[data-slot=scope-tabs-rest]");
+  await expect.poll(() => menu() !== null).toBe(true);
+  // The current one keeps its place; one without room is no stop of the Tab key.
+  expect(link("/families/a").hasAttribute("data-no-room")).toBe(false);
+  expect(link("/families/c").hasAttribute("data-no-room")).toBe(true);
+  expect(link("/families/c").tabIndex).toBe(-1);
+  await userEvent.click(menu()!);
+  const row = screen.getByRole("menuitem", { name: "Family number c" });
+  await expect.element(row).toBeVisible();
+  expect((row.element() as HTMLAnchorElement).getAttribute("href")).toBe(
+    "/families/c",
+  );
+  await userEvent.keyboard("{Escape}");
+  (screen.getByTestId("room").element() as HTMLElement).style.width = "600px";
+  await expect.poll(menu).toBeNull();
+});
+
+test("a toolbar's views: a focused tab hands its focus to the menu as the window folds them below sm, and back", async () => {
+  await page.viewport(1024, 700);
+  onTestFinished(() => page.viewport(414, 896));
+  const screen = await render(
+    <TabsFoldContext.Provider value="rest">
+      <ScopeTabs
+        label="Views"
+        value="a"
+        onValueChange={() => {}}
+        items={["a", "b"].map((value) => ({ value, label: `View ${value}` }))}
+        onCreate={() => {}}
+      />
+    </TabsFoldContext.Provider>,
+  );
+  const tab = screen.container.querySelector<HTMLElement>(
+    "[data-slot=scope-tabs-tab]",
+  )!;
+  const trigger = screen.container.querySelector<HTMLElement>(
+    "[data-fold-trigger]",
+  )!;
+  await expect.poll(() => tab.checkVisibility()).toBe(true);
+  tab.focus();
+  await page.viewport(390, 700);
+  await expect.poll(() => document.activeElement).toBe(trigger);
+  await page.viewport(1024, 700);
+  await expect.poll(() => document.activeElement).toBe(tab);
+  // The + beside the strip folds into the same menu: its focus goes there too.
+  const create = screen.container.querySelector<HTMLElement>(
+    "[data-slot=scope-tabs-create]",
+  )!;
+  create.focus();
+  await page.viewport(390, 700);
+  await expect.poll(() => document.activeElement).toBe(trigger);
+  await page.viewport(1024, 700);
 });

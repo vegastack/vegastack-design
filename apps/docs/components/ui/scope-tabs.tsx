@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.224.0 sha256-TmooXOCIE8k1p3UB1RkzbsQ/RlLtLBmR5h02tFcIvWg=
+// @vegastack scope-tabs@0.226.0 sha256-BBkwtW9eV/0/stMgn27Wr7Krjmc4wXfyTQgLDw2U3tk=
 
 "use client";
 
@@ -26,7 +26,6 @@ import { ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 import { AppLink } from "@/components/ui/link-provider";
 import {
   Tabs,
-  TabsLabel,
   TabsList,
   TabsTrigger,
   tabsIndicatorVariants,
@@ -39,6 +38,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useAnnouncer } from "@/components/ui/use-announcer";
+import { useMediaQuery } from "@/components/ui/use-media-query";
 import {
   TabsFoldContext,
   TabsNeedContext,
@@ -57,9 +57,8 @@ current at once while its page loads. `mode="state"` is a Base UI tab list, cont
 `value`/`onValueChange` or uncontrolled through `defaultValue`, with optional `TabsContent` panels as
 children.
 
-It has the one tab look (DS-2.29): the current tab on a soft neutral pill that hugs its words and
-glides to the tab picked, the others plain muted words; a count sits inside the same pill in quieter
-ink, and no tab keeps room for a number it doesn't show. No track, no underline. When the row does not fit the room it is given (measured, never clipped and
+The current tab sits on a soft filled tile (no track); the others are plain muted text; counts are
+muted tabular figures. When the row does not fit the room it is given (measured, never clipped and
 never scrolled) it folds into one menu: the current tab and ▾. `overflow="none"` never folds;
 `overflow="rest"` keeps the tabs that fit, the current one always among them, and puts only the rest
 into a menu (+2).
@@ -86,8 +85,7 @@ export interface ScopeTabsItem {
   /** The tab's text: sentence case, a noun or a short phrase ("My tasks"). */
   label: string;
   /**
-   * A muted tabular count after the label, inside the pill. Shown only above zero: `0`, `null` or
-   * omitted show none ("Created 0" is noise). Counts only what needs a look.
+   * A muted tabular count after the label (`null` or omitted: none). Counts only what needs a look.
    * @default undefined
    */
   count?: number | null;
@@ -281,11 +279,65 @@ export interface ScopeTabsProps<K extends string = string> {
    */
   children?: React.ReactNode;
   /**
+   * `capsule`: each tab a pill, the current one a soft fill (the Search page's scope, a hero's
+   * switcher). `default`: the list switcher — a soft 8px tile under the current tab, no track.
+   * `line`: underlined tabs on a hairline — a settings page's sub-pages (Fields · Statuses ·
+   * General), the secondary level under a page's own tabs. `track`: a segmented control — small
+   * tabs on a soft 28px track, the current one a raised thumb: tabs inside a panel or a column (the
+   * Inbox's For you · Updates) and a switch between views.
+   * `pill`: 35px tiles for the head of a floating list (Open · Resolved over a page's comments), the
+   * count in the word's own ink.
+   * @default "default"
+   */
+  variant?: "default" | "capsule" | "line" | "track" | "pill";
+  /**
    * Extra classes on the root.
    * @default undefined
    */
   className?: string;
 }
+
+/**
+ * The switcher's look, laid on the shared tab list from here (the `tabs` primitive keeps its own
+ * variants): no track, a soft tile under the current tab. `tabs-trigger` is a link tab,
+ * `scope-tabs-tab` a state tab.
+ */
+const LOOK = {
+  default: [
+    "[&_[data-slot=tabs-list]]:h-7 [&_[data-slot=tabs-list]]:gap-0.5 [&_[data-slot=tabs-list]]:bg-transparent [&_[data-slot=tabs-list]]:p-0",
+    // The tile stands from the first picture on; only its slide waits for the measuring.
+    "[&_[data-slot=tabs-list]:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-foreground/7 [&_[data-slot=tabs-list]:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:shadow-none dark:[&_[data-slot=tabs-list]:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-foreground/10",
+    "[&_[data-slot=tabs-indicator]]:rounded-segment [&_[data-slot=tabs-indicator]]:bg-foreground/7 [&_[data-slot=tabs-indicator]]:shadow-none dark:[&_[data-slot=tabs-indicator]]:bg-foreground/10",
+    "[&_[data-slot=tabs-trigger]]:rounded-segment [&_[data-slot=tabs-trigger]]:px-2.5 [&_[data-slot=tabs-trigger]]:text-small [&_[data-slot=tabs-trigger]]:text-muted-foreground [&_[data-slot=tabs-trigger][data-active]]:text-foreground",
+    "[&_[data-slot=scope-tabs-tab]]:rounded-segment [&_[data-slot=scope-tabs-tab]]:px-2.5 [&_[data-slot=scope-tabs-tab]]:text-small [&_[data-slot=scope-tabs-tab]]:text-muted-foreground [&_[data-slot=scope-tabs-tab][data-active]]:text-foreground",
+  ].join(" "),
+  capsule: [
+    "[&_[data-slot=tabs-list]]:h-8 [&_[data-slot=tabs-list]]:gap-1 [&_[data-slot=tabs-list]]:rounded-capsule [&_[data-slot=tabs-list]]:bg-transparent [&_[data-slot=tabs-list]]:p-0",
+    // The tile stands from the first picture on; only its slide waits for the measuring.
+    "[&_[data-slot=tabs-list]:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-foreground/7 [&_[data-slot=tabs-list]:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:shadow-none dark:[&_[data-slot=tabs-list]:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-foreground/10",
+    "[&_[data-slot=tabs-indicator]]:rounded-capsule [&_[data-slot=tabs-indicator]]:bg-foreground/7 [&_[data-slot=tabs-indicator]]:shadow-none dark:[&_[data-slot=tabs-indicator]]:bg-foreground/10",
+    "[&_[data-slot=tabs-trigger]]:rounded-capsule [&_[data-slot=tabs-trigger]]:px-3.5 [&_[data-slot=tabs-trigger][data-active]]:font-medium",
+    "[&_[data-slot=scope-tabs-tab]]:rounded-capsule [&_[data-slot=scope-tabs-tab]]:px-3.5 [&_[data-slot=scope-tabs-tab][data-active]]:font-medium",
+  ].join(" "),
+  // The capsule's quiet twin for a floating list's head: a 35px tile, the count in the word's ink.
+  pill: [
+    "[&_[data-slot=tabs-list]]:h-8.75 [&_[data-slot=tabs-list]]:gap-1 [&_[data-slot=tabs-list]]:bg-transparent [&_[data-slot=tabs-list]]:p-0",
+    "corner-scope [--corner-outer:var(--corner-composer-inner)]",
+    "[&_[data-slot=tabs-list]:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:bg-muted [&_[data-slot=tabs-list]:not(:has(>[data-slot=tabs-indicator]:not([hidden])))>[data-active]]:shadow-none",
+    "[&_[data-slot=tabs-indicator]]:rounded-segment [&_[data-slot=tabs-indicator]]:bg-muted [&_[data-slot=tabs-indicator]]:shadow-none",
+    "[&_[data-slot=tabs-trigger]]:rounded-segment [&_[data-slot=tabs-trigger]]:px-3 [&_[data-slot=tabs-trigger]]:text-small [&_[data-slot=tabs-trigger]]:text-muted-foreground [&_[data-slot=tabs-trigger][data-active]]:text-foreground",
+    "[&_[data-slot=scope-tabs-tab]]:rounded-segment [&_[data-slot=scope-tabs-tab]]:px-3 [&_[data-slot=scope-tabs-tab]]:text-small [&_[data-slot=scope-tabs-tab]]:text-muted-foreground [&_[data-slot=scope-tabs-tab][data-active]]:text-foreground",
+    "[&_[data-slot=scope-tabs-count]]:font-medium [&_[data-slot=scope-tabs-count]]:text-current",
+  ].join(" "),
+  // The `tabs` primitive's small segmented track and raised thumb: its own corners, small type.
+  track: [
+    "[&_[data-slot=tabs-list]]:h-7 [&_[data-slot=tabs-list]]:gap-0",
+    "[&_[data-slot=tabs-trigger]]:px-2.5 [&_[data-slot=tabs-trigger]]:text-small [&_[data-slot=tabs-trigger]]:font-normal [&_[data-slot=tabs-trigger]]:text-muted-foreground [&_[data-slot=tabs-trigger][data-active]]:font-medium [&_[data-slot=tabs-trigger][data-active]]:text-foreground",
+    "[&_[data-slot=scope-tabs-tab]]:px-2.5 [&_[data-slot=scope-tabs-tab]]:text-small [&_[data-slot=scope-tabs-tab]]:font-normal [&_[data-slot=scope-tabs-tab]]:text-muted-foreground [&_[data-slot=scope-tabs-tab][data-active]]:font-medium [&_[data-slot=scope-tabs-tab][data-active]]:text-foreground",
+  ].join(" "),
+  // The `tabs` primitive's own line look: underlined, on a full-width hairline.
+  line: "[&_[data-slot=tabs-trigger]]:px-3 [&_[data-slot=scope-tabs-tab]]:px-3",
+} as const;
 
 const defaultFormat = (n: number) => n.toLocaleString("en");
 
@@ -377,22 +429,13 @@ function ScopeTabsLabel({
       ) : (
         item.icon
       )}
-      {wrap ? (
-        <span data-slot="scope-tabs-name" className="min-w-0 wrap-anywhere">
-          {item.label}
-        </span>
-      ) : (
-        // As wide in either weight (the current tab's is medium), cut past 12rem.
-        <TabsLabel
-          data-slot="scope-tabs-name"
-          text={item.label}
-          className="max-w-48"
-        >
-          <span ref={nameRef} className="truncate">
-            {item.label}
-          </span>
-        </TabsLabel>
-      )}
+      <span
+        ref={nameRef}
+        data-slot="scope-tabs-name"
+        className={wrap ? "min-w-0 wrap-anywhere" : "max-w-48 min-w-0 truncate"}
+      >
+        {item.label}
+      </span>
       {item.changed ? (
         <>
           <span
@@ -413,7 +456,7 @@ function ScopeTabsLabel({
           <span className="sr-only">, {labels.locked}</span>
         </>
       ) : null}
-      {item.count == null || item.count <= 0 ? null : (
+      {item.count == null ? null : (
         <span
           data-slot="scope-tabs-count"
           className="font-normal text-muted-foreground tabular-nums"
@@ -579,16 +622,15 @@ const NO_REST: readonly string[] = [];
  * Whether a row that folds will surely fold on a phone, from the length of its names: what the
  * server's markup goes by, so a phone shows the folded row from its first picture on.
  */
-function foldsOnPhone(items: readonly ScopeTabsItem[]) {
-  // 14px words; a tab's 12px sides and the 4px between tabs.
-  const [letter, around] = [7, 28];
+function foldsOnPhone(items: readonly ScopeTabsItem[], small: boolean) {
+  const [letter, around] = small ? [6.5, 22] : [7, 30];
   const width = items.reduce(
     (sum, { label, icon, count }) =>
       sum +
       Math.min(label.length * letter, 192) +
       around +
       (icon ? 22 : 0) +
-      (count != null && count > 0 ? 14 : 0),
+      (count === undefined ? 0 : 14),
     0,
   );
   // A 390px phone's room beside the page's gutters.
@@ -619,9 +661,7 @@ function useRestTabs(
     const list = strip.current;
     const root = list?.parentElement;
     if (!on || !list || !root) return setRest(NO_REST);
-    const tabs = [
-      ...list.querySelectorAll<HTMLElement>("[data-slot=scope-tabs-tab]"),
-    ];
+    const tabs = [...list.querySelectorAll<HTMLElement>("[data-rest-tab]")];
     const measure = () => {
       const all = latest.current;
       // The current tab gives way beside the menu: what counts is its whole width, else the row
@@ -856,8 +896,8 @@ function useTabDrag(
 /**
  * Keeps keyboard focus through a fold: a focused tab hands it to the folded menu's trigger as the
  * row folds, and the trigger hands it back to the current tab as the row unfolds. The same where only
- * the tabs without room go (`rest`): to the menu that has them, and back once it is gone. Focus that
- * went elsewhere stays there.
+ * the tabs without room go (`rest`): to the menu that has them, and back once it is gone. A fold in
+ * CSS alone (a toolbar's views below `sm`) counts as a fold. Focus that went elsewhere stays there.
  */
 function useFoldFocus(
   strip: React.RefObject<HTMLDivElement | null>,
@@ -881,7 +921,12 @@ function useFoldFocus(
       // blur can fire while it is still attached) keeps its claim; leaving for the page drops it.
       queueMicrotask(() => {
         if (last.current !== target) return;
-        if (target.isConnected && !target.closest("[inert]"))
+        if (
+          target.isConnected &&
+          !target.closest("[inert]") &&
+          // A tab a window's fold hid in CSS (below `sm`) loses its focus without leaving.
+          target.checkVisibility?.({ visibilityProperty: true }) !== false
+        )
           last.current = null;
       });
     };
@@ -906,7 +951,11 @@ function useFoldFocus(
     // Still on the control the fold hid or took away, or dropped to the page.
     if (active && active !== document.body && active !== was) return;
     const target = folded
-      ? row.contains(was)
+      ? // A tab, or a control beside the strip the fold hid ("+n", a phone's `+`).
+        row.contains(was) ||
+        (root.contains(was) &&
+          !was.hasAttribute("data-fold-trigger") &&
+          was.checkVisibility?.({ visibilityProperty: true }) === false)
         ? root.querySelector<HTMLElement>("[data-fold-trigger]")
         : null
       : was.hasAttribute("data-no-room")
@@ -937,8 +986,8 @@ function useFoldFocus(
 
 /**
  * `ScopeTabs` — the one switcher: a list page's scope, a record's tabs and a table's saved views.
- * Links when every item has an `href` (or `mode="links"`), else in-place state. A soft pill under
- * the current tab, counts inside it, a fold into one menu when the row does not fit, and optional
+ * Links when every item has an `href` (or `mode="links"`), else in-place state. A soft tile under
+ * the current tab, tabular counts, a fold into one menu when the row does not fit, and optional
  * create and per-view actions.
  *
  * @example
@@ -996,6 +1045,7 @@ export function ScopeTabs<K extends string = string>({
   canReorder,
   labels: labelOverrides,
   children,
+  variant = "default",
   className,
 }: ScopeTabsProps<K>) {
   const labels = { ...DEFAULT_LABELS, ...labelOverrides };
@@ -1007,7 +1057,8 @@ export function ScopeTabs<K extends string = string>({
     (items.length > 0 && items.every((item) => item.href) ? "links" : "state");
   const links = mode === "links";
   /** A toolbar's views on a phone (CSS, so the server's HTML already has it): one filled menu. */
-  const phoneMenu = overflowProp == null && hostFold === "rest" && !links;
+  const phoneMenu =
+    hostFold === "rest" && (overflowProp == null || overflowProp === "rest");
 
   // State mode's value: controlled, or held here so the folded menu can pick too.
   const [own, setOwn] = React.useState(defaultValue ?? items[0]?.value);
@@ -1034,7 +1085,7 @@ export function ScopeTabs<K extends string = string>({
   const hasActions = actions != null && actions !== false;
   const inTab = actionsIn === "tab" && !links;
 
-  const keepsRest = overflow === "rest" && !links;
+  const keepsRest = overflow === "rest";
   const layoutKey = items
     .map((item) => `${item.value}:${item.label}:${item.count ?? ""}`)
     .join("|");
@@ -1062,7 +1113,7 @@ export function ScopeTabs<K extends string = string>({
   const foldedOnPhone =
     phoneMenu ||
     (!fold.measured &&
-      foldsOnPhone(items));
+      foldsOnPhone(items, variant === "default" || variant === "track"));
   const strip = React.useRef<HTMLDivElement>(null);
   const restTabs = useRestTabs(
     strip,
@@ -1104,7 +1155,9 @@ export function ScopeTabs<K extends string = string>({
     () => mergeRefs<HTMLElement>(fold.rootRef, beside.rootRef),
     [fold.rootRef, beside.rootRef],
   );
-  useFoldFocus(strip, folded, rest.join("|"));
+  // A toolbar's views fold into its menu below `sm` in CSS alone: the focus follows that fold too.
+  const phoneWindow = useMediaQuery("phone");
+  useFoldFocus(strip, folded || (foldedOnPhone && phoneWindow), rest.join("|"));
   const indicatorBox = useCurrentLinkBox(
     strip,
     links ? `${link.current ?? ""}|${layoutKey}` : "",
@@ -1364,6 +1417,36 @@ export function ScopeTabs<K extends string = string>({
     </DropdownMenuRadioItem>
   );
 
+  /** A menu row that is a real link: modifier and middle clicks, the context menu and the router
+   * all behave as on a tab; the current one is ticked. */
+  const linkRow = (item: ScopeTabsItem) => (
+    <DropdownMenuItem
+      key={item.value}
+      render={linkElement(linkRender, {
+        href: item.href,
+        "aria-current": item.href === link.current ? "page" : undefined,
+        "aria-label": item["aria-label"],
+        className: "",
+        onClick: (event) => {
+          if (plainClick(event) && item.href !== link.current)
+            link.request(item.href as string);
+        },
+      })}
+    >
+      <span className="flex min-w-0 flex-1 items-center gap-1.5 pointer-coarse:gap-3">
+        <ScopeTabsLabel
+          item={item}
+          formatCount={formatCount}
+          labels={labels}
+          wrap
+        />
+      </span>
+      {item.href === link.current ? (
+        <Check aria-hidden className="text-muted-foreground" />
+      ) : null}
+    </DropdownMenuItem>
+  );
+
   // `overflow="rest"`: the tabs without room.
   const restMenu =
     rest.length > 0 ? (
@@ -1372,12 +1455,19 @@ export function ScopeTabs<K extends string = string>({
           render={
             <Button
               variant="ghost"
+              size={
+                variant === "capsule" || variant === "pill" ? "default" : "sm"
+              }
               data-slot="scope-tabs-rest"
               aria-label={labels.rest(rest.length)}
               className={cn(
                 "shrink-0 font-normal text-muted-foreground tabular-nums",
                 phoneMenu && "max-sm:hidden",
-                "h-8 rounded-capsule px-3 text-sm",
+                variant === "capsule"
+                  ? "h-8 rounded-capsule px-3.5 text-sm"
+                  : variant === "pill"
+                    ? "h-8.75 rounded-segment px-3 text-small"
+                    : "h-7 rounded-segment px-2.5 text-small",
               )}
             >
               +{formatCount(rest.length)}
@@ -1385,15 +1475,22 @@ export function ScopeTabs<K extends string = string>({
           }
         />
         <DropdownMenuContent align="start">
-          <DropdownMenuRadioGroup
-            value={stateValue}
-            onValueChange={(next) => pick(String(next))}
-          >
-            {foldRows(
-              radioRow,
+          {links ? (
+            foldRows(
+              linkRow,
               items.filter((item) => rest.includes(item.value)),
-            )}
-          </DropdownMenuRadioGroup>
+            )
+          ) : (
+            <DropdownMenuRadioGroup
+              value={stateValue}
+              onValueChange={(next) => pick(String(next))}
+            >
+              {foldRows(
+                radioRow,
+                items.filter((item) => rest.includes(item.value)),
+              )}
+            </DropdownMenuRadioGroup>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     ) : null;
@@ -1416,12 +1513,15 @@ export function ScopeTabs<K extends string = string>({
                 // It gives way before the ⋯ beside it, whatever the name's length.
                 "max-w-full min-w-0 shrink gap-1.5 font-medium",
                 foldedOnPhone && !folded && "sm:hidden",
-                phoneMenu
-                  ? // A phone toolbar's views: the current one, filled, at a button's 36px, its
-                    // icon in ink (more specific than the ghost button's grey).
-                    "h-9 rounded-control bg-state-tile ps-3 pe-2 text-sm [&_span_svg:not([class*='text-']):not([data-icon-tone])]:text-foreground"
-                  : // The folded row: the current tab's own pill, with ▾.
-                    "h-8 rounded-capsule bg-foreground/7 px-3 text-sm dark:bg-foreground/10",
+                variant === "capsule"
+                  ? "h-8 rounded-capsule px-3.5 text-sm"
+                  : phoneMenu
+                    ? // A phone toolbar's views: the current one, filled, at a button's 36px, its
+                      // icon in ink (more specific than the ghost button's grey).
+                      "h-9 rounded-control bg-state-tile ps-3 pe-2 text-sm [&_span_svg:not([class*='text-']):not([data-icon-tone])]:text-foreground"
+                    : variant === "pill"
+                      ? "h-8.75 rounded-segment px-3 text-small"
+                      : "h-7 rounded-segment px-2.5 text-small",
               )}
             >
               {currentItem ? (
@@ -1442,45 +1542,17 @@ export function ScopeTabs<K extends string = string>({
         />
         <DropdownMenuContent
           align="start"
-          // views390: one icon size in the menu — the view's actions' glyphs at the views' 16px
-          // (said with two :not()s to outrank the touch row's own 20px).
+          // views390: one icon size in the menu — the view's actions' glyphs at the views' 16px,
+          // plain, checkbox and radio rows alike, so every label stands on one line (said with two
+          // :not()s to outrank the touch row's own 20px).
           className={
             phoneMenu
-              ? "pointer-coarse:[&_[data-slot=dropdown-menu-item]>svg:not([class*='size-']):not([class*='size-'])]:size-4 pointer-coarse:[&_[data-slot=dropdown-menu-sub-trigger]>svg:first-child:not([class*='size-'])]:size-4"
+              ? "pointer-coarse:[&_:is([data-slot=dropdown-menu-item],[data-slot=dropdown-menu-checkbox-item],[data-slot=dropdown-menu-radio-item])>svg:not([class*='size-']):not([class*='size-'])]:size-4 pointer-coarse:[&_[data-slot=dropdown-menu-sub-trigger]>svg:first-child:not([class*='size-'])]:size-4"
               : undefined
           }
         >
           {links ? (
-            foldRows((item) => (
-              <DropdownMenuItem
-                key={item.value}
-                // A real link: modifier and middle clicks, the context menu and the router all
-                // behave as on a tab.
-                render={linkElement(linkRender, {
-                  href: item.href,
-                  "aria-current":
-                    item.href === link.current ? "page" : undefined,
-                  "aria-label": item["aria-label"],
-                  className: "",
-                  onClick: (event) => {
-                    if (plainClick(event) && item.href !== link.current)
-                      link.request(item.href as string);
-                  },
-                })}
-              >
-                <span className="flex min-w-0 flex-1 items-center gap-1.5 pointer-coarse:gap-3">
-                  <ScopeTabsLabel
-                    item={item}
-                    formatCount={formatCount}
-                    labels={labels}
-                    wrap
-                  />
-                </span>
-                {item.href === link.current ? (
-                  <Check aria-hidden className="text-muted-foreground" />
-                ) : null}
-              </DropdownMenuItem>
-            ))
+            foldRows(linkRow)
           ) : (
             <DropdownMenuRadioGroup
               value={stateValue}
@@ -1536,16 +1608,28 @@ export function ScopeTabs<K extends string = string>({
       </DropdownMenu>
     ) : null;
 
+  const restStrip = cn(
+    keepsRest && "min-w-0 justify-start",
+    // Not measured yet: the tabs that don't fit beside the menu stand on a line that is cut off, so
+    // none shows that then leaves.
+    keepsRest &&
+      restTabs === null &&
+      "max-w-[calc(100%-2.25rem)] flex-wrap content-start overflow-clip",
+    // Alone, the current tab's name is cut where the room ends.
+    rest.length > 0 && "[&>[data-active]]:min-w-0 [&>[data-active]]:shrink",
+  );
   // Folded, the measured row stays mounted out of flow, hidden and inert.
   const hiddenRow = folded
     ? "pointer-events-none invisible absolute start-0 top-0 max-w-none"
     : foldedOnPhone
       ? "max-sm:pointer-events-none max-sm:invisible max-sm:absolute max-sm:start-0 max-sm:top-0 max-sm:max-w-none"
       : undefined;
+  const listVariant = variant === "line" ? "line" : "default";
   const rowClass = cn(
     "relative flex w-full min-w-0 items-center gap-1",
     folded && "overflow-x-clip",
     foldedOnPhone && "max-sm:overflow-x-clip",
+    LOOK[variant],
   );
 
   if (links) {
@@ -1556,6 +1640,7 @@ export function ScopeTabs<K extends string = string>({
         aria-busy={link.pending ? true : undefined}
         data-slot="scope-tabs"
         data-scope-tabs="link"
+        data-variant={variant}
         data-pending={link.pending ? "" : undefined}
         data-folded={folded ? "" : undefined}
         className={cn("group/tabs", rowClass, className)}
@@ -1564,29 +1649,38 @@ export function ScopeTabs<K extends string = string>({
           ref={stripRef}
           data-slot="tabs-list"
           data-orientation="horizontal"
+          data-variant={listVariant}
           data-overflow="visible"
           data-fold-content=""
           aria-hidden={folded || undefined}
           inert={folded || undefined}
           className={cn(
-            tabsListVariants({ overflow: "visible" }),
+            tabsListVariants({ variant: listVariant, overflow: "visible" }),
             hiddenRow,
+            restStrip,
           )}
         >
           <span
             aria-hidden
             data-slot="tabs-indicator"
+            data-variant={listVariant}
             data-orientation="horizontal"
             hidden={indicatorBox === null}
             style={indicatorBox ?? undefined}
-            className={tabsIndicatorVariants()}
+            className={tabsIndicatorVariants({ variant: listVariant })}
           />
           {items.map((item, index) => {
             const isCurrent = item.href === link.current;
+            const noRoom = rest.includes(item.value);
             return (
               <React.Fragment key={item.value}>
-                {opensSection(items, index) ? (
-                  <SectionStart label={item.section as string} />
+                {opensSection(items, index) ||
+                opensSection(shown, shown.indexOf(item)) ? (
+                  <SectionStart
+                    label={item.section as string}
+                    measured={keepsRest}
+                    noRoom={!opensSection(shown, shown.indexOf(item))}
+                  />
                 ) : null}
                 <CutTab
                   item={item}
@@ -1601,7 +1695,17 @@ export function ScopeTabs<K extends string = string>({
                     "data-active": isCurrent ? "" : undefined,
                     "data-pending": item.href === link.pending ? "" : undefined,
                     "data-slot": "tabs-trigger",
-                    className: cn(tabsTriggerVariants(), "flex-none"),
+                    "data-rest-tab": "",
+                    // Without room it stays for the measure, out of sight, the reading order and
+                    // the Tab key: the "+n" menu has it.
+                    "data-no-room": noRoom ? "" : undefined,
+                    "aria-hidden": noRoom || undefined,
+                    tabIndex: noRoom ? -1 : undefined,
+                    className: cn(
+                      tabsTriggerVariants(),
+                      "flex-none",
+                      noRoom && cn(NO_ROOM_CLASS, "w-max"),
+                    ),
                     onClick: (event) => {
                       if (plainClick(event) && !isCurrent)
                         link.request(item.href as string);
@@ -1613,6 +1717,7 @@ export function ScopeTabs<K extends string = string>({
           })}
         </div>
         {foldMenu}
+        {restMenu}
         {createControl}
         {actionsMenu}
       </nav>
@@ -1622,6 +1727,7 @@ export function ScopeTabs<K extends string = string>({
   return (
     <Tabs
       data-scope-tabs="state"
+      data-variant={variant}
       value={stateValue}
       onValueChange={(next) => pick(String(next))}
       className={cn("w-full min-w-0", className)}
@@ -1634,23 +1740,13 @@ export function ScopeTabs<K extends string = string>({
       >
         <TabsList
           ref={stripRef}
+          variant={listVariant}
           overflow="visible"
           aria-label={label}
           data-fold-content=""
           aria-hidden={folded || undefined}
           inert={folded || undefined}
-          className={cn(
-            hiddenRow,
-            keepsRest && "min-w-0 justify-start",
-            // Not measured yet: the tabs that don't fit beside the menu stand on a line that is cut
-            // off, so none shows that then leaves.
-            keepsRest &&
-              restTabs === null &&
-              "max-w-[calc(100%-2.25rem)] flex-wrap content-start overflow-clip",
-            // Alone, the current tab's name is cut where the room ends.
-            rest.length > 0 &&
-              "[&>[data-active]]:min-w-0 [&>[data-active]]:shrink",
-          )}
+          className={cn(hiddenRow, restStrip)}
         >
           {items.map((item, index) => (
             <React.Fragment key={item.value}>
@@ -1677,6 +1773,7 @@ export function ScopeTabs<K extends string = string>({
                       item["aria-label"] ?? (item.icon ? item.label : undefined)
                     }
                     data-slot="scope-tabs-tab"
+                    data-rest-tab=""
                     data-no-room={rest.includes(item.value) ? "" : undefined}
                     data-dragging={drag?.value === item.value ? "" : undefined}
                     className={cn(

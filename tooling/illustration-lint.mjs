@@ -21,6 +21,11 @@
 // sketch wrapper's filter) sets paint, and no element has a style attribute. Layer order: accent
 // then ink for sketch and check-in (the fill sits under the line work), ink then accent for thread.
 //
+// Motion: a sketch's moving shapes carry `data-move=""` (shapes only, sketch only), and every sketch of
+// the registry set moves: `motion.json` beside the drawings has one entry per sketch with moving
+// shapes and none for anything else. An entry pivots inside the viewBox, lasts 4 to 20 seconds, and
+// its keys run from 0 to 1 in order, at rest at both ends, posed only by x, y, r, sx, sy and o.
+//
 //   node tooling/illustration-lint.mjs                 the registry set and the skill's references
 //   node tooling/illustration-lint.mjs <file.svg>…     the given files
 //
@@ -401,6 +406,74 @@ function lint(file) {
       if (a.transform) out.push("accent layer: no transform");
     }
   }
+  for (const el of all) {
+    if (!("data-move" in el.attrs)) continue;
+    if (family !== "sketch")
+      out.push(`<${el.name} data-move>: only a sketch moves`);
+    else if (!SHAPES.has(el.name))
+      out.push(`<${el.name} data-move>: only shapes move, never a group`);
+    else if (el.attrs["data-move"] !== "")
+      out.push(
+        `<${el.name} data-move="${el.attrs["data-move"]}">: data-move=""`,
+      );
+  }
+  return out;
+}
+
+const POSE = new Set(["x", "y", "r", "sx", "sy", "o"]);
+const atRest = (k) => k && typeof k === "object" && Object.keys(k).length === 0;
+
+/** The registry set's motion.json against its drawings: one valid entry per moving sketch. */
+function lintMotion(dir) {
+  const out = [];
+  const file = join(dir, "motion.json");
+  const ids = readdirSync(dir)
+    .filter((f) => f.endsWith(".svg"))
+    .map((f) => f.slice(0, -4));
+  if (!existsSync(file)) return ["motion.json: missing (every sketch moves)"];
+  let motion;
+  try {
+    motion = JSON.parse(readFileSync(file, "utf8"));
+  } catch (e) {
+    return [`motion.json: ${e.message}`];
+  }
+  for (const id of ids) {
+    const moving = readFileSync(join(dir, `${id}.svg`), "utf8").includes(
+      "data-move",
+    );
+    const sketch = id.startsWith("sketch-");
+    if (sketch && !moving)
+      out.push(`${id}: a sketch has one moving part (data-move)`);
+    if (moving && !motion[id])
+      out.push(`${id}: moving shapes but no motion.json entry`);
+  }
+  for (const [id, m] of Object.entries(motion)) {
+    const at = `motion.json ${id}`;
+    if (!ids.includes(id) || !id.startsWith("sketch-")) {
+      out.push(`${at}: not a sketch of the set`);
+      continue;
+    }
+    const [x, y] = m.at ?? [];
+    if (!(x >= 0 && x <= 160 && y >= 0 && y <= 120))
+      out.push(`${at}: "at" pivots inside the 160 × 120 viewBox`);
+    if (!(m.dur >= 4 && m.dur <= 20))
+      out.push(
+        `${at}: "dur" is 4 to 20 seconds (now and then, never a flicker)`,
+      );
+    const keys = Array.isArray(m.keys) ? m.keys : [];
+    if (keys.length < 3) out.push(`${at}: at least three keys`);
+    if (keys[0]?.[0] !== 0 || !atRest(keys[0]?.[1]))
+      out.push(`${at}: the first key is [0, {}], the drawing at rest`);
+    if (keys.at(-1)?.[0] !== 1 || !atRest(keys.at(-1)?.[1]))
+      out.push(`${at}: the last key is [1, {}], the drawing at rest`);
+    keys.forEach(([t, pose], i) => {
+      if (i && !(t > keys[i - 1][0]))
+        out.push(`${at}: key ${i} comes after the one before`);
+      for (const k of Object.keys(pose ?? {}))
+        if (!POSE.has(k))
+          out.push(`${at}: key ${i} poses "${k}" (x, y, r, sx, sy, o only)`);
+    });
+  }
   return out;
 }
 
@@ -423,6 +496,12 @@ if (!files.length) {
 const problems = files.flatMap((f) =>
   lint(f).map((p) => `${relative(ROOT, f) || f}: ${p}`),
 );
+if (!args.length)
+  problems.push(
+    ...lintMotion(join(ROOT, DEFAULT_DIRS[0])).map(
+      (p) => `${DEFAULT_DIRS[0]}/${p}`,
+    ),
+  );
 if (problems.length) {
   console.error(
     `✗ illustration-lint: ${problems.length} problem${problems.length === 1 ? "" : "s"}`,

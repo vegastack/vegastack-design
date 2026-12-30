@@ -189,6 +189,48 @@ test("DS-28: submitting the enclosing form shows every missing value", async () 
   await expect.poll(() => row.hasAttribute("data-invalid")).toBe(true);
 });
 
+test("DS-28: a submit shows a missing value even while its picker is open", async () => {
+  await page.viewport(1440, 900);
+  onTestFinished(() => page.viewport(414, 896));
+  const fields: FilterField<unknown>[] = [
+    {
+      key: "due",
+      label: "Due",
+      type: "date",
+      operators: [{ value: "on", label: "is" }],
+    },
+  ];
+  function Dated() {
+    const [value, setValue] = React.useState<FilterNode<unknown>>({
+      type: "group",
+      op: "and",
+      children: [{ type: "condition", field: "due", operator: "on" }],
+    });
+    return (
+      <form id="dated" onSubmit={(event) => event.preventDefault()}>
+        <FilterBuilder<unknown>
+          vocabulary={fields}
+          editors={{ date: DateValueEditor }}
+          value={value as Extract<FilterNode<unknown>, { type: "group" }>}
+          onValueChange={setValue}
+        />
+      </form>
+    );
+  }
+  await render(<Dated />);
+  const row = conditionRows()[0]!;
+  await userEvent.click(
+    document.querySelector<HTMLElement>('[aria-label^="Due value:"]')!,
+  );
+  await expect
+    .poll(() => document.activeElement?.closest("[data-base-ui-portal]"))
+    .not.toBeNull();
+  // The picker up holds a left value's red back, but not a submit's.
+  expect(row.hasAttribute("data-invalid")).toBe(false);
+  (document.getElementById("dated") as HTMLFormElement).requestSubmit();
+  await expect.poll(() => row.hasAttribute("data-invalid")).toBe(true);
+});
+
 test('DS-28: switching "is" → "is any of" clears a scalar; a same-shape switch keeps it', async () => {
   const LIST_VOCABULARY: FilterField<string | string[]>[] = [
     {

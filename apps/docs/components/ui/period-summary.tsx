@@ -1,4 +1,4 @@
-// @vegastack period-summary@0.221.0 sha256-quhGO03qnt5YWBJOKpohfKoytSdzlwXUqkxZhj+yfVA=
+// @vegastack period-summary@0.226.0 sha256-eaZomW5UJgLBjGdCkEyJ71COY9Nbja8IZwATxHDQCxU=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

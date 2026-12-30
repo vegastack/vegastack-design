@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.224.0 sha256-TmooXOCIE8k1p3UB1RkzbsQ/RlLtLBmR5h02tFcIvWg=
+// @vegastack scope-tabs@0.226.0 sha256-BBkwtW9eV/0/stMgn27Wr7Krjmc4wXfyTQgLDw2U3tk=
 
 "use client";
 
@@ -39,6 +39,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useAnnouncer } from "@/components/ui/use-announcer";
+import { useMediaQuery } from "@/components/ui/use-media-query";
 import {
   TabsFoldContext,
   TabsNeedContext,
@@ -619,9 +620,7 @@ function useRestTabs(
     const list = strip.current;
     const root = list?.parentElement;
     if (!on || !list || !root) return setRest(NO_REST);
-    const tabs = [
-      ...list.querySelectorAll<HTMLElement>("[data-slot=scope-tabs-tab]"),
-    ];
+    const tabs = [...list.querySelectorAll<HTMLElement>("[data-rest-tab]")];
     const measure = () => {
       const all = latest.current;
       // The current tab gives way beside the menu: what counts is its whole width, else the row
@@ -856,8 +855,8 @@ function useTabDrag(
 /**
  * Keeps keyboard focus through a fold: a focused tab hands it to the folded menu's trigger as the
  * row folds, and the trigger hands it back to the current tab as the row unfolds. The same where only
- * the tabs without room go (`rest`): to the menu that has them, and back once it is gone. Focus that
- * went elsewhere stays there.
+ * the tabs without room go (`rest`): to the menu that has them, and back once it is gone. A fold in
+ * CSS alone (a toolbar's views below `sm`) counts as a fold. Focus that went elsewhere stays there.
  */
 function useFoldFocus(
   strip: React.RefObject<HTMLDivElement | null>,
@@ -881,7 +880,12 @@ function useFoldFocus(
       // blur can fire while it is still attached) keeps its claim; leaving for the page drops it.
       queueMicrotask(() => {
         if (last.current !== target) return;
-        if (target.isConnected && !target.closest("[inert]"))
+        if (
+          target.isConnected &&
+          !target.closest("[inert]") &&
+          // A tab a window's fold hid in CSS (below `sm`) loses its focus without leaving.
+          target.checkVisibility?.({ visibilityProperty: true }) !== false
+        )
           last.current = null;
       });
     };
@@ -906,7 +910,11 @@ function useFoldFocus(
     // Still on the control the fold hid or took away, or dropped to the page.
     if (active && active !== document.body && active !== was) return;
     const target = folded
-      ? row.contains(was)
+      ? // A tab, or a control beside the strip the fold hid ("+n", a phone's `+`).
+        row.contains(was) ||
+        (root.contains(was) &&
+          !was.hasAttribute("data-fold-trigger") &&
+          was.checkVisibility?.({ visibilityProperty: true }) === false)
         ? root.querySelector<HTMLElement>("[data-fold-trigger]")
         : null
       : was.hasAttribute("data-no-room")
@@ -1007,7 +1015,8 @@ export function ScopeTabs<K extends string = string>({
     (items.length > 0 && items.every((item) => item.href) ? "links" : "state");
   const links = mode === "links";
   /** A toolbar's views on a phone (CSS, so the server's HTML already has it): one filled menu. */
-  const phoneMenu = overflowProp == null && hostFold === "rest" && !links;
+  const phoneMenu =
+    hostFold === "rest" && (overflowProp == null || overflowProp === "rest");
 
   // State mode's value: controlled, or held here so the folded menu can pick too.
   const [own, setOwn] = React.useState(defaultValue ?? items[0]?.value);
@@ -1034,7 +1043,7 @@ export function ScopeTabs<K extends string = string>({
   const hasActions = actions != null && actions !== false;
   const inTab = actionsIn === "tab" && !links;
 
-  const keepsRest = overflow === "rest" && !links;
+  const keepsRest = overflow === "rest";
   const layoutKey = items
     .map((item) => `${item.value}:${item.label}:${item.count ?? ""}`)
     .join("|");
@@ -1104,7 +1113,9 @@ export function ScopeTabs<K extends string = string>({
     () => mergeRefs<HTMLElement>(fold.rootRef, beside.rootRef),
     [fold.rootRef, beside.rootRef],
   );
-  useFoldFocus(strip, folded, rest.join("|"));
+  // A toolbar's views fold into its menu below `sm` in CSS alone: the focus follows that fold too.
+  const phoneWindow = useMediaQuery("phone");
+  useFoldFocus(strip, folded || (foldedOnPhone && phoneWindow), rest.join("|"));
   const indicatorBox = useCurrentLinkBox(
     strip,
     links ? `${link.current ?? ""}|${layoutKey}` : "",
@@ -1364,6 +1375,36 @@ export function ScopeTabs<K extends string = string>({
     </DropdownMenuRadioItem>
   );
 
+  /** A menu row that is a real link: modifier and middle clicks, the context menu and the router
+   * all behave as on a tab; the current one is ticked. */
+  const linkRow = (item: ScopeTabsItem) => (
+    <DropdownMenuItem
+      key={item.value}
+      render={linkElement(linkRender, {
+        href: item.href,
+        "aria-current": item.href === link.current ? "page" : undefined,
+        "aria-label": item["aria-label"],
+        className: "",
+        onClick: (event) => {
+          if (plainClick(event) && item.href !== link.current)
+            link.request(item.href as string);
+        },
+      })}
+    >
+      <span className="flex min-w-0 flex-1 items-center gap-1.5 pointer-coarse:gap-3">
+        <ScopeTabsLabel
+          item={item}
+          formatCount={formatCount}
+          labels={labels}
+          wrap
+        />
+      </span>
+      {item.href === link.current ? (
+        <Check aria-hidden className="text-muted-foreground" />
+      ) : null}
+    </DropdownMenuItem>
+  );
+
   // `overflow="rest"`: the tabs without room.
   const restMenu =
     rest.length > 0 ? (
@@ -1385,15 +1426,22 @@ export function ScopeTabs<K extends string = string>({
           }
         />
         <DropdownMenuContent align="start">
-          <DropdownMenuRadioGroup
-            value={stateValue}
-            onValueChange={(next) => pick(String(next))}
-          >
-            {foldRows(
-              radioRow,
+          {links ? (
+            foldRows(
+              linkRow,
               items.filter((item) => rest.includes(item.value)),
-            )}
-          </DropdownMenuRadioGroup>
+            )
+          ) : (
+            <DropdownMenuRadioGroup
+              value={stateValue}
+              onValueChange={(next) => pick(String(next))}
+            >
+              {foldRows(
+                radioRow,
+                items.filter((item) => rest.includes(item.value)),
+              )}
+            </DropdownMenuRadioGroup>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     ) : null;
@@ -1442,45 +1490,17 @@ export function ScopeTabs<K extends string = string>({
         />
         <DropdownMenuContent
           align="start"
-          // views390: one icon size in the menu — the view's actions' glyphs at the views' 16px
-          // (said with two :not()s to outrank the touch row's own 20px).
+          // views390: one icon size in the menu — the view's actions' glyphs at the views' 16px,
+          // plain, checkbox and radio rows alike, so every label stands on one line (said with two
+          // :not()s to outrank the touch row's own 20px).
           className={
             phoneMenu
-              ? "pointer-coarse:[&_[data-slot=dropdown-menu-item]>svg:not([class*='size-']):not([class*='size-'])]:size-4 pointer-coarse:[&_[data-slot=dropdown-menu-sub-trigger]>svg:first-child:not([class*='size-'])]:size-4"
+              ? "pointer-coarse:[&_:is([data-slot=dropdown-menu-item],[data-slot=dropdown-menu-checkbox-item],[data-slot=dropdown-menu-radio-item])>svg:not([class*='size-']):not([class*='size-'])]:size-4 pointer-coarse:[&_[data-slot=dropdown-menu-sub-trigger]>svg:first-child:not([class*='size-'])]:size-4"
               : undefined
           }
         >
           {links ? (
-            foldRows((item) => (
-              <DropdownMenuItem
-                key={item.value}
-                // A real link: modifier and middle clicks, the context menu and the router all
-                // behave as on a tab.
-                render={linkElement(linkRender, {
-                  href: item.href,
-                  "aria-current":
-                    item.href === link.current ? "page" : undefined,
-                  "aria-label": item["aria-label"],
-                  className: "",
-                  onClick: (event) => {
-                    if (plainClick(event) && item.href !== link.current)
-                      link.request(item.href as string);
-                  },
-                })}
-              >
-                <span className="flex min-w-0 flex-1 items-center gap-1.5 pointer-coarse:gap-3">
-                  <ScopeTabsLabel
-                    item={item}
-                    formatCount={formatCount}
-                    labels={labels}
-                    wrap
-                  />
-                </span>
-                {item.href === link.current ? (
-                  <Check aria-hidden className="text-muted-foreground" />
-                ) : null}
-              </DropdownMenuItem>
-            ))
+            foldRows(linkRow)
           ) : (
             <DropdownMenuRadioGroup
               value={stateValue}
@@ -1536,6 +1556,16 @@ export function ScopeTabs<K extends string = string>({
       </DropdownMenu>
     ) : null;
 
+  const restStrip = cn(
+    keepsRest && "min-w-0 justify-start",
+    // Not measured yet: the tabs that don't fit beside the menu stand on a line that is cut off, so
+    // none shows that then leaves.
+    keepsRest &&
+      restTabs === null &&
+      "max-w-[calc(100%-2.25rem)] flex-wrap content-start overflow-clip",
+    // Alone, the current tab's name is cut where the room ends.
+    rest.length > 0 && "[&>[data-active]]:min-w-0 [&>[data-active]]:shrink",
+  );
   // Folded, the measured row stays mounted out of flow, hidden and inert.
   const hiddenRow = folded
     ? "pointer-events-none invisible absolute start-0 top-0 max-w-none"
@@ -1571,6 +1601,7 @@ export function ScopeTabs<K extends string = string>({
           className={cn(
             tabsListVariants({ overflow: "visible" }),
             hiddenRow,
+            restStrip,
           )}
         >
           <span
@@ -1583,10 +1614,16 @@ export function ScopeTabs<K extends string = string>({
           />
           {items.map((item, index) => {
             const isCurrent = item.href === link.current;
+            const noRoom = rest.includes(item.value);
             return (
               <React.Fragment key={item.value}>
-                {opensSection(items, index) ? (
-                  <SectionStart label={item.section as string} />
+                {opensSection(items, index) ||
+                opensSection(shown, shown.indexOf(item)) ? (
+                  <SectionStart
+                    label={item.section as string}
+                    measured={keepsRest}
+                    noRoom={!opensSection(shown, shown.indexOf(item))}
+                  />
                 ) : null}
                 <CutTab
                   item={item}
@@ -1601,7 +1638,17 @@ export function ScopeTabs<K extends string = string>({
                     "data-active": isCurrent ? "" : undefined,
                     "data-pending": item.href === link.pending ? "" : undefined,
                     "data-slot": "tabs-trigger",
-                    className: cn(tabsTriggerVariants(), "flex-none"),
+                    "data-rest-tab": "",
+                    // Without room it stays for the measure, out of sight, the reading order and
+                    // the Tab key: the "+n" menu has it.
+                    "data-no-room": noRoom ? "" : undefined,
+                    "aria-hidden": noRoom || undefined,
+                    tabIndex: noRoom ? -1 : undefined,
+                    className: cn(
+                      tabsTriggerVariants(),
+                      "flex-none",
+                      noRoom && cn(NO_ROOM_CLASS, "w-max"),
+                    ),
                     onClick: (event) => {
                       if (plainClick(event) && !isCurrent)
                         link.request(item.href as string);
@@ -1613,6 +1660,7 @@ export function ScopeTabs<K extends string = string>({
           })}
         </div>
         {foldMenu}
+        {restMenu}
         {createControl}
         {actionsMenu}
       </nav>
@@ -1639,18 +1687,7 @@ export function ScopeTabs<K extends string = string>({
           data-fold-content=""
           aria-hidden={folded || undefined}
           inert={folded || undefined}
-          className={cn(
-            hiddenRow,
-            keepsRest && "min-w-0 justify-start",
-            // Not measured yet: the tabs that don't fit beside the menu stand on a line that is cut
-            // off, so none shows that then leaves.
-            keepsRest &&
-              restTabs === null &&
-              "max-w-[calc(100%-2.25rem)] flex-wrap content-start overflow-clip",
-            // Alone, the current tab's name is cut where the room ends.
-            rest.length > 0 &&
-              "[&>[data-active]]:min-w-0 [&>[data-active]]:shrink",
-          )}
+          className={cn(hiddenRow, restStrip)}
         >
           {items.map((item, index) => (
             <React.Fragment key={item.value}>
@@ -1677,6 +1714,7 @@ export function ScopeTabs<K extends string = string>({
                       item["aria-label"] ?? (item.icon ? item.label : undefined)
                     }
                     data-slot="scope-tabs-tab"
+                    data-rest-tab=""
                     data-no-room={rest.includes(item.value) ? "" : undefined}
                     data-dragging={drag?.value === item.value ? "" : undefined}
                     className={cn(

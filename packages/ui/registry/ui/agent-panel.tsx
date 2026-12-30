@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.223.1 sha256-7Fl4gPBj+cBmML29E9xcA6jKwKfmb+jdX0Sz1iR5KdY=
+// @vegastack agent-panel@0.226.0 sha256-XX9/ti4C7izW44exQ3ZJQBmQTASYgrTBlag82W4UpF0=
 
 "use client";
 
