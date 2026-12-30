@@ -290,7 +290,7 @@ export function commentsEditing(): ReactNode {
 export function commentsComposerStates(): ReactNode {
   return (
     <Demo className="flex max-w-2xl flex-col items-stretch gap-6">
-      <CommentComposer onSubmit={() => {}} posting />
+      <CommentComposer onSubmit={() => {}} posting mic={() => <PreviewMic />} />
       <CommentComposer
         onSubmit={() => {}}
         error="Couldn't post the comment. Check your connection and try again."

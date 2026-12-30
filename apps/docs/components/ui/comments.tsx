@@ -1,4 +1,4 @@
-// @vegastack comments@0.234.0 sha256-l6rmz4lLiMwVhWaXILPQEASWsWfPEmVwodOgle81BVo=
+// @vegastack comments@0.234.0 sha256-Jx/nP23hgfs83xXRDv4uAG3vSCZwPcx76VjLBs/Klto=
 
 "use client";
 
@@ -2187,9 +2187,9 @@ export function CommentComposer({
         ],
         micSwaps && [
           // Send stays while a comment is on its way, its spinner the sign.
-          "[&_[data-slot=composer-box]:not([data-filled]):not([data-voice])_[data-slot=composer-send]:not([data-loading])]:hidden",
+          "[&_[data-slot=composer-box]:not([data-filled]):not([data-voice])_[data-slot=composer-send]:not([data-face=sending])]:hidden",
           "[&_[data-slot=composer-box][data-filled]:not([data-voice])_[data-slot=composer-mic]]:hidden",
-          "[&_[data-slot=composer-box]:has([data-slot=composer-send][data-loading])_[data-slot=composer-mic]]:hidden",
+          "[&_[data-slot=composer-box]:has([data-slot=composer-send][data-face=sending])_[data-slot=composer-mic]]:hidden",
           // As drawn: the idle mic is a plain muted glyph.
           "[&_[data-slot=composer-mic][data-state=idle]]:bg-transparent [&_[data-slot=composer-mic][data-state=idle]]:text-muted-foreground [&_[data-slot=composer-mic][data-state=idle]:hover]:text-foreground",
         ],
