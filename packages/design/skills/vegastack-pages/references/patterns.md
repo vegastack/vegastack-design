@@ -96,7 +96,9 @@ The agent page answers the same three questions with no prior knowledge.
 
 ## Forms
 
-- Create and edit open in a drawer with a header and footer that stay (a bottom drawer on phones).
+- Create and edit open in a drawer with a header and footer that stay (a bottom drawer on phones). A
+  phone's sheet: × on its circle at the start, the title centred, Save or Done as the green ✓ at the
+  end, a primary that says more ("Create") in the footer.
 - Order: one line of why; **the fastest path first** (paste a URL or a spec, detect it, fill the rest);
   the type as choice tiles (`ChoiceCard`: icon, title, one line); fields, with an example in the
   placeholder; a **live preview** of the result; the footer, Cancel first and the primary last, with

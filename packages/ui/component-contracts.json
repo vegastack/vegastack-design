@@ -25941,6 +25941,24 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "DrawerCheck",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/drawer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DrawerCheckProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/drawer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -26033,7 +26051,8 @@
         "Android’s Back on the discard question keeps the form",
         "A clean drawer never loads the discard question, and one that can't load leaves the drawer open with its text",
         "a side drawer opens on its first field, past controls that are off",
-        "On a phone the × starts the header, the title is centred on the sheet, an avatar stands beside its title, and the footer stacks with the action last",
+        "On a phone the × starts a 56px header bar on its 44px glass circle, the title is centred on the sheet (up to three lines), an avatar stands beside its title, and the footer stacks with the action last",
+        "On a phone a footer Save or Done gives way to the header's ✓, which presses it: a form submits, off while it is, busy while it loads; other words stay, and so does a Save beside another full-width footer button",
         "On a phone the × stands in for a quiet footer Cancel beside another action, and runs its guard: off while it is, its onClick, dirty asks; a sheet opened from the footer never changes that"
       ],
       "testFiles": [
@@ -26116,6 +26135,10 @@
           "attributes": [
             {
               "name": "data-close-button",
+              "values": [""]
+            },
+            {
+              "name": "data-done",
               "values": [""]
             },
             {
@@ -26249,6 +26272,15 @@
             {
               "name": "data-slot",
               "values": ["drawer-action"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "DrawerCheck": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["drawer-check"]
             }
           ],
           "cssVariables": []

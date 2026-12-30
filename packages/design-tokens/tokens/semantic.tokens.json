@@ -1505,6 +1505,22 @@
     },
     "$description": "LAY-22 (ours, operator 2026-11-16, shell layout L1–L13): 56px: the phone bottom tab bar, plus `env(safe-area-inset-bottom)` (L13)."
   },
+  "sheet-bar": {
+    "$type": "dimension",
+    "$value": {
+      "value": 3.5,
+      "unit": "rem"
+    },
+    "$description": "OVL-33 (the sheet header sizes, via the Tables coordinator 30-12-2026): 56px, a phone sheet header's bar: its `--sheet-control` circles 6px from its top and bottom, the title's first line centred on it. The phone app's `SheetHeader.height` (lib/ds/app_sheet.dart)."
+  },
+  "sheet-control": {
+    "$type": "dimension",
+    "$value": {
+      "value": 2.75,
+      "unit": "rem"
+    },
+    "$description": "OVL-33 (the sheet header sizes, via the Tables coordinator 30-12-2026): 44px, the one size of a phone sheet header's circles (the × at the start, the ‹, an icon action, the green ✓ at the end) and the height of a worded action's capsule; the whole circle is the touch. The phone app's `SheetHeader.closeSize`, `AppSizes.glassCircle` (lib/ds/app_sheet.dart). Read it as `size-(--sheet-control)`."
+  },
   "shell-titlebar-mac-inset": {
     "$type": "dimension",
     "$value": {

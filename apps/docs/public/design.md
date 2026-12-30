@@ -22,8 +22,8 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 103209
-      sha256: "86bc20524a814963a6ec57ddd98d63cecba6fbda6d0ca34aae7104e02f798a64"
+      bytes: 104145
+      sha256: "254ed6abfa87fe860a5f00c5c48b0b9ebe96f614c2947d60a171f2384ab2195e"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 45160
@@ -1155,6 +1155,14 @@ themes:
     secondary-foreground:
       type: "color"
       value: "oklch(0.205 0 0)"
+    sheet-bar:
+      type: "dimension"
+      value: "3.5rem"
+      description: "OVL-33 (the sheet header sizes, via the Tables coordinator 30-12-2026): 56px, a phone sheet header's bar: its `--sheet-control` circles 6px from its top and bottom, the title's first line centred on it. The phone app's `SheetHeader.height` (lib/ds/app_sheet.dart)."
+    sheet-control:
+      type: "dimension"
+      value: "2.75rem"
+      description: "OVL-33 (the sheet header sizes, via the Tables coordinator 30-12-2026): 44px, the one size of a phone sheet header's circles (the × at the start, the ‹, an icon action, the green ✓ at the end) and the height of a worded action's capsule; the whole circle is the touch. The phone app's `SheetHeader.closeSize`, `AppSizes.glassCircle` (lib/ds/app_sheet.dart). Read it as `size-(--sheet-control)`."
     shell-assistant-width:
       type: "dimension"
       value: "25rem"
@@ -2583,6 +2591,14 @@ themes:
     secondary-foreground:
       type: "color"
       value: "oklch(0.985 0 0)"
+    sheet-bar:
+      type: "dimension"
+      value: "3.5rem"
+      description: "OVL-33 (the sheet header sizes, via the Tables coordinator 30-12-2026): 56px, a phone sheet header's bar: its `--sheet-control` circles 6px from its top and bottom, the title's first line centred on it. The phone app's `SheetHeader.height` (lib/ds/app_sheet.dart)."
+    sheet-control:
+      type: "dimension"
+      value: "2.75rem"
+      description: "OVL-33 (the sheet header sizes, via the Tables coordinator 30-12-2026): 44px, the one size of a phone sheet header's circles (the × at the start, the ‹, an icon action, the green ✓ at the end) and the height of a worded action's capsule; the whole circle is the touch. The phone app's `SheetHeader.closeSize`, `AppSizes.glassCircle` (lib/ds/app_sheet.dart). Read it as `size-(--sheet-control)`."
     shell-assistant-width:
       type: "dimension"
       value: "25rem"

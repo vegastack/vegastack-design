@@ -1,4 +1,4 @@
-// @vegastack drawer@0.231.8 sha256-LxgcVglyLCGUOTEAA4EZPsC0jhZ2cvEQ4S9qK63vJwo=
+// @vegastack drawer@0.231.8 sha256-xHLjBNIKGDZBHETRpVk9R5eEdqog1eLVLa2oZJkwbcg=
 
 "use client";
 
@@ -17,7 +17,7 @@ import { useScrollTabStop } from "@/components/ui/use-overflow";
 import { Button } from "@/components/ui/button";
 import type { ConfirmOptions } from "@/components/ui/confirm-dialog";
 import { SectionHeader } from "@/components/ui/section-header";
-import { ChevronLeft, XIcon } from "lucide-react";
+import { CheckIcon, ChevronLeft, XIcon } from "lucide-react";
 
 type DrawerContextProps = {
   flush: boolean;
@@ -27,8 +27,9 @@ type DrawerContextProps = {
   panel: boolean;
   /**
    * A bottom drawer on a phone, whether a side drawer's phone form or `down` itself. It is the phone
-   * app's sheet: a short grab handle, × at the start (its one Cancel), the title centred, a footer of
-   * stacked capsules (OVL-33).
+   * app's sheet: a short grab handle, × at the start on a `--sheet-control` circle (its one Cancel),
+   * the title centred, a green ✓ at the end for a footer's Save or Done, a footer of stacked capsules
+   * (OVL-33).
    */
   phone: boolean;
   showSwipeHandle: boolean;
@@ -77,6 +78,53 @@ const PHONE_ONE_WAY_OUT =
 /** The words that say no more than the ×. "Not now", "Skip" and "Done" do, so they stay. */
 const WAY_OUT_WORDS = ["Cancel", "Close"];
 
+/**
+ * …and where the sheet shows its ×, a footer primary that says "Save" or "Done" goes too: the ✓ at
+ * the header's end stands in for it, pressing it, so its `onClick`, a form's submit, `disabled` and
+ * `loading` hold. "Create", "Add", "Export" say more, so they stay in the footer.
+ */
+const DONE_WORDS = ["Save", "Done"];
+/** What the footer's Save or Done is now, for the ✓ that stands in for it. */
+interface Done {
+  /** The footer's own button, which the ✓ presses. */
+  element: HTMLElement;
+  label: string;
+  disabled: boolean;
+  pending: boolean;
+  /** It held the focus as it went: the ✓ takes it. */
+  focused: boolean;
+  press: () => void;
+}
+type FollowDone = (done: Done | null) => void;
+/** Set by a phone's sheet with a ×, and read by its footer. */
+const DrawerDoneContext = React.createContext<FollowDone | null>(null);
+/** Which of the footer's buttons is its Save or Done: a plain button, or a close that says Done. */
+const DONE_BUTTON =
+  ':scope > :is(button,a):is([data-slot="button"],[data-slot="drawer-close"])[data-variant="default"]';
+
+/** The footer's full-width buttons (a quiet Cancel or Close is hidden while the × stands in for it). */
+const FOOTER_BUTTON = ":scope > :is(button,a)";
+
+/**
+ * A phone sheet's header, as the phone app's (`SheetHeader`): a `--sheet-bar` (56px) bar whose
+ * circles are `--sheet-control` (44px) and stand 12px in from the sheet's sides, centred on the bar
+ * and so on the title's first line. The whole circle is the touch, at least 44px (counted from inside
+ * its 1px border). Changing a size is that one token.
+ */
+const SHEET_CONTROL =
+  "size-(--sheet-control) rounded-full after:absolute after:content-[''] after:inset-[calc(min(0px,(var(--sheet-control)-2.75rem)/2)-1px)] pointer-coarse:after:inset-[calc(min(0px,(var(--sheet-control)-2.75rem)/2)-1px)]";
+/** The phone's glass circle and capsule (`surface-chrome`, R2) for the ×, the ‹ and a quiet action. */
+const SHEET_GLASS = "surface-chrome chrome-float text-glass-ink";
+/** Where a circle stands: 12px in, and as far from the bar's top as from its foot. */
+const SHEET_SPOT = "top-[calc((var(--sheet-bar)-var(--sheet-control))/2)]";
+
+/** On a phone: the header's icon actions are glass circles of the ×'s size and glyph. */
+const PHONE_HEADER_ICON =
+  "[&_[data-variant][aria-label]:has(svg)_svg]:size-5.5 [&_[data-variant][aria-label]:has(svg):not([data-variant=default],[data-variant=destructive])_svg:not([data-icon-tone])]:text-glass-ink [&_[data-variant][aria-label]:has(svg)]:size-(--sheet-control) [&_[data-variant][aria-label]:has(svg)]:rounded-full [&_[data-variant][aria-label]:has(svg):not([data-variant=default],[data-variant=destructive])]:surface-chrome [&_[data-variant][aria-label]:has(svg):not([data-variant=default],[data-variant=destructive])]:chrome-float [&_[data-variant][aria-label]:has(svg):not([data-variant=default],[data-variant=destructive])]:text-glass-ink";
+/** …and an action in words a glass capsule as tall, its words 16px. */
+const PHONE_HEADER_WORDS =
+  "[&_[data-variant]:not([aria-label]:has(svg))]:h-(--sheet-control) [&_[data-variant]:not([aria-label]:has(svg))]:rounded-capsule [&_[data-variant]:not([aria-label]:has(svg))]:px-4 [&_[data-variant]:not([aria-label]:has(svg))]:text-base [&_[data-variant]:not([aria-label]:has(svg))]:font-medium [&_[data-variant]:not([aria-label]:has(svg)):not([data-variant=default],[data-variant=destructive])]:surface-chrome [&_[data-variant]:not([aria-label]:has(svg)):not([data-variant=default],[data-variant=destructive])]:chrome-float [&_[data-variant]:not([aria-label]:has(svg)):not([data-variant=default],[data-variant=destructive])]:text-glass-ink [&_[data-variant]:not([aria-label]:has(svg)):is([data-variant=link],[data-variant=inline])]:no-underline";
+
 /** The footer's way out, which the × of a phone's sheet stands in for: what it does, and whether it can. */
 interface WayOut {
   press: (event: Parameters<PressHandler>[0]) => void;
@@ -90,7 +138,7 @@ const DrawerWayOutContext = React.createContext<FollowWayOut | null>(null);
 
 /** …and a face written before the title stands beside it and its line, the pair centred as one. */
 const PHONE_FACE =
-  "has-[>:is([data-slot=avatar],[data-slot=agent-face])]:gap-x-3 has-[>:is([data-slot=avatar],[data-slot=agent-face])]:text-start has-[>:is([data-slot=avatar],[data-slot=agent-face])]:[--title:auto_var(--name)] [&>:is([data-slot=avatar],[data-slot=agent-face])]:row-span-2 [&>:is([data-slot=avatar],[data-slot=agent-face])]:self-center [&>:is([data-slot=avatar],[data-slot=agent-face])~:not([data-slot=drawer-action])]:col-start-3 @min-[17rem]/drawer:[&>:is([data-slot=avatar],[data-slot=agent-face])~[data-slot=drawer-action]]:col-start-4";
+  "has-[>:is([data-slot=avatar],[data-slot=agent-face])]:gap-x-3 has-[>:is([data-slot=avatar],[data-slot=agent-face])]:text-start has-[>:is([data-slot=avatar],[data-slot=agent-face])]:[--title:auto_var(--name)] [&>:is([data-slot=avatar],[data-slot=agent-face])]:row-span-2 [&>:is([data-slot=avatar],[data-slot=agent-face])]:self-center [&>:is([data-slot=avatar],[data-slot=agent-face])~:not([data-slot=drawer-action])]:col-start-3 [&>:is([data-slot=avatar],[data-slot=agent-face])~:not([data-slot=drawer-action])]:truncate @min-[17rem]/drawer:[&>:is([data-slot=avatar],[data-slot=agent-face])~[data-slot=drawer-action]]:col-start-4";
 
 /** No store to watch: `useSyncExternalStore` only tells the hydration render from the ones after. */
 const subscribeNothing = () => () => {};
@@ -438,8 +486,8 @@ function DrawerContent({
    */
   size?: "sm" | "md" | "lg" | "xl";
   /**
-   * The close ×, at the header's end; on a phone at its start. On by default for a side drawer (and
-   * its phone form), off for a top or bottom drawer.
+   * The close ×, at the header's end; on a phone at its start, on a `--sheet-control` circle. On by
+   * default for a side drawer (and its phone form), off for a top or bottom drawer.
    */
   showCloseButton?: boolean;
   /** The close ×'s accessible name. @default "Close" */
@@ -480,6 +528,27 @@ function DrawerContent({
     wayOut.current = next;
     setWayOutDisabled(next?.disabled ?? false);
   }, []);
+  const [done, setDone] = React.useState<Done | null>(null);
+  const check = React.useRef<HTMLButtonElement>(null);
+  // A Save or Done that held the focus as it gave way (an `autoFocus` Done) hands it to the ✓.
+  React.useEffect(() => {
+    if (done?.focused) check.current?.focus();
+  }, [done]);
+  const followDone = React.useCallback<FollowDone>(
+    (next) =>
+      setDone((last) =>
+        next &&
+        last &&
+        next.element === last.element &&
+        next.label === last.label &&
+        next.disabled === last.disabled &&
+        next.pending === last.pending &&
+        next.focused === last.focused
+          ? last
+          : next,
+      ),
+    [],
+  );
 
   return (
     <DrawerPortal data-slot="drawer-portal">
@@ -559,6 +628,7 @@ function DrawerContent({
             <DrawerPrimitive.Content
               data-slot="drawer-content"
               data-close-button={closeButton ? "" : undefined}
+              data-done={phone && closeButton && done ? "" : undefined}
               // Decided as the finger lands, before the drawer reads the mark.
               onTouchStartCapture={(event) =>
                 event.currentTarget.toggleAttribute(
@@ -580,11 +650,27 @@ function DrawerContent({
               <DrawerDismissContext.Provider
                 value={phone && closeButton ? followWayOut : null}
               >
-                {/* A drawer opened from another's footer is no part of that footer. */}
-                <DrawerWayOutContext.Provider value={null}>
-                  {children}
-                </DrawerWayOutContext.Provider>
+                <DrawerDoneContext.Provider
+                  value={phone && closeButton ? followDone : null}
+                >
+                  {/* A drawer opened from another's footer is no part of that footer. */}
+                  <DrawerWayOutContext.Provider value={null}>
+                    {children}
+                  </DrawerWayOutContext.Provider>
+                </DrawerDoneContext.Provider>
               </DrawerDismissContext.Provider>
+              {phone && closeButton && done ? (
+                // In a span of its own, so the × beside it in the page takes no room from its touch.
+                <span className={cn("absolute end-3 flex", SHEET_SPOT)}>
+                  <DrawerCheck
+                    ref={check}
+                    label={done.label}
+                    disabled={done.disabled}
+                    pending={done.pending}
+                    onClick={done.press}
+                  />
+                </span>
+              ) : null}
               {closeButton && (
                 <DrawerPrimitive.Close
                   data-slot="drawer-dismiss"
@@ -600,16 +686,21 @@ function DrawerContent({
                       size="icon-sm"
                       className={cn(
                         "absolute",
-                        // A 44px target whose glyph starts on the 16px edge, on the title's first line.
+                        // The phone app's sheet ×: a `--sheet-control` glass circle on the bar.
                         phone
-                          ? "start-1 top-1 size-11 rounded-full"
+                          ? cn(
+                              "start-3",
+                              SHEET_SPOT,
+                              SHEET_CONTROL,
+                              SHEET_GLASS,
+                            )
                           : "end-3 top-3",
                       )}
                     />
                   }
                 >
                   <XIcon
-                    className={phone ? "size-5 text-foreground" : undefined}
+                    className={phone ? "size-5.5 text-glass-ink" : undefined}
                   />
                   <span className="sr-only">{closeLabel}</span>
                 </DrawerPrimitive.Close>
@@ -631,15 +722,18 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
         "group/drawer-header title-hint",
         context?.phone
           ? cn(
-              // OVL-33: the phone app's sheet header, 52px: the title centred on the sheet, moving
-              // over only for an action too wide for its side, and wrapping when it is long.
-              "relative grid shrink-0 grid-cols-[minmax(var(--start),1fr)_var(--title)_minmax(var(--end),1fr)] gap-y-0.5 not-has-data-[slot=drawer-description]:gap-y-0 py-3 text-center [--end:var(--start)] [--start:--spacing(4)] [--name:minmax(0,auto)] [--title:var(--name)] has-data-[slot=drawer-action]:[--end:max-content] in-data-close-button:[--start:3.25rem]",
+              // OVL-33: the phone app's sheet header, a `--sheet-bar`: the title's first line centred
+              // on it and on the sheet, moving over only for an action too wide for its side, and
+              // wrapping to three lines when it is long. `--bar-top` is the room over that line. The
+              // body's first line stands 8px under the bar or the title, as the phone's (its own 4px
+              // and the header's).
+              "relative grid shrink-0 grid-cols-[minmax(var(--start),1fr)_var(--title)_minmax(var(--end),1fr)] content-start gap-y-0.5 not-has-data-[slot=drawer-description]:gap-y-0 pt-(--bar-top) pb-1 min-h-[calc(var(--sheet-bar)+--spacing(1))] text-center [--bar-top:calc((var(--sheet-bar)-var(--text-xl--line-height))/2)] [--end:var(--start)] [--start:--spacing(4)] [--name:minmax(0,auto)] [--title:var(--name)] has-data-[slot=drawer-action]:[--end:max-content] in-data-close-button:[--start:calc(var(--sheet-control)+1.25rem)] has-data-drawer-back:[--start:calc(var(--sheet-control)+1.25rem)]",
               // Large text leaves no room beside the × or the action: the title goes under them.
-              "@max-[13rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] @max-[13rem]/drawer:[--name:minmax(0,1fr)] in-data-close-button:@max-[13rem]/drawer:pt-13 has-data-[slot=drawer-action]:@max-[17rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:[--name:minmax(0,1fr)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:pt-13",
+              "@max-[13rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] @max-[13rem]/drawer:[--name:minmax(0,1fr)] in-data-close-button:@max-[13rem]/drawer:pt-(--sheet-bar) has-data-[slot=drawer-action]:@max-[17rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:[--name:minmax(0,1fr)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:pt-(--sheet-bar)",
               "*:not-data-[slot=drawer-action]:col-start-2 *:not-data-[slot=drawer-action]:min-w-0",
               PHONE_FACE,
-              // A line under it makes the title a step smaller. An info mark beside it follows.
-              "[--title-hint-size:var(--text-xl)] has-data-[slot=drawer-description]:[--title-hint-size:var(--text-lg)]",
+              // An info mark beside the title follows its size.
+              "[--title-hint-size:var(--text-xl)]",
             )
           : cn(
               "flex shrink-0 flex-col gap-0.5 p-4 pb-0 has-data-[slot=drawer-action]:grid has-data-[slot=drawer-action]:grid-cols-[minmax(0,1fr)_auto] has-data-[slot=drawer-action]:gap-x-4 in-data-close-button:not-has-data-[slot=drawer-action]:pe-12",
@@ -672,8 +766,13 @@ function DrawerAction({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="drawer-action"
       className={cn(
         phone
-          ? // Beside the title's first line, across from the ×.
-            "col-start-3 row-span-2 row-start-1 -mt-3 -mb-10 flex h-13 items-center gap-1 self-start justify-self-end ps-2 pe-2.5 @max-[17rem]/drawer:absolute @max-[17rem]/drawer:col-auto @max-[17rem]/drawer:row-auto @max-[17rem]/drawer:end-0 @max-[17rem]/drawer:top-0 @max-[17rem]/drawer:mt-0"
+          ? cn(
+              // Beside the title's first line, across from the ×; before the ✓ where there is one.
+              "col-start-3 row-span-2 row-start-1 -mt-(--bar-top) -mb-[calc(var(--sheet-bar)-var(--bar-top))] flex h-(--sheet-bar) items-center gap-2 self-start justify-self-end ps-2 pe-3 in-data-done:me-[calc(var(--sheet-control)+1.25rem)] in-data-done:pe-0 @max-[17rem]/drawer:absolute @max-[17rem]/drawer:col-auto @max-[17rem]/drawer:row-auto @max-[17rem]/drawer:end-0 @max-[17rem]/drawer:top-0 @max-[17rem]/drawer:mt-0",
+              // Its controls: an icon on the ×'s circle, words a real button, never bare text.
+              PHONE_HEADER_ICON,
+              PHONE_HEADER_WORDS,
+            )
           : "col-start-2 row-span-2 row-start-1 -my-1 flex items-center gap-1 self-start justify-self-end in-data-close-button:me-8",
         className,
       )}
@@ -726,7 +825,7 @@ function DrawerBody({
         // At a phone's largest text the header and footer leave it no room: the whole drawer scrolls.
         phone &&
           "@max-[13rem]/drawer:shrink-0 @max-[13rem]/drawer:overflow-visible",
-        "[&:not(:has(~[data-slot=drawer-footer]))]:pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]",
+        "[&:not(:has(~[data-slot=drawer-footer]:not([data-empty])))]:pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]",
         BODY_GAP[gap],
         className,
       )}
@@ -735,25 +834,116 @@ function DrawerBody({
   );
 }
 
-function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
+function DrawerFooter({
+  className,
+  ref,
+  ...props
+}: React.ComponentProps<"div">) {
   const context = React.useContext(DrawerContext);
   const dismiss = React.useContext(DrawerDismissContext);
+  const follow = React.useContext(DrawerDoneContext);
+  const [node, setNode] = React.useState<HTMLDivElement | null>(null);
+  const mergedRef = React.useMemo(() => mergeRefs(ref, setNode), [ref]);
+  // The footer's Save or Done, read from the page as it is: its words, `disabled` and `loading`
+  // change while the sheet is open, and the ✓ follows them.
+  React.useLayoutEffect(() => {
+    if (!follow || !node) return;
+    let marked: HTMLElement | null = null;
+    const read = () => {
+      // Measured as it is shown, not as a footer an earlier read left hidden.
+      node.removeAttribute("data-empty");
+      const found =
+        [...node.querySelectorAll<HTMLElement>(DONE_BUTTON)].find((element) =>
+          DONE_WORDS.includes(element.textContent?.trim() ?? ""),
+        ) ?? null;
+      // One way to save: where the footer keeps a full-width button of its own ("Create", "Not
+      // now"), the Save or Done stays beside it and the header draws no ✓.
+      const button =
+        found &&
+        ![...node.querySelectorAll<HTMLElement>(FOOTER_BUTTON)].some(
+          (other) => other !== found && other.getClientRects().length > 0,
+        )
+          ? found
+          : null;
+      // The ✓ giving way back to its Save (a full-width button came) hands the Save its focus.
+      const restore =
+        marked &&
+        marked !== button &&
+        document.activeElement?.getAttribute("data-slot") === "drawer-check" &&
+        node
+          .closest('[data-slot="drawer-popup"]')
+          ?.contains(document.activeElement)
+          ? marked
+          : null;
+      if (marked && marked !== button) marked.removeAttribute("data-gives-way");
+      const focused = button?.contains(document.activeElement) ?? false;
+      marked = button;
+      button?.setAttribute("data-gives-way", "");
+      // Nothing left to show (the × and the ✓ stand in for all of it): the footer goes too.
+      node.toggleAttribute(
+        "data-empty",
+        button !== null &&
+          [...node.children].every(
+            (child) => getComputedStyle(child).display === "none",
+          ),
+      );
+      if (!button) {
+        if (restore?.isConnected) restore.focus();
+        return follow(null);
+      }
+      follow({
+        element: button,
+        label: button.textContent!.trim(),
+        disabled:
+          button.hasAttribute("data-disabled") &&
+          !button.hasAttribute("data-loading"),
+        pending: button.hasAttribute("data-loading"),
+        focused,
+        press: () => button.click(),
+      });
+    };
+    read();
+    const watch = new MutationObserver(read);
+    watch.observe(node, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+      // Its words, state and look, and a line that shows or hides (an error's `<p hidden>`).
+      attributeFilter: [
+        "data-disabled",
+        "data-loading",
+        "disabled",
+        "data-variant",
+        "hidden",
+        "class",
+      ],
+    });
+    return () => {
+      watch.disconnect();
+      marked?.removeAttribute("data-gives-way");
+      node.removeAttribute("data-empty");
+      follow(null);
+    };
+  }, [follow, node]);
   return (
     <DrawerWayOutContext.Provider value={dismiss}>
       <div
+        ref={mergedRef}
         data-slot="drawer-footer"
         className={cn(
           "mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0",
           // OVL-33: a side drawer's footer is a right-aligned row, Cancel first and the action last
           // (OVL-31). On a phone every bottom drawer's is the phone app's (L14), stacked in source
           // order: the action last, a quiet choice above it in grey, full-width capsules clear of the
-          // home indicator. The × is its Cancel.
+          // home indicator. The × is its Cancel, the header's ✓ its Save or Done.
           context?.phone
             ? cn(
                 "flex-col flex-nowrap items-stretch gap-2.5 pt-2 pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))]",
                 PHONE_ACTION,
                 PHONE_WAY_OUT,
                 PHONE_ONE_WAY_OUT,
+                "data-empty:hidden [&_[data-gives-way]]:hidden",
               )
             : context?.panel &&
                 "flex-row flex-wrap items-center justify-end pt-3",
@@ -765,20 +955,116 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
+/**
+ * The words of a phone sheet's title cut to its three lines, or `null` while they fit. Chromium and
+ * WebKit set a clamped title's last line from its start, not its centre, so the cut is made here and
+ * the line is laid out whole: centred, with its ellipsis. The title keeps its whole words as its name.
+ */
+function useTitleCut(
+  node: HTMLElement | null,
+  text: React.ReactNode,
+): string | null {
+  const [cut, setCut] = React.useState<string | null>(null);
+  React.useLayoutEffect(() => {
+    if (!node || typeof text !== "string") return setCut(null);
+    let live = true;
+    const fit = () => {
+      if (!live || !node.isConnected || !node.parentElement) return;
+      const lines = 3 * parseFloat(getComputedStyle(node).lineHeight);
+      // Measured on a copy of it as wide, unclamped, out of sight.
+      const probe = node.cloneNode() as HTMLElement;
+      probe.removeAttribute("id");
+      probe.removeAttribute("aria-label");
+      probe.setAttribute("aria-hidden", "true");
+      probe.style.cssText = `position:absolute;visibility:hidden;inset-inline-start:0;width:${node.getBoundingClientRect().width}px;display:block;overflow:visible;-webkit-line-clamp:none`;
+      node.parentElement.append(probe);
+      const height = (words: string) => {
+        probe.textContent = words;
+        return probe.scrollHeight;
+      };
+      const fits = (words: string) => height(words) <= lines + 1;
+      setCut(fits(text) ? null : cutToFit(text, fits, height));
+      probe.remove();
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(node);
+    void document.fonts?.ready.then(fit);
+    return () => {
+      live = false;
+      watch.disconnect();
+    };
+  }, [node, text]);
+  return cut;
+}
+
+/**
+ * The most of `text`, by whole characters (a URL, a file name and CJK have no spaces), that fits
+ * with "…"; back at the last space when that space is on the same last line. `null` when not even a
+ * character fits, and the CSS clamp stands.
+ */
+function cutToFit(
+  text: string,
+  fits: (words: string) => boolean,
+  height: (words: string) => number,
+): string | null {
+  const characters =
+    typeof Intl.Segmenter === "function"
+      ? Array.from(
+          new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(
+            text,
+          ),
+          (part) => part.segment,
+        )
+      : Array.from(text);
+  const head = (count: number) => characters.slice(0, count).join("");
+  const end = (words: string) =>
+    `${words.replace(/[\s,;:.\-–—]+$/u, "") || words}…`;
+  let low = 0;
+  let high = characters.length - 1;
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    if (fits(end(head(mid)))) low = mid;
+    else high = mid - 1;
+  }
+  if (low === 0) return null;
+  const whole = end(head(low));
+  const space = head(low).search(/\s\S*$/u);
+  if (space > 0) {
+    const word = end(head(low).slice(0, space));
+    if (height(word) === height(whole)) return word;
+  }
+  return whole;
+}
+
+function DrawerTitle({
+  className,
+  children,
+  ref,
+  ...props
+}: DrawerPrimitive.Title.Props) {
   const phone = React.useContext(DrawerContext)?.phone;
+  const [node, setNode] = React.useState<HTMLElement | null>(null);
+  const mergedRef = React.useMemo(() => mergeRefs(ref, setNode), [ref]);
+  const cut = useTitleCut(phone ? node : null, children);
   return (
     <DrawerPrimitive.Title
       data-slot="drawer-title"
+      ref={mergedRef}
       className={cn(
         "font-heading text-base font-medium text-foreground",
-        // `justify-center`: a title with an icon beside its words is a flex row.
+        // `justify-center`: a title with an icon beside its words is a flex row. The phone app's
+        // sheet title: 20/26 semibold, centred, up to three lines.
         phone &&
-          "justify-center text-xl font-semibold text-balance group-has-data-[slot=drawer-description]/drawer-header:text-lg",
+          "line-clamp-3 justify-center text-xl font-semibold text-balance",
         className,
       )}
       {...props}
-    />
+      // Cut, it is named by its whole words (read once, found once on the page).
+      aria-label={cut === null ? props["aria-label"] : (children as string)}
+    >
+      {cut ?? children}
+    </DrawerPrimitive.Title>
   );
 }
 
@@ -922,14 +1208,13 @@ export interface DrawerBackProps {
 }
 
 /**
- * `DrawerBack` — a phone sheet's ‹ for a page opened from another: the ×'s place, size and ink,
+ * `DrawerBack` — a phone sheet's ‹ for a page opened from another: the ×'s place, circle and ink,
  * on the title's first line. Put it first in a `DrawerHeader` whose `DrawerContent` has
- * `showCloseButton={false}`, and give that header `className="[--start:3.25rem]"` so the title
- * stays centred.
+ * `showCloseButton={false}`; the header keeps the title centred by itself.
  *
  * @example
  * <DrawerContent showCloseButton={false}>
- *   <DrawerHeader className="[--start:3.25rem]">
+ *   <DrawerHeader>
  *     <DrawerBack onBack={() => setPage("main")} />
  *     <DrawerTitle>Status</DrawerTitle>
  *   </DrawerHeader>
@@ -948,7 +1233,7 @@ export function DrawerBack({
       data-slot="drawer-action"
       data-drawer-back=""
       className={cn(
-        "col-start-1 row-span-2 row-start-1 -mt-3 -mb-10 flex h-13 items-center self-start justify-self-start ps-1",
+        "col-start-1 row-span-2 row-start-1 -mt-(--bar-top) -mb-[calc(var(--sheet-bar)-var(--bar-top))] flex h-(--sheet-bar) items-center self-start justify-self-start ps-3",
         className,
       )}
     >
@@ -958,15 +1243,61 @@ export function DrawerBack({
         aria-label={label}
         data-slot={slot}
         onClick={onBack}
-        className="size-11 rounded-full"
+        className={cn(SHEET_CONTROL, SHEET_GLASS)}
       >
-        {/* The ×'s size and ink: one weight for the head's start control on every page. */}
+        {/* The ×'s glass circle, size and ink: one weight for the head's start control on every page. */}
         {/* Mirrored in a right-to-left page, where back points the other way. */}
         <ChevronLeft
           aria-hidden
-          className="size-5 text-foreground rtl:rotate-180"
+          className="size-5.5 text-glass-ink rtl:rotate-180"
         />
       </Button>
     </div>
+  );
+}
+
+/** Props accepted by `DrawerCheck`. */
+export interface DrawerCheckProps extends Omit<
+  React.ComponentProps<typeof Button>,
+  "children" | "variant" | "size" | "loading"
+> {
+  /** What it does, its accessible name: "Save", "Done". @default "Done" */
+  label?: string;
+  /** A spinner in the circle while what it started runs. @default false */
+  pending?: boolean;
+}
+
+/**
+ * `DrawerCheck` — a phone sheet's ✓ at the header's end: Save or Done as a green circle the size
+ * of the × (`--sheet-control`), named by its words. A phone sheet's footer Save or Done becomes one
+ * by itself; a head that draws its own Done (a list toolbar's page) uses it directly.
+ *
+ * @example
+ * <DrawerCheck label="Done" onClick={close} />
+ */
+export function DrawerCheck({
+  label = "Done",
+  pending = false,
+  className,
+  ...props
+}: DrawerCheckProps) {
+  return (
+    <Button
+      data-slot="drawer-check"
+      {...props}
+      size="icon"
+      aria-label={label}
+      loading={pending}
+      className={cn(
+        // `success` under `success-foreground` is AA-gated as a fill in both themes (COL-12). While
+        // it can't be pressed it is the ×'s grey glass, never a faded green.
+        SHEET_CONTROL,
+        "bg-success text-success-foreground hover:bg-success/90 focus-visible:bg-success/90 active:not-data-disabled:bg-success/90",
+        "data-disabled:not-data-loading:surface-chrome data-disabled:not-data-loading:chrome-float data-disabled:not-data-loading:text-glass-ink-muted data-disabled:not-data-loading:opacity-100",
+        className,
+      )}
+    >
+      <CheckIcon aria-hidden className="size-5.5" />
+    </Button>
   );
 }
