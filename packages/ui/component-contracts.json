@@ -30308,7 +30308,10 @@
         "A deck's Present: the presenter's keys move it, Esc ends it and focus returns to Present; the phone drawer opens at its first detent, drags to the next and closes below the lowest",
         "A deck's onPresent re-reads before presenting: a throw stays in the viewer, fresh slides are what present"
       ],
-      "testFiles": ["packages/ui/registry/ui/file-viewer.test.tsx"],
+      "testFiles": [
+        "packages/ui/registry/ui/file-viewer.test.tsx",
+        "packages/ui/registry/ui/file-viewer-pdf.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "invariants",
