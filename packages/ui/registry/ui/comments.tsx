@@ -1,4 +1,4 @@
-// @vegastack comments@0.234.0 sha256-/srdNHf13ViyBUXPZkof2sL8nKxYMQWAPNf2s+yM758=
+// @vegastack comments@0.234.0 sha256-6WD901OnrD7ja+L3jGGhbIySvwb/zaC8+59c1EX0x6A=
 
 "use client";
 
@@ -249,8 +249,20 @@ const TOUCH_TARGET =
 /** A comment's avatar (and the reply row's): 20px, as Linear's. */
 const AVATAR = "data-[size=sm]:size-5";
 
-/** A plain thread's avatar: 24px, the column its replies and the stream's changes line up on. */
-const PLAIN_AVATAR = "data-[size=sm]:size-6";
+/**
+ * A plain thread's avatar: 24px, the column its replies and the stream's changes line up on. Its
+ * initials are the drawn two letters, 10px semibold in the hue's ink, and a hued circle has no
+ * hairline ring: the soft tint is its edge (CMT-1). A photo keeps the ring.
+ */
+const PLAIN_AVATAR =
+  "data-[size=sm]:size-6 has-data-hue:after:hidden [&_[data-slot=avatar-fallback]]:font-semibold [&_[data-slot=person-avatar-initials]]:text-[83.333%]";
+
+/**
+ * An agent's face in an Activity row: the character's own face (`AgentFace`, at 16px) on a soft
+ * 24px square in the agents' tint, beside the Agent label (CMT-1 #9).
+ */
+const AGENT_TILE =
+  "flex size-6 shrink-0 items-center justify-center rounded-tile bg-tag-purple-subtle";
 
 /** A panel thread's avatar: 26px, one column for every comment. */
 const PANEL_AVATAR = "data-[size=sm]:size-6.5";
@@ -948,16 +960,22 @@ export function CommentItem({
             data-slot="comment-avatar"
             className="flex h-6 shrink-0 items-center"
           >
-            <PersonAvatar
-              person={author}
-              className={
-                panel
-                  ? PANEL_AVATAR
-                  : row || (plain && variant === "root")
-                    ? PLAIN_AVATAR
-                    : AVATAR
-              }
-            />
+            {row && agent ? (
+              <span data-slot="comment-agent-face" className={AGENT_TILE}>
+                <PersonAvatar person={author} size="2xs" />
+              </span>
+            ) : (
+              <PersonAvatar
+                person={author}
+                className={
+                  panel
+                    ? PANEL_AVATAR
+                    : row || (plain && variant === "root")
+                      ? PLAIN_AVATAR
+                      : AVATAR
+                }
+              />
+            )}
           </span>
           {/* A card's line wraps, so the name keeps its own width and the badge and time drop to their own line
               when they don't fit beside it. An Activity row's name line never wraps: the name ends in an ellipsis
@@ -1257,6 +1275,8 @@ export function CommentItem({
                 )}
                 mentionHref={mentionHref}
                 mentionImage={mentionImage}
+                // An Activity row's name line shows the faces: its words name people as "@Name".
+                people={row ? "mention" : "chip"}
                 fileContentType={fileContentType}
                 // A pasted address shows as its site's chip, as in chat and every other surface.
                 linkChips
@@ -1394,8 +1414,9 @@ export function CommentMedia({
 }: {
   items: readonly CommentMediaItem[];
   /**
-   * Show at most this many, as 120px square tiles; the last says "+N" for those left, which stay
-   * in the viewer's pages. @default undefined
+   * Show at most this many, as square tiles of one width each, at most 120px; in a narrow column
+   * they shrink together to fit one line (CMT-5). The last says "+N" for those left, which stay
+   * in the viewer's pages, and its open button names them. @default undefined
    */
   max?: number;
   /** Classes for the row. @default undefined */
@@ -1410,7 +1431,16 @@ export function CommentMedia({
       role="list"
       data-slot="comment-media"
       data-layout={tiles ? "tiles" : undefined}
-      className={cn("flex min-w-0 flex-wrap gap-1.5", className)}
+      className={cn(
+        tiles ? "grid min-w-0 gap-1.5" : "flex min-w-0 flex-wrap gap-1.5",
+        className,
+      )}
+      // One line of equal tiles, each at most 120px: three fit a 390px column without wrapping.
+      style={
+        tiles
+          ? { gridTemplateColumns: `repeat(${shownCount}, minmax(0, 7.5rem))` }
+          : undefined
+      }
     >
       {items.map((item, index) => {
         const busy = item.state === "uploading" || item.state === "processing";
@@ -1421,11 +1451,16 @@ export function CommentMedia({
             key={item.key}
             role="listitem"
             file={item.file}
+            label={
+              more && item.file
+                ? `Open ${item.name}, and ${rest} more ${rest === 1 ? "photo" : "photos"}`
+                : undefined
+            }
             state={item.state ?? "done"}
             data-slot="comment-media-item"
             className={cn(
               "max-w-full overflow-hidden rounded-block border-border bg-transparent p-0 has-[>a,>button]:hover:not-focus-visible:bg-none",
-              tiles && "size-30 min-w-0",
+              tiles && "aspect-square w-full min-w-0",
               hiddenTile && "hidden",
             )}
           >
@@ -1449,9 +1484,11 @@ export function CommentMedia({
                 className="pointer-events-none absolute inset-0 grid place-items-center bg-black/40 text-base font-medium text-white"
               >
                 <span aria-hidden>+{rest}</span>
-                <span className="sr-only">
-                  , and {rest} more {rest === 1 ? "photo" : "photos"}
-                </span>
+                {item.file ? null : (
+                  <span className="sr-only">
+                    , and {rest} more {rest === 1 ? "photo" : "photos"}
+                  </span>
+                )}
               </span>
             ) : null}
             {busy ? (
@@ -1908,6 +1945,13 @@ export interface CommentComposerProps {
   submitVariant?: "icon" | "text";
   /** Extra controls in the open row, after +. @default undefined */
   attachments?: React.ReactNode;
+  /**
+   * The box's mic (a `ComposerMic`, the host's dictation), given the composer's handle so its words
+   * go into the text. It stands at the box's right while the box is empty, and the round Send
+   * takes its place once there are words or files (CMT-1 #11); while someone speaks it stays.
+   * @default undefined
+   */
+  mic?: (composer: React.RefObject<ComposerHandle | null>) => React.ReactNode;
   /** Focus the box when it mounts. @default false */
   autoFocus?: boolean;
   /** The comment is on its way (controlled; otherwise it follows `onSubmit`'s promise). @default undefined */
@@ -2028,6 +2072,7 @@ export function CommentComposer({
   submitLabel = "Send comment",
   submitVariant = "icon",
   attachments,
+  mic,
   autoFocus = false,
   posting,
   error: errorProp,
@@ -2092,6 +2137,10 @@ export function CommentComposer({
   };
   const quiet = variant === "quiet";
   const guestLine = guest && (guest.name?.trim() || guest.signInHref);
+  const micControl = guest || !mic ? null : mic(handle);
+  // The mic and the round Send share the box's right: the mic while it is empty, Send once it
+  // holds words or files. A labelled Send stays, the mic beside it.
+  const micSwaps = micControl != null && submitVariant === "icon";
 
   return (
     <div
@@ -2105,6 +2154,10 @@ export function CommentComposer({
           "[&_[data-slot=composer-box]]:rounded-bubble [&_[data-slot=composer-box]]:bg-muted [&_[data-slot=composer-box][data-rest]]:border-transparent",
           "[&_[data-slot=composer-box][data-rest]>div]:min-h-9.5 [&_[data-slot=composer-box][data-rest]>div]:py-0 [&_[data-slot=composer-box][data-rest]>div]:ps-2.5 [&_[data-slot=composer-box][data-rest]>div]:pe-2.5",
           "[&_[data-slot=composer-box][data-rest]_:is([data-slot=composer-add],[data-slot=composer-send])]:hidden",
+        ],
+        micSwaps && [
+          "[&_[data-slot=composer-box]:not([data-filled]):not([data-voice])_[data-slot=composer-send]]:hidden",
+          "[&_[data-slot=composer-box][data-filled]:not([data-voice])_[data-slot=composer-mic]]:hidden",
         ],
         className,
       )}
@@ -2223,6 +2276,7 @@ export function CommentComposer({
               </span>
             ) : null}
             {onCancel ? <ComposerCancel onClick={cancel} /> : null}
+            {micControl}
             <ComposerSubmit>
               {submitVariant === "text" ? submitLabel : undefined}
             </ComposerSubmit>

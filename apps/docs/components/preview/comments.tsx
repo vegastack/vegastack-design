@@ -26,13 +26,7 @@ import {
   InlineChipProvider,
   type InlineChipResolver,
 } from "@/components/ui/inline-chip";
-import {
-  CalendarDays,
-  FileSpreadsheet,
-  FileText,
-  ListTodo,
-  Send,
-} from "lucide-react";
+import { CalendarDays, ListTodo, Send } from "lucide-react";
 import {
   ActivityDecided,
   ActivityEmailPreview,
@@ -46,14 +40,10 @@ import {
   type ActivityFilter,
   type ActivityOrder,
 } from "@/components/ui/activity-feed";
-import {
-  Attachment,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentMedia,
-  AttachmentPreview,
-  AttachmentTitle,
-} from "@/components/ui/attachment";
+import { AttachmentPreview } from "@/components/ui/attachment";
+import { ComposerMic } from "@/components/ui/composer";
+import { FileCard } from "@/components/ui/file-card";
+import { FileTile } from "@/components/ui/file-tile";
 
 const NOW = Date.parse("2026-09-26T10:00:00Z");
 const ME = { name: "Asha Rao", email: "asha@acme.com", hue: "blue" as const };
@@ -187,11 +177,31 @@ export function comments(): ReactNode {
   return <CommentsDemo />;
 }
 
-/** The composer at rest: the chat's box without a model, one line until it is focused. */
+/** A stand-in for the host's dictation: the mic listens until it is pressed again. */
+function PreviewMic() {
+  const [state, setState] = React.useState<"idle" | "listening">("idle");
+  return (
+    <ComposerMic
+      state={state}
+      onToggle={() =>
+        setState((now) => (now === "idle" ? "listening" : "idle"))
+      }
+    />
+  );
+}
+
+/**
+ * The composer at rest: one line, + at its left and the mic at its right; Send takes the mic's
+ * place once you type.
+ */
 export function commentsComposer(): ReactNode {
   return (
     <Demo className="flex max-w-2xl flex-col items-stretch gap-6">
-      <CommentComposer onSubmit={() => {}} onAttachFiles={() => {}} />
+      <CommentComposer
+        onSubmit={() => {}}
+        onAttachFiles={() => {}}
+        mic={() => <PreviewMic />}
+      />
       <CommentComposer
         size="sm"
         submitVariant="text"
@@ -1035,26 +1045,30 @@ const SCOUT_AGENT = {
   forPerson: { name: "Vikram" },
 };
 
-/** A file card as a row shows it under its words. */
-function FileCard({
+/** A file as a row shows it under its words: the 44px chip in its type colour. */
+function DealFile({
   name,
   meta,
-  icon: Icon = FileText,
+  contentType,
+  page = false,
 }: {
   name: string;
   meta: string;
-  icon?: typeof FileText;
+  contentType?: string;
+  page?: boolean;
 }) {
   return (
-    <Attachment>
-      <AttachmentMedia variant="icon">
-        <Icon />
-      </AttachmentMedia>
-      <AttachmentContent>
-        <AttachmentTitle>{name}</AttachmentTitle>
-        <AttachmentDescription>{meta}</AttachmentDescription>
-      </AttachmentContent>
-    </Attachment>
+    <FileCard
+      size="chip"
+      name={name}
+      contentType={contentType}
+      descriptions={[meta]}
+      icon={page ? <FileTile kind="page" size={28} aria-hidden /> : undefined}
+      file={
+        page ? undefined : { name, url: "/preview/spec-sheet.pdf", contentType }
+      }
+      href={page ? "#po-terms" : undefined}
+    />
   );
 }
 
@@ -1068,20 +1082,45 @@ const VISIT_PHOTOS = [
   key: name,
   src: `/preview/${name}.svg`,
   name: `Clubhouse photo ${i + 1}`,
+  file: {
+    name: `Clubhouse photo ${i + 1}`,
+    url: `/preview/${name}.svg`,
+    contentType: "image/svg+xml",
+  },
 }));
 
 /** What each row carries under its words, by its first comment's id. */
 const DEAL_FILES: Record<string, ReactNode> = {
-  email1: <FileCard name="site-plan.pdf" meta="1.2 MB" />,
+  email1: (
+    <div role="list" aria-label="Files" className="flex flex-wrap gap-2">
+      <DealFile
+        name="site-plan.pdf"
+        meta="1.2 MB"
+        contentType="application/pdf"
+      />
+    </div>
+  ),
   visit: <CommentMedia items={VISIT_PHOTOS} max={3} />,
   email2: (
     // Files wrap to a new line in a row; they never scroll out of sight.
-    <div className="flex flex-wrap gap-2">
-      <FileCard name="clubhouse-layout-v2.pdf" meta="860 KB" />
-      <FileCard name="quote-Q-212.xlsx" meta="48 KB" icon={FileSpreadsheet} />
+    <div role="list" aria-label="Files" className="flex flex-wrap gap-2">
+      <DealFile
+        name="clubhouse-layout-v2.pdf"
+        meta="860 KB"
+        contentType="application/pdf"
+      />
+      <DealFile
+        name="quote-Q-212.xlsx"
+        meta="48 KB"
+        contentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      />
     </div>
   ),
-  scout: <FileCard name="PO terms, draft" meta="Page" />,
+  scout: (
+    <div role="list" aria-label="Files" className="flex flex-wrap gap-2">
+      <DealFile name="PO terms, draft" meta="Page" page />
+    </div>
+  ),
 };
 
 const logged = (
@@ -1421,6 +1460,8 @@ function DealActivity({ newFrom }: { newFrom?: string }) {
             <CommentComposer
               placeholder="Log a call, a visit or a note…"
               onSubmit={() => wait(400)}
+              onAttachFiles={() => {}}
+              mic={() => <PreviewMic />}
             />
           }
         />
