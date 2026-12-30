@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.226.0 sha256-gqbes8/PVGh3TWVSjeIdjMszc9OAy007qiOZYVY/Jfs=
+// @vegastack field-cell@0.228.0 sha256-JoLjOfyJI/dH5+cfiuGu/5GHXxbtJXDcJCb4//ZGFtA=
 
 "use client";
 

@@ -294,6 +294,19 @@ export function fieldCellProperties(): ReactNode {
           initial={{ lines: ["14 Canal Road"], country: "IN" }}
           config={{ defaultCountry: "IN" }}
         />
+        {/* A longer country's name: on a phone State and Country each take the sheet's width. */}
+        <SavedProperty
+          label="Ship to"
+          type="address"
+          initial={{
+            lines: ["1 Example Street"],
+            city: "Springfield",
+            state: "IL",
+            postalCode: "62701",
+            country: "US",
+          }}
+          config={{ defaultCountry: "US" }}
+        />
         <SavedProperty
           label="Website"
           type="url"

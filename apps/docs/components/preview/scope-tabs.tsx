@@ -14,6 +14,7 @@ import { Wrapper } from "./wrapper";
 import { ScopeTabs } from "@/components/ui/scope-tabs";
 import { TabsContent } from "@/components/ui/tabs";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { ListToolbar } from "@/components/ui/list-toolbar";
 
 /** State mode: the list below re-filters in place; counts in tabular figures (the Tasks list). */
 export function scopeTabs(): ReactNode {
@@ -146,6 +147,61 @@ export function scopeTabsRest(): ReactNode {
           ]}
         />
       </div>
+    </Wrapper>
+  );
+}
+
+const FAMILIES = [
+  "Lighting",
+  "Seating",
+  "Tables and desks",
+  "Storage",
+  "Rugs",
+  "Outdoor furniture",
+  "Bathroom fittings",
+  "Kitchen fittings",
+].map((label) => ({
+  value: label.toLowerCase().replace(/ /g, "-"),
+  label,
+  href: `/products/${label.toLowerCase().replace(/ /g, "-")}`,
+}));
+
+/** Links with `overflow="rest"`: the pages that fit stay, the rest are links in "+n" (cmd-click
+ * opens a new tab). In a toolbar the same, and on a phone one filled menu of links. */
+export function scopeTabsLinksRest(): ReactNode {
+  const [path, setPath] = useState("/products/lighting");
+  const link = (
+    <a
+      onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        setPath(event.currentTarget.getAttribute("href") ?? path);
+      }}
+    />
+  );
+  return (
+    <Wrapper className="flex-col items-stretch gap-6">
+      <div className="w-80 max-w-full">
+        <ScopeTabs
+          label="Families"
+          overflow="rest"
+          currentHref={path}
+          linkRender={link}
+          items={FAMILIES}
+        />
+      </div>
+      <ListToolbar
+        tabsPlacement="inline"
+        tabs={
+          <ScopeTabs
+            label="Families"
+            currentHref={path}
+            linkRender={link}
+            items={FAMILIES}
+          />
+        }
+        search={{ value: "", onValueChange: () => {}, placeholder: "Search" }}
+      />
     </Wrapper>
   );
 }

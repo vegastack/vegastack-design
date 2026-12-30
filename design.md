@@ -3310,7 +3310,10 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
 - **Dictation** (composer and check-in, Regent operator 12-12-2026) — dictation's words not yet settled are
   muted at the caret, never italic and never part of the text; a listening mic is a stop square with a pulse
   that follows the voice. The pulse is two rings, a transition driven by the sound level
-  (MOT-8: no loop). In a composer (`ComposerMic`) + turns into ✕ and the model gives way to the sound line,
+  (MOT-8: no loop), except in a check-in: `CheckInMic` has three soft lights in the hero colours behind it
+  instead of rings, a glow and the word Listening; quiet at rest, up with the voice, a slow breath while it
+  connects or settles (for as long as the spinner turns), and under reduced motion they only brighten
+  while "Listening" stays. In a composer (`ComposerMic`) + turns into ✕ and the model gives way to the sound line,
   bars that lie flat in silence; a check-in (`CheckInMic`, 64px) has no line. Every mic is
   neutral, and red while it listens: a message box, a record, a form. On a page someone writes, where the
   design draws it so, the mic that changes the page (`MicButton tone="ai"`) is the tag purple, as is the

@@ -28,6 +28,13 @@ import { DisplayMenu } from "./display-menu";
 import { FilterRow } from "./filter-row";
 import { SortMenu } from "./sort-menu";
 import { Button } from "./button";
+import { ButtonGroup, ButtonGroupSeparator } from "./button-group";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./dropdown-menu";
 import { ScopeTabs } from "./scope-tabs";
 
 const sheet = document.createElement("style");
@@ -1264,6 +1271,96 @@ test("B-90: Tab through the tools shows one tooltip at a time, and leaving close
   await vi.waitFor(() => expect(tips()).toEqual([]));
 });
 
+test("a tool's tip: a person's focus shows it, the focus the toolbar hands back does not", async () => {
+  await page.viewport(1440, 900);
+  onTestFinished(() => page.viewport(414, 896));
+  const tips = () =>
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        '[data-slot="tooltip-content"]',
+      ),
+    ].map((tip) => tip.textContent ?? "");
+  function Page() {
+    const [chips, setChips] = React.useState([
+      { id: "s", label: "Status", value: "Open", onRemove: () => setChips([]) },
+    ]);
+    return (
+      <ListToolbar
+        filter={{ defaultOpen: true, count: chips.length }}
+        filterRow={<FilterRow chips={chips} />}
+      />
+    );
+  }
+  const screen = await render(<Page />);
+  const filter = screen
+    .getByRole("button", { name: /^Filter/ })
+    .element() as HTMLElement;
+  // Open from the start (`aria-expanded`), reached by a Tab from nothing before it (the browser's
+  // own bar): a person's focus, so its tip shows.
+  (document.activeElement as HTMLElement | null)?.blur();
+  await userEvent.tab();
+  expect(document.activeElement).toBe(filter);
+  await vi.waitFor(() => expect(tips().join()).toMatch(/^Filter/));
+  // The last chip's × closes the row and hands the focus back to Filter: no tip.
+  const clear = screen.getByRole("button", { name: /^(Clear|Remove) / });
+  (clear.element() as HTMLElement).focus();
+  await vi.waitFor(() => expect(tips()).toEqual([]));
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(() => document.activeElement).toBe(filter);
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  expect(tips()).toEqual([]);
+});
+
+test("a tool's menu closed by a press into another field leaves the focus in that field", async () => {
+  await page.viewport(1440, 900);
+  onTestFinished(() => page.viewport(414, 896));
+  const screen = await render(
+    <>
+      <ListToolbar
+        sort={{ content: <p>Sort rows</p> }}
+        more={
+          <ListToolbarMenu
+            items={[{ id: "note", label: "Add a note", onSelect: () => {} }]}
+          />
+        }
+      />
+      {/* Above the ⋯ menu's backdrop, as a field in a bar over the page is, so a press reaches it. */}
+      <input aria-label="Notes" className="relative z-[100]" />
+    </>,
+  );
+  const sort = screen.getByRole("button", { name: /^Sort/ });
+  const notes = screen.getByRole("textbox", { name: "Notes" });
+  await userEvent.click(sort);
+  await expect.element(screen.getByText("Sort rows")).toBeVisible();
+  await userEvent.click(notes);
+  await expect.element(screen.getByText("Sort rows")).not.toBeInTheDocument();
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  expect(document.activeElement).toBe(notes.element());
+  expect(document.querySelector('[data-slot="tooltip-content"]')).toBeNull();
+  // The ⋯ menu (modal, so Base UI's own focus-out check never runs): the press lands in the field,
+  // and typing stays there.
+  await userEvent.click(screen.getByRole("button", { name: /^More/ }));
+  await expect
+    .element(screen.getByRole("menuitem", { name: "Add a note" }))
+    .toBeVisible();
+  await userEvent.click(notes);
+  await expect
+    .element(screen.getByRole("menuitem", { name: "Add a note" }))
+    .not.toBeInTheDocument();
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  expect(document.activeElement).toBe(notes.element());
+  await userEvent.keyboard("ab ");
+  expect((notes.element() as HTMLInputElement).value).toBe("ab ");
+  expect(document.querySelector('[role="menu"]')).toBeNull();
+  // Escape still hands the focus back to the tool, with no tip.
+  await userEvent.click(sort);
+  await expect.element(screen.getByText("Sort rows")).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => document.activeElement).toBe(sort.element());
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  expect(document.querySelector('[data-slot="tooltip-content"]')).toBeNull();
+});
+
 test("phonePrimary float: on a phone the main button shows, and makes way for the bar of picked rows", async () => {
   await page.viewport(390, 700);
   onTestFinished(() => page.viewport(414, 896));
@@ -1309,6 +1406,97 @@ test("phonePrimary float: on a phone the main button shows, and makes way for th
   await expect.element(add).not.toBeVisible();
   await screen.getByText("Unpick", { exact: true }).click();
   await expect.element(add).toBeVisible();
+});
+
+test("phonePrimary float: a split floats as one round capsule, its arrow centred and still while its menu opens", async () => {
+  await page.viewport(390, 700);
+  onTestFinished(() => page.viewport(414, 896));
+  const screen = await render(
+    <ListToolbar
+      tabs={
+        <ScopeTabs label="Views" items={[{ value: "all", label: "All" }]} />
+      }
+      tabsPlacement="inline"
+      phonePrimary="float"
+      primary={
+        <ButtonGroup>
+          <Button>New row</Button>
+          <ButtonGroupSeparator on="primary" />
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  size="icon"
+                  aria-label="More ways to add"
+                  data-split="arrow"
+                />
+              }
+            >
+              <svg aria-hidden viewBox="0 0 16 16" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem>Import rows</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </ButtonGroup>
+      }
+    />,
+  );
+  const arrow = screen.getByRole("button", { name: "More ways to add" });
+  const node = arrow.element() as HTMLElement;
+  const group = node.closest<HTMLElement>("[data-slot=button-group]")!;
+  const label = screen.getByRole("button", { name: "New row" }).element();
+  // One 44px capsule: no padding of its own around the buttons, its ends round, the label's
+  // padding even.
+  expect(group.getBoundingClientRect().height).toBe(44);
+  expect(getComputedStyle(group).paddingLeft).toBe("0px");
+  expect(getComputedStyle(group).borderTopLeftRadius).toBe("9999px");
+  expect(getComputedStyle(label).paddingLeft).toBe(
+    getComputedStyle(label).paddingRight,
+  );
+  const centre = () => {
+    const box = node.getBoundingClientRect();
+    const glyph = node.querySelector("svg")!.getBoundingClientRect();
+    return {
+      button: box.left + box.width / 2,
+      glyph: glyph.left + glyph.width / 2,
+    };
+  };
+  const shut = centre();
+  expect(Math.abs(shut.glyph - shut.button)).toBeLessThan(1);
+  await arrow.click();
+  await expect
+    .element(screen.getByRole("menuitem", { name: "Import rows" }))
+    .toBeVisible();
+  expect(centre()).toEqual(shut);
+  // A worded menu button in a floating group is no arrow, named or not: its words keep 16px and
+  // show whole.
+  await userEvent.keyboard("{Escape}");
+  const worded = await render(
+    <ListToolbar
+      phonePrimary="float"
+      primary={
+        <ButtonGroup>
+          <Button>New</Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={<Button aria-label="Import records from a file" />}
+            >
+              Import records
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem>From a file</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </ButtonGroup>
+      }
+    />,
+  );
+  const words = worded
+    .getByRole("button", { name: "Import records from a file" })
+    .element() as HTMLElement;
+  expect(getComputedStyle(words).paddingLeft).toBe("16px");
+  expect(words.scrollWidth).toBeLessThanOrEqual(words.clientWidth);
 });
 
 test("a set tool shows a dot, never a number: its count is in its tooltip and its name", async () => {
