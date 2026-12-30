@@ -1,4 +1,4 @@
-// @vegastack address-input@0.226.0 sha256-MptgGqQMOIARohhiphwdEs15o0D/GzrzF7EDDxBvZsU=
+// @vegastack address-input@0.228.0 sha256-e/RCa88tMp0w6l7E+wojJTvcSh5az6Fx5zBODeEbYx4=
 
 "use client";
 
