@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.226.0 sha256-BuQfVLzSTgABEvN1KA/TcQyNPYM2GXVYTa5g42+3pd8=
+// @vegastack file-viewer@0.226.0 sha256-fxKP0xR/n6vRBUj11vswJaqUstCpGb5as3rjLsdaqXs=
 
 "use client";
 
@@ -153,6 +153,26 @@ export type FileViewerItem = {
    * @default undefined
    */
   slide?: number | null;
+  /**
+   * A PDF, or an Office document's PDF copy, opens at this page (from 1), already in place on its
+   * first frame; past the end, at the last. A new value for the open file opens it there.
+   * @default undefined
+   */
+  page?: number | null;
+  /**
+   * A workbook opens on this sheet, by name in any case; a name it doesn't have opens as usual.
+   * @default undefined
+   */
+  sheet?: string | null;
+  /**
+   * Words Find opens with, where the host's search found them: on their first match at or after
+   * the page, slide or sheet the file opens at (PDFs, Office copies, sheets, text and code). When
+   * the page or slide it opens at doesn't hold them (a scan, a file changed since it was read),
+   * the file stays there and Find says so. New words for the open file find again; another file
+   * opens without them unless it has its own.
+   * @default undefined
+   */
+  find?: string | null;
 };
 
 /**
@@ -1592,11 +1612,14 @@ function PreviewStage({
       return (
         <React.Suspense fallback={loading}>
           <LazyCode
+            // New words for the open file find again.
+            key={item.find ?? ""}
             text={preview.text}
             name={item.name}
             contentType={item.contentType}
             truncated={preview.truncated}
             findRef={findRef}
+            find={item.find}
             renderSheet={(sheet) => (
               <SheetStage
                 item={item}
@@ -1616,6 +1639,8 @@ function PreviewStage({
           <LazyGrid
             source={tables}
             name={item.name}
+            sheet={item.sheet}
+            find={item.find}
             downloadHref={item.downloadHref}
             zoomRef={zoomRef}
             findRef={findRef}
@@ -2852,6 +2877,8 @@ export function FileViewer({
                 key={`${stageKey}:${item.pdfSrc}`}
                 src={item.pdfSrc ?? ""}
                 name={item.name}
+                startAt={item.page}
+                find={item.find}
                 zoomRef={zoomRef}
                 findRef={findRef}
                 onError={onReadError}
@@ -2866,6 +2893,9 @@ export function FileViewer({
               name={item.name}
               shape={shapeOf(item)}
               startAt={item.slide}
+              page={item.page}
+              sheet={item.sheet}
+              find={item.find}
               downloadHref={item.downloadHref}
               zoomRef={zoomRef}
               findRef={findRef}
@@ -3091,7 +3121,8 @@ export function FileViewer({
 
 /** A PDF's loading frame: its preview image when it has one, else a spinner. */
 function PdfLoading({ item }: { item: FileViewerItem }) {
-  const thumb = item.thumb?.src;
+  // The thumbnail is page 1: a file opening at another page waits on the spinner instead.
+  const thumb = (item.page ?? 1) > 1 ? undefined : item.thumb?.src;
   return (
     <div className="flex size-full items-center justify-center p-6">
       {thumb ? (

@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.226.0 sha256-BuQfVLzSTgABEvN1KA/TcQyNPYM2GXVYTa5g42+3pd8=
+// @vegastack file-viewer@0.226.0 sha256-fxKP0xR/n6vRBUj11vswJaqUstCpGb5as3rjLsdaqXs=
 
 "use client";
 
@@ -51,7 +51,7 @@ const BAR = 64;
 /** Props for the lazily loaded slide stage. Internal to `FileViewer`. */
 export interface FileViewerSlidesProps extends Omit<
   FileViewerPdfProps,
-  "turns" | "onPages"
+  "turns" | "onPages" | "startAt"
 > {
   /** Each slide's title, for its name in the strip; empty where it has none. */
   titles: readonly string[];
@@ -60,7 +60,7 @@ export interface FileViewerSlidesProps extends Omit<
    * @default undefined
    */
   notes?: readonly string[];
-  /** The slide it opens at, from 0. @default undefined */
+  /** The slide it opens at, from 0; past the end, the last. @default undefined */
   startAt?: number | null;
   /** The viewer's key slot: arrows, Page Up/Down, Home and End move between slides. */
   keysRef: React.RefObject<((key: string) => boolean) | null>;
@@ -81,7 +81,15 @@ export function FileViewerSlides({
 }: FileViewerSlidesProps) {
   const { doc, prompt, reopen } = usePdf(src, onError);
   if (!doc) return prompt ?? <div className="absolute inset-0">{loading}</div>;
-  return <Deck {...rest} doc={doc} onReopen={reopen} />;
+  return (
+    <Deck
+      // A new slide or new words open the deck afresh there; the document stays open.
+      key={`${rest.startAt ?? 0}:${rest.find ?? ""}`}
+      {...rest}
+      doc={doc}
+      onReopen={reopen}
+    />
+  );
 }
 
 /** The slide a key moves to; null for a key that doesn't move. */
@@ -130,6 +138,7 @@ function Deck({
   titles,
   notes,
   startAt,
+  find,
   zoomRef,
   findRef,
   keysRef,
@@ -145,6 +154,10 @@ function Deck({
   const [presenting, setPresenting] = React.useState(false);
   const [stageRef, { width }] = useSize();
   const narrow = width > 0 && width < STRIP_FROM;
+  // The words Find holds, carried to the other layout when the window crosses to it: words the
+  // reader typed go on there, and words they closed don't come back. The layout reads them when it
+  // mounts, so the words changing under it don't seed it again.
+  const [carried, setCarried] = React.useState<string | null>(find ?? null);
 
   React.useEffect(() => {
     if (narrow) return;
@@ -172,6 +185,8 @@ function Deck({
       name={name}
       counts="Slide"
       startAt={at + 1}
+      find={carried}
+      onFind={setCarried}
       zoomRef={zoomRef}
       findRef={findRef}
       onReopen={onReopen}
@@ -197,6 +212,8 @@ function Deck({
       notes={notes}
       at={at}
       onAt={setAt}
+      find={carried}
+      onFind={setCarried}
       zoomRef={zoomRef}
       findRef={findRef}
       onReopen={onReopen}
@@ -241,6 +258,8 @@ function SlideByside({
   notes,
   at,
   onAt,
+  find: seedWords,
+  onFind,
   zoomRef,
   findRef,
   onReopen,
@@ -252,6 +271,10 @@ function SlideByside({
   notes?: readonly string[];
   at: number;
   onAt: (index: number) => void;
+  /** Words Find opens with, on the slide it opens at. Read when it mounts. */
+  find?: string | null;
+  /** Called with the words Find holds, null when it is closed or empty. */
+  onFind?: (words: string | null) => void;
   zoomRef: FileViewerPdfProps["zoomRef"];
   findRef: FileViewerPdfProps["findRef"];
   onReopen: () => void;
@@ -261,7 +284,13 @@ function SlideByside({
   const count = pdf.numPages;
   const { zoom, step } = useStageZoom(zoomRef, ZOOM_STEPS);
   const [scrollerRef, room] = useSize();
-  const { find, byPage, match } = usePdfFind(pdf, () => at, findRef);
+  const { find, byPage, match } = usePdfFind(
+    pdf,
+    () => at,
+    findRef,
+    { words: seedWords, at },
+    onFind,
+  );
 
   // A find's match turns to its slide, then the slide brings the words into view.
   const matchAt = match?.at;
@@ -339,7 +368,7 @@ function SlideByside({
           </div>
         ) : null}
       </div>
-      <FileViewerFindBar find={find} stage={scrollerRef} />
+      <FileViewerFindBar find={find} stage={scrollerRef} unit="slide" />
       <StageActions>
         <FindAction find={find} />
       </StageActions>

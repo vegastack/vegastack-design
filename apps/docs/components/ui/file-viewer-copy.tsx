@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.226.0 sha256-BuQfVLzSTgABEvN1KA/TcQyNPYM2GXVYTa5g42+3pd8=
+// @vegastack file-viewer@0.226.0 sha256-fxKP0xR/n6vRBUj11vswJaqUstCpGb5as3rjLsdaqXs=
 
 "use client";
 
@@ -98,6 +98,12 @@ export interface FileViewerCopyProps {
   shape: FileCopyShape;
   /** The slide a deck opens at, from 0. @default undefined */
   startAt?: number | null;
+  /** The page a document's copy opens at, from 1. @default undefined */
+  page?: number | null;
+  /** The sheet a workbook's copy opens on, by name. @default undefined */
+  sheet?: string | null;
+  /** Words Find opens with, where the copy opens. @default undefined */
+  find?: string | null;
   /** The original, for "Download all". */
   downloadHref: string;
   /** The viewer's zoom command slot: +/−/0 on the keyboard call it. */
@@ -139,6 +145,9 @@ export function FileViewerCopy({
   name,
   shape,
   startAt,
+  page,
+  sheet,
+  find,
   downloadHref,
   zoomRef,
   findRef,
@@ -226,6 +235,7 @@ export function FileViewerCopy({
     findRef,
     onError: onPartError,
     loading,
+    find,
   };
   return (
     <React.Suspense fallback={loading}>
@@ -234,6 +244,7 @@ export function FileViewerCopy({
           key={asked}
           {...shared}
           source={grid}
+          sheet={sheet}
           downloadHref={downloadHref}
           keysRef={keysRef}
         />
@@ -252,6 +263,7 @@ export function FileViewerCopy({
           key={asked}
           {...shared}
           src={`${viewSrc}/${stem}.pdf`}
+          startAt={page}
           turns={false}
         />
       )}
