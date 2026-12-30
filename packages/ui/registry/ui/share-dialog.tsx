@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.226.0 sha256-1047TGZHAQKo61C2lDThg783r5KloTced/ot0agpmcc=
+// @vegastack share-dialog@0.226.0 sha256-3cy6Znrn3sRiif+RLLdv6Een3xfPGZO8p0LaWzEOAUM=
 
 "use client";
 
@@ -60,7 +60,13 @@ import type { Space, SpaceHint } from "@/components/ui/space-picker";
 import { IconGlyph } from "@/components/ui/icon-glyph";
 import { PlaceIcon } from "@/components/ui/place-icon";
 import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Tabs,
+  TabsContent,
+  TabsLabel,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Tooltip,
@@ -1465,7 +1471,7 @@ export function ShareDialog({
             >
               <TabsTrigger value="share">{labels.shareTab}</TabsTrigger>
               <TabsTrigger ref={publishTabRef} value="publish">
-                {labels.publishTab}
+                <TabsLabel text={labels.publishTab} />
                 {publicLink ? (
                   <GlobeIcon
                     aria-hidden

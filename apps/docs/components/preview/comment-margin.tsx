@@ -182,7 +182,6 @@ export function commentMarginBeside(): ReactNode {
             <PopoverTitle size="lg">Comments</PopoverTitle>
             <div className="shrink-0">
               <ScopeTabs
-                variant="pill"
                 defaultValue="open"
                 aria-label="Comments"
                 items={[

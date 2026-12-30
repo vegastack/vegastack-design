@@ -170,25 +170,25 @@ test("opens on the first tab that can be used, or `defaultTab`; one with nothing
   ];
   const screen = await render(<ChangeReview tabs={tabs} />);
   await expect
-    .element(screen.getByRole("tab", { name: "Changing · 0" }))
+    .element(screen.getByRole("tab", { name: /^Changing\s*0$/ }))
     .toHaveAttribute("aria-selected", "true");
   await expect
     .element(screen.getByRole("textbox", { name: "250 becomes" }))
     .toBeInTheDocument();
   await expect
-    .element(screen.getByRole("tab", { name: "New · 0" }))
+    .element(screen.getByRole("tab", { name: /^New\s*0$/ }))
     .toHaveAttribute("aria-disabled", "true");
   await screen.rerender(
     <ChangeReview key="default" tabs={tabs} defaultTab="unchanged" />,
   );
   await expect
-    .element(screen.getByRole("tab", { name: "Unchanged · 5" }))
+    .element(screen.getByRole("tab", { name: /^Unchanged\s*5$/ }))
     .toHaveAttribute("aria-selected", "true");
   await screen.rerender(
     <ChangeReview key="unusable" tabs={tabs} defaultTab="new" />,
   );
   await expect
-    .element(screen.getByRole("tab", { name: "Changing · 0" }))
+    .element(screen.getByRole("tab", { name: /^Changing\s*0$/ }))
     .toHaveAttribute("aria-selected", "true");
 });
 
@@ -210,7 +210,7 @@ test("the open tab stays open when a re-check changes the counts, even to nothin
     [1, 0],
   ] as const) {
     await screen.rerender(review(changing, left));
-    await expect.element(outdated).toHaveTextContent(`Outdated · ${left}`);
+    await expect.element(outdated).toHaveTextContent(`Outdated${left}`);
     await expect.element(outdated).toHaveAttribute("aria-selected", "true");
   }
   await expect
@@ -243,7 +243,7 @@ test("an answer that moves its row says where it went, and keeps the tab and the
     .element(screen.getByText("Moved to Outdated"))
     .toBeInTheDocument();
   await expect
-    .element(screen.getByRole("tab", { name: "Changing · 0" }))
+    .element(screen.getByRole("tab", { name: /^Changing\s*0$/ }))
     .toHaveAttribute("aria-selected", "true");
   expect(screen.container.contains(document.activeElement)).toBe(true);
 });

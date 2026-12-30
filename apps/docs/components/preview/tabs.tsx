@@ -19,6 +19,7 @@ import {
 import {
   Tabs,
   TabsContent,
+  TabsLabel,
   TabsList,
   TabsTrigger,
   tabsListVariants,
@@ -265,17 +266,23 @@ export function tabsCounts(): ReactNode {
   return (
     <Wrapper>
       <Tabs defaultValue="open">
-        <TabsList variant="line">
+        <TabsList>
           <TabsTrigger value="open">
-            Open
-            <span aria-hidden className="text-muted-foreground tabular-nums">
+            <TabsLabel text="Open" />
+            <span
+              aria-hidden
+              className="font-normal text-muted-foreground tabular-nums"
+            >
               12
             </span>
             <span className="sr-only">12 tasks</span>
           </TabsTrigger>
           <TabsTrigger value="review">
-            In review
-            <span aria-hidden className="text-muted-foreground tabular-nums">
+            <TabsLabel text="In review" />
+            <span
+              aria-hidden
+              className="font-normal text-muted-foreground tabular-nums"
+            >
               3
             </span>
             <span className="sr-only">3 tasks</span>
@@ -306,7 +313,7 @@ export function tabsMany(): ReactNode {
   return (
     <Wrapper>
       <Tabs defaultValue="advanced" className="w-full min-w-0">
-        <TabsList variant="line">
+        <TabsList>
           {MANY_TABS.map((label) => (
             <TabsTrigger key={label} value={label.toLowerCase()}>
               {label}
@@ -340,8 +347,7 @@ function LinkTabs(): ReactNode {
       >
         <div
           data-orientation="horizontal"
-          data-variant="line"
-          className={tabsListVariants({ variant: "line", overflow: "scroll" })}
+          className={tabsListVariants({ overflow: "scroll" })}
         >
           {ROUTES.map((route) => (
             <a
@@ -404,7 +410,7 @@ export function tabsVerticalResponsive(): ReactNode {
           orientation={wide ? "vertical" : "horizontal"}
           className="w-full gap-4"
         >
-          <TabsList variant="line" aria-label="Family settings">
+          <TabsList aria-label="Family settings">
             {SECTIONS.map((section) => (
               <TabsTrigger key={section} value={section}>
                 {section}
@@ -458,9 +464,8 @@ export function tabsRouteResponsive(): ReactNode {
         >
           <div
             data-orientation="vertical"
-            data-variant="line"
             // Full width, so every link spans the column and the counts line up at its end.
-            className={`${tabsListVariants({ variant: "line" })} w-full`}
+            className={`${tabsListVariants()} w-full`}
           >
             {LISTS.map((list) => (
               <a

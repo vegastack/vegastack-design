@@ -1,4 +1,4 @@
-// @vegastack inbox@0.226.0 sha256-JB+aCwbnIwlG+XmmxiPS8T+haku+RRFbioHgxpl3o9A=
+// @vegastack inbox@0.226.0 sha256-IFvqceIC+JzWY1a0Crgm5daSdAeozGtMCVe5xFVKmSs=
 
 "use client";
 
@@ -556,7 +556,6 @@ export function InboxFilters({
       {/* The one switcher, in place: it folds into one menu only when the tabs do not fit. */}
       <ScopeTabs
         mode="state"
-        variant="track"
         label={label}
         value={value}
         onValueChange={onValueChange}
