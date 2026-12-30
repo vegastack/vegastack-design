@@ -1,4 +1,4 @@
-// @vegastack signed-out-frame@0.231.8 sha256-Vl9SWSrcj07CG6YRVnTgB5aJrF0Xq8LyxNE4mX8I2HQ=
+// @vegastack signed-out-frame@0.231.8 sha256-KsU4rkKnrfSDIQIFlq43cE9Ovlei7BtE0MUOKzWr4Dc=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -24,7 +24,8 @@ it. Beside them one still ground holds the page's drawing and one line (`SignedO
 
 `SignedOutPanel` is what the page asks for: a title, one line and the form. No card: the frame is the
 surface. Every part keeps its room when it is empty, so a title stays at one height from the skeleton
-through each step.
+through each step. A quiet line about the page, not part of its task (how someone new gets in, whose
+account a step is for, where to change it later), is its `foot`, at the bottom of the column.
 
 Server-safe: a page or layout draws all of it on the server, and only what needs the browser is a
 client part (a step's title, which takes the focus; the form controls in the skeleton).
@@ -92,9 +93,11 @@ export function SignedOutFrame({
       </div>
       <main
         data-slot="signed-out-main"
-        className="col-start-1 row-start-2 px-6 pt-4 pb-[max(--spacing(10),env(safe-area-inset-bottom))] sm:px-8 lg:pt-[max(--spacing(4),14svh)]"
+        className="col-start-1 row-start-2 flex flex-col px-6 pt-4 pb-[max(--spacing(10),env(safe-area-inset-bottom))] sm:px-8 lg:pt-[max(--spacing(4),14svh)]"
       >
-        <div className="mx-auto w-full max-w-sm">{children}</div>
+        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col">
+          {children}
+        </div>
       </main>
     </div>
   );
@@ -167,9 +170,19 @@ export interface SignedOutPanelProps extends Omit<
    * @default false
    */
   step?: boolean;
+  /**
+   * One quiet line at the bottom of the column, after everything the page asks for: how someone new
+   * gets in ("New here? Ask your admin for an invite."), whose account a step is for ("Signing in as
+   * priya@halo.in"), where to change it later. Never an error or the page's next step.
+   * @default undefined
+   */
+  foot?: React.ReactNode;
 }
 
 const PANEL = "flex w-full flex-col gap-6";
+/** Under the form, at the column's foot: the panel grows to the column's height and the line takes the rest. */
+const FOOT =
+  "mt-auto text-sm/6 text-pretty wrap-anywhere text-muted-foreground";
 /** One title style on every page out here, a welcome included; the moment's line is the serif. */
 const TITLE = "text-page-title leading-9 wrap-anywhere outline-none";
 const LEAD = "-mb-3 flex min-h-8 items-end text-sm text-muted-foreground";
@@ -178,7 +191,7 @@ const LEAD = "-mb-3 flex min-h-8 items-end text-sm text-muted-foreground";
  * `SignedOutPanel` — a title, one line and the form, in `SignedOutFrame`.
  *
  * @example
- * <SignedOutPanel key="code" step title="Enter your code" description="Signing in as priya@halo.in">
+ * <SignedOutPanel key="code" step title="Enter your code" foot="Signing in as priya@halo.in">
  *   …
  * </SignedOutPanel>
  */
@@ -188,6 +201,7 @@ export function SignedOutPanel({
   notice,
   lead,
   step = false,
+  foot,
   className,
   children,
   ...props
@@ -199,6 +213,7 @@ export function SignedOutPanel({
       aria-labelledby={titleId}
       className={cn(
         PANEL,
+        foot != null && "flex-1",
         step && "motion-enter-up [--motion-travel:2]",
         className,
       )}
@@ -222,6 +237,11 @@ export function SignedOutPanel({
         )}
       </div>
       {children}
+      {foot != null ? (
+        <p data-slot="signed-out-panel-foot" className={FOOT}>
+          {foot}
+        </p>
+      ) : null}
     </section>
   );
 }
