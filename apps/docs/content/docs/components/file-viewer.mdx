@@ -236,8 +236,9 @@ the whole file; <kbd>↓</kbd> or <kbd>Enter</kbd> goes on, <kbd>↑</kbd> or <k
 When the page or slide doesn't hold the words (a scan, a file changed since it
 was read), the file stays there and Find says "No matches on this page"; the
 arrows still go to the matches elsewhere. On a touch screen the words don't open
-the keyboard. New words or a new place for the open file find again; another
-file opens without them unless it has its own.
+the keyboard. With `find` but no `page` or `slide`, the file opens on its first
+match. New words or a new place for the open file find again; another file opens
+without them unless it has its own.
 
 Find matches by words, as the app's search does: a word matches the words that start with it
 ("lift" finds "Lifts"), and several words match where they stand together, over a line end or a
@@ -558,7 +559,7 @@ closes.
 | `slide`        | `number \| null`                                                  | A deck opens scrolled to this slide (0-based), and Present starts there.                                                                                                                                                                |
 | `page`         | `number \| null`                                                  | A PDF or a document's copy opens at this page (from 1), in place on its first frame; past the end, at the last.                                                                                                                         |
 | `sheet`        | `string \| null`                                                  | A workbook opens on this sheet, by name in any case; an unknown name opens as usual.                                                                                                                                                    |
-| `find`         | `string \| null`                                                  | Find opens with these words on their first match at or after the opening page, slide or sheet; a page or slide without them stays put.                                                                                                  |
+| `find`         | `string \| null`                                                  | Find opens with these words on their first match at or after the opening page, slide or sheet; a page or slide asked for without them stays put; with no page or slide, the first match.                                                |
 
 ### FileViewerPreview
 

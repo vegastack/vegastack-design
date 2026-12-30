@@ -705,9 +705,22 @@ const FOUND: FileViewerItem[] = [
   },
   { ...OFFICE[1]!, id: "found-schedule", sheet: "by zone", find: "lift lobby" },
   { ...OFFICE[0]!, id: "found-deck", slide: 1, find: "dimmed after" },
+  // Words without a place: the file opens on their first match.
+  {
+    id: "found-anywhere",
+    name: "Supply agreement.pdf",
+    contentType: "application/pdf",
+    size: 87_765,
+    pdfSrc: "/preview/supply-agreement.pdf",
+    downloadHref: "/preview/supply-agreement.pdf",
+    find: "lift size",
+  },
 ];
 
-/** Opened at the words: the page, sheet or slide search found them on, with Find on the first. */
+/**
+ * Opened at the words: the page, sheet or slide search found them on, with Find on the first; with
+ * no place, the first match in the file.
+ */
 export function fileViewerFound(): ReactNode {
   const viewer = useViewer();
   return (
@@ -726,7 +739,7 @@ export function fileViewerFound(): ReactNode {
                 ? `, sheet ${item.sheet}`
                 : item.slide !== undefined && item.slide !== null
                   ? `, slide ${item.slide + 1}`
-                  : ""}
+                  : ", first match"}
           </Button>
         ))}
       </div>

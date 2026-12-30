@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.226.0 sha256-fxKP0xR/n6vRBUj11vswJaqUstCpGb5as3rjLsdaqXs=
+// @vegastack file-viewer@0.226.0 sha256-QA6TNDoxqwdFPN/G3JBK2uMnS3NAZvmsxSvjh99NmvY=
 
 "use client";
 
@@ -168,7 +168,8 @@ export type FileViewerItem = {
    * Words Find opens with, where the host's search found them: on their first match at or after
    * the page, slide or sheet the file opens at (PDFs, Office copies, sheets, text and code). When
    * the page or slide it opens at doesn't hold them (a scan, a file changed since it was read),
-   * the file stays there and Find says so. New words for the open file find again; another file
+   * the file stays there and Find says so; with no `page` or `slide` it opens on the first
+   * match. New words for the open file find again; another file
    * opens without them unless it has its own.
    * @default undefined
    */

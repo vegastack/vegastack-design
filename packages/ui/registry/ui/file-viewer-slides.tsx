@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.226.0 sha256-fxKP0xR/n6vRBUj11vswJaqUstCpGb5as3rjLsdaqXs=
+// @vegastack file-viewer@0.226.0 sha256-QA6TNDoxqwdFPN/G3JBK2uMnS3NAZvmsxSvjh99NmvY=
 
 "use client";
 
@@ -151,6 +151,9 @@ function Deck({
   const [at, setAt] = React.useState(() =>
     Math.max(0, Math.min(count - 1, startAt ?? 0)),
   );
+  // Words opened on a slide the host asked for stay on it; without one they go to their first
+  // match. Read once: words carried to the other layout go on from the slide the reader is on.
+  const [hold] = React.useState(startAt != null);
   const [presenting, setPresenting] = React.useState(false);
   const [stageRef, { width }] = useSize();
   const narrow = width > 0 && width < STRIP_FROM;
@@ -185,6 +188,7 @@ function Deck({
       name={name}
       counts="Slide"
       startAt={at + 1}
+      hold={hold}
       find={carried}
       onFind={setCarried}
       zoomRef={zoomRef}
@@ -212,6 +216,7 @@ function Deck({
       notes={notes}
       at={at}
       onAt={setAt}
+      hold={hold}
       find={carried}
       onFind={setCarried}
       zoomRef={zoomRef}
@@ -258,6 +263,7 @@ function SlideByside({
   notes,
   at,
   onAt,
+  hold,
   find: seedWords,
   onFind,
   zoomRef,
@@ -271,6 +277,8 @@ function SlideByside({
   notes?: readonly string[];
   at: number;
   onAt: (index: number) => void;
+  /** Whether `find` stays on the slide it opens at, or goes to its first match from there. */
+  hold: boolean;
   /** Words Find opens with, on the slide it opens at. Read when it mounts. */
   find?: string | null;
   /** Called with the words Find holds, null when it is closed or empty. */
@@ -288,7 +296,7 @@ function SlideByside({
     pdf,
     () => at,
     findRef,
-    { words: seedWords, at },
+    { words: seedWords, at: hold ? at : null },
     onFind,
   );
 

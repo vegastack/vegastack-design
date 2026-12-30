@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.226.0 sha256-fxKP0xR/n6vRBUj11vswJaqUstCpGb5as3rjLsdaqXs=
+// @vegastack file-viewer@0.226.0 sha256-QA6TNDoxqwdFPN/G3JBK2uMnS3NAZvmsxSvjh99NmvY=
 
 "use client";
 
@@ -435,6 +435,8 @@ export function FileViewerPdf({
       doc={doc}
       name={name}
       startAt={startAt ?? 1}
+      // Words without a page go to their first match; with one, they stay on it.
+      hold={startAt != null}
       find={find}
       zoomRef={zoomRef}
       findRef={findRef}
@@ -456,6 +458,7 @@ export function PdfPages({
   name,
   counts = "Page",
   startAt: askedAt = 1,
+  hold = true,
   find: seedWords,
   onFind,
   zoomRef,
@@ -471,6 +474,12 @@ export function PdfPages({
   counts?: "Page" | "Slide";
   /** The page it opens at, from 1; past the end, the last. Read when it mounts. */
   startAt?: number;
+  /**
+   * Whether `find` stays on the page it opens at: a page asked for by the host is where its words
+   * are, so a page without them says so. Without one, Find goes to the first match from there.
+   * @default true
+   */
+  hold?: boolean;
   /** Words Find opens with, on the page it opens at. Read when it mounts. */
   find?: string | null;
   /** Called with the words Find holds, null when it is closed or empty. */
@@ -628,7 +637,7 @@ export function PdfPages({
     pdf,
     () => page - 1,
     findRef,
-    { words: seedWords, at: startAt - 1 },
+    { words: seedWords, at: hold ? startAt - 1 : null },
     onFind,
   );
 
