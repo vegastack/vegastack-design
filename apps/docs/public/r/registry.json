@@ -28453,7 +28453,7 @@
         "whenToUse": "Signing in, a new password, two-factor setup, connecting an app, a link that stopped, an unsubscribe.",
         "whenNotToUse": "Any page inside the app (Shell), a page that is missing or closed there (Empty with its sketch).",
         "version": "0.231.8",
-        "integrity": "sha256-R3Kuqgf4Q1jCDfuU2PUTYWwX6p1jhqYxPrX1xCfV264="
+        "integrity": "sha256-KsU4rkKnrfSDIQIFlq43cE9Ovlei7BtE0MUOKzWr4Dc="
       }
     },
     {

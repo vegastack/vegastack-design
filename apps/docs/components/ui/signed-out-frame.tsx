@@ -1,4 +1,4 @@
-// @vegastack signed-out-frame@0.231.8 sha256-R3Kuqgf4Q1jCDfuU2PUTYWwX6p1jhqYxPrX1xCfV264=
+// @vegastack signed-out-frame@0.231.8 sha256-KsU4rkKnrfSDIQIFlq43cE9Ovlei7BtE0MUOKzWr4Dc=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -231,9 +231,7 @@ export function SignedOutPanel({
           </h1>
         )}
         {notice ?? (
-          // One line's room even when empty, as the skeleton keeps it: a page without a line
-          // starts its form where the next step's does.
-          <div className="min-h-6 text-sm/6 text-pretty wrap-anywhere text-muted-foreground">
+          <div className="text-sm/6 text-pretty wrap-anywhere text-muted-foreground">
             {description}
           </div>
         )}
