@@ -2280,7 +2280,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.234.0",
-        "integrity": "sha256-WvvHcKPqLb6b4vctRY5eXjZbYs5flZylGNwGptm8VWo="
+        "integrity": "sha256-vZ57C/lLFWN62TUbfZ9iSQEHcV0RovS755N3eZrklKA="
       }
     },
     {
@@ -2842,7 +2842,7 @@
         "whenToUse": "The filters a ListToolbar's Filter tool opens: facets, applied chips, the AI note.",
         "whenNotToUse": "A single search box, or a condition builder (FilterBuilder in a dialog).",
         "version": "0.234.0",
-        "integrity": "sha256-s+ak4BCWLOA5UpWx7cvKtNW0jR5DBORiH8SOGf4tFqk="
+        "integrity": "sha256-e3cIabEkmo9gHgEzwqpscaagmG40SnpIy3KB5DVXlSM="
       }
     },
     {
@@ -4645,7 +4645,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.234.0",
-        "integrity": "sha256-c0GlDUQ4kzIKSyCMvcJVWRznmTi/m+sJtpj8fubGT5U="
+        "integrity": "sha256-GkVgFfenuaHYtO3hR1DHTSO6LVTw75wlgO7pNbEg/M0="
       }
     },
     {

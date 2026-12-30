@@ -7,6 +7,7 @@ import {
   Building2,
   ChevronDown,
   CircleDot,
+  DollarSign,
   Hash,
   ListChecks,
   ListFilter,
@@ -1427,6 +1428,46 @@ export function dataGridLinkedFields(): ReactNode {
           )
         }
       />
+    </Wrapper>
+  );
+}
+
+/** A sorted "Amount" at 140px and at 106px: wide, its icon, the whole name and the arrow; narrow,
+ *  the arrow takes the icon's place and the name stays whole. */
+export function dataGridSortedNarrow(): ReactNode {
+  const [sort, setSort] = useState<DataGridSort[]>([
+    { key: "amount", direction: "desc" },
+  ]);
+  const grid = (width: number) => (
+    <DataGrid<Deal>
+      page
+      columnPicker={false}
+      rowHeight="short"
+      headerAlign="start"
+      aria-label={`Deals, Amount at ${width}px`}
+      columns={[
+        { key: "name", header: "Name", icon: <Type />, width: 180 },
+        {
+          key: "amount",
+          header: "Amount",
+          icon: <DollarSign />,
+          numeric: true,
+          sortable: true,
+          width,
+          headerMenu: <DropdownMenuItem>Hide</DropdownMenuItem>,
+          render: (deal) => money(deal.amount),
+        },
+      ]}
+      data={DEALS.slice(0, 3)}
+      getRowId={(deal) => deal.id}
+      sort={sort}
+      onSortChange={setSort}
+    />
+  );
+  return (
+    <Wrapper className="flex-col items-stretch gap-4 p-0">
+      {grid(140)}
+      {grid(106)}
     </Wrapper>
   );
 }

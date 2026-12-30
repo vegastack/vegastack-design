@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.234.0 sha256-s+ak4BCWLOA5UpWx7cvKtNW0jR5DBORiH8SOGf4tFqk=
+// @vegastack filter-row@0.234.0 sha256-e3cIabEkmo9gHgEzwqpscaagmG40SnpIy3KB5DVXlSM=
 
 "use client";
 
@@ -1328,11 +1328,11 @@ export function FilterChip({
         // Never wider than its row: a long value ends in "…" inside the chip and the × always
         // shows, on a phone's sliding row too.
         "max-w-[min(var(--container-xs),100%)] rounded-capsule [&_[data-slot=chip-remove]]:rounded-capsule",
-        // On the row a set chip is the soft fill alone, no outline; open, it takes the selected
-        // fill the row's other triggers take ("+N", an unset facet).
+        // On the row a set chip is the soft fill alone, no outline; open, the selected layer over
+        // it, as an open Button's (`aria-expanded:layer-selected`).
         inRow &&
           !unset &&
-          "border-transparent has-aria-expanded:bg-state-selected",
+          "border-transparent has-aria-expanded:layer-selected",
         unset &&
           "border border-dashed border-border bg-transparent text-muted-foreground hover:border-transparent state-layer has-aria-expanded:border-transparent has-aria-expanded:bg-state-selected",
         className,

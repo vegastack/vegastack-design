@@ -584,6 +584,13 @@ to the end unless the column sets its own `align`, and its digits line up in `ta
 regular font. `icon` puts the field's type glyph before the header label. `iconEnd` puts one after it, for
 where the values come from: a field shown from a linked table wears that table's icon there. A long
 name is cut before it.
+In a narrow column the type icon gives way first, before the name is cut; a sorted column's arrow
+then takes the icon's place before the name, so the name keeps its room.
+
+<ComponentPreview
+  name="dataGridSortedNarrow"
+  file="components/preview/data-grid.tsx"
+/>
 
 <ApiTable
   path="../../packages/ui/registry/ui/data-grid.tsx"

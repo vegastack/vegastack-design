@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.234.0 sha256-c0GlDUQ4kzIKSyCMvcJVWRznmTi/m+sJtpj8fubGT5U=
+// @vegastack filter-builder@0.234.0 sha256-GkVgFfenuaHYtO3hR1DHTSO6LVTw75wlgO7pNbEg/M0=
 
 "use client";
 
@@ -2028,6 +2028,9 @@ export function FilterBuilder<V = unknown>({
       // A host that searches the fields itself starts from no words next time, as the page does.
       if (from === "field" && fieldPicker === "searchable")
         fieldPickerProps?.onSearchChange?.("");
+      // Back from the Value page is leaving the value, as moving out of it is on the wide row:
+      // left empty, the condition's page reads "Value required".
+      if (from === "value") markTouched(`${path.join("-")}-`);
       setEditStep(null);
       if (from) armFocus(editRowId(path, from));
     };
