@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.231.8 sha256-UNWF9v/syHULG7Oq1TJbJms5tHYDHqTmO0VsIvWnfjw=
+// @vegastack list-toolbar@0.234.0 sha256-dPAu7taq6cduXF/rNqoOGwCCThE2yN51TNrRpZ1XiiE=
 
 "use client";
 
@@ -39,6 +39,7 @@ import {
   Drawer,
   DrawerAction,
   DrawerBack,
+  DrawerCheck,
   DrawerBody,
   DrawerClose,
   DrawerContent,
@@ -847,6 +848,15 @@ export function ListToolbarSheetClear({
   );
 }
 
+/** The words in a node: a label's text, however it is wrapped. */
+function textOf(node: React.ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("").trim();
+  if (React.isValidElement<{ children?: React.ReactNode }>(node))
+    return textOf(node.props.children).trim();
+  return "";
+}
+
 /**
  * The filter row's Clear, handed by `ListToolbar` to its Filter sheet's head on a phone: the row
  * then draws none of its own.
@@ -859,17 +869,20 @@ const ListToolbarFilterClearContext = React.createContext<{
 /**
  * A page's "Done" in a phone sheet's head: closes the sheet. The one Done every drilled-in page
  * puts at the head's end (a `ListToolbarDrillHeader`'s `sheetAction`), so a field's page reads
- * "‹ Status · Done" whichever part drew it.
+ * "‹ Status · ✓" whichever part drew it: the sheet's green `DrawerCheck`, named by its words.
  *
  * @example
  * <ListToolbarDrillHeader title="Status" onBack={back} sheetAction={<ListToolbarSheetDone />} />
  */
 export function ListToolbarSheetDone({
   children = "Done",
+  label: name,
   onDone,
 }: {
-  /** @default "Done" */
+  /** Its words, the ✓'s accessible name. @default "Done" */
   children?: React.ReactNode;
+  /** The ✓'s accessible name where `children` is more than words. @default the text of `children` */
+  label?: string;
   /**
    * Finishes this page instead of closing the sheet: a page drilled into from another (a
    * condition's value inside Advanced filter) goes back to the page it came from, whose Done
@@ -878,29 +891,19 @@ export function ListToolbarSheetDone({
    */
   onDone?: () => void;
 }) {
+  const label = name ?? (textOf(children) || "Done");
   if (onDone)
     return (
-      <Button
-        variant="ghost"
+      <DrawerCheck
+        label={label}
         data-slot="list-toolbar-sheet-done"
-        className="font-medium"
         onClick={onDone}
-      >
-        {children}
-      </Button>
+      />
     );
   return (
     <DrawerClose
-      render={
-        <Button
-          variant="ghost"
-          data-slot="list-toolbar-sheet-done"
-          className="font-medium"
-        />
-      }
-    >
-      {children}
-    </DrawerClose>
+      render={<DrawerCheck label={label} data-slot="list-toolbar-sheet-done" />}
+    />
   );
 }
 
@@ -918,7 +921,7 @@ function ListToolbarSheetHeader({
     <DrawerHeader
       data-slot="list-toolbar-sheet-header"
       // The ‹ takes the ×'s place and room, so the title stays centred.
-      className={cn("pb-2", head?.onBack && "[--start:3.25rem]")}
+      className="pb-2"
     >
       {head?.onBack ? (
         <DrawerBack
@@ -933,7 +936,7 @@ function ListToolbarSheetHeader({
         ref={endRef}
         // Keeps DrawerAction's own slot, which puts it in the head's end column.
         data-sheet-end=""
-        className="empty:hidden [&_button]:h-11 [&_button]:px-2.5"
+        className="empty:hidden"
       />
     </DrawerHeader>
   );

@@ -55,7 +55,7 @@ export function responsiveDialog(): ReactNode {
             <ResponsiveDialogHeader>
               <ResponsiveDialogTitle>Members · Product</ResponsiveDialogTitle>
               <ResponsiveDialogDescription>
-                Below 768px this opens as a bottom sheet, from 768px up as a
+                Below 640px this opens as a bottom sheet, from 640px up as a
                 dialog; the form holds while it is open.
               </ResponsiveDialogDescription>
             </ResponsiveDialogHeader>

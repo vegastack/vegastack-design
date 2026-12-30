@@ -1,4 +1,4 @@
-// @vegastack record-header@0.231.8 sha256-YurmR4aQ9OwQHcRWeSQX0ev7lqlaciT5o+EJ/regARo=
+// @vegastack record-header@0.234.0 sha256-IJrxz9vvA5Eez34x2HnhwtKqKR2BzLe0YxXrqlUbYbo=
 
 "use client";
 

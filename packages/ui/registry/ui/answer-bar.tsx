@@ -1,4 +1,4 @@
-// @vegastack answer-bar@0.231.8 sha256-vQEPLak7CYK+SERlgiO0jQzmxlOehY31Vnm0Ik1zirM=
+// @vegastack answer-bar@0.234.0 sha256-x9MAxFqIFL9veqb2EEa0ZQGS2MQTA+aswX2G/T8FEU4=
 
 "use client";
 

@@ -23,7 +23,7 @@ export function confirmDialog(): ReactNode {
           }
           verb="Delete"
           name="Q3 plan"
-          description="It moves to Trash for 30 days, then it's gone for good."
+          description="It moves to Trash for 30 days, then it’s gone for good."
           destructive
           onConfirm={() => wait(1200)}
         />

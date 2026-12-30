@@ -1,4 +1,4 @@
-// @vegastack alert-dialog@0.231.8 sha256-XJRx7LKvn03+O2hLeh2AfF9LlWu1Qx3t5t8QXMLOoSA=
+// @vegastack alert-dialog@0.234.0 sha256-WDl+qor6nCMKmEfBHORTXhoQeH6a7OHC5/hQagt5qhQ=
 
 "use client";
 
@@ -24,7 +24,8 @@ import { Button } from "@/components/ui/button";
  * keyboard too, which the popup sits on.
  *
  * Below 640px it is the phone app's sheet: inset from the screen's edges with a grabber, its title
- * on the left and full-width capsules, 52px for the action and 48px for the way out in grey.
+ * and message centred (it has no × to stand beside) and full-width capsules, 52px for the action
+ * and 48px for the way out in grey.
  */
 const alertDialogSheet = {
   // A phone's sheet leaves a strip of the page above it, unless the phone lies on its side.
@@ -32,7 +33,8 @@ const alertDialogSheet = {
     "flex max-h-[calc(100dvh-2rem-var(--drawer-keyboard-inset,0px))] flex-col gap-4 overflow-y-auto sm:top-[calc(50%-var(--drawer-keyboard-inset,0px)/2)] max-sm:inset-x-2 max-sm:bottom-[calc(--spacing(2)+var(--drawer-keyboard-inset,0px))] max-sm:mx-auto max-sm:max-h-[min(calc(100dvh-4rem),calc(100dvh-1rem-var(--drawer-keyboard-inset,0px)))] max-sm:[@media(max-height:24rem)]:max-h-[calc(100dvh-1rem-var(--drawer-keyboard-inset,0px))] max-sm:gap-3 max-sm:rounded-overlay max-sm:border max-sm:border-popover-border max-sm:px-5 max-sm:pt-7 max-sm:pb-[calc(--spacing(5)+env(safe-area-inset-bottom))] max-sm:shadow-lg max-sm:[--corner-overlay:2.125rem]",
   title: "max-sm:text-xl max-sm:font-semibold",
   /** The header while nothing else can scroll: its description gives way, never its title. */
-  header: "grid-rows-[auto_minmax(0,1fr)] transition-none",
+  header:
+    "grid-rows-[auto_minmax(0,1fr)] transition-none max-sm:place-items-center max-sm:text-center",
   // The way out is a step lower and grey, whatever variant it wears on the desktop.
   footer:
     "shrink-0 max-sm:gap-2.5 max-sm:pt-1 max-sm:[&>:is(button,a)]:h-auto max-sm:[&>:is(button,a)]:min-h-13 max-sm:[&>:is(button,a)]:w-full max-sm:[&>:is(button,a)]:rounded-capsule max-sm:[&>:is(button,a)]:px-4 max-sm:[&>:is(button,a)]:py-1.5 max-sm:[&>:is(button,a)]:text-base max-sm:[&>:is(button,a)]:font-semibold max-sm:[&>:is(button,a)]:whitespace-normal max-sm:[&>button[data-slot$=-cancel]]:min-h-12 max-sm:[&>button[data-slot$=-cancel]]:border-transparent max-sm:[&>button[data-slot$=-cancel]]:bg-secondary max-sm:[&>button[data-slot$=-cancel]]:text-secondary-foreground max-sm:[&>button[data-slot$=-cancel]]:shadow-none",

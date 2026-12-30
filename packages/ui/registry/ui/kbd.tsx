@@ -1,4 +1,4 @@
-// @vegastack kbd@0.231.8 sha256-1md3DR/kTIm70F1qPVEOuIFUjTz52azlFMObEddC2cg=
+// @vegastack kbd@0.234.0 sha256-pA8BsYu3YHzieqwnk4XcTDLZgJEQreoO3Wcje8ce7gc=
 
 import { cn } from "@vegastack/design";
 

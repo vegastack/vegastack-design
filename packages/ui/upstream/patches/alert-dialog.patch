@@ -3,7 +3,8 @@
 # hunks:
 #   OVL-33 (the phone app's sheet, design `PSheet`; 23-12-2026): below 640px the popup is
 #     `alertDialogSheet`, inset from the edges with the sheet's corner and `AlertDialogGrabber`,
-#     its title on the left and its buttons full-width capsules (52px the action, 48px Cancel in
+#     its title and message centred (amended 30-12-2026, the sheet header sizes: it has no × to
+#     stand beside) and its buttons full-width capsules (52px the action, 48px Cancel in
 #     grey), where upstream centres it at every width. The popup takes `children` to draw the
 #     grabber above them. `ConfirmDialog` shares both. At every width the popup is a flex column no
 #     taller than the screen (upstream: a grid with no limit): `AlertDialogBody`, put around what
@@ -50,10 +51,10 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/alert-dialog.tsx b/alert-dialog.tsx
-index a3d2ec0..554b73e 100644
+index a3d2ec0..f45234a 100644
 --- a/alert-dialog.tsx
 +++ b/alert-dialog.tsx
-@@ -1,25 +1,117 @@
+@@ -1,25 +1,119 @@
 -"use client"
 +"use client";
  
@@ -83,7 +84,8 @@ index a3d2ec0..554b73e 100644
 + * keyboard too, which the popup sits on.
 + *
 + * Below 640px it is the phone app's sheet: inset from the screen's edges with a grabber, its title
-+ * on the left and full-width capsules, 52px for the action and 48px for the way out in grey.
++ * and message centred (it has no × to stand beside) and full-width capsules, 52px for the action
++ * and 48px for the way out in grey.
 + */
 +const alertDialogSheet = {
 +  // A phone's sheet leaves a strip of the page above it, unless the phone lies on its side.
@@ -91,7 +93,8 @@ index a3d2ec0..554b73e 100644
 +    "flex max-h-[calc(100dvh-2rem-var(--drawer-keyboard-inset,0px))] flex-col gap-4 overflow-y-auto sm:top-[calc(50%-var(--drawer-keyboard-inset,0px)/2)] max-sm:inset-x-2 max-sm:bottom-[calc(--spacing(2)+var(--drawer-keyboard-inset,0px))] max-sm:mx-auto max-sm:max-h-[min(calc(100dvh-4rem),calc(100dvh-1rem-var(--drawer-keyboard-inset,0px)))] max-sm:[@media(max-height:24rem)]:max-h-[calc(100dvh-1rem-var(--drawer-keyboard-inset,0px))] max-sm:gap-3 max-sm:rounded-overlay max-sm:border max-sm:border-popover-border max-sm:px-5 max-sm:pt-7 max-sm:pb-[calc(--spacing(5)+env(safe-area-inset-bottom))] max-sm:shadow-lg max-sm:[--corner-overlay:2.125rem]",
 +  title: "max-sm:text-xl max-sm:font-semibold",
 +  /** The header while nothing else can scroll: its description gives way, never its title. */
-+  header: "grid-rows-[auto_minmax(0,1fr)] transition-none",
++  header:
++    "grid-rows-[auto_minmax(0,1fr)] transition-none max-sm:place-items-center max-sm:text-center",
 +  // The way out is a step lower and grey, whatever variant it wears on the desktop.
 +  footer:
 +    "shrink-0 max-sm:gap-2.5 max-sm:pt-1 max-sm:[&>:is(button,a)]:h-auto max-sm:[&>:is(button,a)]:min-h-13 max-sm:[&>:is(button,a)]:w-full max-sm:[&>:is(button,a)]:rounded-capsule max-sm:[&>:is(button,a)]:px-4 max-sm:[&>:is(button,a)]:py-1.5 max-sm:[&>:is(button,a)]:text-base max-sm:[&>:is(button,a)]:font-semibold max-sm:[&>:is(button,a)]:whitespace-normal max-sm:[&>button[data-slot$=-cancel]]:min-h-12 max-sm:[&>button[data-slot$=-cancel]]:border-transparent max-sm:[&>button[data-slot$=-cancel]]:bg-secondary max-sm:[&>button[data-slot$=-cancel]]:text-secondary-foreground max-sm:[&>button[data-slot$=-cancel]]:shadow-none",
@@ -181,7 +184,7 @@ index a3d2ec0..554b73e 100644
  }
  
  function AlertDialogOverlay({
-@@ -28,37 +120,249 @@ function AlertDialogOverlay({
+@@ -28,37 +122,249 @@ function AlertDialogOverlay({
  }: AlertDialogPrimitive.Backdrop.Props) {
    return (
      <AlertDialogPrimitive.Backdrop
@@ -444,7 +447,7 @@ index a3d2ec0..554b73e 100644
  }
  
  function AlertDialogHeader({
-@@ -69,12 +373,51 @@ function AlertDialogHeader({
+@@ -69,12 +375,51 @@ function AlertDialogHeader({
      <div
        data-slot="alert-dialog-header"
        className={cn(
@@ -499,7 +502,7 @@ index a3d2ec0..554b73e 100644
  }
  
  function AlertDialogFooter({
-@@ -85,12 +428,13 @@ function AlertDialogFooter({
+@@ -85,12 +430,13 @@ function AlertDialogFooter({
      <div
        data-slot="alert-dialog-footer"
        className={cn(
@@ -516,7 +519,7 @@ index a3d2ec0..554b73e 100644
  }
  
  function AlertDialogMedia({
-@@ -101,12 +445,12 @@ function AlertDialogMedia({
+@@ -101,12 +447,12 @@ function AlertDialogMedia({
      <div
        data-slot="alert-dialog-media"
        className={cn(
@@ -532,7 +535,7 @@ index a3d2ec0..554b73e 100644
  }
  
  function AlertDialogTitle({
-@@ -118,27 +462,37 @@ function AlertDialogTitle({
+@@ -118,27 +464,37 @@ function AlertDialogTitle({
        data-slot="alert-dialog-title"
        className={cn(
          "font-heading text-base font-medium sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2",
@@ -574,7 +577,7 @@ index a3d2ec0..554b73e 100644
  }
  
  function AlertDialogAction({
-@@ -151,12 +505,12 @@ function AlertDialogAction({
+@@ -151,12 +507,12 @@ function AlertDialogAction({
        className={cn(className)}
        {...props}
      />
@@ -589,7 +592,7 @@ index a3d2ec0..554b73e 100644
    size = "default",
    ...props
  }: AlertDialogPrimitive.Close.Props &
-@@ -168,20 +522,25 @@ function AlertDialogCancel({
+@@ -168,20 +524,25 @@ function AlertDialogCancel({
        render={<Button variant={variant} size={size} />}
        {...props}
      />

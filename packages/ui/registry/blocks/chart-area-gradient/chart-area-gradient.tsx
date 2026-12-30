@@ -1,4 +1,4 @@
-// @vegastack chart-area-gradient@0.231.8 sha256-keKpF4NL1wfnklWaoF6ToVjudXZyxBVhaOQtv3x2WsI=
+// @vegastack chart-area-gradient@0.234.0 sha256-A6wtATWXOJwPgg4tMVIjmDuK+kXp3HArOTqgcwmwD4M=
 
 "use client";
 

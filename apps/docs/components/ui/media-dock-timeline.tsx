@@ -1,4 +1,4 @@
-// @vegastack media-dock@0.231.8 sha256-bnTvpZjyk3UUpr26g999Ft7BBrd9eCWOOI1A/3qwXFE=
+// @vegastack media-dock@0.234.0 sha256-sFo1/0J7c0tAs41XL/NvuR6aRHbUjssCwigTU2w6NSQ=
 
 "use client";
 
@@ -36,6 +36,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useAnnouncer } from "@/components/ui/use-announcer";
+import { waveformScale } from "@/components/ui/media-player-controls";
 
 /* ---
 MediaDockTimeline: the clip editor's timeline (DS-3.4). It is its own file because a page that only
@@ -1518,11 +1519,26 @@ const Waveform = React.memo(function Waveform({
   scroll: number;
   width: number;
 }) {
-  const loudest = React.useMemo(() => {
-    let max = 0;
-    for (const peak of peaks ?? []) if (peak > max) max = peak;
-    return max;
-  }, [peaks]);
+  // One scale per zoom (CMT-6's p10–p95 of the bars' own averages, as the player's bars are),
+  // over the whole recording, so a scroll never re-scales.
+  const levelHeight = React.useMemo(() => {
+    if (!scale || !peaks?.length) return waveformScale([]);
+    const last = duration * scale;
+    const per = peaks.length / last;
+    const averages: number[] = [];
+    for (let px = 0; px + 2 <= last; px += BAR_PITCH_PX) {
+      const from = Math.floor(px * per);
+      const to = Math.max(from + 1, Math.floor((px + BAR_PITCH_PX) * per));
+      let sum = 0;
+      let n = 0;
+      for (let i = from; i < to && i < peaks.length; i += 1) {
+        sum += peaks[i]!;
+        n += 1;
+      }
+      if (n > 0) averages.push(sum / n);
+    }
+    return waveformScale(averages);
+  }, [duration, peaks, scale]);
   const path = React.useMemo(() => {
     if (!scale) return "";
     const last = duration * scale;
@@ -1537,10 +1553,14 @@ const Waveform = React.memo(function Waveform({
         const per = peaks.length / last;
         const from = Math.floor(px * per);
         const to = Math.max(from + 1, Math.floor((px + BAR_PITCH_PX) * per));
-        let max = 0;
-        for (let i = from; i < to && i < peaks.length; i += 1)
-          if (peaks[i]! > max) max = peaks[i]!;
-        level = Math.max(QUIET_LEVEL, loudest > 0 ? max / loudest : 0);
+        // The slice's average loudness, as the player's bars draw it.
+        let sum = 0;
+        let n = 0;
+        for (let i = from; i < to && i < peaks.length; i += 1) {
+          sum += peaks[i]!;
+          n += 1;
+        }
+        level = Math.max(QUIET_LEVEL, n > 0 ? levelHeight(sum / n) : 0);
       }
       // Round caps add a pixel at each end.
       const height = Math.max(0.1, level * WAVE_PX - 2);
@@ -1548,7 +1568,7 @@ const Waveform = React.memo(function Waveform({
       d += `M${(px + 1 - scroll).toFixed(1)} ${top.toFixed(1)}v${height.toFixed(1)}`;
     }
     return d;
-  }, [duration, loudest, peaks, scale, scroll, width]);
+  }, [duration, levelHeight, peaks, scale, scroll, width]);
   return (
     <svg
       aria-hidden="true"

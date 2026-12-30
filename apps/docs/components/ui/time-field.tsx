@@ -1,4 +1,4 @@
-// @vegastack time-field@0.231.8 sha256-4tFE3ToTsRiI41m7+uII3o7aYeJh6ZyqE7V+b8BJmls=
+// @vegastack time-field@0.234.0 sha256-KeDjyO3+VvVV7yPFXrHoB2n4tUYXeKXUBZtOBY1TyEU=
 
 "use client";
 
