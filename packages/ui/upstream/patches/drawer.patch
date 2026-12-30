@@ -91,7 +91,7 @@
 #     save runs (`HELD_CLOSE` of `use-modal-inert`): `aria-disabled`, no press, the focus kept.
 #   FOC-13: a side drawer opens onto its first field or the popup, so it never lights the ×.
 diff --git a/drawer.tsx b/drawer.tsx
-index 42d7186..581ed37 100644
+index 42d7186..046e72c 100644
 --- a/drawer.tsx
 +++ b/drawer.tsx
 @@ -1,42 +1,322 @@
@@ -215,7 +215,7 @@ index 42d7186..581ed37 100644
 +
 +/** On a phone: the header's controls are circles of the one `--sheet-control` size, words a capsule. */
 +const PHONE_HEADER_ICON =
-+  "[&_[data-variant][aria-label]:has(svg)_svg]:size-4 [&_[data-variant][aria-label]:has(svg)_svg]:text-foreground [&_[data-variant][aria-label]:has(svg)]:size-(--sheet-control) [&_[data-variant][aria-label]:has(svg)]:rounded-full [&_[data-variant][aria-label]:has(svg):is([data-variant=ghost],[data-variant=link],[data-variant=inline])]:bg-secondary [&_[data-variant][aria-label]:has(svg):is([data-variant=ghost],[data-variant=link],[data-variant=inline])]:text-secondary-foreground";
++  "[&_[data-variant][aria-label]:has(svg)_svg]:size-4 [&_[data-variant][aria-label]:has(svg):not([data-variant=default],[data-variant=destructive])_svg]:text-foreground [&_[data-variant][aria-label]:has(svg)]:size-(--sheet-control) [&_[data-variant][aria-label]:has(svg)]:rounded-full [&_[data-variant][aria-label]:has(svg):is([data-variant=ghost],[data-variant=link],[data-variant=inline])]:bg-secondary [&_[data-variant][aria-label]:has(svg):is([data-variant=ghost],[data-variant=link],[data-variant=inline])]:text-secondary-foreground";
 +const PHONE_HEADER_WORDS =
 +  "[&_[data-variant]:not([aria-label]:has(svg))]:h-(--sheet-control) [&_[data-variant]:not([aria-label]:has(svg))]:rounded-capsule [&_[data-variant]:not([aria-label]:has(svg))]:px-3 [&_[data-variant]:not([aria-label]:has(svg))]:text-sm [&_[data-variant]:not([aria-label]:has(svg))]:font-medium [&_[data-variant]:not([aria-label]:has(svg)):is([data-variant=ghost],[data-variant=link],[data-variant=inline])]:bg-secondary [&_[data-variant]:not([aria-label]:has(svg)):is([data-variant=ghost],[data-variant=link],[data-variant=inline])]:text-secondary-foreground [&_[data-variant]:not([aria-label]:has(svg)):is([data-variant=link],[data-variant=inline])]:no-underline";
 +
@@ -935,7 +935,7 @@ index 42d7186..581ed37 100644
 +        phone
 +          ? cn(
 +              // Beside the title's first line, across from the ×; before the ✓ where there is one.
-+              "col-start-3 row-span-2 row-start-1 -mt-3 -mb-10 flex h-13 items-center gap-1 self-start justify-self-end ps-2 pe-2.5 in-data-done:me-[calc(var(--sheet-control)+1rem)] in-data-done:pe-0 @max-[17rem]/drawer:absolute @max-[17rem]/drawer:col-auto @max-[17rem]/drawer:row-auto @max-[17rem]/drawer:end-0 @max-[17rem]/drawer:top-0 @max-[17rem]/drawer:mt-0",
++              "col-start-3 row-span-2 row-start-1 -mt-3 -mb-10 flex h-13 items-center gap-1 self-start justify-self-end ps-2 pe-[calc((3.25rem-var(--sheet-control))/2)] in-data-done:me-[calc(var(--sheet-control)+1rem)] in-data-done:pe-0 @max-[17rem]/drawer:absolute @max-[17rem]/drawer:col-auto @max-[17rem]/drawer:row-auto @max-[17rem]/drawer:end-0 @max-[17rem]/drawer:top-0 @max-[17rem]/drawer:mt-0",
 +              // Its controls: an icon on the ×'s circle, words a real button, never bare text.
 +              PHONE_HEADER_ICON,
 +              PHONE_HEADER_WORDS,

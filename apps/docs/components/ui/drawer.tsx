@@ -1,4 +1,4 @@
-// @vegastack drawer@0.231.8 sha256-/gVa3TPiyBTt/KRgUj0xtQY4CtKbe9hbRNNq5NiVUbA=
+// @vegastack drawer@0.231.8 sha256-pbY2aepq1IepLzhaqFU/+R03Yk9pV3joax6KRrRUfy8=
 
 "use client";
 
@@ -112,7 +112,7 @@ const SHEET_CONTROL =
 
 /** On a phone: the header's controls are circles of the one `--sheet-control` size, words a capsule. */
 const PHONE_HEADER_ICON =
-  "[&_[data-variant][aria-label]:has(svg)_svg]:size-4 [&_[data-variant][aria-label]:has(svg)_svg]:text-foreground [&_[data-variant][aria-label]:has(svg)]:size-(--sheet-control) [&_[data-variant][aria-label]:has(svg)]:rounded-full [&_[data-variant][aria-label]:has(svg):is([data-variant=ghost],[data-variant=link],[data-variant=inline])]:bg-secondary [&_[data-variant][aria-label]:has(svg):is([data-variant=ghost],[data-variant=link],[data-variant=inline])]:text-secondary-foreground";
+  "[&_[data-variant][aria-label]:has(svg)_svg]:size-4 [&_[data-variant][aria-label]:has(svg):not([data-variant=default],[data-variant=destructive])_svg]:text-foreground [&_[data-variant][aria-label]:has(svg)]:size-(--sheet-control) [&_[data-variant][aria-label]:has(svg)]:rounded-full [&_[data-variant][aria-label]:has(svg):is([data-variant=ghost],[data-variant=link],[data-variant=inline])]:bg-secondary [&_[data-variant][aria-label]:has(svg):is([data-variant=ghost],[data-variant=link],[data-variant=inline])]:text-secondary-foreground";
 const PHONE_HEADER_WORDS =
   "[&_[data-variant]:not([aria-label]:has(svg))]:h-(--sheet-control) [&_[data-variant]:not([aria-label]:has(svg))]:rounded-capsule [&_[data-variant]:not([aria-label]:has(svg))]:px-3 [&_[data-variant]:not([aria-label]:has(svg))]:text-sm [&_[data-variant]:not([aria-label]:has(svg))]:font-medium [&_[data-variant]:not([aria-label]:has(svg)):is([data-variant=ghost],[data-variant=link],[data-variant=inline])]:bg-secondary [&_[data-variant]:not([aria-label]:has(svg)):is([data-variant=ghost],[data-variant=link],[data-variant=inline])]:text-secondary-foreground [&_[data-variant]:not([aria-label]:has(svg)):is([data-variant=link],[data-variant=inline])]:no-underline";
 
@@ -755,7 +755,7 @@ function DrawerAction({ className, ...props }: React.ComponentProps<"div">) {
         phone
           ? cn(
               // Beside the title's first line, across from the ×; before the ✓ where there is one.
-              "col-start-3 row-span-2 row-start-1 -mt-3 -mb-10 flex h-13 items-center gap-1 self-start justify-self-end ps-2 pe-2.5 in-data-done:me-[calc(var(--sheet-control)+1rem)] in-data-done:pe-0 @max-[17rem]/drawer:absolute @max-[17rem]/drawer:col-auto @max-[17rem]/drawer:row-auto @max-[17rem]/drawer:end-0 @max-[17rem]/drawer:top-0 @max-[17rem]/drawer:mt-0",
+              "col-start-3 row-span-2 row-start-1 -mt-3 -mb-10 flex h-13 items-center gap-1 self-start justify-self-end ps-2 pe-[calc((3.25rem-var(--sheet-control))/2)] in-data-done:me-[calc(var(--sheet-control)+1rem)] in-data-done:pe-0 @max-[17rem]/drawer:absolute @max-[17rem]/drawer:col-auto @max-[17rem]/drawer:row-auto @max-[17rem]/drawer:end-0 @max-[17rem]/drawer:top-0 @max-[17rem]/drawer:mt-0",
               // Its controls: an icon on the ×'s circle, words a real button, never bare text.
               PHONE_HEADER_ICON,
               PHONE_HEADER_WORDS,
