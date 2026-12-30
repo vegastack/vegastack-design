@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.235.0 sha256-DOFCt9/U9+Cpk7GkYcYmubch5risv5hvs+8P+wO/d+g=
+// @vegastack filter-row@0.235.0 sha256-+DvlYMg04QrnQ/ZSfL7ElWUzucN+xU3UZSAFzB7WFMM=
 
 "use client";
 
@@ -693,8 +693,9 @@ export function FilterRow({
                 // gap: Save view starts on the views' edge.
                 chipsEmpty && "hidden",
                 phone
-                  ? // A phone's chips are 32px, a finger's row.
-                    "relative flex-1 overflow-x-auto overscroll-x-contain scroll-fade-x scrollbar-none *:data-[slot=filter-chip]:h-8"
+                  ? // A phone's chips are 32px, a finger's row, each narrower than the row by its two
+                    // soft edges (`scroll-fade-x`), so a chip brought to the middle is clear of both.
+                    "relative flex-1 overflow-x-auto overscroll-x-contain scroll-fade-x scrollbar-none *:data-[slot=filter-chip]:h-8 *:data-[slot=filter-chip]:max-w-[calc(100%-2*clamp(--spacing(3),10%,--spacing(8)))]"
                   : "relative shrink",
               )}
             >
@@ -1211,6 +1212,19 @@ export interface FilterChipProps extends Omit<
 }
 
 /** The chip's "Label: value" text, shared by the plain chip and its editor trigger. */
+/** Slides a phone's row so the chip holding `node` stands in its middle. */
+function centreInRow(node: HTMLElement) {
+  const chip = node.closest<HTMLElement>('[data-slot="filter-chip"]');
+  const row = chip?.closest<HTMLElement>('[data-slot="filter-row-scroll"]');
+  if (!chip || !row || row.scrollWidth <= row.clientWidth) return;
+  const box = chip.getBoundingClientRect();
+  const frame = row.getBoundingClientRect();
+  row.scrollBy({
+    left: box.left + box.width / 2 - (frame.left + frame.width / 2),
+    behavior: "instant",
+  });
+}
+
 function FilterChipText({
   label,
   value,
@@ -1376,6 +1390,8 @@ export function FilterChip({
               size="xs"
               data-slot="filter-chip-trigger"
               className={cn(triggerClass, "shrink justify-start font-normal")}
+              // Opened, the chip comes to the middle of a sliding row, clear of its soft edges.
+              onClick={(event) => centreInRow(event.currentTarget)}
             >
               {text}
             </Button>
