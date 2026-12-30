@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.229.0 sha256-asWYsrrcA5mFfcXfTzGqqPEvugjD07zqcVaUXeV5aVs=
+// @vegastack scope-tabs@0.229.0 sha256-OPEQIprxHUgWWpgHlxZCdKEGNyfHmw3F8Bjp9sQbv6w=
 
 "use client";
 
@@ -1462,9 +1462,10 @@ export function ScopeTabs<K extends string = string>({
                 "max-w-full min-w-0 shrink gap-1.5 font-medium",
                 foldedOnPhone && !folded && "sm:hidden",
                 phoneMenu
-                  ? // A phone toolbar's views: the current one, filled, at a button's 36px, its
-                    // icon in ink (more specific than the ghost button's grey).
-                    "h-9 rounded-control bg-state-tile ps-3 pe-2 text-sm [&_span_svg:not([class*='text-']):not([data-icon-tone])]:text-foreground"
+                  ? // A phone toolbar's views: the current tab's own soft pill with ▾, at the
+                    // toolbar's 36px (the phone app's capsule too), its icon in ink (more specific
+                    // than the ghost button's grey).
+                    "h-9 rounded-capsule bg-foreground/7 ps-3 pe-2.5 text-sm dark:bg-foreground/10 [&_span_svg:not([class*='text-']):not([data-icon-tone])]:text-foreground"
                   : // The folded row: the current tab's own pill, with ▾.
                     "h-8 rounded-capsule bg-foreground/7 px-3 text-sm dark:bg-foreground/10",
               )}

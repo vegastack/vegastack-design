@@ -28319,7 +28319,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.229.0",
-        "integrity": "sha256-asWYsrrcA5mFfcXfTzGqqPEvugjD07zqcVaUXeV5aVs="
+        "integrity": "sha256-OPEQIprxHUgWWpgHlxZCdKEGNyfHmw3F8Bjp9sQbv6w="
       }
     },
     {

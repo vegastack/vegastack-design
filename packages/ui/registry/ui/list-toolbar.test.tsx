@@ -661,7 +661,7 @@ test("inline views keep their places when the search opens: only those without r
   await expect.poll(rest).toBeNull();
 });
 
-test("on a phone the views are one filled menu with New view in it, the tools 36px, and an open search is the whole row", async () => {
+test("on a phone the views are one menu on the current tab's pill with New view in it, the tools 36px, and an open search is the whole row", async () => {
   await page.viewport(390, 800);
   onTestFinished(() => page.viewport(414, 896));
   const onCreate = vi.fn();
