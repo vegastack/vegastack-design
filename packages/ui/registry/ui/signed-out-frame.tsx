@@ -122,7 +122,7 @@ export function SignedOutFrame({
         data-slot="signed-out-main"
         className="signed-out-fields col-start-1 row-start-3 flex flex-col px-6 pt-14 pb-[max(--spacing(10),env(safe-area-inset-bottom))] @xl/frame:px-8 @5xl/frame:col-start-2 @5xl/frame:row-span-2 @5xl/frame:row-start-1 @5xl/frame:justify-center @5xl/frame:py-16 @5xl/frame:ps-12 @5xl/frame:pe-[max(--spacing(12),min(8cqi,--spacing(30)))]"
       >
-        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col @5xl/frame:w-90 @5xl/frame:flex-none">
+        <div className="flex w-full max-w-sm flex-1 flex-col @5xl/frame:w-90 @5xl/frame:flex-none">
           {children}
         </div>
       </main>
