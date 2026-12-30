@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.235.0 sha256-Ajh1A0Fv3zHZoXLnjkpO1ud20HVg0XrGzVSMZp6tOW0=
+// @vegastack add-filter-menu@0.235.0 sha256-YhzYvi2fIB7QDHKDgSFM5bxf2VqVL0qnOCgVLs3jfrw=
 
 "use client";
 
@@ -977,7 +977,8 @@ export interface FilterPageHeadProps {
 /**
  * `FilterPageHead` — a value page's head where there is no page to go back to (a `FilterChip`'s
  * menu): + Filter's field-page head without the ‹ — the field's name, and is / is not at its end.
- * A sub-page a `FilterValueList` opens under it takes its place, with its own ‹.
+ * A sub-page a `FilterValueList` opens under it takes its place, with its own ‹. In a phone's sheet
+ * the sheet's title names the field, so only is / is not stands, at the top of the page.
  *
  * @example
  * <FilterPageHead label="Status" operators={[{ value: "is", label: "is" }]} operator="is" />
@@ -989,6 +990,28 @@ export function FilterPageHead({
   onOperatorChange,
   operatorLabel,
 }: FilterPageHeadProps) {
+  const inSheet = useInListToolbarSheet();
+  const picker =
+    operators && operators.length > 0 ? (
+      <FilterOperatorPicker
+        operators={operators}
+        operator={operator}
+        onOperatorChange={onOperatorChange}
+        label={operatorLabel}
+      />
+    ) : null;
+  // In a phone's sheet the field's name is the sheet's title: only is / is not stands, at the top
+  // of the page, as on + Filter's field page there (filter390).
+  if (inSheet)
+    return (
+      <div
+        data-slot="filter-page-head"
+        data-sheet=""
+        className="flex min-w-0 items-center empty:hidden"
+      >
+        {picker}
+      </div>
+    );
   return (
     <div
       data-slot="filter-page-head"
@@ -998,14 +1021,7 @@ export function FilterPageHead({
       <span className="flex h-7 min-w-0 flex-1 items-center px-2 text-sm font-medium">
         <span className="min-w-0 truncate">{label}</span>
       </span>
-      {operators && operators.length > 0 ? (
-        <FilterOperatorPicker
-          operators={operators}
-          operator={operator}
-          onOperatorChange={onOperatorChange}
-          label={operatorLabel}
-        />
-      ) : null}
+      {picker}
     </div>
   );
 }

@@ -3645,7 +3645,12 @@ test("a header's end icon stays whole beside a cut name, and a name gets no new 
   sheet.textContent = geometryCss;
   document.head.append(sheet);
   onTestFinished(() => sheet.remove());
-  const grid = (menu: boolean, width = 110, sorted = false) => {
+  const grid = (
+    menu: boolean,
+    width = 110,
+    sorted = false,
+    header = "A stage with a long name",
+  ) => {
     const headerMenu = menu ? (
       <DropdownMenuItem>Hide</DropdownMenuItem>
     ) : undefined;
@@ -3653,10 +3658,10 @@ test("a header's end icon stays whole beside a cut name, and a name gets no new 
       { key: "name", header: "Name", width: 200, headerMenu },
       {
         key: "stage",
-        header: "A stage with a long name",
+        header,
         width,
         icon: <svg />,
-        iconEnd: <svg />,
+        iconEnd: header === "A stage with a long name" ? <svg /> : undefined,
         headerMenu,
         sortable: menu,
       },
@@ -3733,6 +3738,23 @@ test("a header's end icon stays whole beside a cut name, and a name gets no new 
   expect(
     box(' [data-slot="data-grid-head-chevron"]').right,
   ).toBeLessThanOrEqual(box('[data-slot="data-grid-head"]').right);
+  // A sorted short name ("Amount", a currency column): wide enough, its icon, the whole name and
+  // the arrow; narrower, the arrow takes the icon's place and the name stays whole.
+  const whole = () => {
+    const label = document.querySelector<HTMLElement>(
+      '[data-grid-key="stage"] [data-slot="data-grid-head-label"]',
+    )!;
+    return label.scrollWidth <= label.clientWidth;
+  };
+  await screen.rerender(grid(true, 140, true, "Amount"));
+  expect(shown()).toEqual(["icon", "sort"]);
+  await expect.poll(whole).toBe(true);
+  await screen.rerender(grid(true, 106, true, "Amount"));
+  expect(shown()).toEqual(["sort"]);
+  await expect.poll(whole).toBe(true);
+  expect(box(' [data-slot="data-grid-head-sort"]').right).toBeLessThanOrEqual(
+    box(' [data-slot="data-grid-head-label"]').left,
+  );
 });
 
 test("page: rows are as high as rowHeight says and start at one edge, whether the reader may edit or only view", async () => {

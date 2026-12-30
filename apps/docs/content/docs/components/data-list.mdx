@@ -40,8 +40,8 @@ are all fully typed against your data.
 <ComponentPreview name="dataList" file="components/preview/data-list.tsx" />
 
 **In a `ListToolbar`.** Pass a [`ListToolbar`](/docs/components/list-toolbar) as `toolbar` and
-DataList fills it: `views` with `onViewChange` become its Layout tool (icon buttons), and
-`onDensityChange` becomes Display's Row height (a `DisplayMenu` is added when the toolbar has none). A toolbar that sets its own `layout` or row height keeps them. An empty list keeps
+DataList fills its View options: `views` with `onViewChange` become its Layout choice, and
+`onDensityChange` its Row height (a `DisplayMenu` is added when the toolbar has none). A toolbar that sets its own `layout` or row height keeps them. An empty list keeps
 its toolbar but drops the column header; `noResults` takes `onEditFilters` for an "Edit filters"
 button beside "Clear filters". While rows are selected the list keeps a spacer the bulk bar's height,
 so the last row is never covered.
@@ -773,9 +773,10 @@ title) and `timestamp` slots, or anything else.
 
 ### Layout
 
-`onViewChange` gives a [`ListToolbar`](/docs/components/list-toolbar) toolbar its Layout tool —
-icon buttons at the end of the toolbar row, folded into Display on a narrow one — unless the
-toolbar sets its own `layout`. Never put it in the `PageHeader`: the header's `tabs` hold the scope
+`onViewChange` puts a Layout choice into a [`ListToolbar`](/docs/components/list-toolbar)
+toolbar's View options — the toolbar's `DisplayMenu`, added when it has none — beside Row height,
+not a tool of its own on the row, unless the toolbar sets its own `layout`. A `display` of the
+host's own that isn't a `DisplayMenu` can't hold it, so there the toolbar's Layout tool stays. Never put it in the `PageHeader`: the header's `tabs` hold the scope
 ("Mine | My reports") only. `views` sets which layouts it offers, in order (default Grid | List). The
 chosen view is remembered for the browser session under `viewStorageKey` (default: the path plus
 the list's `aria-label`). `defaultView` is the page's first view before the user picks one —

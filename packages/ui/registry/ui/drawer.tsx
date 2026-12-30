@@ -1,4 +1,4 @@
-// @vegastack drawer@0.235.1 sha256-qLiKwOy4emRHrKi688DCh2xAH+EVWY5qiD91VFkJAKc=
+// @vegastack drawer@0.235.1 sha256-8/uP3Kyj7BUT9aEwCWjT/SL/+QwRoPY/yHCRXxnsQrQ=
 
 "use client";
 
@@ -716,11 +716,68 @@ function DrawerContent({
   );
 }
 
-function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
+/** The least room a phone sheet's title keeps between mirrored sides before it moves over. */
+const MIRRORED_TITLE_PX = 80;
+
+function DrawerHeader({
+  className,
+  style,
+  ref,
+  ...props
+}: React.ComponentProps<"div">) {
   const context = React.useContext(DrawerContext);
+  const phone = context?.phone === true;
+  // The room the head's end takes (its action, and the ✓ beside it), mirrored at the start, so
+  // the title stays centred on the sheet and wraps rather than moving over for a wide action.
+  const [endRoom, setEndRoom] = React.useState<number | null>(null);
+  const own = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    const header = own.current;
+    if (!phone || !header || typeof ResizeObserver === "undefined") return;
+    let watched: Element | null = null;
+    const measure = () => {
+      const action = header.querySelector<HTMLElement>(
+        ':scope > [data-slot="drawer-action"]',
+      );
+      if (action !== watched) {
+        if (watched) sizes.unobserve(watched);
+        if (action) sizes.observe(action);
+        watched = action;
+      }
+      const width = action?.getBoundingClientRect().width ?? 0;
+      const taken = action
+        ? Math.ceil(
+            width + parseFloat(getComputedStyle(action).marginInlineEnd || "0"),
+          )
+        : 0;
+      // Mirrored only while the title keeps a word's room (80px) between the two sides; an
+      // action wider than that keeps the title moving over, as before.
+      const room =
+        width > 0 && header.clientWidth - 2 * taken >= MIRRORED_TITLE_PX
+          ? taken
+          : null;
+      setEndRoom((was) => (was === room ? was : room));
+    };
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(header);
+    const children = new MutationObserver(measure);
+    children.observe(header, { childList: true });
+    measure();
+    return () => {
+      sizes.disconnect();
+      children.disconnect();
+    };
+  }, [phone]);
   return (
     <div
+      ref={mergeRefs(own, ref)}
       data-slot="drawer-header"
+      data-mirrored={phone && endRoom != null ? "" : undefined}
+      style={
+        phone && endRoom != null
+          ? ({ "--end-room": `${endRoom}px`, ...style } as React.CSSProperties)
+          : style
+      }
       className={cn(
         "group/drawer-header title-hint",
         context?.phone
@@ -734,6 +791,9 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
               // Large text leaves no room beside the × or the action: the title goes under them.
               "@max-[13rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] @max-[13rem]/drawer:[--name:minmax(0,1fr)] in-data-close-button:@max-[13rem]/drawer:pt-(--sheet-bar) has-data-[slot=drawer-action]:@max-[17rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:[--name:minmax(0,1fr)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:pt-(--sheet-bar)",
               "*:not-data-[slot=drawer-action]:col-start-2 *:not-data-[slot=drawer-action]:min-w-0",
+              // A measured action (`--end-room`): both sides take the wider of the × and the action,
+              // so the title's line is centred on the sheet and wraps when it doesn't fit.
+              "@min-[17rem]/drawer:data-mirrored:grid-cols-[minmax(var(--side),1fr)_var(--title)_minmax(var(--side),1fr)] [--side:max(var(--start),var(--end-room,0px))]",
               PHONE_FACE,
               // An info mark beside the title follows its size.
               "[--title-hint-size:var(--text-xl)]",

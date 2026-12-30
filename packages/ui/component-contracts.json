@@ -2384,6 +2384,10 @@
         "FilterPageHead": {
           "attributes": [
             {
+              "name": "data-sheet",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": ["filter-page-head"]
             }
@@ -26051,7 +26055,7 @@
         "Android’s Back on the discard question keeps the form",
         "A clean drawer never loads the discard question, and one that can't load leaves the drawer open with its text",
         "a side drawer opens on its first field, past controls that are off",
-        "On a phone the × starts a 56px header bar on its 44px glass circle, the title is centred on the sheet (up to three lines), an avatar stands beside its title, and the footer stacks with the action last",
+        "On a phone the × starts a 56px header bar on its 44px glass circle, the title is centred on the sheet (up to three lines, a wide action's room mirrored at the start), an avatar stands beside its title, and the footer stacks with the action last",
         "On a phone a footer Save or Done gives way to the header's ✓, which presses it: a form submits, off while it is, busy while it loads; other words stay, and so does a Save beside another full-width footer button",
         "On a phone the × stands in for a quiet footer Cancel beside another action, and runs its guard: off while it is, its onClick, dirty asks; a sheet opened from the footer never changes that"
       ],
@@ -26184,6 +26188,10 @@
         },
         "DrawerHeader": {
           "attributes": [
+            {
+              "name": "data-mirrored",
+              "values": [""]
+            },
             {
               "name": "data-slot",
               "values": ["drawer-header"]
@@ -30942,6 +30950,15 @@
           ],
           "cssVariables": []
         },
+        "OptionsValueEditor": {
+          "attributes": [
+            {
+              "name": "data-placeholder",
+              "values": [""]
+            }
+          ],
+          "cssVariables": []
+        },
         "FilterBuilder": {
           "attributes": [
             {
@@ -31001,7 +31018,8 @@
                 "filter-builder-row-menu",
                 "filter-builder-rows",
                 "filter-builder-sentence",
-                "filter-builder-summary"
+                "filter-builder-summary",
+                "filter-builder-value-required"
               ]
             },
             {
@@ -31077,7 +31095,7 @@
       "invariants": [
         "Field and operator changes reset or clear stale values; a same-shape switch keeps the value",
         "Value editors round-trip options, lists, numbers, ranges, dates, people, checkboxes and links",
-        "Missing values are invalid once touched or on submit; min greater than max is an error; caps hold",
+        "Missing values are invalid once touched or on submit, \"Value required\" in the empty field itself so nothing moves on add, fill, clear, blur or a new operator; min greater than max is an error; caps hold",
         "Removing focuses the next sibling; keyboard-only building works; sort and group-by pickers keep fields unique",
         "A saved filter with groups inside groups opens with every group and condition, stays editable at every level, and reports nothing until a value changes; an edit changes only its own path",
         "Turn into group wraps one root condition in a group that reads the other way; Ungroup puts it back as it was"
@@ -31440,7 +31458,7 @@
         "@vegastack/design-tokens@^0.64.0"
       ],
       "invariants": [
-        "Clear hands focus to + Filter, and a chip editor returns focus to its trigger on Escape",
+        "Clear hands focus to + Filter, and a chip editor returns focus to its trigger on Escape; on a phone the editor opens in the toolbar's sheet, whose Clear takes only that filter away and whose ✓ returns the focus to the chip",
         "A chip's × removes it and moves the focus to the next ×",
         "Clear shows from two items, sorts counted, and with a saved view only while it is changed; Save view shows only while changed",
         "Save view reports Save for everyone, Save as personal view, Copy link and Reset; without the right, only a personal view is offered",
@@ -31497,7 +31515,13 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["filter-chip", "filter-chip-ai", "filter-chip-trigger"]
+              "values": [
+                "filter-chip",
+                "filter-chip-ai",
+                "filter-chip-sheet",
+                "filter-chip-sheet-clear",
+                "filter-chip-trigger"
+              ]
             },
             {
               "name": "data-source",

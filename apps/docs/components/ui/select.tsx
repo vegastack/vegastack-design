@@ -1,4 +1,4 @@
-// @vegastack select@0.235.0 sha256-Jz0U19e/KavXkkenrb5BEGpgXdaUAAdcy/JloLMDuLg=
+// @vegastack select@0.235.0 sha256-FsDt1HUc8SfWA6HrTQ4TwwZNrG3dZbXtmgNim5is/4M=
 
 "use client";
 
@@ -258,6 +258,9 @@ function SelectStandIn({
             <PersonAvatar person={person} className="data-[size=sm]:size-5" />
           ) : null}
           <span
+            // Its empty words carry the trigger's own mark, so a field that turns them red (a
+            // filter's "Value required") reaches them as it reaches the trigger's.
+            data-placeholder={list.length === 0 ? "" : undefined}
             className={cn(
               "min-w-0",
               !props.wrap && "truncate",

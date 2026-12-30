@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.235.0 sha256-CHfEL0KxHZ1LF3Z/pD5UmtrYNVTL2HFCaTsrKLvzVTc=
+// @vegastack data-grid@0.235.0 sha256-Cn37Jn7mz7i5C4yAk+NNqqCg63pL0UhWVzQ3eTw4+QI=
 
 "use client";
 
@@ -2813,6 +2813,14 @@ function GridHeadCellImpl<T>({
       : 0;
   // Then the chevron's own room.
   const tight = room - endRoom - iconRoom < headNameRoom(column);
+  // A sorted column too narrow for its type icon: the arrow takes the icon's place before the
+  // name, so the chevron after the name gives way to it as in an unsorted column and the name
+  // stays whole as long as it can. (An end-aligned header already has its arrow there.)
+  const arrowLeads =
+    align !== "end" &&
+    direction != null &&
+    column.icon != null &&
+    iconRoom === 0;
   const icon = iconRoom ? glyph("data-grid-head-icon", column.icon) : null;
   const text = (
     <>
@@ -2857,7 +2865,7 @@ function GridHeadCellImpl<T>({
       className={cn(
         // Over the name in either order; a sorted column's arrow is never covered.
         "relative z-1 flex min-w-0 basis-4.5",
-        direction && !tight ? "shrink-0" : "shrink-[9999]",
+        direction && !arrowLeads && !tight ? "shrink-0" : "shrink-[9999]",
         // On touch it always shows, so it keeps its room, unless the name needs it.
         tight ? "pointer-coarse:overflow-clip" : "pointer-coarse:shrink-0",
         direction && tight && "overflow-clip",
@@ -2896,6 +2904,12 @@ function GridHeadCellImpl<T>({
           {sortGlyph}
           {icon}
           {text}
+        </>
+      ) : arrowLeads ? (
+        <>
+          {sortGlyph}
+          {text}
+          {chevron}
         </>
       ) : (
         <>
