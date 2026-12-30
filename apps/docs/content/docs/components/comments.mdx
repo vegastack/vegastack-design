@@ -57,8 +57,8 @@ full-width muted row with a chevron, `hiddenReplies` + `onShowReplies`; "Show le
 — a 20px avatar, 8px to the name, the badge, the relative time and "(edited)" — then, 4px under it,
 the body. The first comment's body runs the row's full width; **a reply's body is indented to the
 name** (28px). At the card's foot, over a hairline, sits **the reply row**: the viewer's avatar
-(`viewer`), a one-line "Reply…" box with no border or fill of its own, and attach and an
-↑ Send icon button at its end. It grows with the text, Esc leaves it, and Cmd/Ctrl+Enter sends.
+(`viewer`) and the comment box, "Reply to \{name\}" with + and the mic; Send takes the mic's place
+once you type. It opens when the words wrap, Esc leaves it, and Cmd/Ctrl+Enter sends.
 
 `CommentComposer` — a record's new comment — is the [`Composer`](/docs/components/composer) without a
 model: one line at rest ("Add a comment…"), and the open card on focus, with + for files at the start
@@ -443,7 +443,7 @@ Edit and Delete are in the ⋯, with the host's own items last (`renderMenuItems
 
 Replies are one level. They fold to one line 10px under the comment — the faces, "2 replies" in the
 link ink and "Last reply 2:30 PM" — and a press opens them in place: behind a 2px line, 14px in,
-oldest first, with their own **Reply…** box and **Hide replies** at their foot. Opening puts the
+oldest first, with the comment box ("Reply to \{name\}") and **Hide replies** at their foot. Opening puts the
 focus on the first reply; Hide replies gives it back to the line. While a reply is being written,
 edited, waits for an answer or shows an error, Hide replies stays in sight but can't be pressed. Reply on a
 comment with no replies opens the box under it with the caret in it. Starting a reply and a link to
