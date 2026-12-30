@@ -9,6 +9,22 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.231.2] — December 30, 2026
+
+<!-- assembled from 1 changeset: f36850d9ed58 -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.231.1 → 0.231.2.
+
+### 🐛 Fixed
+
+- File viewer: a PDF shown again after its page was hidden opens anew
+
+  - A page kept under React's `<Activity>` (Next.js keeps a page it left that way and shows it again on Back) closed its PDF when hidden, then drew from the closed document when shown again: it threw, and the page said it couldn't load. The viewer now opens the file anew when it shows again, with the spinner meanwhile.
+  - The document closes after its pages have given back what they hold, so hiding or leaving a PDF no longer throws either.
+    [`9b68c25`](https://github.com/VegaStack/vegastack-design/commit/9b68c25)
+
 ## [0.231.1] — December 30, 2026
 
 <!-- assembled from 1 changeset: cb2b408e21c7 -->

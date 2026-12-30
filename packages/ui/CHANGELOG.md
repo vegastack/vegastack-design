@@ -1,5 +1,14 @@
 # @vegastack/ui
 
+## 0.231.2
+
+### Patch Changes
+
+- [#1362](https://github.com/vegastack/vegastack-design/pull/1362) [`9b68c25`](https://github.com/vegastack/vegastack-design/commit/9b68c25055f8483946beb09249fc542cf8d725ab) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 File viewer: a PDF shown again after its page was hidden opens anew
+
+  - A page kept under React's `<Activity>` (Next.js keeps a page it left that way and shows it again on Back) closed its PDF when hidden, then drew from the closed document when shown again: it threw, and the page said it couldn't load. The viewer now opens the file anew when it shows again, with the spinner meanwhile.
+  - The document closes after its pages have given back what they hold, so hiding or leaving a PDF no longer throws either.
+
 ## 0.231.1
 
 ### Patch Changes
