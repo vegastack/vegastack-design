@@ -1,4 +1,4 @@
-// @vegastack signed-out-frame@0.234.0 sha256-4Uo4MI14yfQgc8c/dyvckSfcsUYzLbxQrxCtCQJHxPg=
+// @vegastack signed-out-frame@0.234.0 sha256-xZ0g1PqIpko5pm4OGolL5TWnTm5aBHeMaIGPXLPJGtk=
 
 "use client";
 
@@ -68,7 +68,10 @@ export function SignedOutLine({
     >
       {/* A new line arrives as the page changes, and the light starts again with it. Two elements:
           each animation needs its own, or one `animation` would replace the other. */}
-      <div key={typeof line === "string" ? line : undefined} className="motion-enter-up">
+      <div
+        key={typeof line === "string" ? line : undefined}
+        className="motion-enter-up"
+      >
         <p className="max-w-180 text-display-lg text-pretty motion-light-pass @5xl/frame:text-display-xl @7xl/frame:text-display-statement">
           {line}
         </p>
