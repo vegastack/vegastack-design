@@ -9,6 +9,8 @@ import {
   ActivityFeed,
   ActivityFeedItem,
   ActivityFeedList,
+  ActivityFeedEmpty,
+  ActivityFeedError,
   ActivityFeedSkeleton,
   ActivityJumpToLatest,
   ActivityKindIcon,
@@ -184,9 +186,10 @@ const ENTRIES: Entry[] = [
     node: (
       <ActivityEvent
         actor={PRIYA}
-        icon="avatar"
+        icon={<ActivityKindIcon kind="assigned" />}
         date={NOW - 3 * HOUR}
         now={NOW}
+        time="clock"
       >
         assigned <ActivityValue>Kavya Nair</ActivityValue>
       </ActivityEvent>
@@ -230,10 +233,9 @@ const ENTRIES: Entry[] = [
 /** The id of the first entry the viewer hasn't seen. */
 const FIRST_UNREAD = "e5";
 
-/** An event (or a run of them) on an earlier day reads its clock time under that day's divider. */
-function clockIfEarlier(node: ReactNode, day: string): ReactNode {
-  if (day === new Date(NOW).toDateString() || !React.isValidElement(node))
-    return node;
+/** An event (or a run of them) reads its clock time under its day's label. */
+function clockOf(node: ReactNode): ReactNode {
+  if (!React.isValidElement(node)) return node;
   if (node.type === ActivityEvent)
     return React.cloneElement(node as React.ReactElement<ActivityEventProps>, {
       time: "clock",
@@ -272,13 +274,11 @@ function FeedEntries({
     if (entry.id === unreadId)
       rows.push(
         <ActivityFeedItem key="unread" kind="divider">
-          <ActivityUnreadDivider />
+          <ActivityUnreadDivider now={NOW} />
         </ActivityFeedItem>,
       );
-    // Under a day divider that names an earlier day, an event reads its clock time: the divider
-    // already says "Yesterday" (C22).
-    const node =
-      entry.type === "event" ? clockIfEarlier(entry.node, day) : null;
+    // Under a day label every row reads its clock: the label already names the day (C22).
+    const node = entry.type === "event" ? clockOf(entry.node) : null;
     rows.push(
       entry.type === "event" ? (
         <ActivityFeedItem key={entry.id}>{node}</ActivityFeedItem>
@@ -286,10 +286,13 @@ function FeedEntries({
         <ActivityFeedItem key={entry.id} kind="thread">
           <CommentThread
             thread={entry.thread}
+            variant="plain"
+            density="compact"
+            foldReplies
+            time="clock"
             viewer={ME}
             onReply={() => {}}
             now={NOW}
-            time={day === new Date(NOW).toDateString() ? "relative" : "clock"}
           />
         </ActivityFeedItem>
       ),
@@ -302,13 +305,16 @@ function TaskHistory({
   initialFilter = "all",
   loading = false,
   empty = false,
+  failed = false,
   actions,
 }: {
   initialFilter?: ActivityFilter;
   loading?: boolean;
   empty?: boolean;
+  failed?: boolean;
   actions?: ReactNode;
 }) {
+  const [retrying, setRetrying] = React.useState(false);
   const [filter, setFilter] = React.useState<ActivityFilter>(initialFilter);
   const [order, setOrder] = React.useState<ActivityOrder>("oldest");
   const ref = useActivityFeedKeyboard();
@@ -327,17 +333,26 @@ function TaskHistory({
   return (
     <ActivityFeed
       ref={ref}
-      count={threads}
+      count={loading || failed ? undefined : threads}
       filter={filter}
-      onFilterChange={empty ? undefined : setFilter}
+      onFilterChange={empty || failed || loading ? undefined : setFilter}
       order={order}
-      onOrderChange={empty ? undefined : setOrder}
+      onOrderChange={empty || failed || loading ? undefined : setOrder}
       actions={actions}
     >
-      {empty ? (
-        // Nothing to filter or order: one quiet line, and the composer as the starter (R4).
+      {failed ? (
+        // In the section itself, with Try again: not a toast over an empty section.
+        <ActivityFeedError
+          retrying={retrying}
+          onRetry={() => {
+            setRetrying(true);
+            setTimeout(() => setRetrying(false), 800);
+          }}
+        />
+      ) : empty ? (
+        // Nothing to filter or order: what shows here, and the composer as the starter (R4).
         <>
-          <p className="text-sm text-muted-foreground">No activity yet.</p>
+          <ActivityFeedEmpty description="Comments and changes on this task show up here. Type @ to bring someone in." />
           {composer}
         </>
       ) : loading ? (
@@ -437,11 +452,20 @@ export function activityFeedLoading(): ReactNode {
   );
 }
 
-/** Nothing yet: the heading, one quiet line and the composer. */
+/** Nothing yet: the heading, what shows here and the composer. */
 export function activityFeedEmpty(): ReactNode {
   return (
     <Demo>
       <TaskHistory empty />
+    </Demo>
+  );
+}
+
+/** Couldn't load: the line and Try again in the section, where the rows would be. */
+export function activityFeedError(): ReactNode {
+  return (
+    <Demo>
+      <TaskHistory failed />
     </Demo>
   );
 }
@@ -528,6 +552,44 @@ const KINDS: [ActivityKind, ReactNode][] = [
       deleted the subtask <ActivityValue>Draft runbook</ActivityValue>
     </>,
   ],
+  [
+    "stage",
+    <>
+      moved the stage from <ActivityValue>Qualified</ActivityValue> to{" "}
+      <ActivityValue>Proposal</ActivityValue>
+    </>,
+  ],
+  [
+    "won",
+    <>
+      marked the deal <ActivityValue intent="success">Won</ActivityValue>
+    </>,
+  ],
+  [
+    "lost",
+    <>
+      marked the deal <ActivityValue intent="destructive">Lost</ActivityValue>
+    </>,
+  ],
+  [
+    "mentioned",
+    <>
+      mentioned this deal in <ActivityValue>Q1 lighting plan</ActivityValue>
+    </>,
+  ],
+  [
+    "task-created",
+    <>
+      created the task <ActivityValue>Book the walkthrough</ActivityValue> · due
+      Fri 8 Jan
+    </>,
+  ],
+  [
+    "task-done",
+    <>
+      completed the task <ActivityValue>Send the revised layout</ActivityValue>
+    </>,
+  ],
   ["approved", "approved the request"],
   ["rejected", "rejected the request"],
   [
@@ -550,6 +612,7 @@ export function activityFeedKinds(): ReactNode {
               icon={<ActivityKindIcon kind={kind} />}
               date={NOW - (KINDS.length - i) * 7 * MIN}
               now={NOW}
+              time="clock"
             >
               {text}
             </ActivityEvent>

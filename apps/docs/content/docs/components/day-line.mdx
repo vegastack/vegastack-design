@@ -28,9 +28,9 @@ import { DayLine, NewLine } from "@/components/ui/day-line";
 
 `DayLine` heads a day's first message: "Today", "Yesterday", then the date, in the reader's zone,
 in quiet 12 px text with no rules. A thread draws one per day, the first day included. `NewLine`
-marks where the messages new since the reader left begin: an accent hairline either side of a dot
-and "New". When it falls on a day's first message, give it the `date` and leave out that day's
-`DayLine`: it reads "New · Today", so two dividers never stack. Both carry `data-turn="day"`, so a
+marks where the messages new since the reader left begin: "New" in the accent ink, in the middle of
+an accent hairline. When it falls on a day's first message, give it the `date` and leave out that
+day's `DayLine`: it reads "New · Today", all in the accent ink, so two dividers never stack. Both carry `data-turn="day"`, so a
 `thread-rhythm` list puts 40 above them and 16 below.
 
 <ComponentPreview name="dayLine" file="components/preview/day-line.tsx" />
@@ -40,6 +40,14 @@ and "New". When it falls on a day's first message, give it the `date` and leave 
 <Anatomy name="day-line" />
 
 ## Examples
+
+### In the middle of a hairline
+
+`rule` draws a hairline either side of the day, as a record's Activity does (`CommentDayDivider` is
+this line): there the day stands 28 px under the row above it and 12 px over the next, and New takes
+the same place.
+
+<ComponentPreview name="dayLineRule" file="components/preview/day-line.tsx" />
 
 ### New since you left
 

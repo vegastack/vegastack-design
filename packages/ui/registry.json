@@ -500,14 +500,19 @@
         "lucide-react@^1.47.0"
       ],
       "registryDependencies": [
+        "@vegastack/activity-feed",
         "@vegastack/agent-face",
         "@vegastack/attachment",
         "@vegastack/badge",
         "@vegastack/button",
+        "@vegastack/composer",
+        "@vegastack/composer-surface",
         "@vegastack/date-time",
+        "@vegastack/day-line",
         "@vegastack/dropdown-menu",
         "@vegastack/field",
         "@vegastack/file-viewer",
+        "@vegastack/inline-chip",
         "@vegastack/input",
         "@vegastack/item",
         "@vegastack/load-more",
@@ -521,10 +526,7 @@
         "@vegastack/status-glyph",
         "@vegastack/text-edit",
         "@vegastack/tooltip",
-        "@vegastack/use-media-query",
-        "@vegastack/inline-chip",
-        "@vegastack/toggle-group",
-        "@vegastack/composer"
+        "@vegastack/use-media-query"
       ],
       "files": [
         {
@@ -552,11 +554,13 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/day-line",
+        "@vegastack/dropdown-menu",
+        "@vegastack/empty",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
         "@vegastack/relative-time",
-        "@vegastack/select",
-        "@vegastack/skeleton",
-        "@vegastack/person-hover-card"
+        "@vegastack/skeleton"
       ],
       "files": [
         {

@@ -1369,10 +1369,41 @@ test("a stream keeps a reply and a new comment through the Changes filter and a 
   await screen.rerender(view({ filter: "changes" }));
   expect(reply.closest("[hidden]")).not.toBeNull();
   expect(
-    document
-      .querySelector('[data-slot="comment-stream-change"]')!
-      .closest("[hidden]"),
+    document.querySelector('[data-slot="activity-event"]')!.closest("[hidden]"),
   ).toBeNull();
+});
+
+test("a comment that couldn't be sent keeps its words, says Not sent, and Try again hands it back", async () => {
+  const onRetrySend = vi.fn();
+  const screen = await render(
+    <CommentThread
+      variant="plain"
+      density="compact"
+      foldReplies
+      onRetrySend={onRetrySend}
+      onReply={() => {}}
+      onEdit={() => {}}
+      onReactionToggle={() => {}}
+      onResolve={() => {}}
+      thread={{
+        id: "t1",
+        root: { ...rootComment, sendState: "failed", canEdit: true },
+        replies: [],
+      }}
+      now={0}
+    />,
+  );
+  await expect.element(screen.getByText("Not sent")).toBeVisible();
+  await expect.element(screen.getByText(rootComment.body)).toBeVisible();
+  const failed = document.querySelector('[data-slot="comment-send-failed"]')!;
+  expect(failed.getAttribute("role")).toBe("alert");
+  expect(failed.textContent).toContain("Couldn't send the comment");
+  // Nothing acts on a comment the server doesn't have.
+  expect(
+    document.querySelector('[data-slot="comment-row-actions"]'),
+  ).toBeNull();
+  await screen.getByRole("button", { name: "Try again" }).click();
+  expect(onRetrySend).toHaveBeenCalledWith(rootComment.id);
 });
 
 test("a list keeps the composer's text through a refetch", async () => {
@@ -1553,7 +1584,7 @@ test("under a day label a folded run says when its last reply came, as that repl
   );
   expect(
     document.querySelector('[data-slot="comment-replies-fold"]')!.textContent,
-  ).toMatch(/last 0?9:34/);
+  ).toMatch(/Last reply 0?9:34/);
   // The fold is one button: nothing in it takes focus of its own.
   expect(
     document.querySelector(
@@ -1698,7 +1729,52 @@ const twoReplies = {
   ],
 };
 
-for (const variant of ["card", "plain"] as const)
+test("the line of a folded Activity thread opens its replies in place, with the focus on the first, and Hide replies gives it back", async () => {
+  const onRepliesOpenChange = vi.fn();
+  await render(
+    <CommentThread
+      variant="plain"
+      density="compact"
+      foldReplies
+      onReply={() => {}}
+      onRepliesOpenChange={onRepliesOpenChange}
+      thread={twoReplies}
+      now={0}
+    />,
+  );
+  expect(foldLine()!.getAttribute("aria-expanded")).toBe("false");
+  expect(repliesShown()).toBe(0);
+
+  await userEvent.click(foldLine()!);
+  expect(repliesShown()).toBe(2);
+  // In place of the line: the replies, their own Reply box, then Hide replies.
+  expect(foldLine()).toBeNull();
+  const open = document.querySelector('[data-slot="comment-thread-open"]')!;
+  expect(
+    open.querySelector('[data-slot="comment-thread-reply"]'),
+  ).not.toBeNull();
+  const hide = open.querySelector<HTMLElement>(
+    '[data-slot="comment-replies-hide"]',
+  )!;
+  expect(hide.textContent).toBe("Hide replies");
+  expect(document.activeElement).toBe(
+    document.querySelector('[data-slot="comment-item"][data-variant="reply"]'),
+  );
+
+  hide.focus();
+  await userEvent.keyboard("{Enter}");
+  expect(repliesShown()).toBe(0);
+  expect(
+    document.querySelector('[data-slot="comment-thread-open"]'),
+  ).toBeNull();
+  expect(document.activeElement).toBe(foldLine());
+
+  await userEvent.keyboard(" ");
+  expect(repliesShown()).toBe(2);
+  expect(onRepliesOpenChange.mock.calls).toEqual([[true], [false], [true]]);
+});
+
+for (const variant of ["card"] as const)
   test(`the line of a folded ${variant} thread opens its replies and hides them again, by mouse and by keys, and keeps the focus`, async () => {
     const onRepliesOpenChange = vi.fn();
     await render(
@@ -1732,7 +1808,7 @@ for (const variant of ["card", "plain"] as const)
     expect(onRepliesOpenChange.mock.calls).toEqual([[true], [false], [true]]);
   });
 
-test("the line stays where it was pressed, both ways, also cut by the top of its scroller", async () => {
+test("the comment stays where it was as its replies open and fold, also cut by the top of its scroller", async () => {
   withStyles();
   await render(
     <div data-testid="scroller" style={{ height: 300, overflow: "auto" }}>
@@ -1755,14 +1831,24 @@ test("the line stays where it was pressed, both ways, also cut by the top of its
     new Promise((done) =>
       requestAnimationFrame(() => requestAnimationFrame(done)),
     );
-  const top = () => foldLine()!.getBoundingClientRect().top;
+  const top = () =>
+    document
+      .querySelector('[data-slot="comment-thread"]')!
+      .getBoundingClientRect().top;
+  const press = (shown: number) =>
+    (shown
+      ? foldLine()!
+      : document.querySelector<HTMLElement>(
+          '[data-slot="comment-replies-hide"]',
+        )!
+    ).click();
   // Well inside, and with its upper half out of sight.
   for (const at of [100, -14]) {
     scroller.scrollTop += top() - scroller.getBoundingClientRect().top - at;
     await frames();
     const before = top();
     for (const shown of [2, 0]) {
-      foldLine()!.click();
+      press(shown);
       await expect.poll(repliesShown).toBe(shown);
       await frames();
       expect(Math.abs(top() - before)).toBeLessThan(1);
@@ -1770,7 +1856,7 @@ test("the line stays where it was pressed, both ways, also cut by the top of its
   }
 });
 
-test("under a finger the line takes 44px, folded and open, in a card and on the page", async () => {
+test("under a finger the line takes 44px, folded and open in a card, folded on the page", async () => {
   await page.viewport(390, 844);
   const style = document.createElement("style");
   style.textContent = geometryCss.replace(/\(pointer:\s*coarse\)/g, "all");
@@ -1785,13 +1871,15 @@ test("under a finger the line takes 44px, folded and open, in a card and on the 
         now={0}
       />,
     );
-    for (const open of ["false", "true"]) {
+    // On the page the open replies end in Hide replies instead of the line.
+    for (const open of variant === "card" ? ["false", "true"] : ["false"]) {
       const line = foldLine()!;
       expect(line.getAttribute("aria-expanded")).toBe(open);
       const box = line.getBoundingClientRect();
       const middle = box.top + box.height / 2;
       for (const y of [middle - 21.5, middle + 21.5])
         expect(document.elementFromPoint(box.left + 20, y)).toBe(line);
+      if (variant === "plain") break;
       line.click();
       await expect
         .poll(() => line.getAttribute("aria-expanded"))
