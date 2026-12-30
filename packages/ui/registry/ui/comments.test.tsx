@@ -1369,9 +1369,7 @@ test("a stream keeps a reply and a new comment through the Changes filter and a 
   await screen.rerender(view({ filter: "changes" }));
   expect(reply.closest("[hidden]")).not.toBeNull();
   expect(
-    document
-      .querySelector('[data-slot="activity-event"]')!
-      .closest("[hidden]"),
+    document.querySelector('[data-slot="activity-event"]')!.closest("[hidden]"),
   ).toBeNull();
 });
 
@@ -1397,7 +1395,9 @@ test("a comment that couldn't be sent keeps its words, says Not sent, and Try ag
   expect(failed.getAttribute("role")).toBe("alert");
   expect(failed.textContent).toContain("Couldn't send the comment");
   // Nothing acts on a comment the server doesn't have.
-  expect(document.querySelector('[data-slot="comment-row-actions"]')).toBeNull();
+  expect(
+    document.querySelector('[data-slot="comment-row-actions"]'),
+  ).toBeNull();
   await screen.getByRole("button", { name: "Try again" }).click();
   expect(onRetrySend).toHaveBeenCalledWith(rootComment.id);
 });
@@ -1746,8 +1746,12 @@ test("the line of a folded Activity thread opens its replies in place, with the 
   // In place of the line: the replies, their own Reply box, then Hide replies.
   expect(foldLine()).toBeNull();
   const open = document.querySelector('[data-slot="comment-thread-open"]')!;
-  expect(open.querySelector('[data-slot="comment-thread-reply"]')).not.toBeNull();
-  const hide = open.querySelector<HTMLElement>('[data-slot="comment-replies-hide"]')!;
+  expect(
+    open.querySelector('[data-slot="comment-thread-reply"]'),
+  ).not.toBeNull();
+  const hide = open.querySelector<HTMLElement>(
+    '[data-slot="comment-replies-hide"]',
+  )!;
   expect(hide.textContent).toBe("Hide replies");
   expect(document.activeElement).toBe(
     document.querySelector('[data-slot="comment-item"][data-variant="reply"]'),
@@ -1756,7 +1760,9 @@ test("the line of a folded Activity thread opens its replies in place, with the 
   hide.focus();
   await userEvent.keyboard("{Enter}");
   expect(repliesShown()).toBe(0);
-  expect(document.querySelector('[data-slot="comment-thread-open"]')).toBeNull();
+  expect(
+    document.querySelector('[data-slot="comment-thread-open"]'),
+  ).toBeNull();
   expect(document.activeElement).toBe(foldLine());
 
   await userEvent.keyboard(" ");

@@ -560,14 +560,19 @@
         "lucide-react@^1.47.0"
       ],
       "registryDependencies": [
+        "@vegastack/activity-feed",
         "@vegastack/agent-face",
         "@vegastack/attachment",
         "@vegastack/badge",
         "@vegastack/button",
+        "@vegastack/composer",
+        "@vegastack/composer-surface",
         "@vegastack/date-time",
+        "@vegastack/day-line",
         "@vegastack/dropdown-menu",
         "@vegastack/field",
         "@vegastack/file-viewer",
+        "@vegastack/inline-chip",
         "@vegastack/input",
         "@vegastack/item",
         "@vegastack/load-more",
@@ -581,10 +586,7 @@
         "@vegastack/status-glyph",
         "@vegastack/text-edit",
         "@vegastack/tooltip",
-        "@vegastack/use-media-query",
-        "@vegastack/inline-chip",
-        "@vegastack/toggle-group",
-        "@vegastack/composer"
+        "@vegastack/use-media-query"
       ],
       "files": [
         {
@@ -597,7 +599,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.231.8",
-        "integrity": "sha256-nf6nHrm1hbGgG7HcH7GZOyzpLeSjwsZLkiPjbibPvN8="
+        "integrity": "sha256-GHM8cI57gbjh1xKh9YgSE49C7L9sFMZSrTi2q3zd/t8="
       }
     },
     {
@@ -615,11 +617,13 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/day-line",
+        "@vegastack/dropdown-menu",
+        "@vegastack/empty",
         "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
         "@vegastack/relative-time",
-        "@vegastack/select",
-        "@vegastack/skeleton",
-        "@vegastack/person-hover-card"
+        "@vegastack/skeleton"
       ],
       "files": [
         {
@@ -632,7 +636,7 @@
         "whenToUse": "A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads.",
         "whenNotToUse": "Comments alone (Comments), a cross-record notification list (Inbox).",
         "version": "0.231.8",
-        "integrity": "sha256-Bdb3WiiU/KMTe/TlTxEDjjrRpTyxk4Kc9JHXaS7AkQg="
+        "integrity": "sha256-SB3/VTLbBmTp1S0wU3LFpE23DzgKNH5fipXrseRpyCw="
       }
     },
     {
@@ -22843,7 +22847,7 @@
         "whenToUse": "The day and the New line between a thread's messages, inside a thread-rhythm list.",
         "whenNotToUse": "A sticky day band in a message scroller (ThreadDayDivider) or a section heading in a list.",
         "version": "0.226.0",
-        "integrity": "sha256-gB/EUURq3I8SNuW0uh95zfdAPznSdpngwn1Ay5qiW64="
+        "integrity": "sha256-Z0ZJqGMOIROPb9o/T9h3HpU1IOKHIuLtzdcBvTl4FLA="
       }
     },
     {

@@ -5,7 +5,7 @@
 🧩 Activity: one thread of rows for every entry kind
 
 - `CommentThread variant="plain"` is a record's Activity row: the 24px face, the name and the clock 8px apart on one line, and the words, files, reactions and replies at the face's left edge, 6px under it. React, Reply and ⋯ float at the row's right on a soft tint while it is pointed at or holds the focus (on a touch screen a long press opens the ⋯, which holds them all); Resolve and the host's own items (`renderMenuItems`) are in the ⋯. An agent says **Agent** beside its name.
-- Replies fold to one line, "2 replies  Last reply 2:30 PM", and open in place behind a 2px line, 14px in, with their own Reply… box and **Hide replies** at their foot. The focus goes to the first reply, and back to the line on Hide replies. A posted reply keeps the box open.
+- Replies fold to one line, "2 replies Last reply 2:30 PM", and open in place behind a 2px line, 14px in, with their own Reply… box and **Hide replies** at their foot. The focus goes to the first reply, and back to the line on Hide replies. A posted reply keeps the box open.
 - `continuesThread(previous, next)`: the same person within five minutes adds only its words, 4px down (`continued` on `CommentThread` and `ActivityFeedItem`).
 - `CommentData.sendState`: `sending` shows the words muted; `failed` reads **Not sent** in place of the time, with "Couldn't send the comment" and Try again (`onRetrySend`).
 - `CommentStream` takes `order` and `newFrom` and draws changes as `ActivityEvent` lines, with an optional `actor`, `icon`, `action` and `under` each. Its filter now comes from the host's All menu, so `onFilterChange` and its chips are gone.

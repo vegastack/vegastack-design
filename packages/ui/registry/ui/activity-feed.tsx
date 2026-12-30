@@ -1,4 +1,4 @@
-// @vegastack activity-feed@0.231.8 sha256-Bdb3WiiU/KMTe/TlTxEDjjrRpTyxk4Kc9JHXaS7AkQg=
+// @vegastack activity-feed@0.231.8 sha256-SB3/VTLbBmTp1S0wU3LFpE23DzgKNH5fipXrseRpyCw=
 
 "use client";
 
@@ -1509,7 +1509,10 @@ export function ActivityDecided({
         className,
       )}
     >
-      <h4 id={headingId} className="text-small font-medium text-muted-foreground">
+      <h4
+        id={headingId}
+        className="text-small font-medium text-muted-foreground"
+      >
         {title}
       </h4>
       <ul className="flex min-w-0 flex-col">
@@ -1519,7 +1522,11 @@ export function ActivityDecided({
             className="flex min-w-0 items-start gap-2 text-sm text-foreground"
           >
             {item.href ? (
-              <a href={item.href} className={link} aria-label={`Play from ${item.time}`}>
+              <a
+                href={item.href}
+                className={link}
+                aria-label={`Play from ${item.time}`}
+              >
                 {item.time}
               </a>
             ) : item.onSelect ? (

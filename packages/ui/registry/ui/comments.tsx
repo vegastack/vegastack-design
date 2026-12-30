@@ -1,4 +1,4 @@
-// @vegastack comments@0.231.8 sha256-nf6nHrm1hbGgG7HcH7GZOyzpLeSjwsZLkiPjbibPvN8=
+// @vegastack comments@0.231.8 sha256-GHM8cI57gbjh1xKh9YgSE49C7L9sFMZSrTi2q3zd/t8=
 
 "use client";
 
@@ -3363,12 +3363,8 @@ export function CommentThread({
           layout="inline"
           autoFocus={openedHere}
           label="Reply"
-          defaultValue={
-            generation === 0 ? composer?.defaultValue : undefined
-          }
-          placeholder={
-            composer?.placeholder ?? (panel ? "Reply" : "Reply…")
-          }
+          defaultValue={generation === 0 ? composer?.defaultValue : undefined}
+          placeholder={composer?.placeholder ?? (panel ? "Reply" : "Reply…")}
           onValueChange={(value) => {
             setDraft(value);
             composer?.onValueChange?.(value);
@@ -4360,7 +4356,8 @@ export function CommentStream({
   }, [highlightedId, loading]);
   // Oldest first the New line stands before the first new entry; newest first, after it (between
   // the new entries above and those read below).
-  const newAt = newFrom === undefined ? -1 : shown.findIndex((e) => entryId(e) === newFrom);
+  const newAt =
+    newFrom === undefined ? -1 : shown.findIndex((e) => entryId(e) === newFrom);
   const newBefore = order === "newest" ? (newAt >= 0 ? newAt + 1 : -1) : newAt;
   const earlier =
     !nothing && hasEarlier && onLoadEarlier ? (
@@ -4440,7 +4437,10 @@ export function CommentStream({
                       {entry.body}
                     </ActivityEvent>
                     {entry.under != null ? (
-                      <div data-slot="comment-stream-under" className="ms-8 mt-1">
+                      <div
+                        data-slot="comment-stream-under"
+                        className="ms-8 mt-1"
+                      >
                         {entry.under}
                       </div>
                     ) : null}

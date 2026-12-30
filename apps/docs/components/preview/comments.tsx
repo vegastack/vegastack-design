@@ -1128,8 +1128,8 @@ const DEAL: CommentStreamEntry[] = [
       </ActivityTypeLine>
       <ActivityEmailPreview subject="Clubhouse lighting: our site plan">
         Hi Vikram, attached is the site plan for the clubhouse. We would like
-        the fittings in before the opening on 30 January. The lobby and the
-        hall come first.
+        the fittings in before the opening on 30 January. The lobby and the hall
+        come first.
       </ActivityEmailPreview>
     </div>,
     "Clubhouse lighting: our site plan",
@@ -1205,7 +1205,9 @@ const DEAL: CommentStreamEntry[] = [
     VIKRAM,
     at(29, 9, 20),
     <div className="flex flex-col gap-1">
-      <ActivityTypeLine icon={<Send aria-hidden className="size-4 text-muted-foreground" />}>
+      <ActivityTypeLine
+        icon={<Send aria-hidden className="size-4 text-muted-foreground" />}
+      >
         Email to Gaurav Chopra
       </ActivityTypeLine>
       <ActivityEmailPreview subject="Revised layout and quote">
@@ -1223,7 +1225,8 @@ const DEAL: CommentStreamEntry[] = [
     icon: <ActivityKindIcon kind="task-done" />,
     body: (
       <>
-        completed the task <ActivityValue>Send the revised layout</ActivityValue>
+        completed the task{" "}
+        <ActivityValue>Send the revised layout</ActivityValue>
       </>
     ),
   },
@@ -1457,7 +1460,13 @@ const FAILED_THREAD: CommentThreadData = {
 
 const READ_ONLY: CommentStreamEntry[] = [
   logged("r1", VIKRAM, at(30, 9, 20), null, "Samples arrive on Thursday."),
-  logged("r2", ASHA, at(30, 9, 31), null, "Thanks, I'll add them to the walkthrough."),
+  logged(
+    "r2",
+    ASHA,
+    at(30, 9, 31),
+    null,
+    "Thanks, I'll add them to the walkthrough.",
+  ),
 ];
 
 /**

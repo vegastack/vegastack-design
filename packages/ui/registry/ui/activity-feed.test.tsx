@@ -43,7 +43,9 @@ test("the header shows the count and one All menu for what shows and the order, 
   await expect
     .element(screen.getByRole("heading", { name: /^Activity\s*3 comments$/ }))
     .toBeVisible();
-  const menu = screen.getByRole("button", { name: /^Show: All, oldest first$/ });
+  const menu = screen.getByRole("button", {
+    name: /^Show: All, oldest first$/,
+  });
   await menu.click();
   await screen.getByRole("menuitemradio", { name: "Newest first" }).click();
   expect(onOrderChange).toHaveBeenCalledWith("newest");
