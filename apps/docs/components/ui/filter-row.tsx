@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.234.0 sha256-zj7y+HOjN+VhXiom1FyN0YqyrS3KSqvu/G5UxUeXRE8=
+// @vegastack filter-row@0.234.0 sha256-w0rwCpcHQaCT5uA7zkjGYX1VqsJskPfCzvMr4H/4yoc=
 
 "use client";
 
@@ -37,6 +37,8 @@ import {
 import {
   ListToolbarDrillHeader,
   ListToolbarPopover,
+  ListToolbarSheetAction,
+  ListToolbarSheetDone,
   useListToolbar,
 } from "@/components/ui/list-toolbar";
 import {
@@ -69,15 +71,13 @@ never jump: the page's pinned facets (dashed while unset), the filters in the or
 ×) and `Save view` with its menu (Save for everyone, Save as personal view, Copy link, Reset) while
 the view is changed. On a wide screen the chips that don't fit fold into one "+2" menu; on a phone
 they slide sideways under a soft edge and Save view keeps the row's end. Nothing on the row opens by
-itself: a chip's words open its editor, its × clears it. Every chip is a 28px pill with 12px type on
+itself: a chip's words open its editor (beside it; on a phone in a sheet headed by the field, with
+Clear and ✓), its × clears it. Every chip is a 28px pill with 12px type on
 the row's quiet fill. Chips an AI filter made carry a ✦ until edited; what the AI did is a toast with
 Undo (`useAiFilterApplied`), never a line under the row.
 --- */
 
-/**
- * Inside a `FilterRow`: a `FilterChip` draws no ×; its `onRemove` becomes the Clear option at the
- * foot of its dropdown.
- */
+/** Inside a `FilterRow`: a `FilterChip` stands on the row's quiet fill, no outline. */
 const InFilterRowContext = React.createContext(false);
 
 /**
@@ -241,6 +241,16 @@ export interface FilterRowLabels {
   descending: string;
   /** A sort chip's × name. */
   removeSort: (label: string) => string;
+  /**
+   * On a phone, the title of a sort chip's sheet.
+   * @default "Sort"
+   */
+  sort?: string;
+  /**
+   * On a phone, the name of a chip sheet's ✓.
+   * @default "Done"
+   */
+  done?: string;
 }
 
 const NO_AI_FACETS: readonly string[] = [];
@@ -261,6 +271,8 @@ const DEFAULT_LABELS: FilterRowLabels = {
   ascending: "ascending",
   descending: "descending",
   removeSort: (label) => `Remove sort by ${label}`,
+  sort: "Sort",
+  done: "Done",
 };
 
 /** Props accepted by `FilterRow`. */
@@ -596,6 +608,8 @@ export function FilterRow({
       ai={chip.source === "ai"}
       editor={chip.editor}
       editorHead={chip.editorHead}
+      clearLabel={labels.clear}
+      doneLabel={labels.done}
       // On a phone the row's chips stand as tall as Save view beside them (set390: 32px).
       className={phone ? "min-h-8" : undefined}
       onRemove={removing(index, chip.onRemove)}
@@ -618,6 +632,9 @@ export function FilterRow({
         }
         label={<span className="text-foreground">{sort.label}</span>}
         editor={sort.editor}
+        editorTitle={labels.sort}
+        clearLabel={labels.clear}
+        doneLabel={labels.done}
         className={phone ? "min-h-8" : undefined}
         removeLabel={labels.removeSort(name)}
         onRemove={removing(chips.length + index, sort.onRemove)}
@@ -1175,6 +1192,22 @@ export interface FilterChipProps extends Omit<
    * @default undefined
    */
   operator?: React.ReactNode;
+  /**
+   * On a phone the editor opens in a bottom sheet: its title.
+   * @default `editorHead`'s label, else `label` when it is words, else "Filter"
+   */
+  editorTitle?: string;
+  /**
+   * On a phone, the words of the sheet head's Clear, which clears the filter (`onRemove`) and
+   * closes the sheet.
+   * @default "Clear"
+   */
+  clearLabel?: string;
+  /**
+   * On a phone, the words the sheet head's ✓ is named by; it closes the sheet.
+   * @default "Done"
+   */
+  doneLabel?: string;
 }
 
 /** The chip's "Label: value" text, shared by the plain chip and its editor trigger. */
@@ -1227,6 +1260,9 @@ export function FilterChip({
   ai = false,
   unset = false,
   operator,
+  editorTitle,
+  clearLabel = "Clear",
+  doneLabel = "Done",
   ...props
 }: FilterChipProps) {
   const computedRemoveLabel =
@@ -1236,15 +1272,35 @@ export function FilterChip({
   const inRow = React.useContext(InFilterRowContext);
   // While a `FilterValueList`'s sub-page is up it heads the menu in the head's place.
   const [subOpen, setSubOpen] = React.useState(false);
+  // At phone width (the toolbar's phone form, else the window's) the editor opens in the toolbar's
+  // bottom sheet, as Filter and Save view do; wider, a popover beside the chip.
+  const toolbar = useListToolbar();
+  const phoneWindow = useMediaQuery(layoutTierQuery(undefined, "tablet"));
+  const phone = toolbar?.phone ?? phoneWindow;
+  const [sheetOpen, setSheetOpen] = React.useState(false);
   const menu =
     editor == null ? null : editorHead != null ? (
       <FilterSubPageContext.Provider value={setSubOpen}>
         {subOpen ? null : <FilterPageHead {...editorHead} />}
         {editor}
       </FilterSubPageContext.Provider>
+    ) : phone ? (
+      // The sheet's body sets the rows' edge.
+      editor
     ) : (
       <div className="px-2 py-1.25">{editor}</div>
     );
+  // 24px tall inside the 28px chip (WCAG 2.5.8), its margins cancelling its padding so the chip
+  // keeps its height.
+  const triggerClass =
+    "-my-1 -ms-1 inline-flex min-h-6 min-w-0 items-center rounded-capsule px-1 py-1 text-start state-layer";
+  const text = (
+    <FilterChipText label={label} value={value} operator={operator} />
+  );
+  const sheetTitle =
+    editorTitle ??
+    editorHead?.label ??
+    (typeof label === "string" ? label : "Filter");
 
   return (
     <Chip
@@ -1283,15 +1339,55 @@ export function FilterChip({
       {icon != null ? (
         <span className="shrink-0 text-muted-foreground">{icon}</span>
       ) : null}
-      {menu != null ? (
+      {menu != null && phone ? (
+        <ListToolbarPopover
+          title={sheetTitle}
+          open={sheetOpen}
+          onOpenChange={(open) => {
+            setSheetOpen(open);
+            onEditorOpenChange?.(open);
+          }}
+          data-slot="filter-chip-sheet"
+          trigger={
+            // The popover trigger's box, as a Button: words in a line, no box of its own.
+            <Button
+              variant="inline"
+              size="xs"
+              data-slot="filter-chip-trigger"
+              className={cn(triggerClass, "shrink justify-start font-normal")}
+            >
+              {text}
+            </Button>
+          }
+        >
+          {/* The sheet rule's head: × · the field · Clear and the green ✓ at the end. Clear takes
+              the filter away, and the sheet with it; ✓ closes, the keys back on the chip. */}
+          <ListToolbarSheetAction>
+            {onRemove != null && !unset ? (
+              <Button
+                variant="ghost"
+                data-slot="filter-chip-sheet-clear"
+                className="font-medium"
+                onClick={() => {
+                  setSheetOpen(false);
+                  onEditorOpenChange?.(false);
+                  onRemove();
+                }}
+              >
+                {clearLabel}
+              </Button>
+            ) : null}
+            <ListToolbarSheetDone>{doneLabel}</ListToolbarSheetDone>
+          </ListToolbarSheetAction>
+          {menu}
+        </ListToolbarPopover>
+      ) : menu != null ? (
         <Popover onOpenChange={(open) => onEditorOpenChange?.(open)}>
           <PopoverTrigger
             data-slot="filter-chip-trigger"
-            // 24px tall inside the 28px chip (WCAG 2.5.8), its margins cancelling its padding so the
-            // chip keeps its height.
-            className="-my-1 -ms-1 inline-flex min-h-6 min-w-0 items-center rounded-capsule px-1 py-1 text-start state-layer"
+            className={triggerClass}
           >
-            <FilterChipText label={label} value={value} operator={operator} />
+            {text}
           </PopoverTrigger>
           <PopoverContent
             align="start"
@@ -1302,7 +1398,7 @@ export function FilterChip({
           </PopoverContent>
         </Popover>
       ) : (
-        <FilterChipText label={label} value={value} operator={operator} />
+        text
       )}
     </Chip>
   );

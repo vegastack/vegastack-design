@@ -2384,6 +2384,10 @@
         "FilterPageHead": {
           "attributes": [
             {
+              "name": "data-sheet",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": ["filter-page-head"]
             }
@@ -30973,6 +30977,10 @@
               "values": [""]
             },
             {
+              "name": "data-reserved",
+              "values": [""]
+            },
+            {
               "name": "data-single",
               "values": [""]
             },
@@ -31077,7 +31085,7 @@
       "invariants": [
         "Field and operator changes reset or clear stale values; a same-shape switch keeps the value",
         "Value editors round-trip options, lists, numbers, ranges, dates, people, checkboxes and links",
-        "Missing values are invalid once touched or on submit; min greater than max is an error; caps hold",
+        "Missing values are invalid once touched or on submit, in a line kept for the message so nothing moves; min greater than max is an error; caps hold",
         "Removing focuses the next sibling; keyboard-only building works; sort and group-by pickers keep fields unique",
         "A saved filter with groups inside groups opens with every group and condition, stays editable at every level, and reports nothing until a value changes; an edit changes only its own path",
         "Turn into group wraps one root condition in a group that reads the other way; Ungroup puts it back as it was"
@@ -31440,7 +31448,7 @@
         "@vegastack/design-tokens@^0.63.0"
       ],
       "invariants": [
-        "Clear hands focus to + Filter, and a chip editor returns focus to its trigger on Escape",
+        "Clear hands focus to + Filter, and a chip editor returns focus to its trigger on Escape; on a phone the editor opens in the toolbar's sheet, whose Clear takes only that filter away and whose ✓ returns the focus to the chip",
         "A chip's × removes it and moves the focus to the next ×",
         "Clear shows from two items, sorts counted, and with a saved view only while it is changed; Save view shows only while changed",
         "Save view reports Save for everyone, Save as personal view, Copy link and Reset; without the right, only a personal view is offered",
@@ -31497,7 +31505,13 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["filter-chip", "filter-chip-ai", "filter-chip-trigger"]
+              "values": [
+                "filter-chip",
+                "filter-chip-ai",
+                "filter-chip-sheet",
+                "filter-chip-sheet-clear",
+                "filter-chip-trigger"
+              ]
             },
             {
               "name": "data-source",

@@ -2468,7 +2468,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.234.0",
-        "integrity": "sha256-t7pQefPckzmM4u+FQfdW3N1+S6SZyuFps1jXbW1h0sA="
+        "integrity": "sha256-IU0Hc01CaPj0RkiwMTOFouAodB7rJSyswaIJR6evido="
       }
     },
     {
@@ -2842,7 +2842,7 @@
         "whenToUse": "The filters a ListToolbar's Filter tool opens: facets, applied chips, the AI note.",
         "whenNotToUse": "A single search box, or a condition builder (FilterBuilder in a dialog).",
         "version": "0.234.0",
-        "integrity": "sha256-zj7y+HOjN+VhXiom1FyN0YqyrS3KSqvu/G5UxUeXRE8="
+        "integrity": "sha256-w0rwCpcHQaCT5uA7zkjGYX1VqsJskPfCzvMr4H/4yoc="
       }
     },
     {
@@ -2879,7 +2879,7 @@
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
         "version": "0.234.0",
-        "integrity": "sha256-E6O6FCWiZ79W9dw5YAHxDYgkvTrqYGNejPk1RjUWtoc="
+        "integrity": "sha256-EpxE5o4QtkQG0qNz5Q1S6TE3ZrJZwIpnC+lzcFhdEgA="
       }
     },
     {
@@ -4645,7 +4645,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.234.0",
-        "integrity": "sha256-39rL5UK6T1AstI1B2WmlO19iNMZxwC9B2YoBF2uwivY="
+        "integrity": "sha256-wgIOOj3gLI2SYHGIIgj5RQy+DUHMmno7IAJBQjXrE7o="
       }
     },
     {

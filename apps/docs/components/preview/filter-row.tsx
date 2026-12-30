@@ -3,7 +3,12 @@
 import * as React from "react";
 import type { ReactNode } from "react";
 import { Wrapper } from "./wrapper";
-import { AddFilterMenu } from "@/components/ui/add-filter-menu";
+import {
+  AddFilterMenu,
+  FilterValueList,
+} from "@/components/ui/add-filter-menu";
+import { ListToolbar } from "@/components/ui/list-toolbar";
+import { StatusChip, type StatusOption } from "@/components/ui/status-chip";
 import {
   DateRangeFilter,
   FilterRow,
@@ -105,6 +110,76 @@ export function filterRow(): ReactNode {
           setDiscontinued(false);
           setChips([]);
         }}
+      />
+    </Wrapper>
+  );
+}
+
+const DELIVERY: (Pick<StatusOption, "group" | "hue" | "label"> & {
+  id: string;
+})[] = [
+  { id: "to-order", group: "new", hue: "orange", label: "To order" },
+  { id: "ordered", group: "new", hue: "blue", label: "Ordered" },
+  { id: "on-the-way", group: "active", hue: "purple", label: "On the way" },
+  { id: "delivered", group: "completed", hue: "green", label: "Delivered" },
+  { id: "damaged", group: "inactive", hue: "red", label: "Damaged" },
+];
+
+/** A chip's editor: beside the chip on a wide screen; on a phone in the toolbar's sheet, headed by
+ *  the field, with Clear and ✓. */
+export function filterRowChipEditor(): ReactNode {
+  const [status, setStatus] = React.useState<string[]>(["ordered"]);
+  const [op, setOp] = React.useState("is");
+  const operators = [
+    { value: "is", label: "is" },
+    { value: "is-not", label: "is not" },
+  ];
+  const chips: FilterRowChip[] =
+    status.length > 0
+      ? [
+          {
+            id: "status",
+            label: "Status",
+            operator: operators.find((o) => o.value === op)?.label,
+            value: status
+              .map((id) => DELIVERY.find((x) => x.id === id)?.label)
+              .join(" or "),
+            editorHead: {
+              label: "Status",
+              operators,
+              operator: op,
+              onOperatorChange: setOp,
+            },
+            editor: (
+              <FilterValueList
+                value={status}
+                onValueChange={setStatus}
+                options={DELIVERY.map((x) => ({
+                  value: x.id,
+                  label: x.label,
+                  render: <StatusChip status={x} />,
+                }))}
+              />
+            ),
+            onRemove: () => setStatus([]),
+          },
+        ]
+      : [];
+  return (
+    <Wrapper className="block p-4">
+      <ListToolbar
+        aria-label="Site deliveries"
+        filterRow={
+          <FilterRow
+            chips={chips}
+            onClear={() => setStatus([])}
+            saveView={{
+              changed: status.length > 0,
+              onSave: () => {},
+              onReset: () => setStatus([]),
+            }}
+          />
+        }
       />
     </Wrapper>
   );

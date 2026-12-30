@@ -182,23 +182,46 @@ function touchFirstValue() {
   editor.blur();
 }
 
-test("DS-28: a value-requiring condition without a value is marked invalid with visible text once touched", async () => {
+test("DS-28: a value-requiring condition without a value is marked invalid with visible text once touched, and nothing moves", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
   await render(
     <Controlled
       initial={{
         type: "group",
         op: "and",
-        children: [{ type: "condition", field: "stage", operator: "is" }],
+        children: [
+          { type: "condition", field: "stage", operator: "is" },
+          { type: "condition", field: "owner", operator: "is-empty" },
+        ],
       }}
     />,
   );
   const row = conditionRows()[0]!;
+  const value = row.querySelector<HTMLElement>('[aria-label$=" value"]')!;
+  const remove = row.querySelector<HTMLElement>(
+    'button[aria-label^="Remove"]',
+  )!;
+  // From the row's own corner: focusing the value may scroll the test's narrow window.
+  const place = () => {
+    const origin = row.getBoundingClientRect();
+    return {
+      below: conditionRows()[1]!.getBoundingClientRect().top - origin.top,
+      value: value.getBoundingClientRect().width,
+      remove: remove.getBoundingClientRect().left - origin.left,
+    };
+  };
+  const before = place();
   // Untouched: a freshly added row is not an error yet.
   expect(row.hasAttribute("data-invalid")).toBe(false);
   expect(row.textContent).not.toContain("Value required");
   touchFirstValue();
   await expect.poll(() => row.hasAttribute("data-invalid")).toBe(true);
   expect(row.textContent).toContain("Value required");
+  // The message fills a line kept for it: the row below, the value's width and the × stay put.
+  expect(place()).toEqual(before);
 });
 
 test("DS-28: submitting the enclosing form shows every missing value", async () => {

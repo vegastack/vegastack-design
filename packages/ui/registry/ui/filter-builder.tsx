@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.234.0 sha256-39rL5UK6T1AstI1B2WmlO19iNMZxwC9B2YoBF2uwivY=
+// @vegastack filter-builder@0.234.0 sha256-wgIOOj3gLI2SYHGIIgj5RQy+DUHMmno7IAJBQjXrE7o=
 
 "use client";
 
@@ -1494,13 +1494,17 @@ export function FilterBuilder<V = unknown>({
     const shape = valueShapeOf(operator);
     const needsValue = field != null && shape !== "none";
     const touchKey = `${childPath.join("-")}-`;
+    const valueEmpty =
+      child.value === undefined ||
+      child.value === ("" as unknown) ||
+      (Array.isArray(child.value) && child.value.length === 0);
+    // While a value is wanted and empty, the condition can turn invalid: its message's line is
+    // kept from the start, so "Value required" fills it without moving anything (no layout jump).
+    const canMiss = needsValue && valueEmpty;
     const missingValue =
-      needsValue &&
+      canMiss &&
       // An open picker holds a left value's red back; a submitted form shows it regardless.
-      (submitted || (touched.has(touchKey) && picking !== touchKey)) &&
-      (child.value === undefined ||
-        child.value === ("" as unknown) ||
-        (Array.isArray(child.value) && child.value.length === 0));
+      (submitted || (touched.has(touchKey) && picking !== touchKey));
     // "between" is always two boxes: a host's `range` editor, else Minimum–Maximum. A single-value
     // editor registered for the field's type never answers a range — it would store one number
     // where the operator needs two bounds.
@@ -1689,15 +1693,18 @@ export function FilterBuilder<V = unknown>({
           />
         </FilterValueBox>
       ) : null;
-    const error = invalid ? (
-      <span
-        id={errorId}
-        data-slot="filter-builder-condition-error"
-        className="text-xs text-destructive-text"
-      >
-        {missingValue ? labels.valueRequired : rowError}
-      </span>
-    ) : null;
+    const error =
+      invalid || canMiss ? (
+        <span
+          id={errorId}
+          data-slot="filter-builder-condition-error"
+          data-reserved={invalid ? undefined : ""}
+          // One 16px line, held empty until the message comes (`text-xs` is 12/16).
+          className="block min-h-4 text-xs text-destructive-text"
+        >
+          {invalid ? (missingValue ? labels.valueRequired : rowError) : null}
+        </span>
+      ) : null;
     return {
       field,
       operator,
@@ -1886,8 +1893,10 @@ export function FilterBuilder<V = unknown>({
               <X aria-hidden />
             </Button>
           </span>
+          {/* Under the value and the ×, inside the row's four columns: a fifth would narrow the
+              value and move the × when the message comes. */}
           {parts.error ? (
-            <span className="col-span-3 col-start-3">{parts.error}</span>
+            <span className="col-span-2 col-start-3">{parts.error}</span>
           ) : null}
         </div>
       );
