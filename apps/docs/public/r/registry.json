@@ -2795,7 +2795,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.226.0",
-        "integrity": "sha256-M4B5gH9Mz/El+wXSbpZxA/P76PxTpSUtto3Jn215Nqw="
+        "integrity": "sha256-JsNvXonM46RsPr/t3RZDzGx5BDAH1IHtNppTRA9HbU4="
       }
     },
     {
@@ -4312,7 +4312,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.226.0",
-        "integrity": "sha256-gqbes8/PVGh3TWVSjeIdjMszc9OAy007qiOZYVY/Jfs="
+        "integrity": "sha256-kp1yO3UJDbTnI0b4LlcSx1k1cHa8J0iKe6h5c3SthZ0="
       }
     },
     {
@@ -4645,7 +4645,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.226.0",
-        "integrity": "sha256-FsA9OoqQEZ0nY35AVdoYqMbSwveu1xPf+rNSRfuENXQ="
+        "integrity": "sha256-IMBPFlsuwEYi1K+gf6awiDomIGkyezFWcQvumKo5M2w="
       }
     },
     {
@@ -28073,7 +28073,7 @@
         "whenToUse": "A company's address, a table's address field.",
         "whenNotToUse": "Showing a stored address (ContactValue).",
         "version": "0.226.0",
-        "integrity": "sha256-hdsLHlj04qHJGwgLLLNG7go0U+ESxS7HbxhtZSEGzVM="
+        "integrity": "sha256-MptgGqQMOIARohhiphwdEs15o0D/GzrzF7EDDxBvZsU="
       }
     },
     {
@@ -28305,6 +28305,7 @@
         "@vegastack/tabs",
         "@vegastack/tooltip",
         "@vegastack/use-announcer",
+        "@vegastack/use-media-query",
         "@vegastack/use-overflow"
       ],
       "files": [
@@ -28318,7 +28319,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.226.0",
-        "integrity": "sha256-P6Mx/yiFr4lMzsECbhUBXTwGMI7HmHOV74H0MqaMlGI="
+        "integrity": "sha256-BBkwtW9eV/0/stMgn27Wr7Krjmc4wXfyTQgLDw2U3tk="
       }
     },
     {

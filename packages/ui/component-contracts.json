@@ -30933,8 +30933,7 @@
                 "filter-builder-row-menu",
                 "filter-builder-rows",
                 "filter-builder-sentence",
-                "filter-builder-summary",
-                "filter-builder-value"
+                "filter-builder-summary"
               ]
             },
             {
@@ -74966,7 +74965,8 @@
         "@vegastack/use-overflow",
         "@vegastack/dropdown-menu-form",
         "@vegastack/use-announcer",
-        "@vegastack/item"
+        "@vegastack/item",
+        "@vegastack/use-media-query"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -75023,6 +75023,10 @@
             },
             {
               "name": "data-pending",
+              "values": [""]
+            },
+            {
+              "name": "data-rest-tab",
               "values": [""]
             },
             {
