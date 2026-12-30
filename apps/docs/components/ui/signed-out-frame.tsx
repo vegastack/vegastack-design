@@ -1,4 +1,4 @@
-// @vegastack signed-out-frame@0.234.0 sha256-P8FrR5q2z4oOas4CKZmhUDqSoy80n2FlKf1RzpfkZ/4=
+// @vegastack signed-out-frame@0.234.0 sha256-+N9CxjfUyAkRiGxEvjGbuc0kBdPbKA7Nc67ffv1NGY8=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -49,6 +49,7 @@ export interface SignedOutFrameProps extends React.ComponentPropsWithRef<"div"> 
   /**
    * @deprecated The frame before the line: a `SignedOutMoment`, a drawing on a ground beside the
    * panel. Pass `line` instead; `moment` goes once no page uses it.
+   * @default undefined
    */
   moment?: React.ReactNode;
   /**
