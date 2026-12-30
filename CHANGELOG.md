@@ -9,6 +9,21 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.231.8] — December 30, 2026
+
+<!-- assembled from 1 changeset: 57b08bd48d64 -->
+
+### 📦 npm
+
+- The phone's illustrations carry their movement
+
+  - `illustrations.g.dart` gains `IllustrationName.motion` (`IllustrationMotion`: pivot, duration, plays, whether the accent moves, and its keys) for every sketch, and `assets/illustrations` the `rest` and `move` layers beside each whole drawing, the same numbers `Illustration` plays on the web. The illustrations' movement was released in the registry before; this release brings it to the phone's design-system pull.
+    [`0441a3f`](https://github.com/VegaStack/vegastack-design/commit/0441a3f)
+
+- **`@vegastack/design-tokens`** → **`0.62.1`** (was `0.61.1`).
+- **`@vegastack/design`** → **`0.62.1`** (was `0.62.0`).
+- The design-system registry (`@vegastack/ui`) bumps 0.231.7 → 0.231.8.
+
 ## [0.231.7] — December 30, 2026
 
 <!-- assembled from 1 changeset: b2403c4142d3 -->

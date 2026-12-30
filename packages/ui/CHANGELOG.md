@@ -1,5 +1,13 @@
 # @vegastack/ui
 
+## 0.231.8
+
+### Patch Changes
+
+- Updated dependencies [[`0441a3f`](https://github.com/vegastack/vegastack-design/commit/0441a3f1fb0b02bdfb9b584ef2954285b63ff022)]:
+  - @vegastack/design-tokens@0.62.1
+  - @vegastack/design@0.62.1
+
 ## 0.231.7
 
 ### Patch Changes

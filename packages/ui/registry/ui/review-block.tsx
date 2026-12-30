@@ -1,4 +1,4 @@
-// @vegastack review-block@0.226.0 sha256-3xjK2GNnwNohY4hgDnm6RDnmvsywNTyq1FuVffY1ppg=
+// @vegastack review-block@0.231.8 sha256-X1Yq7NWGdf7Hm44Q4bz/Lkmr0Em2LMEcmNCpdZjgUGk=
 
 "use client";
 

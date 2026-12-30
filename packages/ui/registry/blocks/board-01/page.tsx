@@ -1,4 +1,4 @@
-// @vegastack board-01@0.223.1 sha256-A1zw7aw2BFUMnTInWY9nSD+5mBESpriLyeW282a7SSU=
+// @vegastack board-01@0.231.8 sha256-7PfLipJpAjVoDkcyvZ3+nd9ZObwAJ8R1P0Y+n/up8xM=
 
 import { Plus } from "lucide-react";
 

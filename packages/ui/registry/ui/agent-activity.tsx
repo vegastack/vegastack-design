@@ -1,4 +1,4 @@
-// @vegastack agent-activity@0.226.0 sha256-7iqYQ4LWrsKI+XJAJegmMhrJsQplQOmOgswAYg/buGk=
+// @vegastack agent-activity@0.231.8 sha256-mWZXp92Wxu+TGftlHbuf1va3GdXcWKzZM9AGCCTBNeU=
 
 "use client";
 

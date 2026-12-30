@@ -1,4 +1,4 @@
-// @vegastack number-cells@0.226.0 sha256-Z3bO6lnvIGACD+3c8ihpKvDh+MQmce15zj9ttU99yJ8=
+// @vegastack number-cells@0.231.8 sha256-AdXFbf7czZMeQ/c5gvZIFXVC4KwgOo5e+a0ZSYfi7cY=
 
 import * as React from "react";
 import { ArrowDown, ArrowUp } from "lucide-react";

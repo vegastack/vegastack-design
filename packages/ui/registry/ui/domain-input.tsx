@@ -1,4 +1,4 @@
-// @vegastack domain-input@0.226.0 sha256-sJIl9XbPWuRATaVyRUONE9JO2TDoFmgwDOx93y4zIIc=
+// @vegastack domain-input@0.231.8 sha256-/Z9AASUaST57OJOg1CFb/Uva1FU1nmKbDSjIwyRhpow=
 
 "use client";
 

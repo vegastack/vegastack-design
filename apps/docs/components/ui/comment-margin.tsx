@@ -1,4 +1,4 @@
-// @vegastack comment-margin@0.226.0 sha256-NWep6kL4vSpIpKsF/yOvgq9PFzK95XD5TC18sgKM0Hc=
+// @vegastack comment-margin@0.231.8 sha256-1/1/GABTEb54TW6gkX31+ES/ycRe+Ftk7cBME7mDmPc=
 
 "use client";
 

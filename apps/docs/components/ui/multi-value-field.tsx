@@ -1,4 +1,4 @@
-// @vegastack multi-value-field@0.226.0 sha256-2RQViLNWEklT8mY1KE/Nfhtdsel93jNmXjveZdUSlF0=
+// @vegastack multi-value-field@0.231.8 sha256-gPtyETQCSBo3qDR+UFQGVsm1IcJ0Ve2HZU6Sw9x2Eak=
 
 "use client";
 

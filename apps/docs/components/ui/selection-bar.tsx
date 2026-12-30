@@ -1,4 +1,4 @@
-// @vegastack selection-bar@0.226.0 sha256-MLp6RMY8PmQOP6rdM1X8RxQCww6qqeMvO1rsaiOZ8zc=
+// @vegastack selection-bar@0.231.8 sha256-FZM4QA2qSQb++FnGhTnzlnzQbI9aQUpi4bRkuUbsVyA=
 
 "use client";
 

@@ -1,4 +1,4 @@
-// @vegastack project-ring@0.226.0 sha256-pTN7AA6Lw1snATI3L3mfGY4pssNLeUjcI/RnwLUy0q0=
+// @vegastack project-ring@0.231.8 sha256-i7oGGjwole54qj5DwGJ6WepLYL+Ia6saIhsWEDCeqZ4=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

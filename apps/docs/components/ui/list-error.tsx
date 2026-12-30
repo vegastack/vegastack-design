@@ -1,4 +1,4 @@
-// @vegastack list-error@0.226.0 sha256-XxIOZxx4gcsX/Ep1N56UsL1NBK78IE+L0AVlhWyq8pc=
+// @vegastack list-error@0.231.8 sha256-YTWPljiJqa+U1WNXWVXPW1rdoGQZ17wd9zeScwOAwJQ=
 
 import * as React from "react";
 import { RotateCw, TriangleAlert } from "lucide-react";

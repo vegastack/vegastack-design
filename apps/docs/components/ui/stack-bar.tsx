@@ -1,4 +1,4 @@
-// @vegastack stack-bar@0.226.0 sha256-mYBZJvxctobu4TWqVVRrTv8DTb2BsvUZheXfZ4ufhWY=
+// @vegastack stack-bar@0.231.8 sha256-oUqQXZLMTB8NeAw/yAGyR02+em1ak/BBS513vrsx0i0=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
