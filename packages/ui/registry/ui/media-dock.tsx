@@ -1,4 +1,4 @@
-// @vegastack media-dock@0.231.8 sha256-pEZPBHDSPRCSqNV9lu3EaBqt2oRZ4LPK+jywKY24WTE=
+// @vegastack media-dock@0.231.8 sha256-J4ZSJmP7KkHTBDF9yBNj7w769PbQa1UQBohgEWB4c6w=
 
 "use client";
 
@@ -342,7 +342,7 @@ function Rail({
         style={{ insetInlineStart: `${played * 100}%` }}
       >
         {canSeek ? (
-          <span className="absolute inset-y-0 -start-px w-0.5 rounded-full bg-primary" />
+          <span className="absolute inset-y-0 -start-px w-0.5 rounded-full bg-link" />
         ) : null}
       </span>
     </>

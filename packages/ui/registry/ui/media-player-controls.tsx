@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.231.8 sha256-byq4Rh7rXG/A74FqJvNRmcVbsrVGzQPrYFKocnY9zXQ=
+// @vegastack media-player-controls@0.231.8 sha256-ETfY1Rj4vuKBHfXCyaKFlcyhgU+YRGbFdOI1zS+utuc=
 
 "use client";
 
@@ -1745,11 +1745,11 @@ function MediaMarkerPins({
           key={`pending-${index}`}
           aria-hidden="true"
           data-slot="media-player-pending-pin"
-          className="pointer-events-none absolute bottom-0 flex size-5 -translate-x-1/2 items-center justify-center rounded-full border border-dashed border-primary bg-background text-primary-text rtl:translate-x-1/2"
+          className="pointer-events-none absolute bottom-0 flex size-5 -translate-x-1/2 items-center justify-center rounded-full border border-dashed border-link bg-background text-link rtl:translate-x-1/2"
           style={{ insetInlineStart: `${(item.at / max) * 100}%` }}
         >
           <Plus className="size-3" />
-          <span className={cn(PIN_STEM_CLASS, "bg-primary")} />
+          <span className={cn(PIN_STEM_CLASS, "bg-link")} />
         </span>
       ))}
     </div>
