@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.234.0 sha256-wgIOOj3gLI2SYHGIIgj5RQy+DUHMmno7IAJBQjXrE7o=
+// @vegastack filter-builder@0.234.0 sha256-c0GlDUQ4kzIKSyCMvcJVWRznmTi/m+sJtpj8fubGT5U=
 
 "use client";
 
@@ -253,6 +253,14 @@ export interface FilterValueEditorProps<V = unknown> {
    */
   placeholder?: string;
   /**
+   * Set while the condition misses its value: the words that stand in the empty field in place
+   * of `placeholder` ("Value required"). The builder turns an editor's empty words red — an
+   * input's placeholder, a picker's `data-placeholder` or `data-empty` — so the field carries the
+   * message and nothing moves.
+   * @default undefined
+   */
+  valueRequired?: string;
+  /**
    * The phone's Value page: the options themselves, in place (44px rows with a check), not a
    * field that opens a second list. Editors without a list ignore it.
    * @default false
@@ -449,6 +457,7 @@ export function TextValueEditor<V>({
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
   placeholder = "Choose a value",
+  valueRequired,
 }: FilterValueEditorProps<V>) {
   void field;
   return (
@@ -456,7 +465,7 @@ export function TextValueEditor<V>({
       id={id}
       // The condition list's one row height: 28px beside its pickers (TBH-5).
       className="h-7 py-0.5 text-sm pointer-coarse:h-11 pointer-coarse:text-base"
-      placeholder={placeholder}
+      placeholder={valueRequired ?? placeholder}
       aria-label={ariaLabel}
       aria-invalid={ariaInvalid || undefined}
       aria-describedby={ariaDescribedBy}
@@ -674,12 +683,13 @@ export function NumberValueEditor<V>({
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
   placeholder = "Choose a value",
+  valueRequired,
 }: FilterValueEditorProps<V>) {
   return (
     <NumberField
       id={id}
       className="h-7 pointer-coarse:h-11"
-      placeholder={placeholder}
+      placeholder={valueRequired ?? placeholder}
       aria-label={ariaLabel}
       aria-invalid={ariaInvalid || undefined}
       aria-describedby={ariaDescribedBy}
@@ -709,6 +719,7 @@ export function NumberRangeEditor<V>({
   id,
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
+  valueRequired,
 }: FilterValueEditorProps<V>) {
   const errorId = React.useId();
   const range = (value ?? {}) as { min?: number; max?: number };
@@ -738,6 +749,7 @@ export function NumberRangeEditor<V>({
         aria-invalid={inverted || ariaInvalid || undefined}
         aria-describedby={describedBy(inverted ? errorId : undefined)}
         disabled={disabled}
+        placeholder={valueRequired}
         suffix={field.unit}
         className="w-28"
         value={range.min ?? null}
@@ -817,6 +829,7 @@ export function OptionValueEditor<V>({
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
   placeholder = "Choose a value",
+  valueRequired,
   searchLabel = "Search options",
   inline,
 }: OptionValueEditorProps<V>) {
@@ -843,7 +856,7 @@ export function OptionValueEditor<V>({
       aria-invalid={ariaInvalid}
       aria-describedby={ariaDescribedBy}
       disabled={disabled}
-      placeholder={placeholder}
+      placeholder={valueRequired ?? placeholder}
       searchLabel={searchLabel}
       inline={inline}
       autoFocus={inline}
@@ -869,6 +882,7 @@ export function OptionsValueEditor<V>({
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
   placeholder = "Choose a value",
+  valueRequired,
   searchLabel = "Search options",
   inline,
 }: OptionValueEditorProps<V>) {
@@ -879,9 +893,10 @@ export function OptionsValueEditor<V>({
   const known = new Map(options.map((o) => [o.value, o]));
   const current = selected.map((v) => known.get(v) ?? { value: v, label: v });
   // Up to two values show as their tags on the field (advA), as one value does; more as a count.
+  const empty = valueRequired ?? placeholder;
   const words = (list: FilterOption[]) =>
     list.length === 0
-      ? placeholder
+      ? empty
       : list.length > 2
         ? `${list.length} selected`
         : list.map((o) => o.label).join(", ");
@@ -892,8 +907,11 @@ export function OptionsValueEditor<V>({
       renderTriggerValue={words}
       renderTriggerContent={(list) =>
         list.length === 0 ? (
-          <span className="min-w-0 truncate text-muted-foreground">
-            {placeholder}
+          <span
+            data-placeholder=""
+            className="min-w-0 truncate text-muted-foreground"
+          >
+            {empty}
           </span>
         ) : list.length <= 2 && list.some((o) => o.render != null) ? (
           <span className="flex min-w-0 items-center gap-1 overflow-hidden">
@@ -925,7 +943,7 @@ export function OptionsValueEditor<V>({
       aria-invalid={ariaInvalid}
       aria-describedby={ariaDescribedBy}
       disabled={disabled}
-      placeholder={placeholder}
+      placeholder={valueRequired ?? placeholder}
       searchLabel={searchLabel}
       inline={inline}
       autoFocus={inline}
@@ -944,10 +962,13 @@ export function OptionsValueEditor<V>({
 function FilterValueBox({
   onLeave,
   onPicking,
+  missing,
   children,
 }: {
   onLeave: () => void;
   onPicking: (up: boolean) => void;
+  /** The value is wanted and empty and the condition shows it: its empty words turn red. */
+  missing: boolean;
   children: React.ReactNode;
 }) {
   const box = React.useRef<HTMLSpanElement>(null);
@@ -1004,7 +1025,11 @@ function FilterValueBox({
     <span
       ref={box}
       data-slot="filter-builder-value"
-      className="flex min-w-0 *:w-full *:min-w-0"
+      data-missing={missing ? "" : undefined}
+      // "Value required" stands in the empty field in place of its placeholder, in the error
+      // colour, whatever the editor: an input's placeholder, a picker's empty words
+      // (`data-placeholder`, a date's `data-empty`). No line of its own, so nothing ever moves.
+      className="flex min-w-0 *:w-full *:min-w-0 data-missing:[&_[data-empty]]:text-destructive-text data-missing:[&_[data-placeholder]]:text-destructive-text data-missing:[&_input::placeholder]:text-destructive-text"
       onFocus={(event) => {
         if (timer.current) clearTimeout(timer.current);
         timer.current = null;
@@ -1498,11 +1523,11 @@ export function FilterBuilder<V = unknown>({
       child.value === undefined ||
       child.value === ("" as unknown) ||
       (Array.isArray(child.value) && child.value.length === 0);
-    // While a value is wanted and empty, the condition can turn invalid: its message's line is
-    // kept from the start, so "Value required" fills it without moving anything (no layout jump).
-    const canMiss = needsValue && valueEmpty;
+    // A value wanted and left empty turns the condition invalid; "Value required" then stands in
+    // the empty field, so nothing moves.
     const missingValue =
-      canMiss &&
+      needsValue &&
+      valueEmpty &&
       // An open picker holds a left value's red back; a submitted form shows it regardless.
       (submitted || (touched.has(touchKey) && picking !== touchKey));
     // "between" is always two boxes: a host's `range` editor, else Minimum–Maximum. A single-value
@@ -1668,6 +1693,7 @@ export function FilterBuilder<V = unknown>({
     const valueControl =
       needsValue && Editor && field ? (
         <FilterValueBox
+          missing={missingValue}
           onLeave={() => markTouched(touchKey)}
           onPicking={(up) =>
             setPicking((was) => (up ? touchKey : was === touchKey ? null : was))
@@ -1690,19 +1716,30 @@ export function FilterBuilder<V = unknown>({
             aria-invalid={invalid || undefined}
             aria-describedby={invalid ? errorId : undefined}
             placeholder={labels.chooseValue}
+            valueRequired={missingValue ? labels.valueRequired : undefined}
           />
+          {/* "Value required" reads in the field itself; this copy is what the editor's
+              `aria-describedby` names. Out of the flow: it takes no line and no grid cell. */}
+          {missingValue ? (
+            <span
+              id={errorId}
+              data-slot="filter-builder-condition-error"
+              className="sr-only"
+            >
+              {labels.valueRequired}
+            </span>
+          ) : null}
         </FilterValueBox>
       ) : null;
+    // A host's own message (`conditionError`) has no field to stand in, so it shows under the row.
     const error =
-      invalid || canMiss ? (
+      !missingValue && rowError !== undefined ? (
         <span
           id={errorId}
           data-slot="filter-builder-condition-error"
-          data-reserved={invalid ? undefined : ""}
-          // One 16px line, held empty until the message comes (`text-xs` is 12/16).
-          className="block min-h-4 text-xs text-destructive-text"
+          className="block text-xs text-destructive-text"
         >
-          {invalid ? (missingValue ? labels.valueRequired : rowError) : null}
+          {rowError}
         </span>
       ) : null;
     return {
@@ -1710,6 +1747,7 @@ export function FilterBuilder<V = unknown>({
       operator,
       value: child.value,
       invalid,
+      missingValue,
       changeField,
       changeOperator,
       needsValue,
@@ -1893,8 +1931,8 @@ export function FilterBuilder<V = unknown>({
               <X aria-hidden />
             </Button>
           </span>
-          {/* Under the value and the ×, inside the row's four columns: a fifth would narrow the
-              value and move the × when the message comes. */}
+          {/* A host's message, under the value and the ×, inside the row's four columns: a fifth
+              would narrow the value and move the ×. */}
           {parts.error ? (
             <span className="col-span-2 col-start-3">{parts.error}</span>
           ) : null}
@@ -2158,7 +2196,22 @@ export function FilterBuilder<V = unknown>({
           parts.operator ? operatorLabel(parts.operator, parts.value) : "",
         )}
         {parts.needsValue
-          ? row("value", labels.value, formatted ?? labels.chooseValue)
+          ? row(
+              "value",
+              labels.value,
+              formatted ??
+                (parts.missingValue ? (
+                  // As on the wide row: the empty value's words, in the error colour.
+                  <span
+                    data-slot="filter-builder-value-required"
+                    className="text-destructive-text"
+                  >
+                    {labels.valueRequired}
+                  </span>
+                ) : (
+                  labels.chooseValue
+                )),
+            )
           : null}
         {parts.error ? <span className="px-3">{parts.error}</span> : null}
         {/* The desktop row menu's actions, as rows (Duplicate, Turn into group). */}
@@ -2441,6 +2494,7 @@ export function DateValueEditor<V>({
   id,
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
+  valueRequired,
 }: FilterValueEditorProps<V>) {
   const commit = (next: FilterDateValue | undefined) =>
     onValueChange(next as V | undefined);
@@ -2464,6 +2518,7 @@ export function DateValueEditor<V>({
           aria-invalid={ariaInvalid || undefined}
           aria-describedby={ariaDescribedBy}
           disabled={disabled}
+          placeholder={valueRequired}
           value={day(range.from)}
           onValueChange={(date) =>
             set({ ...range, from: date ? toCalendarDay(date) : undefined })
@@ -2523,7 +2578,7 @@ export function DateValueEditor<V>({
         aria-invalid={ariaInvalid || undefined}
         aria-describedby={ariaDescribedBy}
         disabled={disabled}
-        placeholder="Choose a date"
+        placeholder={valueRequired ?? "Choose a date"}
         className="min-w-0 flex-1"
         value={
           mode === "on" && typeof value === "string" ? day(value) : undefined
@@ -2580,6 +2635,7 @@ export function PersonValueEditor<V>({
   id,
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
+  valueRequired,
   meLabel = "Me",
 }: FilterValueEditorProps<V> & {
   /**
@@ -2613,6 +2669,7 @@ export function PersonValueEditor<V>({
     "aria-label": ariaLabel,
     "aria-invalid": ariaInvalid,
     "aria-describedby": ariaDescribedBy,
+    placeholder: valueRequired,
   };
   if (shapeFor(field, operator) === "list") {
     const ids = Array.isArray(value) ? (value as string[]) : [];
@@ -2657,6 +2714,7 @@ export function CheckboxValueEditor<V>({
   id,
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
+  valueRequired,
   checkedLabel = "Checked",
   uncheckedLabel = "Unchecked",
 }: FilterValueEditorProps<V> & {
@@ -2684,7 +2742,7 @@ export function CheckboxValueEditor<V>({
         aria-describedby={ariaDescribedBy}
         className="w-full min-w-0"
       >
-        <SelectValue placeholder="Choose a value" />
+        <SelectValue placeholder={valueRequired ?? "Choose a value"} />
       </SelectTrigger>
       <SelectContent>
         <SelectItem value="true">{checkedLabel}</SelectItem>
@@ -2711,6 +2769,7 @@ export function LinkValueEditor<V>({
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
   placeholder = "Find a record…",
+  valueRequired,
   searchLabel = "Search records",
 }: FilterValueEditorProps<V> & {
   /** @default "Find a record…" */
@@ -2771,7 +2830,7 @@ export function LinkValueEditor<V>({
       aria-invalid={ariaInvalid}
       aria-describedby={ariaDescribedBy}
       disabled={disabled}
-      placeholder={placeholder}
+      placeholder={valueRequired ?? placeholder}
       searchLabel={searchLabel}
     />
   );

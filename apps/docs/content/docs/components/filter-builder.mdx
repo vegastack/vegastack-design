@@ -137,9 +137,9 @@ Give each operator a `valueShape` — `none`, `scalar`, `list` or `range`. Switc
 operators of the same shape keeps the value; switching to another shape clears it, so a single
 value never survives into "is any of". `requiresValue: false` is shorthand for `none`. A missing
 value shows "Value required" only after its control was left, or when the enclosing form is
-submitted — never on a row that was just added. Its line is kept under the value from the start,
-while the value is wanted and empty, so the message fills it without moving the rows below, the
-value or the ×. A field with one operator shows it as plain muted
+submitted — never on a row that was just added. It stands in the empty field itself, in place of
+"Choose a value", in the error colour inside the red outline, and is the field's description, so
+nothing moves when it comes or goes. A field with one operator shows it as plain muted
 words in place of the menu, at the menu's height; on a phone its Condition row has no chevron and
 opens no page.
 
@@ -154,8 +154,9 @@ For a rule editor — "Required when …", "Shown when …" — `allowGroups={fa
 flat, `prefix` names the builder ("Required when" is the fieldset's name and leads the sentence),
 and `labels` renames its own words (`addCondition`, `remove`, `matchAll`, `matchAny`, `empty`,
 `valueRequired`, `field`, `operator`). `conditionError(condition, path)` returns a row's own
-message: it shows under the row and is read as its value editor's description, beside the built-in
-"Value required".
+message: it shows under the row and is read as its value editor's description. An editor of the
+host's own gets `valueRequired` ("Value required") while its value is missing, to show in place of
+its placeholder.
 
 <ComponentPreview
   name="filterBuilderConditionRules"
@@ -285,7 +286,8 @@ visible text beside it.
   to the group's add-condition button when it was the last — never back to the
   top of the page.
 - A value-requiring condition without a value is flagged with visible text
-  ("Value required") and `data-invalid`, never colour alone.
+  ("Value required", in the field) and `data-invalid`, never colour alone; the field's
+  `aria-describedby` names a copy of the words.
 - A row's own error (`conditionError`) is read as the field picker's description, with
   `aria-invalid` — so it is announced even for an operator that takes no value.
 - At the depth or condition cap the add affordances disable and the reason

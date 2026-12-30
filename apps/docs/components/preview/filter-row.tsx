@@ -125,11 +125,22 @@ const DELIVERY: (Pick<StatusOption, "group" | "hue" | "label"> & {
   { id: "damaged", group: "inactive", hue: "red", label: "Damaged" },
 ];
 
+const VISIT_TYPES = [
+  { value: "survey", label: "Site survey" },
+  { value: "handover", label: "Handover" },
+  { value: "inspection", label: "Inspection" },
+];
+
 /** A chip's editor: beside the chip on a wide screen; on a phone in the toolbar's sheet, headed by
- *  the field, with Clear and ✓. */
+ *  the field, with Clear and ✓. A long value ends in "…" inside its chip, the × always showing. */
 export function filterRowChipEditor(): ReactNode {
-  const [status, setStatus] = React.useState<string[]>(["ordered"]);
+  const [status, setStatus] = React.useState<string[]>([
+    "ordered",
+    "on-the-way",
+  ]);
   const [op, setOp] = React.useState("is");
+  const [visit, setVisit] = React.useState<string[]>(["survey"]);
+  const [visitOp, setVisitOp] = React.useState("is");
   const operators = [
     { value: "is", label: "is" },
     { value: "is-not", label: "is not" },
@@ -145,11 +156,21 @@ export function filterRowChipEditor(): ReactNode {
       }))}
     />
   );
+  const visitValues = (
+    <FilterValueList
+      value={visit}
+      onValueChange={setVisit}
+      options={VISIT_TYPES}
+    />
+  );
   const summary = status
     .map((id) => DELIVERY.find((x) => x.id === id)?.label)
     .join(" or ");
-  const chips: FilterRowChip[] =
-    status.length > 0
+  const visitSummary = visit
+    .map((id) => VISIT_TYPES.find((x) => x.value === id)?.label)
+    .join(" or ");
+  const chips: FilterRowChip[] = [
+    ...(status.length > 0
       ? [
           {
             id: "status",
@@ -166,7 +187,30 @@ export function filterRowChipEditor(): ReactNode {
             onRemove: () => setStatus([]),
           },
         ]
-      : [];
+      : []),
+    ...(visit.length > 0
+      ? [
+          {
+            id: "visit",
+            label: "Type of visit",
+            operator: operators.find((o) => o.value === visitOp)?.label,
+            value: visitSummary,
+            editorHead: {
+              label: "Type of visit",
+              operators,
+              operator: visitOp,
+              onOperatorChange: setVisitOp,
+            },
+            editor: visitValues,
+            onRemove: () => setVisit([]),
+          },
+        ]
+      : []),
+  ];
+  const clearAll = () => {
+    setStatus([]);
+    setVisit([]);
+  };
   return (
     <Wrapper className="block p-4">
       <ListToolbar
@@ -186,6 +230,15 @@ export function filterRowChipEditor(): ReactNode {
                   onOperatorChange: setOp,
                   editor: values,
                 },
+                {
+                  key: "visit",
+                  label: "Type of visit",
+                  summary: visitSummary || undefined,
+                  operators,
+                  operator: visitOp,
+                  onOperatorChange: setVisitOp,
+                  editor: visitValues,
+                },
               ]}
             />
           ),
@@ -193,11 +246,11 @@ export function filterRowChipEditor(): ReactNode {
         filterRow={
           <FilterRow
             chips={chips}
-            onClear={() => setStatus([])}
+            onClear={clearAll}
             saveView={{
-              changed: status.length > 0,
+              changed: chips.length > 0,
               onSave: () => {},
-              onReset: () => setStatus([]),
+              onReset: clearAll,
             }}
           />
         }

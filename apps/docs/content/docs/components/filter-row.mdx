@@ -204,10 +204,11 @@ The "Label: value" pill `FilterRow` draws for each of its `chips` — the
 label and value become a button (`filter-chip-trigger`) that opens the editor in a popover beside
 it, and Escape closes it and returns focus to the chip. At phone width (the toolbar's phone form)
 it opens in the toolbar's bottom sheet instead, as Filter and Save view do: the sheet is titled by
-the field (`editorHead`'s label, or `editorTitle`), is / is not stands at the top of its page, and
-its head ends in Clear, which takes that one filter away and closes the sheet, and the green ✓,
+the field (`editorHead`'s label, or `editorTitle`). The is / is not choice is at the top of the
+sheet, and its head ends in Clear, which takes that one filter away and closes the sheet, and the green ✓,
 which closes it; the focus goes into the sheet and back to the chip. `onRemove` draws the × as its
-own 24px target. `unset` draws a pinned facet with no value yet as a dashed `+ Label` offer.
+own 24px target, and a chip is never wider than its row: a long value ends in "…" inside the chip,
+so the × always shows. Open, the chip takes the selected fill. `unset` draws a pinned facet with no value yet as a dashed `+ Label` offer.
 
 <ComponentPreview
   name="filterRowChipEditor"

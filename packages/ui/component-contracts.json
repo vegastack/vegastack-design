@@ -30946,6 +30946,15 @@
           ],
           "cssVariables": []
         },
+        "OptionsValueEditor": {
+          "attributes": [
+            {
+              "name": "data-placeholder",
+              "values": [""]
+            }
+          ],
+          "cssVariables": []
+        },
         "FilterBuilder": {
           "attributes": [
             {
@@ -30977,10 +30986,6 @@
               "values": [""]
             },
             {
-              "name": "data-reserved",
-              "values": [""]
-            },
-            {
               "name": "data-single",
               "values": [""]
             },
@@ -31009,7 +31014,8 @@
                 "filter-builder-row-menu",
                 "filter-builder-rows",
                 "filter-builder-sentence",
-                "filter-builder-summary"
+                "filter-builder-summary",
+                "filter-builder-value-required"
               ]
             },
             {
@@ -31085,7 +31091,7 @@
       "invariants": [
         "Field and operator changes reset or clear stale values; a same-shape switch keeps the value",
         "Value editors round-trip options, lists, numbers, ranges, dates, people, checkboxes and links",
-        "Missing values are invalid once touched or on submit, in a line kept for the message so nothing moves; min greater than max is an error; caps hold",
+        "Missing values are invalid once touched or on submit, \"Value required\" in the empty field itself so nothing moves on add, fill, clear, blur or a new operator; min greater than max is an error; caps hold",
         "Removing focuses the next sibling; keyboard-only building works; sort and group-by pickers keep fields unique",
         "A saved filter with groups inside groups opens with every group and condition, stays editable at every level, and reports nothing until a value changes; an edit changes only its own path",
         "Turn into group wraps one root condition in a group that reads the other way; Ungroup puts it back as it was"

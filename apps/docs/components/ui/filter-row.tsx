@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.234.0 sha256-JFz8gH/6YBRukWdFIYMmVcswHpDf01Gdg0X5yNLfbCY=
+// @vegastack filter-row@0.234.0 sha256-s+ak4BCWLOA5UpWx7cvKtNW0jR5DBORiH8SOGf4tFqk=
 
 "use client";
 
@@ -1281,6 +1281,14 @@ export function FilterChip({
   // The sheet's Clear takes the chip away once the sheet has closed and handed the keys back: a
   // modal sheet keeps the page inert until then, so the row could not move the focus on.
   const removeOnClose = React.useRef(false);
+  // One open state for both forms, so a turn of the screen (phone → wide → phone) keeps the editor
+  // as it was and never reopens it by itself. A Clear still closing when the sheet goes (the
+  // screen turned mid-close) takes the chip away then, never at a later close.
+  React.useEffect(() => {
+    if (phone || !removeOnClose.current) return;
+    removeOnClose.current = false;
+    onRemove?.();
+  }, [phone, onRemove]);
   const menu =
     editor == null ? null : editorHead != null ? (
       <FilterSubPageContext.Provider value={setSubOpen}>
@@ -1317,9 +1325,14 @@ export function FilterChip({
       // The filter row's one chip shape: the row's height, a pill (`rounded-capsule`), quiet type — set or unset.
       // An unset pinned facet is the same box, dashed and clear: an offer, not a value.
       className={cn(
-        "max-w-xs rounded-capsule [&_[data-slot=chip-remove]]:rounded-capsule",
-        // On the row a set chip is the soft fill alone, no outline.
-        inRow && !unset && "border-transparent",
+        // Never wider than its row: a long value ends in "…" inside the chip and the × always
+        // shows, on a phone's sliding row too.
+        "max-w-[min(var(--container-xs),100%)] rounded-capsule [&_[data-slot=chip-remove]]:rounded-capsule",
+        // On the row a set chip is the soft fill alone, no outline; open, it takes the selected
+        // fill the row's other triggers take ("+N", an unset facet).
+        inRow &&
+          !unset &&
+          "border-transparent has-aria-expanded:bg-state-selected",
         unset &&
           "border border-dashed border-border bg-transparent text-muted-foreground hover:border-transparent state-layer has-aria-expanded:border-transparent has-aria-expanded:bg-state-selected",
         className,
@@ -1390,7 +1403,13 @@ export function FilterChip({
           {menu}
         </ListToolbarPopover>
       ) : menu != null ? (
-        <Popover onOpenChange={(open) => onEditorOpenChange?.(open)}>
+        <Popover
+          open={sheetOpen}
+          onOpenChange={(open) => {
+            setSheetOpen(open);
+            onEditorOpenChange?.(open);
+          }}
+        >
           <PopoverTrigger
             data-slot="filter-chip-trigger"
             className={triggerClass}

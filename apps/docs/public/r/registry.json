@@ -2842,7 +2842,7 @@
         "whenToUse": "The filters a ListToolbar's Filter tool opens: facets, applied chips, the AI note.",
         "whenNotToUse": "A single search box, or a condition builder (FilterBuilder in a dialog).",
         "version": "0.234.0",
-        "integrity": "sha256-JFz8gH/6YBRukWdFIYMmVcswHpDf01Gdg0X5yNLfbCY="
+        "integrity": "sha256-s+ak4BCWLOA5UpWx7cvKtNW0jR5DBORiH8SOGf4tFqk="
       }
     },
     {
@@ -4645,7 +4645,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.234.0",
-        "integrity": "sha256-wgIOOj3gLI2SYHGIIgj5RQy+DUHMmno7IAJBQjXrE7o="
+        "integrity": "sha256-c0GlDUQ4kzIKSyCMvcJVWRznmTi/m+sJtpj8fubGT5U="
       }
     },
     {
@@ -20315,7 +20315,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), or free-text/async search (Combobox).",
         "version": "0.234.0",
-        "integrity": "sha256-G/VJf/DmkVLsNenIrHXZx5+tqdwpV1cBxJ/sCL/Pic0="
+        "integrity": "sha256-tLMWCZ6yBM5OVnVljcWrovBBvu4jzOAa7R18P/h5dls="
       }
     },
     {

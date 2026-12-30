@@ -182,25 +182,28 @@ function touchFirstValue() {
   editor.blur();
 }
 
-test("DS-28: a value-requiring condition without a value is marked invalid with visible text once touched, and nothing moves", async () => {
+test('DS-28: a missing value reads "Value required" in its own field, red, once touched, and nothing moves', async () => {
   const sheet = document.createElement("style");
   sheet.textContent = geometryCss;
   document.head.append(sheet);
   onTestFinished(() => sheet.remove());
-  await render(
-    <Controlled
-      initial={{
-        type: "group",
-        op: "and",
-        children: [
-          { type: "condition", field: "stage", operator: "is" },
-          { type: "condition", field: "owner", operator: "is-empty" },
-        ],
-      }}
-    />,
+  const screen = await render(
+    <>
+      <Controlled
+        initial={{
+          type: "group",
+          op: "and",
+          children: [
+            { type: "condition", field: "stage", operator: "is" },
+            { type: "condition", field: "owner", operator: "is-empty" },
+          ],
+        }}
+      />
+      <span data-probe="" className="text-destructive-text" />
+    </>,
   );
   const row = conditionRows()[0]!;
-  const value = row.querySelector<HTMLElement>('[aria-label$=" value"]')!;
+  const value = row.querySelector<HTMLInputElement>('[aria-label$=" value"]')!;
   const remove = row.querySelector<HTMLElement>(
     'button[aria-label^="Remove"]',
   )!;
@@ -209,18 +212,47 @@ test("DS-28: a value-requiring condition without a value is marked invalid with 
     const origin = row.getBoundingClientRect();
     return {
       below: conditionRows()[1]!.getBoundingClientRect().top - origin.top,
+      height: origin.height,
       value: value.getBoundingClientRect().width,
       remove: remove.getBoundingClientRect().left - origin.left,
     };
   };
+  const red = getComputedStyle(
+    document.querySelector<HTMLElement>("[data-probe]")!,
+  ).color;
+  const placeholderColor = () => getComputedStyle(value, "::placeholder").color;
   const before = place();
   // Untouched: a freshly added row is not an error yet.
   expect(row.hasAttribute("data-invalid")).toBe(false);
-  expect(row.textContent).not.toContain("Value required");
+  expect(value.placeholder).toBe("Choose a value");
+  expect(placeholderColor()).not.toBe(red);
   touchFirstValue();
   await expect.poll(() => row.hasAttribute("data-invalid")).toBe(true);
-  expect(row.textContent).toContain("Value required");
-  // The message fills a line kept for it: the row below, the value's width and the × stay put.
+  // The words stand in the field, in the error colour, and are its description too.
+  expect(value.placeholder).toBe("Value required");
+  expect(placeholderColor()).toBe(red);
+  const describedBy = value.getAttribute("aria-describedby");
+  expect(describedBy).toBeTruthy();
+  expect(document.getElementById(describedBy!)?.textContent).toBe(
+    "Value required",
+  );
+  expect(place()).toEqual(before);
+  // Filled, emptied again, left, and another operator: the row below, the value and the × stay.
+  await userEvent.fill(value, "won");
+  await expect.poll(() => row.hasAttribute("data-invalid")).toBe(false);
+  expect(place()).toEqual(before);
+  await userEvent.clear(value);
+  await expect.poll(() => row.hasAttribute("data-invalid")).toBe(true);
+  expect(value.placeholder).toBe("Value required");
+  expect(place()).toEqual(before);
+  value.blur();
+  expect(place()).toEqual(before);
+  await screen.getByRole("combobox", { name: "Operator" }).first().click();
+  await screen.getByRole("option", { name: "is not" }).click();
+  await expect
+    .poll(() => row.querySelector('[aria-label="Operator"]')?.textContent)
+    .toBe("is not");
+  expect(row.hasAttribute("data-invalid")).toBe(true);
   expect(place()).toEqual(before);
 });
 
