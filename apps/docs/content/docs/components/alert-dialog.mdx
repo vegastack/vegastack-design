@@ -221,7 +221,7 @@ p-4` band, so it is as plain as the header; the actions stay right-aligned from 
   columns at `size="sm"`). `AlertDialogCancel` defaults to `variant="secondary"`, not `outline`.
   MK, 2026-09-25.
 - **OVL-33** — below 640px it is the phone app's sheet: inset, with a grabber that cancels when it is
-  pulled down (`AlertDialogGrabber`), the title on the left and full-width capsules (52px the action,
+  pulled down (`AlertDialogGrabber`), the title and message centred (no × to stand beside) and full-width capsules (52px the action,
   48px Cancel). At every width the popup is never taller than the screen, and sits on the phone's
   keyboard: `AlertDialogBody` scrolls, the header and footer don't, unless that leaves it under
   5rem: then the popup is `data-cramped` and scrolls as a whole. `alertDialogSheet` holds the

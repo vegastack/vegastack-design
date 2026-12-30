@@ -1,4 +1,4 @@
-// @vegastack button@0.231.8 sha256-oytGvvIcL8RbXiOp4g8oSZ1fJXuDqhSVFO9Aif80Peg=
+// @vegastack button@0.235.0 sha256-YhigCrjh4V4jovSN5OLcMijYzUaFhQ47cehvjkpA3PI=
 
 "use client";
 

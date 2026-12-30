@@ -1,4 +1,4 @@
-// @vegastack illustration-picker@0.231.8 sha256-Zc2P3LxwqeG6ws1B9kk1c9HlInzHBW8B+OkCqH6ELP4=
+// @vegastack illustration-picker@0.235.0 sha256-Zq4ZWXsEpbhhAYNWJ1wheF8aNz2o2rny4OFPSb+d30g=
 
 "use client";
 

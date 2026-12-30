@@ -85,7 +85,8 @@ A hit is a defect even when nothing else is wrong.
 - **C24** Text and icons meet contrast on every tone they can sit on.
 - **C25** A nested surface shifts one step, two deep at most.
 - **C26** Overlays read as layers (tone, shadow, scrim when modal) over any ground, including a raised
-  card or media.
+  card or media. A phone sheet: one ×, on its circle at the start; the title centred; Save or Done as
+  the green ✓ at the end, the ×'s size; header actions circles or real buttons, never bare text.
 - **C27** Judged in context: opened, typed into, scrolled, hovered, focused and dismissed in a real page
   with seeded data.
 

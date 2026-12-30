@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.231.8 sha256-oqktR730GDplNEatC3WoIAxDomnFqnhBtT50mcu/zt8=
+// @vegastack record-layout@0.235.0 sha256-/mG9+uVIpco+mSkQNFeaYDTgwGAjH4AVZ1WerQRCUWM=
 
 "use client";
 
@@ -76,9 +76,8 @@ import {
  * `storageKey` (`recordPanelStorageKey(type)`), which every change callback carries. It sits on
  * the page's own ground with one hairline on its inner side, facing the work, and none at the
  * top bar or the frame's edge (COL-26, R1, R2), its sections parted by hairlines; floating, it keeps
- * that ground, its hairline and a shadow. `data-surface` draws its edge in forced colours. On a phone ▥ (in the page bar, or with
- * `phoneToggle="page"` the named button under the header) opens the sections as a bottom sheet
- * titled "Details".
+ * that ground, its hairline and a shadow. `data-surface` draws its edge in forced colours. On a phone ▥ stays in the page bar and opens
+ * the sections as a bottom sheet titled "Details".
  *
  * `RecordPanelProvider` holds the state the toggle and the panel share; the app
  * owns the remembered choice (`open`, `onOpenChange`) and each section's fold (`sections`,
@@ -138,8 +137,6 @@ interface PanelContextValue {
   /** The panel element's id (the toggle's `aria-controls`). */
   id: string;
   label: string;
-  /** Where a phone shows the panel's button: ▥ in the page bar, or named under the header. */
-  phoneToggle: "bar" | "page";
   /** The record width, in rem, from which the panel docks. */
   dockAt: RecordPanelDock;
   /** The remembered choice: whether the panel is open where it docks. */
@@ -179,16 +176,6 @@ function usePanel(part: string): PanelContextValue {
 
 const toggleSelector = (id: string) =>
   `[data-slot='record-panel-toggle'][data-panel='${id}']`;
-/**
- * The panel's toggle a person can see: the page bar's, or on a phone the one under the header
- * (`phoneToggle="page"`), whichever is drawn at this width.
- */
-const shownToggle = (id: string) => {
-  const toggles = [
-    ...document.querySelectorAll<HTMLElement>(toggleSelector(id)),
-  ];
-  return toggles.find((el) => el.getClientRects().length > 0) ?? toggles[0];
-};
 
 /** Props for `RecordPanelProvider`. */
 export interface RecordPanelProviderProps {
@@ -207,14 +194,8 @@ export interface RecordPanelProviderProps {
    * @default undefined
    */
   storageKey?: string;
-  /** The panel's name: its landmark, the sheet's title and the word on ▥ ("Details"). @default "Details" */
+  /** The panel's name: its landmark, the sheet's title and ▥'s name ("Show details"). @default "Details" */
   label?: string;
-  /**
-   * Where a phone (under 640px) shows the panel's button. `bar` — ▥ stays in the page bar.
-   * `page` — the named button under the record's header, which `RecordLayoutMain` draws first in
-   * the main column; the bar's ▥ gives way to it. @default "bar"
-   */
-  phoneToggle?: "bar" | "page";
   /** Whether ⌘. (Ctrl+. elsewhere) shows and hides the panel. @default true */
   shortcut?: boolean;
   /**
@@ -257,7 +238,6 @@ export function RecordPanelProvider({
   onOpenChange,
   storageKey,
   label = "Details",
-  phoneToggle = "bar",
   shortcut = true,
   dockAt = DOCK_REM,
   sections: sectionsProp,
@@ -330,7 +310,9 @@ export function RecordPanelProvider({
         still.checkVisibility()
       )
         return;
-      shownToggle(id)?.focus({ preventScroll: true });
+      document
+        .querySelector<HTMLElement>(toggleSelector(id))
+        ?.focus({ preventScroll: true });
     });
     // Only a change of mode: the panel's id is fixed for the provider's life.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -386,7 +368,9 @@ export function RecordPanelProvider({
       else dockedChange(false);
       if (!restoreFocus || !inside || mode === "sheet") return;
       requestAnimationFrame(() =>
-        shownToggle(id)?.focus({ preventScroll: true }),
+        document
+          .querySelector<HTMLElement>(toggleSelector(id))
+          ?.focus({ preventScroll: true }),
       );
     },
     [id, mode, dockedChange],
@@ -465,7 +449,6 @@ export function RecordPanelProvider({
     () => ({
       id,
       label,
-      phoneToggle,
       dockAt,
       open,
       docked,
@@ -486,7 +469,6 @@ export function RecordPanelProvider({
     [
       id,
       label,
-      phoneToggle,
       dockAt,
       open,
       docked,
@@ -539,43 +521,28 @@ export function useRecordPanel(): RecordPanelControls | null {
  * Toggle and phone button
  * ----------------------------------------------------------------------------------------------*/
 
-/** Props for `RecordPanelToggle` — a `Button`'s, less what it fixes. */
-export interface RecordPanelToggleProps extends Omit<
+/** Props for `RecordPanelToggle` — a ghost `Button`'s, less what it fixes. */
+export type RecordPanelToggleProps = Omit<
   React.ComponentPropsWithRef<typeof Button>,
   "children" | "variant" | "size"
-> {
-  /**
-   * Where it stands. `bar` — the page bar's last control (`ShellTopBarPanel`): ▥ and the word,
-   * the word giving way on a narrow bar; on a phone it gives way to the page's when the provider
-   * says `phoneToggle="page"`. `page` — under the record's header, on a phone only, ▥ and the word
-   * (`RecordLayoutMain` draws it; never placed by hand). @default "bar"
-   */
-  placement?: "bar" | "page";
-  /** The word beside ▥, and its name ("Show details"). @default the provider's `label` */
-  label?: string;
-}
+>;
 
 /**
- * `RecordPanelToggle` — ▥ and the panel's name ("Details"), the page bar's last control: shows
- * and hides the side panel (⌘.). Outlined while the panel is hidden, filled while it shows; the
- * same button on every record. On a phone it opens the panel's sections as the Details sheet,
- * from the bar or, with `phoneToggle="page"`, from under the header (R2).
+ * `RecordPanelToggle` — ▥, the page bar's last control: shows and hides the side panel (⌘.).
+ * A 28px ghost icon button, filled while the panel shows. On a phone it stays in the bar and
+ * opens the panel's sections as the Details sheet (R2).
  *
  * @example
  * <ShellTopBarPanel><RecordPanelToggle /></ShellTopBarPanel>
  */
 export function RecordPanelToggle({
-  placement = "bar",
-  label,
   className,
   onClick,
   ...props
 }: RecordPanelToggleProps) {
   const ctx = usePanel("RecordPanelToggle");
   const { os } = usePlatform();
-  const word = label ?? ctx.label;
-  const name = `${ctx.shown ? "Hide" : "Show"} ${word.toLowerCase()}`;
-  const page = placement === "page";
+  const name = `${ctx.shown ? "Hide" : "Show"} ${ctx.label.toLowerCase()}`;
   // `aria-controls` must name an element that exists (axe `aria-valid-attr-value`, critical): a
   // toggle mounted before, or without, its panel points at nothing. Checked after every commit, when
   // the panel's node is already in the document.
@@ -588,23 +555,15 @@ export function RecordPanelToggle({
       <TooltipTrigger
         render={
           <Button
-            // Filled while it shows (a ghost's expanded fill), outlined while hidden: one border
-            // box in both, so nothing moves as it changes.
-            variant={ctx.shown ? "ghost" : "outline"}
-            size={page ? "default" : "sm"}
+            variant="ghost"
+            size="icon-sm"
             aria-label={name}
             aria-expanded={ctx.shown}
             aria-controls={ctx.shown && panelMounted ? ctx.id : undefined}
             aria-haspopup={ctx.mode === "sheet" ? "dialog" : undefined}
             data-slot="record-panel-toggle"
             data-panel={ctx.id}
-            data-placement={placement}
-            className={cn(
-              page
-                ? "self-start sm:hidden"
-                : ctx.phoneToggle === "page" && "max-sm:hidden",
-              className,
-            )}
+            className={className}
             onClick={(event) => {
               onClick?.(event);
               if (!event.defaultPrevented) ctx.toggle();
@@ -614,11 +573,6 @@ export function RecordPanelToggle({
         }
       >
         <PanelRight />
-        {page ? (
-          <span>{word}</span>
-        ) : (
-          <ShellTopBarLabel>{word}</ShellTopBarLabel>
-        )}
       </TooltipTrigger>
       <TooltipContent>
         {name}
@@ -626,20 +580,6 @@ export function RecordPanelToggle({
       </TooltipContent>
     </Tooltip>
   );
-}
-
-/**
- * `RecordPanelPageToggle` — the phone's Details button under the record's header, which
- * `RecordLayoutMain` draws first in the main column when its provider says `phoneToggle="page"`;
- * nothing elsewhere (no provider, a peek, `phoneToggle="bar"`). Never placed by hand.
- *
- * @example
- * <div data-slot="record-layout-main"><RecordPanelPageToggle />…</div>
- */
-export function RecordPanelPageToggle() {
-  const ctx = React.useContext(PanelContext);
-  if (ctx?.phoneToggle !== "page") return null;
-  return <RecordPanelToggle placement="page" />;
 }
 
 /* ------------------------------------------------------------------------------------------------
@@ -1247,12 +1187,11 @@ export function RecordPanelEmpty({
  *   [members] · [Share] · [Watch] · [☆] · [⋯] · [▥]
  *
  * Each slot is one prop, each optional, and the order is the part's, never the page's: a page
- * names what it has and cannot pass a free-form cluster or reorder it. Every control is 28px and
- * ghost but ▥ and its word, outlined while the panel is hidden — `PageShareButton`, `PageWatchToggle` and `PageFavoriteToggle` are the bar's own shapes,
+ * names what it has and cannot pass a free-form cluster or reorder it. Every control is ghost and
+ * 28px — `PageShareButton`, `PageWatchToggle` and `PageFavoriteToggle` are the bar's own shapes,
  * the members slot takes one `MembersStack`, the menu one ⋯ trigger (only with two or
  * more actions, P3), and the panel slot one `RecordPanelToggle`. On a phone the panel toggle stays
- * in the bar and opens the record's Details sheet, unless the provider puts it under the header
- * (`phoneToggle="page"`).
+ * in the bar and opens the record's Details sheet.
  * ----------------------------------------------------------------------------------------------*/
 
 /** Props for `PageActions`: one prop per slot, in the bar's fixed order. */

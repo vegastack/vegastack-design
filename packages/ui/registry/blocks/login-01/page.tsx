@@ -1,15 +1,15 @@
-// @vegastack login-01@0.231.8 sha256-xRQA+/f/LjPT/ip3f4sm5cIlQFdzP3TqPNBMKXBkUJg=
+// @vegastack login-01@0.235.0 sha256-XICNLtLTBAmr4yYtTDeFZot7GV24y3NO8FTTQhC2d9E=
 
 import {
   SignedOutFrame,
-  SignedOutMoment,
+  SignedOutLine,
 } from "@/components/ui/signed-out-frame";
 
 import { LoginForm } from "./components/login-form";
 
 /**
  * The sign-in route: `LoginForm` in the frame every page outside the app shares
- * (`SignedOutFrame`), beside one drawing and its line.
+ * (`SignedOutFrame`), beside its one line.
  *
  * @example
  * ```tsx
@@ -22,12 +22,7 @@ import { LoginForm } from "./components/login-form";
 export default function Page() {
   return (
     <SignedOutFrame
-      moment={
-        <SignedOutMoment
-          art="sketch-door"
-          line="Where people and agents work"
-        />
-      }
+      line={<SignedOutLine line="Where people and their agents work." />}
     >
       <LoginForm />
     </SignedOutFrame>

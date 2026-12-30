@@ -1,4 +1,4 @@
-// @vegastack status-pages-01@0.231.8 sha256-HQWHdsDyC2V8kRhbVo1TC+g/fK3JAAM/v4dFISrFRbI=
+// @vegastack status-pages-01@0.235.0 sha256-SEd/+exn3H4sjqSQSU13fDtrJBREuhzf8EVpk+YXGVg=
 
 import { buttonVariants } from "@/components/ui/button";
 

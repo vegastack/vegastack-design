@@ -1,4 +1,4 @@
-// @vegastack page-header@0.231.8 sha256-i+nUgUhlcRJV/36HhP4XWxKuADqoiqCYjOdOPDzxg0c=
+// @vegastack page-header@0.235.0 sha256-qKYXrH0IKLaLUl/O+gMXB1ajEA0/UZ5agM6r1Bwxn8Y=
 
 "use client";
 

@@ -1,4 +1,4 @@
-// @vegastack icon-tile@0.231.8 sha256-Az3K3lgsEpW/Hou1v2LivxhyEBdO4OCL5CsjDMJGKso=
+// @vegastack icon-tile@0.235.0 sha256-tBygzRmVEwvgyADoDqSzLnUKyY8UV59q+3QJw4PRe8o=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

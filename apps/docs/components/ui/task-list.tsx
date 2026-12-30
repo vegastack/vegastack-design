@@ -1,4 +1,4 @@
-// @vegastack task-list@0.231.8 sha256-CGV2e0zRBaKQCkBI8b7CBjt12wZy57lcPiWQzs1JV2c=
+// @vegastack task-list@0.235.0 sha256-Lj1adR55SDBaOUHxC8jHfgHNPZXgUwjy9dKwcQZNlOs=
 
 "use client";
 

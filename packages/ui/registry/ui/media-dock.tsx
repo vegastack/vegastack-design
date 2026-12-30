@@ -1,4 +1,4 @@
-// @vegastack media-dock@0.231.8 sha256-bnTvpZjyk3UUpr26g999Ft7BBrd9eCWOOI1A/3qwXFE=
+// @vegastack media-dock@0.235.0 sha256-Ws/5lgBrIFNDnANU8zDn+6V4KDC7DR5asq9FQA4iZ1U=
 
 "use client";
 
@@ -39,6 +39,8 @@ import {
   playheadAnchor,
   setMediaMuted,
   useExclusivePlayback,
+  waveformBars,
+  WAVEFORM_BAR_PITCH_PX,
   useKeepsSpace,
   useMediaShortcuts,
   useMediaSkipRanges,
@@ -134,10 +136,25 @@ export interface MediaDockMarker {
    */
   count?: number;
   /**
+   * Everyone in the thread, its author first: the pin stacks their avatars, `count` comments.
+   * @default undefined
+   */
+  people?: ReadonlyArray<Pick<Person, "name" | "image" | "hue">>;
+  /**
+   * The comment's words in the list of the comments at one place (the label otherwise).
+   * @default undefined
+   */
+  text?: string;
+  /**
    * A resolved thread: its pin steps back.
    * @default false
    */
   resolved?: boolean;
+  /**
+   * A comment being written at this moment: a dashed avatar marks it (CMT-6).
+   * @default false
+   */
+  pending?: boolean;
 }
 
 /** A chapter: where it starts, in seconds of the media's own clock, and its title. */
@@ -178,23 +195,14 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
 }
 
-/** Resample `peaks` (any count, any scale) to `count` bars, the loudest at full height. */
+/**
+ * The rail's bars: one every `WAVEFORM_BAR_PITCH_PX` (never more than there are levels), each the
+ * average of its slice on the p10–p95 scale (`waveformBars`, CMT-6); calm flat bars without
+ * `peaks`.
+ */
 function drawBars(peaks: readonly number[] | undefined, count: number) {
   if (!peaks?.length) return Array.from({ length: count }, () => FLAT_PEAK);
-  let loudest = 0;
-  for (const peak of peaks) if (peak > loudest) loudest = peak;
-  const scale = loudest > 0 ? 1 / loudest : 0;
-  return Array.from({ length: count }, (_, index) => {
-    const from = Math.floor((index * peaks.length) / count);
-    const to = Math.max(
-      from + 1,
-      Math.floor(((index + 1) * peaks.length) / count),
-    );
-    let max = 0;
-    for (let i = from; i < to && i < peaks.length; i++)
-      max = Math.max(max, peaks[i] ?? 0);
-    return Math.max(max * scale, 0.12);
-  });
+  return waveformBars(peaks, count);
 }
 
 /** Seconds at `clientX` on `element`'s width, mirrored for a right-to-left page. */
@@ -214,7 +222,6 @@ function Rail({
   time,
   duration,
   peaks,
-  bars,
   chapter,
   formatTime,
   onSeek,
@@ -222,13 +229,12 @@ function Rail({
   time: number;
   duration: number;
   peaks: readonly number[] | undefined;
-  bars: number;
   chapter: string | undefined;
   formatTime: (seconds: number) => string;
   onSeek: (seconds: number) => void;
 }) {
-  // As many bars as the rail fits (2px a bar, 2px apart), never more than `bars`: the whole
-  // recording always shows, so the played part and a seek agree.
+  // As many bars as the rail fits (3px a bar, 2px apart): the whole recording always shows, so
+  // the played part and a seek agree.
   const [fit, setFit] = React.useState<number | null>(null);
   const observer = React.useRef<ResizeObserver | null>(null);
   const measure = React.useCallback((element: HTMLDivElement | null) => {
@@ -237,7 +243,8 @@ function Rail({
     if (!element) return;
     const update = () => {
       const width = element.clientWidth;
-      if (width > 0) setFit(Math.max(1, Math.floor((width + 2) / 4)));
+      if (width > 0)
+        setFit(Math.max(1, Math.floor(width / WAVEFORM_BAR_PITCH_PX)));
     };
     update();
     if (typeof ResizeObserver === "undefined") return;
@@ -245,7 +252,8 @@ function Rail({
     observer.current.observe(element);
   }, []);
   const dragging = React.useRef(false);
-  const count = Math.max(1, Math.min(bars, fit ?? bars));
+  // Until the rail is measured, a bar per level up to a narrow player's worth.
+  const count = Math.max(1, fit ?? Math.min(peaks?.length || 64, 64));
   const drawn = React.useMemo(() => drawBars(peaks, count), [peaks, count]);
   const canSeek = duration > 0;
   const shown = clamp(time, 0, canSeek ? duration : 0);
@@ -273,7 +281,7 @@ function Rail({
             ? `${formatTime(shown)} of ${formatTime(duration)}${chapter ? `, ${chapter}` : ""}`
             : formatTime(shown)
         }
-        className="h-7 w-full cursor-pointer touch-none overflow-hidden rounded-mark outline-none focus-visible:bg-foreground/5 aria-disabled:cursor-default"
+        className="h-8 w-full cursor-pointer touch-none overflow-hidden rounded-mark outline-none focus-visible:bg-foreground/5 aria-disabled:cursor-default"
         onKeyDown={(event) => {
           if (!canSeek) return;
           let next: number | null = null;
@@ -304,17 +312,19 @@ function Rail({
         <div
           data-slot="media-dock-bars"
           aria-hidden="true"
-          className="flex size-full items-center justify-between gap-0.5"
+          // Each bar centred over its own slice, so the dark part, the playhead line and a seek
+          // agree whether the bars fill the rail or spread over it (a short recording).
+          className="flex size-full items-center justify-around gap-0.5"
         >
           {drawn.map((peak, index) => {
-            const isPlayed = index / drawn.length < played;
+            const isPlayed = (index + 0.5) / drawn.length < played;
             return (
               <span
                 key={index}
                 data-played={isPlayed || undefined}
                 className={cn(
-                  "h-[var(--bar)] w-0.5 flex-none rounded-full",
-                  isPlayed ? "bg-foreground/75" : "bg-foreground/20",
+                  "h-[var(--bar)] w-0.75 flex-none rounded-full",
+                  isPlayed ? "bg-foreground" : "bg-foreground/30",
                 )}
                 style={
                   {
@@ -326,13 +336,17 @@ function Rail({
           })}
         </div>
       </div>
-      {/* Where it is, for what anchors to the playhead (`playheadAnchor`). */}
+      {/* Where it is: a thin line over the bars, and what anchors to the playhead (`playheadAnchor`). */}
       <span
         aria-hidden="true"
         data-slot="media-dock-now"
-        className="pointer-events-none absolute inset-y-0 w-0"
+        className="pointer-events-none absolute -inset-y-1 w-0"
         style={{ insetInlineStart: `${played * 100}%` }}
-      />
+      >
+        {canSeek ? (
+          <span className="absolute inset-y-0 -start-px w-0.5 rounded-full bg-link" />
+        ) : null}
+      </span>
     </>
   );
 }
@@ -582,6 +596,8 @@ const WRAPPED = {
       "order-1 -ms-1 me-auto before:me-1 before:content-['/'] @xs/media-dock:order-none @xs/media-dock:ms-0 @xs/media-dock:me-0 @xs/media-dock:before:content-none",
     /** Follows the time on the second row. */
     end: "order-1 @xs/media-dock:order-none",
+    /** With pins, room above the rail for them and their lines down to it (CMT-6). */
+    pinned: "pt-9 @xs/media-dock:pt-9 @xs/media-dock:pb-2.5",
   },
   /** With its volume the row needs 448px. */
   volume: {
@@ -591,6 +607,7 @@ const WRAPPED = {
     length:
       "order-1 -ms-1 me-auto before:me-1 before:content-['/'] @md/media-dock:order-none @md/media-dock:ms-0 @md/media-dock:me-0 @md/media-dock:before:content-none",
     end: "order-1 @md/media-dock:order-none",
+    pinned: "pt-9 @md/media-dock:pt-9 @md/media-dock:pb-2.5",
   },
 } as const;
 
@@ -1009,7 +1026,10 @@ function InlineDock({
         emoji: marker.emoji,
         count: marker.count,
         author: marker.author,
+        people: marker.people,
+        text: marker.text,
         resolved: marker.resolved,
+        pending: marker.pending,
       };
       own.set(pin, marker);
       rail.push({
@@ -1109,7 +1129,6 @@ function InlineDock({
       time={shown}
       duration={length}
       peaks={railPeaks}
-      bars={timeline ? 180 : 110}
       chapter={chapter?.title}
       formatTime={formatTime}
       onSeek={seekShown}
@@ -1172,7 +1191,9 @@ function InlineDock({
         data-slot="media-dock-bar"
         className={cn(
           "flex min-w-0 items-center",
-          timeline ? "gap-3" : [BAR, place.bar],
+          timeline
+            ? "gap-3"
+            : [BAR, place.bar, pins.rail.length > 0 && place.pinned],
         )}
       >
         {playButton}

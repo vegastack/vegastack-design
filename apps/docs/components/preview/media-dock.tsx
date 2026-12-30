@@ -24,12 +24,20 @@ const SAMPLE_AUDIO = "/preview/media-player-demo.wav";
 const SAMPLE_VIDEO = "/preview/media-player-demo.mp4";
 const SAMPLE_STRIP = "/preview/media-dock-filmstrip.jpg";
 
-/** Peaks stored at upload (`probeAudio`); a stand-in for a real recording's shape. */
-const PEAKS = Array.from({ length: 200 }, (_, i) =>
-  Number(
-    (0.25 + 0.75 * Math.abs(Math.sin(i / 7) * Math.cos(i / 23))).toFixed(2),
-  ),
-);
+/**
+ * A recording's stored levels (average loudness, 0–255): bursts of speech with pauses between
+ * them, as a meeting's waveform reads. A stand-in for a real recording's shape.
+ */
+function speech(length: number, seed: number): number[] {
+  return Array.from({ length }, (_, i) => {
+    const phrase = Math.sin((i + seed) / 9) + Math.sin((i + seed) / 31);
+    if (phrase < -0.4) return 6 + ((i * 7) % 5);
+    return Math.round(
+      110 + 90 * Math.abs(Math.sin(i * 1.7 + seed)) * (0.6 + phrase / 3),
+    );
+  });
+}
+const PEAKS = speech(1200, 0);
 
 /** The inline bar at the foot of a recording's column. */
 export function mediaDock(): ReactNode {
@@ -55,7 +63,13 @@ const MARKERS: MediaDockMarker[] = [
   {
     at: 12,
     label: "Priya Shah: can we get this in writing?",
-    author: { name: "Priya Shah", hue: "blue" },
+    author: { name: "Priya Shah", hue: "red" },
+    // A thread with a reply: both faces, and two comments.
+    people: [
+      { name: "Priya Shah", hue: "red" },
+      { name: "Meera Iyer", hue: "green" },
+    ],
+    count: 2,
   },
   {
     at: 41,
@@ -104,6 +118,81 @@ export function mediaDockRecording(): ReactNode {
           defaultPlaybackRate={1.25}
           onPlaybackRateChange={(rate) => setStatus(`Speed ${rate}×`)}
           onSourceExpired={() => Promise.resolve(SAMPLE_AUDIO)}
+        />
+      </div>
+    </Wrapper>
+  );
+}
+
+type Who = NonNullable<MediaDockMarker["author"]>;
+const ASHA: Who = { name: "Asha Rao", hue: "orange" };
+const MEERA: Who = { name: "Meera Iyer", hue: "green" };
+const VIKRAM: Who = { name: "Vikram Nair", hue: "purple" };
+const PRIYA: Who = { name: "Priya Shah", hue: "red" };
+const CROWD_ROWS: Array<[Who, number, string]> = [
+  [ASHA, 61.2, "Here the crane blocks the gate."],
+  [MEERA, 61.8, "Can we move it on Saturday?"],
+  [VIKRAM, 62.4, "Yes, I'll call the operator."],
+  [PRIYA, 63, "Photos added."],
+  [ASHA, 63.4, "Thanks, that settles it."],
+  [MEERA, 63.9, "I'll tell the site team."],
+];
+/** Six comments within a few seconds: one stack with a count, and a list of them. */
+const CROWD: MediaDockMarker[] = CROWD_ROWS.map(
+  ([author, at, text], index) => ({
+    at,
+    id: `thread-${index}`,
+    label: `${author.name}: ${text}`,
+    text,
+    author,
+  }),
+);
+
+/**
+ * Comments on the waveform: avatars above the bars with a line to their moment, a stack with a
+ * count where many sit together, and the dashed avatar of a comment being written.
+ */
+export function mediaDockComments(): ReactNode {
+  const [status, setStatus] = useState("");
+  return (
+    <Wrapper>
+      <div className="flex w-full max-w-3xl flex-col gap-6">
+        <p role="status" className="text-sm text-muted-foreground">
+          {status}
+        </p>
+        <MediaDock
+          source={{
+            src: SAMPLE_AUDIO,
+            kind: "audio",
+            title: "North yard site meeting",
+          }}
+          peaks={PEAKS}
+          markers={[
+            {
+              at: 18,
+              id: "thread-vn",
+              label: "Vikram Nair: The soft ground shows up here.",
+              author: VIKRAM,
+            },
+            ...CROWD,
+            {
+              at: 34,
+              id: "thread-ar",
+              label: "Asha Rao: This is the permit question.",
+              author: ASHA,
+              people: [ASHA, MEERA],
+              count: 2,
+            },
+            { at: 36, label: "Your comment at 0:36", pending: true },
+          ]}
+          onMarkerSelect={(marker) => setStatus(marker.label)}
+          defaultPlaybackRate={1.2}
+        />
+        {/* Very short (0:14): the same 5 px rhythm, the player its usual size. */}
+        <MediaDock
+          source={{ src: SAMPLE_AUDIO, kind: "audio", title: "Voice note" }}
+          peaks={speech(420, 4)}
+          markers={[{ at: 2, label: "Asha Rao: Listen to this", author: ASHA }]}
         />
       </div>
     </Wrapper>

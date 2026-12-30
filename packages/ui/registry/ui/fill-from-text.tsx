@@ -1,4 +1,4 @@
-// @vegastack fill-from-text@0.231.8 sha256-8I1V9Vtkeh6bZLPfpzfZy/hz40+dGZ/Iuo8eLvh3cig=
+// @vegastack fill-from-text@0.235.0 sha256-fHdC4MEcMqmMmqkWW7Qx+WAKIurJ2FuZpte1BT0ea2Q=
 
 "use client";
 

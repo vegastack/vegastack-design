@@ -1,4 +1,4 @@
-// @vegastack empty@0.231.8 sha256-cFpgSdCwv4walc/g4Ink75WXltoVKBiomPCSvo+NaRk=
+// @vegastack empty@0.235.0 sha256-X2MBLZnrkK/Dfwwi9iBOXdiljAfHsgWtjqr852YGLmU=
 
 "use client";
 

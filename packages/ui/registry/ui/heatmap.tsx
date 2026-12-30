@@ -1,4 +1,4 @@
-// @vegastack heatmap@0.231.8 sha256-R6VM/ymKiYAgoDzThYyn0QpDky2azcf7T+9aUTgKkrM=
+// @vegastack heatmap@0.235.0 sha256-RbPyPkUn1SaL4whE/DDn0/X+gAHR2/ZNmDTajeh+5RE=
 
 "use client";
 

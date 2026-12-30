@@ -1,4 +1,4 @@
-// @vegastack work-chip@0.231.8 sha256-jaDDAsNSRfDiaO8zP6o15HvRa2151Y76q2QWCBxmbvA=
+// @vegastack work-chip@0.235.0 sha256-aiLvVNOvUXvG5dJcLAR/9fa3aO90jYi8U4UzguTZdgM=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

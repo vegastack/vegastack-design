@@ -1,4 +1,4 @@
-// @vegastack relative-time@0.231.8 sha256-TkcD8vEHLCTPVW51iK0D3dxi5cLU4RuukdVqpGuWB7w=
+// @vegastack relative-time@0.235.0 sha256-gSeQFbjMOKHGi82QfUbp/lYo1+T2afdabs9JsSiXjVc=
 
 "use client";
 

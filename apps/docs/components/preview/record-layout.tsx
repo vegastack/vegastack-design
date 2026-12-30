@@ -165,12 +165,7 @@ function RecordFrame({
   defaultOpen?: boolean;
 }) {
   return (
-    <RecordPanelProvider
-      defaultOpen={defaultOpen}
-      shortcut={false}
-      // On a phone the named button stands under the header, first in the main column.
-      phoneToggle="page"
-    >
+    <RecordPanelProvider defaultOpen={defaultOpen} shortcut={false}>
       <div
         className="flex flex-col overflow-hidden rounded-card border bg-background"
         style={{ width: width ?? "100%", height }}

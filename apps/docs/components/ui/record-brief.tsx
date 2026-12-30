@@ -1,4 +1,4 @@
-// @vegastack record-brief@0.231.8 sha256-SI16kDiu1gvxeeiJGQCVml4bBHM1bgP0ZIOvWlat6GE=
+// @vegastack record-brief@0.235.0 sha256-iljWWIipPBGEdKnQA362L/f5OVM54bwtZYuV8bglEAE=
 
 "use client";
 

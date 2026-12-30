@@ -22,8 +22,8 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 103209
-      sha256: "86bc20524a814963a6ec57ddd98d63cecba6fbda6d0ca34aae7104e02f798a64"
+      bytes: 104712
+      sha256: "b2a696a0618248036cfca2325af9778130aa92279a1cc4f2c3194971e57fd462"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 45160
@@ -894,6 +894,14 @@ themes:
       type: "color"
       value: "oklch(0.145 0 0 / 0.31)"
       description: "FOC-16 (ours, operator 2026-10-31): text entry's hover border — the middle step between `border` at rest and `input-focus` (2.10:1 on the page; FOC-17 amended 2026-12-15 returns it here from 0.52)."
+    light-pass:
+      type: "duration"
+      value: "2600ms"
+      description: "How long the progress fill under a signed-out page's greeting runs, and the band of light's crossing as drawn (its keyframes hold it at 28.89% of light-pass-period: change both together)."
+    light-pass-period:
+      type: "duration"
+      value: "9000ms"
+      description: "A signed-out page's line: once in this time a band of light in the hero colours passes through its words."
     link:
       type: "color"
       value: "oklch(0.456 0.156 256)"
@@ -1155,6 +1163,14 @@ themes:
     secondary-foreground:
       type: "color"
       value: "oklch(0.205 0 0)"
+    sheet-bar:
+      type: "dimension"
+      value: "3.5rem"
+      description: "OVL-33 (the sheet header sizes, via the Tables coordinator 30-12-2026): 56px, a phone sheet header's bar: its `--sheet-control` circles 6px from its top and bottom, the title's first line centred on it. The phone app's `SheetHeader.height` (lib/ds/app_sheet.dart)."
+    sheet-control:
+      type: "dimension"
+      value: "2.75rem"
+      description: "OVL-33 (the sheet header sizes, via the Tables coordinator 30-12-2026): 44px, the one size of a phone sheet header's circles (the × at the start, the ‹, an icon action, the green ✓ at the end) and the height of a worded action's capsule; the whole circle is the touch. The phone app's `SheetHeader.closeSize`, `AppSizes.glassCircle` (lib/ds/app_sheet.dart). Read it as `size-(--sheet-control)`."
     shell-assistant-width:
       type: "dimension"
       value: "25rem"
@@ -2345,6 +2361,14 @@ themes:
       type: "color"
       value: "oklch(0.985 0 0 / 0.25)"
       description: "FOC-16: the dark half of text entry's hover border (2.10:1 on the page; FOC-17 amended 2026-12-15 returns it here from 0.44)."
+    light-pass:
+      type: "duration"
+      value: "2600ms"
+      description: "How long the progress fill under a signed-out page's greeting runs, and the band of light's crossing as drawn (its keyframes hold it at 28.89% of light-pass-period: change both together)."
+    light-pass-period:
+      type: "duration"
+      value: "9000ms"
+      description: "A signed-out page's line: once in this time a band of light in the hero colours passes through its words."
     link:
       type: "color"
       value: "oklch(0.76 0.124 256)"
@@ -2583,6 +2607,14 @@ themes:
     secondary-foreground:
       type: "color"
       value: "oklch(0.985 0 0)"
+    sheet-bar:
+      type: "dimension"
+      value: "3.5rem"
+      description: "OVL-33 (the sheet header sizes, via the Tables coordinator 30-12-2026): 56px, a phone sheet header's bar: its `--sheet-control` circles 6px from its top and bottom, the title's first line centred on it. The phone app's `SheetHeader.height` (lib/ds/app_sheet.dart)."
+    sheet-control:
+      type: "dimension"
+      value: "2.75rem"
+      description: "OVL-33 (the sheet header sizes, via the Tables coordinator 30-12-2026): 44px, the one size of a phone sheet header's circles (the × at the start, the ‹, an icon action, the green ✓ at the end) and the height of a worded action's capsule; the whole circle is the touch. The phone app's `SheetHeader.closeSize`, `AppSizes.glassCircle` (lib/ds/app_sheet.dart). Read it as `size-(--sheet-control)`."
     shell-assistant-width:
       type: "dimension"
       value: "25rem"

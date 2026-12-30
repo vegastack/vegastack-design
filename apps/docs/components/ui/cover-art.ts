@@ -1,4 +1,4 @@
-// @vegastack cover@0.231.8 sha256-mE6mKPvneDXcyK8Zc+zPQ4X/oZ+6ncHmBq2xIWsLbto=
+// @vegastack cover@0.235.0 sha256-C+ERVdFb6IVH4IU9oczaw/gW3GLAtxpxlqgn4kehQuA=
 
 import type { CoverSheet } from "@/components/ui/cover-art/kit";
 

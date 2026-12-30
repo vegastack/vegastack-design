@@ -1,9 +1,8 @@
-// @vegastack record-layout@0.231.8 sha256-oqktR730GDplNEatC3WoIAxDomnFqnhBtT50mcu/zt8=
+// @vegastack record-layout@0.235.0 sha256-/mG9+uVIpco+mSkQNFeaYDTgwGAjH4AVZ1WerQRCUWM=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import { Skeleton } from "@/components/ui/skeleton";
-import { RecordPanelPageToggle } from "@/components/ui/record-panel";
 
 // The side panel is the one client part; it lives in its own file so this one stays server-safe.
 export {
@@ -19,7 +18,6 @@ export {
   RecordPanelEmpty,
   RecordPanelItem,
   RecordPanelList,
-  RecordPanelPageToggle,
   RecordPanelProvider,
   RecordPanelSection,
   RecordPanelToggle,
@@ -54,8 +52,7 @@ export {
  *   record width     side panel                                    content
  *   ≥ dockAt         docks beside the main column (open on load)  keeps its width, re-centred
  *   below it         ▥ floats it over the page, edge to edge      stays where it was
- *   < 640px window   a bottom sheet from ▥ in the page bar, or from   full width
- *                    the named button under the header (`phoneToggle="page"`)
+ *   < 640px window   a bottom sheet from ▥ in the page bar          full width
  *
  * `RecordPanelProvider`'s `dockAt` (68rem by default; 73, 75 or 95 for wider pages) is the record
  * width the main column's measure and the panel need side by side.
@@ -102,15 +99,13 @@ export type RecordLayoutMainProps = React.ComponentPropsWithRef<"div">;
 
 /**
  * `RecordLayoutMain` — the main column: it takes the width the panel leaves, pads itself with the
- * page gutter and, from 640px, scrolls on its own. On a phone whose provider says
- * `phoneToggle="page"` it starts with the panel's named button (`RecordPanelPageToggle`).
+ * page gutter and, from 640px, scrolls on its own.
  *
  * @example
  * <RecordLayoutMain>…</RecordLayoutMain>
  */
 export function RecordLayoutMain({
   className,
-  children,
   ...props
 }: RecordLayoutMainProps) {
   return (
@@ -124,10 +119,7 @@ export function RecordLayoutMain({
         className,
       )}
       {...props}
-    >
-      <RecordPanelPageToggle />
-      {children}
-    </div>
+    />
   );
 }
 

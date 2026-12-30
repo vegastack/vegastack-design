@@ -623,7 +623,7 @@ const boxOf = (selector: string) =>
   document.querySelector(selector)!.getBoundingClientRect();
 const middle = (box: DOMRect) => box.left + box.width / 2;
 
-test("OVL-33: on a phone the × starts the header, the title is centred on the sheet and the action is last", async () => {
+test("OVL-33: on a phone the × starts the header on its circle, the title is centred on the sheet and the action is last", async () => {
   await page.viewport(390, 844);
   onTestFinished(() => page.viewport(414, 896));
   const screen = await render(
@@ -640,7 +640,7 @@ test("OVL-33: on a phone the × starts the header, the title is centred on the s
           <DrawerClose render={<Button variant="secondary" />}>
             Not now
           </DrawerClose>
-          <Button data-testid="save">Save</Button>
+          <Button data-testid="save">Log</Button>
         </DrawerFooter>
       </DrawerContent>
     </Drawer>,
@@ -650,7 +650,16 @@ test("OVL-33: on a phone the × starts the header, the title is centred on the s
   const sheet = boxOf('[data-slot="drawer-popup"]');
   const close = boxOf('[data-slot="drawer-dismiss"]');
   const title = boxOf('[data-slot="drawer-title"]');
+  // The phone app's 44px glass circle (`--sheet-control`), 12px in from the sheet's side.
   expect([close.width, close.height]).toEqual([44, 44]);
+  // From inside the sheet's 1px edge.
+  expect(close.left - boxOf('[data-slot="drawer-content"]').left).toBeCloseTo(
+    12,
+    0,
+  );
+  expect(getComputedStyle(bySlot("drawer-dismiss")!).borderRadius).not.toBe(
+    "0px",
+  );
   expect(close.right).toBeLessThanOrEqual(title.left);
   expect(middle(title)).toBeCloseTo(middle(sheet), 0);
   expect(close.top).toBeLessThan(title.bottom);
@@ -662,6 +671,287 @@ test("OVL-33: on a phone the × starts the header, the title is centred on the s
   expect(save.width).toBe(notNow.width);
   expect(save.width).toBeGreaterThan(sheet.width - 40);
   expect(save.bottom).toBeLessThanOrEqual(sheet.bottom);
+});
+
+test("OVL-33: on a phone a footer Save gives way to the header's ✓, which saves as it would", async () => {
+  await page.viewport(390, 844);
+  onTestFinished(() => page.viewport(414, 896));
+  const saved = vi.fn((event: React.FormEvent) => event.preventDefault());
+  const sheet = (
+    main: string,
+    state: { disabled?: true; loading?: true } = {},
+  ) => (
+    <Drawer swipeDirection="right">
+      <DrawerTrigger>Open Drawer</DrawerTrigger>
+      <DrawerContent>
+        <form onSubmit={saved}>
+          <DrawerHeader>
+            <DrawerTitle>Edit field</DrawerTitle>
+          </DrawerHeader>
+          <DrawerBody>
+            <input aria-label="Name" />
+          </DrawerBody>
+          <DrawerFooter>
+            <DrawerClose render={<Button variant="secondary" />}>
+              Cancel
+            </DrawerClose>
+            <Button type="submit" {...state}>
+              {main}
+            </Button>
+          </DrawerFooter>
+        </form>
+      </DrawerContent>
+    </Drawer>
+  );
+  const screen = await render(sheet("Save"));
+  await openDrawer(screen);
+  const check = () =>
+    document.querySelector<HTMLButtonElement>('[data-slot="drawer-check"]');
+  await expect.poll(check).not.toBeNull();
+  // At the header's end, the ×'s size, named by its words; the footer shows nothing of either.
+  const title = boxOf('[data-slot="drawer-title"]');
+  const done = boxOf('[data-slot="drawer-check"]');
+  const close = boxOf('[data-slot="drawer-dismiss"]');
+  expect([done.width, done.height]).toEqual([close.width, close.height]);
+  expect(done.left).toBeGreaterThanOrEqual(title.right);
+  expect(done.top).toBe(close.top);
+  expect(check()!.getAttribute("aria-label")).toBe("Save");
+  expect(bySlot("drawer-footer")!.getClientRects().length).toBe(0);
+  check()!.click();
+  expect(saved).toHaveBeenCalledOnce();
+  // It follows the footer's button: off while it is (grey, no longer green), busy while it saves.
+  const green = getComputedStyle(check()!).backgroundColor;
+  await screen.rerender(sheet("Save", { disabled: true }));
+  await expect.poll(() => check()!.hasAttribute("data-disabled")).toBe(true);
+  expect(getComputedStyle(check()!).backgroundColor).not.toBe(green);
+  check()!.click();
+  expect(saved).toHaveBeenCalledOnce();
+  await screen.rerender(sheet("Save", { loading: true }));
+  await expect.poll(() => check()!.getAttribute("aria-busy")).toBe("true");
+  // Words that say more stay in the footer, and the header draws no ✓.
+  await screen.rerender(sheet("Create"));
+  await expect.poll(check).toBeNull();
+  // One way to save: beside a full-width button the footer keeps, the Save stays there too.
+  await screen.rerender(
+    <Drawer swipeDirection="right" defaultOpen>
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>Edit field</DrawerTitle>
+        </DrawerHeader>
+        <DrawerFooter>
+          <Button>Create</Button>
+          <Button>Save</Button>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>,
+  );
+  await expect
+    .poll(() => screen.getByRole("button", { name: "Save" }).element())
+    .toBeVisible();
+  expect(check()).toBeNull();
+  expect(
+    screen.getByRole("button", { name: "Create" }).element(),
+  ).toBeVisible();
+});
+
+test("OVL-33: on a phone the ✓ keeps what its footer did: Enter submits, the focus moves to it, a Done that closes closes, an error shows", async () => {
+  await page.viewport(390, 844);
+  onTestFinished(() => page.viewport(414, 896));
+  const saved = vi.fn((event: React.FormEvent) => event.preventDefault());
+  const check = () =>
+    document.querySelector<HTMLButtonElement>('[data-slot="drawer-check"]');
+  function Sheet({ step }: { step: "form" | "sent" | "failed" }) {
+    return (
+      <Drawer swipeDirection="right">
+        <DrawerTrigger>Open Drawer</DrawerTrigger>
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerTitle>Report a problem</DrawerTitle>
+          </DrawerHeader>
+          {step === "sent" ? (
+            <DrawerFooter>
+              <Button autoFocus>Done</Button>
+            </DrawerFooter>
+          ) : (
+            <form onSubmit={saved}>
+              <DrawerBody>
+                <input aria-label="Name" />
+              </DrawerBody>
+              <DrawerFooter>
+                <p role="alert" hidden={step !== "failed"}>
+                  Couldn&apos;t save. Try again.
+                </p>
+                <DrawerClose render={<Button variant="secondary" />}>
+                  Cancel
+                </DrawerClose>
+                <Button type="submit">Save</Button>
+              </DrawerFooter>
+            </form>
+          )}
+        </DrawerContent>
+      </Drawer>
+    );
+  }
+  const screen = await render(<Sheet step="form" />);
+  await openDrawer(screen);
+  await expect.poll(check).not.toBeNull();
+  // Enter in a field still submits through the hidden Save, once.
+  await userEvent.type(
+    screen.getByRole("textbox", { name: "Name" }),
+    "Acme{Enter}",
+  );
+  expect(saved).toHaveBeenCalledOnce();
+  // An error that shows in the footer brings the footer back, the Save still the ✓.
+  expect(bySlot("drawer-footer")!.getClientRects().length).toBe(0);
+  await screen.rerender(<Sheet step="failed" />);
+  await expect.poll(() => screen.getByRole("alert").element()).toBeVisible();
+  expect(check()).not.toBeNull();
+  // A Done that takes the focus as it comes hands it to the ✓.
+  await screen.rerender(<Sheet step="sent" />);
+  await expect.poll(() => document.activeElement).toBe(check());
+  expect(check()!.getAttribute("aria-label")).toBe("Done");
+  // A Done drawn as a close is the ✓ too, and closes; a quiet Cancel beside it is still the ×'s.
+  await screen.unmount();
+  const closing = await render(
+    <Drawer swipeDirection="right">
+      <DrawerTrigger>Open Drawer</DrawerTrigger>
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>Import contacts</DrawerTitle>
+        </DrawerHeader>
+        <DrawerFooter>
+          <DrawerClose render={<Button variant="secondary" />}>
+            Cancel
+          </DrawerClose>
+          <DrawerClose render={<Button />}>Done</DrawerClose>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>,
+  );
+  await openDrawer(closing);
+  await expect.poll(check).not.toBeNull();
+  expect(bySlot("drawer-footer")!.getClientRects().length).toBe(0);
+  check()!.click();
+  await expect.poll(popup).toBeNull();
+});
+
+test.each([
+  [
+    "a link with no spaces",
+    "Notes: https://harbor-supply.example/projects/2026/lobby-and-corridor-downlights/replacement-fittings-and-wiring-schedule-final",
+    "Notes: https://",
+  ],
+  [
+    "a CJK title",
+    "ロビーと廊下のダウンライトの交換用器具と配線のスケジュールおよび二階階段の照明計画についての最終確認事項",
+    "ロビーと廊下",
+  ],
+])(
+  "OVL-33: on a phone a long title with %s is cut to three centred lines, never to a bare ellipsis",
+  async (_, words, start) => {
+    await page.viewport(390, 844);
+    onTestFinished(() => page.viewport(414, 896));
+    const screen = await render(
+      <Drawer swipeDirection="right">
+        <DrawerTrigger>Open Drawer</DrawerTrigger>
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerTitle>{words}</DrawerTitle>
+          </DrawerHeader>
+        </DrawerContent>
+      </Drawer>,
+    );
+    await openDrawer(screen);
+    const title = () => bySlot("drawer-title")!;
+    await expect.poll(() => title().textContent!.endsWith("…")).toBe(true);
+    const shown = title().textContent!;
+    expect(shown.startsWith(start)).toBe(true);
+    expect(shown.length).toBeGreaterThan(start.length + 2);
+    const line = parseFloat(getComputedStyle(title()).lineHeight);
+    expect(title().getBoundingClientRect().height).toBeLessThanOrEqual(
+      3 * line + 1,
+    );
+    // Named by its whole words, once.
+    expect(screen.getByRole("heading", { name: words }).element()).toBe(
+      title(),
+    );
+  },
+);
+
+test("OVL-33: on a phone a ✓ that gives way back to its Save hands it the focus", async () => {
+  await page.viewport(390, 844);
+  onTestFinished(() => page.viewport(414, 896));
+  const sheet = (more: boolean) => (
+    <Drawer swipeDirection="right">
+      <DrawerTrigger>Open Drawer</DrawerTrigger>
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>Edit field</DrawerTitle>
+        </DrawerHeader>
+        <DrawerFooter>
+          {more ? <Button>Create another</Button> : null}
+          <Button>Save</Button>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  );
+  const screen = await render(sheet(false));
+  await openDrawer(screen);
+  const check = () => bySlot("drawer-check");
+  await expect.poll(check).not.toBeNull();
+  check()!.focus();
+  await screen.rerender(sheet(true));
+  await expect.poll(check).toBeNull();
+  const save = screen.getByRole("button", { name: "Save" }).element();
+  expect(save).toBeVisible();
+  expect(document.activeElement).toBe(save);
+});
+
+test("OVL-33: on a phone the ×, ✓ and ‹ are one `--sheet-control` size, each with a 44px touch", async () => {
+  await page.viewport(390, 844);
+  onTestFinished(() => page.viewport(414, 896));
+  const screen = await render(
+    <Drawer swipeDirection="right">
+      <DrawerTrigger>Open Drawer</DrawerTrigger>
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>Edit field</DrawerTitle>
+        </DrawerHeader>
+        <DrawerFooter>
+          <DrawerClose render={<Button variant="secondary" />}>
+            Cancel
+          </DrawerClose>
+          <Button>Save</Button>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>,
+  );
+  await openDrawer(screen);
+  await expect.poll(() => bySlot("drawer-check")).not.toBeNull();
+  const touch = (slot: string) => {
+    const after = getComputedStyle(bySlot(slot)!, "::after");
+    return [after.width, after.height];
+  };
+  for (const size of [44, 36]) {
+    popup()!.style.setProperty("--sheet-control", `${size}px`);
+    const close = boxOf('[data-slot="drawer-dismiss"]');
+    const done = boxOf('[data-slot="drawer-check"]');
+    const title = boxOf('[data-slot="drawer-title"]');
+    expect([close.width, done.width]).toEqual([size, size]);
+    // Both centred on the title's first line, clear of it.
+    expect(close.top + size / 2).toBeCloseTo(done.top + size / 2, 0);
+    expect(close.right).toBeLessThanOrEqual(title.left);
+    expect(done.left).toBeGreaterThanOrEqual(title.right);
+    expect([touch("drawer-dismiss"), touch("drawer-check")]).toEqual([
+      ["44px", "44px"],
+      ["44px", "44px"],
+    ]);
+  }
+  // Not side by side in the page, so a coarse pointer's rule for adjacent buttons trims neither.
+  const button = (element: Element | null) =>
+    element?.matches("button,a[href],[role=button]") ?? false;
+  expect(button(bySlot("drawer-dismiss")!.previousElementSibling)).toBe(false);
+  expect(button(bySlot("drawer-check")!.nextElementSibling)).toBe(false);
 });
 
 const quiet = <Button variant="secondary" />;

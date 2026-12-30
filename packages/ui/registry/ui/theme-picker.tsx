@@ -1,4 +1,4 @@
-// @vegastack theme-picker@0.231.8 sha256-2FvkJt1+46jZNiB+zjhFMWfqzyQYZtkHiOAzSn1c8mU=
+// @vegastack theme-picker@0.235.0 sha256-OqGNzlqwGNSx2CVCKpPYCRL3CAcYKiQiK0MVDhQBNs0=
 
 "use client";
 

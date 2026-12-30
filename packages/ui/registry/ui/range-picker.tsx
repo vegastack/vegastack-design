@@ -1,4 +1,4 @@
-// @vegastack range-picker@0.231.8 sha256-YMLa6O9L8u33xtNkdCdzwYwDSdS9zAztFBcL3WLqDPY=
+// @vegastack range-picker@0.235.0 sha256-e4Sxj3VYxMXh98F5LbFwoI5XyIQZ/enbCX/W+s90Mo0=
 
 "use client";
 

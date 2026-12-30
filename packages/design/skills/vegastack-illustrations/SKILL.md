@@ -26,8 +26,7 @@ To draw, change or review a drawing, read [references/drawing.md](references/dra
 - **Empty states:** `<Empty art="sketch-…">` at the page or hero tier. `sketch-done` is a list someone
   has finished, not one that was always empty.
 - **Page headers:** `PageHeader art`; which page takes which is in vegastack-pages.
-- **Signed out:** `sketch-door` (sign in), `sketch-key` (password), `sketch-phone` (second step), through
-  `SignedOutFrame`. **Status pages:** `sketch-lost` (missing), `sketch-closed` (no access),
+- **Signed out:** no drawing; `SignedOutFrame`'s serif line is the moment. **Status pages:** `sketch-lost` (missing), `sketch-closed` (no access),
   `sketch-broken` (error), `sketch-offline`. **Email:** only `sketch-invite` and `sketch-morning`.
 - **Sheets:** the sketch, the serif title, the body, then the primary and secondary.
 - **Agent messages:** the kind comes from the message's metadata, never guessed from its text; any other

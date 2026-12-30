@@ -1,4 +1,4 @@
-// @vegastack people-row@0.231.8 sha256-x3WAUuBxWAXVfRJFQ9OvWTtWKUFanFTkJz2tGCc16P0=
+// @vegastack people-row@0.235.0 sha256-QE7C4Pd6D0TOMWeNZwH47zzaoE0naewv7vSo/MvyKRs=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

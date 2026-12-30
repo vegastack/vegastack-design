@@ -1,4 +1,4 @@
-// @vegastack model-effort-menu@0.231.8 sha256-XQrAV2SXyae19HcUsYd+QQbToFXFamFT3/pr1wPxs9s=
+// @vegastack model-effort-menu@0.235.0 sha256-jD+4TL+ELeJCjh0BDgTWywoF49QitrUc5Il6MC2B3xY=
 
 "use client";
 

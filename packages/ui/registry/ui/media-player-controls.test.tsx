@@ -416,10 +416,11 @@ test("pins that sit together share one, which lists each of them to open", async
     if (found.length !== 3) throw new Error("no list yet");
     return found;
   });
+  // Each row: its time, then what it is.
   expect(choices.map((choice) => choice.textContent)).toEqual([
-    "🎉 Ana1:00",
-    "Ravi: here1:00",
-    "Mo: same1:01",
+    "1:00🎉 Ana",
+    "1:00Ravi: here",
+    "1:01Mo: same",
   ]);
   expect(onMarkerSelect).not.toHaveBeenCalled();
   await userEvent.click(choices[2]!);
