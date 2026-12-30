@@ -113,10 +113,10 @@ The page bar's panel toggle (`RecordPanelToggle`) is its last control, after ⋯
 outlined while the panel is hidden and filled while it shows. **⌘.** (Ctrl+. elsewhere) does the
 same from anywhere on the page.
 
-| Record width      | Panel                                                                                                                                   | On load                 |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| from `dockAt`     | docks beside the main column, which re-centres its content in the room left                                                             | `open` (the app's call) |
-| 640px to `dockAt` | The panel toggle floats it over the page, edge to edge under the bar: a raised layer, its hairline and the overlay shadow               | closed                  |
+| Record width      | Panel                                                                                                                                                                                                                                                                                      | On load                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
+| from `dockAt`     | docks beside the main column, which re-centres its content in the room left                                                                                                                                                                                                                | `open` (the app's call) |
+| 640px to `dockAt` | The panel toggle floats it over the page, edge to edge under the bar: a raised layer, its hairline and the overlay shadow                                                                                                                                                                  | closed                  |
 | under 640px       | The panel toggle opens the same sections as a bottom sheet titled "Details"; its Details section shows no second header. It stands in the page bar, or with `phoneToggle="page"` on the provider under the record's header, named, drawn first by `RecordLayoutMain` (the bar's gives way) | closed                  |
 
 - Docked, a person's open and close change the panel's width in a View Transition: it grows from
