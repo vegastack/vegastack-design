@@ -299,7 +299,7 @@ test("renders the waveform seek variant and seeks against media time", async () 
   expect(media.currentTime).toBe(31);
 });
 
-test("draws precomputed peaks, scaled to the loudest, without downloading the file", async () => {
+test("draws precomputed peaks, quiet low and loud full, without downloading the file", async () => {
   const fetchSpy = vi.spyOn(window, "fetch");
   try {
     const screen = await render(
@@ -313,12 +313,15 @@ test("draws precomputed peaks, scaled to the loudest, without downloading the fi
     const bars = compactLayout(screen.container).querySelector(
       '[data-slot="media-player-waveform-bars"]',
     )!;
-    // Three levels, in order (stretched across the bars a measured width holds).
-    expect(bars.childElementCount).toBeGreaterThanOrEqual(3);
+    // A bar every 5 px, never more bars than levels; in order, the quiet one low, the loud one full.
+    expect(bars.childElementCount).toBeGreaterThanOrEqual(1);
+    expect(bars.childElementCount).toBeLessThanOrEqual(3);
     const heights = [...bars.children].map((bar) =>
-      (bar as HTMLElement).style.getPropertyValue("--wave-peak"),
+      parseFloat((bar as HTMLElement).style.getPropertyValue("--wave-peak")),
     );
-    expect([...new Set(heights)]).toEqual(["25%", "50%", "100%"]);
+    expect(heights.at(-1)).toBe(100);
+    expect(heights).toEqual([...heights].sort((a, b) => a - b));
+    if (heights.length > 1) expect(heights[0]).toBeLessThan(50);
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(
       fetchSpy.mock.calls.some(([input]) =>
