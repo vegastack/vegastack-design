@@ -100,7 +100,8 @@ focus stays in the code.
 
 `status` is the moment the app opens: the line greets the person by their first name, the stroke runs
 across, and the status stands under it with a thin line that fills. Keep the panel for a screen reader
-(`className="sr-only"`): its title says the greeting and takes the focus.
+(`className="sr-only"`) and give it `step` and its own `key`, so its title says the greeting and takes
+the focus as the form gives way to it. The preview leaves `step` off, so this page keeps your focus.
 
 <ComponentPreview
   name="signedOutFrameArrived"

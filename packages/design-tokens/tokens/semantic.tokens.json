@@ -2578,7 +2578,7 @@
       "value": 9000,
       "unit": "ms"
     },
-    "$description": "SIG-5: a signed-out page's line: once in this time a band of light in the hero colours passes through its words."
+    "$description": "A signed-out page's line: once in this time a band of light in the hero colours passes through its words."
   },
   "light-pass": {
     "$type": "duration",
@@ -2586,7 +2586,7 @@
       "value": 2600,
       "unit": "ms"
     },
-    "$description": "SIG-5: how long the band of light takes to cross the line; the rest of the period the line is plain ink."
+    "$description": "How long the progress fill under a signed-out page's greeting runs, and the band of light's crossing as drawn (its keyframes hold it at 28.89% of light-pass-period: change both together)."
   },
   "skeleton-period": {
     "$type": "duration",

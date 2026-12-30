@@ -1533,7 +1533,7 @@
 }
 
 /* ---------------------------------------------------------------------------
- * SIG-5 — the light through a signed-out page's line. Three utilities, one moment:
+ * The light through a signed-out page's line. Three utilities, one moment:
  *
  *   motion-light-pass   the line's words: plain ink, and once every `light-pass-period` (9s) a band
  *                       of the three hero colours, each mixed 70% into the ink, crosses them in
@@ -1630,17 +1630,20 @@
   animation: vs-fill var(--light-pass) var(--motion-ease-enter) both;
 }
 
-/* SIG-6 — the fields of a signed-out page, on `SignedOutFrame`'s main beside its line. An empty
+/* The fields of a signed-out page, on `SignedOutFrame`'s main beside its line. An empty
  * field's edge reads at 3:1 on the page in both themes (`control-boundary`, as a checkbox's; in dark
  * 44% of the ink), hover steps it to the muted ink, and a focused field takes the soft focus tint
  * (`state-focus`) over its fill, as every other control does. The page's one form is the whole
  * page, so its fields carry it: everywhere else a text field keeps its quieter edge and FOC-3's
  * darker border. An invalid field keeps its destructive edge. */
 @utility signed-out-fields {
-  --border: var(--control-boundary);
-  --input-hover: var(--muted-foreground);
-  @variant dark {
-    --border: oklch(from var(--foreground) l c h / 0.44);
+  /* On the fields only: a button's outline or a separator in the panel keeps its own edge. */
+  & :is([data-slot="input"], [data-slot="input-group"], [data-slot="input-otp-slot"]) {
+    --border: var(--control-boundary);
+    --input-hover: var(--muted-foreground);
+    @variant dark {
+      --border: oklch(from var(--foreground) l c h / 0.44);
+    }
   }
 
   & [data-slot="input"]:focus,
@@ -1650,7 +1653,7 @@
   }
 }
 
-/* SIG-2 — a signed-out page with its line gives back the scrollbar's gutter (DS-2.11 keeps it on
+/* A signed-out page with its line gives back the scrollbar's gutter (DS-2.11 keeps it on
  * every other page): the page seldom scrolls, and in dark its aurora would stop short of the
  * window's edge beside an empty gutter. */
 @layer base {
@@ -2975,7 +2978,7 @@
   font-weight: 400;
 }
 
-/* a signed-out page's one line, beside its form (SIG-5) */
+/* a signed-out page's one line, beside its form */
 @utility text-display-statement {
   font-family: var(--font-family-serif);
   font-size: 5.25rem;
