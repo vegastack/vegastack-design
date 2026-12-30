@@ -1,7 +1,7 @@
 {
   "accent-scope": "sha256-3lpQxQ0JOcTC6aT6YW89Ybx0Fg9ke+2i414sx+1by6s=",
   "accordion": "sha256-3/tDkwwGPriuicLKCuv1MT7MX4MwfmE+SuPFld4FdfE=",
-  "action-bar": "sha256-CaeqcsQTKlIMF4H2L24ElmFkGOFZD30JupyGVkKlWvs=",
+  "action-bar": "sha256-GrtaIt3qDjUdSAX3AjA7lo96RxPIm2M8gf3WdMF51EI=",
   "activity-feed": "sha256-iWbTbJd5hte3qA1KZMvqbuL67Yu2dtaTHkYt0RImMt0=",
   "activity-item": "sha256-Aac+WzJlq3A73J8XqWUbEcFz6JUt5ozsEbsZwIG+ZMk=",
   "add-filter-menu": "sha256-n/naRPWSCIcSm2qJCjr/46/YTyt8lXKyiIz1ca7ArKo=",
@@ -819,7 +819,7 @@
   "record-layout": "sha256-RUl92s1wSqzECLlXjUzTOvZju3ZlZ0ycf9IYQM+dSro=",
   "record-list": "sha256-sPqUWBp8tKnj+fgoPO7X6OCaBuXRdFpK5rE4NGA5rd4=",
   "record-overview": "sha256-6L0YqxzUTFvOFBdvYt0P835Jr1Qqc+vyQoJZ6cvAqSM=",
-  "record-picker": "sha256-3Zjgl+syyafB/SgekpsjhH95Jisr7H2GuSA+2kTaVbQ=",
+  "record-picker": "sha256-yt7A7YtKcBQ6/FRH54x5onBm5gA6pYSWdCRLurohsEw=",
   "recording-icon": "sha256-XYAPazucQ2OdUJR3j870OT427s6qXUjVXd54/3vPynA=",
   "recurrence-picker": "sha256-zMIQmNzea0Nzp4WTEm0YrcjEZYlqJXxRFTOFIjEgaDM=",
   "reference-chip": "sha256-Zsadw3VtkWuc/fdaFWP+id+bCtLyQUB9NxNCwrUKwO4=",

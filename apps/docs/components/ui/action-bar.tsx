@@ -1,4 +1,4 @@
-// @vegastack action-bar@0.226.0 sha256-CaeqcsQTKlIMF4H2L24ElmFkGOFZD30JupyGVkKlWvs=
+// @vegastack action-bar@0.226.0 sha256-GrtaIt3qDjUdSAX3AjA7lo96RxPIm2M8gf3WdMF51EI=
 
 "use client";
 
@@ -213,6 +213,36 @@ export function ActionBar({
 
   // Below `sm` the secondary actions fold into the ⋯ menu.
   const narrow = useMediaQuery("(max-width: 639.98px)");
+  // Docked on a phone, icon + text actions keep their words while they fit between the count and
+  // ×, and go icon-only only when they don't: one or two actions keep saying what they do.
+  const actionsRef = React.useRef<HTMLDivElement>(null);
+  const [wordsFit, setWordsFit] = React.useState(true);
+  // The width the actions took with their words, measured while they showed.
+  const wordsWidth = React.useRef(0);
+  // A different set of actions is measured again with its words, before it paints.
+  const actionSet = `${wordsOf(children)}|${secondaryActions?.length ?? 0}`;
+  React.useLayoutEffect(() => {
+    wordsWidth.current = 0;
+    setWordsFit(true);
+  }, [actionSet, narrow]);
+  React.useLayoutEffect(() => {
+    const el = actionsRef.current;
+    if (!narrow || !el) return;
+    const check = () => {
+      if (wordsFit) {
+        if (el.scrollWidth > el.clientWidth + 1) {
+          wordsWidth.current = el.scrollWidth;
+          setWordsFit(false);
+        }
+      } else if (wordsWidth.current && el.clientWidth >= wordsWidth.current) {
+        setWordsFit(true);
+      }
+    };
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [narrow, wordsFit, actionSet]);
   const measured = centerX != null;
   const resolvedAnnouncement =
     announcement ?? (typeof status === "string" ? status : undefined);
@@ -251,7 +281,7 @@ export function ActionBar({
           ? "start-[calc(var(--action-bar-x)*1px)] max-w-[min(calc(100vw-var(--spacing)*8),max(calc(var(--spacing)*72),calc(var(--action-bar-room)*1px)))] -translate-x-1/2 rtl:translate-x-1/2"
           : "inset-x-0 mx-auto",
         // A phone docks it full width (8px in from each edge) above the safe area; its actions go
-        // icon-only so the count, the actions and × fit one row.
+        // icon-only when their words don't fit, so the count, the actions and × keep to one row.
         "max-sm:start-2 max-sm:end-2 max-sm:mx-0 max-sm:w-auto max-sm:max-w-none max-sm:translate-x-0 max-sm:rtl:translate-x-0",
         // The shared docked-control grammar (audit B8-11 / D11 amendment #7): 150ms in on
         // `ease-emphasized`, 100ms out on `ease-exit`, translate + fade and no scale. Only the
@@ -264,7 +294,7 @@ export function ActionBar({
       // What a toast looks for to stand above (`toast`), whatever `data-slot` a list gives its bar.
       data-action-bar=""
     >
-      <ActionBarDockedContext.Provider value={narrow}>
+      <ActionBarDockedContext.Provider value={narrow && !wordsFit}>
         {status != null ? (
           <div
             data-slot="action-bar-status"
@@ -274,6 +304,7 @@ export function ActionBar({
           </div>
         ) : null}
         <Toolbar.Group
+          ref={actionsRef}
           data-slot="action-bar-actions"
           aria-busy={pending || undefined}
           // `inert`, not just pointer-events: a bulk operation in flight must not
@@ -400,7 +431,8 @@ export function ActionBarButton({
   ...props
 }: ActionBarButtonProps) {
   const docked = React.useContext(ActionBarDockedContext);
-  // Docked on a phone, an icon + text action shows its icon alone; the text stays its name.
+  // Docked on a phone with no room for the words, an icon + text action shows its icon alone; the
+  // text stays its name.
   const parts = React.Children.toArray(children as React.ReactNode);
   const iconOnly =
     docked &&
@@ -433,7 +465,20 @@ export function ActionBarButton({
   );
 }
 
-/** Whether the bar is docked full-width (a phone): its actions go icon-only. */
+/** The words of a set of actions, through fragments and elements: what their width depends on. */
+function wordsOf(node: React.ReactNode): string {
+  return React.Children.toArray(node)
+    .map((child) =>
+      typeof child === "string" || typeof child === "number"
+        ? String(child)
+        : React.isValidElement<{ children?: React.ReactNode }>(child)
+          ? `[${wordsOf(child.props.children)}]`
+          : "",
+    )
+    .join("");
+}
+
+/** Whether the bar is docked full-width (a phone) with no room for words: its actions go icon-only. */
 const ActionBarDockedContext = React.createContext(false);
 
 /** Props accepted by `ActionBarSeparator`. */

@@ -3,6 +3,7 @@ import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { expect, onTestFinished, test } from "vitest";
 import { ActionBar, ActionBarButton, ActionBarSeparator } from "./action-bar";
+import "../../test/geometry.css";
 
 function bar(): HTMLElement {
   return document.querySelector('[data-slot="action-bar"]') as HTMLElement;
@@ -102,4 +103,40 @@ test("in a list narrower than its actions the bar keeps to the list, with the co
     .getBoundingClientRect();
   expect(clear.right).toBeLessThanOrEqual(box().right);
   expect(clear.left).toBeGreaterThanOrEqual(box().left);
+});
+
+test("docked on a phone, an action keeps its words while they fit and goes icon-only when they don't", async () => {
+  const Icon = () => <svg aria-hidden width="16" height="16" />;
+  const one = await render(
+    <ActionBar status="2 selected">
+      <ActionBarButton>
+        <Icon />
+        Compare
+      </ActionBarButton>
+    </ActionBar>,
+  );
+  const compare = one.getByRole("button", { name: "Compare" }).element();
+  expect(compare.hasAttribute("data-icon-only")).toBe(false);
+  one.unmount();
+
+  const many = await render(
+    <ActionBar status="2 selected">
+      {["Compare", "Change status", "Assignee", "Move to", "Download"].map(
+        (name) => (
+          <ActionBarButton key={name}>
+            <Icon />
+            {name}
+          </ActionBarButton>
+        ),
+      )}
+    </ActionBar>,
+  );
+  await expect
+    .poll(() =>
+      many
+        .getByRole("button", { name: "Change status" })
+        .element()
+        .hasAttribute("data-icon-only"),
+    )
+    .toBe(true);
 });

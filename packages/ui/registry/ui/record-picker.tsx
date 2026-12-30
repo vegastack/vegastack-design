@@ -1,4 +1,4 @@
-// @vegastack record-picker@0.226.0 sha256-3Zjgl+syyafB/SgekpsjhH95Jisr7H2GuSA+2kTaVbQ=
+// @vegastack record-picker@0.226.0 sha256-yt7A7YtKcBQ6/FRH54x5onBm5gA6pYSWdCRLurohsEw=
 
 "use client";
 
@@ -135,6 +135,19 @@ export interface RecordPickerProps {
    */
   browse?: RecordPickerBrowse;
   /**
+   * With `browse`: the folders open when the picker opens, top first, as if they had been opened
+   * one by one (a product's own family and sub-family, so its siblings come first). The breadcrumb
+   * climbs back from there; typing still searches everything.
+   * @default []
+   */
+  defaultPath?: readonly RecordPickerFolder[];
+  /**
+   * Lines a row's title may take before it is cut. `2` for records whose names differ only at
+   * their end (product versions), so the part that tells them apart still shows.
+   * @default 1
+   */
+  titleLines?: 1 | 2;
+  /**
    * With `browse`: the top of the trail, on the breadcrumb.
    * @default "Home"
    */
@@ -251,6 +264,8 @@ export function RecordPicker({
   kinds,
   search,
   browse,
+  defaultPath,
+  titleLines = 1,
   rootLabel = "Home",
   onPickFolder,
   folderDisabledReason,
@@ -279,7 +294,9 @@ export function RecordPicker({
 }: RecordPickerProps) {
   const [kind, setKind] = React.useState<string | null>(defaultKind);
   // The open folders, top first; empty is the top. Only with `browse`.
-  const [trail, setTrail] = React.useState<RecordPickerFolder[]>([]);
+  const [trail, setTrail] = React.useState<RecordPickerFolder[]>(() => [
+    ...(defaultPath ?? []),
+  ]);
   const folder = browse ? (trail[trail.length - 1] ?? null) : null;
   const { announce, Announcer } = useAnnouncer();
   const searchRef = React.useRef(search);
@@ -420,7 +437,13 @@ export function RecordPicker({
           {item.icon ?? kindOf.get(item.kind)?.icon}
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate">{item.title}</span>
+          <span
+            className={
+              titleLines === 2 ? "line-clamp-2 wrap-anywhere" : "truncate"
+            }
+          >
+            {item.title}
+          </span>
           {item.disabledReason || item.description ? (
             <span className="truncate text-xs text-muted-foreground">
               {item.disabledReason ?? item.description}

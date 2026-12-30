@@ -62,7 +62,7 @@
         "whenToUse": "A floating bar of contextual actions tied to transient state — N selected, unsaved changes, a batch operation in flight. The host owns the state; the bar shows status and actions.",
         "whenNotToUse": "Transient outcome notifications (toast), page-level primary actions (PageHeader), or owning selection — the host's list keeps selectedIds.",
         "version": "0.226.0",
-        "integrity": "sha256-CaeqcsQTKlIMF4H2L24ElmFkGOFZD30JupyGVkKlWvs="
+        "integrity": "sha256-GrtaIt3qDjUdSAX3AjA7lo96RxPIm2M8gf3WdMF51EI="
       }
     },
     {
@@ -19427,7 +19427,7 @@
         "whenToUse": "Linking, relating, attaching or inserting records of several kinds: a relation field, a mention target, a block source, a Link to… dialog, an Add from… dialog that browses folders.",
         "whenNotToUse": "A fixed option list (Select, with search when it is long), people (PeoplePicker) or a place to move something (DestinationPicker).",
         "version": "0.226.0",
-        "integrity": "sha256-3Zjgl+syyafB/SgekpsjhH95Jisr7H2GuSA+2kTaVbQ="
+        "integrity": "sha256-yt7A7YtKcBQ6/FRH54x5onBm5gA6pYSWdCRLurohsEw="
       }
     },
     {
