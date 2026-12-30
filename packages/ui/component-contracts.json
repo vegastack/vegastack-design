@@ -37921,7 +37921,7 @@
         "The server's HTML draws the row as it stands once measured, at every width: no tool appears, goes or moves when the page is live",
         "A stand-in focused or tapped before the page is live hands its focus and its tap to the real tool",
         "/ focuses the search and F opens the filter row",
-        "An icon search opens with focus, stays while it holds text, and closes on Escape or when left empty, focus never lost; a press beside it is heard before it closes",
+        "An icon search opens with focus, stays while it holds text (on a phone beside inline tabs, as the whole row), and closes on Escape or when left empty, focus never lost; a press beside it is heard before it closes",
         "Search suggestion: Enter searches unless reached, Escape hides then clears, leaving forgets the row",
         "Tabbing through tools shows one tooltip at a time and leaving closes it",
         "phonePrimary float: on a phone the main button shows, and makes way for the bar of picked rows",
