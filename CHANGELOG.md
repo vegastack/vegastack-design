@@ -9,6 +9,22 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.231.7] — December 30, 2026
+
+<!-- assembled from 1 changeset: b2403c4142d3 -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.231.6 → 0.231.7.
+
+### 🐛 Fixed
+
+- File viewer: on a slow line, a PDF draws only the pages in view
+
+  - On a line that saves data or is slower than 4G, the pages either side of the ones in view are no longer drawn ahead. Each page draws once the reader scrolls it into view, so a large PDF doesn't download pages the reader may never reach. On other lines, nothing changes.
+  - Find and the page that draws a PDF page share one read of its text, so a page Find has just read isn't read again when it scrolls into view. A second Next while Find is still reading on no longer reads past the next match.
+    [`a881966`](https://github.com/VegaStack/vegastack-design/commit/a881966)
+
 ## [0.231.6] — December 30, 2026
 
 <!-- assembled from 1 changeset: ff8234458eae -->
