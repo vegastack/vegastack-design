@@ -1,4 +1,4 @@
-// @vegastack media-dock@0.231.8 sha256-/zYy4k8Nx47R8vlp2/FZriul9UDPuQieOSYljdgduMc=
+// @vegastack media-dock@0.231.8 sha256-pEZPBHDSPRCSqNV9lu3EaBqt2oRZ4LPK+jywKY24WTE=
 
 "use client";
 
@@ -1520,7 +1520,7 @@ const Waveform = React.memo(function Waveform({
   width: number;
 }) {
   // One scale for the whole recording (CMT-6's p10–p95), so a zoom or a scroll never re-scales.
-  const height = React.useMemo(() => waveformScale(peaks ?? []), [peaks]);
+  const levelHeight = React.useMemo(() => waveformScale(peaks ?? []), [peaks]);
   const path = React.useMemo(() => {
     if (!scale) return "";
     const last = duration * scale;
@@ -1542,7 +1542,7 @@ const Waveform = React.memo(function Waveform({
           sum += peaks[i]!;
           n += 1;
         }
-        level = Math.max(QUIET_LEVEL, n > 0 ? height(sum / n) : 0);
+        level = Math.max(QUIET_LEVEL, n > 0 ? levelHeight(sum / n) : 0);
       }
       // Round caps add a pixel at each end.
       const height = Math.max(0.1, level * WAVE_PX - 2);
@@ -1550,7 +1550,7 @@ const Waveform = React.memo(function Waveform({
       d += `M${(px + 1 - scroll).toFixed(1)} ${top.toFixed(1)}v${height.toFixed(1)}`;
     }
     return d;
-  }, [duration, height, peaks, scale, scroll, width]);
+  }, [duration, levelHeight, peaks, scale, scroll, width]);
   return (
     <svg
       aria-hidden="true"
