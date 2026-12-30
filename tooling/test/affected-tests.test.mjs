@@ -107,6 +107,7 @@ describe("affected component closure", () => {
       "packages/ui/registry/ui/markdown-view.test.tsx",
       "packages/ui/registry/ui/message-hold.test.tsx",
       "packages/ui/registry/ui/message-parts.test.tsx",
+      "packages/ui/registry/ui/open-pdf.test.ts",
       "packages/ui/registry/ui/source-list.test.tsx",
       "packages/ui/registry/ui/source-mark.test.tsx",
       "packages/ui/registry/ui/svg-image.test.tsx",
