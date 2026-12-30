@@ -11,30 +11,46 @@ import {
   type IllustrationName,
 } from "@/components/ui/illustration";
 import { Input } from "@/components/ui/input";
+import { SignedOutLine } from "@/components/ui/signed-out-line";
 import { SignedOutStepTitle } from "@/components/ui/signed-out-step-title";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { VegaStackMark } from "@/components/ui/vegastack-mark";
 
 /* ---
 `SignedOutFrame` is the one frame of the pages outside the app: signing in, a new password, two-factor
-setup, connecting an app, a link that stopped, an unsubscribe. The product's wordmark and the page's
-panel share one left edge, and the panel hangs from the top, so a page's steps and errors never move
-it. Beside them one still ground holds the page's drawing and one line (`SignedOutMoment`). Under
-1024px the same ground is a band above the panel, so the form sits in thumb reach.
+setup, connecting an app, a link that stopped, an unsubscribe. The product's wordmark stands at the
+top. Its `line` (`SignedOutLine`) says in one large serif sentence what the page is for, with a band
+of light passing through its words and one thin stroke of the hero colours under it. The page's panel
+stands on its own: beside the line on a wide screen, under it on a phone, so the form sits in thumb
+reach. In dark the page lies on a very faint aurora; the fields stay solid and their empty edge reads
+at 3:1, and a focused field takes the soft focus tint.
 
 `SignedOutPanel` is what the page asks for: a title, one line and the form. No card: the frame is the
 surface. Every part keeps its room when it is empty, so a title stays at one height from the skeleton
 through each step. A quiet line about the page, not part of its task (how someone new gets in, whose
-account a step is for, where to change it later), is its `foot`, at the bottom of the column.
+account a step is for, where to change it later), is its `foot`: under the form beside the line, at
+the bottom of the column on a phone.
+
+`moment` (`SignedOutMoment`, a drawing on a ground beside the panel) is the frame before the line, and
+goes once no page uses it.
 
 Server-safe: a page or layout draws all of it on the server, and only what needs the browser is a
-client part (a step's title, which takes the focus; the form controls in the skeleton).
+client part (the line's light, a step's title, which takes the focus; the form controls in the
+skeleton).
 --- */
 
 /** Props accepted by `SignedOutFrame`. */
 export interface SignedOutFrameProps extends React.ComponentPropsWithRef<"div"> {
-  /** The drawing and its line: a `SignedOutMoment`. A layout that holds it keeps the ground still between pages. */
-  moment: React.ReactNode;
+  /**
+   * What the page is for: a `SignedOutLine`. A layout that holds it keeps the frame still between
+   * pages, and only the words change. @default undefined
+   */
+  line?: React.ReactNode;
+  /**
+   * @deprecated The frame before the line: a `SignedOutMoment`, a drawing on a ground beside the
+   * panel. Pass `line` instead; `moment` goes once no page uses it.
+   */
+  moment?: React.ReactNode;
   /**
    * What stands at the top: the product. A workspace's own name belongs in the panel's `lead`, and
    * only when a working link named it.
@@ -46,22 +62,82 @@ export interface SignedOutFrameProps extends React.ComponentPropsWithRef<"div"> 
 }
 
 /**
- * `SignedOutFrame` — the wordmark, the page's panel and one drawing, for every page outside the app.
+ * `SignedOutFrame` — the wordmark, the page's line and its panel, for every page outside the app.
  *
  * @example
- * <SignedOutFrame moment={<SignedOutMoment art="sketch-door" line="Where people and agents work" />}>
- *   <SignedOutPanel title="Welcome back" description="Sign in with your work email.">
+ * <SignedOutFrame line={<SignedOutLine line="Where your team and its agents work." />}>
+ *   <SignedOutPanel title="Welcome back" foot="New here? Ask your admin for an invite.">
  *     <SignInForm />
  *   </SignedOutPanel>
  * </SignedOutFrame>
  */
 export function SignedOutFrame({
+  line,
   moment,
   lockup = <VegaStackMark variant="wordmark" size="lg" label="VegaStack" />,
   className,
   children,
   ...props
 }: SignedOutFrameProps) {
+  if (line == null)
+    return (
+      <MomentFrame
+        moment={moment}
+        lockup={lockup}
+        className={className}
+        {...props}
+      >
+        {children}
+      </MomentFrame>
+    );
+  return (
+    <div
+      data-slot="signed-out-frame"
+      data-layout="line"
+      className={cn(
+        "group/frame relative isolate grid min-h-svh w-full grid-cols-1 grid-rows-[auto_auto_1fr] bg-background ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] text-foreground lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_1fr]",
+        className,
+      )}
+      {...props}
+    >
+      {/* In dark, a very faint aurora under the whole page; light stays plain. Decoration. */}
+      <HeroSurface
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-1 hidden opacity-25 dark:block"
+      />
+      <header
+        data-slot="signed-out-lockup"
+        className="col-start-1 row-start-1 self-start px-6 pt-[max(--spacing(6),env(safe-area-inset-top))] sm:px-8 sm:pt-8 lg:px-18 lg:pt-13"
+      >
+        <div className="flex h-7 items-center">{lockup}</div>
+      </header>
+      {/* Decoration: the panel's title says the page's task. */}
+      <div
+        aria-hidden="true"
+        className="col-start-1 row-start-2 px-6 pt-10 sm:px-8 lg:self-end lg:px-18 lg:pt-12 lg:pb-26"
+      >
+        {line}
+      </div>
+      <main
+        data-slot="signed-out-main"
+        className="signed-out-fields col-start-1 row-start-3 flex flex-col px-6 pt-14 pb-[max(--spacing(10),env(safe-area-inset-bottom))] sm:px-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:justify-center lg:py-16 lg:ps-12 lg:pe-[max(--spacing(12),min(8vw,--spacing(30)))]"
+      >
+        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col lg:w-90 lg:flex-none">
+          {children}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+/** The frame before the line: a drawing on a ground beside the panel. Goes with `moment`. */
+function MomentFrame({
+  moment,
+  lockup,
+  className,
+  children,
+  ...props
+}: Omit<SignedOutFrameProps, "line">) {
   return (
     <div
       data-slot="signed-out-frame"
@@ -103,6 +179,8 @@ export function SignedOutFrame({
   );
 }
 
+export { SignedOutLine };
+
 /** Props accepted by `SignedOutMoment`. */
 export interface SignedOutMomentProps {
   /**
@@ -115,6 +193,8 @@ export interface SignedOutMomentProps {
 }
 
 /**
+ * @deprecated The frame's `line` (`SignedOutLine`) replaces it.
+ *
  * `SignedOutMoment` — the drawing and its line on the frame's ground. The drawing draws itself on
  * once; another `art` plays its own arrival and the ground stays.
  *
@@ -180,9 +260,12 @@ export interface SignedOutPanelProps extends Omit<
 }
 
 const PANEL = "flex w-full flex-col gap-6";
-/** Under the form, at the column's foot: the panel grows to the column's height and the line takes the rest. */
+/**
+ * Under the form, at the column's foot on a phone: the panel grows to the column's height and the
+ * line takes the rest. Beside the page's line it stands under the form.
+ */
 const FOOT =
-  "mt-auto text-sm/6 text-pretty wrap-anywhere text-muted-foreground";
+  "mt-auto text-sm/6 text-pretty wrap-anywhere text-muted-foreground group-data-[layout=line]/frame:lg:mt-1";
 /** One title style on every page out here, a welcome included; the moment's line is the serif. */
 const TITLE = "text-page-title leading-9 wrap-anywhere outline-none";
 const LEAD = "-mb-3 flex min-h-8 items-end text-sm text-muted-foreground";
@@ -213,7 +296,7 @@ export function SignedOutPanel({
       aria-labelledby={titleId}
       className={cn(
         PANEL,
-        foot != null && "flex-1",
+        foot != null && "flex-1 group-data-[layout=line]/frame:lg:flex-none",
         step && "motion-enter-up [--motion-travel:2]",
         className,
       )}

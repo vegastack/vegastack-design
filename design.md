@@ -894,6 +894,14 @@ themes:
       type: "color"
       value: "oklch(0.145 0 0 / 0.31)"
       description: "FOC-16 (ours, operator 2026-10-31): text entry's hover border — the middle step between `border` at rest and `input-focus` (2.10:1 on the page; FOC-17 amended 2026-12-15 returns it here from 0.52)."
+    light-pass:
+      type: "duration"
+      value: "2600ms"
+      description: "SIG-5: how long the band of light takes to cross the line; the rest of the period the line is plain ink."
+    light-pass-period:
+      type: "duration"
+      value: "9000ms"
+      description: "SIG-5: a signed-out page's line: once in this time a band of light in the hero colours passes through its words."
     link:
       type: "color"
       value: "oklch(0.456 0.156 256)"
@@ -2353,6 +2361,14 @@ themes:
       type: "color"
       value: "oklch(0.985 0 0 / 0.25)"
       description: "FOC-16: the dark half of text entry's hover border (2.10:1 on the page; FOC-17 amended 2026-12-15 returns it here from 0.44)."
+    light-pass:
+      type: "duration"
+      value: "2600ms"
+      description: "SIG-5: how long the band of light takes to cross the line; the rest of the period the line is plain ink."
+    light-pass-period:
+      type: "duration"
+      value: "9000ms"
+      description: "SIG-5: a signed-out page's line: once in this time a band of light in the hero colours passes through its words."
     link:
       type: "color"
       value: "oklch(0.76 0.124 256)"

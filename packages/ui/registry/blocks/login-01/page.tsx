@@ -2,14 +2,14 @@
 
 import {
   SignedOutFrame,
-  SignedOutMoment,
+  SignedOutLine,
 } from "@/components/ui/signed-out-frame";
 
 import { LoginForm } from "./components/login-form";
 
 /**
  * The sign-in route: `LoginForm` in the frame every page outside the app shares
- * (`SignedOutFrame`), beside one drawing and its line.
+ * (`SignedOutFrame`), beside its one line.
  *
  * @example
  * ```tsx
@@ -22,12 +22,7 @@ import { LoginForm } from "./components/login-form";
 export default function Page() {
   return (
     <SignedOutFrame
-      moment={
-        <SignedOutMoment
-          art="sketch-door"
-          line="Where people and agents work"
-        />
-      }
+      line={<SignedOutLine line="Where your team and its agents work." />}
     >
       <LoginForm />
     </SignedOutFrame>

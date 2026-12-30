@@ -1,0 +1,98 @@
+// @vegastack signed-out-frame@0.232.0 sha256-lp94A5sIRXvYXOrUMBmx+7YUKFBoEOOrJUL1h8rZNrI=
+
+"use client";
+
+import * as React from "react";
+import { cn } from "@vegastack/design";
+
+/** Props accepted by `SignedOutLine`. */
+export interface SignedOutLineProps extends Omit<
+  React.ComponentPropsWithRef<"div">,
+  "children"
+> {
+  /**
+   * What the page is for, in one short sentence with its full stop: "Where your team and its agents
+   * work.", "One more code, and you're in.". Up to about 40 characters. Another line fades in.
+   */
+  line: React.ReactNode;
+  /**
+   * The page is opening after sign-in: the stroke runs across, and this stands under it with a thin
+   * progress line ("Opening your workspace."). `line` is the greeting then ("Good morning, Priya.").
+   * @default undefined
+   */
+  status?: React.ReactNode;
+}
+
+/** The three hero colours, start to end. */
+const STROKE = "bg-linear-to-r from-hero-a via-hero-b to-hero-c";
+
+/**
+ * `SignedOutLine` — a signed-out page's one line in the display serif, a band of light passing
+ * through its words every few seconds, and one thin stroke of the hero colours under it. Its
+ * `status` is the moment after sign-in. Decoration: the panel's title says the same to a screen
+ * reader. The light rests while the tab is hidden and under reduced motion.
+ *
+ * @example
+ * <SignedOutFrame line={<SignedOutLine line="Where your team and its agents work." />}>…</SignedOutFrame>
+ * <SignedOutLine line="Good morning, Priya." status="Opening your workspace." />
+ */
+export function SignedOutLine({
+  line,
+  status,
+  className,
+  ...props
+}: SignedOutLineProps) {
+  const root = React.useRef<HTMLDivElement | null>(null);
+  // A hidden tab holds the light where it is; it goes on from there when the tab is back.
+  React.useEffect(() => {
+    const element = root.current;
+    if (element == null) return;
+    const apply = () => element.toggleAttribute("data-paused", document.hidden);
+    apply();
+    document.addEventListener("visibilitychange", apply);
+    return () => {
+      document.removeEventListener("visibilitychange", apply);
+      element.removeAttribute("data-paused");
+    };
+  }, []);
+  const arrived = status != null;
+  return (
+    <div
+      ref={root}
+      data-slot="signed-out-line"
+      data-arrived={arrived ? "" : undefined}
+      className={cn("flex flex-col", className)}
+      {...props}
+    >
+      {/* A new line arrives as the page changes; the light starts again with it. */}
+      <p
+        key={typeof line === "string" ? line : undefined}
+        className="max-w-180 motion-enter-up text-display-lg text-pretty motion-light-pass lg:text-display-xl xl:text-display-statement"
+      >
+        {line}
+      </p>
+      <div
+        className={cn(
+          "relative mt-5.5 h-0.5 w-30 rounded-full transition-[width] duration-draw ease-emphasized lg:mt-9 lg:w-50",
+          STROKE,
+          arrived && "w-full lg:w-140",
+        )}
+      >
+        <div
+          className={cn(
+            "absolute inset-x-0 -inset-y-1.5 rounded-full blur-md motion-glow-breathe",
+            STROKE,
+          )}
+        />
+      </div>
+      {arrived ? (
+        <div className="mt-6 flex motion-enter-up flex-col gap-4">
+          <p className="text-base text-muted-foreground">{status}</p>
+          <div className="h-0.5 w-40 overflow-hidden rounded-full bg-border">
+            <div className={cn("h-full motion-fill rounded-full", STROKE)} />
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

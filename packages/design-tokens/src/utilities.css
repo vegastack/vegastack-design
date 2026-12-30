@@ -1533,6 +1533,124 @@
 }
 
 /* ---------------------------------------------------------------------------
+ * SIG-5 — the light through a signed-out page's line. Three utilities, one moment:
+ *
+ *   motion-light-pass   the line's words: plain ink, and once every `light-pass-period` (9s) a band
+ *                       of the three hero colours, each mixed 70% into the ink, crosses them in
+ *                       `light-pass` (2.6s; 28.89% of the period), start to end. Large display text
+ *                       only (`text-display-*`); the band's darkest and lightest points stay well
+ *                       above 4.5:1 on the page in both themes.
+ *   motion-glow-breathe the stroke's soft glow, .25 to .5 opacity and back over the same period.
+ *   motion-fill         a thin progress line that fills to 90% and waits there, while a page opens.
+ *
+ * Paint only (`background-position`, `opacity`) except the fill's `inline-size`, on one 2px line.
+ * `data-paused` on the element or an ancestor holds them (a hidden tab). Reduced motion, forced
+ * colours and print show the plain ink, a still glow and the fill at its end.
+ * ------------------------------------------------------------------------- */
+@keyframes vs-light-pass {
+  from {
+    background-position: 100% 0;
+  }
+  28.89%,
+  to {
+    background-position: 0 0;
+  }
+}
+
+@utility motion-light-pass {
+  --_ink: currentColor;
+  background-image: linear-gradient(
+    100deg,
+    var(--_ink) 34%,
+    color-mix(in oklch, var(--color-hero-a) 70%, var(--_ink)) 44%,
+    color-mix(in oklch, var(--color-hero-b) 70%, var(--_ink)) 50%,
+    color-mix(in oklch, var(--color-hero-c) 70%, var(--_ink)) 56%,
+    var(--_ink) 66%
+  );
+  background-repeat: no-repeat;
+  background-size: 300% 100%;
+  background-position: 0 0;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  /* The band reaches below the baseline: descenders keep their colour. */
+  padding-block-end: 0.2em;
+  margin-block-end: -0.2em;
+  animation: vs-light-pass var(--light-pass-period) var(--motion-ease-standard)
+    infinite;
+
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    animation-direction: reverse;
+  }
+  &:where([data-paused], [data-paused] *) {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce), (forced-colors: active), print {
+    animation: none;
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
+@keyframes vs-glow-breathe {
+  from,
+  to {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@utility motion-glow-breathe {
+  opacity: 0.35;
+  animation: vs-glow-breathe var(--light-pass-period) ease-in-out infinite;
+
+  &:where([data-paused], [data-paused] *) {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce), (forced-colors: active), print {
+    animation: none;
+  }
+}
+
+@keyframes vs-fill {
+  from {
+    inline-size: 0%;
+  }
+  to {
+    inline-size: 90%;
+  }
+}
+
+@utility motion-fill {
+  inline-size: 90%;
+  animation: vs-fill var(--light-pass) var(--motion-ease-enter) both;
+}
+
+/* SIG-6 — the fields of a signed-out page, on `SignedOutFrame`'s main beside its line. An empty
+ * field's edge reads at 3:1 on the page in both themes (`control-boundary`, as a checkbox's; in dark
+ * 44% of the ink), hover steps it to the muted ink, and a focused field takes the soft focus tint
+ * (`state-focus`) over its fill, as every other control does. The page's one form is the whole
+ * page, so its fields carry it: everywhere else a text field keeps its quieter edge and FOC-3's
+ * darker border. An invalid field keeps its destructive edge. */
+@utility signed-out-fields {
+  --border: var(--control-boundary);
+  --input-hover: var(--muted-foreground);
+  @variant dark {
+    --border: oklch(from var(--foreground) l c h / 0.44);
+  }
+
+  & [data-slot="input"]:focus,
+  & [data-slot="input-group"]:has(input:focus),
+  & [data-slot="input-otp-slot"][data-active="true"] {
+    background-image: linear-gradient(var(--state-focus), var(--state-focus));
+  }
+}
+
+/* ---------------------------------------------------------------------------
  * scrollbar-* — minimal native scrollbar helpers (VegaStack addition; not in
  * upstream shadcn tailwind.css). Used by message-scroller's viewport.
  * ------------------------------------------------------------------------- */
@@ -2845,6 +2963,15 @@
   font-size: 2.875rem;
   line-height: 3.25rem;
   letter-spacing: -0.025em;
+  font-weight: 400;
+}
+
+/* a signed-out page's one line, beside its form (SIG-5) */
+@utility text-display-statement {
+  font-family: var(--font-family-serif);
+  font-size: 5.25rem;
+  line-height: 5.125rem;
+  letter-spacing: -0.015em;
   font-weight: 400;
 }
 

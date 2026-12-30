@@ -80545,7 +80545,8 @@
       "wave": "Navigation/layout",
       "sourceFiles": [
         "packages/ui/registry/ui/signed-out-frame.tsx",
-        "packages/ui/registry/ui/signed-out-step-title.tsx"
+        "packages/ui/registry/ui/signed-out-step-title.tsx",
+        "packages/ui/registry/ui/signed-out-line.tsx"
       ],
       "publicSymbols": [
         {
@@ -80628,6 +80629,24 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "SignedOutLine",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/signed-out-frame.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SignedOutLineProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/signed-out-frame.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -80694,6 +80713,10 @@
         "SignedOutFrame": {
           "attributes": [
             {
+              "name": "data-layout",
+              "values": ["line"]
+            },
+            {
               "name": "data-slot",
               "values": [
                 "signed-out-frame",
@@ -80727,6 +80750,19 @@
             {
               "name": "data-slot",
               "values": ["signed-out-panel-skeleton"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "SignedOutLine": {
+          "attributes": [
+            {
+              "name": "data-arrived",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["signed-out-line"]
             }
           ],
           "cssVariables": []

@@ -3853,7 +3853,8 @@
       "family": "layout",
       "sourceFiles": [
         "packages/ui/registry/ui/signed-out-frame.tsx",
-        "packages/ui/registry/ui/signed-out-step-title.tsx"
+        "packages/ui/registry/ui/signed-out-step-title.tsx",
+        "packages/ui/registry/ui/signed-out-line.tsx"
       ],
       "docsSlug": "/docs/components/signed-out-frame",
       "contractStatus": "reconciled"

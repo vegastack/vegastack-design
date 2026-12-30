@@ -97,6 +97,13 @@
       "web": { "size": 46, "line": 52, "tracking": -0.025 },
       "phone": { "size": 34, "line": 42, "tracking": -0.025 }
     },
+    "display-statement": {
+      "dart": "displayStatement",
+      "use": "a signed-out page's one line, beside its form (SIG-5)",
+      "family": "serif",
+      "web": { "size": 84, "line": 82, "tracking": -0.015 },
+      "phone": { "size": 38, "line": 39, "tracking": -0.015 }
+    },
     "sheet-title": {
       "dart": "sheetTitle",
       "use": "a phone sheet's title (web: display-md)",
