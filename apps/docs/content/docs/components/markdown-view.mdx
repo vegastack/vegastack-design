@@ -236,7 +236,9 @@ The constructs `TextEdit`'s Markdown carries beyond GFM render here too, still s
   their avatar, any other kind with its kind's icon, on the one neutral chip, then the name;
   `mentionImage(id)` gives a person chip their photo. `mentionHref(kind, id)` makes a chip a link (return
   `null` for none); a person is never a link, and an id starting with `restricted:` renders a
-  muted chip that never links (the target is one the reader may not open).
+  muted chip that never links (the target is one the reader may not open). In a thread's words,
+  `people="mention"` names a person or an agent as "@Name" on the soft blue, with no face (the
+  row's name line shows the faces); other kinds keep their chips.
   `mentionStatus(kind, id)` returning `{ struck: true, status: "Canceled" }` strikes a closed
   target's label and tags its status, as in `TextEdit`. Any kind matching
   `[a-z][a-z0-9_]{1,31}` is a mention: a kind the app names in the `InlineChipProvider`'s `kinds`

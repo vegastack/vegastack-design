@@ -1095,7 +1095,7 @@
         "whenToUse": "Letting people react to a comment, message or post with emoji.",
         "whenNotToUse": "A single like or rating — use a toggle button.",
         "version": "0.234.0",
-        "integrity": "sha256-zMrxgx9JmQ0hS6ocsK8BRdde2jp04PA0pTGr+Bw+YEo="
+        "integrity": "sha256-G1ho4tAB8NOJbAqj7U7pznT4nbrYtW0EFgETnCYF/+w="
       }
     },
     {
@@ -1158,7 +1158,7 @@
         "whenToUse": "File and media tiles on any surface: chat attachments, record files, upload queues — a chip or thumbnail with name, size, lifecycle state, determinate upload progress (AttachmentProgress), a muted tile for a file no longer in use, and remove or download actions; AttachmentGroup lays them out as a scrolling row or a grid.",
         "whenNotToUse": "Acquiring files (drop, browse, paste) - that is Dropzone; Attachment renders the files after acquisition.",
         "version": "0.234.0",
-        "integrity": "sha256-5iS2e/pCUFAEw7EOJvOTsxQK39MLHpmXbs3VetxFH9w="
+        "integrity": "sha256-Y8Mtm2ZFJxaR9A1Y1X+bcyt1x5A+MJkK9UNgZYku2AM="
       }
     },
     {
@@ -18262,7 +18262,7 @@
         "whenToUse": "A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target.",
         "whenNotToUse": "A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).",
         "version": "0.234.0",
-        "integrity": "sha256-NGQ2nJj0jHdVyPqdKc53ZTxk+patfpMWHYE/Hg2ytHo="
+        "integrity": "sha256-Y/9eCyNWMA++ZJBFyaLH7XShasd5EoIItUeAPcrIhkg="
       }
     },
     {
@@ -18319,7 +18319,7 @@
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
         "version": "0.234.0",
-        "integrity": "sha256-LAL/5GvgSp+2S0qj5XOSATS79Aj1jOit25DgdQ46IgQ="
+        "integrity": "sha256-JfIcsKUhyxsF6xRTzt0hNNzoWVdk+Ou8y1P3vztv9Os="
       }
     },
     {
@@ -18660,7 +18660,7 @@
         "whenToUse": "A record's or task's files as a list or grid of cards (put them in AttachmentGroup layout=\"cards\" or list): a thumbnail or type icon, name, size and who/when, a ⋯ menu, opening the viewer or linking to a download or page; upload for the files still uploading.",
         "whenNotToUse": "A square tile grid or a scrolling strip (compose Attachment with orientation=\"vertical\"), or a single inline chip in chat.",
         "version": "0.234.0",
-        "integrity": "sha256-sCFITKoJauqRKQ77UfQ+HFKDYLu5k455vP4K/vms84Q="
+        "integrity": "sha256-Nyiuykxq0EtfJRhl+5x5g9P4MEFtnwz0GawPIYKTdJQ="
       }
     },
     {

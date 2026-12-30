@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.234.0 sha256-LAL/5GvgSp+2S0qj5XOSATS79Aj1jOit25DgdQ46IgQ=
+// @vegastack markdown-view@0.234.0 sha256-JfIcsKUhyxsF6xRTzt0hNNzoWVdk+Ou8y1P3vztv9Os=
 
 import * as React from "react";
 import { Lexer, Marked, Tokenizer, type Token, type Tokens } from "marked";
@@ -2088,6 +2088,8 @@ interface RenderContext {
   mentionHref?: (kind: MentionKind, id: string) => string | null;
   mentionImage?: (id: string) => string | null | undefined;
   mentionStatus?: MarkdownViewProps["mentionStatus"];
+  /** `people`: how a person or an agent named in the text reads. */
+  people?: MarkdownViewProps["people"];
   /** `onTaskOpen`: a linked checklist line draws as a `TaskInline`. */
   onTaskOpen?: (taskId: string) => void;
   /** The task mention leading the task item being drawn (`onTaskOpen`): it draws as the line's title. */
@@ -2685,6 +2687,7 @@ function renderNode(
           image={
             kind === "user" ? ctx.mentionImage?.(attrs.id ?? "") : undefined
           }
+          mention={ctx.people === "mention"}
           {...(ctx.anchorAttrs
             ? { "data-anchor-text": `@${attrs.label ?? ""}` }
             : {})}
@@ -3500,6 +3503,14 @@ export interface MarkdownViewProps extends React.ComponentPropsWithRef<"div"> {
    */
   mentionImage?: (id: string) => string | null | undefined;
   /**
+   * How a person or an agent named in the text reads. `chip` — the neutral chip with their face,
+   * as in a page. `mention` — "@Name" in blue on its soft tint, with no face: the words of an
+   * Activity row, where the name line above already shows the faces (CMT-1). Every other kind
+   * keeps its chip either way.
+   * @default "chip"
+   */
+  people?: "chip" | "mention";
+  /**
    * A target's state, by kind and id: `{ done: true }` gives a finished task's chip its check (a
    * task chip shows the task glyph otherwise); `{ struck: true, status: "Canceled" }` strikes the
    * chip's label through and adds a small status tag (a canceled or duplicate task). `null` leaves
@@ -3688,6 +3699,7 @@ export function MarkdownView({
   mentionHref,
   mentionImage,
   mentionStatus,
+  people = "chip",
   onTaskOpen,
   fileLinkPrefix = "/api/files/",
   embeds,
@@ -3848,6 +3860,7 @@ export function MarkdownView({
         mentionHref,
         mentionImage,
         mentionStatus,
+        people,
         onTaskOpen,
         fileLinkPrefix,
         embeds,

@@ -171,6 +171,24 @@ export function inlineChipMarkdown(): ReactNode {
   );
 }
 
+/**
+ * A thread's words (`people="mention"`): every person and agent as "@Name" on the soft blue, with
+ * no face; a task, a page and a file keep their chips.
+ */
+export function inlineChipThreadMentions(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <InlineChipProvider value={resolver}>
+        <MarkdownView className="text-sm" people="mention">
+          {
+            "[@Asha Rao](mention://user/u1) can you get two pendant samples before the walkthrough? [@Ben Okafor](mention://user/u2) has the supplier's [@Q3 plan](mention://page/p1), and [@Scout](mention://agent/a1) can check [spec.pdf](/api/files/f1) against [@Ship the onboarding checklist](mention://task/T-42)."
+          }
+        </MarkdownView>
+      </InlineChipProvider>
+    </Wrapper>
+  );
+}
+
 /** A product; a task closed without being done — struck through, with its status. */
 export function inlineChipClosed(): ReactNode {
   return (

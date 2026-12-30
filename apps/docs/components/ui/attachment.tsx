@@ -1,4 +1,4 @@
-// @vegastack attachment@0.234.0 sha256-5iS2e/pCUFAEw7EOJvOTsxQK39MLHpmXbs3VetxFH9w=
+// @vegastack attachment@0.234.0 sha256-Y8Mtm2ZFJxaR9A1Y1X+bcyt1x5A+MJkK9UNgZYku2AM=
 
 "use client";
 
@@ -429,6 +429,12 @@ type AttachmentProps = React.ComponentProps<"div"> &
      * @default undefined
      */
     onOpen?: (file: FileViewerItem) => void;
+    /**
+     * The open button's name, when the file's name alone doesn't say all it opens: the last photo
+     * tile that reads "+2" is "Open Clubhouse photo 3, and 2 more photos". Needs `file`.
+     * @default `Open ${file.name}`
+     */
+    label?: string;
   };
 
 function Attachment(props: AttachmentProps) {
@@ -455,6 +461,7 @@ function AttachmentTile({
   file,
   preview = true,
   onOpen,
+  label,
   ref,
   children,
   ...props
@@ -503,7 +510,7 @@ function AttachmentTile({
       <AttachmentTileContext.Provider value={tileContext}>
         {opens && file ? (
           <AttachmentTrigger
-            aria-label={`Open ${file.name}`}
+            aria-label={label ?? `Open ${file.name}`}
             onClick={() => (onOpen ? onOpen(file) : scope?.open(key))}
           />
         ) : null}
