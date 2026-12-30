@@ -9,6 +9,32 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.229.0] — December 30, 2026
+
+<!-- assembled from 2 changesets: 5edecb5715f3 -->
+
+### 🔧 Changed components
+
+- Pickers that start where you are, names that keep their end, and a phone bar that keeps its words
+
+  - `RecordPicker` (and `RecordPickerDialog`) take `defaultPath`: with `browse`, the folders open when it opens, top first, as if opened one by one. A product page's Compare opens on the product's family and sub-family; the breadcrumb climbs back, typing still searches everything.
+  - `titleLines={2}` lets a row's title wrap to a second line before it is cut, for records whose names differ only at their end. The default stays one line.
+  - `ActionBar` docked on a phone keeps its actions' words while they fit between the count and ×, and goes icon-only only when they don't. "2 selected · Compare · ×" now says Compare instead of showing a lone icon. The words' width is measured before paint, and again when the actions change.
+    [`0569d11`](https://github.com/VegaStack/vegastack-design/commit/0569d11)
+
+- One tab look everywhere: the current tab on a soft pill that hugs its words
+
+  - `TabsList` (default) and `ScopeTabs`: no track, underline or border. The current tab sits on a soft neutral pill (`rounded-capsule`, `foreground` at 7%, 10% in dark) that hugs its words and glides to the tab picked (none under reduced motion); the other tabs are plain muted words. A count sits inside the same pill in quieter ink. No tab is given a fixed or minimum width for a number: each is as wide as what it holds. Tabs are `flex-none` (upstream's `flex-1` stretched them across a `w-full` list). The current tab is medium weight and keeps the width it has in the regular weight, so picking a tab never nudges the others.
+  - `TabsLabel` (new export): a tab's words, as wide in either weight; an empty `aria-hidden` twin in medium holds the width, so the name is read once. `TabsTrigger` wraps a plain string label in it.
+  - `ScopeTabs`: `variant` is gone (`capsule`, `pill`, `track` and `line` all draw the one look); drop the prop. The folded row's trigger is the current tab's own pill with ▾. A `count` shows only above zero: `0` shows none, as `null` does.
+  - `TabsList variant="line"` stays as upstream's underline, for parity; no VegaStack tab bar uses it.
+  - `Inbox`'s filters, `ChangeReview`'s tabs (the count after the name, quieter, no `·`) and `FileViewer`'s sheet tabs take the one look. A binary setting choice (Light · Dark) is not a tab bar and keeps `ToggleGroup`.
+    [`f560afb`](https://github.com/VegaStack/vegastack-design/commit/f560afb)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.228.0 → 0.229.0.
+
 ## [0.228.0] — December 30, 2026
 
 <!-- assembled from 1 changeset: 25156b9bd730 -->

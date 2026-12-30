@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.226.0 sha256-3cy6Znrn3sRiif+RLLdv6Een3xfPGZO8p0LaWzEOAUM=
+// @vegastack share-dialog@0.229.0 sha256-51ZxBMiTb/XQQFiCMsnBQKl4KDh5kn/DrPSSCnmDCng=
 
 "use client";
 
