@@ -30310,7 +30310,8 @@
       ],
       "testFiles": [
         "packages/ui/registry/ui/file-viewer.test.tsx",
-        "packages/ui/registry/ui/file-viewer-pdf.test.tsx"
+        "packages/ui/registry/ui/file-viewer-pdf.test.tsx",
+        "packages/ui/registry/ui/open-pdf.test.ts"
       ],
       "coverage": {
         "source": "required",

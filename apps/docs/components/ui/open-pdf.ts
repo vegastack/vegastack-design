@@ -1,6 +1,10 @@
-// @vegastack file-viewer@0.231.2 sha256-c9rK9CsR9A98mIGh3xAYlwujIAkavEdC7eqN9Bhmy5U=
+// @vegastack file-viewer@0.231.2 sha256-QCvZFPMS1UEMYNCCLHrb+jD0Wvs86xRoZ7lqsCxKpMY=
 
-import type { PDFDocumentLoadingTask, PDFWorker } from "pdfjs-dist";
+import type {
+  PDFDataRangeTransport,
+  PDFDocumentLoadingTask,
+  PDFWorker,
+} from "pdfjs-dist";
 
 /* ---
 The one place pdf.js loads: `FileViewer`'s PDF stage, `FilePreview`'s thumbnail and an app's own
@@ -27,6 +31,75 @@ export const loadPdfjs = () => import("pdfjs-dist");
  */
 let worker: PDFWorker | undefined;
 
+/** pdf.js reads a file in pieces this size; the first one is asked for before it starts. */
+const CHUNK = 65_536;
+
+type Pdfjs = Awaited<ReturnType<typeof loadPdfjs>>;
+
+/**
+ * pdf.js reads a PDF from its URL in ranges (only what the page shown needs) only when the
+ * answer gives the file's length in `Content-Length`, which a server may drop: Next.js does from
+ * a route handler, and a 12 MB file then downloads whole before its first page shows. The first
+ * range's `Content-Range` gives the length too, so the first piece is asked for here: with it,
+ * pdf.js reads the rest through a range transport. A server that ignores `Range` sends the
+ * whole file, which opens from its bytes; anything else (an error, no `Content-Range`) is left
+ * to pdf.js, which says why it couldn't open.
+ */
+async function sourceOf(
+  pdfjs: Pdfjs,
+  url: string,
+): Promise<
+  { range: PDFDataRangeTransport } | { data: Uint8Array } | { url: string }
+> {
+  let first: Response;
+  try {
+    first = await fetch(url, { headers: { Range: `bytes=0-${CHUNK - 1}` } });
+  } catch {
+    return { url };
+  }
+  if (first.status === 200)
+    return { data: new Uint8Array(await first.arrayBuffer()) };
+  const total = Number(
+    /^bytes 0-\d+\/(\d+)$/.exec(first.headers.get("Content-Range") ?? "")?.[1],
+  );
+  if (first.status !== 206 || !Number.isSafeInteger(total) || total <= 0) {
+    void first.body?.cancel();
+    return { url };
+  }
+  const head = new Uint8Array(await first.arrayBuffer());
+  if (head.byteLength >= total) return { data: head };
+  return { range: rangeReader(pdfjs, url, total, head) };
+}
+
+/**
+ * The rest of a file of `length` bytes, read in the ranges pdf.js asks for (each tried twice; a
+ * range that never arrives is a page the reader asks for again). Closing the document stops them.
+ */
+function rangeReader(
+  pdfjs: Pdfjs,
+  url: string,
+  length: number,
+  head: Uint8Array,
+): PDFDataRangeTransport {
+  const stop = new AbortController();
+  const transport = new pdfjs.PDFDataRangeTransport(length, head);
+  const read = async (begin: number, end: number, tries: number) => {
+    try {
+      const answer = await fetch(url, {
+        headers: { Range: `bytes=${begin}-${end - 1}` },
+        signal: stop.signal,
+      });
+      if (answer.status !== 206) throw new Error(`range ${answer.status}`);
+      transport.onDataRange(begin, new Uint8Array(await answer.arrayBuffer()));
+    } catch {
+      if (!stop.signal.aborted && tries > 1) await read(begin, end, tries - 1);
+    }
+  };
+  transport.requestDataRange = (begin, end) => void read(begin, end, 2);
+  transport.abort = () => stop.abort();
+  return transport;
+}
+
 /**
  * Open a PDF from its URL (in ranges, only what is shown) or its bytes. Destroy the task
  * when done with it.
@@ -52,8 +125,9 @@ export async function openPdf(
     window.location.origin,
   ).href;
   return pdfjs.getDocument({
-    ...source,
+    ...("url" in source ? await sourceOf(pdfjs, source.url) : source),
     worker,
+    rangeChunkSize: CHUNK,
     // Both, or the rest of the file still downloads behind the page on screen.
     disableAutoFetch: true,
     disableStream: true,
