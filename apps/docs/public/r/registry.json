@@ -599,7 +599,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.231.8",
-        "integrity": "sha256-GHM8cI57gbjh1xKh9YgSE49C7L9sFMZSrTi2q3zd/t8="
+        "integrity": "sha256-5H6uELleETATYMw75ohifOVzdFx19dKr2T8yqMFQi+4="
       }
     },
     {
@@ -636,7 +636,7 @@
         "whenToUse": "A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads.",
         "whenNotToUse": "Comments alone (Comments), a cross-record notification list (Inbox).",
         "version": "0.231.8",
-        "integrity": "sha256-SB3/VTLbBmTp1S0wU3LFpE23DzgKNH5fipXrseRpyCw="
+        "integrity": "sha256-Hkt6XVK0jy6ap/oZ2TK2WMqypNEEae8ZlLAH99Gb0XE="
       }
     },
     {

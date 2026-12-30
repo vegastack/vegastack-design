@@ -1,4 +1,4 @@
-// @vegastack activity-feed@0.231.8 sha256-SB3/VTLbBmTp1S0wU3LFpE23DzgKNH5fipXrseRpyCw=
+// @vegastack activity-feed@0.231.8 sha256-Hkt6XVK0jy6ap/oZ2TK2WMqypNEEae8ZlLAH99Gb0XE=
 
 "use client";
 
@@ -938,11 +938,11 @@ function EventAction({ children }: { children: React.ReactNode }) {
   return (
     <>
       {"\u00a0"}
-      <span
-        data-slot="activity-event-action"
-        className="whitespace-nowrap *:-my-1 *:h-6 *:px-0.5 *:text-sm *:font-medium *:text-link *:hover:text-link-hover"
-      >
-        <span aria-hidden>·</span> {children}
+      <span data-slot="activity-event-action" className="whitespace-nowrap">
+        <span aria-hidden>·</span>{" "}
+        <span className="*:-my-1 *:h-6 *:px-0 *:text-sm *:font-medium *:text-link *:hover:text-link-hover">
+          {children}
+        </span>
       </span>
     </>
   );
@@ -1349,19 +1349,22 @@ export function ActivityTypeLine({
     <p
       data-slot="activity-type-line"
       className={cn(
-        "flex min-h-6 min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-foreground",
+        "flex min-h-6 min-w-0 items-start gap-1.5 text-sm/6 text-foreground",
         className,
       )}
     >
-      <span aria-hidden className="flex size-4 shrink-0 items-center">
+      <span aria-hidden className="flex h-6 w-4 shrink-0 items-center">
         {icon}
       </span>
-      <span className="font-medium">{children}</span>
-      {meta != null ? (
-        <span className="min-w-0 text-muted-foreground">
-          <span aria-hidden>·</span> {meta}
-        </span>
-      ) : null}
+      <span className="min-w-0">
+        <span className="font-medium">{children}</span>
+        {meta != null ? (
+          <span className="text-muted-foreground">
+            {" "}
+            <span aria-hidden>·</span> {meta}
+          </span>
+        ) : null}
+      </span>
     </p>
   );
 }

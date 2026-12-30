@@ -1,4 +1,4 @@
-// @vegastack comments@0.231.8 sha256-GHM8cI57gbjh1xKh9YgSE49C7L9sFMZSrTi2q3zd/t8=
+// @vegastack comments@0.231.8 sha256-5H6uELleETATYMw75ohifOVzdFx19dKr2T8yqMFQi+4=
 
 "use client";
 
@@ -1416,6 +1416,7 @@ export function CommentMedia({
             aria-label={more ? `${item.name}, and ${rest} more` : undefined}
             className={cn(
               "max-w-full overflow-hidden rounded-block border-border bg-transparent p-0 has-[>a,>button]:hover:not-focus-visible:bg-none",
+              tiles && "size-30 min-w-0",
               hiddenTile && "hidden",
             )}
           >
@@ -1428,7 +1429,7 @@ export function CommentMedia({
               decoding="async"
               className={cn(
                 tiles
-                  ? "block size-30 object-cover"
+                  ? "block size-full object-cover"
                   : "block h-auto max-h-50 w-auto max-w-full object-contain",
                 busy && "opacity-60",
               )}
@@ -3413,9 +3414,10 @@ export function CommentThread({
           }
           onPendingUploadsChange={setUploading}
           handleRef={box}
-          // A panel's pill at rest says "Reply" alone; Send comes with the caret or the words.
+          // A panel's pill and an Activity thread's box at rest say "Reply" alone; Send comes with
+          // the caret or the words.
           actions={
-            panel && idle && !replyOpen ? null : (
+            (panel || rowThread) && idle && !replyOpen ? null : (
               <SendButton
                 label={composer?.submitLabel ?? "Send reply"}
                 loading={posting}
