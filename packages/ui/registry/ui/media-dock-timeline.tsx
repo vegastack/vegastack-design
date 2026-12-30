@@ -1,4 +1,4 @@
-// @vegastack media-dock@0.231.8 sha256-J4ZSJmP7KkHTBDF9yBNj7w769PbQa1UQBohgEWB4c6w=
+// @vegastack media-dock@0.231.8 sha256-QYHxTX7hE9a9+c3rXnw/TI3rKJ+HzOt7RxWr7qRNyVQ=
 
 "use client";
 
@@ -1519,8 +1519,26 @@ const Waveform = React.memo(function Waveform({
   scroll: number;
   width: number;
 }) {
-  // One scale for the whole recording (CMT-6's p10–p95), so a zoom or a scroll never re-scales.
-  const levelHeight = React.useMemo(() => waveformScale(peaks ?? []), [peaks]);
+  // One scale per zoom (CMT-6's p10–p95 of the bars' own averages, as the player's bars are),
+  // over the whole recording, so a scroll never re-scales.
+  const levelHeight = React.useMemo(() => {
+    if (!scale || !peaks?.length) return waveformScale([]);
+    const last = duration * scale;
+    const per = peaks.length / last;
+    const averages: number[] = [];
+    for (let px = 0; px + 2 <= last; px += BAR_PITCH_PX) {
+      const from = Math.floor(px * per);
+      const to = Math.max(from + 1, Math.floor((px + BAR_PITCH_PX) * per));
+      let sum = 0;
+      let n = 0;
+      for (let i = from; i < to && i < peaks.length; i += 1) {
+        sum += peaks[i]!;
+        n += 1;
+      }
+      if (n > 0) averages.push(sum / n);
+    }
+    return waveformScale(averages);
+  }, [duration, peaks, scale]);
   const path = React.useMemo(() => {
     if (!scale) return "";
     const last = duration * scale;

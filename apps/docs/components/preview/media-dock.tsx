@@ -191,7 +191,7 @@ export function mediaDockComments(): ReactNode {
         {/* Very short: fewer levels than the bar fits, spread over its width. */}
         <MediaDock
           source={{ src: SAMPLE_AUDIO, kind: "audio", title: "Voice note" }}
-          peaks={speech(140, 4)}
+          peaks={speech(40, 4)}
           markers={[{ at: 2, label: "Asha Rao: Listen to this", author: ASHA }]}
         />
       </div>

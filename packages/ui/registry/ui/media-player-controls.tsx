@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.231.8 sha256-ETfY1Rj4vuKBHfXCyaKFlcyhgU+YRGbFdOI1zS+utuc=
+// @vegastack media-player-controls@0.231.8 sha256-xUB90ERvBbb9+QpqI4Q39KZ7a8AUe1Lq3AmUYp78ktU=
 
 "use client";
 
@@ -1433,6 +1433,7 @@ function MarkerPin({
   const range = clusterRange(cluster);
   // A long list of the moments it holds, unfolded ("Show N more") until it closes.
   const [showAll, setShowAll] = React.useState(false);
+  const listRef = React.useRef<HTMLDivElement | null>(null);
 
   const pin = (
     <Button
@@ -1491,8 +1492,9 @@ function MarkerPin({
         data-slot="media-player-pin-stem"
         className={cn(
           PIN_STEM_CLASS,
+          // Over video the scrubber's track sits in the middle of its 12px control.
           surface === "overlay"
-            ? "bg-media-foreground/60"
+            ? "h-3.5 bg-media-foreground/60"
             : "bg-muted-foreground/60",
         )}
       />
@@ -1515,14 +1517,22 @@ function MarkerPin({
   );
   if (!several)
     return <MediaControlTooltip content={label}>{pin}</MediaControlTooltip>;
-  const comments = cluster.items.filter((item) => item.marker.emoji == null);
-  const reactions = cluster.items.length - comments.length;
+  // As many comments as the pin's count says (a thread counts each of its comments).
+  const comments = cluster.items.reduce(
+    (sum, item) =>
+      item.marker.emoji == null
+        ? sum + Math.max(item.marker.count ?? 1, 1)
+        : sum,
+    0,
+  );
+  const reactions = cluster.items.filter(
+    (item) => item.marker.emoji != null,
+  ).length;
   const first = formatTime(cluster.items[0]!.at);
   const last = formatTime(cluster.items[cluster.items.length - 1]!.at);
   // "6 comments at 10:12 to 10:15": what the pin holds and where.
   const heading = [
-    comments.length > 0 &&
-      `${comments.length} ${comments.length === 1 ? "comment" : "comments"}`,
+    comments > 0 && `${comments} ${comments === 1 ? "comment" : "comments"}`,
     reactions > 0 &&
       `${reactions} ${reactions === 1 ? "reaction" : "reactions"}`,
   ]
@@ -1534,7 +1544,10 @@ function MarkerPin({
     ? cluster.items.slice(0, PIN_LIST_SHOWN)
     : cluster.items;
   return (
-    <DropdownMenu onOpenChange={(open) => !open && setShowAll(false)}>
+    <DropdownMenu
+      // Folded again once it has closed, never while it fades out.
+      onOpenChangeComplete={(open) => !open && setShowAll(false)}
+    >
       <MediaControlTooltip content={label}>
         <DropdownMenuTrigger render={pin} />
       </MediaControlTooltip>
@@ -1543,6 +1556,7 @@ function MarkerPin({
         side="top"
         className="w-80 max-w-[calc(100vw-2rem)]"
         container={container}
+        ref={listRef}
       >
         <DropdownMenuGroup>
           <DropdownMenuLabel data-slot="media-player-marker-heading">
@@ -1579,7 +1593,17 @@ function MarkerPin({
               data-slot="media-player-marker-more"
               closeOnClick={false}
               className="text-link"
-              onClick={() => setShowAll(true)}
+              onClick={() => {
+                setShowAll(true);
+                // The row pressed goes: the keyboard carries on at the first row it unfolded.
+                requestAnimationFrame(() =>
+                  listRef.current
+                    ?.querySelectorAll<HTMLElement>(
+                      "[data-slot=media-player-marker-choice]",
+                    )
+                    [PIN_LIST_SHOWN]?.focus(),
+                );
+              }}
             >
               Show {cluster.items.length - PIN_LIST_SHOWN} more
             </DropdownMenuItem>
@@ -1697,9 +1721,12 @@ function MediaMarkerPins({
   return (
     <div
       ref={layerRef}
-      role="toolbar"
-      aria-label={`${label} comments and reactions`}
-      aria-orientation="horizontal"
+      // A toolbar only with something to reach (a pending avatar alone is a mark, not a control).
+      role={clusters.length > 0 ? "toolbar" : undefined}
+      aria-label={
+        clusters.length > 0 ? `${label} comments and reactions` : undefined
+      }
+      aria-orientation={clusters.length > 0 ? "horizontal" : undefined}
       data-slot="media-player-markers"
       onKeyDown={handleKeyDown}
       className={cn(
@@ -2339,8 +2366,9 @@ function MediaWaveformSeek({
     <div
       aria-hidden="true"
       data-slot={slot}
-      // Spread over the width: fewer levels than the width fits keep the player its size.
-      className="absolute inset-0 flex items-center justify-between gap-0.5 overflow-hidden"
+      // Each bar centred over its own slice: fewer levels than the width fits keep the player its
+      // size, and the played edge still meets the bar it is on.
+      className="absolute inset-0 flex items-center justify-around gap-0.5 overflow-hidden"
     >
       {bars.map((peak, index) => (
         <span

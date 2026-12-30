@@ -1,4 +1,4 @@
-// @vegastack media-dock@0.231.8 sha256-J4ZSJmP7KkHTBDF9yBNj7w769PbQa1UQBohgEWB4c6w=
+// @vegastack media-dock@0.231.8 sha256-QYHxTX7hE9a9+c3rXnw/TI3rKJ+HzOt7RxWr7qRNyVQ=
 
 "use client";
 
@@ -312,10 +312,12 @@ function Rail({
         <div
           data-slot="media-dock-bars"
           aria-hidden="true"
-          className="flex size-full items-center justify-between gap-0.5"
+          // Each bar centred over its own slice, so the dark part, the playhead line and a seek
+          // agree whether the bars fill the rail or spread over it (a short recording).
+          className="flex size-full items-center justify-around gap-0.5"
         >
           {drawn.map((peak, index) => {
-            const isPlayed = index / drawn.length < played;
+            const isPlayed = (index + 0.5) / drawn.length < played;
             return (
               <span
                 key={index}
