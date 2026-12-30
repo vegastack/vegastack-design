@@ -1,4 +1,4 @@
-// @vegastack board-card@0.234.0 sha256-2/cffBxKGgn324PvK5bUvo3Bk33oCZKd/z7g/pQ9wa4=
+// @vegastack board-card@0.235.0 sha256-l1aQ7qfyDyEoVqjkWTqmoTQpPtsK4EonYDmn3y3RWw0=
 
 "use client";
 

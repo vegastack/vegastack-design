@@ -13,7 +13,7 @@ matter.
   `href`, not a button inside it. One row alone is a `SettingsCapsule`, a limit a `MeterRow`, the
   account a `SettingsAccountCard`.
 - **Signed out** (sign in, password, second step, unsubscribe): `SignedOutFrame` with one
-  `SignedOutMoment` and a `SignedOutPanel`. A code someone was sent is `OneTimeCodeInput`. A connect or
+  `SignedOutLine` and a `SignedOutPanel`. A code someone was sent is `OneTimeCodeInput`. A connect or
   expired-link page is `ConnectNotice`.
 - **A thread:** `ThreadMessage` (`typeScale="chat"`; your bubble takes the agent's colour, COL-35),
   `ReplyRow` under a reply, `WorkLog` for working and steps (one plain live step, the timer after 5 s),

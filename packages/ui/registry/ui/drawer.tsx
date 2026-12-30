@@ -1,4 +1,4 @@
-// @vegastack drawer@0.234.0 sha256-wSs3t5iQGoH9fcSadbZ2iIHxYtWg7Exj5hHiBZFEWDI=
+// @vegastack drawer@0.235.0 sha256-NinjX8vX1VcVB5ccqW3s1bVR34YV30WOzCDgBTYPc4c=
 
 "use client";
 

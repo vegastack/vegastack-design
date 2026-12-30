@@ -1,6 +1,6 @@
 ---
 title: Signed Out Frame
-description: "The one frame of the pages outside the app: the panel and a drawing."
+description: "The one frame of the pages outside the app: one large line, its light and stroke, and the panel."
 audience: public
 registry: signed-out-frame
 status: stable
@@ -18,25 +18,36 @@ preview: signedOutFrame
 ```tsx
 import {
   SignedOutFrame,
-  SignedOutMoment,
+  SignedOutLine,
   SignedOutPanel,
   SignedOutPanelSkeleton,
 } from "@/components/ui/signed-out-frame";
 
 <SignedOutFrame
-  moment={
-    <SignedOutMoment art="sketch-door" line="Where people and agents work" />
-  }
+  line={<SignedOutLine line="Where people and their agents work." />}
 >
-  <SignedOutPanel title="Welcome back" description="Use your work email.">
+  <SignedOutPanel
+    title="Welcome back"
+    foot="New here? Ask your admin for an invite."
+  >
     <SignInForm />
   </SignedOutPanel>
 </SignedOutFrame>;
 ```
 
 Signing in, a new password, two-factor setup, connecting an app, a link that stopped, an unsubscribe.
-Put the frame in the layout those routes share and change only the moment and the panel: the ground
-stays, and every title is one style, a welcome included, at the same height as the first field below it. The [Login block](/docs/blocks/login-01)
+Put the frame in the layout those routes share and change only the line's words and the panel: the
+frame stays, and every title is one style, a welcome included, at the same height as the first field
+below it.
+
+The line is the page's one statement in the display serif, beside the form on a wide screen and above
+it on a phone. Every 9 seconds a band of light in the three hero colours passes through its words in
+2.6 seconds, and one thin stroke of the same colours sits under it, its glow breathing on the same beat.
+Under reduced motion the light and the glow rest. A new line fades in as the one before fades out; the
+greeting after sign-in stands plain. A hidden tab holds them. In dark the page lies on a very faint
+aurora. The fields stay solid, an empty field's edge reads at 3:1 on the page, and a focused field
+takes the soft focus tint. Fields and the form's action are 40px beside the line, and 50 and 52 when the
+form stands under it. The [Login block](/docs/blocks/login-01)
 is a whole page.
 
 Every part works in a server component, so a layout or a page adds no script for the frame, the mark
@@ -77,6 +88,28 @@ never stands there: it goes under its field.
 | Connect an app      | Disconnect any time in Settings › Connections.       |
 | A link that stopped | Invited to a workspace? Ask your admin to resend it. |
 
+### A code refused
+
+The boxes turn red with the error under them, and give a small shake (none under reduced motion). The
+focus stays in the code.
+
+<ComponentPreview
+  name="signedOutFrameWrongCode"
+  file="components/preview/signed-out-frame.tsx"
+/>
+
+### After sign-in
+
+`status` is the moment the app opens: the line greets the person by their first name, the stroke runs
+across, and the status stands under it with a thin line that fills. Keep the panel for a screen reader
+(`className="sr-only"`) and give it `step` and its own `key`, so its title says the greeting and takes
+the focus as the form gives way to it. The preview leaves `step` off, so this page keeps your focus.
+
+<ComponentPreview
+  name="signedOutFrameArrived"
+  file="components/preview/signed-out-frame.tsx"
+/>
+
 ### Why someone is here
 
 `notice` stands in the description's place. `lead` is the line above the title: how far a setup is, or
@@ -94,17 +127,21 @@ the workspace a working link names. Never name a workspace from an address alone
   file="components/preview/signed-out-frame.tsx"
 />
 
-### Which drawing
+### Which line
 
-| Page                                  | Drawing          | Line                         |
-| ------------------------------------- | ---------------- | ---------------------------- |
-| Sign in                               | `sketch-door`    | Where people and agents work |
-| Forgot password                       | `sketch-inbox`   | One email and you're back    |
-| Set a password                        | `sketch-key`     | Something only you know      |
-| Two-factor sign-in, and setting it up | `sketch-phone`   | Your phone is the second key |
-| Connect an app                        | `sketch-connect` | You choose what connects     |
-| A link that stopped                   | `sketch-expired` | Links can be turned off      |
-| Unsubscribe                           | `sketch-inbox`   | Only the email you want      |
+One short sentence with its full stop, up to about 40 characters. Every page out here has one; pages
+for the same task share it.
+
+| Page                                          | Line                                |
+| --------------------------------------------- | ----------------------------------- |
+| Sign in, signed out, no workspace             | Where people and their agents work. |
+| Two-factor code, a backup code, setting it up | One more code, and you're in.       |
+| Forgot password, check your email             | One email and you're back.          |
+| Set a password, accept an invite              | Something only you know.            |
+| Connect an app                                | You choose what connects.           |
+| A link that stopped                           | Links can be turned off.            |
+| Unsubscribe                                   | Only the email you want.            |
+| After sign-in                                 | Good morning, Priya.                |
 
 ## API Reference
 
@@ -114,8 +151,8 @@ the workspace a working link names. Never name a workspace from an address alone
 />
 
 <ApiTable
-  path="../../packages/ui/registry/ui/signed-out-frame.tsx"
-  name="SignedOutMomentProps"
+  path="../../packages/ui/registry/ui/signed-out-line.tsx"
+  name="SignedOutLineProps"
 />
 
 <ApiTable
@@ -131,7 +168,9 @@ the workspace a working link names. Never name a workspace from an address alone
 ## Accessibility
 
 - A `header` with the product's name and a `main` with one `h1`, which also names the panel.
-- The drawing and its line are decoration, hidden from a screen reader: the panel says everything.
+- The line, its light and its stroke are decoration, hidden from a screen reader: the panel says
+  everything.
+- Reduced motion rests the light, the glow and the shake; a new line fades in.
 - The skeleton takes no focus and says "Loading" once.
 
 <StatesTested name="signed-out-frame" />
@@ -140,5 +179,5 @@ the workspace a working link names. Never name a workspace from an address alone
 
 <DoDont
   do="Keep one job on a page: one title, one line, one form, one main button."
-  dont="Add a card around the panel, a second drawing, or a list of product features."
+  dont="Add a card around the panel, a drawing beside the line, or a list of product features."
 />

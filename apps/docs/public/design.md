@@ -22,8 +22,8 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 104145
-      sha256: "254ed6abfa87fe860a5f00c5c48b0b9ebe96f614c2947d60a171f2384ab2195e"
+      bytes: 104712
+      sha256: "b2a696a0618248036cfca2325af9778130aa92279a1cc4f2c3194971e57fd462"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 45160
@@ -894,6 +894,14 @@ themes:
       type: "color"
       value: "oklch(0.145 0 0 / 0.31)"
       description: "FOC-16 (ours, operator 2026-10-31): text entry's hover border — the middle step between `border` at rest and `input-focus` (2.10:1 on the page; FOC-17 amended 2026-12-15 returns it here from 0.52)."
+    light-pass:
+      type: "duration"
+      value: "2600ms"
+      description: "How long the progress fill under a signed-out page's greeting runs, and the band of light's crossing as drawn (its keyframes hold it at 28.89% of light-pass-period: change both together)."
+    light-pass-period:
+      type: "duration"
+      value: "9000ms"
+      description: "A signed-out page's line: once in this time a band of light in the hero colours passes through its words."
     link:
       type: "color"
       value: "oklch(0.456 0.156 256)"
@@ -2353,6 +2361,14 @@ themes:
       type: "color"
       value: "oklch(0.985 0 0 / 0.25)"
       description: "FOC-16: the dark half of text entry's hover border (2.10:1 on the page; FOC-17 amended 2026-12-15 returns it here from 0.44)."
+    light-pass:
+      type: "duration"
+      value: "2600ms"
+      description: "How long the progress fill under a signed-out page's greeting runs, and the band of light's crossing as drawn (its keyframes hold it at 28.89% of light-pass-period: change both together)."
+    light-pass-period:
+      type: "duration"
+      value: "9000ms"
+      description: "A signed-out page's line: once in this time a band of light in the hero colours passes through its words."
     link:
       type: "color"
       value: "oklch(0.76 0.124 256)"

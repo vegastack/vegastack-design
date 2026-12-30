@@ -4,13 +4,18 @@ import type { ReactNode } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { OneTimeCodeInput } from "@/components/ui/one-time-code-input";
 import { PasswordInput } from "@/components/ui/password-input";
 import {
   SignedOutFrame,
-  SignedOutMoment,
+  SignedOutLine,
   SignedOutPanel,
   SignedOutPanelSkeleton,
 } from "@/components/ui/signed-out-frame";
@@ -23,12 +28,7 @@ export function signedOutFrame(): ReactNode {
   return (
     <SignedOutFrame
       className={IN_PREVIEW}
-      moment={
-        <SignedOutMoment
-          art="sketch-door"
-          line="Where people and agents work"
-        />
-      }
+      line={<SignedOutLine line="Where people and their agents work." />}
     >
       <SignedOutPanel
         title="Welcome back"
@@ -56,12 +56,7 @@ export function signedOutFrameStep(): ReactNode {
   return (
     <SignedOutFrame
       className={IN_PREVIEW}
-      moment={
-        <SignedOutMoment
-          art="sketch-phone"
-          line="Your phone is the second key"
-        />
-      }
+      line={<SignedOutLine line="One more code, and you're in." />}
     >
       <SignedOutPanel
         title="Enter your code"
@@ -89,9 +84,7 @@ export function signedOutFrameNotice(): ReactNode {
   return (
     <SignedOutFrame
       className={IN_PREVIEW}
-      moment={
-        <SignedOutMoment art="sketch-key" line="Something only you know" />
-      }
+      line={<SignedOutLine line="Something only you know." />}
     >
       <SignedOutPanel
         lead="Step 1 of 2"
@@ -121,14 +114,55 @@ export function signedOutFrameLoading(): ReactNode {
   return (
     <SignedOutFrame
       className={IN_PREVIEW}
-      moment={
-        <SignedOutMoment
-          art="sketch-door"
-          line="Where people and agents work"
+      line={<SignedOutLine line="Where people and their agents work." />}
+    >
+      <SignedOutPanelSkeleton />
+    </SignedOutFrame>
+  );
+}
+
+/** A code refused: the boxes turn red and give a small shake; the error stands under them. */
+export function signedOutFrameWrongCode(): ReactNode {
+  return (
+    <SignedOutFrame
+      className={IN_PREVIEW}
+      line={<SignedOutLine line="One more code, and you're in." />}
+    >
+      <SignedOutPanel
+        title="Enter your code"
+        description="From your authenticator app."
+        foot="Signing in as priya@halo.in"
+      >
+        <FieldGroup>
+          <Field data-invalid>
+            <FieldLabel>Code from your app</FieldLabel>
+            <OneTimeCodeInput defaultValue="481207" />
+            <FieldError>That code isn't right. Try the newest one.</FieldError>
+          </Field>
+          <Button size="lg">Verify</Button>
+        </FieldGroup>
+      </SignedOutPanel>
+    </SignedOutFrame>
+  );
+}
+
+/** Signed in: the line greets, the stroke runs across, and a thin line fills while the app opens. */
+export function signedOutFrameArrived(): ReactNode {
+  return (
+    <SignedOutFrame
+      className={IN_PREVIEW}
+      line={
+        <SignedOutLine
+          line="Good morning, Priya."
+          status="Opening your workspace."
         />
       }
     >
-      <SignedOutPanelSkeleton />
+      <SignedOutPanel
+        className="sr-only"
+        title="Good morning, Priya"
+        description="Opening your workspace."
+      />
     </SignedOutFrame>
   );
 }

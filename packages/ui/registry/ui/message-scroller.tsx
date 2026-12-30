@@ -1,4 +1,4 @@
-// @vegastack message-scroller@0.234.0 sha256-Gzo7hYX3yLYcF0T/JsfrWAyhfgYMQ+Cyq829d3TBu/4=
+// @vegastack message-scroller@0.235.0 sha256-Jz3oYB9lML0vj6CvVdpI6FF1iGHlN3tfFWWI6iLMkL0=
 
 "use client";
 

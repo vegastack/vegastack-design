@@ -1,4 +1,4 @@
-// @vegastack chart-bar-multiple@0.234.0 sha256-ELIONebn0zLJm++zS0JIoF8s6IFP7fZjY9LoOTPl11Y=
+// @vegastack chart-bar-multiple@0.235.0 sha256-V/dU2x/FrjXkVRQoRtnG0KuZgi52twlGCOHTQfKY4y4=
 
 "use client";
 
