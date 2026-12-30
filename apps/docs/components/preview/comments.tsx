@@ -1065,7 +1065,18 @@ function DealFile({
       descriptions={[meta]}
       icon={page ? <FileTile kind="page" size={28} aria-hidden /> : undefined}
       file={
-        page ? undefined : { name, url: "/preview/spec-sheet.pdf", contentType }
+        page
+          ? undefined
+          : {
+              id: name,
+              name,
+              contentType: contentType ?? null,
+              pdfSrc:
+                contentType === "application/pdf"
+                  ? "/preview/spec-sheet.pdf"
+                  : undefined,
+              downloadHref: "/preview/spec-sheet.pdf",
+            }
       }
       href={page ? "#po-terms" : undefined}
     />
@@ -1083,9 +1094,11 @@ const VISIT_PHOTOS = [
   src: `/preview/${name}.svg`,
   name: `Clubhouse photo ${i + 1}`,
   file: {
+    id: name,
     name: `Clubhouse photo ${i + 1}`,
-    url: `/preview/${name}.svg`,
     contentType: "image/svg+xml",
+    src: `/preview/${name}.svg`,
+    downloadHref: `/preview/${name}.svg`,
   },
 }));
 
