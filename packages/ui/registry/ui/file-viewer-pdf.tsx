@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.231.0 sha256-0XxTiMETStTzpsIAwvG8hYupmyo7aMK/2i2DEBWm0wA=
+// @vegastack file-viewer@0.231.0 sha256-GE6AmpLqqXu/3udv2QnpVpjiOMfzxLSOdiSy1VImpI0=
 
 "use client";
 
@@ -203,6 +203,8 @@ export function usePdf(
   } | null>(null);
   /** Counts the times the reader asked for a page again: each opens the file anew. */
   const [opened, setOpened] = React.useState(0);
+  /** Set by `reopen`: the pages on screen stay while the file opens anew. */
+  const reopeningRef = React.useRef(false);
   const passwordRef = React.useRef<string | null>(null);
   const onErrorRef = React.useRef(onError);
   React.useEffect(() => {
@@ -249,13 +251,21 @@ export function usePdf(
     })();
     return () => {
       cancelled = true;
-      void destroy?.();
+      // After the pages' own cleanups, which run after this one and still ask it for pages.
+      queueMicrotask(() => void destroy?.());
+      // Hidden (Next.js keeps a page it left under <Activity>) or another file: nothing draws
+      // from the closed document when it shows again; it opens anew. `reopen` keeps the pages.
+      if (!reopeningRef.current) setDoc(null);
+      reopeningRef.current = false;
     };
   }, [src, opened]);
 
   return {
     doc,
-    reopen: React.useCallback(() => setOpened((times) => times + 1), []),
+    reopen: React.useCallback(() => {
+      reopeningRef.current = true;
+      setOpened((times) => times + 1);
+    }, []),
     prompt: lock ? (
       <PasswordForm
         wrong={lock.wrong}
