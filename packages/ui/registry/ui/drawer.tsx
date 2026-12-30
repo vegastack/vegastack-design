@@ -1,4 +1,4 @@
-// @vegastack drawer@0.226.0 sha256-A7X2GR7b52VZHYqSkXaD6o6FxzyoILZuC7h+orB+yfE=
+// @vegastack drawer@0.226.0 sha256-/61jX3iU74V9nLM/jeDNAuN/1dP31UDlK0xlw3OOZkM=
 
 "use client";
 
@@ -27,8 +27,8 @@ type DrawerContextProps = {
   panel: boolean;
   /**
    * A bottom drawer on a phone, whether a side drawer's phone form or `down` itself. It is the phone
-   * app's sheet: a short grab handle, × at the start (its one Cancel), the title centred, a footer of
-   * stacked capsules (OVL-33).
+   * app's sheet: a short grab handle, the title and its line at the start, × at the end (its one
+   * Cancel), a footer of stacked capsules (OVL-33).
    */
   phone: boolean;
   showSwipeHandle: boolean;
@@ -88,9 +88,12 @@ type FollowWayOut = (wayOut: WayOut | null) => void;
 const DrawerDismissContext = React.createContext<FollowWayOut | null>(null);
 const DrawerWayOutContext = React.createContext<FollowWayOut | null>(null);
 
-/** …and a face written before the title stands beside it and its line, the pair centred as one. */
+/**
+ * …and a face written before the title stands at the start, beside the title and its line, 12px
+ * from them: the start column narrows by that gap, so the face keeps the 16px edge.
+ */
 const PHONE_FACE =
-  "has-[>:is([data-slot=avatar],[data-slot=agent-face])]:gap-x-3 has-[>:is([data-slot=avatar],[data-slot=agent-face])]:text-start has-[>:is([data-slot=avatar],[data-slot=agent-face])]:[--title:auto_var(--name)] [&>:is([data-slot=avatar],[data-slot=agent-face])]:row-span-2 [&>:is([data-slot=avatar],[data-slot=agent-face])]:self-center [&>:is([data-slot=avatar],[data-slot=agent-face])~:not([data-slot=drawer-action])]:col-start-3 @min-[17rem]/drawer:[&>:is([data-slot=avatar],[data-slot=agent-face])~[data-slot=drawer-action]]:col-start-4";
+  "has-[>:is([data-slot=avatar],[data-slot=agent-face])]:gap-x-3 has-[>:is([data-slot=avatar],[data-slot=agent-face])]:[--start:--spacing(1)] has-[>:is([data-slot=avatar],[data-slot=agent-face])]:[--title:auto_var(--name)] [&>:is([data-slot=avatar],[data-slot=agent-face])]:row-span-2 [&>:is([data-slot=avatar],[data-slot=agent-face])]:self-center [&>:is([data-slot=avatar],[data-slot=agent-face])~:not([data-slot=drawer-action])]:col-start-3 @min-[17rem]/drawer:[&>:is([data-slot=avatar],[data-slot=agent-face])~[data-slot=drawer-action]]:col-start-4";
 
 /** No store to watch: `useSyncExternalStore` only tells the hydration render from the ones after. */
 const subscribeNothing = () => () => {};
@@ -438,8 +441,8 @@ function DrawerContent({
    */
   size?: "sm" | "md" | "lg" | "xl";
   /**
-   * The close ×, at the header's end; on a phone at its start. On by default for a side drawer (and
-   * its phone form), off for a top or bottom drawer.
+   * The close ×, at the header's end, on a phone too. On by default for a side drawer (and its phone
+   * form), off for a top or bottom drawer.
    */
   showCloseButton?: boolean;
   /** The close ×'s accessible name. @default "Close" */
@@ -600,9 +603,9 @@ function DrawerContent({
                       size="icon-sm"
                       className={cn(
                         "absolute",
-                        // A 44px target whose glyph starts on the 16px edge, on the title's first line.
+                        // A 44px target whose glyph ends on the 16px edge, on the title's first line.
                         phone
-                          ? "start-1 top-1 size-11 rounded-full"
+                          ? "end-1 top-1 size-11 rounded-full"
                           : "end-3 top-3",
                       )}
                     />
@@ -631,11 +634,12 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
         "group/drawer-header title-hint",
         context?.phone
           ? cn(
-              // OVL-33: the phone app's sheet header, 52px: the title centred on the sheet, moving
-              // over only for an action too wide for its side, and wrapping when it is long.
-              "relative grid shrink-0 grid-cols-[minmax(var(--start),1fr)_var(--title)_minmax(var(--end),1fr)] gap-y-0.5 not-has-data-[slot=drawer-description]:gap-y-0 py-3 text-center [--end:var(--start)] [--start:--spacing(4)] [--name:minmax(0,auto)] [--title:var(--name)] has-data-[slot=drawer-action]:[--end:max-content] in-data-close-button:[--start:3.25rem]",
+              // OVL-33: the phone app's sheet header, 52px: the title and its line at the start, the
+              // × at the end and an action just before it; the title wraps when it is long. A ‹
+              // (`DrawerBack`) takes the start's room before the title.
+              "relative grid shrink-0 grid-cols-[var(--start)_var(--title)_var(--end)] gap-y-0.5 not-has-data-[slot=drawer-description]:gap-y-0 py-3 text-start [--end:--spacing(4)] [--start:--spacing(4)] [--name:minmax(0,1fr)] [--title:var(--name)] in-data-close-button:[--end:3.25rem] has-data-drawer-back:[--start:3.25rem] has-data-[slot=drawer-action]:[--end:minmax(--spacing(4),max-content)]",
               // Large text leaves no room beside the × or the action: the title goes under them.
-              "@max-[13rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] @max-[13rem]/drawer:[--name:minmax(0,1fr)] in-data-close-button:@max-[13rem]/drawer:pt-13 has-data-[slot=drawer-action]:@max-[17rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:[--name:minmax(0,1fr)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:pt-13",
+              "@max-[13rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] in-data-close-button:@max-[13rem]/drawer:pt-13 has-data-[slot=drawer-action]:@max-[17rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:pt-13",
               "*:not-data-[slot=drawer-action]:col-start-2 *:not-data-[slot=drawer-action]:min-w-0",
               PHONE_FACE,
               // A line under it makes the title a step smaller. An info mark beside it follows.
@@ -672,8 +676,8 @@ function DrawerAction({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="drawer-action"
       className={cn(
         phone
-          ? // Beside the title's first line, across from the ×.
-            "col-start-3 row-span-2 row-start-1 -mt-3 -mb-10 flex h-13 items-center gap-1 self-start justify-self-end ps-2 pe-2.5 @max-[17rem]/drawer:absolute @max-[17rem]/drawer:col-auto @max-[17rem]/drawer:row-auto @max-[17rem]/drawer:end-0 @max-[17rem]/drawer:top-0 @max-[17rem]/drawer:mt-0"
+          ? // Beside the title's first line, at the end: just before the × where there is one.
+            "col-start-3 row-span-2 row-start-1 -mt-3 -mb-10 flex h-13 items-center gap-1 self-start justify-self-end ps-2 pe-2.5 in-data-close-button:me-12 in-data-close-button:pe-0 @max-[17rem]/drawer:absolute @max-[17rem]/drawer:col-auto @max-[17rem]/drawer:row-auto @max-[17rem]/drawer:end-0 @max-[17rem]/drawer:top-0 @max-[17rem]/drawer:mt-0"
           : "col-start-2 row-span-2 row-start-1 -my-1 flex items-center gap-1 self-start justify-self-end in-data-close-button:me-8",
         className,
       )}
@@ -772,9 +776,8 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
       data-slot="drawer-title"
       className={cn(
         "font-heading text-base font-medium text-foreground",
-        // `justify-center`: a title with an icon beside its words is a flex row.
         phone &&
-          "justify-center text-xl font-semibold text-balance group-has-data-[slot=drawer-description]/drawer-header:text-lg",
+          "text-xl font-semibold text-balance group-has-data-[slot=drawer-description]/drawer-header:text-lg",
         className,
       )}
       {...props}
@@ -922,14 +925,13 @@ export interface DrawerBackProps {
 }
 
 /**
- * `DrawerBack` — a phone sheet's ‹ for a page opened from another: the ×'s place, size and ink,
- * on the title's first line. Put it first in a `DrawerHeader` whose `DrawerContent` has
- * `showCloseButton={false}`, and give that header `className="[--start:3.25rem]"` so the title
- * stays centred.
+ * `DrawerBack` — a phone sheet's ‹ for a page opened from another: the ×'s size and ink at the
+ * header's start, on the title's first line, the title after it. Put it first in a `DrawerHeader`
+ * whose `DrawerContent` has `showCloseButton={false}`; the header makes room for it.
  *
  * @example
  * <DrawerContent showCloseButton={false}>
- *   <DrawerHeader className="[--start:3.25rem]">
+ *   <DrawerHeader>
  *     <DrawerBack onBack={() => setPage("main")} />
  *     <DrawerTitle>Status</DrawerTitle>
  *   </DrawerHeader>
@@ -942,8 +944,8 @@ export function DrawerBack({
   "data-slot": slot = "drawer-back",
 }: DrawerBackProps) {
   return (
-    // In the ×'s column, across from the action. The header keeps its title column for
-    // everything but an action, so this one is an action too.
+    // In the start column, before the title. The header keeps its title column for everything
+    // but an action, so this one is an action too.
     <div
       data-slot="drawer-action"
       data-drawer-back=""

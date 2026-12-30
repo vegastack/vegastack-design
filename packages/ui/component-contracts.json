@@ -26033,7 +26033,7 @@
         "Android’s Back on the discard question keeps the form",
         "A clean drawer never loads the discard question, and one that can't load leaves the drawer open with its text",
         "a side drawer opens on its first field, past controls that are off",
-        "On a phone the × starts the header, the title is centred on the sheet, an avatar stands beside its title, and the footer stacks with the action last",
+        "On a phone the title starts the header and the × ends it, an action stands just before the ×, an avatar stands beside its title, and the footer stacks with the action last",
         "On a phone the × stands in for a quiet footer Cancel beside another action, and runs its guard: off while it is, its onClick, dirty asks; a sheet opened from the footer never changes that"
       ],
       "testFiles": [

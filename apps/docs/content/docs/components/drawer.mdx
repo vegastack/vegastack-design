@@ -72,9 +72,9 @@ overlay shadow and edge, and lays itself out:
   form, `lg` 40rem for a long form or reading, `xl` 64rem for two columns (a comparison, a history);
   never wider than the window less its inset.
 - **Phone** — below 640px the same drawer opens as a bottom drawer that looks like the phone app's sheet:
-  a short grab handle, the × at the start in a 44px target, the title centred (two lines when it is
-  long, with `DrawerAction` at the end), and a footer of full-width capsules, the action last, clear
-  of the home indicator. The × is its one way out: see [One way out](#one-way-out-on-a-phone). There
+  a short grab handle, the title and its description at the start (two lines when it is long), the ×
+  at the end in a 44px target with `DrawerAction` just before it, and a footer of full-width
+  capsules, the action last, clear of the home indicator. The × is its one way out: see [One way out](#one-way-out-on-a-phone). There
   is nothing to set. At a large text
   size the title goes under the × and the action, and at the largest the whole drawer scrolls. With
   the keyboard up it sits on the keyboard and scrolls the field being typed in into view. The form is
@@ -414,7 +414,7 @@ Upstream's file plus `packages/ui/upstream/patches/drawer.patch`. Every hunk:
   inset `--spacing(3)` with the overlay `shadow-lg` and edge, `size`d `sm`/`md`/`lg`/`xl`, shows a close ×
   and opens onto its first field; `DrawerBody` scrolls with `scroll-fade-y`; `DrawerFooter` is a
   right-aligned row; below 640px it opens as a bottom drawer with the phone app's sheet
-  handle, corner, header and footer (× first, title centred; the action last, 52px
+  handle, corner, header and footer (the title at the start, the × at the end; the action last, 52px
   capsules), the form held while open. The handle reads
   `bg-drawer-handle`, gated at 1.5:1 on the drawer surface. Amended 22-12-2026 (Regent operator,
   "Forms and record editing open in a Drawer … replacing sheets"): `dirty` and `discard` ask before
@@ -422,7 +422,9 @@ Upstream's file plus `packages/ui/upstream/patches/drawer.patch`. Every hunk:
   side drawer's phone form, Base UI's `VirtualKeyboardProvider` keeps the field in view above the
   keyboard, a side drawer keeps its content visible behind a nested one, and `Sheet` is a deprecated
   layer over this part. Amended 23-12-2026: on a phone the × stands in for a quiet Cancel or Close
-  beside another action, guard included.
+  beside another action, guard included. Amended 30-12-2026 (the sheet anatomy rule): on a phone the
+  title and its line start at the header's start and the × stands at its end, as in the phone app;
+  it was × first and the title centred.
 - **API-21**, **API-36**, **LAY-34** — Sheet's `SheetAction`, section parts, body `gap` and
   scrollable-text tab stop, moved here.
 - **MOT-5** — it springs in on `panel` with `spring-sheet` and leaves on `panel-exit`, Sheet's motion.

@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.231.4 sha256-fqvuic71Vm+JqQUurWxY7NhXeLDjEkQNY04g9ueY1YY=
+// @vegastack list-toolbar@0.231.4 sha256-o4Gr/oDt5edFpgFqFS+DB+NWfppccwdsOTlZl3vblrk=
 
 "use client";
 
@@ -704,7 +704,7 @@ export interface ListToolbarPopoverProps {
 interface ListToolbarSheetHead {
   /** The page's name, in place of the sheet's title. */
   title: React.ReactNode;
-  /** Back to the page before: a 44px ‹ at the start, in place of the ×. */
+  /** Back to the page before: a 44px ‹ at the start, before the title; the sheet then has no ×. */
   onBack: () => void;
   /** The back control's accessible name. */
   backLabel: string;
@@ -904,7 +904,7 @@ export function ListToolbarSheetDone({
   );
 }
 
-/** The phone sheet's head: ‹ or ×, the title, and what the page puts at the end. */
+/** The phone sheet's head: a ‹ or nothing, the title, what the page puts at the end, and the ×. */
 function ListToolbarSheetHeader({
   title,
   head,
@@ -917,8 +917,8 @@ function ListToolbarSheetHeader({
   return (
     <DrawerHeader
       data-slot="list-toolbar-sheet-header"
-      // The ‹ takes the ×'s place and room, so the title stays centred.
-      className={cn("pb-2", head?.onBack && "[--start:3.25rem]")}
+      // The header makes the ‹'s room before the title.
+      className="pb-2"
     >
       {head?.onBack ? (
         <DrawerBack

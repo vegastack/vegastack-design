@@ -7,6 +7,7 @@ import "../../test/stacking.css";
 import { Button } from "./button";
 import {
   Drawer,
+  DrawerAction,
   DrawerBody,
   DrawerClose,
   DrawerContent,
@@ -621,9 +622,8 @@ test("Android's Back on the discard question keeps the form", async () => {
 
 const boxOf = (selector: string) =>
   document.querySelector(selector)!.getBoundingClientRect();
-const middle = (box: DOMRect) => box.left + box.width / 2;
 
-test("OVL-33: on a phone the × starts the header, the title is centred on the sheet and the action is last", async () => {
+test("OVL-33: on a phone the title starts the header, the × ends it with the header's action before it, and the footer's action is last", async () => {
   await page.viewport(390, 844);
   onTestFinished(() => page.viewport(414, 896));
   const screen = await render(
@@ -632,6 +632,10 @@ test("OVL-33: on a phone the × starts the header, the title is centred on the s
       <DrawerContent>
         <DrawerHeader>
           <DrawerTitle>New task</DrawerTitle>
+          <DrawerDescription>Assigned to you, due Friday.</DrawerDescription>
+          <DrawerAction>
+            <Button variant="ghost" size="icon-sm" aria-label="More" />
+          </DrawerAction>
         </DrawerHeader>
         <DrawerBody>
           <input aria-label="Title" />
@@ -648,11 +652,22 @@ test("OVL-33: on a phone the × starts the header, the title is centred on the s
   await openDrawer(screen);
   await expect.poll(() => popup()!.getAnimations().length).toBe(0);
   const sheet = boxOf('[data-slot="drawer-popup"]');
+  const inside = boxOf('[data-slot="drawer-content"]');
   const close = boxOf('[data-slot="drawer-dismiss"]');
   const title = boxOf('[data-slot="drawer-title"]');
+  const line = boxOf('[data-slot="drawer-description"]');
+  const action = boxOf('[data-slot="drawer-action"]');
   expect([close.width, close.height]).toEqual([44, 44]);
-  expect(close.right).toBeLessThanOrEqual(title.left);
-  expect(middle(title)).toBeCloseTo(middle(sheet), 0);
+  // The title and its line on the 16px edge, their words at the start; the × at the far end.
+  expect(title.left).toBeCloseTo(inside.left + 16, 0);
+  expect(line.left).toBeCloseTo(title.left, 0);
+  expect(
+    getComputedStyle(document.querySelector('[data-slot="drawer-header"]')!)
+      .textAlign,
+  ).toBe("start");
+  expect(close.right).toBeCloseTo(inside.right - 4, 0);
+  expect(action.right).toBeLessThanOrEqual(close.left);
+  expect(title.right).toBeLessThanOrEqual(action.left);
   expect(close.top).toBeLessThan(title.bottom);
   expect(close.bottom).toBeGreaterThan(title.top);
   // The quiet choice over the action, both as wide as the footer.
@@ -892,7 +907,11 @@ test("OVL-33: on a phone an avatar in the header stands beside the name, not ove
     const line = boxOf('[data-slot="drawer-description"]');
     const close = boxOf('[data-slot="drawer-dismiss"]');
     expect(face.right).toBeLessThan(name.left);
-    expect(face.left).toBeGreaterThanOrEqual(close.right);
+    expect(face.left).toBeCloseTo(
+      boxOf('[data-slot="drawer-content"]').left + 16,
+      0,
+    );
+    expect(line.right).toBeLessThanOrEqual(close.left);
     expect(name.top).toBeLessThan(face.bottom);
     expect(line.bottom).toBeGreaterThan(face.top);
     expect(line.top).toBeGreaterThanOrEqual(name.bottom);
