@@ -1,4 +1,4 @@
-// @vegastack day-line@0.226.0 sha256-5o/dmM4tvLQuAt/Y+LRh6RwcipINFKV1I4rHyZ+AlWU=
+// @vegastack day-line@0.226.0 sha256-ajYAc9W9n0A+xz9lbInvKz259QcBUNrfa5ymAuqILDQ=
 
 "use client";
 
@@ -122,9 +122,9 @@ export interface NewLineProps extends Omit<
   now?: number;
 }
 
-/** The accent hairline either side of the label: the accent (`unread`) at 32%. */
+/** The accent hairline either side of the label: the accent (`unread`) at 55%. */
 const RULE =
-  "h-px min-w-0 flex-1 bg-[color-mix(in_oklab,var(--unread)_32%,transparent)]";
+  "h-px min-w-0 flex-1 bg-[color-mix(in_oklab,var(--unread)_55%,transparent)]";
 
 /**
  * `NewLine` — where the messages new since the reader left begin: "New" in the accent ink, in the
@@ -175,7 +175,7 @@ function NewLineBody({
       data-slot="new-line"
       data-turn="day"
       className={cn(
-        "flex h-4 items-center gap-3 text-xs font-medium text-link tabular-nums",
+        "flex h-4 items-center gap-3 text-xs font-semibold text-link tabular-nums",
         className,
       )}
       {...props}

@@ -186,9 +186,10 @@ const ENTRIES: Entry[] = [
     node: (
       <ActivityEvent
         actor={PRIYA}
-        icon="avatar"
+        icon={<ActivityKindIcon kind="assigned" />}
         date={NOW - 3 * HOUR}
         now={NOW}
+        time="clock"
       >
         assigned <ActivityValue>Kavya Nair</ActivityValue>
       </ActivityEvent>
@@ -332,11 +333,11 @@ function TaskHistory({
   return (
     <ActivityFeed
       ref={ref}
-      count={threads}
+      count={loading || failed ? undefined : threads}
       filter={filter}
-      onFilterChange={empty || failed ? undefined : setFilter}
+      onFilterChange={empty || failed || loading ? undefined : setFilter}
       order={order}
-      onOrderChange={empty || failed ? undefined : setOrder}
+      onOrderChange={empty || failed || loading ? undefined : setOrder}
       actions={actions}
     >
       {failed ? (
@@ -611,6 +612,7 @@ export function activityFeedKinds(): ReactNode {
               icon={<ActivityKindIcon kind={kind} />}
               date={NOW - (KINDS.length - i) * 7 * MIN}
               now={NOW}
+              time="clock"
             >
               {text}
             </ActivityEvent>

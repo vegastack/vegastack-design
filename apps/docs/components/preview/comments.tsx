@@ -17,6 +17,7 @@ import {
   type CommentThreadData,
 } from "@/components/ui/comments";
 import { Button } from "@/components/ui/button";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { agentFaceFor } from "@/components/ui/agent-face";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { AgentName } from "@/components/ui/person-hover-card";
@@ -49,7 +50,6 @@ import {
   Attachment,
   AttachmentContent,
   AttachmentDescription,
-  AttachmentGroup,
   AttachmentMedia,
   AttachmentPreview,
   AttachmentTitle,
@@ -1075,10 +1075,11 @@ const DEAL_FILES: Record<string, ReactNode> = {
   email1: <FileCard name="site-plan.pdf" meta="1.2 MB" />,
   visit: <CommentMedia items={VISIT_PHOTOS} max={3} />,
   email2: (
-    <AttachmentGroup>
+    // Files wrap to a new line in a row; they never scroll out of sight.
+    <div className="flex flex-wrap gap-2">
       <FileCard name="clubhouse-layout-v2.pdf" meta="860 KB" />
       <FileCard name="quote-Q-212.xlsx" meta="48 KB" icon={FileSpreadsheet} />
-    </AttachmentGroup>
+    </div>
   ),
   scout: <FileCard name="PO terms, draft" meta="Page" />,
 };
@@ -1114,7 +1115,8 @@ const DEAL: CommentStreamEntry[] = [
     icon: <ActivityKindIcon kind="created" />,
     body: (
       <>
-        created the deal · <ActivityValue>₹36,00,000</ActivityValue>
+        {/* A no-break space keeps the dot with the words before it. */}
+        created the deal{"\u00a0"}· <ActivityValue>₹36,00,000</ActivityValue>
       </>
     ),
   },
@@ -1366,8 +1368,8 @@ const DEAL: CommentStreamEntry[] = [
     icon: <ActivityKindIcon kind="won" />,
     body: (
       <>
-        marked the deal <ActivityValue intent="success">Won</ActivityValue> ·
-        ₹39,00,000
+        marked the deal <ActivityValue intent="success">Won</ActivityValue>
+        {"\u00a0"}· ₹39,00,000
       </>
     ),
   },
@@ -1403,6 +1405,10 @@ function DealActivity({ newFrom }: { newFrom?: string }) {
           viewer={ASHA}
           onReply={() => wait(400)}
           onReactionToggle={() => {}}
+          // The host's own ⋯ items, beside Resolve, Edit and Delete where those apply.
+          renderMenuItems={() => (
+            <DropdownMenuItem onClick={() => {}}>Copy link</DropdownMenuItem>
+          )}
           renderAttachments={(comment) =>
             DEAL_FILES[comment.id] || DEAL_WORK[comment.id] ? (
               <div className="flex flex-col gap-2.5">

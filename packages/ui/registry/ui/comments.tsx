@@ -1,4 +1,4 @@
-// @vegastack comments@0.231.8 sha256-bdXmeNaCaeY1j8lcQX6ZgAeDv8qUzLKU4w0uOENmfuA=
+// @vegastack comments@0.231.8 sha256-9XMwqVcN+A1YdSFGZek4nEOi87RR6b/8FxUufaChYpQ=
 
 "use client";
 
@@ -840,7 +840,7 @@ export function CommentItem({
       <div
         data-slot="comment-row-actions"
         className={cn(
-          "pointer-events-none absolute end-2 -top-4 z-10 flex items-center gap-0.5 rounded-capsule capsule-scope border border-border bg-popover p-0.5 text-popover-foreground opacity-0 shadow-sm transition-opacity duration-instant",
+          "pointer-events-none absolute -end-1 -top-3.5 z-10 flex items-center gap-0.5 rounded-capsule capsule-scope border border-border bg-popover p-0.5 text-popover-foreground opacity-0 shadow-sm transition-opacity duration-instant",
           "group-hover/comment:pointer-events-auto group-hover/comment:opacity-100 group-focus-within/comment:pointer-events-auto group-focus-within/comment:opacity-100 has-data-popup-open:pointer-events-auto has-data-popup-open:opacity-100",
         )}
       >
@@ -959,15 +959,20 @@ export function CommentItem({
               }
             />
           </span>
-          {/* The row wraps, so the name keeps its own width and the badge and time drop to their own line when they
-              don't fit beside it; the name ends in an ellipsis only when it alone is wider than the row. */}
-          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
+          {/* A card's line wraps, so the name keeps its own width and the badge and time drop to their own line
+              when they don't fit beside it. An Activity row's name line never wraps: the name ends in an ellipsis
+              first. */}
+          <span
+            className={cn(
+              "flex min-w-0 flex-1 items-center gap-x-2",
+              row ? "flex-nowrap *:shrink-0 *:first:shrink" : "flex-wrap",
+            )}
+          >
             <PersonName
               person={author}
               className={cn(
                 "-my-0.5 flex max-w-full min-w-0 items-center gap-2 py-1 text-sm [&>[data-slot=agent-name-for]]:-ms-2 [&>[data-slot=agent-name-for]]:whitespace-nowrap font-medium text-foreground [&>[data-slot^=name-card]]:min-w-0 [&>[data-slot^=name-card]]:truncate",
-                // An Activity row's name is the words' size, as strong as a change line's.
-                row && "py-0 text-chat",
+                row && "py-0",
               )}
             />
             {/* An Activity row says an agent wrote it beside the name, in the agents' own tint. */}
@@ -996,12 +1001,7 @@ export function CommentItem({
             ) : (
               <PersonBadge badge={author.badge} />
             )}
-            <span
-              className={cn(
-                "flex shrink-0 items-center gap-1 text-muted-foreground",
-                row ? "text-small" : "text-xs",
-              )}
-            >
+            <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
               {notSent ? (
                 <span data-slot="comment-not-sent">Not sent</span>
               ) : time === "clock" ? (
@@ -1234,10 +1234,7 @@ export function CommentItem({
           ) : comment.content != null ? (
             <div
               data-slot="comment-content"
-              className={cn(
-                "min-w-0 wrap-anywhere",
-                plain && !panel ? "text-chat" : "text-sm",
-              )}
+              className={cn("min-w-0 wrap-anywhere", "text-sm")}
             >
               {comment.content}
             </div>
@@ -1245,10 +1242,7 @@ export function CommentItem({
             // A visitor's words are untrusted: the plain text they typed, never Markdown.
             <p
               data-slot="comment-guest-body"
-              className={cn(
-                "wrap-break-word whitespace-pre-wrap",
-                plain && !panel ? "text-chat" : "text-sm",
-              )}
+              className={cn("wrap-break-word whitespace-pre-wrap", "text-sm")}
             >
               {comment.body}
             </p>
@@ -1256,7 +1250,11 @@ export function CommentItem({
             // A posted comment's images open in the `FileViewer`.
             <ImageViewerScope>
               <MarkdownView
-                className={plain && !panel ? "text-chat" : "text-sm"}
+                // On its way, or not sent: its words stay muted until the server has them.
+                className={cn(
+                  "text-sm",
+                  comment.sendState && "text-muted-foreground",
+                )}
                 mentionHref={mentionHref}
                 mentionImage={mentionImage}
                 fileContentType={fileContentType}
@@ -2489,7 +2487,7 @@ function RepliesFold({
               <PersonAvatar
                 key={i}
                 person={person}
-                className={cn(AVATAR, "border-2 border-background")}
+                className="size-4.5 border-2 border-background"
               />
             ))}
           </span>
@@ -2611,8 +2609,8 @@ export interface CommentThreadProps {
   density?: "default" | "compact";
   /**
    * `card` — one bordered card. `plain` — a record's Activity row, no card: the avatar (24px), the
-   * name and the clock 8px apart on one line, the words at the avatar's left edge 6px under it at
-   * the thread size (15/24), and React, Reply and ⋯ in one bar that floats at the row's right
+   * name (14px) and the clock (12px) 8px apart on one line, the words (14px) at the avatar's left
+   * edge 6px under it, and React, Reply and ⋯ in one bar that floats at the row's right
    * while it is pointed at or holds the focus (Resolve is in the ⋯). Its replies open in place
    * behind a 2px line, 14px in, oldest first, with their own Reply box and Hide replies at their
    * foot; a comment stream's and a posted update's look. `panel` — the whole of a card or popover of its
@@ -3301,7 +3299,7 @@ export function CommentThread({
     </>
   );
   // Open, an Activity thread's replies end in Hide replies; it can't fold what is in use, so it
-  // keeps its place, unseen, until then.
+  // stays in sight, unpressable, until then.
   const hideReplies =
     rowThread && repliesFold && !repliesFolded ? (
       <Button
@@ -3309,8 +3307,8 @@ export function CommentThread({
         size="xs"
         data-slot="comment-replies-hide"
         aria-expanded
-        tabIndex={hideHeld ? -1 : undefined}
-        aria-hidden={hideHeld || undefined}
+        // Shown throughout; while a reply is in use it can't fold them away.
+        disabled={hideHeld}
         onClick={() => {
           if (hideHeld) return;
           // Pressed, it folds them even while the focus is still in a reply (a press by script).
@@ -3321,7 +3319,6 @@ export function CommentThread({
         }}
         className={cn(
           "-ms-1 self-start px-1 text-small font-medium text-link hover:text-link-hover aria-expanded:text-link",
-          hideHeld && "invisible",
         )}
       >
         Hide replies
@@ -4455,14 +4452,18 @@ export function CommentStream({
                 continuesThread(before.thread, entry.thread);
               // 28px above a day or New line, 8px between changes, 4px for more of one person's
               // words, 20px between people.
+              // 28 before a day or New line (16 under the heading), 4 for the same person's next words,
+              // 8 before a change line, 20 between people.
               const gap =
                 i <= 0
-                  ? undefined
+                  ? separator
+                    ? "mt-4"
+                    : undefined
                   : separator
                     ? "mt-7"
                     : continued
                       ? "mt-1"
-                      : entry.type === "change" && before?.type === "change"
+                      : entry.type === "change"
                         ? "mt-2"
                         : "mt-5";
               if (entry.type === "change") {

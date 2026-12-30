@@ -1,4 +1,4 @@
-// @vegastack activity-feed@0.231.8 sha256-aOkZs3vkdc4+CqrNY/pYX3TPO0PX1VXMPSCNJguZoNs=
+// @vegastack activity-feed@0.231.8 sha256-jBbLfWil9xhLqWaOsf/dMQx/232W6ZRNbBvPzYCzgT0=
 
 "use client";
 
@@ -460,7 +460,7 @@ export function ActivityFeed({
       >
         <h2
           id={headingId}
-          className="flex items-center gap-2 text-base font-medium"
+          className="flex items-center gap-2 text-base font-semibold"
         >
           {title}
           {/* A space keeps the name "Activity 3 comments", not "Activity3 comments". */}{" "}
@@ -491,7 +491,7 @@ export function ActivityFeed({
                         ? `Show: ${FILTER_LABELS[filter]}${onOrderChange ? `, ${ORDER_LABELS[order].toLowerCase()}` : ""}`
                         : `Order: ${ORDER_LABELS[order]}`
                     }
-                    className="text-muted-foreground"
+                    className="text-small font-medium text-muted-foreground"
                   />
                 }
               >
@@ -614,7 +614,7 @@ export function ActivityFeedItem({
         // Changes 8px apart (4 + 4); a person's row 20px from anything (10 + 10, 16 + 4 after a
         // change); a day or New line 28px above (18 + 10, 24 + 4) and 12px below (2 + 10, 2 + 6 + 4).
         kind === "event"
-          ? "py-1 [[data-kind=thread]+&]:pt-2.5"
+          ? "py-1 [[data-kind=thread]+&]:-mt-1.5"
           : kind === "thread"
             ? continued
               ? "-mt-1.5 pt-0 pb-2.5"
@@ -898,7 +898,7 @@ export function ActivityEvent({
           <span className="size-1.5 rounded-full bg-muted-foreground/50" />
         )}
       </span>
-      <p className="min-w-0 flex-1 py-1 text-sm/5 text-muted-foreground">
+      <p className="min-w-0 flex-1 py-1.25 text-small/4.5 text-muted-foreground">
         {actor === undefined ? null : who ? (
           <PersonName person={who} className="font-medium text-foreground" />
         ) : (
@@ -918,7 +918,7 @@ export function ActivityEvent({
       {/* Its 24px target sits in the 28px line; the exact date shows on hover. */}
       <span
         data-slot="activity-event-time"
-        className="flex h-7 shrink-0 items-center text-small text-muted-foreground tabular-nums"
+        className="flex h-7 shrink-0 items-center text-xs text-muted-foreground tabular-nums"
       >
         {time === "clock" ? (
           <DateTime
@@ -945,7 +945,7 @@ function EventAction({ children }: { children: React.ReactNode }) {
       {"\u00a0"}
       <span data-slot="activity-event-action" className="whitespace-nowrap">
         <span aria-hidden>·</span>{" "}
-        <span className="*:-my-1 *:h-6 *:px-0 *:text-sm *:font-medium *:text-link *:hover:text-link-hover">
+        <span className="*:-my-1 *:h-6 *:px-0 *:text-small *:font-medium *:text-link *:hover:text-link-hover">
           {children}
         </span>
       </span>
@@ -1135,7 +1135,7 @@ export function ActivityEventGroup({
                 data-slot="activity-run-toggle"
                 onClick={() => setOpen((o) => !o)}
                 // Its padding overhangs both ends, so "made 3 changes ⌄ · 10m" keeps the line's own spacing (C6).
-                className="-my-1 -ms-1 -me-1 h-auto min-h-6 gap-0.5 px-1 py-0.5 text-sm font-normal whitespace-normal text-muted-foreground hover:text-foreground"
+                className="-my-1 -ms-1 -me-1 h-auto min-h-6 gap-0.5 px-1 py-0.5 text-small font-normal whitespace-normal text-muted-foreground hover:text-foreground"
               >
                 {summary}
                 <ChevronDown
@@ -1160,7 +1160,7 @@ export function ActivityEventGroup({
                 key={event.id ?? index}
                 data-slot="activity-change"
                 data-activity-id={open ? event.id : undefined}
-                className="group/activity-event flex min-w-0 items-start gap-1.5 text-sm/6 text-muted-foreground"
+                className="group/activity-event flex min-w-0 items-start gap-1.5 text-small/6 text-muted-foreground"
               >
                 <span
                   aria-hidden
@@ -1354,11 +1354,11 @@ export function ActivityTypeLine({
     <p
       data-slot="activity-type-line"
       className={cn(
-        "flex min-h-6 min-w-0 items-start gap-1.5 text-sm/6 text-foreground",
+        "flex min-h-5 min-w-0 items-start gap-1.5 text-small/5 text-foreground",
         className,
       )}
     >
-      <span aria-hidden className="flex h-6 w-4 shrink-0 items-center">
+      <span aria-hidden className="flex h-5 w-4 shrink-0 items-center">
         {icon}
       </span>
       <span className="min-w-0">
@@ -1396,7 +1396,7 @@ export function ActivityEmailPreview({
   return (
     <div
       data-slot="activity-email-preview"
-      className={cn("flex min-w-0 flex-col gap-0.5 text-chat", className)}
+      className={cn("flex min-w-0 flex-col gap-0.5 text-sm", className)}
     >
       <p className="font-semibold break-words text-foreground">{subject}</p>
       {children != null ? (
@@ -1444,7 +1444,7 @@ export function ActivityTranscript({
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
-        className="-ms-1 gap-1 self-start px-1 text-small"
+        className="-ms-1 gap-1 self-start px-1 text-small font-normal"
       >
         <ChevronRight
           aria-hidden
@@ -1453,9 +1453,9 @@ export function ActivityTranscript({
             open && "rotate-90",
           )}
         />
-        Transcript
+        <span className="font-medium text-foreground">Transcript</span>
         {length ? (
-          <span className="tabular-nums">
+          <span className="text-muted-foreground tabular-nums">
             <span aria-hidden>·</span> {length}
           </span>
         ) : null}
