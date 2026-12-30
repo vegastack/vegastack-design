@@ -835,6 +835,35 @@ test("OVL-33: on a phone the ✓ keeps what its footer did: Enter submits, the f
   await expect.poll(popup).toBeNull();
 });
 
+test("OVL-33: on a phone a ✓ that gives way back to its Save hands it the focus", async () => {
+  await page.viewport(390, 844);
+  onTestFinished(() => page.viewport(414, 896));
+  const sheet = (more: boolean) => (
+    <Drawer swipeDirection="right">
+      <DrawerTrigger>Open Drawer</DrawerTrigger>
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>Edit field</DrawerTitle>
+        </DrawerHeader>
+        <DrawerFooter>
+          {more ? <Button>Create another</Button> : null}
+          <Button>Save</Button>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  );
+  const screen = await render(sheet(false));
+  await openDrawer(screen);
+  const check = () => bySlot("drawer-check");
+  await expect.poll(check).not.toBeNull();
+  check()!.focus();
+  await screen.rerender(sheet(true));
+  await expect.poll(check).toBeNull();
+  const save = screen.getByRole("button", { name: "Save" }).element();
+  expect(save).toBeVisible();
+  expect(document.activeElement).toBe(save);
+});
+
 test("OVL-33: on a phone the ×, ✓ and ‹ are one `--sheet-control` size, each with a 44px touch", async () => {
   await page.viewport(390, 844);
   onTestFinished(() => page.viewport(414, 896));

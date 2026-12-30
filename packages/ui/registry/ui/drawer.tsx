@@ -1,4 +1,4 @@
-// @vegastack drawer@0.231.8 sha256-vTwfUT5+jBSVpnONkp5qVW7n6Ozy2vwbR8EXqBs1HNc=
+// @vegastack drawer@0.231.8 sha256-bTAsHkX3Lj1RNVMaD/pm8gYt52FArtvxXn7NcjS3/PY=
 
 "use client";
 
@@ -120,7 +120,7 @@ const SHEET_SPOT = "top-[calc((var(--sheet-bar)-var(--sheet-control))/2)]";
 
 /** On a phone: the header's icon actions are glass circles of the ×'s size and glyph. */
 const PHONE_HEADER_ICON =
-  "[&_[data-variant][aria-label]:has(svg)_svg]:size-5.5 [&_[data-variant][aria-label]:has(svg)]:size-(--sheet-control) [&_[data-variant][aria-label]:has(svg)]:rounded-full [&_[data-variant][aria-label]:has(svg):not([data-variant=default],[data-variant=destructive])]:surface-chrome [&_[data-variant][aria-label]:has(svg):not([data-variant=default],[data-variant=destructive])]:chrome-float [&_[data-variant][aria-label]:has(svg):not([data-variant=default],[data-variant=destructive])]:text-glass-ink";
+  "[&_[data-variant][aria-label]:has(svg)_svg]:size-5.5 [&_[data-variant][aria-label]:has(svg):not([data-variant=default],[data-variant=destructive])_svg]:text-glass-ink [&_[data-variant][aria-label]:has(svg)]:size-(--sheet-control) [&_[data-variant][aria-label]:has(svg)]:rounded-full [&_[data-variant][aria-label]:has(svg):not([data-variant=default],[data-variant=destructive])]:surface-chrome [&_[data-variant][aria-label]:has(svg):not([data-variant=default],[data-variant=destructive])]:chrome-float [&_[data-variant][aria-label]:has(svg):not([data-variant=default],[data-variant=destructive])]:text-glass-ink";
 /** …and an action in words a glass capsule as tall, its words 16px. */
 const PHONE_HEADER_WORDS =
   "[&_[data-variant]:not([aria-label]:has(svg))]:h-(--sheet-control) [&_[data-variant]:not([aria-label]:has(svg))]:rounded-capsule [&_[data-variant]:not([aria-label]:has(svg))]:px-4 [&_[data-variant]:not([aria-label]:has(svg))]:text-base [&_[data-variant]:not([aria-label]:has(svg))]:font-medium [&_[data-variant]:not([aria-label]:has(svg)):not([data-variant=default],[data-variant=destructive])]:surface-chrome [&_[data-variant]:not([aria-label]:has(svg)):not([data-variant=default],[data-variant=destructive])]:chrome-float [&_[data-variant]:not([aria-label]:has(svg)):not([data-variant=default],[data-variant=destructive])]:text-glass-ink [&_[data-variant]:not([aria-label]:has(svg)):is([data-variant=link],[data-variant=inline])]:no-underline";
@@ -138,7 +138,7 @@ const DrawerWayOutContext = React.createContext<FollowWayOut | null>(null);
 
 /** …and a face written before the title stands beside it and its line, the pair centred as one. */
 const PHONE_FACE =
-  "has-[>:is([data-slot=avatar],[data-slot=agent-face])]:gap-x-3 has-[>:is([data-slot=avatar],[data-slot=agent-face])]:text-start has-[>:is([data-slot=avatar],[data-slot=agent-face])]:[--title:auto_var(--name)] [&>:is([data-slot=avatar],[data-slot=agent-face])]:row-span-2 [&>:is([data-slot=avatar],[data-slot=agent-face])]:self-center [&>:is([data-slot=avatar],[data-slot=agent-face])~:not([data-slot=drawer-action])]:col-start-3 @min-[17rem]/drawer:[&>:is([data-slot=avatar],[data-slot=agent-face])~[data-slot=drawer-action]]:col-start-4";
+  "has-[>:is([data-slot=avatar],[data-slot=agent-face])]:gap-x-3 has-[>:is([data-slot=avatar],[data-slot=agent-face])]:text-start has-[>:is([data-slot=avatar],[data-slot=agent-face])]:[--title:auto_var(--name)] [&>:is([data-slot=avatar],[data-slot=agent-face])]:row-span-2 [&>:is([data-slot=avatar],[data-slot=agent-face])]:self-center [&>:is([data-slot=avatar],[data-slot=agent-face])~:not([data-slot=drawer-action])]:col-start-3 [&>:is([data-slot=avatar],[data-slot=agent-face])~:not([data-slot=drawer-action])]:truncate @min-[17rem]/drawer:[&>:is([data-slot=avatar],[data-slot=agent-face])~[data-slot=drawer-action]]:col-start-4";
 
 /** No store to watch: `useSyncExternalStore` only tells the hydration render from the ones after. */
 const subscribeNothing = () => () => {};
@@ -699,7 +699,9 @@ function DrawerContent({
                     />
                   }
                 >
-                  <XIcon className={phone ? "size-5.5" : undefined} />
+                  <XIcon
+                    className={phone ? "size-5.5 text-glass-ink" : undefined}
+                  />
                   <span className="sr-only">{closeLabel}</span>
                 </DrawerPrimitive.Close>
               )}
@@ -722,8 +724,10 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
           ? cn(
               // OVL-33: the phone app's sheet header, a `--sheet-bar`: the title's first line centred
               // on it and on the sheet, moving over only for an action too wide for its side, and
-              // wrapping to three lines when it is long. `--bar-top` is the room over that line.
-              "relative grid shrink-0 grid-cols-[minmax(var(--start),1fr)_var(--title)_minmax(var(--end),1fr)] gap-y-0.5 not-has-data-[slot=drawer-description]:gap-y-0 pt-(--bar-top) pb-3 text-center [--bar-top:calc((var(--sheet-bar)-var(--text-xl--line-height))/2)] [--end:var(--start)] [--start:--spacing(4)] [--name:minmax(0,auto)] [--title:var(--name)] has-data-[slot=drawer-action]:[--end:max-content] in-data-close-button:[--start:calc(var(--sheet-control)+1.25rem)] has-data-drawer-back:[--start:calc(var(--sheet-control)+1.25rem)]",
+              // wrapping to three lines when it is long. `--bar-top` is the room over that line. The
+              // body's first line stands 8px under the bar or the title, as the phone's (its own 4px
+              // and the header's).
+              "relative grid shrink-0 grid-cols-[minmax(var(--start),1fr)_var(--title)_minmax(var(--end),1fr)] content-start gap-y-0.5 not-has-data-[slot=drawer-description]:gap-y-0 pt-(--bar-top) pb-1 min-h-[calc(var(--sheet-bar)+--spacing(1))] text-center [--bar-top:calc((var(--sheet-bar)-var(--text-xl--line-height))/2)] [--end:var(--start)] [--start:--spacing(4)] [--name:minmax(0,auto)] [--title:var(--name)] has-data-[slot=drawer-action]:[--end:max-content] in-data-close-button:[--start:calc(var(--sheet-control)+1.25rem)] has-data-drawer-back:[--start:calc(var(--sheet-control)+1.25rem)]",
               // Large text leaves no room beside the × or the action: the title goes under them.
               "@max-[13rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] @max-[13rem]/drawer:[--name:minmax(0,1fr)] in-data-close-button:@max-[13rem]/drawer:pt-(--sheet-bar) has-data-[slot=drawer-action]:@max-[17rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:[--name:minmax(0,1fr)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:pt-(--sheet-bar)",
               "*:not-data-[slot=drawer-action]:col-start-2 *:not-data-[slot=drawer-action]:min-w-0",
@@ -861,6 +865,16 @@ function DrawerFooter({
         )
           ? found
           : null;
+      // The ✓ giving way back to its Save (a full-width button came) hands the Save its focus.
+      const restore =
+        marked &&
+        marked !== button &&
+        document.activeElement?.getAttribute("data-slot") === "drawer-check" &&
+        node
+          .closest('[data-slot="drawer-popup"]')
+          ?.contains(document.activeElement)
+          ? marked
+          : null;
       if (marked && marked !== button) marked.removeAttribute("data-gives-way");
       const focused = button?.contains(document.activeElement) ?? false;
       marked = button;
@@ -873,7 +887,10 @@ function DrawerFooter({
             (child) => getComputedStyle(child).display === "none",
           ),
       );
-      if (!button) return follow(null);
+      if (!button) {
+        if (restore?.isConnected) restore.focus();
+        return follow(null);
+      }
       follow({
         element: button,
         label: button.textContent!.trim(),
@@ -938,11 +955,71 @@ function DrawerFooter({
   );
 }
 
-function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
+/**
+ * The words of a phone sheet's title cut to its three lines, or `null` while they fit. Chromium and
+ * WebKit set a clamped title's last line from its start, not its centre, so the cut is made here and
+ * the line is laid out whole: centred, with its ellipsis.
+ */
+function useTitleCut(
+  node: HTMLElement | null,
+  text: React.ReactNode,
+): string | null {
+  const [cut, setCut] = React.useState<string | null>(null);
+  React.useLayoutEffect(() => {
+    if (!node || typeof text !== "string") return setCut(null);
+    const fit = () => {
+      const lines = 3 * parseFloat(getComputedStyle(node).lineHeight);
+      // Measured on a copy of it as wide, unclamped, out of sight.
+      const probe = node.cloneNode() as HTMLElement;
+      probe.removeAttribute("id");
+      probe.setAttribute("aria-hidden", "true");
+      probe.style.cssText = `position:absolute;visibility:hidden;inset-inline-start:0;width:${node.clientWidth}px;display:block;overflow:visible;-webkit-line-clamp:none`;
+      node.parentElement!.append(probe);
+      const fits = (words: string) => {
+        probe.textContent = words;
+        return probe.scrollHeight <= lines + 1;
+      };
+      let next: string | null = null;
+      if (!fits(text)) {
+        const words = text.split(" ");
+        let low = 0;
+        let high = words.length - 1;
+        while (low < high) {
+          const mid = Math.ceil((low + high) / 2);
+          if (fits(`${words.slice(0, mid).join(" ")}…`)) low = mid;
+          else high = mid - 1;
+        }
+        next = `${words
+          .slice(0, low)
+          .join(" ")
+          .replace(/[\s,;:.-]+$/, "")}…`;
+      }
+      probe.remove();
+      setCut(next);
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(node);
+    void document.fonts?.ready.then(fit);
+    return () => watch.disconnect();
+  }, [node, text]);
+  return cut;
+}
+
+function DrawerTitle({
+  className,
+  children,
+  ref,
+  ...props
+}: DrawerPrimitive.Title.Props) {
   const phone = React.useContext(DrawerContext)?.phone;
+  const [node, setNode] = React.useState<HTMLElement | null>(null);
+  const mergedRef = React.useMemo(() => mergeRefs(ref, setNode), [ref]);
+  const cut = useTitleCut(phone ? node : null, children);
   return (
     <DrawerPrimitive.Title
       data-slot="drawer-title"
+      ref={mergedRef}
       className={cn(
         "font-heading text-base font-medium text-foreground",
         // `justify-center`: a title with an icon beside its words is a flex row. The phone app's
@@ -952,7 +1029,16 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
         className,
       )}
       {...props}
-    />
+    >
+      {cut === null ? (
+        children
+      ) : (
+        <>
+          <span aria-hidden>{cut}</span>
+          <span className="sr-only">{children}</span>
+        </>
+      )}
+    </DrawerPrimitive.Title>
   );
 }
 
@@ -1135,7 +1221,10 @@ export function DrawerBack({
       >
         {/* The ×'s glass circle, size and ink: one weight for the head's start control on every page. */}
         {/* Mirrored in a right-to-left page, where back points the other way. */}
-        <ChevronLeft aria-hidden className="size-5.5 rtl:rotate-180" />
+        <ChevronLeft
+          aria-hidden
+          className="size-5.5 text-glass-ink rtl:rotate-180"
+        />
       </Button>
     </div>
   );

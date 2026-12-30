@@ -15,3 +15,4 @@
 - In a phone header an icon action (`aria-label`, an icon) stands on the ×'s glass circle, and an action in words is a glass capsule of the same height with 16px words, never bare text.
 - `AlertDialog` and `ConfirmDialog` below 640px centre their title and message: they have no × to stand beside.
 - Docs: the Drawer and Responsive Dialog pages, three new Drawer previews (a person's drawer, a head action in words, a second page), and the `vegastack-ui`, `vegastack-pages` and `vegastack-screen-review` skills.
+- On a phone the glass circles' glyphs are in full ink, a long title's third line is centred with its ellipsis, a face's name and email truncate on one line, the body stands 8px under the bar, and a ✓ that gives way back to its Save hands the Save its focus.
