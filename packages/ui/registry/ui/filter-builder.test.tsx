@@ -91,6 +91,39 @@ test("adding a condition seeds the first field and its first operator", async ()
     children: [{ type: "condition", field: "stage", operator: "is" }],
   });
   expect(conditionRows()).toHaveLength(1);
+  // Two operators: the condition is a menu.
+  await expect
+    .element(screen.getByRole("combobox", { name: "Operator" }))
+    .toHaveTextContent("is");
+});
+
+test("a field with one operator shows it as words, not a one-item menu", async () => {
+  const screen = await render(
+    <Controlled
+      vocabulary={[
+        {
+          key: "company",
+          label: "Company",
+          type: "text",
+          operators: [{ value: "is", label: "is" }],
+        },
+      ]}
+      initial={{
+        type: "group",
+        op: "and",
+        children: [{ type: "condition", field: "company", operator: "is" }],
+      }}
+    />,
+  );
+  await expect
+    .element(screen.getByRole("combobox", { name: "Field" }))
+    .toBeVisible();
+  expect(screen.getByRole("combobox", { name: "Operator" }).query()).toBeNull();
+  const words = document.querySelector<HTMLElement>(
+    '[data-slot="filter-builder-operator"]',
+  );
+  expect(words?.textContent).toBe("is");
+  expect(words?.tabIndex).toBe(-1);
 });
 
 test("changing the field resets the operator to the new field's first operator", async () => {
@@ -1358,6 +1391,21 @@ test("a loading condition page in a phone's sheet hands the keys to the head's B
     (document.querySelector(selector) as HTMLElement).click();
   };
   await press('[data-slot="filter-builder-summary"]');
+  // One operator: its Condition row is words, with no page of choices behind it.
+  await expect
+    .poll(() =>
+      document
+        .querySelector(
+          '[data-slot="filter-builder-edit-row"][data-step="operator"]',
+        )
+        ?.closest("button"),
+    )
+    .toBeNull();
+  expect(
+    document.querySelector(
+      '[data-slot="filter-builder-edit-row"][data-step="operator"]',
+    )?.textContent,
+  ).toBe("Conditionis");
   await press('[data-slot="filter-builder-edit-row"][data-step="value"]');
   await expect
     .poll(() => document.activeElement?.getAttribute("data-slot"))

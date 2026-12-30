@@ -636,3 +636,90 @@ export function addFilterMenuChipHead(): ReactNode {
     </Wrapper>
   );
 }
+
+/** One condition is plain words where the menu would be, in + Filter's page head and a chip's;
+ *  two or more are the quiet menu. */
+export function addFilterMenuOneCondition(): ReactNode {
+  const [owners, setOwners] = React.useState<string[]>(["me"]);
+  const [date, setDate] = React.useState<string[]>(["2026-12-19"]);
+  const [op, setOp] = React.useState("is");
+  const owner = [{ value: "is", label: "is" }];
+  const due = [
+    { value: "is", label: "is" },
+    { value: "before", label: "is before" },
+    { value: "after", label: "is after" },
+  ];
+  const ownerValues = (
+    <FilterValueList
+      value={owners}
+      onValueChange={setOwners}
+      options={PEOPLE.map((person) => ({
+        value: person.id,
+        label: person.name,
+        hint: person.you ? "(you)" : undefined,
+        icon: (
+          <Avatar size="sm">
+            <AvatarFallback>{initials(person.name)}</AvatarFallback>
+          </Avatar>
+        ),
+      }))}
+    />
+  );
+  const dueValues = (
+    <DueValues title="Due date" value={date} onValueChange={setDate} />
+  );
+  const ownerSummary = owners.length
+    ? owners
+        .map((id) => PEOPLE.find((person) => person.id === id)?.name)
+        .join(", ")
+    : undefined;
+  const dueSummaryText = date.length ? dueSummary(date[0]!) : undefined;
+  return (
+    <Wrapper className="gap-3">
+      <AddFilterMenu
+        fields={[
+          {
+            key: "owner",
+            label: "Owner",
+            icon: <UserRound />,
+            summary: ownerSummary,
+            operators: owner,
+            editor: ownerValues,
+          },
+          {
+            key: "due",
+            label: "Due date",
+            icon: <Calendar />,
+            summary: dueSummaryText,
+            operators: due,
+            operator: op,
+            onOperatorChange: setOp,
+            editor: dueValues,
+          },
+        ]}
+        onPick={() => {}}
+      />
+      <FilterChip
+        label="Owner"
+        operator="is"
+        value={ownerSummary}
+        onRemove={() => setOwners([])}
+        editorHead={{ label: "Owner", operators: owner }}
+        editor={ownerValues}
+      />
+      <FilterChip
+        label="Due date"
+        operator={due.find((o) => o.value === op)?.label}
+        value={dueSummaryText}
+        onRemove={() => setDate([])}
+        editorHead={{
+          label: "Due date",
+          operators: due,
+          operator: op,
+          onOperatorChange: setOp,
+        }}
+        editor={dueValues}
+      />
+    </Wrapper>
+  );
+}

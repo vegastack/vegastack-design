@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.228.0 sha256-RB/CtIgbbwKUV7AoMvIiCem/TUnai662RG6mCk3h8cg=
+// @vegastack filter-builder@0.228.0 sha256-V+/INL+83cJjv+ytXlyjH8M4iTn8dBSK8F07adUfu+w=
 
 "use client";
 
@@ -1617,36 +1617,50 @@ export function FilterBuilder<V = unknown>({
             : undefined,
       });
     };
-    const operatorControl = (
-      <Select
-        items={Object.fromEntries(
-          (field?.operators ?? []).map((op) => [
-            op.value,
-            operatorLabel(op, child.value),
-          ]),
-        )}
-        value={field ? child.operator : null}
-        onValueChange={(next) => changeOperator(String(next))}
-        disabled={disabled || field == null}
-      >
-        <SelectTrigger
-          size="sm"
-          aria-label={labels.operator}
-          // A long condition still cut at this width reads whole on hover.
-          title={operator ? operatorLabel(operator, child.value) : undefined}
-          className="w-full min-w-0"
+    // One condition is nothing to choose: its words stand where the menu would, plain and muted,
+    // in the menu's box (its clear 1px border, 10px in) so the row keeps its height and line.
+    const operatorControl =
+      field?.operators.length === 1 ? (
+        <span
+          data-slot="filter-builder-operator"
+          data-single=""
+          title={operatorLabel(field.operators[0]!, child.value)}
+          className="flex h-7 w-full min-w-0 items-center border border-transparent ps-2.5 pe-2 text-sm text-muted-foreground"
         >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent alignItemWithTrigger={false} align="start">
-          {(field?.operators ?? []).map((op) => (
-            <SelectItem key={op.value} value={op.value}>
-              {operatorLabel(op, child.value)}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    );
+          <span className="min-w-0 truncate">
+            {operatorLabel(field.operators[0]!, child.value)}
+          </span>
+        </span>
+      ) : (
+        <Select
+          items={Object.fromEntries(
+            (field?.operators ?? []).map((op) => [
+              op.value,
+              operatorLabel(op, child.value),
+            ]),
+          )}
+          value={field ? child.operator : null}
+          onValueChange={(next) => changeOperator(String(next))}
+          disabled={disabled || field == null}
+        >
+          <SelectTrigger
+            size="sm"
+            aria-label={labels.operator}
+            // A long condition still cut at this width reads whole on hover.
+            title={operator ? operatorLabel(operator, child.value) : undefined}
+            className="w-full min-w-0"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent alignItemWithTrigger={false} align="start">
+            {(field?.operators ?? []).map((op) => (
+              <SelectItem key={op.value} value={op.value}>
+                {operatorLabel(op, child.value)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      );
     const valueControl =
       needsValue && Editor && field ? (
         <FilterValueBox
@@ -2010,23 +2024,38 @@ export function FilterBuilder<V = unknown>({
       step: "field" | "operator" | "value",
       label: string,
       shown: React.ReactNode,
-    ) => (
-      <Button
-        id={editRowId(path, step)}
-        variant="ghost"
-        data-slot="filter-builder-edit-row"
-        data-step={step}
-        disabled={disabled}
-        onClick={() => openStep(step)}
-        className="h-11 w-full pointer-coarse:after:inset-0 min-w-0 justify-between gap-3 rounded-item px-3 text-base font-normal [&_svg]:size-5 [&_svg]:text-muted-foreground"
-      >
-        <span className="shrink-0">{label}</span>
-        <span className="flex min-w-0 items-center gap-1 text-muted-foreground">
-          <span className="min-w-0 truncate">{shown}</span>
-          <ChevronRight aria-hidden />
-        </span>
-      </Button>
-    );
+    ) =>
+      // A field with one condition has no page of choices behind its Condition row: the row reads
+      // as plain words, with no chevron and no stop for the keys, at the same height and inset.
+      step === "operator" && parts.field?.operators.length === 1 ? (
+        <div
+          data-slot="filter-builder-edit-row"
+          data-step={step}
+          data-single=""
+          className="flex h-11 w-full min-w-0 items-center justify-between gap-3 px-3 text-base"
+        >
+          <span className="shrink-0">{label}</span>
+          <span className="min-w-0 truncate text-muted-foreground">
+            {shown}
+          </span>
+        </div>
+      ) : (
+        <Button
+          id={editRowId(path, step)}
+          variant="ghost"
+          data-slot="filter-builder-edit-row"
+          data-step={step}
+          disabled={disabled}
+          onClick={() => openStep(step)}
+          className="h-11 w-full pointer-coarse:after:inset-0 min-w-0 justify-between gap-3 rounded-item px-3 text-base font-normal [&_svg]:size-5 [&_svg]:text-muted-foreground"
+        >
+          <span className="shrink-0">{label}</span>
+          <span className="flex min-w-0 items-center gap-1 text-muted-foreground">
+            <span className="min-w-0 truncate">{shown}</span>
+            <ChevronRight aria-hidden />
+          </span>
+        </Button>
+      );
     // Each step is the same list as everywhere (`Select search`, inline): 44px rows with a check,
     // a search row from nine and, for fields, the host's own search and paging (TBH-7).
     const stepPage = (

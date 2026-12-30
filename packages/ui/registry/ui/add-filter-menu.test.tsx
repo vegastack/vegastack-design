@@ -186,6 +186,8 @@ test("TBH-4: a field's page takes the keys at once; Back returns to the search o
           {
             key: "owner",
             label: "Owner",
+            // One condition: plain words in the head, no menu.
+            operators: [{ value: "is", label: "is" }],
             editor: (
               <FilterValueList
                 options={[
@@ -240,6 +242,11 @@ test("TBH-4: a field's page takes the keys at once; Back returns to the search o
           {
             key: "amount",
             label: "Amount",
+            // Two: the head's quiet menu.
+            operators: [
+              { value: "gte", label: "is at least" },
+              { value: "lte", label: "is at most" },
+            ],
             editor: (
               <FilterValueInput
                 type="number"
@@ -262,6 +269,16 @@ test("TBH-4: a field's page takes the keys at once; Back returns to the search o
   await userEvent.keyboard("{ArrowDown}{ArrowUp}{Enter}");
   await userEvent.keyboard("{ArrowDown} ");
   await expect.poll(() => onOwners.mock.lastCall?.[0]).toEqual(["b"]);
+  // One condition is no menu: its words, not focusable, with no Condition button.
+  const single = document.querySelector<HTMLElement>(
+    '[data-slot="add-filter-menu-operator"]',
+  );
+  expect(single?.textContent).toBe("is");
+  expect(single?.tabIndex).toBe(-1);
+  expect(single?.closest("button,[role=combobox]")).toBeNull();
+  expect(
+    screen.getByRole("combobox", { name: "Condition" }).query(),
+  ).toBeNull();
   // Back by its button: focus in the search, Owner still highlighted.
   await screen.getByRole("button", { name: "Back" }).click();
   const search = screen.getByRole("combobox", { name: "Filter" });
@@ -274,6 +291,10 @@ test("TBH-4: a field's page takes the keys at once; Back returns to the search o
   await screen.getByRole("option", { name: /Amount/ }).click();
   await userEvent.keyboard("12");
   await expect.poll(() => onAmount.mock.lastCall?.[0]).toBe("12");
+  // Two conditions are the head's menu.
+  await expect
+    .element(screen.getByRole("combobox", { name: "Condition" }))
+    .toHaveTextContent("is at least");
   // A value's own page shows what the host passes now, not what it passed when it opened.
   await screen.getByRole("button", { name: "Back" }).click();
   await screen.getByRole("option", { name: /^Due/ }).click();

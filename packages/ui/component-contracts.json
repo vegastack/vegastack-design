@@ -30919,6 +30919,10 @@
               "values": [""]
             },
             {
+              "name": "data-single",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": [
                 "filter-builder",
@@ -30939,6 +30943,7 @@
                 "filter-builder-group",
                 "filter-builder-head",
                 "filter-builder-match",
+                "filter-builder-operator",
                 "filter-builder-row-menu",
                 "filter-builder-rows",
                 "filter-builder-sentence",
