@@ -1,4 +1,4 @@
-// @vegastack drawer@0.231.8 sha256-bTAsHkX3Lj1RNVMaD/pm8gYt52FArtvxXn7NcjS3/PY=
+// @vegastack drawer@0.231.8 sha256-xHLjBNIKGDZBHETRpVk9R5eEdqog1eLVLa2oZJkwbcg=
 
 "use client";
 
@@ -120,7 +120,7 @@ const SHEET_SPOT = "top-[calc((var(--sheet-bar)-var(--sheet-control))/2)]";
 
 /** On a phone: the header's icon actions are glass circles of the ×'s size and glyph. */
 const PHONE_HEADER_ICON =
-  "[&_[data-variant][aria-label]:has(svg)_svg]:size-5.5 [&_[data-variant][aria-label]:has(svg):not([data-variant=default],[data-variant=destructive])_svg]:text-glass-ink [&_[data-variant][aria-label]:has(svg)]:size-(--sheet-control) [&_[data-variant][aria-label]:has(svg)]:rounded-full [&_[data-variant][aria-label]:has(svg):not([data-variant=default],[data-variant=destructive])]:surface-chrome [&_[data-variant][aria-label]:has(svg):not([data-variant=default],[data-variant=destructive])]:chrome-float [&_[data-variant][aria-label]:has(svg):not([data-variant=default],[data-variant=destructive])]:text-glass-ink";
+  "[&_[data-variant][aria-label]:has(svg)_svg]:size-5.5 [&_[data-variant][aria-label]:has(svg):not([data-variant=default],[data-variant=destructive])_svg:not([data-icon-tone])]:text-glass-ink [&_[data-variant][aria-label]:has(svg)]:size-(--sheet-control) [&_[data-variant][aria-label]:has(svg)]:rounded-full [&_[data-variant][aria-label]:has(svg):not([data-variant=default],[data-variant=destructive])]:surface-chrome [&_[data-variant][aria-label]:has(svg):not([data-variant=default],[data-variant=destructive])]:chrome-float [&_[data-variant][aria-label]:has(svg):not([data-variant=default],[data-variant=destructive])]:text-glass-ink";
 /** …and an action in words a glass capsule as tall, its words 16px. */
 const PHONE_HEADER_WORDS =
   "[&_[data-variant]:not([aria-label]:has(svg))]:h-(--sheet-control) [&_[data-variant]:not([aria-label]:has(svg))]:rounded-capsule [&_[data-variant]:not([aria-label]:has(svg))]:px-4 [&_[data-variant]:not([aria-label]:has(svg))]:text-base [&_[data-variant]:not([aria-label]:has(svg))]:font-medium [&_[data-variant]:not([aria-label]:has(svg)):not([data-variant=default],[data-variant=destructive])]:surface-chrome [&_[data-variant]:not([aria-label]:has(svg)):not([data-variant=default],[data-variant=destructive])]:chrome-float [&_[data-variant]:not([aria-label]:has(svg)):not([data-variant=default],[data-variant=destructive])]:text-glass-ink [&_[data-variant]:not([aria-label]:has(svg)):is([data-variant=link],[data-variant=inline])]:no-underline";
@@ -958,7 +958,7 @@ function DrawerFooter({
 /**
  * The words of a phone sheet's title cut to its three lines, or `null` while they fit. Chromium and
  * WebKit set a clamped title's last line from its start, not its centre, so the cut is made here and
- * the line is laid out whole: centred, with its ellipsis.
+ * the line is laid out whole: centred, with its ellipsis. The title keeps its whole words as its name.
  */
 function useTitleCut(
   node: HTMLElement | null,
@@ -967,43 +967,74 @@ function useTitleCut(
   const [cut, setCut] = React.useState<string | null>(null);
   React.useLayoutEffect(() => {
     if (!node || typeof text !== "string") return setCut(null);
+    let live = true;
     const fit = () => {
+      if (!live || !node.isConnected || !node.parentElement) return;
       const lines = 3 * parseFloat(getComputedStyle(node).lineHeight);
       // Measured on a copy of it as wide, unclamped, out of sight.
       const probe = node.cloneNode() as HTMLElement;
       probe.removeAttribute("id");
+      probe.removeAttribute("aria-label");
       probe.setAttribute("aria-hidden", "true");
-      probe.style.cssText = `position:absolute;visibility:hidden;inset-inline-start:0;width:${node.clientWidth}px;display:block;overflow:visible;-webkit-line-clamp:none`;
-      node.parentElement!.append(probe);
-      const fits = (words: string) => {
+      probe.style.cssText = `position:absolute;visibility:hidden;inset-inline-start:0;width:${node.getBoundingClientRect().width}px;display:block;overflow:visible;-webkit-line-clamp:none`;
+      node.parentElement.append(probe);
+      const height = (words: string) => {
         probe.textContent = words;
-        return probe.scrollHeight <= lines + 1;
+        return probe.scrollHeight;
       };
-      let next: string | null = null;
-      if (!fits(text)) {
-        const words = text.split(" ");
-        let low = 0;
-        let high = words.length - 1;
-        while (low < high) {
-          const mid = Math.ceil((low + high) / 2);
-          if (fits(`${words.slice(0, mid).join(" ")}…`)) low = mid;
-          else high = mid - 1;
-        }
-        next = `${words
-          .slice(0, low)
-          .join(" ")
-          .replace(/[\s,;:.-]+$/, "")}…`;
-      }
+      const fits = (words: string) => height(words) <= lines + 1;
+      setCut(fits(text) ? null : cutToFit(text, fits, height));
       probe.remove();
-      setCut(next);
     };
     fit();
     const watch = new ResizeObserver(fit);
     watch.observe(node);
     void document.fonts?.ready.then(fit);
-    return () => watch.disconnect();
+    return () => {
+      live = false;
+      watch.disconnect();
+    };
   }, [node, text]);
   return cut;
+}
+
+/**
+ * The most of `text`, by whole characters (a URL, a file name and CJK have no spaces), that fits
+ * with "…"; back at the last space when that space is on the same last line. `null` when not even a
+ * character fits, and the CSS clamp stands.
+ */
+function cutToFit(
+  text: string,
+  fits: (words: string) => boolean,
+  height: (words: string) => number,
+): string | null {
+  const characters =
+    typeof Intl.Segmenter === "function"
+      ? Array.from(
+          new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(
+            text,
+          ),
+          (part) => part.segment,
+        )
+      : Array.from(text);
+  const head = (count: number) => characters.slice(0, count).join("");
+  const end = (words: string) =>
+    `${words.replace(/[\s,;:.\-–—]+$/u, "") || words}…`;
+  let low = 0;
+  let high = characters.length - 1;
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    if (fits(end(head(mid)))) low = mid;
+    else high = mid - 1;
+  }
+  if (low === 0) return null;
+  const whole = end(head(low));
+  const space = head(low).search(/\s\S*$/u);
+  if (space > 0) {
+    const word = end(head(low).slice(0, space));
+    if (height(word) === height(whole)) return word;
+  }
+  return whole;
 }
 
 function DrawerTitle({
@@ -1029,15 +1060,10 @@ function DrawerTitle({
         className,
       )}
       {...props}
+      // Cut, it is named by its whole words (read once, found once on the page).
+      aria-label={cut === null ? props["aria-label"] : (children as string)}
     >
-      {cut === null ? (
-        children
-      ) : (
-        <>
-          <span aria-hidden>{cut}</span>
-          <span className="sr-only">{children}</span>
-        </>
-      )}
+      {cut ?? children}
     </DrawerPrimitive.Title>
   );
 }

@@ -835,6 +835,49 @@ test("OVL-33: on a phone the ✓ keeps what its footer did: Enter submits, the f
   await expect.poll(popup).toBeNull();
 });
 
+test.each([
+  [
+    "a link with no spaces",
+    "Notes: https://harbor-supply.example/projects/2026/lobby-and-corridor-downlights/replacement-fittings-and-wiring-schedule-final",
+    "Notes: https://",
+  ],
+  [
+    "a CJK title",
+    "ロビーと廊下のダウンライトの交換用器具と配線のスケジュールおよび二階階段の照明計画についての最終確認事項",
+    "ロビーと廊下",
+  ],
+])(
+  "OVL-33: on a phone a long title with %s is cut to three centred lines, never to a bare ellipsis",
+  async (_, words, start) => {
+    await page.viewport(390, 844);
+    onTestFinished(() => page.viewport(414, 896));
+    const screen = await render(
+      <Drawer swipeDirection="right">
+        <DrawerTrigger>Open Drawer</DrawerTrigger>
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerTitle>{words}</DrawerTitle>
+          </DrawerHeader>
+        </DrawerContent>
+      </Drawer>,
+    );
+    await openDrawer(screen);
+    const title = () => bySlot("drawer-title")!;
+    await expect.poll(() => title().textContent!.endsWith("…")).toBe(true);
+    const shown = title().textContent!;
+    expect(shown.startsWith(start)).toBe(true);
+    expect(shown.length).toBeGreaterThan(start.length + 2);
+    const line = parseFloat(getComputedStyle(title()).lineHeight);
+    expect(title().getBoundingClientRect().height).toBeLessThanOrEqual(
+      3 * line + 1,
+    );
+    // Named by its whole words, once.
+    expect(screen.getByRole("heading", { name: words }).element()).toBe(
+      title(),
+    );
+  },
+);
+
 test("OVL-33: on a phone a ✓ that gives way back to its Save hands it the focus", async () => {
   await page.viewport(390, 844);
   onTestFinished(() => page.viewport(414, 896));
