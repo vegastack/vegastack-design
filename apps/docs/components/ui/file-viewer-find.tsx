@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.231.6 sha256-Cjns81vOIX0Q4WtjXx+Kp5nwEoNM6LGkMFaQzlLynZU=
+// @vegastack file-viewer@0.231.6 sha256-5/Q8r2nqwEPaWV5LQ3ok0hQ15Tu8PoNi0dwbP+AlDkQ=
 
 "use client";
 
@@ -584,7 +584,9 @@ export function useFileFind(
       if (!length) return;
       // From no match, the next is the first after the reader's place and the previous the last
       // before it.
-      // On past the last match found while the rest is still to be read: read on, then move.
+      // On past the last match found while the rest is still to be read: read on, then move. Once
+      // only: a second press while it reads would read on past the next match too.
+      if (onward) return;
       if (
         busy &&
         by === 1 &&

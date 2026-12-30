@@ -161,6 +161,8 @@ test("on a line that saves data, find reads on only when the reader steps past i
 
   await screen.getByRole("button", { name: "Next match" }).click();
   await expect.element(screen.getByText("2 of 2+")).toBeVisible();
+  // Page 6 scrolls into view and draws: it is not read a second time for that.
+  await new Promise((resolve) => setTimeout(resolve, 500));
   expect(pagesAfter3()).toEqual([4, 5, 6]);
 });
 

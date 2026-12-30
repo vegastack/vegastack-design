@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.231.6 sha256-Cjns81vOIX0Q4WtjXx+Kp5nwEoNM6LGkMFaQzlLynZU=
+// @vegastack file-viewer@0.231.6 sha256-5/Q8r2nqwEPaWV5LQ3ok0hQ15Tu8PoNi0dwbP+AlDkQ=
 
 "use client";
 
@@ -317,10 +317,9 @@ export function usePdfFind(
       const readText = (number: number) => {
         const known = texts.current.get(number);
         if (known) return known;
-        const read = pdf
-          .getPage(number)
-          .then((p) => p.getTextContent())
-          .then((content) => pageTextOf(content).text);
+        const read = readPageText(pdf, number).then(
+          (content) => pageTextOf(content).text,
+        );
         read.catch(() => texts.current.delete(number));
         texts.current.set(number, read);
         return read;
@@ -853,6 +852,38 @@ function findRoom(scroller: HTMLElement, frame: HTMLElement): number {
   return covered ? Math.max(0, covered + PAGE_GAP - PAD) : 0;
 }
 
+/** How many pages' text `readPageText` keeps: the pages in view and the ones find just read. */
+const TEXT_KEPT = 6;
+const textReads = new WeakMap<
+  PDFDocumentProxy,
+  Map<number, Promise<TextContent>>
+>();
+
+/**
+ * A page's text as pdf.js reads it. Find and the page that draws it share one read, so a page find
+ * has just read is not read again when it scrolls into view. Only the last few pages are kept.
+ */
+function readPageText(
+  pdf: PDFDocumentProxy,
+  number: number,
+): Promise<TextContent> {
+  let kept = textReads.get(pdf);
+  if (!kept) textReads.set(pdf, (kept = new Map()));
+  const known = kept.get(number);
+  if (known) {
+    // The latest read last: the oldest goes first.
+    kept.delete(number);
+    kept.set(number, known);
+    return known;
+  }
+  const pages = kept;
+  const read = pdf.getPage(number).then((p) => p.getTextContent());
+  read.catch(() => pages.delete(number));
+  pages.set(number, read);
+  while (pages.size > TEXT_KEPT) pages.delete(pages.keys().next().value!);
+  return read;
+}
+
 /**
  * A line that saves data or is slower than 4G: nothing is read just to count matches, and only
  * the pages in view are drawn.
@@ -1100,7 +1131,7 @@ export const PdfPage = React.memo(function PdfPage({
           rotation: (p.rotate + turn) % 360,
         });
         if (words) {
-          const content = await p.getTextContent();
+          const content = await readPageText(pdf, number);
           if (cancelled) return;
           // A page may count in larger units than a point; its picture's size already does.
           container.style.setProperty("--user-unit", String(p.userUnit));
