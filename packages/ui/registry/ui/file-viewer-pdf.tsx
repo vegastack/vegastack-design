@@ -578,7 +578,7 @@ export function PdfPages({
       `[data-page-number="${number}"]`,
     );
     // The scroller alone: `scrollIntoView` would also move a page this viewer sits in.
-    if (el && frame) el.scrollTop = frame.offsetTop - PAD;
+    if (el && frame) el.scrollTop = frame.offsetTop - PAD - findRoom(el, frame);
   }, []);
 
   // The page it opens at, once there is a width to lay the pages out in.
@@ -637,7 +637,7 @@ export function PdfPages({
     pdf,
     () => page - 1,
     findRef,
-    { words: seedWords, at: hold ? startAt - 1 : null },
+    { words: seedWords, at: hold ? startAt - 1 : null, from: startAt - 1 },
     onFind,
   );
 
@@ -734,6 +734,24 @@ export function PdfPages({
       </StageToolbar>
     </div>
   );
+}
+
+/**
+ * How much further down a page goes so it starts below the find bar, where the bar floats across
+ * the page (a phone, a narrow stage): the end of the page before it is under the bar, not the
+ * page's own top. Nothing where the bar sits beside the page's middle, or is closed.
+ */
+function findRoom(scroller: HTMLElement, frame: HTMLElement): number {
+  const bar = scroller.parentElement?.querySelector<HTMLElement>(
+    '[data-slot="document-layout-find-bar"] [data-slot="input-group"]',
+  );
+  if (!bar) return 0;
+  const box = bar.getBoundingClientRect();
+  const page = frame.getBoundingClientRect();
+  const middle = page.left + page.width / 2;
+  if (box.left > middle || box.right < middle) return 0;
+  const top = scroller.getBoundingClientRect().top;
+  return Math.max(0, box.bottom - top + PAGE_GAP - PAD);
 }
 
 /** Scroll `el` until a match's words are in view, a third of the way down when they weren't. */

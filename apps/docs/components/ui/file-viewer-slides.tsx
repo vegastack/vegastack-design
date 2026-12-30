@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.226.0 sha256-QA6TNDoxqwdFPN/G3JBK2uMnS3NAZvmsxSvjh99NmvY=
+// @vegastack file-viewer@0.226.0 sha256-fURBN8fsAs2ypSO42lStEV284nYwXgreiqgdRV9JzG4=
 
 "use client";
 
@@ -296,7 +296,7 @@ function SlideByside({
     pdf,
     () => at,
     findRef,
-    { words: seedWords, at: hold ? at : null },
+    { words: seedWords, at: hold ? at : null, from: at },
     onFind,
   );
 

@@ -296,7 +296,7 @@ function SlideByside({
     pdf,
     () => at,
     findRef,
-    { words: seedWords, at: hold ? at : null },
+    { words: seedWords, at: hold ? at : null, from: at },
     onFind,
   );
 

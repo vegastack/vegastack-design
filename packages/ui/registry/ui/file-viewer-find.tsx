@@ -393,7 +393,16 @@ export interface FileFind {
  * (0-based) the file opens at; the find lands on its first match there, and on none when it has
  * none. Without `at` it lands on the first match from the top.
  */
-export type FindSeed = { words?: string | null; at?: number | null };
+/**
+ * Words a find opens with. `at`: the page, slide or line (from 0) they must land on, saying so
+ * when it doesn't hold them. `from`: where to look from when they needn't land there, such as the
+ * slide the reader is on; the top when absent.
+ */
+export type FindSeed = {
+  words?: string | null;
+  at?: number | null;
+  from?: number | null;
+};
 
 /**
  * A find's state over `search`, which reads the text and reports matches as they come (a PDF's
@@ -413,19 +422,22 @@ export function useFileFind(
   seed?: FindSeed,
 ): FileFind {
   // Read once: a host seeds again by keying the stage that holds the find.
-  const [{ words: seedWords, at: seedAt }] = React.useState<{
+  const [{ words: seedWords, at: seedAt, from: seedFrom }] = React.useState<{
     words: string;
     at: number | null;
+    from: number;
   }>(() => ({
     words: seed?.words?.trim() ?? "",
     at: seed?.at ?? null,
+    from: seed?.from ?? 0,
   }));
   const [open, setOpen] = React.useState(seedWords !== "");
   const [query, setQueryState] = React.useState(seedWords);
   // Where a seeded find must land, until the reader types or closes it.
-  const [held, setHeld] = React.useState<{ at: number | null } | null>(
-    seedWords ? { at: seedAt } : null,
-  );
+  const [held, setHeld] = React.useState<{
+    at: number | null;
+    from: number;
+  } | null>(seedWords ? { at: seedAt, from: seedFrom } : null);
   const [seeded, setSeeded] = React.useState(seedWords !== "");
   const [found, setFound] = React.useState<{
     matches: FileMatch[];
@@ -445,9 +457,11 @@ export function useFileFind(
   const words = open ? query.trim() : "";
   const holding = held !== null;
   const heldAt = held?.at ?? null;
+  const heldFrom = held?.from ?? 0;
   React.useEffect(() => {
-    // A seeded find reads from where the file opens, or from the top; the reader's from their place.
-    const start = holding ? (heldAt ?? 0) : startRef.current();
+    // A seeded find reads from where it must land, or from where it was told to look; the
+    // reader's from their place.
+    const start = holding ? (heldAt ?? heldFrom) : startRef.current();
     setPicked(null);
     setFrom(start);
     setFound({ matches: [], busy: words !== "" });
@@ -468,7 +482,7 @@ export function useFileFind(
       setFound({ matches: [], busy: false });
     }
     return () => controller.abort();
-  }, [words, search, holding, heldAt]);
+  }, [words, search, holding, heldAt, heldFrom]);
   const { busy } = found;
   const matches = React.useMemo(
     () => shownOf(found.matches, busy),
