@@ -1,4 +1,4 @@
-// @vegastack alert-dialog@0.231.8 sha256-tJFs0xbE7LVfP1fIdqR3qtztQH+vMLAPYtAn34iUvL8=
+// @vegastack alert-dialog@0.234.0 sha256-WDl+qor6nCMKmEfBHORTXhoQeH6a7OHC5/hQagt5qhQ=
 
 "use client";
 

@@ -1,4 +1,4 @@
-// @vegastack day-line@0.226.0 sha256-gB/EUURq3I8SNuW0uh95zfdAPznSdpngwn1Ay5qiW64=
+// @vegastack day-line@0.234.0 sha256-j24mnAf9snFgsEZOnE9961c1kLtyAKNGQ04WJgzZEsQ=
 
 "use client";
 

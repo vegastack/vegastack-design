@@ -1,4 +1,4 @@
-// @vegastack popover@0.231.8 sha256-qzqRH+L5x/FDdn84p4bDjLldF7DkJNOy5RU5SsG6mis=
+// @vegastack popover@0.234.0 sha256-wj10i9IsmBpARVnI1pdunwfvJFIIJZma6qRDFeWQGpk=
 
 "use client";
 

@@ -1,4 +1,4 @@
-// @vegastack permission-table@0.231.8 sha256-wyTk7jmPfYaJswXHFnzgBgleJD0yUOvbPHyj+sFfIsw=
+// @vegastack permission-table@0.234.0 sha256-nZCJnl0k1K98kNAcaGEktqVOxMPxEG9jn8kL9RG5nyU=
 
 "use client";
 

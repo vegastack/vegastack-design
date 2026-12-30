@@ -1,4 +1,4 @@
-// @vegastack image-tile@0.231.8 sha256-EAMjoEO7VEWrd0IbqSBl8Rfgp/URDd78OnbjvNnjPV0=
+// @vegastack image-tile@0.234.0 sha256-4QiXXofF+a41BBZtr7Tp64ZxsLB6eUXlT7Gkeaexy0Y=
 
 "use client";
 

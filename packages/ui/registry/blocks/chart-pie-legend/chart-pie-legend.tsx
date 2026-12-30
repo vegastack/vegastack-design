@@ -1,4 +1,4 @@
-// @vegastack chart-pie-legend@0.231.8 sha256-CiFi/Y5jFCjDFqml5DIqpMlJevrrXTJkRBk1LYm0uNg=
+// @vegastack chart-pie-legend@0.234.0 sha256-fiMPhEdyc+YJWKhkKfD4fnAEAHCxFfh9h3Og8jRau/o=
 
 "use client";
 

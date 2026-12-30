@@ -1,4 +1,4 @@
-// @vegastack agent-question-form@0.231.8 sha256-RYA8dp4dC4utFuIVPd32kTRl7x/XmrSkKHwtmFf2nEQ=
+// @vegastack agent-question-form@0.234.0 sha256-eUVaprTSa4aT6Tumo9Odm8Cz8DdzWkrA7gruoF2LGxI=
 
 "use client";
 

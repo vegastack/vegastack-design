@@ -1,4 +1,4 @@
-// @vegastack tag-group@0.231.8 sha256-R5/bROuNVA62KSMLGUu2j9W+t1mdtzZSDeYXKi0V+zQ=
+// @vegastack tag-group@0.234.0 sha256-luiohxXcttkexvC7Ub9u4NAb4Bo+xmZqKA3+flsxzb8=
 
 "use client";
 

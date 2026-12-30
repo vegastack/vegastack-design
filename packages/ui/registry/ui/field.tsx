@@ -1,4 +1,4 @@
-// @vegastack field@0.231.8 sha256-wIvqzftPgzzgAt/KXHrQDR5tBjZTdjmU1HjWvvZTGXs=
+// @vegastack field@0.234.0 sha256-9+cB575znZk1CTOEHabLB73CM90aT2a2XgQ53xz9MXo=
 
 "use client";
 

@@ -1,4 +1,4 @@
-// @vegastack check-in-mic@0.231.8 sha256-rcfad9EXNzRYR2XLPt1yglroSQqKQq8kCmNBr6dGUtQ=
+// @vegastack check-in-mic@0.234.0 sha256-NFb6l45PzU8EykinsKPBO+4CS1D+SqvBUqr6NlRPFO8=
 
 "use client";
 
