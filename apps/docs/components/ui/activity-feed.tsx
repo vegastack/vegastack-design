@@ -1,4 +1,4 @@
-// @vegastack activity-feed@0.231.8 sha256-Hkt6XVK0jy6ap/oZ2TK2WMqypNEEae8ZlLAH99Gb0XE=
+// @vegastack activity-feed@0.231.8 sha256-aOkZs3vkdc4+CqrNY/pYX3TPO0PX1VXMPSCNJguZoNs=
 
 "use client";
 
@@ -485,7 +485,12 @@ export function ActivityFeed({
                     variant="ghost"
                     size="sm"
                     data-slot="activity-feed-filter"
-                    aria-label={`Show: ${FILTER_LABELS[filter]}, ${ORDER_LABELS[order].toLowerCase()}`}
+                    // Named by the choices it holds: "Show: All, oldest first", or "Order: Oldest first".
+                    aria-label={
+                      onFilterChange
+                        ? `Show: ${FILTER_LABELS[filter]}${onOrderChange ? `, ${ORDER_LABELS[order].toLowerCase()}` : ""}`
+                        : `Order: ${ORDER_LABELS[order]}`
+                    }
                     className="text-muted-foreground"
                   />
                 }

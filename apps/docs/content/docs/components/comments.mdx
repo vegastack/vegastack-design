@@ -398,12 +398,13 @@ latest and keeps the box at its foot; newest first is the reader's remembered ch
 Each person's row is a plain `CommentThread` (`variant="plain" density="compact" foldReplies
 time="clock"`): the 24px face, the name and the clock 8px apart on one 24px line, and the words,
 files, reactions and replies at the face's left edge, 6px under it, with no indent. People stand
-20px apart; the same person's next message within five minutes adds only its words, 4px down
-(`continuesThread` decides; the stream applies it). A change is one quiet `ActivityEvent` line: its
+20px apart; oldest first, the same person's next message within five minutes adds only its words,
+4px down (`continuesThread` decides; the stream applies it). A change is one quiet `ActivityEvent` line: its
 small icon in the faces' column, the words at the name's edge, "· Undo" where it can be undone,
 the clock at the right; changes stand 8px apart. A day label and New sit in the middle of a
-hairline, 28px above and 12px below; `newFrom` places New, which carries the day when it lands on a
-day's first entry ("New · Today"). A host that lays out its own list gets the same rows from
+hairline, 28px above and 12px below; `newFrom` names the first new entry (New still stands where
+the new ones begin when the filter hides that one), and oldest first New carries the day when it
+lands on a day's first entry ("New · Today"). A host that lays out its own list gets the same rows from
 `CommentThread` with those props inside `ActivityFeedItem`s.
 
 Point at a row, or move the focus into it, and **React**, **Reply** and **⋯** float at its right on a

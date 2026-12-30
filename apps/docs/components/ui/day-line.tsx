@@ -1,4 +1,4 @@
-// @vegastack day-line@0.226.0 sha256-Z0ZJqGMOIROPb9o/T9h3HpU1IOKHIuLtzdcBvTl4FLA=
+// @vegastack day-line@0.226.0 sha256-5o/dmM4tvLQuAt/Y+LRh6RwcipINFKV1I4rHyZ+AlWU=
 
 "use client";
 
@@ -146,29 +146,17 @@ function NewLine({
   className,
   ...props
 }: NewLineProps) {
-  return date !== undefined ? (
-    <NewLineWithDay
-      date={date}
-      time={time}
-      now={now}
+  // One element with and without the day, so a line that gains its day (once the reader's clock
+  // is known) stays the node a host observes.
+  const day = useDayLabel(date ?? 0, now);
+  return (
+    <NewLineBody
+      day={date === undefined ? undefined : time ? `${day} · ${time}` : day}
       label={label}
       className={className}
       {...props}
     />
-  ) : (
-    <NewLineBody label={label} className={className} {...props} />
   );
-}
-
-/** The day half of `NewLine`: only rendered with a date, so the zone hooks run only then. */
-function NewLineWithDay({
-  date,
-  time,
-  now,
-  ...props
-}: Omit<NewLineProps, "date"> & { date: DateInput; label: string }) {
-  const day = useDayLabel(date, now);
-  return <NewLineBody day={time ? `${day} · ${time}` : day} {...props} />;
 }
 
 function NewLineBody({

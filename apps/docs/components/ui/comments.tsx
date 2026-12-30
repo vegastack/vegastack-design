@@ -1,4 +1,4 @@
-// @vegastack comments@0.231.8 sha256-5H6uELleETATYMw75ohifOVzdFx19dKr2T8yqMFQi+4=
+// @vegastack comments@0.231.8 sha256-bdXmeNaCaeY1j8lcQX6ZgAeDv8qUzLKU4w0uOENmfuA=
 
 "use client";
 
@@ -554,7 +554,13 @@ export function CommentItem({
   const [deleting, setDeleting] = React.useState(false);
   // In use, waiting for an answer or saying what failed: a fold never takes it away.
   const holdReplies = React.useContext(HoldRepliesContext);
-  const inUse = editing || choosing !== null || deleting || error !== null;
+  // A comment on its way, or one that couldn't be sent, is in use too: it stays in sight.
+  const inUse =
+    editing ||
+    choosing !== null ||
+    deleting ||
+    error !== null ||
+    !!comment.sendState;
   React.useLayoutEffect(
     () => (inUse ? holdReplies?.() : undefined),
     [inUse, holdReplies],
@@ -918,16 +924,22 @@ export function CommentItem({
           : undefined)}
       >
         {rowActions}
+        {/* An Activity row's next message from the same person: its author for screen readers
+            only, with no name card, clock or marker to tab to. */}
+        {continued && !editing ? (
+          <span data-slot="comment-continued-author" className="sr-only">
+            {author.name}
+          </span>
+        ) : null}
         <div
           data-slot="comment-header"
           // Pinned to the first line: when the badge and time wrap under the name, the avatar and
           // the actions stay level with the name (C1), not centred on the two-line block. The avatar
           // (20px, an agent's face 24px) is centred in a box the height of the name's 24px line.
-          // An Activity row's next message from the same person keeps it for screen readers only.
           className={cn(
             "flex min-h-6 min-w-0 items-start",
             panel ? "gap-3" : "gap-2",
-            continued && !editing && "sr-only",
+            continued && !editing && "hidden",
             // One height with and without the ⋯, so every comment of a panel stands 56px apart.
             panel && "min-h-7",
           )}
@@ -1413,7 +1425,6 @@ export function CommentMedia({
             file={item.file}
             state={item.state ?? "done"}
             data-slot="comment-media-item"
-            aria-label={more ? `${item.name}, and ${rest} more` : undefined}
             className={cn(
               "max-w-full overflow-hidden rounded-block border-border bg-transparent p-0 has-[>a,>button]:hover:not-focus-visible:bg-none",
               tiles && "size-30 min-w-0",
@@ -1436,11 +1447,13 @@ export function CommentMedia({
             />
             {more ? (
               <span
-                aria-hidden
                 data-slot="comment-media-more"
                 className="pointer-events-none absolute inset-0 grid place-items-center bg-black/40 text-base font-medium text-white"
               >
-                +{rest}
+                <span aria-hidden>+{rest}</span>
+                <span className="sr-only">
+                  , and {rest} more {rest === 1 ? "photo" : "photos"}
+                </span>
               </span>
             ) : null}
             {busy ? (
@@ -2894,7 +2907,8 @@ export function CommentThread({
   }
   const folded = foldable && !unfolded;
   // A deleted first comment keeps its thread open for replies (the host's `onReply` decides).
-  const canReply = !collapsed && !folded && !!onReply;
+  // Nobody answers a comment the server doesn't have yet.
+  const canReply = !collapsed && !folded && !!onReply && !root.sendState;
   const compact = density === "compact";
   const panel = variant === "panel";
   const plain = variant === "plain" || panel;
@@ -2915,7 +2929,9 @@ export function CommentThread({
       !foldReplies ||
       !!composer?.defaultValue?.trim() ||
       !!linkedReply ||
-      thread.replies.some((reply) => reply.id === editingId),
+      thread.replies.some(
+        (reply) => reply.id === editingId || !!reply.sendState,
+      ),
   );
   const repliesOpen = repliesOpenProp ?? ownRepliesOpen;
   const changeReplies = (open: boolean) => {
@@ -4356,11 +4372,21 @@ export function CommentStream({
       .getElementById(`comment-${highlightedId}`)
       ?.scrollIntoView({ block: "center" });
   }, [highlightedId, loading]);
-  // Oldest first the New line stands before the first new entry; newest first, after it (between
-  // the new entries above and those read below).
-  const newAt =
-    newFrom === undefined ? -1 : shown.findIndex((e) => entryId(e) === newFrom);
-  const newBefore = order === "newest" ? (newAt >= 0 ? newAt + 1 : -1) : newAt;
+  // What is new: `newFrom` and everything after it, also when the filter hides `newFrom` itself.
+  // Oldest first the New line stands before the first new entry shown; newest first, between the
+  // new entries above and the first read one below.
+  const newStart =
+    newFrom === undefined ? -1 : kept.findIndex((e) => entryId(e) === newFrom);
+  const fresh = new Set(
+    newStart < 0 ? [] : kept.slice(newStart).map((e) => entryId(e)),
+  );
+  const isNew = (e: CommentStreamEntry) => fresh.has(entryId(e));
+  const newBefore =
+    fresh.size === 0
+      ? -1
+      : order === "newest"
+        ? shown.findIndex((e, i) => i > 0 && !isNew(e) && isNew(shown[i - 1]!))
+        : shown.findIndex(isNew);
   const earlier =
     !nothing && hasEarlier && onLoadEarlier ? (
       <LoadMore
@@ -4393,24 +4419,40 @@ export function CommentStream({
               const i = shown.indexOf(entry);
               const before = i > 0 ? shown[i - 1] : undefined;
               const date = entryDate(entry);
-              // One line parts a day or marks what is new; New on a day's first entry carries it.
+              // One line parts a day or marks what is new. Oldest first, New on a day's first
+              // entry carries that day; newest first the entry under New is a read one, so its
+              // day keeps its own line under New.
               const separator =
                 i >= 0 && i === newBefore ? (
-                  <NewLine
-                    date={dividers[i] ? date : undefined}
-                    now={now}
-                    className="mb-3"
-                  />
+                  order === "oldest" ? (
+                    <NewLine
+                      date={dividers[i] ? date : undefined}
+                      now={now}
+                      className="mb-3"
+                    />
+                  ) : (
+                    <>
+                      <NewLine now={now} className="mb-3" />
+                      {dividers[i] ? (
+                        <CommentDayDivider
+                          date={date}
+                          now={now}
+                          className="mt-7 mb-3"
+                        />
+                      ) : null}
+                    </>
+                  )
                 ) : i >= 0 && dividers[i] ? (
                   <CommentDayDivider date={date} now={now} className="mb-3" />
                 ) : null;
+              // Oldest first only: a later message joins the one above it, never the reverse.
               const continued =
                 !separator &&
+                order === "oldest" &&
                 entry.type === "comment" &&
                 before?.type === "comment" &&
-                (order === "oldest"
-                  ? continuesThread(before.thread, entry.thread)
-                  : false);
+                !before.working &&
+                continuesThread(before.thread, entry.thread);
               // 28px above a day or New line, 8px between changes, 4px for more of one person's
               // words, 20px between people.
               const gap =

@@ -1381,6 +1381,10 @@ test("a comment that couldn't be sent keeps its words, says Not sent, and Try ag
       density="compact"
       foldReplies
       onRetrySend={onRetrySend}
+      onReply={() => {}}
+      onEdit={() => {}}
+      onReactionToggle={() => {}}
+      onResolve={() => {}}
       thread={{
         id: "t1",
         root: { ...rootComment, sendState: "failed", canEdit: true },
