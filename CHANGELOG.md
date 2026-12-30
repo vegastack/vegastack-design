@@ -9,6 +9,22 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.231.3] — December 30, 2026
+
+<!-- assembled from 1 changeset: 2e78ec999020 -->
+
+### 🔧 Changed components
+
+- A filter field with one condition shows it as words, not a one-item menu
+
+  - `AddFilterMenu`'s value page head and `FilterPageHead` (a `FilterChip`'s or `FilterRow` chip's `editorHead`): with one item in `operators`, its words ("is") stand at the head's end as plain muted text, with no chevron and no stop for the keys, in the menu's 28px box so the head does not move. Two or more are the quiet menu, as before.
+  - `FilterBuilder`: a field with one operator shows it as muted words in the condition row's operator column, at the menu's height; on a phone its Condition row has no chevron and opens no page.
+    [`57cc800`](https://github.com/VegaStack/vegastack-design/commit/57cc800)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.231.2 → 0.231.3.
+
 ## [0.231.2] — December 30, 2026
 
 <!-- assembled from 1 changeset: f36850d9ed58 -->

@@ -1,5 +1,14 @@
 # @vegastack/ui
 
+## 0.231.3
+
+### Patch Changes
+
+- [#1363](https://github.com/vegastack/vegastack-design/pull/1363) [`57cc800`](https://github.com/vegastack/vegastack-design/commit/57cc80044606a6acca8ac19a6789a7fb1103b2e9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 A filter field with one condition shows it as words, not a one-item menu
+
+  - `AddFilterMenu`'s value page head and `FilterPageHead` (a `FilterChip`'s or `FilterRow` chip's `editorHead`): with one item in `operators`, its words ("is") stand at the head's end as plain muted text, with no chevron and no stop for the keys, in the menu's 28px box so the head does not move. Two or more are the quiet menu, as before.
+  - `FilterBuilder`: a field with one operator shows it as muted words in the condition row's operator column, at the menu's height; on a phone its Condition row has no chevron and opens no page.
+
 ## 0.231.2
 
 ### Patch Changes
