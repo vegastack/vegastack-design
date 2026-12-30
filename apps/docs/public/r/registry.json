@@ -28413,7 +28413,7 @@
         "whenToUse": "Two-factor sign-in, an email or phone check: digits someone copies from elsewhere.",
         "whenNotToUse": "A code with letters in it, such as a backup code (Input); a number someone chooses (NumberField).",
         "version": "0.234.0",
-        "integrity": "sha256-ba109G4mqxG9WLByFlJGq1OhWg5Qe8rvaOPclocz0s0="
+        "integrity": "sha256-t9jsnjUQi5RsaVi3YRztJvnTVT+2SZZuTtmyhit0cOU="
       }
     },
     {
@@ -28458,7 +28458,7 @@
         "whenToUse": "Signing in, a new password, two-factor setup, connecting an app, a link that stopped, an unsubscribe.",
         "whenNotToUse": "Any page inside the app (Shell), a page that is missing or closed there (Empty with its sketch).",
         "version": "0.234.0",
-        "integrity": "sha256-oL8CsmOdBi9DYESyN73hcc2ARKW6H0CvcSkVl0pxyh0="
+        "integrity": "sha256-P8FrR5q2z4oOas4CKZmhUDqSoy80n2FlKf1RzpfkZ/4="
       }
     },
     {

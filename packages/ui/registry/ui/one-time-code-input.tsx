@@ -1,4 +1,4 @@
-// @vegastack one-time-code-input@0.234.0 sha256-ba109G4mqxG9WLByFlJGq1OhWg5Qe8rvaOPclocz0s0=
+// @vegastack one-time-code-input@0.234.0 sha256-t9jsnjUQi5RsaVi3YRztJvnTVT+2SZZuTtmyhit0cOU=
 
 "use client";
 
@@ -136,7 +136,7 @@ export function OneTimeCodeInput({
             }}
             pattern={REGEXP_ONLY_DIGITS}
             pasteTransformer={digitsOf}
-            containerClassName={cn("w-full gap-3", className)}
+            containerClassName={cn("w-full gap-4.5", className)}
           >
             {groups.map((slots) => (
               <InputOTPGroup key={slots[0]} className="min-w-0 flex-1 gap-2">
@@ -145,7 +145,7 @@ export function OneTimeCodeInput({
                     key={index}
                     index={index}
                     aria-invalid={control["aria-invalid"]}
-                    className="size-auto h-13 min-w-0 flex-1 rounded-control border text-xl tabular-nums"
+                    className="size-auto h-13.5 min-w-0 flex-1 rounded-control border text-2xl font-medium tabular-nums"
                   />
                 ))}
               </InputOTPGroup>

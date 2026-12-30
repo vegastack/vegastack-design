@@ -1,4 +1,4 @@
-// @vegastack signed-out-frame@0.234.0 sha256-oL8CsmOdBi9DYESyN73hcc2ARKW6H0CvcSkVl0pxyh0=
+// @vegastack signed-out-frame@0.234.0 sha256-P8FrR5q2z4oOas4CKZmhUDqSoy80n2FlKf1RzpfkZ/4=
 
 "use client";
 
@@ -22,6 +22,10 @@ export interface SignedOutLineProps extends Omit<
    */
   status?: React.ReactNode;
 }
+
+/** The line's type: the display serif, a size up as the frame widens. */
+const TEXT =
+  "max-w-180 text-display-lg text-balance @5xl/frame:text-display-xl @7xl/frame:text-display-statement";
 
 /** The three hero colours, start to end. */
 const STROKE = "bg-linear-to-r from-hero-a via-hero-b to-hero-c";
@@ -58,6 +62,17 @@ export function SignedOutLine({
     };
   }, []);
   const arrived = status != null;
+  // The line it replaces fades where it stood while the new one comes in.
+  const key = typeof line === "string" ? line : undefined;
+  const [shown, setShown] = React.useState({ key, line });
+  const [leaving, setLeaving] = React.useState<{
+    key: string | undefined;
+    line: React.ReactNode;
+  }>();
+  if (shown.key !== key) {
+    setLeaving(shown);
+    setShown({ key, line });
+  }
   return (
     <div
       ref={mergedRef}
@@ -66,15 +81,25 @@ export function SignedOutLine({
       className={cn("flex flex-col", className)}
       {...props}
     >
-      {/* A new line arrives as the page changes, and the light starts again with it. Two elements:
-          each animation needs its own, or one `animation` would replace the other. */}
-      <div
-        key={typeof line === "string" ? line : undefined}
-        className="motion-enter-up"
-      >
-        <p className="max-w-180 text-display-lg text-pretty motion-light-pass @5xl/frame:text-display-xl @7xl/frame:text-display-statement">
-          {line}
-        </p>
+      <div className="grid items-end">
+        {leaving ? (
+          <div
+            key={`leaving:${leaving.key}`}
+            aria-hidden="true"
+            className="col-start-1 row-start-1 motion-fade-out"
+            onAnimationEnd={(event) => {
+              if (event.target === event.currentTarget) setLeaving(undefined);
+            }}
+          >
+            <p className={TEXT}>{leaving.line}</p>
+          </div>
+        ) : null}
+        {/* A new line arrives as the page changes, and the light starts again with it. Two
+            elements: each animation needs its own, or one `animation` would replace the other.
+            The greeting stands plain. */}
+        <div key={key} className="col-start-1 row-start-1 motion-enter-up">
+          <p className={cn(TEXT, !arrived && "motion-light-pass")}>{line}</p>
+        </div>
       </div>
       <div
         className={cn(

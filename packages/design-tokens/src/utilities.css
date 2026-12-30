@@ -1561,11 +1561,11 @@
   --_ink: currentColor;
   background-image: linear-gradient(
     100deg,
-    var(--_ink) 34%,
-    color-mix(in oklch, var(--color-hero-a) 70%, var(--_ink)) 44%,
+    var(--_ink) 38.7%,
+    color-mix(in oklch, var(--color-hero-a) 70%, var(--_ink)) 46%,
     color-mix(in oklch, var(--color-hero-b) 70%, var(--_ink)) 50%,
-    color-mix(in oklch, var(--color-hero-c) 70%, var(--_ink)) 56%,
-    var(--_ink) 66%
+    color-mix(in oklch, var(--color-hero-c) 70%, var(--_ink)) 54%,
+    var(--_ink) 61.3%
   );
   background-repeat: no-repeat;
   background-size: 300% 100%;
@@ -1576,8 +1576,8 @@
   /* The band reaches below the baseline: descenders keep their colour. */
   padding-block-end: 0.2em;
   margin-block-end: -0.2em;
-  animation: vs-light-pass var(--light-pass-period) var(--motion-ease-standard)
-    infinite;
+  /* An even pace: the band stays on the words for most of its pass. */
+  animation: vs-light-pass var(--light-pass-period) linear infinite;
 
   &:where([dir="rtl"], [dir="rtl"] *) {
     animation-direction: reverse;
@@ -1625,6 +1625,20 @@
   }
 }
 
+/* What leaves as the next takes its place (a signed-out page's line, its form after sign-in):
+ * it fades and stays faded. Reduced motion keeps the fade (base.css, MOT-5). */
+@keyframes vs-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@utility motion-fade-out {
+  animation: vs-fade-out var(--duration-draw-exit) var(--motion-ease-exit)
+    forwards;
+  pointer-events: none;
+}
+
 @utility motion-fill {
   inline-size: 90%;
   animation: vs-fill var(--light-pass) var(--motion-ease-enter) both;
@@ -1642,12 +1656,41 @@
     :is(
       [data-slot="input"],
       [data-slot="input-group"],
+      [data-slot="password-input"],
       [data-slot="input-otp-slot"]
     ) {
     --border: var(--control-boundary);
     --input-hover: var(--muted-foreground);
     @variant dark {
       --border: oklch(from var(--foreground) l c h / 0.44);
+      /* Solid: the dark page's aurora never shows through a field. */
+      &:not(input:read-only) {
+        background-color: color-mix(
+          in oklab,
+          var(--foreground) 4.5%,
+          var(--background)
+        );
+      }
+    }
+  }
+
+  /* The form's own sizes: 40px fields and action beside the line, the phone's 50 and 52 when the
+   * form stands under it. */
+  &
+    :is(
+      [data-slot="input"],
+      [data-slot="input-group"],
+      [data-slot="password-input"]
+    ) {
+    height: calc(var(--spacing) * 10);
+    @container frame (width < 64rem) {
+      height: calc(var(--spacing) * 12.5);
+    }
+  }
+  & [data-slot="button"][type="submit"] {
+    height: calc(var(--spacing) * 10);
+    @container frame (width < 64rem) {
+      height: calc(var(--spacing) * 13);
     }
   }
 
@@ -1656,6 +1699,7 @@
     :is(
       [data-slot="input"]:focus,
       [data-slot="input-group"]:has(input:focus),
+      [data-slot="password-input"]:has(input:focus),
       [data-slot="input-otp-slot"][data-active="true"]
     ):not([data-invalid] *, [aria-invalid="true"]) {
     background-image: linear-gradient(var(--state-focus), var(--state-focus));

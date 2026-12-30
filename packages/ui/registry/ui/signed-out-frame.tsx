@@ -1,4 +1,4 @@
-// @vegastack signed-out-frame@0.234.0 sha256-oL8CsmOdBi9DYESyN73hcc2ARKW6H0CvcSkVl0pxyh0=
+// @vegastack signed-out-frame@0.234.0 sha256-P8FrR5q2z4oOas4CKZmhUDqSoy80n2FlKf1RzpfkZ/4=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -103,7 +103,7 @@ export function SignedOutFrame({
       {/* In dark, a very faint aurora under the whole page; light stays plain. Decoration. */}
       <HeroSurface
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-1 hidden opacity-25 dark:block"
+        className="pointer-events-none absolute inset-0 -z-1 hidden opacity-15 dark:block"
       />
       {/* The grid inside the container: a container query never reads its own element. */}
       <div className="grid min-h-svh grid-cols-1 grid-rows-[auto_auto_1fr] ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] @5xl/frame:grid-cols-[minmax(0,1fr)_auto] @5xl/frame:grid-rows-[auto_1fr]">
