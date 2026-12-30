@@ -9,6 +9,21 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.231.1] — December 30, 2026
+
+<!-- assembled from 1 changeset: cb2b408e21c7 -->
+
+### 🔧 Changed components
+
+- A list toolbar's views folded on a phone sit on the same soft pill as every tab
+
+  - `ScopeTabs` in a `ListToolbar` below `sm`: the one menu of views is the current tab's soft pill with ▾ (`rounded-capsule`, `foreground` at 7%, 10% in dark), at the toolbar's 36px, instead of a filled `rounded-control` box. Its count stays beside its words.
+    [`3fb1d13`](https://github.com/VegaStack/vegastack-design/commit/3fb1d13)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.231.0 → 0.231.1.
+
 ## [0.231.0] — December 30, 2026
 
 <!-- assembled from 1 changeset: 5915da21646e -->

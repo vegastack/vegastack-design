@@ -1,5 +1,13 @@
 # @vegastack/ui
 
+## 0.231.1
+
+### Patch Changes
+
+- [#1361](https://github.com/vegastack/vegastack-design/pull/1361) [`3fb1d13`](https://github.com/vegastack/vegastack-design/commit/3fb1d13b0fa5f5397287568532060d7c6a081aef) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 A list toolbar's views folded on a phone sit on the same soft pill as every tab
+
+  - `ScopeTabs` in a `ListToolbar` below `sm`: the one menu of views is the current tab's soft pill with ▾ (`rounded-capsule`, `foreground` at 7%, 10% in dark), at the toolbar's 36px, instead of a filled `rounded-control` box. Its count stays beside its words.
+
 ## 0.231.0
 
 ### Minor Changes
