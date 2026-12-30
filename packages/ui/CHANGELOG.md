@@ -1,5 +1,14 @@
 # @vegastack/ui
 
+## 0.232.0
+
+### Minor Changes
+
+- [#1370](https://github.com/vegastack/vegastack-design/pull/1370) [`54b74b4`](https://github.com/vegastack/vegastack-design/commit/54b74b4a130e6e36ca0472d145695ca9b570cca7) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 Signed Out Frame: a quiet line at the foot of the column
+
+  - `SignedOutPanel` takes `foot`: one line at the bottom of the column, under everything the page asks for. How someone new gets in ("New here? Ask your admin for an invite."), whose account a step is for ("Signing in as priya@halo.in"), where to change it later. The frame's column now grows to the window's height so the line can stand at its bottom; a panel without one is unchanged.
+  - Record Changes: a focused line hides the dividers on either side, as a hovered one does.
+
 ## 0.231.8
 
 ### Patch Changes

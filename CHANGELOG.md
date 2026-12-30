@@ -9,6 +9,22 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.232.0] — December 30, 2026
+
+<!-- assembled from 1 changeset: 41da7fdeeb13 -->
+
+### 🧩 New components
+
+- Signed Out Frame: a quiet line at the foot of the column
+
+  - `SignedOutPanel` takes `foot`: one line at the bottom of the column, under everything the page asks for. How someone new gets in ("New here? Ask your admin for an invite."), whose account a step is for ("Signing in as priya@halo.in"), where to change it later. The frame's column now grows to the window's height so the line can stand at its bottom; a panel without one is unchanged.
+  - Record Changes: a focused line hides the dividers on either side, as a hovered one does.
+    [`54b74b4`](https://github.com/VegaStack/vegastack-design/commit/54b74b4)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.231.8 → 0.232.0.
+
 ## [0.231.8] — December 30, 2026
 
 <!-- assembled from 1 changeset: 57b08bd48d64 -->

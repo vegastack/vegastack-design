@@ -20080,8 +20080,8 @@
       "meta": {
         "whenToUse": "The tasks, deals, contacts or products an agent created or changed in a reply, with Undo.",
         "whenNotToUse": "One record shown as a card (Card), a link to a record in running text (RecordChip).",
-        "version": "0.231.8",
-        "integrity": "sha256-5rlOAn5fEqa44tzi2V2MkSJKmOKUuwVnHqGBmaKXVZc="
+        "version": "0.232.0",
+        "integrity": "sha256-WR1LVv/JWBEONQPfPTvVzzAOJpH424OCn9s4jTeXeIc="
       }
     },
     {
@@ -28452,8 +28452,8 @@
       "meta": {
         "whenToUse": "Signing in, a new password, two-factor setup, connecting an app, a link that stopped, an unsubscribe.",
         "whenNotToUse": "Any page inside the app (Shell), a page that is missing or closed there (Empty with its sketch).",
-        "version": "0.231.8",
-        "integrity": "sha256-KsU4rkKnrfSDIQIFlq43cE9Ovlei7BtE0MUOKzWr4Dc="
+        "version": "0.232.0",
+        "integrity": "sha256-/OeTPaEC6CI3FveM5ngQTuI9zRkAWTSw9NLLBLZF1xE="
       }
     },
     {
