@@ -1,4 +1,4 @@
-// @vegastack activity-feed@0.234.0 sha256-tDQ35Jeu0nqlhZh1IuoJD/6V5rKumSAIqeAFPuf/u9I=
+// @vegastack activity-feed@0.234.0 sha256-GGefcVpzund7Dus8bYilxRdHjgPIfXGcJfrolV/4ybE=
 
 "use client";
 
@@ -18,7 +18,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronRight,
-  ChevronUp,
+  ChevronsUpDown,
   CircleCheck,
   CirclePlay,
   CirclePlus,
@@ -80,10 +80,11 @@ import { Skeleton } from "@/components/ui/skeleton";
  *
  * - `ActivityFeed`: the section — a heading with its count and the All menu.
  * - `ActivityFeedItem`: one row of the list (an event, a group, a thread, a divider); J/K land on it.
- *   People stand 20px apart, changes 8px, a day or New line 28px above and 12px below.
+ *   People stand 24px apart, changes in a run 12px, a day or New line 36px above and 20px below.
  * - `ActivityEvent`: a change line — a small icon (or the actor's avatar) in the avatars' 24px
  *   column, the actor (with a person hover card), the words with `ActivityValue`s at the names'
- *   edge, "· Undo" where it can be undone, and the clock at the right.
+ *   edge, the clock right after them, and Undo where it can be undone.
+ * - `ActivityEventFold`: "3 more changes by Asha Rao and Scout", a run of changes folded to one line.
  * - `ActivityTypeLine`, `ActivityEmailPreview`, `ActivityTranscript`: the body of a logged call,
  *   meeting, visit or note, and of an email, under a person's row; `ActivityDecided`: what a linked
  *   recording decided, its moments as links; `ActivityWorkSummary`: an agent's one line of work.
@@ -561,7 +562,7 @@ export function ActivityFeed({
   );
 }
 
-/** `ActivityFeedList` — the feed's list (`<ol>`): changes sit 8px apart, people 20px. @example <ActivityFeedList>{items}</ActivityFeedList> */
+/** `ActivityFeedList` — the feed's list (`<ol>`): changes sit 12px apart, people 24px. @example <ActivityFeedList>{items}</ActivityFeedList> */
 export function ActivityFeedList({
   className,
   ...props
@@ -579,14 +580,14 @@ export function ActivityFeedList({
 /** Props for `ActivityFeedItem`. */
 export interface ActivityFeedItemProps extends React.ComponentPropsWithRef<"li"> {
   /**
-   * What the row holds — its spacing follows: `event` (change) lines sit 8px apart, a `thread`
-   * (a person's row) 20px from anything else, and a `divider` (a day or New line) 28px above and
-   * 12px below.
+   * What the row holds — its spacing follows: `event` (change) lines sit 12px apart, a `thread`
+   * (a person's row) 24px from anything else, and a `divider` (a day or New line) 36px above and
+   * 20px below.
    * @default "event"
    */
   kind?: "event" | "thread" | "divider";
   /**
-   * A `thread` that is more of the one above (`continuesThread`): 4px under it. @default false
+   * A `thread` that is more of the one above (`continuesThread`): 6px under it. @default false
    */
   continued?: boolean;
 }
@@ -611,15 +612,16 @@ export function ActivityFeedItem({
       data-continued={continued ? "" : undefined}
       className={cn(
         "min-w-0 scroll-mt-24 rounded-item transition-colors data-focused:bg-state-selected",
-        // Changes 8px apart (4 + 4); a person's row 20px from anything (10 + 10, 16 + 4 after a
-        // change); a day or New line 28px above (18 + 10, 24 + 4) and 12px below (2 + 10, 2 + 6 + 4).
+        // Changes 12px apart (6 + 6); a person's row 24px from anything (12 + 12, 6 + 18 after a
+        // change, 12 + 12 before one); a day or New line 36px above (12 + 24, 6 + 30) and 20px
+        // below (8 + 12, 8 + 6 + 6).
         kind === "event"
-          ? "py-1 [[data-kind=thread]+&]:-mt-1.5"
+          ? "py-1.5 [[data-kind=thread]+&]:pt-3"
           : kind === "thread"
             ? continued
-              ? "-mt-1.5 pt-0 pb-2.5"
-              : "py-2.5 [[data-kind=event]+&]:pt-4"
-            : "pt-4.5 pb-0.5 [[data-kind=event]+&]:pt-6 [&+[data-kind=event]]:mt-1.5",
+              ? "-mt-1.5 pt-0 pb-3"
+              : "py-3 [[data-kind=event]+&]:pt-4.5"
+            : "pt-6 pb-2 [[data-kind=event]+&]:pt-7.5 [&+[data-kind=event]]:mt-1.5",
         className,
       )}
       {...props}
@@ -850,9 +852,9 @@ export interface ActivityEventProps {
 
 /**
  * `ActivityEvent` — one change, one quiet line: the icon (or the actor's avatar) in the avatars'
- * 24px column, then "Actor did something · Undo" in muted 14px words at the names' edge, 8px from
- * the icon, and the time at the line's end. The actor opens a person hover card, and the actor's
- * `badge` ("Inactive") follows the name; the time shows the exact date on hover.
+ * 24px column, then "Actor did something" in muted 13px words at the names' edge, 8px from the
+ * icon, the time 6px after the words and Undo 10px after it. The actor opens a person hover card,
+ * and the actor's `badge` ("Inactive") follows the name; the time shows the exact date on hover.
  *
  * @example
  * <ActivityEvent actor={priya} icon={<StatusIcon group="completed" size="xs" />} date={at}>
@@ -879,16 +881,16 @@ export function ActivityEvent({
       data-slot="activity-event"
       data-activity-id={id}
       data-agent={agent ? "" : undefined}
-      // The icon in the avatars' 24px column, the words at the names' edge, the time at the end.
+      // The icon in the avatars' 24px column, the words at the names' edge, the time after them.
       className={cn(
-        "group/activity-event flex min-h-7 min-w-0 items-start gap-2 break-words",
+        "group/activity-event flex min-h-5 min-w-0 items-start gap-2 break-words",
         className,
       )}
     >
       <span
         aria-hidden
         data-slot="activity-event-icon"
-        className="flex h-7 w-6 shrink-0 items-center justify-center"
+        className="flex h-5 w-6 shrink-0 items-center justify-center"
       >
         {icon === "avatar" && who ? (
           <PersonAvatar person={who} className="data-[size=sm]:size-5" />
@@ -898,7 +900,7 @@ export function ActivityEvent({
           <span className="size-1.5 rounded-full bg-muted-foreground/50" />
         )}
       </span>
-      <p className="min-w-0 flex-1 py-1.25 text-small/4.5 text-muted-foreground">
+      <p className="min-w-0 flex-1 text-small/5 text-muted-foreground">
         {actor === undefined ? null : who ? (
           <PersonName person={who} className="font-medium text-foreground" />
         ) : (
@@ -913,43 +915,41 @@ export function ActivityEvent({
         {/* Agent-first: "Claude Code for Manoj changed …" — its face says it is an agent, so
             the line carries no label. */}
         {children}
-        <EventAction>{action}</EventAction>
+        {/* Right after the words, 6px on, with no break before it: it wraps with the last word and
+            Undo. The exact date shows on hover. */}
+        <span className="whitespace-nowrap">
+          <span
+            data-slot="activity-event-time"
+            // Its 24px target overhangs the 20px line.
+            className="ms-1.5 inline-flex align-baseline text-xs text-muted-foreground tabular-nums *:-my-0.5"
+          >
+            {time === "clock" ? (
+              <DateTime
+                date={date}
+                variant="time"
+                options={now !== undefined ? { now } : undefined}
+              />
+            ) : (
+              <RelativeTime date={date} now={now} />
+            )}
+          </span>
+          <EventAction>{action}</EventAction>
+        </span>
       </p>
-      {/* Its 24px target sits in the 28px line; the exact date shows on hover. */}
-      <span
-        data-slot="activity-event-time"
-        className="flex h-7 shrink-0 items-center text-xs text-muted-foreground tabular-nums"
-      >
-        {time === "clock" ? (
-          <DateTime
-            date={date}
-            variant="time"
-            options={now !== undefined ? { now } : undefined}
-          />
-        ) : (
-          <RelativeTime date={date} now={now} />
-        )}
-      </span>
     </div>
   );
 }
 
-/**
- * An event's action, after its words: "· Undo" in the link ink, at rest too. The dot travels with
- * it, so a wrapped line never ends on the dot.
- */
+/** An event's action, 10px after its time: "Undo" in the link ink, at rest too. */
 function EventAction({ children }: { children: React.ReactNode }) {
   if (children == null || children === false) return null;
   return (
-    <>
-      {"\u00a0"}
-      <span data-slot="activity-event-action" className="whitespace-nowrap">
-        <span aria-hidden>·</span>{" "}
-        <span className="*:-my-1 *:h-6 *:px-0 *:text-small *:font-medium *:text-link *:hover:text-link-hover">
-          {children}
-        </span>
-      </span>
-    </>
+    <span
+      data-slot="activity-event-action"
+      className="ms-2.5 whitespace-nowrap *:-my-1 *:h-6 *:px-0 *:text-small *:font-medium *:text-link *:hover:text-link-hover"
+    >
+      {children}
+    </span>
   );
 }
 
@@ -1230,30 +1230,89 @@ export function ActivityEventGroup({
     <div
       data-slot="activity-event-group"
       data-open={open ? "" : undefined}
-      className={cn("flex min-w-0 flex-col gap-1", className)}
+      className={cn("flex min-w-0 flex-col gap-3", className)}
     >
       {shown}
       {hidden > 0 ? (
-        <Button
-          variant="ghost"
-          size="xs"
-          aria-expanded={open}
-          data-slot="activity-event-group-toggle"
-          onClick={() => setOpen((o) => !o)}
-          // Under the words: the 24px icon column + 8px.
-          className="ms-8 self-start px-1 text-small font-normal text-muted-foreground hover:text-foreground"
-        >
-          {open ? (
-            <ChevronUp aria-hidden className="size-3.5" />
-          ) : (
-            <ChevronDown aria-hidden className="size-3.5" />
-          )}
-          {open
-            ? "Show less"
-            : `${hidden} more ${hidden === 1 ? "change" : "changes"}`}
-        </Button>
+        <ActivityEventFold
+          count={hidden}
+          more
+          open={open}
+          onToggle={() => setOpen((o) => !o)}
+        />
       ) : null}
     </div>
+  );
+}
+
+/** "Asha Rao", "Asha Rao and Scout", "Asha Rao, Scout and 2 others". */
+function peopleList(people: readonly (Person | null | undefined)[]) {
+  const names = [
+    ...new Set(people.flatMap((person) => (person ? [person.name] : []))),
+  ];
+  if (names.length <= 2) return names.join(" and ");
+  const rest = names.length - 2;
+  return `${names[0]}, ${names[1]} and ${rest} ${rest === 1 ? "other" : "others"}`;
+}
+
+/** Props for `ActivityEventFold`. */
+export interface ActivityEventFoldProps {
+  /** How many changes it holds. */
+  count: number;
+  /** Who made them, in order; repeats and the system (`null`) drop out of the words. @default [] */
+  people?: readonly (Person | null | undefined)[];
+  /** Some of the run shows around it: "3 more changes". @default false */
+  more?: boolean;
+  /** The changes are shown: it reads "Show fewer changes". @default false */
+  open?: boolean;
+  /** Show or fold the changes. */
+  onToggle: () => void;
+  /** Classes for the line. @default undefined */
+  className?: string;
+}
+
+/**
+ * `ActivityEventFold` — a run of changes folded to one quiet line, in a change's place: the
+ * up-down chevrons in the icon column and "3 more changes by Asha Rao and Scout" (`more`, the run
+ * showing around it) or "4 changes by Vikram Nair" (all of it) at the names' edge. A press shows
+ * them; `open`, it reads "Show fewer changes" and folds them again.
+ *
+ * @example
+ * <ActivityEventFold count={3} more people={[asha, scout]} onToggle={() => setOpen(true)} />
+ */
+export function ActivityEventFold({
+  count,
+  people = [],
+  more = false,
+  open = false,
+  onToggle,
+  className,
+}: ActivityEventFoldProps) {
+  const by = peopleList(people);
+  const label = open
+    ? "Show fewer changes"
+    : `${count}${more ? " more" : ""} ${count === 1 ? "change" : "changes"}${by ? ` by ${by}` : ""}`;
+  return (
+    <Button
+      variant="ghost"
+      size="xs"
+      aria-expanded={open}
+      data-slot="activity-event-fold"
+      onClick={onToggle}
+      // Its 28px target sits in the 20px line: the padding overhangs every side.
+      className={cn(
+        "-mx-1 -my-1 h-auto min-h-7 max-w-[calc(100%+0.5rem)] items-start justify-start gap-2 self-start px-1 py-1 text-small/5 font-medium whitespace-normal text-muted-foreground hover:text-foreground",
+        className,
+      )}
+    >
+      <span
+        aria-hidden
+        className="flex h-5 w-6 shrink-0 items-center justify-center"
+      >
+        <ChevronsUpDown className="size-3.5" />
+      </span>
+      <span className="min-w-0 text-start">{label}</span>
+    </Button>
   );
 }
 
@@ -1599,7 +1658,7 @@ export function ActivityWorkSummary({
  * yet" and one line of what shows here. The box stays under it.
  *
  * @example
- * <ActivityFeedEmpty description="Comments and changes on this task show up here. Type @ to bring someone in." />
+ * <ActivityFeedEmpty description="Comments and changes on this task show up here." />
  */
 export function ActivityFeedEmpty({
   title = "No activity yet",
@@ -1620,8 +1679,8 @@ export function ActivityFeedEmpty({
       art={
         <MessagesSquare
           aria-hidden
-          strokeWidth={1.5}
-          className="size-6 text-muted-foreground"
+          strokeWidth={1.4}
+          className="size-7 text-muted-foreground"
         />
       }
       title={title}
@@ -1662,7 +1721,7 @@ export function ActivityFeedError({
         className,
       )}
     >
-      <p className="text-chat font-medium text-foreground">{title}</p>
+      <p className="text-sm font-medium text-foreground">{title}</p>
       {onRetry ? (
         <Button
           variant="outline"
@@ -1698,7 +1757,7 @@ export function ActivityFeedNotice({
     <p
       data-slot="activity-feed-notice"
       className={cn(
-        "px-4 py-2 text-center text-sm text-balance text-muted-foreground",
+        "px-4 py-2 text-center text-small text-balance text-muted-foreground",
         className,
       )}
     >
@@ -2166,9 +2225,9 @@ export function useActivityFeedKeyboard({
  * ----------------------------------------------------------------------------------------------*/
 
 /**
- * `ActivityFeedSkeleton` — the feed while it loads, in its rows' shapes: per row the face and the
- * name on one 24px line and a line of words under it at the face's edge, 20px apart. Hidden from
- * assistive technology.
+ * `ActivityFeedSkeleton` — the feed while it loads, in its rows' shapes: per row the face, the name
+ * and the clock on one 24px line, and two lines of words under it at the face's edge, 12px and
+ * 10px down; rows 24px apart. Hidden from assistive technology.
  *
  * @example <ActivityFeedSkeleton />
  */
@@ -2178,22 +2237,24 @@ export function ActivityFeedSkeleton({
   /** How many rows. @default 3 */
   rows?: number;
 }) {
-  const widths = ["w-3/5", "w-1/2", "w-2/5"];
+  const names = ["w-24", "w-30", "w-21"];
+  const first = ["w-7/8", "w-4/5", "w-11/12"];
+  const second = ["w-3/5", "w-2/5", "w-2/3"];
   return (
     <div
       aria-hidden
       data-slot="activity-feed-skeleton"
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-6"
     >
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex flex-col gap-1.5">
+        <div key={i} className="flex flex-col">
           <div className="flex h-6 items-center gap-2">
             <Skeleton className="size-6 shrink-0 rounded-full" />
-            <Skeleton className="h-3 w-28" />
+            <Skeleton className={cn("h-2.5", names[i % 3])} />
+            <Skeleton className="h-2 w-11 opacity-70" />
           </div>
-          <div className="flex h-6 items-center">
-            <Skeleton className={cn("h-3", widths[i % widths.length])} />
-          </div>
+          <Skeleton className={cn("mt-3 h-2.5", first[i % 3])} />
+          <Skeleton className={cn("mt-2.5 h-2.5", second[i % 3])} />
         </div>
       ))}
     </div>

@@ -352,7 +352,7 @@ function TaskHistory({
       ) : empty ? (
         // Nothing to filter or order: what shows here, and the composer as the starter (R4).
         <>
-          <ActivityFeedEmpty description="Comments and changes on this task show up here. Type @ to bring someone in." />
+          <ActivityFeedEmpty description="Comments and changes on this task show up here." />
           {composer}
         </>
       ) : loading ? (

@@ -97,19 +97,19 @@ first, with the box at the foot; newest first is the reader's own choice in the 
 the host remembers for them. The same menu holds what shows: All, Comments or Changes.
 
 One thread draws every row: a person's row is a plain `CommentThread` (`variant="plain"`) — the
-24px face, the name and the clock 8px apart on one line, the words at the face's left edge 6px under
-it — and a change is one quiet `ActivityEvent` line. People stand 20px apart and changes 8px; a
-person's next message within five minutes adds only its words, 4px down (`ActivityFeedItem`
-`continued`, from `continuesThread`). Each change leads with its node in the faces' 24px column —
+24px face, the name and the clock 8px apart on one line ending in a quiet Reply, the words at the
+face's left edge 6px under it — and a change is one quiet `ActivityEvent` line. People, agents and
+changes stand 24px apart and changes in a run 12px; a person's next message within five minutes adds
+only its words, 6px down (`ActivityFeedItem` `continued`, from `continuesThread`). Each change leads with its node in the faces' 24px column —
 an `ActivityKindIcon`, the new value's `StatusIcon` or `PriorityIcon`, or the actor's avatar
 (`icon="avatar"`) — then the actor, whose name opens their person hover card, the sentence with
-its `ActivityValue`s at the names' edge, "· Undo" where it can be undone, and the time at the
-line's end. A field's own
+its `ActivityValue`s at the names' edge in 13px, the time 6px after the words and Undo 10px after
+the time where it can be undone. A field's own
 display inside an `ActivityValue` (a status chip, a number a cell right-aligns) reads inline, at its
 own width, so "Quote value to ₹5,88,000.00" stays one phrase.
 
 Put `CommentDayDivider` (from `comments`) between items on different days — the day in the
-middle of a hairline, 28px under the row above and 12px over the next — and one
+middle of a hairline, 36px under the row above and 20px over the next — and one
 `ActivityUnreadDivider` before the first item the viewer hasn't seen: "New" in the accent ink, and
 "New · Today" in that day's label's place when you give it the `date`. Its `onVisible` fires once,
 when the line is half on screen. The host chooses whether observing that line acknowledges anything.
@@ -189,7 +189,10 @@ default) of the run's first, ended by any `isBreak` item (a comment) or the host
 different changes reads "made 3 changes" (or `summarizeRun`'s words), a disclosure that lists them
 under the line. Agents' bursts read as one line this way.
 
-An event's `action` ("Undo") stands after its words as "· Undo" in the link ink, at rest too. The group's own `action` is for a line of several changes at once; in an opened run each
+An event's `action` ("Undo") stands 10px after its time in the link ink, at rest too. The
+`children` form folds its rows to the first `visible` with one `ActivityEventFold` line, "2 more
+changes", which a press opens; `ActivityEventFold` alone is the line a `CommentStream` folds a long
+run of changes to ("3 more changes by Asha Rao and Scout"). The group's own `action` is for a line of several changes at once; in an opened run each
 change shows its own.
 
 ```tsx
