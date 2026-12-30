@@ -1,4 +1,4 @@
-// @vegastack signed-out-frame@0.232.0 sha256-lp94A5sIRXvYXOrUMBmx+7YUKFBoEOOrJUL1h8rZNrI=
+// @vegastack signed-out-frame@0.232.0 sha256-XITUmZFEDpfbMb3Nix4xoR4hjh+P2T56LOWOIyUM2DM=
 
 "use client";
 
@@ -67,15 +67,15 @@ export function SignedOutLine({
       {/* A new line arrives as the page changes; the light starts again with it. */}
       <p
         key={typeof line === "string" ? line : undefined}
-        className="max-w-180 motion-enter-up text-display-lg text-pretty motion-light-pass lg:text-display-xl xl:text-display-statement"
+        className="max-w-180 motion-enter-up text-display-lg text-pretty motion-light-pass @5xl/frame:text-display-xl @7xl/frame:text-display-statement"
       >
         {line}
       </p>
       <div
         className={cn(
-          "relative mt-5.5 h-0.5 w-30 rounded-full transition-[width] duration-draw ease-emphasized lg:mt-9 lg:w-50",
+          "relative mt-5.5 h-0.5 w-30 rounded-full transition-[width] duration-draw ease-emphasized @5xl/frame:mt-9 @5xl/frame:w-50",
           STROKE,
-          arrived && "w-full lg:w-140",
+          arrived && "w-full @5xl/frame:w-140",
         )}
       >
         <div

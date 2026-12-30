@@ -95,7 +95,7 @@ export function SignedOutFrame({
       data-slot="signed-out-frame"
       data-layout="line"
       className={cn(
-        "group/frame relative isolate grid min-h-svh w-full grid-cols-1 grid-rows-[auto_auto_1fr] bg-background ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] text-foreground lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_1fr]",
+        "group/frame @container/frame relative isolate grid min-h-svh w-full grid-cols-1 grid-rows-[auto_auto_1fr] bg-background ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] text-foreground @5xl/frame:grid-cols-[minmax(0,1fr)_auto] @5xl/frame:grid-rows-[auto_1fr]",
         className,
       )}
       {...props}
@@ -107,22 +107,22 @@ export function SignedOutFrame({
       />
       <header
         data-slot="signed-out-lockup"
-        className="col-start-1 row-start-1 self-start px-6 pt-[max(--spacing(6),env(safe-area-inset-top))] sm:px-8 sm:pt-8 lg:px-18 lg:pt-13"
+        className="col-start-1 row-start-1 self-start px-6 pt-[max(--spacing(6),env(safe-area-inset-top))] @xl/frame:px-8 @xl/frame:pt-8 @5xl/frame:px-18 @5xl/frame:pt-13"
       >
         <div className="flex h-7 items-center">{lockup}</div>
       </header>
       {/* Decoration: the panel's title says the page's task. */}
       <div
         aria-hidden="true"
-        className="col-start-1 row-start-2 px-6 pt-10 sm:px-8 lg:self-end lg:px-18 lg:pt-12 lg:pb-26"
+        className="col-start-1 row-start-2 px-6 pt-10 @xl/frame:px-8 @5xl/frame:self-end @5xl/frame:px-18 @5xl/frame:pt-12 @5xl/frame:pb-26"
       >
         {line}
       </div>
       <main
         data-slot="signed-out-main"
-        className="signed-out-fields col-start-1 row-start-3 flex flex-col px-6 pt-14 pb-[max(--spacing(10),env(safe-area-inset-bottom))] sm:px-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:justify-center lg:py-16 lg:ps-12 lg:pe-[max(--spacing(12),min(8vw,--spacing(30)))]"
+        className="signed-out-fields col-start-1 row-start-3 flex flex-col px-6 pt-14 pb-[max(--spacing(10),env(safe-area-inset-bottom))] @xl/frame:px-8 @5xl/frame:col-start-2 @5xl/frame:row-span-2 @5xl/frame:row-start-1 @5xl/frame:justify-center @5xl/frame:py-16 @5xl/frame:ps-12 @5xl/frame:pe-[max(--spacing(12),min(8cqi,--spacing(30)))]"
       >
-        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col lg:w-90 lg:flex-none">
+        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col @5xl/frame:w-90 @5xl/frame:flex-none">
           {children}
         </div>
       </main>
@@ -265,7 +265,7 @@ const PANEL = "flex w-full flex-col gap-6";
  * line takes the rest. Beside the page's line it stands under the form.
  */
 const FOOT =
-  "mt-auto text-sm/6 text-pretty wrap-anywhere text-muted-foreground group-data-[layout=line]/frame:lg:mt-1";
+  "mt-auto text-sm/6 text-pretty wrap-anywhere text-muted-foreground @5xl/frame:mt-1";
 /** One title style on every page out here, a welcome included; the moment's line is the serif. */
 const TITLE = "text-page-title leading-9 wrap-anywhere outline-none";
 const LEAD = "-mb-3 flex min-h-8 items-end text-sm text-muted-foreground";
@@ -296,7 +296,7 @@ export function SignedOutPanel({
       aria-labelledby={titleId}
       className={cn(
         PANEL,
-        foot != null && "flex-1 group-data-[layout=line]/frame:lg:flex-none",
+        foot != null && "flex-1 @5xl/frame:flex-none",
         step && "motion-enter-up [--motion-travel:2]",
         className,
       )}
