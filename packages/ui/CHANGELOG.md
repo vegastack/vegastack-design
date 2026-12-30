@@ -1,5 +1,13 @@
 # @vegastack/ui
 
+## 0.231.4
+
+### Patch Changes
+
+- [#1364](https://github.com/vegastack/vegastack-design/pull/1364) [`f98ffb6`](https://github.com/vegastack/vegastack-design/commit/f98ffb6dd3e9f833a591552441c164c64e980dac) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 List toolbar: on a phone, a search beside inline tabs keeps the whole row while it holds a query
+
+  - `ListToolbar` with `tabsPlacement="inline"` below `sm`: a field that holds a query covers the row and the tools stay away. When the focus left (a file opened from the results, a tap on a row), the field fell to two fifths of the row, alone with the tools still hidden. It now keeps the whole row until it's cleared or closed. From `sm` up nothing changes: a query left in a narrow row still takes two fifths, with the views beside it.
+
 ## 0.231.3
 
 ### Patch Changes
