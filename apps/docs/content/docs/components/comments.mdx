@@ -179,6 +179,12 @@ The add-reaction button sits in the hover actions and stays visible on touch scr
   file="components/preview/comments.tsx"
 />
 
+At rest the box is one line: + in its soft circle at the left, the placeholder, and the mic at the
+right when the host gives one (`mic`, handed the composer's handle so the dictated words land in
+the text). Once there are words or files the round Send takes the mic's place, and the mic comes
+back when the box is empty again; while someone speaks both stay. A labelled Send
+(`submitVariant="text"`) keeps the mic beside it.
+
 `hint` adds a quiet line under the box — what the draft will do ("@Asha can't see this page
 yet"); a failed send is `error`, not a hint. A trailing lone "@" — a mention started and then
 left — is dropped as a comment, reply or edit posts, so "Thanks @" sends "Thanks".
@@ -397,7 +403,12 @@ latest and keeps the box at its foot; newest first is the reader's remembered ch
 
 Each person's row is a plain `CommentThread` (`variant="plain" density="compact" foldReplies
 time="clock"`): the 24px face, the name and the clock 8px apart on one 24px line, and the words,
-files, reactions and replies at the face's left edge, 6px under it, with no indent. People stand
+files, reactions and replies at the face's left edge, 6px under it, with no indent. A face is two
+letters, semibold in its hue's ink on the soft tint; an agent's is its own face on a soft square in
+the agents' tint, with **Agent** beside the name. In the words a person or an agent reads "@Name" in
+blue, with no face (the name line shows the faces). Files are 44px chips (`FileCard size="chip"`), and a
+visit's photos (`CommentMedia max`) are one line of equal tiles up to 120px, shrinking together in a
+narrow column, the last saying "+N" and named for all it opens. People stand
 20px apart; oldest first, the same person's next message within five minutes adds only its words,
 4px down (`continuesThread` decides; the stream applies it). A change is one quiet `ActivityEvent` line: its
 small icon in the faces' column, the words at the name's edge, "· Undo" where it can be undone,

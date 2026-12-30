@@ -8,3 +8,6 @@
 - `FileCard size="chip"`: a file under a comment's or an email's words. It is 44px, with a 28px tile in the file's type colour (PDF red, sheet green, a page blue) and the name over its size in 13px muted text. It is as wide as the name and stops at 240px. It opens the viewer, which has Download, so it draws no ⋯.
 - `Attachment label`: the open button's name, when the file's name alone doesn't say all the tile opens (a "+2" photo tile).
 - `Reactions`: your own reaction is ringed in the link blue on its soft tint (the accent's ink once a workspace picks one), and Add reaction is a soft round disc after the pills, 6px from them.
+- `CommentThread` rows (`variant="plain"`): a face is two letters, semibold in the hue's ink on the soft tint with no ring; an agent's is its own face on a soft square in the agents' tint; the words name people as "@Name".
+- `CommentMedia max`: the tiles share one line, each up to 120px, and shrink together to fit a 390px column; the "+N" tile is named for all it opens ("Open Clubhouse photo 3, and 2 more photos").
+- `CommentComposer mic`: the host's mic, at the box's right while it is empty; the round Send takes its place once there are words or files.
