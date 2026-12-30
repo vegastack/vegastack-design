@@ -62,7 +62,7 @@
         "whenToUse": "A floating bar of contextual actions tied to transient state — N selected, unsaved changes, a batch operation in flight. The host owns the state; the bar shows status and actions.",
         "whenNotToUse": "Transient outcome notifications (toast), page-level primary actions (PageHeader), or owning selection — the host's list keeps selectedIds.",
         "version": "0.226.0",
-        "integrity": "sha256-CaeqcsQTKlIMF4H2L24ElmFkGOFZD30JupyGVkKlWvs="
+        "integrity": "sha256-GrtaIt3qDjUdSAX3AjA7lo96RxPIm2M8gf3WdMF51EI="
       }
     },
     {
@@ -165,7 +165,7 @@
         "whenToUse": "The review step before a change that touches many records: an edited family, a generate run, a bulk edit, a restore.",
         "whenNotToUse": "An agent's proposed tasks in a thread (ReviewBlock), two versions of a text (DiffView), or a plain yes or no (ConfirmDialog).",
         "version": "0.226.0",
-        "integrity": "sha256-Lc3wmob8RUnLc4C2b4EufPKspPs6mZBK/XtuSK7THjA="
+        "integrity": "sha256-oQ/Vv4eBRM4QEHEIEcMFNNCDdQwPTnpOVhwHxarwz88="
       }
     },
     {
@@ -543,7 +543,7 @@
         "whenToUse": "A record page (a task, a meeting, a page, a company): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
         "version": "0.226.0",
-        "integrity": "sha256-8vZ15VfO3XMlQ/UxcATn769Vf385Ikm8sOYZntUPCzg="
+        "integrity": "sha256-RUl92s1wSqzECLlXjUzTOvZju3ZlZ0ycf9IYQM+dSro="
       }
     },
     {
@@ -17874,7 +17874,7 @@
         "whenToUse": "Opening stored files full screen from attachment tiles, a product's files or a gallery — images to zoom, PDFs to read, video and audio to play, text, CSV and Markdown to read, Word, PowerPoint and Excel files as they were made (through the host's viewing copy), anything else as a card (or the app's own parsed preview through loadPreview).",
         "whenNotToUse": "An inline player on a page (VideoPlayer, AudioPlayer), or a general-purpose modal (Dialog).",
         "version": "0.226.0",
-        "integrity": "sha256-BuQfVLzSTgABEvN1KA/TcQyNPYM2GXVYTa5g42+3pd8="
+        "integrity": "sha256-Ezzs60NqByFmI2jUkO9f5P7NVHFRBtsT93/9olAQR0U="
       }
     },
     {
@@ -18956,7 +18956,7 @@
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Drawer, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
         "version": "0.226.0",
-        "integrity": "sha256-JB+aCwbnIwlG+XmmxiPS8T+haku+RRFbioHgxpl3o9A="
+        "integrity": "sha256-IFvqceIC+JzWY1a0Crgm5daSdAeozGtMCVe5xFVKmSs="
       }
     },
     {
@@ -19427,7 +19427,7 @@
         "whenToUse": "Linking, relating, attaching or inserting records of several kinds: a relation field, a mention target, a block source, a Link to… dialog, an Add from… dialog that browses folders.",
         "whenNotToUse": "A fixed option list (Select, with search when it is long), people (PeoplePicker) or a place to move something (DestinationPicker).",
         "version": "0.226.0",
-        "integrity": "sha256-3Zjgl+syyafB/SgekpsjhH95Jisr7H2GuSA+2kTaVbQ="
+        "integrity": "sha256-yt7A7YtKcBQ6/FRH54x5onBm5gA6pYSWdCRLurohsEw="
       }
     },
     {
@@ -21565,7 +21565,7 @@
         "whenToUse": "Organize related content into peer sections the user switches between in place; a count after a trigger's label is an aria-hidden tabular number plus an sr-only suffix, so it reads as part of the tab's name. A line list scrolls sideways inside itself when the tabs outnumber the width; orientation=\"vertical\" suits a stable column of settings sections. For tabs that are separate pages, draw a nav of links from tabsListVariants and tabsTriggerVariants with aria-current=\"page\" (route tabs).",
         "whenNotToUse": "Sequential multi-step flows (stepper), single-select form input (radio/select), sections that must be visible at once, or page-level navigation rendered as a tablist — route tabs are links, not tabs.",
         "version": "0.226.0",
-        "integrity": "sha256-rp1J04hTC2DDZsBV5iYiO0XUOK6Vi7lmkRUUMqvfFKc="
+        "integrity": "sha256-bD/N7Xnnu8W9YepMdfb/fKp59usgCqcFlKtYhzm1fLA="
       }
     },
     {
@@ -24277,7 +24277,7 @@
         "whenToUse": "Share a record, page or meeting with people and teams, set its space access and publish it to the web — canManage gates access changes and canPublish the Publish tab.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
         "version": "0.226.0",
-        "integrity": "sha256-1047TGZHAQKo61C2lDThg783r5KloTced/ot0agpmcc="
+        "integrity": "sha256-3cy6Znrn3sRiif+RLLdv6Een3xfPGZO8p0LaWzEOAUM="
       }
     },
     {
@@ -28319,7 +28319,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.228.0",
-        "integrity": "sha256-VDD2TziLe0l6+wYL7t8JVmKEUI1jok8KvJaqxSIDAYw="
+        "integrity": "sha256-D7s3TZA3nuniE4nPO7tyedbxjOsHbCFbpBRG8LfRN2k="
       }
     },
     {

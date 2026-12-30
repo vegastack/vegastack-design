@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.226.0 sha256-8vZ15VfO3XMlQ/UxcATn769Vf385Ikm8sOYZntUPCzg=
+// @vegastack record-layout@0.226.0 sha256-RUl92s1wSqzECLlXjUzTOvZju3ZlZ0ycf9IYQM+dSro=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -161,7 +161,7 @@ export function RecordTabCount({ count, label }: RecordTabCountProps) {
       <span
         aria-hidden
         data-slot="record-tab-count"
-        className="text-muted-foreground tabular-nums"
+        className="font-normal text-muted-foreground tabular-nums"
       >
         {count}
       </span>

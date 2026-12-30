@@ -1,6 +1,6 @@
 ---
 title: Scope Tabs
-description: The one switcher for scope, record tabs and saved views — links or state, a soft tile under the current tab, tabular counts, a menu when it does not fit.
+description: The one switcher for scope, record tabs and saved views — links or state, a soft pill under the current tab, counts inside it, a menu when it does not fit.
 audience: public
 registry: scope-tabs
 status: preview
@@ -37,8 +37,8 @@ and a table's saved views. The phone draws the same control from the same props.
 tab marked `aria-current="page"`, rendered through `linkRender` (your router's `Link`); a clicked tab
 is current at once while its page loads. `mode="state"` switches in place: controlled with `value` /
 `onValueChange`, or uncontrolled with `defaultValue`, and optional `TabsContent` panels as children.
-Either way a soft tile slides under the current tab, the others are plain muted text, counts sit in
-muted tabular figures, and when the row does not fit the room it is given (measured, not a
+Either way a soft pill glides under the current tab, the others are plain muted text, a count sits
+inside its tab in muted tabular figures (only above zero: a `0` shows no count), and when the row does not fit the room it is given (measured, not a
 breakpoint) it folds into one menu showing the current tab and ▾ — never clipped, never scrolled.
 `overflow="none"` never folds; `overflow="rest"` folds only the tabs without room.
 
@@ -131,58 +131,15 @@ in place. Touch scrolls the row, so it moves no tab.
   file="components/preview/scope-tabs.tsx"
 />
 
-### Capsule
+### One look
 
-`variant="capsule"` draws no track: each tab is a pill and the current one a soft fill, its corner
-concentric with the row. The Search page's scope uses it.
-
-<ComponentPreview
-  name="scopeTabsCapsule"
-  file="components/preview/scope-tabs.tsx"
-/>
-
-### Pill
-
-`variant="pill"` stands at the head of a list that floats over the page (a page's comments: Open · Resolved):
-35px tiles, the count in the word's own ink.
-
-<ComponentPreview
-  name="scopeTabsPill"
-  file="components/preview/scope-tabs.tsx"
-/>
-
-### Track
-
-`variant="track"` is a segmented control: small tabs on a soft 28px track, the current one a raised
-thumb that slides between them. It is the look for tabs inside a panel or a column (the Inbox's For
-you · Updates) and for a switch between views, the same as `TabsList size="sm"`.
-
-<ComponentPreview
-  name="scopeTabsTrack"
-  file="components/preview/scope-tabs.tsx"
-/>
-
-### Line
-
-`variant="line"` underlines the current tab on a full-width hairline: a settings page's sub-pages
-(Fields · Lists · Statuses), the secondary level under a page's own tabs.
-
-<ComponentPreview
-  name="scopeTabsLine"
-  file="components/preview/scope-tabs.tsx"
-/>
-
-### Which look
-
-One look per job, so tabs never compete on a page:
-
-| Job                                                                 | Use                                                         |
-| ------------------------------------------------------------------- | ----------------------------------------------------------- |
-| A page's tabs, a record's tabs                                      | `ScopeTabs`, the default: a soft tile under the current tab |
-| Tabs inside a panel, column, dialog or card; a switch between views | `ScopeTabs variant="track"`, or `TabsList size="sm"`        |
-| The head of a list that floats over the page                        | `ScopeTabs variant="pill"`                                  |
-
-`capsule` and `line` stay for apps that already use them; new screens take neither.
+Every tab bar has the same look, on a page, a record, a panel, a dialog or the head of a floating
+list: plain words, the current tab on a soft neutral pill that hugs its words, a count inside the
+same pill in quieter ink. There is no track, underline or border, and no tab keeps room for a number
+it doesn't show: each tab is as wide as what it holds, and the pill glides to the tab picked (no
+glide under reduced motion). The current tab's medium weight takes no extra room, so picking a tab
+never nudges the others. A binary setting choice (Light · Dark) is not a tab bar: use
+[`ToggleGroup`](/docs/components/toggle-group).
 
 ## API Reference
 
