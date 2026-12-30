@@ -80690,7 +80690,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["signed-out-panel"]
+              "values": ["signed-out-panel", "signed-out-panel-foot"]
             }
           ],
           "cssVariables": []

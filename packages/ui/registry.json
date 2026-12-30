@@ -16508,7 +16508,7 @@
       "meta": {
         "whenToUse": "The tasks, deals, contacts or products an agent created or changed in a reply, with Undo.",
         "whenNotToUse": "One record shown as a card (Card), a link to a record in running text (RecordChip).",
-        "version": "0.231.8"
+        "version": "0.232.0"
       }
     },
     {
@@ -23695,7 +23695,7 @@
       "meta": {
         "whenToUse": "Signing in, a new password, two-factor setup, connecting an app, a link that stopped, an unsubscribe.",
         "whenNotToUse": "Any page inside the app (Shell), a page that is missing or closed there (Empty with its sketch).",
-        "version": "0.231.8"
+        "version": "0.232.0"
       }
     },
     {

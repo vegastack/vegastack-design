@@ -1,4 +1,4 @@
-// @vegastack record-changes@0.231.8 sha256-8780L4hIuJZheu3aVNACmy/FWsSVwsEL3G//Xzy/ir8=
+// @vegastack record-changes@0.232.0 sha256-WR1LVv/JWBEONQPfPTvVzzAOJpH424OCn9s4jTeXeIc=
 
 import * as React from "react";
 import { ChevronRight, Redo2, Undo2 } from "lucide-react";
@@ -125,13 +125,13 @@ function RecordChangeLine({
       data-slot="record-changes-line"
       data-state={state}
       className={cn(
-        // The divider is inset to the text and hides on either side of a hovered line, as a list's rows
+        // The divider is inset to the text and hides on either side of a hovered or focused line, as a list's rows
         // do. Only a line after the first has one: the first never gains a ::before, which would
         // stand in the row as a flex item and push its mark and words aside.
         "group/change relative mx-1 flex min-h-11 min-w-0 items-center gap-3 rounded-item px-2.5 py-1.5",
         "not-first:before:absolute not-first:before:start-11.5 not-first:before:end-2.5 not-first:before:top-0 not-first:before:h-px not-first:before:bg-thread-hairline",
         href &&
-          "hover:bg-state-hover not-first:hover:before:opacity-0 hover:[&+*]:before:opacity-0 has-[[data-slot=record-changes-record]:focus-visible]:layer-focus",
+          "hover:bg-state-hover not-first:hover:before:opacity-0 hover:[&+*]:before:opacity-0 has-[[data-slot=record-changes-record]:focus-visible]:layer-focus not-first:has-[[data-slot=record-changes-record]:focus-visible]:before:opacity-0 has-[[data-slot=record-changes-record]:focus-visible]:[&+*]:before:opacity-0",
       )}
     >
       {mark != null ? (

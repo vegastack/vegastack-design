@@ -30,7 +30,11 @@ export function signedOutFrame(): ReactNode {
         />
       }
     >
-      <SignedOutPanel title="Welcome back" description="Use your work email.">
+      <SignedOutPanel
+        title="Welcome back"
+        description="Use your work email."
+        foot="New here? Ask your admin for an invite."
+      >
         <FieldGroup>
           <Field>
             <FieldLabel>Email</FieldLabel>
@@ -61,7 +65,8 @@ export function signedOutFrameStep(): ReactNode {
     >
       <SignedOutPanel
         title="Enter your code"
-        description="Signing in as priya@halo.in"
+        description="From your authenticator app."
+        foot="Signing in as priya@halo.in"
       >
         <FieldGroup>
           <Field>
