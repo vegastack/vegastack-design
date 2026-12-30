@@ -428,6 +428,18 @@ test("on a phone a row chip opens its editor in the toolbar's sheet: the field's
   await expect
     .poll(() => document.activeElement?.getAttribute("aria-label"))
     .toBe("Clear Owner");
+  // The last one: the keys go back to the toolbar's Filter tool, not lost with the sheet.
+  await screen.getByRole("button", { name: "Owner is Open" }).click();
+  await vi.waitFor(() => expect(sheet()).not.toBeNull());
+  sheet()!
+    .querySelector<HTMLElement>('[data-slot="filter-chip-sheet-clear"]')!
+    .click();
+  await vi.waitFor(() => expect(sheet()).toBeNull());
+  await expect
+    .poll(() =>
+      document.activeElement?.closest("[data-slot]")?.getAttribute("data-slot"),
+    )
+    .toBe("list-toolbar-filter");
 });
 
 test("a row chip mounts closed; its × removes it and the focus goes to the next ×", async () => {

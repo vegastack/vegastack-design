@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.234.0 sha256-w0rwCpcHQaCT5uA7zkjGYX1VqsJskPfCzvMr4H/4yoc=
+// @vegastack filter-row@0.234.0 sha256-JFz8gH/6YBRukWdFIYMmVcswHpDf01Gdg0X5yNLfbCY=
 
 "use client";
 
@@ -1278,6 +1278,9 @@ export function FilterChip({
   const phoneWindow = useMediaQuery(layoutTierQuery(undefined, "tablet"));
   const phone = toolbar?.phone ?? phoneWindow;
   const [sheetOpen, setSheetOpen] = React.useState(false);
+  // The sheet's Clear takes the chip away once the sheet has closed and handed the keys back: a
+  // modal sheet keeps the page inert until then, so the row could not move the focus on.
+  const removeOnClose = React.useRef(false);
   const menu =
     editor == null ? null : editorHead != null ? (
       <FilterSubPageContext.Provider value={setSubOpen}>
@@ -1347,6 +1350,11 @@ export function FilterChip({
             setSheetOpen(open);
             onEditorOpenChange?.(open);
           }}
+          onOpenChangeComplete={(open) => {
+            if (open || !removeOnClose.current) return;
+            removeOnClose.current = false;
+            onRemove?.();
+          }}
           data-slot="filter-chip-sheet"
           trigger={
             // The popover trigger's box, as a Button: words in a line, no box of its own.
@@ -1369,9 +1377,9 @@ export function FilterChip({
                 data-slot="filter-chip-sheet-clear"
                 className="font-medium"
                 onClick={() => {
+                  removeOnClose.current = true;
                   setSheetOpen(false);
                   onEditorOpenChange?.(false);
-                  onRemove();
                 }}
               >
                 {clearLabel}

@@ -2795,7 +2795,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.234.0",
-        "integrity": "sha256-dPAu7taq6cduXF/rNqoOGwCCThE2yN51TNrRpZ1XiiE="
+        "integrity": "sha256-XvtfOh4o3GBHT62EnhmTutbEEJZGCtchQBnu6MXIJy8="
       }
     },
     {
@@ -2842,7 +2842,7 @@
         "whenToUse": "The filters a ListToolbar's Filter tool opens: facets, applied chips, the AI note.",
         "whenNotToUse": "A single search box, or a condition builder (FilterBuilder in a dialog).",
         "version": "0.234.0",
-        "integrity": "sha256-w0rwCpcHQaCT5uA7zkjGYX1VqsJskPfCzvMr4H/4yoc="
+        "integrity": "sha256-JFz8gH/6YBRukWdFIYMmVcswHpDf01Gdg0X5yNLfbCY="
       }
     },
     {

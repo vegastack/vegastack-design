@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.234.0 sha256-dPAu7taq6cduXF/rNqoOGwCCThE2yN51TNrRpZ1XiiE=
+// @vegastack list-toolbar@0.234.0 sha256-XvtfOh4o3GBHT62EnhmTutbEEJZGCtchQBnu6MXIJy8=
 
 "use client";
 
@@ -690,6 +690,12 @@ export interface ListToolbarPopoverProps {
    */
   onOpenChange?: (open: boolean) => void;
   /**
+   * Called once it has finished opening or closing (its animation done): what must wait for the
+   * focus to be handed back, such as taking the trigger away.
+   * @default undefined
+   */
+  onOpenChangeComplete?: (open: boolean) => void;
+  /**
    * The surface's `data-slot`.
    * @default "list-toolbar-popover"
    */
@@ -963,6 +969,7 @@ export function ListToolbarPopover({
   align = "end",
   open,
   onOpenChange,
+  onOpenChangeComplete,
   "data-slot": dataSlot = "list-toolbar-popover",
   className,
 }: ListToolbarPopoverProps) {
@@ -1056,6 +1063,7 @@ export function ListToolbarPopover({
       <Drawer
         showSwipeHandle
         open={open}
+        onOpenChangeComplete={onOpenChangeComplete}
         onOpenChange={(next, details) => {
           // A page that asks for it takes Escape one page back (a value's sub-page), wherever the
           // focus is in the sheet. An Escape a control inside already took does neither.
@@ -1116,6 +1124,7 @@ export function ListToolbarPopover({
         if (next) tabbedOut.current = false;
         onOpenChange?.(next);
       }}
+      onOpenChangeComplete={onOpenChangeComplete}
     >
       {trigger ? <PopoverTrigger ref={triggerRef} render={trigger} /> : null}
       <PopoverContent
