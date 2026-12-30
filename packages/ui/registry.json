@@ -23665,7 +23665,7 @@
       "name": "signed-out-frame",
       "type": "registry:ui",
       "title": "Signed Out Frame",
-      "description": "The one frame of the pages outside the app: the product's wordmark, a panel with a title and a form, and one drawing with its line; plus the panel and its skeleton.",
+      "description": "The one frame of the pages outside the app: the product's wordmark, one large serif line with a passing light and a stroke, and a panel with a title and a form; plus the panel and its skeleton.",
       "categories": ["layout"],
       "dependencies": [
         "@vegastack/design@^0.63.0",
@@ -23690,6 +23690,11 @@
           "path": "packages/ui/registry/ui/signed-out-step-title.tsx",
           "type": "registry:ui",
           "target": "@ui/signed-out-step-title.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/signed-out-line.tsx",
+          "type": "registry:ui",
+          "target": "@ui/signed-out-line.tsx"
         }
       ],
       "meta": {

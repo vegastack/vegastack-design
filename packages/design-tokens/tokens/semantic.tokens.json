@@ -2572,6 +2572,22 @@
     },
     "$description": "DS-2.5/2.6: the conic ring's turn, linear."
   },
+  "light-pass-period": {
+    "$type": "duration",
+    "$value": {
+      "value": 9000,
+      "unit": "ms"
+    },
+    "$description": "A signed-out page's line: once in this time a band of light in the hero colours passes through its words."
+  },
+  "light-pass": {
+    "$type": "duration",
+    "$value": {
+      "value": 2600,
+      "unit": "ms"
+    },
+    "$description": "How long the progress fill under a signed-out page's greeting runs, and the band of light's crossing as drawn (its keyframes hold it at 28.89% of light-pass-period: change both together)."
+  },
   "skeleton-period": {
     "$type": "duration",
     "$value": {

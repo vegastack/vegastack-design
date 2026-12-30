@@ -1,4 +1,4 @@
-// @vegastack one-time-code-input@0.234.0 sha256-kvPzXlqvd5doaLE40cAAgimIy06053dUCQzZ85jtrXs=
+// @vegastack one-time-code-input@0.234.0 sha256-t9jsnjUQi5RsaVi3YRztJvnTVT+2SZZuTtmyhit0cOU=
 
 "use client";
 
@@ -19,8 +19,9 @@ import { useServerLabel } from "@/lib/server-label";
 sign-in, an email check. It is `InputOTP` set up once: digits only, in threes, one real input under
 the boxes. So the phone's keyboard offers the code from the message (`one-time-code`), "123 456" or
 "Your code is 123-456" pastes as six digits, Tab passes it in one step, and a screen reader hears one
-field with one label. In a `Field` it takes the label, the description and the error; an invalid field
-colours every box.
+field with one label. Six boxes stand apart, three and three, across the field's width. In a `Field` it
+takes the label, the description and the error; an invalid field colours every box, and a code
+refused gives the boxes a small shake (none under reduced motion).
 
 A code with letters in it (a backup code) is an `Input`.
 --- */
@@ -110,39 +111,75 @@ export function OneTimeCodeInput({
       value={value}
       // The Field gives the input its id, label, description and error; the code library owns the text.
       render={({ onChange: _onChange, defaultValue: _own, ...control }) => (
-        <InputOTP
-          {...(control as object)}
-          data-slot="one-time-code-input"
-          maxLength={length}
-          value={value}
-          onChange={(next: string) => {
-            setOwn(next);
-            onValueChange?.(next);
-          }}
-          onPasteCapture={(event: React.ClipboardEvent<HTMLInputElement>) => {
-            // A whole code replaces what is there, wherever the caret stands.
-            const pasted = digitsOf(event.clipboardData.getData("text/plain"));
-            if (pasted.length >= length) event.currentTarget.select();
-            onPasteCapture?.(event);
-          }}
-          pattern={REGEXP_ONLY_DIGITS}
-          pasteTransformer={digitsOf}
-          containerClassName={cn("w-full gap-3", className)}
+        <ShakeOnInvalid
+          invalid={
+            control["aria-invalid"] != null &&
+            String(control["aria-invalid"]) !== "false"
+          }
         >
-          {groups.map((slots) => (
-            <InputOTPGroup key={slots[0]} className="min-w-0 flex-1 max-w-36">
-              {slots.map((index) => (
-                <InputOTPSlot
-                  key={index}
-                  index={index}
-                  aria-invalid={control["aria-invalid"]}
-                  className="size-auto h-11 min-w-0 flex-1 text-base tabular-nums"
-                />
-              ))}
-            </InputOTPGroup>
-          ))}
-        </InputOTP>
+          <InputOTP
+            {...(control as object)}
+            data-slot="one-time-code-input"
+            maxLength={length}
+            value={value}
+            onChange={(next: string) => {
+              setOwn(next);
+              onValueChange?.(next);
+            }}
+            onPasteCapture={(event: React.ClipboardEvent<HTMLInputElement>) => {
+              // A whole code replaces what is there, wherever the caret stands.
+              const pasted = digitsOf(
+                event.clipboardData.getData("text/plain"),
+              );
+              if (pasted.length >= length) event.currentTarget.select();
+              onPasteCapture?.(event);
+            }}
+            pattern={REGEXP_ONLY_DIGITS}
+            pasteTransformer={digitsOf}
+            containerClassName={cn("w-full gap-4.5", className)}
+          >
+            {groups.map((slots) => (
+              <InputOTPGroup key={slots[0]} className="min-w-0 flex-1 gap-2">
+                {slots.map((index) => (
+                  <InputOTPSlot
+                    key={index}
+                    index={index}
+                    aria-invalid={control["aria-invalid"]}
+                    className="size-auto h-13.5 min-w-0 flex-1 rounded-control border text-2xl font-medium tabular-nums"
+                  />
+                ))}
+              </InputOTPGroup>
+            ))}
+          </InputOTP>
+        </ShakeOnInvalid>
       )}
     />
+  );
+}
+
+/** The boxes, given a small shake each time the field turns invalid: a code was refused. */
+function ShakeOnInvalid({
+  invalid,
+  children,
+}: {
+  invalid: boolean;
+  children: React.ReactNode;
+}) {
+  const [shaking, setShaking] = React.useState(false);
+  const was = React.useRef(invalid);
+  React.useEffect(() => {
+    if (invalid && !was.current) setShaking(true);
+    was.current = invalid;
+  }, [invalid]);
+  return (
+    <div
+      data-slot="one-time-code-boxes"
+      className={cn("w-full", shaking && "motion-shake")}
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget) setShaking(false);
+      }}
+    >
+      {children}
+    </div>
   );
 }

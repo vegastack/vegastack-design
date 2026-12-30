@@ -26556,7 +26556,7 @@
         "whenToUse": "Sign-in page for an app — copy it once, then wire signIn to your auth provider.",
         "whenNotToUse": "Sign-up or password reset — reuse this card frame with their own fields (see the block's docs page); a tracked component to import in many places — install the components it composes instead.",
         "version": "0.234.0",
-        "integrity": "sha256-nh0fgusXu+tSqPFXlKl3nhVYo2QuWoY+zVJq1yYKQJw="
+        "integrity": "sha256-viN1Qxp4rkVOZzXgf6dbjAceRS8uQbv5EqQshhwAj/A="
       }
     },
     {
@@ -28413,14 +28413,14 @@
         "whenToUse": "Two-factor sign-in, an email or phone check: digits someone copies from elsewhere.",
         "whenNotToUse": "A code with letters in it, such as a backup code (Input); a number someone chooses (NumberField).",
         "version": "0.234.0",
-        "integrity": "sha256-kvPzXlqvd5doaLE40cAAgimIy06053dUCQzZ85jtrXs="
+        "integrity": "sha256-t9jsnjUQi5RsaVi3YRztJvnTVT+2SZZuTtmyhit0cOU="
       }
     },
     {
       "name": "signed-out-frame",
       "type": "registry:ui",
       "title": "Signed Out Frame",
-      "description": "The one frame of the pages outside the app: the product's wordmark, a panel with a title and a form, and one drawing with its line; plus the panel and its skeleton.",
+      "description": "The one frame of the pages outside the app: the product's wordmark, one large serif line with a passing light and a stroke, and a panel with a title and a form; plus the panel and its skeleton.",
       "categories": [
         "layout"
       ],
@@ -28447,13 +28447,18 @@
           "path": "packages/ui/registry/ui/signed-out-step-title.tsx",
           "type": "registry:ui",
           "target": "@ui/signed-out-step-title.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/signed-out-line.tsx",
+          "type": "registry:ui",
+          "target": "@ui/signed-out-line.tsx"
         }
       ],
       "meta": {
         "whenToUse": "Signing in, a new password, two-factor setup, connecting an app, a link that stopped, an unsubscribe.",
         "whenNotToUse": "Any page inside the app (Shell), a page that is missing or closed there (Empty with its sketch).",
         "version": "0.234.0",
-        "integrity": "sha256-hMXMjoxjaTEXi2fWe786eyfpX8DSkrxDQ4gdvHjsYjs="
+        "integrity": "sha256-+N9CxjfUyAkRiGxEvjGbuc0kBdPbKA7Nc67ffv1NGY8="
       }
     },
     {
