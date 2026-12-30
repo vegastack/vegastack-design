@@ -9,6 +9,22 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.231.5] — December 30, 2026
+
+<!-- assembled from 1 changeset: 958da2169d63 -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.231.4 → 0.231.5.
+
+### 🐛 Fixed
+
+- File viewer: a PDF opens on its page without downloading the whole file first
+
+  - pdf.js reads a PDF in ranges only when the answer gives the file's length in `Content-Length`, which a server may drop (Next.js does from a route handler). A large PDF then downloaded whole before its first page showed. `openPdf` now asks for the first piece itself and takes the length from its `Content-Range`, so pdf.js reads only the pieces the page shown needs.
+  - A server that ignores `Range` sends the whole file, which opens from its bytes. An answer that isn't the file is left to pdf.js, which says why it couldn't open, as before.
+    [`bb6ef16`](https://github.com/VegaStack/vegastack-design/commit/bb6ef16)
+
 ## [0.231.4] — December 30, 2026
 
 <!-- assembled from 1 changeset: fb9a809923af -->
