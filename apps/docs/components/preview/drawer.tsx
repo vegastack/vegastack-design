@@ -18,7 +18,9 @@ import {
 import {
   Drawer,
   DrawerAction,
+  DrawerBack,
   DrawerBody,
+  DrawerCheck,
   DrawerClose,
   DrawerContent,
   DrawerDescription,
@@ -723,6 +725,16 @@ export function drawerNarrowSide(): ReactNode {
 
 function SideDrawer({ size }: { size: "sm" | "md" | "lg" | "xl" }): ReactNode {
   const form = useFormDrawer();
+  // Save runs for a moment, so its spinner shows (on a phone, in the header's ✓).
+  const [saving, setSaving] = React.useState(false);
+  React.useEffect(() => {
+    if (!saving) return;
+    const timer = setTimeout(() => {
+      setSaving(false);
+      form.save();
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [saving, form]);
   return (
     <Drawer {...form.drawer} swipeDirection="right">
       <DrawerTrigger render={<Button variant="outline" />}>
@@ -742,10 +754,15 @@ function SideDrawer({ size }: { size: "sm" | "md" | "lg" | "xl" }): ReactNode {
           </Field>
         </DrawerBody>
         <DrawerFooter>
-          <DrawerClose render={<Button variant="secondary" />}>
+          <DrawerClose
+            render={<Button variant="secondary" />}
+            disabled={saving}
+          >
             Cancel
           </DrawerClose>
-          <Button onClick={form.save}>Save</Button>
+          <Button loading={saving} onClick={() => setSaving(true)}>
+            Save
+          </Button>
         </DrawerFooter>
       </DrawerContent>
     </Drawer>
@@ -1092,6 +1109,81 @@ export function drawerPerson(): ReactNode {
               Owns 12 records in Suppliers and 3 open tasks.
             </p>
           </DrawerBody>
+        </DrawerContent>
+      </Drawer>
+    </Wrapper>
+  );
+}
+
+/** A head action in words, a real button: on a phone a capsule across from the ×. */
+export function drawerHeaderWords(): ReactNode {
+  return (
+    <Wrapper>
+      <Drawer swipeDirection="right">
+        <DrawerTrigger render={<Button variant="outline" />}>
+          Open the filters
+        </DrawerTrigger>
+        <DrawerContent size="sm">
+          <DrawerHeader>
+            <DrawerTitle>Filters</DrawerTitle>
+            <DrawerAction>
+              <Button variant="ghost" size="sm">
+                Reset
+              </Button>
+            </DrawerAction>
+          </DrawerHeader>
+          <DrawerBody>
+            <p className="text-sm">Status is Open · Owner is Dana Whitfield</p>
+          </DrawerBody>
+        </DrawerContent>
+      </Drawer>
+    </Wrapper>
+  );
+}
+
+/** A second page in a sheet: ‹ back at the start where the × was, its Done the ✓ at the end. */
+export function drawerPages(): ReactNode {
+  const [page, setPage] = React.useState<"fields" | "status">("fields");
+  return (
+    <Wrapper>
+      <Drawer
+        swipeDirection="right"
+        onOpenChange={(open) => {
+          if (!open) setPage("fields");
+        }}
+      >
+        <DrawerTrigger render={<Button variant="outline" />}>
+          Filter by a field
+        </DrawerTrigger>
+        <DrawerContent size="sm" showCloseButton={page === "fields"}>
+          {page === "fields" ? (
+            <>
+              <DrawerHeader>
+                <DrawerTitle>Filter</DrawerTitle>
+              </DrawerHeader>
+              <DrawerBody>
+                <Button variant="outline" onClick={() => setPage("status")}>
+                  Status
+                </Button>
+              </DrawerBody>
+            </>
+          ) : (
+            <>
+              <DrawerHeader>
+                <DrawerBack
+                  onBack={() => setPage("fields")}
+                  label="Back to Filter"
+                />
+                <DrawerTitle>Status</DrawerTitle>
+                <DrawerAction>
+                  <DrawerClose render={<DrawerCheck label="Done" />} />
+                </DrawerAction>
+              </DrawerHeader>
+              <DrawerBody>
+                <p className="text-sm">Open · In review · Closed</p>
+              </DrawerBody>
+            </>
+          )}
         </DrawerContent>
       </Drawer>
     </Wrapper>

@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.231.4 sha256-o4Gr/oDt5edFpgFqFS+DB+NWfppccwdsOTlZl3vblrk=
+// @vegastack list-toolbar@0.231.4 sha256-QhkFW1UnM38xkwpoG+OmCb1Lr0PWCsyTgJDkPHB0TQ0=
 
 "use client";
 
@@ -39,6 +39,7 @@ import {
   Drawer,
   DrawerAction,
   DrawerBack,
+  DrawerCheck,
   DrawerBody,
   DrawerClose,
   DrawerContent,
@@ -704,7 +705,7 @@ export interface ListToolbarPopoverProps {
 interface ListToolbarSheetHead {
   /** The page's name, in place of the sheet's title. */
   title: React.ReactNode;
-  /** Back to the page before: a 44px ‹ at the start, before the title; the sheet then has no ×. */
+  /** Back to the page before: a 44px ‹ at the start, in place of the ×. */
   onBack: () => void;
   /** The back control's accessible name. */
   backLabel: string;
@@ -859,7 +860,7 @@ const ListToolbarFilterClearContext = React.createContext<{
 /**
  * A page's "Done" in a phone sheet's head: closes the sheet. The one Done every drilled-in page
  * puts at the head's end (a `ListToolbarDrillHeader`'s `sheetAction`), so a field's page reads
- * "‹ Status · Done" whichever part drew it.
+ * "‹ Status · ✓" whichever part drew it: the sheet's green `DrawerCheck`, named by its words.
  *
  * @example
  * <ListToolbarDrillHeader title="Status" onBack={back} sheetAction={<ListToolbarSheetDone />} />
@@ -878,33 +879,23 @@ export function ListToolbarSheetDone({
    */
   onDone?: () => void;
 }) {
+  const label = typeof children === "string" ? children : "Done";
   if (onDone)
     return (
-      <Button
-        variant="ghost"
+      <DrawerCheck
+        label={label}
         data-slot="list-toolbar-sheet-done"
-        className="font-medium"
         onClick={onDone}
-      >
-        {children}
-      </Button>
+      />
     );
   return (
     <DrawerClose
-      render={
-        <Button
-          variant="ghost"
-          data-slot="list-toolbar-sheet-done"
-          className="font-medium"
-        />
-      }
-    >
-      {children}
-    </DrawerClose>
+      render={<DrawerCheck label={label} data-slot="list-toolbar-sheet-done" />}
+    />
   );
 }
 
-/** The phone sheet's head: a ‹ or nothing, the title, what the page puts at the end, and the ×. */
+/** The phone sheet's head: ‹ or ×, the title, and what the page puts at the end. */
 function ListToolbarSheetHeader({
   title,
   head,
@@ -917,8 +908,8 @@ function ListToolbarSheetHeader({
   return (
     <DrawerHeader
       data-slot="list-toolbar-sheet-header"
-      // The header makes the ‹'s room before the title.
-      className="pb-2"
+      // The ‹ takes the ×'s place and room, so the title stays centred.
+      className={cn("pb-2", head?.onBack && "[--start:3.25rem]")}
     >
       {head?.onBack ? (
         <DrawerBack
@@ -933,7 +924,7 @@ function ListToolbarSheetHeader({
         ref={endRef}
         // Keeps DrawerAction's own slot, which puts it in the head's end column.
         data-sheet-end=""
-        className="empty:hidden [&_button]:h-11 [&_button]:px-2.5"
+        className="empty:hidden"
       />
     </DrawerHeader>
   );

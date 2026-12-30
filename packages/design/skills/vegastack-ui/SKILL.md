@@ -77,7 +77,10 @@ overriding it in the app.
 - Pass `dirty` as a boolean always: `true` makes closing ask first, `false` lets a swipe close from
   anywhere, and left out a swipe closes only from the header. Cancel is a `DrawerClose`
   (`ResponsiveDialogClose` in a `ResponsiveDialog`), not a `Button` that sets `open`; on a phone it
-  gives way to the ×, which takes its `disabled` and `onClick`.
+  gives way to the ×, which takes its `disabled` and `onClick`. A footer primary whose only text is
+  "Save" or "Done" gives way the same way to the green ✓ at the header's end; other primaries stay. In
+  a phone header an icon action takes an `aria-label` (it draws on the ×'s circle) and words are a
+  `Button`, never bare text.
 - Footers are right-aligned, primary last, the rest `variant="secondary"`.
 
 **Surfaces**

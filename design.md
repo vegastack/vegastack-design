@@ -22,8 +22,8 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 103209
-      sha256: "86bc20524a814963a6ec57ddd98d63cecba6fbda6d0ca34aae7104e02f798a64"
+      bytes: 103740
+      sha256: "5c35cc86bdfaa7da7ae980ea182a230ab2dc0635863ffd3355ceeb4705e60b88"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 45160
@@ -1155,6 +1155,10 @@ themes:
     secondary-foreground:
       type: "color"
       value: "oklch(0.205 0 0)"
+    sheet-control:
+      type: "dimension"
+      value: "2rem"
+      description: "OVL-33 (the sheet anatomy rule, via the Tables coordinator 30-12-2026): 32px, the one size of a phone sheet header's circles: the × at the start, the ‹, an icon action, the green ✓ at the end, and the height of a worded action. The phone app's sheet × is drawn at 32 (`SheetHeaderAction.size`, lib/ds/app_icon_button.dart), with a 44px touch around it. Read it as `size-(--sheet-control)`."
     shell-assistant-width:
       type: "dimension"
       value: "25rem"
@@ -2583,6 +2587,10 @@ themes:
     secondary-foreground:
       type: "color"
       value: "oklch(0.985 0 0)"
+    sheet-control:
+      type: "dimension"
+      value: "2rem"
+      description: "OVL-33 (the sheet anatomy rule, via the Tables coordinator 30-12-2026): 32px, the one size of a phone sheet header's circles: the × at the start, the ‹, an icon action, the green ✓ at the end, and the height of a worded action. The phone app's sheet × is drawn at 32 (`SheetHeaderAction.size`, lib/ds/app_icon_button.dart), with a 44px touch around it. Read it as `size-(--sheet-control)`."
     shell-assistant-width:
       type: "dimension"
       value: "25rem"
