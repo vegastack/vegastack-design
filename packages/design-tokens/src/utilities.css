@@ -1650,6 +1650,15 @@
   }
 }
 
+/* SIG-2 — a signed-out page with its line gives back the scrollbar's gutter (DS-2.11 keeps it on
+ * every other page): the page seldom scrolls, and in dark its aurora would stop short of the
+ * window's edge beside an empty gutter. */
+@layer base {
+  html:has([data-slot="signed-out-frame"][data-layout="line"]) {
+    scrollbar-gutter: auto;
+  }
+}
+
 /* ---------------------------------------------------------------------------
  * scrollbar-* — minimal native scrollbar helpers (VegaStack addition; not in
  * upstream shadcn tailwind.css). Used by message-scroller's viewport.
