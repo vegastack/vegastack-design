@@ -73,6 +73,17 @@ The host lists only entries the reader can open; the row never says how many it 
   file="components/preview/activity-item.tsx"
 />
 
+### A note read in place
+
+With `expandable`, a secondary longer than its two lines gets **Show more** under it, which opens
+it in full; **Show less** folds it again. Use it for a note people read on the timeline itself.
+A row with `onOpen` ignores it: the row is the button.
+
+<ComponentPreview
+  name="activityItemExpandable"
+  file="components/preview/activity-item.tsx"
+/>
+
 ### A deleted counterpart and loading
 
 <ComponentPreview
@@ -98,6 +109,9 @@ The host lists only entries the reader can open; the row never says how many it 
 
 - With `onOpen` the row is one button and the only tab stop; its time takes none of its own.
 - Without it the row is plain text; a rolled-up entry's badge links to its record when given `href`.
+- With `expandable`, **Show more** is a button with `aria-expanded`, controlling the secondary it
+  opens and described by the entry's title. It shows while the text is cut, and as **Show less**
+  while it is open. The full words are always in the page, so a screen reader reads them whole.
 
 | Key                                 | Action         |
 | ----------------------------------- | -------------- |

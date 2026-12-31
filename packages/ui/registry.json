@@ -23436,6 +23436,7 @@
       "registryDependencies": [
         "@vegastack/activity-feed",
         "@vegastack/badge",
+        "@vegastack/button",
         "@vegastack/icon-tile",
         "@vegastack/relative-time",
         "@vegastack/skeleton",

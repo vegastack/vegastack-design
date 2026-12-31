@@ -138,3 +138,27 @@ export function activityItemStates(): ReactNode {
     </Wrapper>
   );
 }
+
+/** A note read on the timeline itself: cut at two lines, with Show more under it. */
+export function activityItemExpandable(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <ActivityFeedList className="w-full max-w-sm">
+        <ActivityFeedItem>
+          <ActivityItem
+            kind="call"
+            title={
+              <>
+                Call · with <ActivityName>Gaurav Chopra</ActivityName>
+              </>
+            }
+            secondary="Gaurav confirmed the clubhouse order at 39 lakh. He wants the PO terms by Friday, the 24 W downlights in warm white, and a site visit next week to check the false-ceiling cut-outs before the electricians start."
+            expandable
+            at={hoursAgo(1)}
+            now={NOW}
+          />
+        </ActivityFeedItem>
+      </ActivityFeedList>
+    </Wrapper>
+  );
+}
