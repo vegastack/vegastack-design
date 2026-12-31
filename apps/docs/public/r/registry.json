@@ -597,8 +597,8 @@
       "meta": {
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
-        "version": "0.237.0",
-        "integrity": "sha256-SWFkAbPtFXAh2DSybw5rK+ilIKjkaLm5MCo2Mo5hfRM="
+        "version": "0.238.0",
+        "integrity": "sha256-QM4u2LTisNU/N7jMNr27iN62bW/03jhPnnSDBaouVJ4="
       }
     },
     {
@@ -1097,8 +1097,8 @@
       "meta": {
         "whenToUse": "Letting people react to a comment, message or post with emoji.",
         "whenNotToUse": "A single like or rating — use a toggle button.",
-        "version": "0.235.0",
-        "integrity": "sha256-Gsf32FILW6xGsXfqkem6b4Hnqshnn1oZGJ5MY4As7oQ="
+        "version": "0.238.0",
+        "integrity": "sha256-jwFOcEVM0X8/EnalZgWKIG+HpjKwpkdX2uCvUMNHOXs="
       }
     },
     {
@@ -1160,8 +1160,8 @@
       "meta": {
         "whenToUse": "File and media tiles on any surface: chat attachments, record files, upload queues — a chip or thumbnail with name, size, lifecycle state, determinate upload progress (AttachmentProgress), a muted tile for a file no longer in use, and remove or download actions; AttachmentGroup lays them out as a scrolling row or a grid.",
         "whenNotToUse": "Acquiring files (drop, browse, paste) - that is Dropzone; Attachment renders the files after acquisition.",
-        "version": "0.235.0",
-        "integrity": "sha256-l53cykAl+XW/NXEiIJtSeJxbgv91zqOelGHXr/xiNd4="
+        "version": "0.238.0",
+        "integrity": "sha256-TQ3BypisP1i3bBkUjAnl4vYxX3cRBnEiddOuZ7s9Nr4="
       }
     },
     {
@@ -18264,8 +18264,8 @@
       "meta": {
         "whenToUse": "A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target.",
         "whenNotToUse": "A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).",
-        "version": "0.235.0",
-        "integrity": "sha256-GC3cHgZ7oGB+N2AyJA1Q20skl3S1Lxro9MbBU0T+iVU="
+        "version": "0.238.0",
+        "integrity": "sha256-dFFMB4WgT2VyHJURyTCMDpWzUq0kN0kKwyiRmzy/zz8="
       }
     },
     {
@@ -18321,8 +18321,8 @@
       "meta": {
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
-        "version": "0.235.0",
-        "integrity": "sha256-AhnR0dNfMTewMTEN/SuWqkoO/DKXKe3E+v8gknmWsss="
+        "version": "0.238.0",
+        "integrity": "sha256-9KdWUP+mHZnCZT07X0dY5aBpmsEKS4NzSBNGbN8+hXU="
       }
     },
     {
@@ -18662,8 +18662,8 @@
       "meta": {
         "whenToUse": "A record's or task's files as a list or grid of cards (put them in AttachmentGroup layout=\"cards\" or list): a thumbnail or type icon, name, size and who/when, a ⋯ menu, opening the viewer or linking to a download or page; upload for the files still uploading.",
         "whenNotToUse": "A square tile grid or a scrolling strip (compose Attachment with orientation=\"vertical\"), or a single inline chip in chat.",
-        "version": "0.235.0",
-        "integrity": "sha256-qWDKJT2D0WbEKBxLo1VlARcVNKCVdjpKcwt62ij7chk="
+        "version": "0.238.0",
+        "integrity": "sha256-s7fdhNrkSMH/c333Dwqdzl9gp5a8MBuhcXcxoa0ICfE="
       }
     },
     {
@@ -23352,8 +23352,8 @@
       "meta": {
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and ModelEffortMenu in ComposerActionsStart, the mic and Send in ComposerActionsEnd.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer, the same box without a model), or a one-line prompt in a popover (Textarea in an InputGroup).",
-        "version": "0.235.0",
-        "integrity": "sha256-qOt9c0d7qVjZZDXR1S5riBK8S+oT85VnxHwr2ONhQOA="
+        "version": "0.238.0",
+        "integrity": "sha256-C3rK+zBb6p5+okD6lYuQN9KK3wbXqEA8c70ayN3mVHs="
       }
     },
     {

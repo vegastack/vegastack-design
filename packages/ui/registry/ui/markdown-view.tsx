@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.235.0 sha256-AhnR0dNfMTewMTEN/SuWqkoO/DKXKe3E+v8gknmWsss=
+// @vegastack markdown-view@0.238.0 sha256-9KdWUP+mHZnCZT07X0dY5aBpmsEKS4NzSBNGbN8+hXU=
 
 import * as React from "react";
 import { Lexer, Marked, Tokenizer, type Token, type Tokens } from "marked";
