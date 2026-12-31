@@ -1,4 +1,4 @@
-// @vegastack activity-item@0.235.0 sha256-gl8IwR86oL8vAAtaLMzNalOY0z0afVHkDmYXjoi3MXg=
+// @vegastack activity-item@0.235.0 sha256-gsKm4WpHGSGvxhjM6E3FWkqNCQQWpuI+shTKVf9GTeY=
 
 "use client";
 
@@ -9,10 +9,12 @@ import {
   type TouchpointKind,
 } from "@/components/ui/activity-feed";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { IconTile, type TagHue } from "@/components/ui/icon-tile";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TruncatedText } from "@/components/ui/truncated-text";
+import { useOverflow } from "@/components/ui/use-overflow";
 
 /* ---
 `ActivityItem` is one entry on a record's Activity tab — a call, a WhatsApp, an email, a meeting,
@@ -34,6 +36,12 @@ export interface ActivityItemProps {
   title: React.ReactNode;
   /** One muted line under the title, truncated. @default undefined */
   secondary?: React.ReactNode;
+  /**
+   * A secondary longer than its two lines gets **Show more** under it, which opens it in full in
+   * place (**Show less** folds it again): for a note people read on the timeline itself. Ignored
+   * with `onOpen`, where the row is the button. @default false
+   */
+  expandable?: boolean;
   /** When it happened; the full date shows on hover. */
   at: Date | string;
   /**
@@ -81,6 +89,7 @@ export function ActivityItem({
   kind,
   title,
   secondary,
+  expandable = false,
   at,
   via,
   onOpen,
@@ -136,6 +145,8 @@ export function ActivityItem({
           >
             {secondary}
           </span>
+        ) : expandable ? (
+          <ExpandableSecondary>{secondary}</ExpandableSecondary>
         ) : (
           <TruncatedText
             data-slot="activity-item-secondary"
@@ -243,5 +254,48 @@ export function ActivityItemSkeleton({ className }: { className?: string }) {
       </span>
       <Skeleton className="h-3 w-10 shrink-0" />
     </div>
+  );
+}
+
+/**
+ * The secondary clamped to two lines, with **Show more** under it only while it is cut; open, it
+ * reads in full with **Show less**. The clamp is measured, never guessed from the text's length.
+ */
+function ExpandableSecondary({ children }: { children: React.ReactNode }) {
+  const [node, setNode] = React.useState<HTMLElement | null>(null);
+  const [open, setOpen] = React.useState(false);
+  const id = React.useId();
+  // Not measured while open: the unclamped text would read as fitting and fold itself.
+  const cut = useOverflow(node, {
+    axis: "block",
+    paused: open,
+    deps: [children],
+  });
+  return (
+    <>
+      <span
+        ref={setNode}
+        id={id}
+        data-slot="activity-item-secondary"
+        className={cn(
+          "min-w-0 break-words text-xs text-muted-foreground",
+          !open && "line-clamp-2",
+        )}
+      >
+        {children}
+      </span>
+      {cut || open ? (
+        <Button
+          variant="inline"
+          data-slot="activity-item-more"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen((was) => !was)}
+          className="mt-1 self-start text-xs text-link"
+        >
+          {open ? "Show less" : "Show more"}
+        </Button>
+      ) : null}
+    </>
   );
 }

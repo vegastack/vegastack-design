@@ -23436,10 +23436,12 @@
       "registryDependencies": [
         "@vegastack/activity-feed",
         "@vegastack/badge",
+        "@vegastack/button",
         "@vegastack/icon-tile",
         "@vegastack/relative-time",
         "@vegastack/skeleton",
-        "@vegastack/truncated-text"
+        "@vegastack/truncated-text",
+        "@vegastack/use-overflow"
       ],
       "files": [
         {

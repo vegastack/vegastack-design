@@ -73500,7 +73500,9 @@
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/icon-tile",
-        "@vegastack/truncated-text"
+        "@vegastack/truncated-text",
+        "@vegastack/button",
+        "@vegastack/use-overflow"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
