@@ -1,10 +1,12 @@
-// @vegastack comments@0.234.0 sha256-SV8PW1SGTys0K0r3QBz4rdzyBwb9JnjW8hG4eo3C1tI=
+// @vegastack comments@0.234.0 sha256-iCWewcIbRT6qFhjHNSfEcwM5ysf8LNjRPkE0HhiMzOQ=
 
 "use client";
 
 import * as React from "react";
 import { dayDelta, formatTooltip } from "@/lib/date-time";
 import {
+  ArrowDown,
+  ArrowUp,
   ArrowUpDown,
   AtSign,
   Check,
@@ -21,6 +23,7 @@ import {
   Trash2,
   X,
   CircleAlert,
+  CircleCheck,
 } from "lucide-react";
 import { cn, mergeRefs } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
@@ -85,6 +88,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   ActivityEvent,
+  ActivityEventFold,
   ActivityFeedSkeleton,
 } from "@/components/ui/activity-feed";
 import {
@@ -174,7 +178,8 @@ export interface CommentData {
   /**
    * The viewer's own comment on its way: `sending` — its words show muted until the server has it;
    * `failed` — "Not sent" in place of the time, and "Couldn't send the comment" with Try again
-   * (the item's `onRetrySend`) under the words. Leave it out once it is posted. @default undefined
+   * (the item's `onRetrySend`) and Delete (`onDiscardSend`) under the words. Leave it out once it
+   * is posted. @default undefined
    */
   sendState?: "sending" | "failed";
 }
@@ -433,12 +438,23 @@ export interface CommentItemProps {
   timeControl?: React.ReactNode;
   /**
    * A plain thread's next message from the same person within five minutes of the one above
-   * (`continuesThread`): only its words show, 4px down; the name and time stay for assistive
+   * (`continuesThread`): only its words show, 6px down; the name and time stay for assistive
    * technology. @default false
    */
   continued?: boolean;
   /** Send a `sendState: "failed"` comment again (its Try again). @default undefined */
   onRetrySend?: (id: string) => void;
+  /**
+   * Take away a `sendState: "failed"` comment, which never reached the server (its Delete, beside
+   * Try again). @default undefined
+   */
+  onDiscardSend?: (id: string) => void;
+  /**
+   * An Activity row's replies line, beside its reactions, 10px under its words and files: the
+   * folded replies ("2 replies · Last reply 2:30 PM") or, open, Hide replies (`CommentThread`
+   * passes it). @default undefined
+   */
+  repliesLine?: React.ReactNode;
   /**
    * The host's own items at the end of the ⋯ menu (`DropdownMenuItem`s) — a logged call's Edit and
    * Delete, which open the host's own sheet and confirm. @default undefined
@@ -502,6 +518,8 @@ export function CommentItem({
   timeControl,
   continued = false,
   onRetrySend,
+  onDiscardSend,
+  repliesLine,
   menuItems,
   className,
 }: CommentItemProps) {
@@ -513,6 +531,10 @@ export function CommentItem({
   const plain = asRow === "plain" || panel;
   /** A plain thread on the page (not a panel): the Activity row, with its floating actions. */
   const row = asRow === "plain";
+  /** An Activity row's reply: a 20px face, the name in 13px, the words 4px under it. */
+  const replyRow = row && variant === "reply";
+  /** An Activity row's deleted comment that keeps its replies: one quiet line in its place. */
+  const deletedRow = row && !!comment.deleted;
   const sending = comment.sendState === "sending";
   const notSent = comment.sendState === "failed";
   const canEditThis =
@@ -671,10 +693,20 @@ export function CommentItem({
       ),
     );
   };
-  // An Activity row's Reply is always in its bar, the replies opening in place under it.
+  // An Activity row's Reply is a quiet text button at the end of its name line, on a mouse and a
+  // finger alike; a next message from the same person has no name line, so its Reply is in its bar.
+  const replyLink =
+    row &&
+    !continued &&
+    !!onReply &&
+    !editing &&
+    !guest &&
+    !comment.deleted &&
+    !comment.sendState;
   const canReplyAction =
     !!onReply &&
     (replyAction || row) &&
+    !replyLink &&
     !editing &&
     !guest &&
     !quiet &&
@@ -683,6 +715,7 @@ export function CommentItem({
   const canReply =
     !!onReply &&
     coarse &&
+    !replyLink &&
     !guest &&
     !comment.sendState &&
     (replyAction || row ? quiet : !comment.deleted);
@@ -692,7 +725,7 @@ export function CommentItem({
     !comment.deleted &&
     !comment.sendState &&
     !!comment.body.trim();
-  /** An Activity row's actions float in one bar at its right: React, Reply and ⋯ (Resolve is in it). */
+  /** An Activity row's actions float in one bar at its right, before Reply: React, Resolve and ⋯. */
   const bar = row && !quiet;
   /** Each action's own show-on-hover; a bar shows and hides as one. */
   const hoverAction = bar ? undefined : HOVER_ACTION;
@@ -705,7 +738,7 @@ export function CommentItem({
   const chipResolver = useInlineChipResolver();
   const canDeleteThis = !!onDelete && !!comment.canDelete && !comment.deleted;
   const hasShare = canReply || canCopy || canCopyText;
-  const resolveInMenu = (quiet || bar) && canResolve;
+  const resolveInMenu = quiet && canResolve;
   const hasMenu =
     (hasShare ||
       canEditThis ||
@@ -843,17 +876,39 @@ export function CommentItem({
       )}
     />
   ) : null;
-  // Everything a mouse may do to an Activity row, in one bar floating at its right edge on its top.
+  // Everything else a mouse may do to an Activity row, in one bar floating on its top, just before
+  // its Reply (at its right edge when it has none).
   const rowActions =
-    bar && !editing && (menu || canReact || canReplyAction) ? (
+    bar && !editing && (menu || canReact || canReplyAction || canResolve) ? (
       <div
         data-slot="comment-row-actions"
         className={cn(
-          "pointer-events-none absolute -end-1 -top-3.5 z-10 flex items-center gap-0.5 rounded-capsule capsule-scope border border-border bg-popover p-0.5 text-popover-foreground opacity-0 shadow-sm transition-opacity duration-instant",
+          "pointer-events-none absolute -top-3.5 z-10",
+          replyLink ? "end-20" : "-end-1",
+          "flex items-center gap-0.5 rounded-capsule capsule-scope border border-border bg-popover p-0.5 text-popover-foreground opacity-0 shadow-sm transition-opacity duration-instant",
           "group-hover/comment:pointer-events-auto group-hover/comment:opacity-100 group-focus-within/comment:pointer-events-auto group-focus-within/comment:opacity-100 has-data-popup-open:pointer-events-auto has-data-popup-open:opacity-100",
         )}
       >
         {addReaction}
+        {canResolve ? (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  data-slot="comment-resolve"
+                  aria-label="Resolve"
+                  className="text-muted-foreground"
+                  onClick={resolve}
+                />
+              }
+            >
+              <CircleCheck aria-hidden />
+            </TooltipTrigger>
+            <TooltipContent>Resolve</TooltipContent>
+          </Tooltip>
+        ) : null}
         {canReplyAction ? (
           <Tooltip>
             <TooltipTrigger
@@ -908,11 +963,11 @@ export function CommentItem({
         className={cn(
           "group/comment flex min-w-0 flex-col rounded-item transition-colors data-[highlighted]:bg-state-hover",
           // A plain thread sits flush with the text around it; its highlight reaches 8px past. An
-          // Activity row's reaches 10px past and 6px above and below without moving it, and a mouse
+          // Activity row's reaches 12px past and 8px above and below without moving it, and a mouse
           // over it (or the keyboard in it) tints it the same.
           row
             ? cn(
-                "relative -mx-2.5 -my-1.5 px-2.5 py-1.5",
+                "relative -mx-3 -my-2 px-3 py-2",
                 !quiet &&
                   !editing &&
                   "pointer-fine:hover:bg-state-hover has-[:focus-visible]:bg-state-hover",
@@ -946,7 +1001,8 @@ export function CommentItem({
           // the actions stay level with the name (C1), not centred on the two-line block. The avatar
           // (20px, an agent's face 24px) is centred in a box the height of the name's 24px line.
           className={cn(
-            "flex min-h-6 min-w-0 items-start",
+            "flex min-w-0 items-start",
+            replyRow ? "min-h-5" : "min-h-6",
             panel ? "gap-3" : "gap-2",
             continued && !editing && "hidden",
             // One height with and without the ⋯, so every comment of a panel stands 56px apart.
@@ -955,9 +1011,23 @@ export function CommentItem({
         >
           <span
             data-slot="comment-avatar"
-            className="flex h-6 shrink-0 items-center"
+            className={cn(
+              "flex shrink-0 items-center",
+              replyRow ? "h-5" : "h-6",
+            )}
           >
-            {row && agent ? (
+            {deletedRow ? (
+              // The comment is gone, its author with it: a quiet bin in the face's place.
+              <span
+                aria-hidden
+                className={cn(
+                  "flex items-center justify-center rounded-full border border-border text-muted-foreground",
+                  replyRow ? "size-5" : "size-6",
+                )}
+              >
+                <Trash2 className="size-3" />
+              </span>
+            ) : row && agent ? (
               <span data-slot="comment-agent-face" className={AGENT_TILE}>
                 <PersonAvatar person={author} size="2xs" />
               </span>
@@ -967,9 +1037,11 @@ export function CommentItem({
                 className={
                   panel
                     ? PANEL_AVATAR
-                    : row || (plain && variant === "root")
-                      ? PLAIN_AVATAR
-                      : AVATAR
+                    : replyRow
+                      ? AVATAR
+                      : row || (plain && variant === "root")
+                        ? PLAIN_AVATAR
+                        : AVATAR
                 }
               />
             )}
@@ -980,18 +1052,44 @@ export function CommentItem({
           <span
             className={cn(
               "flex min-w-0 flex-1 items-center gap-x-2",
-              row ? "flex-nowrap *:shrink-0 *:first:shrink" : "flex-wrap",
+              row
+                ? cn(
+                    "@container flex-nowrap *:shrink-0 *:first:shrink",
+                    replyRow ? "min-h-5" : "min-h-6",
+                  )
+                : "flex-wrap",
             )}
           >
-            <PersonName
-              person={author}
-              className={cn(
-                "-my-0.5 flex max-w-full min-w-0 items-center gap-2 py-1 text-sm [&>[data-slot=agent-name-for]]:-ms-2 [&>[data-slot=agent-name-for]]:whitespace-nowrap font-medium text-foreground [&>[data-slot^=name-card]]:min-w-0 [&>[data-slot^=name-card]]:truncate",
-                row && "py-0",
-              )}
-            />
+            {deletedRow ? (
+              <span
+                data-slot="comment-deleted"
+                // Its slant leans past the box: 2px more so the last letter isn't cut.
+                className={cn(
+                  "min-w-0 truncate pe-0.5 text-muted-foreground italic",
+                  replyRow ? "text-small" : "text-sm",
+                )}
+              >
+                Comment deleted
+              </span>
+            ) : (
+              <PersonName
+                person={author}
+                className={cn(
+                  "-my-0.5 flex max-w-full min-w-0 items-center gap-2 py-1 text-sm [&>[data-slot=agent-name-for]]:-ms-2 [&>[data-slot=agent-name-for]]:whitespace-nowrap font-medium text-foreground [&>[data-slot^=name-card]]:min-w-0 [&>[data-slot^=name-card]]:truncate",
+                  // An agent's ", for Vikram" gives way before its name does: in a name line under
+                  // 288px it is left to screen readers, and above that it is cut first.
+                  row &&
+                    "py-0 @max-[18rem]:[&>[data-slot=agent-name-for]]:sr-only [&>[data-slot=agent-name-for]]:min-w-0 [&>[data-slot=agent-name-for]]:shrink-[999] [&>[data-slot=agent-name-for]]:truncate",
+                  // Under a finger, the phone's sizes: the name 15px, a reply's 14px.
+                  row &&
+                    (replyRow
+                      ? "text-small pointer-coarse:text-sm"
+                      : "pointer-coarse:text-chat"),
+                )}
+              />
+            )}
             {/* An Activity row says an agent wrote it beside the name, in the agents' own tint. */}
-            {row && agent ? (
+            {row && agent && !deletedRow ? (
               <span
                 data-slot="comment-agent-label"
                 className="shrink-0 rounded-chip bg-tag-purple-subtle px-1.5 text-small text-tag-purple-text"
@@ -1016,7 +1114,14 @@ export function CommentItem({
             ) : (
               <PersonBadge badge={author.badge} />
             )}
-            <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+            <span
+              className={cn(
+                "flex shrink-0 items-center gap-1 text-xs text-muted-foreground",
+                row && "pointer-coarse:text-small",
+                // A reply's name line is 20px: its clock's 24px target overhangs it.
+                replyRow && "-my-0.5",
+              )}
+            >
               {notSent ? (
                 <span data-slot="comment-not-sent">Not sent</span>
               ) : time === "clock" ? (
@@ -1039,7 +1144,8 @@ export function CommentItem({
                     }
                     data-slot="comment-edited"
                   >
-                    (edited)
+                    {/* An Activity row says it after a dot, as a word of the time line. */}
+                    {row ? "· Edited" : "(edited)"}
                   </TooltipTrigger>
                   <TooltipContent>
                     Edited{" "}
@@ -1068,6 +1174,19 @@ export function CommentItem({
               </span>
             ) : null}
           </span>
+          {replyLink ? (
+            // A quiet text button at the end of the name line, so Reply takes no row of its own.
+            <Button
+              variant="ghost"
+              size="sm"
+              data-slot="comment-reply"
+              onClick={onReply}
+              className="-my-0.5 -me-2 h-7 shrink-0 gap-1.5 px-2 text-small font-medium text-muted-foreground hover:text-foreground"
+            >
+              <Reply aria-hidden className="size-3.5" />
+              Reply
+            </Button>
+          ) : null}
           {editing ? (
             <span
               data-slot="comment-edit-actions"
@@ -1117,6 +1236,13 @@ export function CommentItem({
               swap
               className={cn(
                 "relative -me-1",
+                // An Activity row keeps its name line for Reply: the ⋯ (pressed by a long press)
+                // floats where the row's bar would.
+                row &&
+                  cn(
+                    "absolute -top-3.5 z-10 me-0",
+                    replyLink ? "end-20" : "-end-1",
+                  ),
                 mouseOver &&
                   "[&>[data-slot=item-trailing-action]]:pointer-events-auto [&>[data-slot=item-trailing-action]]:opacity-100",
               )}
@@ -1175,13 +1301,23 @@ export function CommentItem({
         {/* 4px under the header; a reply's body lines up with the name (20px avatar + 8px), and
             every body of a plain thread does (24px + 12px, a reply's 20px + 12px; a panel's 26px + 12px). */}
         {/* An Activity row's words, files, reactions and replies start at the avatar's left edge,
-            6px under the name line (a next message from the same person: at once). */}
+            6px under the name line (a reply's 4px; a next message from the same person: at once);
+            files 12px under the words, the reactions and the replies line 10px under those. */}
         <div
           data-slot="comment-body"
           className={cn(
             "flex min-w-0 flex-col gap-1.5",
             row
-              ? cn("gap-2.5", !(continued && !editing) && "mt-1.5")
+              ? cn(
+                  // Files 12 under the words; an agent's line of work 4.
+                  "gap-2.5 *:data-[slot=comment-attachments]:not-first:not-has-[[data-slot=activity-work-summary]:first-child]:mt-0.5 *:data-[slot=comment-attachments]:not-first:has-[[data-slot=activity-work-summary]:first-child]:-mt-1.5",
+                  !(continued && !editing) &&
+                    (deletedRow
+                      ? repliesLine && "mt-2.5"
+                      : replyRow
+                        ? "mt-1"
+                        : "mt-1.5"),
+                )
               : plain
                 ? panel
                   ? "ps-9.5"
@@ -1197,7 +1333,7 @@ export function CommentItem({
               ),
           )}
         >
-          {comment.deleted ? (
+          {deletedRow ? null : comment.deleted ? (
             <p className="text-sm text-muted-foreground italic">
               This comment was deleted.
             </p>
@@ -1249,7 +1385,10 @@ export function CommentItem({
           ) : comment.content != null ? (
             <div
               data-slot="comment-content"
-              className={cn("min-w-0 wrap-anywhere", "text-sm")}
+              className={cn(
+                "min-w-0 wrap-anywhere",
+                row ? "text-sm/5.5 pointer-coarse:text-chat/5.5" : "text-sm",
+              )}
             >
               {comment.content}
             </div>
@@ -1257,35 +1396,47 @@ export function CommentItem({
             // A visitor's words are untrusted: the plain text they typed, never Markdown.
             <p
               data-slot="comment-guest-body"
-              className={cn("wrap-break-word whitespace-pre-wrap", "text-sm")}
+              className={cn(
+                "wrap-break-word whitespace-pre-wrap",
+                row ? "text-sm/5.5 pointer-coarse:text-chat/5.5" : "text-sm",
+              )}
             >
               {comment.body}
             </p>
           ) : comment.body.trim() ? (
-            // A posted comment's images open in the `FileViewer`.
-            <ImageViewerScope>
-              <MarkdownView
-                // On its way, or not sent: its words stay muted until the server has them.
-                className={cn(
-                  "text-sm",
-                  comment.sendState && "text-muted-foreground",
-                )}
-                mentionHref={mentionHref}
-                mentionImage={mentionImage}
-                // An Activity row's name line shows the faces: its words name people as "@Name".
-                people={row ? "mention" : "chip"}
-                fileContentType={fileContentType}
-                // A pasted address shows as its site's chip, as in chat and every other surface.
-                linkChips
-                // An agent's words may not match where its links go, and its Markdown must not
-                // fetch anything for the reader on its own.
-                {...(agentWritten
-                  ? { ...agentMarkdown, untrusted: true, showLinkDomains: true }
-                  : null)}
-              >
-                {comment.body}
-              </MarkdownView>
-            </ImageViewerScope>
+            // A posted comment's images open in the `FileViewer`. An Activity row folds long words
+            // at three lines, with Show more.
+            <LongWords fold={row} words={comment.body}>
+              <ImageViewerScope>
+                <MarkdownView
+                  // On its way, or not sent: its words stay muted until the server has them.
+                  className={cn(
+                    row
+                      ? "text-sm/5.5 pointer-coarse:text-chat/5.5"
+                      : "text-sm",
+                    comment.sendState && "text-muted-foreground",
+                  )}
+                  mentionHref={mentionHref}
+                  mentionImage={mentionImage}
+                  // An Activity row's name line shows the faces: its words name people as "@Name".
+                  people={row ? "mention" : "chip"}
+                  fileContentType={fileContentType}
+                  // A pasted address shows as its site's chip, as in chat and every other surface.
+                  linkChips
+                  // An agent's words may not match where its links go, and its Markdown must not
+                  // fetch anything for the reader on its own.
+                  {...(agentWritten
+                    ? {
+                        ...agentMarkdown,
+                        untrusted: true,
+                        showLinkDomains: true,
+                      }
+                    : null)}
+                >
+                  {comment.body}
+                </MarkdownView>
+              </ImageViewerScope>
+            </LongWords>
           ) : null}
           {showChoices ? (
             <div
@@ -1313,7 +1464,26 @@ export function CommentItem({
               {attachments}
             </div>
           ) : null}
-          {!comment.deleted && !editing && reactions.length > 0 ? (
+          {row &&
+          (repliesLine ||
+            (!editing && !comment.deleted && reactions.length > 0)) ? (
+            // An Activity row's foot: the pills, then the replies line, 6px apart on one line.
+            <div
+              data-slot="comment-foot"
+              // The replies line's padding hangs out on the avatar edge, on its own line or 14 after the pills.
+              className="flex min-h-7 min-w-0 flex-wrap items-center gap-1.5 *:data-[slot=reactions]:not-last:me-2"
+            >
+              {!editing && !comment.deleted && reactions.length > 0 ? (
+                // No add disc after the pills: React is in the row's bar (the ⋯ on touch).
+                <Reactions
+                  reactions={reactions}
+                  onToggle={toggleReaction}
+                  showAdd={false}
+                />
+              ) : null}
+              {repliesLine}
+            </div>
+          ) : !row && !comment.deleted && !editing && reactions.length > 0 ? (
             // The pills, and an add-reaction button after them.
             <Reactions
               reactions={reactions}
@@ -1330,7 +1500,10 @@ export function CommentItem({
             <p
               role="alert"
               data-slot="comment-send-failed"
-              className="flex min-h-6 flex-wrap items-center gap-x-2 text-small text-destructive-text"
+              className={cn(
+                "flex min-h-6 flex-wrap items-center text-small text-destructive-text",
+                row ? "-mt-0.5 gap-x-3" : "gap-x-2",
+              )}
             >
               <span className="flex items-center gap-1.5">
                 <CircleAlert aria-hidden className="size-3.5 shrink-0" />
@@ -1340,10 +1513,25 @@ export function CommentItem({
                 <Button
                   variant="inline"
                   size="xs"
-                  className="-mx-1 px-1 text-small font-medium text-link hover:text-link-hover"
+                  className={cn(
+                    "-mx-1 px-1 text-small font-medium",
+                    row
+                      ? "text-destructive-text hover:text-destructive-text"
+                      : "text-link hover:text-link-hover",
+                  )}
                   onClick={() => onRetrySend(comment.id)}
                 >
                   Try again
+                </Button>
+              ) : null}
+              {onDiscardSend ? (
+                <Button
+                  variant="inline"
+                  size="xs"
+                  className="-mx-1 px-1 text-small font-medium text-muted-foreground hover:text-foreground"
+                  onClick={() => onDiscardSend(comment.id)}
+                >
+                  Delete
                 </Button>
               ) : null}
             </p>
@@ -1362,6 +1550,72 @@ export function CommentItem({
         </ul>
       ) : null}
     </li>
+  );
+}
+
+/**
+ * An Activity row's words, folded at three lines when they run longer, with Show more (Show less
+ * once open) 4px under them. Short words, and every other place, show whole.
+ */
+function LongWords({
+  fold,
+  words,
+  children,
+}: {
+  fold: boolean;
+  /** The words shown: new words are measured again. */
+  words: string;
+  children: React.ReactNode;
+}) {
+  const box = React.useRef<HTMLDivElement>(null);
+  const [open, setOpen] = React.useState(false);
+  const [long, setLong] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const node = box.current;
+    if (!fold || open || !node) return;
+    const measure = () => setLong(node.scrollHeight > node.clientHeight + 1);
+    measure();
+    // Shown, resized or set in its font: measured again once that has laid out.
+    let frame = 0;
+    const later = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    };
+    void document.fonts?.ready.then(later);
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(later);
+    observer.observe(node);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [fold, open, words]);
+  if (!fold) return children;
+  return (
+    <div
+      data-slot="comment-words"
+      className="flex min-w-0 flex-col items-start gap-1"
+    >
+      <div
+        ref={box}
+        data-folded={!open && long ? "" : undefined}
+        className={cn("w-full min-w-0", !open && "line-clamp-3")}
+      >
+        {children}
+      </div>
+      {open || long ? (
+        <Button
+          variant="inline"
+          size="xs"
+          aria-expanded={open}
+          data-slot="comment-show-more"
+          onClick={() => setOpen((was) => !was)}
+          className="-mx-1 px-1 text-small font-medium text-link hover:text-link-hover aria-expanded:text-link aria-expanded:hover:text-link-hover"
+        >
+          {open ? "Show less" : "Show more"}
+        </Button>
+      ) : null}
+    </div>
   );
 }
 
@@ -2565,10 +2819,10 @@ function RepliesToggle({
 
 /**
  * The line a thread's replies fold to: up to three faces, "2 replies" in the link ink and "Last
- * reply Tue" ("Last reply 2:30 PM" under a day label). In a card or a panel the same button reads
- * "Hide replies" while they are open, so focus stays on it both ways; an Activity thread opens them
- * in place instead, with Hide replies at their foot. 28px (36 on a coarse pointer, with a 44px tap
- * area).
+ * reply Tue" ("Last reply 2:30 PM" under a day label). While they are open the same button reads
+ * "Hide replies", so focus stays on it both ways; an Activity row's (`inline`) sits beside its
+ * reactions and reads "⌃ Hide replies" in the link ink, the replies opening under it. 28px (36 on a
+ * coarse pointer, with a 44px tap area).
  */
 function RepliesFold({
   replies,
@@ -2577,6 +2831,8 @@ function RepliesFold({
   time,
   open,
   onToggle,
+  inline = false,
+  disabled = false,
 }: {
   replies: CommentData[];
   count: number;
@@ -2585,6 +2841,10 @@ function RepliesFold({
   time: "relative" | "clock";
   open: boolean;
   onToggle: () => void;
+  /** An Activity row's, in its foot beside the reactions. */
+  inline?: boolean;
+  /** Open replies in use can't fold: Hide replies stays in sight, unpressable. */
+  disabled?: boolean;
 }) {
   const faces = new Map(
     replies.map((reply) => [
@@ -2601,18 +2861,33 @@ function RepliesFold({
       data-disclosure=""
       data-slot="comment-replies-fold"
       onClick={onToggle}
+      disabled={disabled}
       className={cn(
-        REPLIES_FOLD,
-        "-ms-1.5 max-w-full min-w-0 justify-start gap-2 px-1.5 text-small font-normal pointer-coarse:after:-inset-1.25",
+        inline
+          ? // First in its foot, its faces stand at the avatar's edge; after the reactions, 6px on.
+            "h-7 max-w-full min-w-0 justify-start gap-2 px-2 text-small font-normal -ms-2 pointer-coarse:h-9 pointer-coarse:after:-inset-1.25"
+          : cn(
+              REPLIES_FOLD,
+              "-ms-1.5 max-w-full min-w-0 justify-start gap-2 px-1.5 text-small font-normal pointer-coarse:after:-inset-1.25",
+            ),
         // A fold is open at rest: no fill, and it stays quiet.
-        "aria-expanded:bg-transparent aria-expanded:not-hover:text-muted-foreground",
+        inline
+          ? "aria-expanded:gap-1.5 aria-expanded:bg-transparent aria-expanded:font-medium aria-expanded:text-link aria-expanded:hover:text-link-hover"
+          : "aria-expanded:bg-transparent aria-expanded:not-hover:text-muted-foreground",
       )}
     >
       {open ? (
-        "Hide replies"
+        inline ? (
+          <>
+            <ChevronUp aria-hidden className="size-3.5" />
+            Hide replies
+          </>
+        ) : (
+          "Hide replies"
+        )
       ) : (
         <>
-          <span aria-hidden className="flex shrink-0 -space-x-1.5">
+          <span aria-hidden className="flex shrink-0 -space-x-1">
             {[...faces.values()].slice(0, 3).map((person, i) => (
               <PersonAvatar
                 key={i}
@@ -2655,11 +2930,10 @@ function RepliesFold({
 const REPLIES_FOLD = "mt-1 h-7 pointer-coarse:h-9";
 
 /**
- * An Activity thread's opened replies: behind a 2px line at the words' edge, 14px in, each 12px
- * apart, then their own Reply box and Hide replies.
+ * An Activity thread's opened replies: on the name's edge (32px in), 14px under the comment, with
+ * no rule; 16px apart, then the comment box, 16px under the last.
  */
-const REPLIES_COLUMN =
-  "mt-2.5 flex min-w-0 flex-col gap-3 border-s-2 border-border ps-3";
+const REPLIES_COLUMN = "mt-3.5 flex min-w-0 flex-col gap-4 ps-8";
 
 /**
  * A thread whose replies fold: a reply says while it is being edited, waits for an answer or shows
@@ -2738,12 +3012,13 @@ export interface CommentThreadProps {
    */
   density?: "default" | "compact";
   /**
-   * `card` — one bordered card. `plain` — a record's Activity row, no card: the avatar (24px), the
-   * name (14px) and the clock (12px) 8px apart on one line, the words (14px) at the avatar's left
-   * edge 6px under it, and React, Reply and ⋯ in one bar that floats at the row's right
-   * while it is pointed at or holds the focus (Resolve is in the ⋯). Its replies open in place
-   * behind a 2px line, 14px in, oldest first, with their own Reply box and Hide replies at their
-   * foot; a comment stream's and a posted update's look. `panel` — the whole of a card or popover of its
+   * `card` — one bordered card. `plain` — a record's Activity row, no card, on two left edges: the
+   * avatar (24px), the name (14px) and the clock (12px) 8px apart on one line ending in a quiet
+   * Reply, the words (14px on 22px lines) at the avatar's edge 6px under it, files 12px under them
+   * and the reactions and replies line 10px under those; React, Resolve and ⋯ float in one bar
+   * before Reply while the row is pointed at or holds the focus. Its replies open in place on the
+   * name's edge, 16px apart with 20px faces, and end in the comment box; a comment stream's and a
+   * posted update's look. `panel` — the whole of a card or popover of its
    * own, which gives the edge: every comment in one column, no lines, and a grey pill to reply in.
    * With a height limit on it (`className`), or in a flex column that has one, only the comments
    * scroll and the pill stays at the foot.
@@ -2754,8 +3029,8 @@ export interface CommentThreadProps {
    * The replies start folded to one line, "2 replies  Last reply Tue": the faces, the count and
    * the last reply's day, 10px under the comment. A press opens them (`aria-expanded`), and so do
    * starting a reply and a link to one (`highlightedId`). In a card or a panel the line then reads
-   * "Hide replies" and folds them again; a `plain` thread opens them in place of the line, the focus
-   * on the first reply, with Hide replies at their foot, which gives the focus back to the line.
+   * "Hide replies" and folds them again; a `plain` thread's line stands beside its reactions and
+   * reads "Hide replies" there, the replies opening under the comment.
    * Neither folds while a reply is edited, is being written, waits for an answer or shows an error
    * (nor, in a card, while one has the focus): they stay open.
    * @default false
@@ -2889,11 +3164,13 @@ export interface CommentThreadProps {
   time?: "relative" | "clock";
   /**
    * A plain thread's first comment follows one by the same person within five minutes
-   * (`continuesThread`): it shows only its words, 4px under the one above. @default false
+   * (`continuesThread`): it shows only its words, 6px under the one above. @default false
    */
   continued?: boolean;
   /** Send again a comment whose `sendState` is `failed` (its Try again). @default undefined */
   onRetrySend?: CommentItemProps["onRetrySend"];
+  /** Take away a comment whose `sendState` is `failed` (its Delete). @default undefined */
+  onDiscardSend?: CommentItemProps["onDiscardSend"];
   /** The host's own ⋯ menu items for a comment (`CommentItem`'s `menuItems`). @default undefined */
   renderMenuItems?: (comment: CommentData) => React.ReactNode;
   /** Classes for the thread. @default undefined */
@@ -2963,6 +3240,7 @@ export function CommentThread({
   time = "relative",
   continued = false,
   onRetrySend,
+  onDiscardSend,
   renderMenuItems,
   className,
 }: CommentThreadProps) {
@@ -3042,12 +3320,10 @@ export function CommentThread({
   const compact = density === "compact";
   const panel = variant === "panel";
   const plain = variant === "plain" || panel;
-  /** An Activity thread: its replies open in place under it, with their box and Hide replies. */
+  /** An Activity thread: its replies open in place under it, ending in their box. */
   const rowThread = variant === "plain";
   // The signed-in person's face leads a card's reply row; a panel's pill and an Activity box have none.
   const face = plain ? undefined : viewer;
-  /** The fold line is to take the focus back once it is there again (Hide replies was pressed). */
-  const focusFoldLine = React.useRef(false);
   // A link to a reply opens the fold it is in, also when it arrives after the thread: once for each
   // link, so a reader can fold it again.
   const linkedReply =
@@ -3109,16 +3385,7 @@ export function CommentThread({
   const lastFocusInside = React.useRef(false);
   const lineFocused = React.useRef(false);
   React.useLayoutEffect(() => {
-    // Hide replies went with the replies: the line they folded to takes the focus.
-    if (focusFoldLine.current) {
-      focusFoldLine.current = false;
-      card.current
-        ?.querySelector<HTMLElement>('[data-slot="comment-replies-fold"]')
-        ?.focus({ preventScroll: true });
-      return;
-    }
-    // The host took the line away under the focus (or an Activity thread opened its replies in
-    // place of it): the first reply takes it, not the page.
+    // The host took the line away under the focus: the first reply takes it, not the page.
     if (!lineFocused.current || document.activeElement !== document.body)
       return;
     lineFocused.current = false;
@@ -3258,7 +3525,12 @@ export function CommentThread({
       openReply();
   }, [focusReply, canReply]);
 
-  const item = (comment: CommentData, isRoot: boolean, inset = false) => (
+  const item = (
+    comment: CommentData,
+    isRoot: boolean,
+    inset = false,
+    repliesLine?: React.ReactNode,
+  ) => (
     <CommentItem
       key={comment.id}
       comment={comment}
@@ -3290,6 +3562,8 @@ export function CommentThread({
       meta={isRoot ? meta : undefined}
       continued={isRoot && continued && plain}
       onRetrySend={onRetrySend}
+      onDiscardSend={onDiscardSend}
+      repliesLine={repliesLine}
       menuItems={renderMenuItems?.(comment)}
       // A reply is a row of the card, over a hairline.
       // Under the first comment the hairline spans the card; between replies it starts at the
@@ -3367,18 +3641,26 @@ export function CommentThread({
     </div>
   ) : null;
 
-  // An Activity thread draws the line only while the replies are folded; open, they end in Hide replies.
+  // An Activity thread's line sits in its first comment's foot, beside the reactions; open, it reads
+  // Hide replies in the same place, which can't fold what is in use and stays in sight, unpressable.
   const foldLine = !repliesFold ? null : rowThread ? (
-    repliesFolded ? (
-      <RepliesFold
-        replies={thread.replies}
-        count={replies}
-        now={now}
-        time={timeOf(thread.replies.at(-1)!, false)}
-        open={false}
-        onToggle={() => changeReplies(true)}
-      />
-    ) : null
+    <RepliesFold
+      inline
+      replies={thread.replies}
+      count={replies}
+      now={now}
+      time={timeOf(thread.replies.at(-1)!, false)}
+      open={!repliesFolded}
+      disabled={!repliesFolded && hideHeld}
+      onToggle={() => {
+        if (repliesFolded) return changeReplies(true);
+        if (hideHeld) return;
+        // Pressed, it folds them even while the focus is still in a reply (a press by script).
+        setFocusInside(false);
+        setReplyOpen(false);
+        changeReplies(false);
+      }}
+    />
   ) : repliesHeld ? (
     <div aria-hidden className={REPLIES_FOLD} />
   ) : (
@@ -3431,33 +3713,6 @@ export function CommentThread({
       {workingRow}
     </>
   );
-  // Open, an Activity thread's replies end in Hide replies; it can't fold what is in use, so it
-  // stays in sight, unpressable, until then.
-  const hideReplies =
-    rowThread && repliesFold && !repliesFolded ? (
-      <Button
-        variant="inline"
-        size="xs"
-        data-slot="comment-replies-hide"
-        aria-expanded
-        // Shown throughout; while a reply is in use it can't fold them away.
-        disabled={hideHeld}
-        onClick={() => {
-          if (hideHeld) return;
-          // Pressed, it folds them even while the focus is still in a reply (a press by script).
-          setFocusInside(false);
-          setReplyOpen(false);
-          focusFoldLine.current = true;
-          changeReplies(false);
-        }}
-        className={cn(
-          "-ms-1 self-start px-1 text-small font-medium text-link hover:text-link-hover aria-expanded:text-link",
-        )}
-      >
-        Hide replies
-      </Button>
-    ) : null;
-
   const replyRow = (
     <div
       ref={replyBox}
@@ -3649,27 +3904,17 @@ export function CommentThread({
       {folded ? null : (
         <ul data-slot="comment-thread-comments" className="flex flex-col">
           <CommentRowContext.Provider value={variant}>
-            {item(root, true)}
-            {foldLine ? (
-              <li
-                className={
-                  rowThread
-                    ? "mt-0.5"
-                    : panel
-                      ? "ps-9.5"
-                      : plain
-                        ? "ps-9"
-                        : "px-3 pb-2"
-                }
-              >
+            {item(root, true, false, rowThread ? foldLine : undefined)}
+            {foldLine && !rowThread ? (
+              <li className={panel ? "ps-9.5" : plain ? "ps-9" : "px-3 pb-2"}>
                 {foldLine}
               </li>
             ) : null}
             {rowThread ? (
-              // In place, under the comment: the replies, their own Reply box, then Hide replies.
+              // In place, under the comment on the name's edge: the replies, then the box.
               repliesFolded ? (
                 workingRow ? (
-                  <li className="mt-2.5">
+                  <li className="mt-3.5 ps-8">
                     <ul>{workingRow}</ul>
                   </li>
                 ) : null
@@ -3679,13 +3924,12 @@ export function CommentThread({
                     <ul
                       aria-label="Replies"
                       data-slot="comment-thread-replies"
-                      className="flex flex-col gap-3"
+                      className="flex flex-col gap-4"
                     >
                       {repliesRows}
                     </ul>
                   ) : null}
                   {showReplyRow ? replyRow : null}
-                  {hideReplies}
                 </li>
               ) : null
             ) : plain ? (
@@ -4379,8 +4623,10 @@ export interface CommentStreamProps extends Omit<
    * @default false
    */
   loading?: boolean;
-  /** Older entries exist: they load as their edge scrolls into view. @default false */
+  /** Older entries exist: one button at the far end shows them ("Show 14 earlier"). @default false */
   hasEarlier?: boolean;
+  /** How many older entries there are, for the button's words; unknown, it reads "Show earlier". @default undefined */
+  earlierCount?: number;
   /** Load the older page. @default undefined */
   onLoadEarlier?: () => void;
   /** The older page is loading. @default false */
@@ -4405,13 +4651,17 @@ const entryId = (entry: CommentStreamEntry) =>
   entry.type === "comment" ? entry.thread.id : entry.id;
 
 /**
- * `CommentStream` — a record's Activity in one column (a task's, a deal's, a project's): each
- * thread is a plain `CommentThread` — the face, name and clock on one line, the words at the face's
- * edge — with its replies folded to one line that opens them in place; a change is one quiet
- * `ActivityEvent` line, its icon in the faces' column and its clock at the right. People stand
- * 20px apart, changes 8px, and a person's next message within five minutes adds only its words, 4px
- * down (`continuesThread`). Day labels and New sit in the middle of a hairline, 28px above and 12px
- * below; New joins the day it lands on ("New · Today"). Oldest first, with the box at the foot.
+ * `CommentStream` — a record's Activity in one column (a task's, a deal's, a project's), on two
+ * left edges: each thread is a plain `CommentThread` — the face, name, clock and a quiet Reply on
+ * one line, the words at the face's edge — with its replies folded to one line that opens them in
+ * place on the name's edge; a change is one quiet `ActivityEvent` line, its icon in the faces'
+ * column, its words on the name's edge and its clock right after them. People, agents and changes
+ * stand 24px apart, changes in a run 12px, and a person's next message within five minutes adds
+ * only its words, 6px down (`continuesThread`). A run of changes folds (`ActivityEventFold`): on an
+ * earlier day from three, whole; on the latest day from five, all but its first two and last two.
+ * Day labels and New sit in the middle of a hairline, 36px above and 20px below; New joins the day
+ * it lands on ("New · Today"). Older entries wait behind "Show 14 earlier". Oldest first, with the
+ * box at the foot, 28px under the last entry.
  *
  * @example
  * <CommentStream
@@ -4436,6 +4686,7 @@ export function CommentStream({
   composer,
   loading = false,
   hasEarlier = false,
+  earlierCount,
   onLoadEarlier,
   loadingEarlier = false,
   label = "Activity",
@@ -4445,6 +4696,10 @@ export function CommentStream({
   className,
   ...thread
 }: CommentStreamProps) {
+  // The changes of every run the reader opened: a run that gains a change stays open.
+  const [openRuns, setOpenRuns] = React.useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
   const kept = useLastWhileLoading(entries, loading);
   const firstLoad = loading && entries.length === 0;
   const filtered = kept.filter(
@@ -4482,16 +4737,77 @@ export function CommentStream({
       : order === "newest"
         ? shown.findIndex((e, i) => i > 0 && !isNew(e) && isNew(shown[i - 1]!))
         : shown.findIndex(isNew);
-  const earlier =
-    !nothing && hasEarlier && onLoadEarlier ? (
-      <LoadMore
-        hasMore
+  const showEarlier = !nothing && hasEarlier && !!onLoadEarlier;
+  const EarlierIcon = order === "newest" ? ArrowDown : ArrowUp;
+  const earlier = showEarlier ? (
+    <div
+      data-slot="comment-stream-earlier"
+      className={cn("flex justify-center", order === "newest" && "mt-6")}
+    >
+      <Button
+        variant="outline"
+        size="sm"
         loading={loadingEarlier}
-        onLoadMore={onLoadEarlier}
-        rootMargin="160px 0px"
-        skeleton={<CommentStreamSkeleton rows={1} />}
-      />
-    ) : null;
+        onClick={onLoadEarlier}
+        className="gap-1.5 rounded-capsule capsule-scope px-3 text-small font-medium text-muted-foreground"
+      >
+        <EarlierIcon aria-hidden className="size-3.5" />
+        {earlierCount ? `Show ${earlierCount} earlier` : "Show earlier"}
+      </Button>
+    </div>
+  ) : null;
+  // A day or New line parts the entry from the one before it.
+  const parted = (i: number) => i === newBefore || !!dividers[i];
+  // Runs of changes with no line between them. On an earlier day a run of three or more folds to
+  // one line ("4 changes by Vikram Nair"); on the latest day one of five or more keeps its first
+  // two and last two, the rest folded between them ("3 more changes by Asha Rao and Scout").
+  // Opened, the fold line stays in its place and reads "Show fewer changes" (the focus stays on it).
+  const folds = new Map<
+    number,
+    {
+      fold: CommentStreamEntry[];
+      ids: string[];
+      whole: boolean;
+      key: string;
+      open: boolean;
+    } | null
+  >();
+  for (let a = 0; a < shown.length;) {
+    if (shown[a]!.type !== "change") {
+      a++;
+      continue;
+    }
+    let b = a;
+    while (
+      b + 1 < shown.length &&
+      shown[b + 1]!.type === "change" &&
+      !parted(b + 1)
+    )
+      b++;
+    const run = shown.slice(a, b + 1);
+    const ids = run.map(entryId);
+    const open = ids.some((id) => openRuns.has(id));
+    // Opened, keyed by a change it already had: one that joins it doesn't remount its line.
+    const key = (open && ids.find((id) => openRuns.has(id))) || ids[0]!;
+    const latestDay =
+      order === "oldest"
+        ? !dividers.slice(a + 1).some(Boolean)
+        : !dividers.slice(1, a + 1).some(Boolean);
+    const whole = !latestDay && run.length >= 3;
+    if (whole || (latestDay && run.length >= 5)) {
+      const from = whole ? a : a + 2;
+      const to = whole ? b : b - 2;
+      folds.set(from, {
+        fold: run.slice(from - a, to - a + 1),
+        ids,
+        whole,
+        key,
+        open,
+      });
+      if (!open) for (let j = from + 1; j <= to; j++) folds.set(j, null);
+    }
+    a = b + 1;
+  }
 
   const list = (
     <>
@@ -4523,22 +4839,22 @@ export function CommentStream({
                     <NewLine
                       date={dividers[i] ? date : undefined}
                       now={now}
-                      className="mb-3"
+                      className="mb-5"
                     />
                   ) : (
                     <>
-                      <NewLine now={now} className="mb-3" />
+                      <NewLine now={now} className="mb-5" />
                       {dividers[i] ? (
                         <CommentDayDivider
                           date={date}
                           now={now}
-                          className="mt-7 mb-3"
+                          className="mt-9 mb-5"
                         />
                       ) : null}
                     </>
                   )
                 ) : i >= 0 && dividers[i] ? (
-                  <CommentDayDivider date={date} now={now} className="mb-3" />
+                  <CommentDayDivider date={date} now={now} className="mb-5" />
                 ) : null;
               // Oldest first only: a later message joins the one above it, never the reverse.
               const continued =
@@ -4548,26 +4864,29 @@ export function CommentStream({
                 before?.type === "comment" &&
                 !before.working &&
                 continuesThread(before.thread, entry.thread);
-              // 28px above a day or New line, 8px between changes, 4px for more of one person's
-              // words, 20px between people.
-              // 28 before a day or New line (16 under the heading), 4 for the same person's next words,
-              // 8 before a change line, 20 between people.
+              // 36 above a day or New line (20 below it), 6 for the same person's next words, 12
+              // inside a run of changes, 24 between everything else; 20 under the heading.
               const gap =
                 i <= 0
-                  ? separator
-                    ? "mt-4"
-                    : undefined
+                  ? showEarlier && order === "oldest"
+                    ? separator
+                      ? "mt-9"
+                      : "mt-6"
+                    : "mt-2"
                   : separator
-                    ? "mt-7"
+                    ? "mt-9"
                     : continued
-                      ? "mt-1"
-                      : entry.type === "change"
-                        ? "mt-2"
-                        : "mt-5";
+                      ? "mt-1.5"
+                      : entry.type === "change" && before?.type === "change"
+                        ? "mt-3"
+                        : "mt-6";
               if (entry.type === "change") {
-                return (
-                  <li key={`change-${entry.id}`} className={gap}>
-                    {separator}
+                const run = i >= 0 ? folds.get(i) : undefined;
+                // Folded away: its run's one line stands in its place.
+                if (run === null) return null;
+                const change = (
+                  <li key={`change-${entry.id}`} className={run ? "mt-3" : gap}>
+                    {run ? null : separator}
                     <ActivityEvent
                       id={entry.id}
                       actor={entry.actor}
@@ -4582,12 +4901,39 @@ export function CommentStream({
                     {entry.under != null ? (
                       <div
                         data-slot="comment-stream-under"
-                        className="ms-8 mt-1"
+                        className="ms-8 mt-1.5"
                       >
                         {entry.under}
                       </div>
                     ) : null}
                   </li>
+                );
+                if (!run) return change;
+                // The run's line, then (opened) its changes: one key, so the line is never remounted.
+                return (
+                  <React.Fragment key={`run-${run.key}`}>
+                    <li key="fold" className={gap}>
+                      {separator}
+                      <ActivityEventFold
+                        count={run.fold.length}
+                        more={!run.whole}
+                        people={run.fold.map((e) =>
+                          e.type === "change" ? e.actor : null,
+                        )}
+                        open={run.open}
+                        onToggle={() =>
+                          setOpenRuns((was) => {
+                            const next = new Set(was);
+                            for (const id of run.ids)
+                              if (run.open) next.delete(id);
+                              else next.add(id);
+                            return next;
+                          })
+                        }
+                      />
+                    </li>
+                    {run.open ? change : null}
+                  </React.Fragment>
                 );
               }
               const { id } = entry.thread;
@@ -4632,7 +4978,7 @@ export function CommentStream({
       data-order={order}
       aria-label={label}
       aria-busy={loading || undefined}
-      className={cn("flex min-w-0 flex-col gap-5", className)}
+      className={cn("flex min-w-0 flex-col gap-7", className)}
     >
       {/* One box, keyed, moves between the foot (oldest first) and the top (newest first): React
           moves it, so its words survive the change. */}

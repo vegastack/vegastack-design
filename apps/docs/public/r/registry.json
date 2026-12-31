@@ -598,7 +598,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.234.0",
-        "integrity": "sha256-SV8PW1SGTys0K0r3QBz4rdzyBwb9JnjW8hG4eo3C1tI="
+        "integrity": "sha256-iCWewcIbRT6qFhjHNSfEcwM5ysf8LNjRPkE0HhiMzOQ="
       }
     },
     {
@@ -635,7 +635,7 @@
         "whenToUse": "A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads.",
         "whenNotToUse": "Comments alone (Comments), a cross-record notification list (Inbox).",
         "version": "0.234.0",
-        "integrity": "sha256-tDQ35Jeu0nqlhZh1IuoJD/6V5rKumSAIqeAFPuf/u9I="
+        "integrity": "sha256-GGefcVpzund7Dus8bYilxRdHjgPIfXGcJfrolV/4ybE="
       }
     },
     {
@@ -22846,7 +22846,7 @@
         "whenToUse": "The day and the New line between a thread's messages, inside a thread-rhythm list.",
         "whenNotToUse": "A sticky day band in a message scroller (ThreadDayDivider) or a section heading in a list.",
         "version": "0.234.0",
-        "integrity": "sha256-cD/ZM4x05/iJ2YpXVjazN5LXD4s47797LAPvzGjKxks="
+        "integrity": "sha256-lulf+CR2AXvG8FpTyYv8DvVS1nPFXAHqttRtPoiX77A="
       }
     },
     {

@@ -1936,6 +1936,24 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "ActivityEventFold",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/activity-feed.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ActivityEventFoldProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/activity-feed.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -2148,10 +2166,18 @@
               "values": [
                 "activity-change",
                 "activity-event-group",
-                "activity-event-group-toggle",
                 "activity-run-changes",
                 "activity-run-toggle"
               ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ActivityEventFold": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["activity-event-fold"]
             }
           ],
           "cssVariables": []
@@ -19548,9 +19574,11 @@
                 "comment-choices",
                 "comment-content",
                 "comment-continued-author",
+                "comment-deleted",
                 "comment-edit-actions",
                 "comment-edit-hint",
                 "comment-edited",
+                "comment-foot",
                 "comment-guest",
                 "comment-guest-body",
                 "comment-header",
@@ -19659,7 +19687,6 @@
             {
               "name": "data-slot",
               "values": [
-                "comment-replies-hide",
                 "comment-thread",
                 "comment-thread-comments",
                 "comment-thread-fold",
@@ -19727,6 +19754,7 @@
               "name": "data-slot",
               "values": [
                 "comment-stream",
+                "comment-stream-earlier",
                 "comment-stream-empty",
                 "comment-stream-list",
                 "comment-stream-under"

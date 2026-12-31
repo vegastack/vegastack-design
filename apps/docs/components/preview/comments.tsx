@@ -37,6 +37,7 @@ import {
   type InlineChipResolver,
 } from "@/components/ui/inline-chip";
 import {
+  Bot,
   CalendarDays,
   ChevronDown,
   ListTodo,
@@ -1616,7 +1617,7 @@ const FAILED_THREAD: CommentThreadData = {
   id: "failed",
   root: {
     id: "failed",
-    author: { ...ASHA, name: "You" },
+    author: ASHA,
     body: "Moving the walkthrough to Friday.",
     createdAt: at(30, 9, 40),
     sendState: "failed",
@@ -1640,25 +1641,37 @@ const READ_ONLY: CommentStreamEntry[] = [
  * again; a reader who can only view sees why where the box would be.
  */
 export function commentsStreamStates(): ReactNode {
-  const [sent, setSent] = React.useState(false);
+  const [sent, setSent] = React.useState<"failed" | "sent" | "gone">("failed");
   return (
     <Demo className="grid max-w-4xl gap-8 md:grid-cols-2">
-      <ActivityFeed count={1}>
+      <ActivityFeed count={sent === "gone" ? 1 : 2}>
         <CommentStream
           now={DEAL_NOW}
           entries={[
-            {
-              type: "comment",
-              thread: sent
-                ? {
-                    ...FAILED_THREAD,
-                    root: { ...FAILED_THREAD.root, sendState: undefined },
-                  }
-                : FAILED_THREAD,
-            },
+            READ_ONLY[0]!,
+            ...(sent === "gone"
+              ? []
+              : [
+                  {
+                    type: "comment" as const,
+                    thread:
+                      sent === "sent"
+                        ? {
+                            ...FAILED_THREAD,
+                            root: {
+                              ...FAILED_THREAD.root,
+                              sendState: undefined,
+                            },
+                          }
+                        : FAILED_THREAD,
+                  },
+                ]),
           ]}
           viewer={ASHA}
-          onRetrySend={() => setSent(true)}
+          onReply={() => wait(400)}
+          onRetrySend={() => setSent("sent")}
+          onDiscardSend={() => setSent("gone")}
+          composer={<CommentComposer onSubmit={() => wait(400)} />}
         />
       </ActivityFeed>
       <ActivityFeed count={2}>
@@ -1673,6 +1686,550 @@ export function commentsStreamStates(): ReactNode {
           }
         />
       </ActivityFeed>
+    </Demo>
+  );
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * A task's Activity, as drawn: two left edges and one set of gaps
+ * ----------------------------------------------------------------------------------------------*/
+
+const MEERA = { id: "meera", name: "Meera Iyer", hue: "green" as const };
+
+const comment = (
+  id: string,
+  author: CommentData["author"],
+  createdAt: number,
+  body: string,
+  extra?: Partial<CommentData>,
+  replies: CommentData[] = [],
+): CommentStreamEntry => ({
+  type: "comment",
+  thread: { id, root: { id, author, body, createdAt, ...extra }, replies },
+});
+
+const change = (
+  id: string,
+  actor: Extract<CommentStreamEntry, { type: "change" }>["actor"],
+  date: number,
+  icon: ReactNode,
+  body: ReactNode,
+  action?: ReactNode,
+): CommentStreamEntry => ({
+  type: "change",
+  id,
+  actor,
+  date,
+  icon,
+  body,
+  action,
+});
+
+const THUMBS = (count: number, reacted: boolean) => ({
+  emoji: "👍",
+  count,
+  reacted,
+  users: [ME_REACTOR, { id: "vikram", name: "Vikram Nair" }],
+});
+
+const REPLIES: CommentData[] = [
+  {
+    id: "quote-r1",
+    author: VIKRAM,
+    body: "Friday works for the walkthrough.",
+    createdAt: at(29, 13, 12),
+  },
+  {
+    id: "quote-r2",
+    author: MEERA,
+    body: "I'll keep the courier slot open.",
+    createdAt: at(29, 14, 30),
+  },
+];
+
+/** What each of the task's rows carries under its words, by its first comment's id. */
+const TASK_FILES: Record<string, ReactNode> = {
+  quote: <FileCard name="pendant-quote.pdf" meta="240 KB" />,
+  "quote-v2": (
+    <div className="flex flex-wrap gap-2">
+      <FileCard name="pendant-quote-v2.pdf" meta="260 KB" />
+      <FileCard name="fittings.xlsx" meta="38 KB" icon={FileSpreadsheet} />
+    </div>
+  ),
+  photos: <CommentMedia items={VISIT_PHOTOS.slice(0, 4)} max={3} />,
+  "photos-3": <CommentMedia items={VISIT_PHOTOS.slice(0, 3)} max={3} />,
+  scout: (
+    <ActivityWorkSummary>
+      Read 2 files, checked 1 price list · 14s
+    </ActivityWorkSummary>
+  ),
+  "scout-short": <ActivityWorkSummary>Read 2 files · 14s</ActivityWorkSummary>,
+};
+
+const TASK: CommentStreamEntry[] = [
+  change(
+    "created",
+    VIKRAM,
+    at(28, 9, 12),
+    <ActivityKindIcon kind="created" />,
+    "created the task",
+  ),
+  comment(
+    "ask",
+    VIKRAM,
+    at(28, 9, 20),
+    "[@Asha Rao](mention://user/asha) can you get two pendant samples from the supplier before the walkthrough?",
+  ),
+  comment(
+    "asked",
+    ASHA,
+    at(29, 11, 4),
+    "Asked them this morning. They can send both by Thursday.",
+  ),
+  comment(
+    "quote",
+    ASHA,
+    at(29, 11, 5),
+    "Quote attached.",
+    { reactions: [THUMBS(2, true)] },
+    REPLIES,
+  ),
+  change(
+    "status",
+    ASHA,
+    at(29, 11, 6),
+    <ActivityKindIcon kind="status" />,
+    <>
+      changed the status to <ActivityValue>In progress</ActivityValue>
+    </>,
+  ),
+  comment(
+    "scout",
+    SCOUT_AGENT,
+    at(30, 9, 41),
+    "I checked the quote against the price list. Both samples are within the budget.",
+    { agentWritten: true },
+  ),
+  comment(
+    "courier",
+    MEERA,
+    at(30, 10, 15),
+    "Great. I'll book the courier for Thursday.",
+  ),
+];
+
+/** One task's Activity in a feed, with the box at the foot. */
+function TaskActivity({
+  entries,
+  count,
+  newFrom,
+  earlier,
+}: {
+  entries: CommentStreamEntry[];
+  count?: number;
+  newFrom?: string;
+  earlier?: number;
+}) {
+  const [filter, setFilter] = React.useState<ActivityFilter>("all");
+  const [order, setOrder] = React.useState<ActivityOrder>("oldest");
+  return (
+    <ActivityFeed
+      count={count}
+      filter={filter}
+      onFilterChange={setFilter}
+      order={order}
+      onOrderChange={setOrder}
+    >
+      <AttachmentPreview>
+        <CommentStream
+          now={DEAL_NOW}
+          entries={entries}
+          filter={filter === "activity" ? "changes" : filter}
+          order={order}
+          newFrom={newFrom}
+          viewer={ASHA}
+          hasEarlier={earlier !== undefined}
+          earlierCount={earlier}
+          onLoadEarlier={() => {}}
+          onReply={() => wait(400)}
+          onReactionToggle={() => {}}
+          onResolve={() => {}}
+          renderMenuItems={() => (
+            <DropdownMenuItem onClick={() => {}}>Copy link</DropdownMenuItem>
+          )}
+          renderAttachments={(c) => TASK_FILES[c.id]}
+          composer={<CommentComposer onSubmit={() => wait(400)} />}
+        />
+      </AttachmentPreview>
+    </ActivityFeed>
+  );
+}
+
+/**
+ * A task's Activity: two left edges — the face's (the words, files, reactions and replies line) and
+ * the name's (a change's words) — and one set of gaps: 24 between people, agents and changes, 6
+ * for the same person again, 36 above a day or New line and 20 under it. Reply is a quiet button at
+ * the end of each name line; point at a row for React, Resolve and ⋯.
+ */
+export function commentsStreamTask(): ReactNode {
+  return (
+    <Demo className="block max-w-[660px]">
+      <TaskActivity entries={TASK} count={5} newFrom="scout" />
+    </Demo>
+  );
+}
+
+const KINDS: CommentStreamEntry[] = [
+  comment("short", VIKRAM, at(29, 9, 20), "Samples arrive on Thursday."),
+  comment(
+    "long",
+    ASHA,
+    at(29, 9, 42),
+    "I went through both samples with the site team this morning. The warm white reads better against the timber in the lobby, and the neutral white is closer to the reception desk lights we keep. The supplier can do either at the same price, but the warm white has a two-week lead time for the full order, so if we pick it we should confirm by Monday. I've also asked them for the dimmer specs, since the hotel wants evening scenes.",
+  ),
+  comment(
+    "mention",
+    MEERA,
+    at(29, 10, 5),
+    "[@Vikram Nair](mention://user/vikram) can you bring both to the walkthrough on Friday?",
+    {
+      reactions: [
+        THUMBS(3, true),
+        {
+          emoji: "🎉",
+          count: 1,
+          reacted: false,
+          users: [{ id: "vikram", name: "Vikram Nair" }],
+        },
+      ],
+    },
+  ),
+  comment("photos", VIKRAM, at(29, 10, 30), "Photos from the site."),
+  comment(
+    "quote-v2",
+    ASHA,
+    at(29, 11, 4),
+    "The quote, updated for 48 fittings.",
+    { editedAt: at(29, 11, 9) },
+  ),
+  comment("gone", MEERA, at(29, 11, 20), "", { deleted: true }, [
+    {
+      id: "gone-r1",
+      author: ASHA,
+      body: "I'll send the new dates to the supplier.",
+      createdAt: at(29, 11, 24),
+    },
+  ]),
+  comment(
+    "scout",
+    SCOUT_AGENT,
+    at(30, 9, 41),
+    "I checked the quote against the price list. Both samples are within the budget.",
+    { agentWritten: true },
+  ),
+];
+
+/**
+ * Every kind of comment: a short one, a long one folded at three lines with Show more, a mention
+ * and reactions (yours ringed), photos, edited with files, a deleted one that keeps its reply, and
+ * an agent with what it did.
+ */
+export function commentsStreamKinds(): ReactNode {
+  return (
+    <Demo className="block max-w-[660px]">
+      <TaskActivity entries={KINDS} count={6} newFrom="scout" />
+    </Demo>
+  );
+}
+
+const SYSTEM: CommentStreamEntry[] = [
+  change(
+    "c1",
+    VIKRAM,
+    at(28, 9, 12),
+    <ActivityKindIcon kind="created" />,
+    "created the task",
+  ),
+  change(
+    "c2",
+    VIKRAM,
+    at(28, 9, 12),
+    <ActivityKindIcon kind="assigned" />,
+    <>
+      assigned it to <ActivityValue>Asha Rao</ActivityValue>
+    </>,
+  ),
+  change(
+    "c3",
+    VIKRAM,
+    at(28, 9, 13),
+    <ActivityKindIcon kind="linked" />,
+    <>
+      linked the project <ActivityValue>Harbour Hotel lobby</ActivityValue>
+    </>,
+  ),
+  comment(
+    "between",
+    VIKRAM,
+    at(28, 9, 20),
+    "Two samples, please, before the walkthrough.",
+  ),
+  change(
+    "c4",
+    ASHA,
+    at(28, 11, 6),
+    <ActivityKindIcon kind="status" />,
+    <>
+      changed the status from <ActivityValue>To do</ActivityValue> to{" "}
+      <ActivityValue>In progress</ActivityValue>
+    </>,
+  ),
+  change(
+    "c5",
+    ASHA,
+    at(28, 11, 6),
+    <ActivityKindIcon kind="due" />,
+    <>
+      changed the due date to <ActivityValue>Fri 1 Jan</ActivityValue>
+    </>,
+  ),
+  change(
+    "c6",
+    ASHA,
+    at(28, 11, 10),
+    <ActivityKindIcon kind="priority" />,
+    <>
+      changed the priority to <ActivityValue>High</ActivityValue>
+    </>,
+  ),
+  change(
+    "c7",
+    ASHA,
+    at(28, 11, 12),
+    <ActivityKindIcon kind="renamed" />,
+    <>
+      renamed the task to <ActivityValue>Order pendant samples</ActivityValue>
+    </>,
+  ),
+  change(
+    "c8",
+    SCOUT_AGENT,
+    at(28, 11, 38),
+    <Bot aria-hidden className="size-4 text-tag-purple-text" />,
+    <>
+      added the subtask <ActivityValue>Book the courier</ActivityValue>
+    </>,
+  ),
+  change(
+    "c9",
+    SCOUT_AGENT,
+    at(28, 11, 40),
+    <Bot aria-hidden className="size-4 text-tag-purple-text" />,
+    <>
+      added the file <ActivityValue>price-check.pdf</ActivityValue>
+    </>,
+  ),
+  change(
+    "c10",
+    MEERA,
+    at(28, 16, 2),
+    <ActivityKindIcon kind="moved" />,
+    <>
+      moved the task from <ActivityValue>Design</ActivityValue> to{" "}
+      <ActivityValue>Engineering</ActivityValue>
+    </>,
+    undo,
+  ),
+];
+
+/**
+ * Changes: one quiet line each, the clock right after the words, 12 apart in a run; a comment
+ * between them takes 24 either side. A run of five or more on the latest day keeps its first two
+ * and last two and folds the rest to one line; Undo is for the one who did it.
+ */
+export function commentsStreamChanges(): ReactNode {
+  return (
+    <Demo className="block max-w-[660px]">
+      <TaskActivity entries={SYSTEM} />
+    </Demo>
+  );
+}
+
+const REPLY_PARENT: CommentThreadData = {
+  id: "quote",
+  root: {
+    id: "quote",
+    author: ASHA,
+    body: "Asked them this morning. They can send both by Thursday. Quote attached.",
+    createdAt: at(29, 11, 4),
+  },
+  replies: [],
+};
+
+/** One thread as a row of a task's Activity. */
+function ReplyPane({
+  thread,
+  open,
+}: {
+  thread: CommentThreadData;
+  open?: boolean;
+}) {
+  const [repliesOpen, setRepliesOpen] = React.useState(!!open);
+  return (
+    <div className="rounded-card border border-border bg-background p-6">
+      <AttachmentPreview>
+        <CommentThread
+          thread={thread}
+          variant="plain"
+          density="compact"
+          foldReplies
+          repliesOpen={repliesOpen}
+          onRepliesOpenChange={setRepliesOpen}
+          time="clock"
+          now={DEAL_NOW}
+          viewer={ASHA}
+          onReply={() => wait(400)}
+          onReactionToggle={() => {}}
+          renderAttachments={(c) =>
+            c.id === "quote" ? TASK_FILES.quote : undefined
+          }
+          composer={{ placeholder: "Reply to Asha" }}
+        />
+      </AttachmentPreview>
+    </div>
+  );
+}
+
+/**
+ * Replies: none yet (Reply is a quiet button at the end of the name line); folded (the count and
+ * who answered, under the words, beside the reactions); open in place, on the name's edge, 16
+ * apart with smaller faces, ending in the comment box, with Hide replies in the line's place.
+ */
+export function commentsStreamReplies(): ReactNode {
+  const answered = {
+    ...REPLY_PARENT,
+    root: { ...REPLY_PARENT.root, reactions: [THUMBS(2, true)] },
+    replies: REPLIES,
+  };
+  return (
+    <Demo className="grid w-full max-w-[560px] gap-6">
+      <ReplyPane thread={REPLY_PARENT} />
+      <ReplyPane thread={answered} />
+      <ReplyPane thread={answered} open />
+    </Demo>
+  );
+}
+
+const MANY: CommentStreamEntry[] = [
+  comment(
+    "budget",
+    VIKRAM,
+    at(23, 16, 10),
+    "Budget for the lobby lights is ₹6,40,000.",
+  ),
+  ...(["priority", "due", "assigned", "linked"] as const).map((kind, i) =>
+    change(
+      `w${i}`,
+      VIKRAM,
+      at(23, 16, 20 + i),
+      <ActivityKindIcon kind={kind} />,
+      {
+        priority: (
+          <>
+            changed the priority to <ActivityValue>High</ActivityValue>
+          </>
+        ),
+        due: (
+          <>
+            changed the due date to <ActivityValue>Fri 1 Jan</ActivityValue>
+          </>
+        ),
+        assigned: (
+          <>
+            assigned it to <ActivityValue>Asha Rao</ActivityValue>
+          </>
+        ),
+        linked: (
+          <>
+            linked it to <ActivityValue>Lobby lights</ActivityValue>
+          </>
+        ),
+      }[kind],
+    ),
+  ),
+  comment(
+    "moved",
+    MEERA,
+    at(28, 10, 5),
+    "[@Asha Rao](mention://user/asha) the walkthrough moved to Friday.",
+    { reactions: [THUMBS(2, false)] },
+  ),
+  comment(
+    "noted",
+    ASHA,
+    at(28, 10, 40),
+    "Noted. I'll get the samples before then.",
+    undefined,
+    [
+      ...REPLIES,
+      {
+        id: "noted-r3",
+        author: SCOUT_AGENT,
+        body: "The supplier confirmed both samples.",
+        createdAt: at(29, 9, 0),
+        agentWritten: true,
+      },
+      {
+        id: "noted-r4",
+        author: VIKRAM,
+        body: "Thanks.",
+        createdAt: at(29, 9, 30),
+      },
+    ],
+  ),
+  change(
+    "m1",
+    ASHA,
+    at(28, 11, 6),
+    <ActivityKindIcon kind="status" />,
+    <>
+      changed the status to <ActivityValue>In progress</ActivityValue>
+    </>,
+  ),
+  change(
+    "m2",
+    ASHA,
+    at(28, 11, 6),
+    <ActivityKindIcon kind="due" />,
+    <>
+      changed the due date to <ActivityValue>Fri 1 Jan</ActivityValue>
+    </>,
+  ),
+  comment("photos-3", VIKRAM, at(29, 9, 2), "Photos from the supplier."),
+  comment(
+    "scout-short",
+    SCOUT_AGENT,
+    at(29, 9, 41),
+    "Both samples are within the budget.",
+    { agentWritten: true },
+  ),
+  comment(
+    "courier",
+    MEERA,
+    at(30, 10, 15),
+    "Courier booked for Thursday, 9 AM.",
+  ),
+  comment("gate", VIKRAM, at(30, 10, 22), "Thanks. I'll be at the gate."),
+];
+
+/**
+ * A long Activity: the earliest entries wait behind "Show 14 earlier", a run of changes on an
+ * earlier day folds to one line, and the newest stay open.
+ */
+export function commentsStreamLong(): ReactNode {
+  return (
+    <Demo className="block max-w-[660px]">
+      <TaskActivity entries={MANY} count={22} newFrom="courier" earlier={14} />
     </Demo>
   );
 }

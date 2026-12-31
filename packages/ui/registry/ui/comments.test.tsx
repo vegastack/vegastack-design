@@ -1519,7 +1519,7 @@ function coarsePointer() {
   onTestFinished(() => spy.mockRestore());
 }
 
-test("on touch a plain comment's actions are all in the ⋯ a long press opens, and Reply and Add reaction keep the focus they take", async () => {
+test("on touch a plain comment keeps Reply on its name line, the rest in the ⋯ a long press opens, and Add reaction keeps the focus it takes", async () => {
   coarsePointer();
   const onReactionToggle = vi.fn();
   const onResolve = vi.fn();
@@ -1549,21 +1549,18 @@ test("on touch a plain comment's actions are all in the ⋯ a long press opens, 
       clientY: 10,
     };
     body.dispatchEvent(new PointerEvent("pointerdown", init));
-    await expect.poll(names).toEqual(["Reply", "Add reaction", "Resolve"]);
+    await expect.poll(names).toEqual(["Add reaction", "Resolve"]);
     body.dispatchEvent(new PointerEvent("pointerup", init));
     body.dispatchEvent(
       new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
     );
   };
-  expect(document.querySelector('[data-slot="comment-reply"]')).toBeNull();
-  await hold();
-  (
-    screen.getByRole("menuitem", { name: "Reply" }).element() as HTMLElement
-  ).click();
-  await expect.poll(names).toEqual([]);
-  await new Promise((r) => setTimeout(r, 200));
-  expect(surfaceOf(screen).contains(document.activeElement)).toBe(true);
-  await userEvent.keyboard("{Escape}");
+  // The same Reply as under a mouse: a quiet button at the end of the name line.
+  expect(
+    document.querySelector(
+      '[data-slot="comment-header"] [data-slot="comment-reply"]',
+    )?.textContent,
+  ).toBe("Reply");
   await hold();
   (
     screen
@@ -1655,6 +1652,7 @@ test("a plain comment on a touch device: a mouse over it shows the ⋯, and a pr
       }}
       onReply={async () => {}}
       onCopyText={onCopyText}
+      onCopyLink={() => {}}
       now={0}
     />
   );
@@ -1740,57 +1738,16 @@ const twoReplies = {
   ],
 };
 
-test("the line of a folded Activity thread opens its replies in place, with the focus on the first, and Hide replies gives it back", async () => {
-  const onRepliesOpenChange = vi.fn();
-  await render(
-    <CommentThread
-      variant="plain"
-      density="compact"
-      foldReplies
-      onReply={() => {}}
-      onRepliesOpenChange={onRepliesOpenChange}
-      thread={twoReplies}
-      now={0}
-    />,
-  );
-  expect(foldLine()!.getAttribute("aria-expanded")).toBe("false");
-  expect(repliesShown()).toBe(0);
-
-  await userEvent.click(foldLine()!);
-  expect(repliesShown()).toBe(2);
-  // In place of the line: the replies, their own Reply box, then Hide replies.
-  expect(foldLine()).toBeNull();
-  const open = document.querySelector('[data-slot="comment-thread-open"]')!;
-  expect(
-    open.querySelector('[data-slot="comment-thread-reply"]'),
-  ).not.toBeNull();
-  const hide = open.querySelector<HTMLElement>(
-    '[data-slot="comment-replies-hide"]',
-  )!;
-  expect(hide.textContent).toBe("Hide replies");
-  expect(document.activeElement).toBe(
-    document.querySelector('[data-slot="comment-item"][data-variant="reply"]'),
-  );
-
-  hide.focus();
-  await userEvent.keyboard("{Enter}");
-  expect(repliesShown()).toBe(0);
-  expect(
-    document.querySelector('[data-slot="comment-thread-open"]'),
-  ).toBeNull();
-  expect(document.activeElement).toBe(foldLine());
-
-  await userEvent.keyboard(" ");
-  expect(repliesShown()).toBe(2);
-  expect(onRepliesOpenChange.mock.calls).toEqual([[true], [false], [true]]);
-});
-
-for (const variant of ["card"] as const)
+// An Activity thread's line stands beside the reactions and opens its replies under the comment;
+// it reads Hide replies in the same place, as a card's does.
+for (const variant of ["card", "plain"] as const)
   test(`the line of a folded ${variant} thread opens its replies and hides them again, by mouse and by keys, and keeps the focus`, async () => {
     const onRepliesOpenChange = vi.fn();
     await render(
       <CommentThread
         variant={variant}
+        density={variant === "plain" ? "compact" : "default"}
+        onReply={variant === "plain" ? () => {} : undefined}
         foldReplies
         onRepliesOpenChange={onRepliesOpenChange}
         thread={twoReplies}
@@ -1846,20 +1803,14 @@ test("the comment stays where it was as its replies open and fold, also cut by t
     document
       .querySelector('[data-slot="comment-thread"]')!
       .getBoundingClientRect().top;
-  const press = (shown: number) =>
-    (shown
-      ? foldLine()!
-      : document.querySelector<HTMLElement>(
-          '[data-slot="comment-replies-hide"]',
-        )!
-    ).click();
+  const press = () => foldLine()!.click();
   // Well inside, and with its upper half out of sight.
   for (const at of [100, -14]) {
     scroller.scrollTop += top() - scroller.getBoundingClientRect().top - at;
     await frames();
     const before = top();
     for (const shown of [2, 0]) {
-      press(shown);
+      press();
       await expect.poll(repliesShown).toBe(shown);
       await frames();
       expect(Math.abs(top() - before)).toBeLessThan(1);
@@ -1867,7 +1818,7 @@ test("the comment stays where it was as its replies open and fold, also cut by t
   }
 });
 
-test("under a finger the line takes 44px, folded and open in a card, folded on the page", async () => {
+test("under a finger the line takes 44px, folded and open, in a card and on the page", async () => {
   await page.viewport(390, 844);
   const style = document.createElement("style");
   style.textContent = geometryCss.replace(/\(pointer:\s*coarse\)/g, "all");
@@ -1882,15 +1833,13 @@ test("under a finger the line takes 44px, folded and open in a card, folded on t
         now={0}
       />,
     );
-    // On the page the open replies end in Hide replies instead of the line.
-    for (const open of variant === "card" ? ["false", "true"] : ["false"]) {
+    for (const open of ["false", "true"]) {
       const line = foldLine()!;
       expect(line.getAttribute("aria-expanded")).toBe(open);
       const box = line.getBoundingClientRect();
       const middle = box.top + box.height / 2;
       for (const y of [middle - 21.5, middle + 21.5])
         expect(document.elementFromPoint(box.left + 20, y)).toBe(line);
-      if (variant === "plain") break;
       line.click();
       await expect
         .poll(() => line.getAttribute("aria-expanded"))

@@ -1,4 +1,4 @@
-// @vegastack day-line@0.234.0 sha256-cD/ZM4x05/iJ2YpXVjazN5LXD4s47797LAPvzGjKxks=
+// @vegastack day-line@0.234.0 sha256-lulf+CR2AXvG8FpTyYv8DvVS1nPFXAHqttRtPoiX77A=
 
 "use client";
 
@@ -19,7 +19,7 @@ import { dayDelta, formatLongDate, type DateInput } from "@/lib/date-time";
  * the middle of an accent hairline. When it falls on a day's first message it replaces that day's
  * line and carries the day ("New · Today"), so two lines never stack. Both carry `data-turn="day"`,
  * so the `thread-rhythm` gives them 40 above and 16 below (LAY-33); a record's Activity gives them
- * 28 above and 12 below.
+ * 36 above and 20 below.
  * ----------------------------------------------------------------------------------------------*/
 
 /**
