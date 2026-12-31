@@ -1,5 +1,14 @@
 # @vegastack/ui
 
+## 0.236.1
+
+### Patch Changes
+
+- [#1371](https://github.com/vegastack/vegastack-design/pull/1371) [`46ce69d`](https://github.com/vegastack/vegastack-design/commit/46ce69d13d318f6424101133e400f33aa61f0ff1) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 Record Layout: the side panel's toggle is the panel-top-open icon
+
+  - `RecordPanelToggle` shows the panel-top-open icon alone, the same on every record, filled while the panel shows; its name and tooltip stay "Show details" or "Hide details", the tooltip with ⌘. too, under the button and lined up with its right edge.
+  - The Record Layout page says a peek has no side panel, so no toggle.
+
 ## 0.236.0
 
 ### Minor Changes

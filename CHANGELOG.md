@@ -9,6 +9,22 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.236.1] — December 31, 2026
+
+<!-- assembled from 1 changeset: 67b7020445e2 -->
+
+### 🧩 New components
+
+- Record Layout: the side panel's toggle is the panel-top-open icon
+
+  - `RecordPanelToggle` shows the panel-top-open icon alone, the same on every record, filled while the panel shows; its name and tooltip stay "Show details" or "Hide details", the tooltip with ⌘. too, under the button and lined up with its right edge.
+  - The Record Layout page says a peek has no side panel, so no toggle.
+    [`46ce69d`](https://github.com/VegaStack/vegastack-design/commit/46ce69d)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.236.0 → 0.236.1.
+
 ## [0.236.0] — December 30, 2026
 
 <!-- assembled from 1 changeset: 1fdc629ae3c3 -->

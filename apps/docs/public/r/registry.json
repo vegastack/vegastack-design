@@ -542,8 +542,8 @@
       "meta": {
         "whenToUse": "A record page (a task, a meeting, a page, a company): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
-        "version": "0.235.0",
-        "integrity": "sha256-84S/8/U9la59C+cSNefWqI14bj2rDjtsFCOFu2V+YFw="
+        "version": "0.236.1",
+        "integrity": "sha256-pTtAjZTnTezfRa+cNZP6ZFU/EMk3Ia/ol/1iZ9xKQpM="
       }
     },
     {
