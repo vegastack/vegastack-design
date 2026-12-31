@@ -1,4 +1,4 @@
-// @vegastack file-chip@0.234.0 sha256-F2YCnH9UKA8UWYbDHwOmnGJZd3EbcJM6vQv6Zu/jPS4=
+// @vegastack file-chip@0.235.0 sha256-uKmVBiWO2Lwh0gXYjywvdZJ4Lr/d3RPvu3XLWvZLAPY=
 
 "use client";
 

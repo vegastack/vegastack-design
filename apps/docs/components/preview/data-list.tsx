@@ -1177,7 +1177,7 @@ export function dataListGridCustomCard(): ReactNode {
   );
 }
 
-/** The Layout tool, filled into the ListToolbar by `onViewChange`, remembered for the session. */
+/** Layout in View options, filled into the ListToolbar by `onViewChange`, remembered for the session. */
 export function dataListLayout(): ReactNode {
   const [view, setView] = React.useState<DataListView>("grid");
   const [q, setQ] = React.useState("");

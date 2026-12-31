@@ -326,6 +326,9 @@ test("PeopleFacet: the people picker under a facet chip", async () => {
 });
 
 test("a chip with an editor opens it in place and returns focus on Escape (DS-36)", async () => {
+  // A wide screen's popover beside the chip; a phone's sheet is the next test.
+  await page.viewport(1440, 900);
+  onTestFinished(() => page.viewport(414, 896));
   const onEditorOpenChange = vi.fn();
   const screen = await render(
     <FilterChip
@@ -347,9 +350,96 @@ test("a chip with an editor opens it in place and returns focus on Escape (DS-36
   await trigger.click();
   await expect.element(screen.getByText("Status editor")).toBeInTheDocument();
   expect(onEditorOpenChange).toHaveBeenLastCalledWith(true);
+  expect(document.querySelector('[data-slot="drawer-content"]')).toBeNull();
   await userEvent.keyboard("{Escape}");
   await expect.poll(() => document.activeElement).toBe(trigger.element());
   expect(onEditorOpenChange).toHaveBeenLastCalledWith(false);
+});
+
+test("on a phone a row chip opens its editor in the toolbar's sheet: the field's title, Clear and ✓, the keys back on the chip", async () => {
+  await page.viewport(390, 844);
+  onTestFinished(() => page.viewport(414, 896));
+  const onClearAll = vi.fn();
+  function Harness() {
+    const [ids, setIds] = React.useState(["status", "owner"]);
+    return (
+      <ListToolbar
+        aria-label="Controls"
+        // A Filter tool with its own sheet: the row's Clear-all goes to that sheet's head.
+        filter={{ menu: (trigger) => trigger }}
+        filterRow={
+          <FilterRow
+            onClear={onClearAll}
+            chips={ids.map((id) => ({
+              id,
+              label: id === "status" ? "Status" : "Owner",
+              operator: "is",
+              value: "Open",
+              editor: <input aria-label={`${id} search`} />,
+              onRemove: () =>
+                setIds((all) => all.filter((other) => other !== id)),
+            }))}
+          />
+        }
+      />
+    );
+  }
+  const screen = await render(<Harness />);
+  const trigger = screen.getByRole("button", { name: "Status is Open" });
+  await trigger.click();
+  const sheet = () =>
+    document.querySelector<HTMLElement>('[data-slot="filter-chip-sheet"]');
+  await vi.waitFor(() => expect(sheet()).not.toBeNull());
+  expect(sheet()!.getAttribute("data-slot")).toBe("filter-chip-sheet");
+  expect(sheet()!.closest('[data-slot="popover-content"]')).toBeNull();
+  // The sheet rule's head: the field's name, Clear and the green ✓ — not the row's Clear-all.
+  await expect
+    .element(screen.getByRole("dialog", { name: "Status" }))
+    .toBeInTheDocument();
+  const end = sheet()!.querySelector<HTMLElement>("[data-sheet-end]")!;
+  expect(
+    end.querySelector('[data-slot="filter-chip-sheet-clear"]')?.textContent,
+  ).toBe("Clear");
+  expect(
+    end.querySelector('[data-slot="list-toolbar-sheet-done"]'),
+  ).not.toBeNull();
+  expect(
+    end.querySelector('[data-slot="list-toolbar-sheet-clear"]'),
+  ).toBeNull();
+  // The keys are in the sheet.
+  await vi.waitFor(() =>
+    expect(sheet()!.contains(document.activeElement)).toBe(true),
+  );
+  // ✓ closes, and the keys come back to the chip.
+  (
+    end.querySelector('[data-slot="list-toolbar-sheet-done"]') as HTMLElement
+  ).click();
+  await vi.waitFor(() => expect(sheet()).toBeNull());
+  await expect.poll(() => document.activeElement).toBe(trigger.element());
+  // Clear takes the one filter away, never the rest; the keys go to the next chip's ×.
+  await trigger.click();
+  await vi.waitFor(() => expect(sheet()).not.toBeNull());
+  sheet()!
+    .querySelector<HTMLElement>('[data-slot="filter-chip-sheet-clear"]')!
+    .click();
+  await vi.waitFor(() => expect(sheet()).toBeNull());
+  expect(onClearAll).not.toHaveBeenCalled();
+  expect(screen.container.textContent).not.toContain("Status");
+  await expect
+    .poll(() => document.activeElement?.getAttribute("aria-label"))
+    .toBe("Clear Owner");
+  // The last one: the keys go back to the toolbar's Filter tool, not lost with the sheet.
+  await screen.getByRole("button", { name: "Owner is Open" }).click();
+  await vi.waitFor(() => expect(sheet()).not.toBeNull());
+  sheet()!
+    .querySelector<HTMLElement>('[data-slot="filter-chip-sheet-clear"]')!
+    .click();
+  await vi.waitFor(() => expect(sheet()).toBeNull());
+  await expect
+    .poll(() =>
+      document.activeElement?.closest("[data-slot]")?.getAttribute("data-slot"),
+    )
+    .toBe("list-toolbar-filter");
 });
 
 test("a row chip mounts closed; its × removes it and the focus goes to the next ×", async () => {

@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.234.0 sha256-k303rkt9nNx/aLPiZD0yZxgzxJTwyO1rqTX4DZsXZmA=
+// @vegastack record-layout@0.236.1 sha256-pTtAjZTnTezfRa+cNZP6ZFU/EMk3Ia/ol/1iZ9xKQpM=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

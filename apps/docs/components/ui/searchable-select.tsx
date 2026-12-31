@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.234.0 sha256-Ke+QjtICgUtN/MPqp8P7oByoAjmBMtqGRpBRnX06AzI=
+// @vegastack searchable-select@0.236.0 sha256-6pJFC/G5OpEwfUg91JnaoGXcbDZ0kcJ6F3Q4+oW0kwc=
 
 "use client";
 
@@ -1262,7 +1262,12 @@ export function SearchableSelect<
       );
     if (list.length === 0)
       return (
-        <span className={cn(valueClass, "text-muted-foreground")}>
+        // Marked as the trigger is, so a field that turns its empty words red (a filter's
+        // "Value required") reaches them.
+        <span
+          data-placeholder=""
+          className={cn(valueClass, "text-muted-foreground")}
+        >
           {placeholder}
         </span>
       );

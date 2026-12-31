@@ -1,4 +1,4 @@
-// @vegastack drawer@0.234.0 sha256-wSs3t5iQGoH9fcSadbZ2iIHxYtWg7Exj5hHiBZFEWDI=
+// @vegastack drawer@0.236.0 sha256-kyFGhsEHuOdpe3kvyt1RDlFwAOEXz1sEqRzL3edSsbY=
 
 "use client";
 
@@ -599,8 +599,11 @@ function DrawerContent({
               "data-[swipe-axis=x]:[--drawer-content-width:min(var(--drawer-size),calc(100vw-2*var(--drawer-inset,0px)))] data-[size=sm]:[--drawer-size:24rem] data-[size=md]:[--drawer-size:32rem] data-[size=lg]:[--drawer-size:40rem] data-[size=xl]:[--drawer-size:64rem]",
               // Stack.
               "[--bleed:3rem] [--peek:1rem] [--stack-height:var(--drawer-frontmost-height,var(--drawer-height,0px))] [--stack-peek-offset:max(0px,calc((var(--nested-drawers)-var(--stack-progress))*var(--peek)))] [--stack-progress:clamp(0,var(--drawer-swipe-progress),1)] [--stack-scale-base:max(0,calc(1-(var(--nested-drawers)*var(--stack-step))))] [--stack-scale:clamp(0,calc(var(--stack-scale-base)+(var(--stack-step)*var(--stack-progress))),1)] [--stack-shrink:calc(1-var(--stack-scale))] [--stack-step:0.05]",
-              // Transitions.
-              "data-ending-style:ease-exit data-ending-style:transform-(--closed-transform) data-ending-style:opacity-[min(0.9999,var(--motion-travel,1))] data-ending-style:duration-panel-exit data-nested-drawer-swiping:duration-0 data-ending-style:data-nested-drawer-swiping:duration-panel-exit data-starting-style:transform-(--closed-transform) data-starting-style:opacity-[var(--motion-travel,1)] data-swiping:duration-0 data-ending-style:data-swiping:duration-panel-exit",
+              // Transitions. A closing sheet's height never animates: Base UI pins it to the last height
+              // it measured, and a sheet closed in the same frame its page grew or shrank would animate
+              // to that stale height while Base UI measures the animation and pins it back, frame after
+              // frame, so it never finished closing and the keys never went back to the trigger.
+              "data-ending-style:transition-[transform,opacity] data-ending-style:ease-exit data-ending-style:transform-(--closed-transform) data-ending-style:opacity-[min(0.9999,var(--motion-travel,1))] data-ending-style:duration-panel-exit data-nested-drawer-swiping:duration-0 data-ending-style:data-nested-drawer-swiping:duration-panel-exit data-starting-style:transform-(--closed-transform) data-starting-style:opacity-[var(--motion-travel,1)] data-swiping:duration-0 data-ending-style:data-swiping:duration-panel-exit",
               // Axis: y.
               "data-[swipe-axis=y]:inset-x-0 data-[swipe-axis=y]:data-nested-drawer-open:h-(--stack-height)",
               // The phone keyboard (`VirtualKeyboardProvider` measures it): the drawer sits on it, so its
@@ -713,11 +716,68 @@ function DrawerContent({
   );
 }
 
-function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
+/** The least room a phone sheet's title keeps between mirrored sides before it moves over. */
+const MIRRORED_TITLE_PX = 80;
+
+function DrawerHeader({
+  className,
+  style,
+  ref,
+  ...props
+}: React.ComponentProps<"div">) {
   const context = React.useContext(DrawerContext);
+  const phone = context?.phone === true;
+  // The room the head's end takes (its action, and the ✓ beside it), mirrored at the start, so
+  // the title stays centred on the sheet and wraps rather than moving over for a wide action.
+  const [endRoom, setEndRoom] = React.useState<number | null>(null);
+  const own = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    const header = own.current;
+    if (!phone || !header || typeof ResizeObserver === "undefined") return;
+    let watched: Element | null = null;
+    const measure = () => {
+      const action = header.querySelector<HTMLElement>(
+        ':scope > [data-slot="drawer-action"]',
+      );
+      if (action !== watched) {
+        if (watched) sizes.unobserve(watched);
+        if (action) sizes.observe(action);
+        watched = action;
+      }
+      const width = action?.getBoundingClientRect().width ?? 0;
+      const taken = action
+        ? Math.ceil(
+            width + parseFloat(getComputedStyle(action).marginInlineEnd || "0"),
+          )
+        : 0;
+      // Mirrored only while the title keeps a word's room (80px) between the two sides; an
+      // action wider than that keeps the title moving over, as before.
+      const room =
+        width > 0 && header.clientWidth - 2 * taken >= MIRRORED_TITLE_PX
+          ? taken
+          : null;
+      setEndRoom((was) => (was === room ? was : room));
+    };
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(header);
+    const children = new MutationObserver(measure);
+    children.observe(header, { childList: true });
+    measure();
+    return () => {
+      sizes.disconnect();
+      children.disconnect();
+    };
+  }, [phone]);
   return (
     <div
+      ref={mergeRefs(own, ref)}
       data-slot="drawer-header"
+      data-mirrored={phone && endRoom != null ? "" : undefined}
+      style={
+        phone && endRoom != null
+          ? ({ "--end-room": `${endRoom}px`, ...style } as React.CSSProperties)
+          : style
+      }
       className={cn(
         "group/drawer-header title-hint",
         context?.phone
@@ -731,6 +791,9 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
               // Large text leaves no room beside the × or the action: the title goes under them.
               "@max-[13rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] @max-[13rem]/drawer:[--name:minmax(0,1fr)] in-data-close-button:@max-[13rem]/drawer:pt-(--sheet-bar) has-data-[slot=drawer-action]:@max-[17rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:[--name:minmax(0,1fr)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:pt-(--sheet-bar)",
               "*:not-data-[slot=drawer-action]:col-start-2 *:not-data-[slot=drawer-action]:min-w-0",
+              // A measured action (`--end-room`): both sides take the wider of the × and the action,
+              // so the title's line is centred on the sheet and wraps when it doesn't fit.
+              "@min-[17rem]/drawer:data-mirrored:grid-cols-[minmax(var(--side),1fr)_var(--title)_minmax(var(--side),1fr)] [--side:max(var(--start),var(--end-room,0px))]",
               PHONE_FACE,
               // An info mark beside the title follows its size.
               "[--title-hint-size:var(--text-xl)]",

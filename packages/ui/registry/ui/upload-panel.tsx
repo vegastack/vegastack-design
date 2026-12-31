@@ -1,4 +1,4 @@
-// @vegastack upload-panel@0.234.0 sha256-b5bhDeN/F0dwtj1uUdQ3KnWrUQCaYm+ndrOhEx+ox14=
+// @vegastack upload-panel@0.235.0 sha256-iaY5oVfblHOf5MzF6Ht+CF05llaGi0qaYVatbsrdHZA=
 
 "use client";
 
