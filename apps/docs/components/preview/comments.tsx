@@ -294,7 +294,8 @@ function UpdatesBox() {
             }}
           >
             <Sparkles aria-hidden />
-            Draft it for me
+            {/* A phone-wide box keeps the sparkle; the words stay for the button's name. */}
+            <span className="@max-sm/composer:sr-only">Draft it for me</span>
           </Button>
         </>
       }
