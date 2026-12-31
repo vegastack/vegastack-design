@@ -1,4 +1,4 @@
-// @vegastack confirm-dialog@0.235.0 sha256-wuB5uyUDvMo4wY6GyrWbdLUfPE8rm03iaF4RlOVdwj8=
+// @vegastack confirm-dialog@0.235.0 sha256-lLRxRi6mYIUr6Erh1ZC0iHa/ylvKNohtBnzGUI4UqWg=
 
 "use client";
 
@@ -9,6 +9,7 @@ import { cn } from "@vegastack/design";
 import {
   AlertDialog,
   AlertDialogBody,
+  AlertDialogCancel,
   AlertDialogDescription,
   AlertDialogGrabber,
   AlertDialogOverlay,
@@ -31,9 +32,9 @@ happens, and the confirm button repeats the verb — "Delete" under "Delete Q3 p
 `onConfirm` may be async. While it runs the confirm button shows a spinner in place, the dialog can't
 be dismissed, and a second press does nothing. If it throws, the dialog stays open and says what
 failed in place, under the consequence line, so the person can try again or cancel; on success it
-closes. It keeps alert-dialog semantics at every width: a centred dialog from 640px up and the phone
-app's sheet below it (`alertDialogSheet`: inset, a grabber, Cancel in grey above and the confirm last,
-both full-width capsules), on MOT-16's `state` timings.
+closes. It keeps alert-dialog semantics at every width: a centred dialog from 640px up (Cancel in grey
+before the confirm, OVL-18) and the phone app's sheet below it (`alertDialogSheet`: inset, a grabber,
+Cancel in grey above and the confirm last, both full-width capsules), on MOT-16's `state` timings.
 
 `useConfirm()` is the imperative form for a handler that needs a yes before it acts: `await
 confirm({ … })` resolves `true` once `onConfirm` (if any) has succeeded, `false` on cancel.
@@ -299,13 +300,13 @@ export function ConfirmDialog({
                 alertDialogSheet.footer,
               )}
             >
-              <AlertDialogPrimitive.Close
+              {/* OVL-18: an overlay's Cancel is the grey `secondary`, as AlertDialogCancel's default. */}
+              <AlertDialogCancel
                 disabled={pending}
                 data-slot="confirm-dialog-cancel"
-                render={<Button variant="outline" />}
               >
                 {cancelLabel}
-              </AlertDialogPrimitive.Close>
+              </AlertDialogCancel>
               <Button
                 data-slot="confirm-dialog-confirm"
                 variant={destructive ? "destructive" : "default"}
