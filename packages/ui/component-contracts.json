@@ -16665,6 +16665,10 @@
             {
               "name": "data-slot",
               "values": ["composer-chip-row"]
+            },
+            {
+              "name": "data-wrap",
+              "values": []
             }
           ],
           "cssVariables": []
