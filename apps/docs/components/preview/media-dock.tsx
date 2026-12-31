@@ -176,12 +176,14 @@ const MOMENTS: MediaDockMarker[] = [
 
 /**
  * Comments on the waveform: a bubble of faces above the bars with a short line to its moment, a
- * stack with a count where many sit together (it lists them), the open thread's pin ringed, and,
- * on a narrow player, the comment button riding the playhead.
+ * stack with a count where many sit together (it lists them), the pressed pin's thread open and
+ * its pin ringed, and, on a narrow player, the comment button riding the playhead (over a pin it
+ * opens that pin).
  */
 export function mediaDockComments(): ReactNode {
   const [status, setStatus] = useState("");
-  const [open, setOpen] = useState("thread-ar");
+  // The open thread's pin is ringed; while one is open the playhead's button steps aside.
+  const [open, setOpen] = useState("");
   return (
     <Wrapper>
       <div className="flex w-full max-w-3xl flex-col gap-6">

@@ -19089,7 +19089,11 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["comment-popover", "comment-popover-arrow"]
+              "values": [
+                "comment-popover",
+                "comment-popover-arrow",
+                "comment-popover-body"
+              ]
             }
           ],
           "cssVariables": []

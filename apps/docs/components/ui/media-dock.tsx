@@ -1,4 +1,4 @@
-// @vegastack media-dock@0.235.0 sha256-qHmEHJdMHlLspmT3zIEKDFt/ygWaZJzENYfysiU3fL0=
+// @vegastack media-dock@0.235.0 sha256-3dsd3nS9BPMLyW7FwFVvKtF6OBmntOdcH+qQOayCw5I=
 
 "use client";
 
@@ -594,7 +594,7 @@ export function MediaDock(props: MediaDockProps) {
 const BAR =
   "min-h-14 flex-wrap gap-x-2 rounded-card surface-chrome chrome-float";
 const DOCK = {
-  bar: "gap-y-2.5 px-4 pt-2.5 pb-3 @md/media-dock:flex-nowrap @md/media-dock:px-2 @md/media-dock:py-0",
+  bar: "gap-y-2.5 px-4 pt-2.5 pb-3 @max-xs/media-dock:gap-x-1 @max-xs/media-dock:px-3 @md/media-dock:flex-nowrap @md/media-dock:px-2 @md/media-dock:py-0",
   /** Narrow: the first row, the whole width. */
   rail: "order-first basis-full @md/media-dock:order-none @md/media-dock:basis-0",
   /** Narrow: the start of the row under the rail, as wide as its end so play sits in the middle. */
@@ -603,10 +603,20 @@ const DOCK = {
   play: "order-3 @md/media-dock:order-none",
   forward: "order-4 @md/media-dock:order-none",
   /** Narrow: the end of that row ("21:40 · 1.2×", then the rest); wide, its items join the bar. */
-  end: "order-5 flex flex-1 basis-0 items-center justify-end gap-x-1 @md/media-dock:contents",
+  end: "order-5 flex flex-1 basis-0 items-center justify-end gap-x-1 @max-xs/media-dock:gap-x-0.5 @md/media-dock:contents",
   /** Narrow, the length and the speed read as one: "21:40 · 1.2×". */
   length:
     "@max-md/media-dock:after:ms-1 @max-md/media-dock:after:content-['·']",
+  /**
+   * Where the row has no room for the length too, it steps aside so play stays in the middle and
+   * the row never wraps: with chapters under 26rem, an hour or longer under 21rem, else under 20rem
+   * (where the row's gaps tighten).
+   */
+  lengthAside: {
+    chapters: "@max-[26rem]/media-dock:hidden",
+    long: "@max-[21rem]/media-dock:hidden",
+    short: "@max-xs/media-dock:hidden",
+  },
   speed:
     "@max-md/media-dock:h-6 @max-md/media-dock:px-0.5 @max-md/media-dock:text-xs @max-md/media-dock:font-normal @max-md/media-dock:text-glass-ink-muted",
   /** Narrow, after "21:40 · 1.2×". */
@@ -1275,6 +1285,9 @@ function InlineDock({
               formatTime={formatTime}
               onSeek={seekShown}
               playhead={shown}
+              readPlayhead={() =>
+                clock.toDisplay(media.current?.currentTime ?? time)
+              }
               onMarkerSelect={(pin, anchor) => {
                 const marker = pins.own.get(pin);
                 if (marker) onMarkerSelect?.(marker, anchor);
@@ -1305,7 +1318,20 @@ function InlineDock({
           )}
         </div>
         <div data-slot="media-dock-end" className={place?.end ?? "contents"}>
-          {readout(length, "media-dock-duration", place?.length)}
+          {readout(
+            length,
+            "media-dock-duration",
+            cn(
+              place?.length,
+              place?.lengthAside[
+                railChapters && chapter
+                  ? "chapters"
+                  : length >= 3600
+                    ? "long"
+                    : "short"
+              ],
+            ),
+          )}
           {railChapters && chapter && !timeline ? (
             <DropdownMenu>
               <DropdownMenuTrigger

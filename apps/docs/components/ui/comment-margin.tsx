@@ -1,4 +1,4 @@
-// @vegastack comment-margin@0.235.0 sha256-J8e3rE4h10yUHq2iuCBhDDGbga+i+7+W5tZ8g/W0XbI=
+// @vegastack comment-margin@0.235.0 sha256-m6X47Wxt+V2JAjeJV7gMt9u4ulsJAVirHPSW/2+q+xY=
 
 "use client";
 
@@ -341,8 +341,8 @@ export function CommentPopover({
               "rounded-card border border-popover-border surface-popup bg-popover text-popover-foreground shadow-md",
               variant === "panel" &&
                 "flex max-h-(--available-height) w-91 flex-col overflow-hidden rounded-bubble shadow-panel",
-              // The caret stands outside the popup's edge.
-              arrow && "overflow-visible",
+              // The caret stands outside the popup's edge: a panel clips an inner column instead.
+              arrow && variant === "panel" && "overflow-visible",
               // One border, one fill, one shadow: the surface is the popup's, not the card's too.
               "[&_:is([data-slot=comment-thread],[data-slot=comment-thread-skeleton])]:border-0 [&_[data-slot=comment-thread]]:bg-transparent [&_[data-slot=comment-thread][data-active]]:shadow-none",
               // A composer alone: its box is its own border, and text entry's focus cue, so the
@@ -370,7 +370,16 @@ export function CommentPopover({
                 )}
               />
             ) : null}
-            {contentRef.current}
+            {arrow && variant === "panel" ? (
+              <div
+                data-slot="comment-popover-body"
+                className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-bubble"
+              >
+                {contentRef.current}
+              </div>
+            ) : (
+              contentRef.current
+            )}
           </PopoverPrimitive.Popup>
         </PopoverPrimitive.Positioner>
       </PopoverPrimitive.Portal>

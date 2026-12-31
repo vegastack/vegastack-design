@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.235.0 sha256-nkiqu9uEoCiVgQtqoqJiMuqSsXgOjcyOvyWZJSQKXso=
+// @vegastack media-player-controls@0.235.0 sha256-Z1iswQI6+kz1hLJRFpO88ZrtOmsWv9yNDaHcgw2Dm44=
 
 "use client";
 
@@ -1412,6 +1412,20 @@ function clusterRange(cluster: MarkerCluster): RailRange | null {
 }
 
 /**
+ * Several moments share the pin: it opens a list of them, so each one stays reachable. Reactions
+ * alone, none with an id to hand back, have nothing to choose between — each is the moment itself —
+ * so that pin is one press, with everyone who reacted named in its tooltip.
+ */
+function opensList(cluster: MarkerCluster): boolean {
+  return (
+    cluster.items.length > 1 &&
+    cluster.items.some(
+      (item) => item.marker.emoji == null || item.marker.id != null,
+    )
+  );
+}
+
+/**
  * What a marker says in a tooltip or a list: its label, with a reaction's emoji in front once (a
  * label may already start with it, or just name who reacted).
  */
@@ -1424,21 +1438,34 @@ function markerText(marker: MediaMarker): string {
 
 function MarkerPin({
   cluster,
+  pinKey,
   max,
   surface,
   tabIndex,
+  aside,
+  open,
   formatTime,
   onSelect,
   onFocus,
+  onBlur,
+  onOpenChange,
   onPreview,
 }: {
   cluster: MarkerCluster;
+  /** Its key among the pins, on the element, so the toolbar can find it. */
+  pinKey: string;
   max: number;
   surface: MediaRailSurface;
   tabIndex: number;
+  /** Stepped aside for the dashed pin or the playhead's button: still there, unseen and unreachable. */
+  aside: boolean;
+  /** Its list is open (a stack). */
+  open: boolean;
   formatTime: (seconds: number) => string;
   onSelect: (at: number, marker: MediaMarker, anchor: DOMRect) => void;
   onFocus: () => void;
+  onBlur: () => void;
+  onOpenChange: (open: boolean) => void;
   /** The pin is hovered or focused (its range shows on the rail), or no longer. */
   onPreview: (range: RailRange | null) => void;
 }) {
@@ -1449,14 +1476,7 @@ function MarkerPin({
   const label = `${cluster.markers.map(markerText).join("; ")} · ${formatTime(cluster.at)}`;
   const container = React.useContext(MediaPortalContainerContext);
   const pinRef = React.useRef<HTMLButtonElement | null>(null);
-  // Several moments share the pin: it opens a list of them, so each one stays reachable. Reactions
-  // alone, none with an id to hand back, have nothing to choose between — each is the moment
-  // itself — so that pin is one press, with everyone who reacted named in its tooltip.
-  const several =
-    cluster.items.length > 1 &&
-    cluster.items.some(
-      (item) => item.marker.emoji == null || item.marker.id != null,
-    );
+  const several = opensList(cluster);
   const shape = pinShape(cluster.markers);
   const avatars = shape.avatars.length > 0;
   const anchor = () =>
@@ -1465,11 +1485,26 @@ function MarkerPin({
   // A long list of the moments it holds, unfolded ("Show N more") until it closes.
   const [showAll, setShowAll] = React.useState(false);
   const listRef = React.useRef<HTMLDivElement | null>(null);
+  // A pin that steps aside while it shows its range gives the range up: it gets no pointer-leave.
+  const previewing = React.useRef(false);
+  const preview = (next: RailRange | null) => {
+    previewing.current = next != null;
+    onPreview(next);
+  };
+  React.useEffect(() => {
+    if (aside && previewing.current) {
+      previewing.current = false;
+      onPreview(null);
+    }
+  }, [aside, onPreview]);
 
   const pin = (
     <Button
       ref={pinRef}
       data-media-marker=""
+      data-pin-key={pinKey}
+      data-aside={aside ? "" : undefined}
+      aria-hidden={aside || undefined}
       data-kind={isComment ? "comment" : "reaction"}
       data-resolved={resolved ? "" : undefined}
       data-active={
@@ -1485,7 +1520,7 @@ function MarkerPin({
               : "outline"
       }
       size="icon-xs"
-      tabIndex={tabIndex}
+      tabIndex={aside ? -1 : tabIndex}
       aria-label={several ? `${label}. Choose one` : label}
       onClick={
         several
@@ -1494,11 +1529,14 @@ function MarkerPin({
       }
       onFocus={() => {
         onFocus();
-        onPreview(range);
+        preview(range);
       }}
-      onBlur={() => onPreview(null)}
-      onPointerEnter={() => onPreview(range)}
-      onPointerLeave={() => onPreview(null)}
+      onBlur={() => {
+        onBlur();
+        preview(null);
+      }}
+      onPointerEnter={() => preview(range)}
+      onPointerLeave={() => preview(null)}
       className={cn(
         "absolute bottom-0 w-auto -translate-x-1/2 rounded-capsule rtl:translate-x-1/2",
         PIN_BOX_CLASS,
@@ -1515,6 +1553,8 @@ function MarkerPin({
         several && "aria-expanded:ring-2 aria-expanded:ring-link",
         // A resolved thread steps back; it still opens.
         resolved && "opacity-60 hover:opacity-100 focus-visible:opacity-100",
+        // Stepped aside: its place is the dashed pin's or the playhead button's.
+        aside && "invisible",
       )}
       style={{ insetInlineStart: `${(cluster.at / max) * 100}%` }}
     >
@@ -1570,8 +1610,10 @@ function MarkerPin({
     : cluster.items;
   return (
     <DropdownMenu
+      open={open}
+      onOpenChange={onOpenChange}
       // Folded again once it has closed, never while it fades out.
-      onOpenChangeComplete={(open) => !open && setShowAll(false)}
+      onOpenChangeComplete={(next) => !next && setShowAll(false)}
     >
       <MediaControlTooltip content={label}>
         <DropdownMenuTrigger render={pin} />
@@ -1645,6 +1687,11 @@ function MarkerPin({
   );
 }
 
+/** What the playhead's comment button asks of the pins: open the one it covers, if any. */
+interface MarkerPinsHandle {
+  openCovered: () => boolean;
+}
+
 /**
  * The pins above the rail. One tab stop for all of them (a toolbar with a roving tab index): Tab
  * reaches the pins once, ←/→ move between them, Home/End jump to the ends, Enter or Space opens one.
@@ -1660,6 +1707,10 @@ function MediaMarkerPins({
   onSelect,
   onPreview,
   commentAt,
+  commentShown,
+  onListOpenChange,
+  onHoldChange,
+  handleRef,
 }: {
   /** Over video the pins float above the rail; on the page they sit in a row the rail reserves. */
   markers: readonly RailMarker[];
@@ -1669,8 +1720,16 @@ function MediaMarkerPins({
   formatTime: (seconds: number) => string;
   onSelect: (at: number, marker: MediaMarker, anchor: DOMRect) => void;
   onPreview: (range: RailRange | null) => void;
-  /** Where the comment button rides the playhead (seconds shown), while it shows. */
+  /** Where the comment button rides the playhead (seconds shown), wherever it may show. */
   commentAt: number | null;
+  /** The comment button shows: the pins it covers step aside. */
+  commentShown: boolean;
+  /** A stack's list opened or closed. */
+  onListOpenChange: (open: boolean) => void;
+  /** A pin the button would cover is open, focused or just pressed: the button steps aside for it. */
+  onHoldChange: (held: boolean) => void;
+  /** What the playhead's button asks of the pins. */
+  handleRef: React.RefObject<MarkerPinsHandle | null>;
 }) {
   const layerRef = React.useRef<HTMLDivElement | null>(null);
   // Two invisible pins: `rulerRef` takes each candidate's text to measure it; `fontRef` keeps a
@@ -1740,7 +1799,8 @@ function MediaMarkerPins({
   // The comment being written: drawn over the others, never joined with them.
   const pending = markers.filter((item) => item.marker.pending);
   // A pin within reach of the dashed pin or the playhead's comment button gives up its place (the
-  // same 4px apart two pins keep), and comes back once they have moved on.
+  // same 4px apart two pins keep), and comes back once they have moved on. It stays mounted, unseen
+  // and out of the tab order, and a pin that has focus or its list open never steps aside.
   const pxPerSecond = max > 0 ? layout.width / max : 0;
   const touches = (
     cluster: MarkerCluster & { width: number },
@@ -1750,23 +1810,106 @@ function MediaMarkerPins({
     pxPerSecond > 0 &&
     Math.abs(cluster.at - at) * pxPerSecond <
       (cluster.width + size) / 2 + MARKER_GAP_PX;
+  const [openKey, setOpenKey] = React.useState<string | null>(null);
+  const [focusKey, setFocusKey] = React.useState<string | null>(null);
+  // The pin last pressed stays while the playhead it moved to sits under the button (a press does
+  // not focus a button in every browser).
+  const [pressedKey, setPressedKey] = React.useState<string | null>(null);
   // Keyed by their place among all the pins, so one stepping aside never renames another.
-  const shown = clusters
-    .map((cluster, index) => ({
+  const pins = clusters.map((cluster, index) => {
+    const key = `${cluster.at}-${cluster.primary.id ?? index}`;
+    const underButton =
+      commentAt != null && touches(cluster, commentAt, COMMENT_AT_PX);
+    const kept = key === openKey || key === focusKey || key === pressedKey;
+    return {
       ...cluster,
-      key: `${cluster.at}-${cluster.primary.id ?? index}`,
-    }))
-    .filter(
-      (cluster) =>
-        !pending.some((item) => touches(cluster, item.at, PENDING_PIN_PX)) &&
-        !(commentAt != null && touches(cluster, commentAt, COMMENT_AT_PX)),
-    );
+      key,
+      underButton,
+      kept,
+      aside:
+        !kept &&
+        (pending.some((item) => touches(cluster, item.at, PENDING_PIN_PX)) ||
+          (commentShown && underButton)),
+    };
+  });
+  const held = pins.some((pin) => pin.kept && pin.underButton);
+  // Which pins sit under the playhead's button, for the effect below that sees a list close.
+  const underButtonKeys = pins
+    .filter((pin) => pin.underButton)
+    .map((pin) => pin.key)
+    .join("\n");
+  const underButton = React.useRef(new Set<string>());
+  React.useEffect(() => {
+    underButton.current = new Set(underButtonKeys.split("\n"));
+  }, [underButtonKeys]);
+  React.useEffect(() => onHoldChange(held), [held, onHoldChange]);
+  const pressedCovered = pins.some(
+    (pin) => pin.key === pressedKey && pin.underButton,
+  );
+  // Let go once the playhead has moved on from it (it may reach it a moment after the press).
+  const pressedReached = React.useRef(false);
+  React.useEffect(() => {
+    if (pressedCovered) pressedReached.current = true;
+    else if (pressedReached.current) {
+      pressedReached.current = false;
+      setPressedKey(null);
+    }
+  }, [pressedCovered]);
+  const shown = pins.filter((pin) => !pin.aside);
   // The pin that holds the tab stop, by key: pins stepping aside never move it to another.
   const [activeKey, setActiveKey] = React.useState<string | null>(null);
   const activeIndex = Math.max(
     0,
-    shown.findIndex((cluster) => cluster.key === activeKey),
+    shown.findIndex((pin) => pin.key === activeKey),
   );
+  const pinElement = (key: string) =>
+    layerRef.current?.querySelector<HTMLElement>(
+      `[data-pin-key="${CSS.escape(key)}"]`,
+    ) ?? null;
+  const setListOpen = (key: string, open: boolean) => {
+    setOpenKey((current) => (open ? key : current === key ? null : current));
+    onListOpenChange(open);
+  };
+  // A list closing over the playhead keeps its pin there (focus goes back to it) until playback
+  // moves on, as a pressed pin does.
+  const lastOpen = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    const closed = lastOpen.current;
+    lastOpen.current = openKey;
+    if (openKey != null || closed == null) return;
+    if (!underButton.current.has(closed)) return;
+    pressedReached.current = true;
+    setPressedKey(closed);
+  }, [openKey]);
+  // A stack that came apart (the pins regrouped) took its open list with it.
+  const openGone = openKey != null && !pins.some((pin) => pin.key === openKey);
+  React.useEffect(() => {
+    if (!openGone) return;
+    setOpenKey(null);
+    onListOpenChange(false);
+  }, [openGone, onListOpenChange]);
+
+  // The playhead's button over a pin opens that moment: its thread, or a stack's list.
+  React.useImperativeHandle(handleRef, () => ({
+    openCovered: () => {
+      if (commentAt == null) return false;
+      const covered = pins
+        .filter((pin) => pin.underButton)
+        .sort(
+          (a, b) => Math.abs(a.at - commentAt) - Math.abs(b.at - commentAt),
+        )[0];
+      if (!covered) return false;
+      if (opensList(covered)) setListOpen(covered.key, true);
+      else
+        onSelect(
+          covered.at,
+          covered.primary,
+          pinElement(covered.key)?.getBoundingClientRect() ??
+            new DOMRect(0, 0, 0, 0),
+        );
+      return true;
+    },
+  }));
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
@@ -1783,9 +1926,7 @@ function MediaMarkerPins({
     event.preventDefault();
     event.stopPropagation();
     setActiveKey(target.key);
-    event.currentTarget
-      .querySelectorAll<HTMLElement>("[data-media-marker]")
-      [next]?.focus();
+    pinElement(target.key)?.focus();
   };
 
   return (
@@ -1824,16 +1965,30 @@ function MediaMarkerPins({
       >
         99+
       </span>
-      {shown.map((cluster, index) => (
+      {pins.map((pin) => (
         <MarkerPin
-          key={cluster.key}
-          cluster={cluster}
+          key={pin.key}
+          pinKey={pin.key}
+          cluster={pin}
           max={max}
           surface={surface}
-          tabIndex={index === activeIndex ? 0 : -1}
+          tabIndex={pin.key === shown[activeIndex]?.key ? 0 : -1}
+          aside={pin.aside}
+          open={openKey === pin.key}
           formatTime={formatTime}
-          onSelect={onSelect}
-          onFocus={() => setActiveKey(cluster.key)}
+          onSelect={(at, marker, anchor) => {
+            pressedReached.current = false;
+            setPressedKey(pin.key);
+            onSelect(at, marker, anchor);
+          }}
+          onFocus={() => {
+            setActiveKey(pin.key);
+            setFocusKey(pin.key);
+          }}
+          onBlur={() =>
+            setFocusKey((current) => (current === pin.key ? null : current))
+          }
+          onOpenChange={(open) => setListOpen(pin.key, open)}
           onPreview={onPreview}
         />
       ))}
@@ -1945,6 +2100,12 @@ export interface MediaSeekRailProps {
    */
   playhead?: number;
   /**
+   * Reads where playback is right now (seconds shown), for the comment button's press: the moment
+   * C would comment at, not the last time update's.
+   * @default undefined
+   */
+  readPlayhead?: () => number;
+  /**
    * A highlighted stretch.
    * @default undefined
    */
@@ -1983,6 +2144,7 @@ export function MediaSeekRail({
   onSeek,
   onCommentAt,
   playhead,
+  readPlayhead,
   range,
   onRangeChange,
   waveform = false,
@@ -2047,8 +2209,13 @@ export function MediaSeekRail({
     max > 0
       ? markers?.filter((item) => item.at >= 0 && item.at <= max)
       : undefined;
-  // While a comment is being written its dashed pin holds the moment: the button steps aside.
-  const commentAt =
+  // A stack's list is open; a pin under the playhead is open, focused or just pressed; what the
+  // playhead's button asks of the pins.
+  const [listOpen, setListOpen] = React.useState(false);
+  const [held, setHeld] = React.useState(false);
+  const pinsRef = React.useRef<MarkerPinsHandle | null>(null);
+  // While a comment is being written its dashed pin holds the moment: the button is gone.
+  const reach =
     actionable &&
     narrow &&
     !disabled &&
@@ -2056,6 +2223,15 @@ export function MediaSeekRail({
     max > 0 &&
     !shownMarkers?.some((item) => item.marker.pending)
       ? Math.min(Math.max(playhead, 0), max)
+      : null;
+  // While a thread or a stack's list is open, or the pin just pressed sits under the playhead, that
+  // pin is what matters (as drawn, "An avatar, tapped"): the button steps aside for it.
+  const commentAt =
+    reach != null &&
+    !held &&
+    !(listOpen && shownMarkers?.length) &&
+    !shownMarkers?.some((item) => item.marker.active)
+      ? reach
       : null;
   const gapRatios =
     max > 0 && chapters?.length
@@ -2117,8 +2293,9 @@ export function MediaSeekRail({
         gapRatios.length > 0 && CHAPTER_GAP_CLASS,
         // On the page the pins get their own row above the rail, inside the card, with room for
         // their lines down to the rail; the comment button at the playhead stands taller.
+        // The room stays while the button steps aside, so the rail never jumps.
         surface === "page" &&
-          (commentAt != null ? "pt-10" : shownMarkers?.length && "pt-7.5"),
+          (actionable && narrow ? "pt-10" : shownMarkers?.length && "pt-7.5"),
       )}
       style={
         gapRatios.length
@@ -2243,7 +2420,11 @@ export function MediaSeekRail({
           formatTime={formatTime}
           onSelect={selectMarker}
           onPreview={setPreviewRange}
-          commentAt={commentAt}
+          commentAt={reach}
+          commentShown={commentAt != null}
+          onListOpenChange={setListOpen}
+          onHoldChange={setHeld}
+          handleRef={pinsRef}
         />
       ) : null}
       {commentAt != null ? (
@@ -2262,14 +2443,20 @@ export function MediaSeekRail({
               : "bg-foreground text-background hover:bg-foreground/90 focus-visible:bg-foreground/80 active:not-data-disabled:bg-foreground/90",
           )}
           style={{ insetInlineStart: `${(commentAt / max) * 100}%` }}
-          onClick={() =>
-            // As C does: that moment, anchored to the playhead.
+          onClick={() => {
+            // Over a pin it opens that moment, its reply box ready ("On top of a comment").
+            if (pinsRef.current?.openCovered()) return;
+            // Else as C does: the moment playback is at now, anchored to the playhead.
+            const at = Math.min(
+              Math.max(readPlayhead?.() ?? commentAt, 0),
+              max,
+            );
             onCommentAt?.(
-              commentAt,
+              at,
               playheadAnchor(progressRef.current?.parentElement ?? null) ??
-                spotAt(commentAt / max),
-            )
-          }
+                spotAt(at / max),
+            );
+          }}
         >
           <MessageSquarePlus className="size-4" />
           <span
@@ -3179,6 +3366,11 @@ export function MediaPlayerControls({
         : undefined,
     [onRangeChange, timeline],
   );
+  // Where playback is now, on the displayed timeline: what the playhead's comment button reads.
+  const readDisplayTime = React.useCallback(
+    () => timeline.toDisplay(mediaRef.current?.currentTime ?? 0),
+    [mediaRef, timeline],
+  );
   const commentAtSpot = React.useMemo(
     () =>
       onCommentAt
@@ -3385,6 +3577,7 @@ export function MediaPlayerControls({
       onSeek={seekToDisplay}
       onCommentAt={commentAtSpot}
       playhead={Math.min(currentTime, seekMax)}
+      readPlayhead={readDisplayTime}
       range={displayRange}
       onRangeChange={chooseRange}
       waveform={seekTarget === "waveform"}

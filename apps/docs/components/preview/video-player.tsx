@@ -196,15 +196,14 @@ const COMMENT_MARKERS = [
     author: ASHA,
     people: [ASHA, MEERA],
     count: 2,
-    active: true,
   },
   { at_ms: 62_000, id: "ps", label: "Priya Shah: Photos added", author: PRIYA },
 ];
 
 /**
- * Comments over video: dark bubbles of faces above the scrubber, the open thread's ringed; on a
- * phone-sized frame the comment button rides the playhead. Below, a comment being written at 0:32:
- * its white dashed pin takes the place of the stack it touches.
+ * Comments over video: dark bubbles of faces above the scrubber; on a phone-sized frame the
+ * comment button rides the playhead. Below, an open thread's pin ringed and a comment being written
+ * at 0:32: its white dashed pin takes the place of the stack it touches.
  */
 export function videoPlayerComments(): ReactNode {
   return (
@@ -224,7 +223,10 @@ export function videoPlayerComments(): ReactNode {
           poster={POSTER}
           label="North yard site meeting, writing a comment"
           markers={[
-            ...COMMENT_MARKERS,
+            ...COMMENT_MARKERS.map((marker) => ({
+              ...marker,
+              active: marker.id === "vn",
+            })),
             { at_ms: 32_000, label: "Your comment at 0:32", pending: true },
           ]}
           defaultPlaybackRate={1.2}
