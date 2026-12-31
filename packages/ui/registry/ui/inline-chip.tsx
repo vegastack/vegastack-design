@@ -1,4 +1,4 @@
-// @vegastack inline-chip@0.235.0 sha256-oB/JZpZ4AlKB6/aQnqW7cdXurq/pOwhUNW9hr8caHm0=
+// @vegastack inline-chip@0.235.0 sha256-GC3cHgZ7oGB+N2AyJA1Q20skl3S1Lxro9MbBU0T+iVU=
 
 "use client";
 
@@ -527,7 +527,9 @@ export function inlineChipHeadingText(
  * The chip's ground and ink. Every chip — a person, an agent, a file, any record — wears the same
  * neutral page chip and is told apart by its glyph alone, so a paragraph of references reads as
  * text rather than a legend. The one coloured chip is the reader themselves (`self`): the soft tag
- * blue, as Slack and Linear tint your own name (chat artifacts M6). A chip the reader can't open
+ * blue, as Slack and Linear tint your own name (chat artifacts M6). The exception is a thread's
+ * words (`mention`): there every person and agent, the reader too, reads "@Name" on that blue
+ * without a face (CMT-1), so the reader's own name is not set apart. A chip the reader can't open
  * or that no longer applies (restricted, deleted, trashed, former, loading) is muted whatever its
  * kind: the muted ink on the muted ground, gated at 4.5:1.
  */
@@ -641,6 +643,13 @@ export interface InlineChipProps extends Omit<
    * @default false
    */
   plain?: boolean;
+  /**
+   * A person or an agent named in a thread's words: "@Name" in blue on the soft tint, with no face
+   * or glyph (the row's name line shows the faces). Other kinds, and a target the reader may not
+   * see or that is gone, keep the chip. `MarkdownView`'s `people="mention"` sets it.
+   * @default false
+   */
+  mention?: boolean;
   /**
    * The chip is a grid cell's own value, not a word in running text: the values' regular weight, a
    * 22px box centred on the row, so its words stand on the line of the cells beside it. A glyph
@@ -824,6 +833,7 @@ export function InlineChip({
   label: storedLabel,
   icon: iconProp,
   plain = false,
+  mention = false,
   cell = false,
   recordKey,
   targetId = "",
@@ -889,6 +899,9 @@ export function InlineChip({
   // Nothing to open: blocked, in the Trash, or not resolved yet.
   const inert = blocked || trashed || loading;
   const muted = inert || former;
+  // A person or an agent named in a thread: "@Name" on the soft blue, no glyph (`mention`).
+  const named =
+    mention && !value && !blocked && (kind === "user" || kind === "agent");
   const label = blocked
     ? inlineChipStateLabel(
         kind,
@@ -1090,7 +1103,7 @@ export function InlineChip({
   const shared = {
     "data-slot": "inline-chip",
     "data-kind": kind,
-    "data-look": value ? "value" : undefined,
+    "data-look": value ? "value" : named ? "mention" : undefined,
     "data-restricted": restricted ? "" : undefined,
     "data-deleted": deleted ? "" : undefined,
     "data-trashed": trashed ? "" : undefined,
@@ -1113,7 +1126,7 @@ export function InlineChip({
       : cn(
           CHIP,
           "group/inline-chip",
-          muted ? MUTED_TONE : self ? SELF_TONE : RECORD_TONE,
+          muted ? MUTED_TONE : self || named ? SELF_TONE : RECORD_TONE,
           plain && PLAIN,
           plain && !muted && !self && PLAIN_INK,
           cell && CELL,
@@ -1135,6 +1148,9 @@ export function InlineChip({
     ) : (
       label
     )
+  ) : named ? (
+    // The sign is part of the name, in its ink: "@Asha Rao".
+    <>@{label}</>
   ) : (
     <>
       {lead}

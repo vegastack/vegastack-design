@@ -134,6 +134,18 @@ open: a muted lock chip, "Restricted task" for a task, never a link (see Record 
   file="components/preview/inline-chip.tsx"
 />
 
+### In a thread
+
+An Activity row's name line already shows the faces, so its words name people and agents without
+one: `MarkdownView`'s `people="mention"` (the chip's `mention`) draws each as "@Name" on the soft
+blue. A task, a page or a file keeps its chip, and a person the reader may not see keeps the
+muted one.
+
+<ComponentPreview
+  name="inlineChipThreadMentions"
+  file="components/preview/inline-chip.tsx"
+/>
+
 ### Record states
 
 Every state keeps the one anatomy (the same glyph box, centred on the cap height, 4px to the

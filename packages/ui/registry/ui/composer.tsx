@@ -1,4 +1,4 @@
-// @vegastack composer@0.235.0 sha256-k3BNPBTi97umTjY1aiq8f8gJfsZ4RnfHrxbSnkBnNKA=
+// @vegastack composer@0.235.0 sha256-qOt9c0d7qVjZZDXR1S5riBK8S+oT85VnxHwr2ONhQOA=
 
 "use client";
 
@@ -493,6 +493,13 @@ export interface ComposerProps extends Omit<
   /** `sm` beside a page's text: 28px controls and a tighter card. @default "default" */
   size?: ComposerSize;
   /**
+   * Stay one line while you write (a comment box, CMT-1/CMT-7 v3): + at the left, the words, Send
+   * at the right, until the words wrap onto a second line, take a new paragraph or files come;
+   * then the card opens, and it goes back to the line once it is empty. Not with `lead`.
+   * @default false
+   */
+  line?: boolean;
+  /**
    * A line only, no drop: for a box that stands in a row with other controls (a start page's ask
    * beside its button).
    * @default false
@@ -585,6 +592,7 @@ export function Composer({
   maxLengthMessage,
   lead,
   size = "default",
+  line = false,
   flat = false,
   defaultValue,
   onValueChange,
@@ -881,6 +889,61 @@ export function Composer({
     state !== "sending" &&
     !holdsOpen(children);
   const [resting, setResting] = React.useState(mayRest);
+  // `line`: the card keeps the resting line's shape while the words fit it. Once they wrap it opens,
+  // and stays open until the box is empty again (so it never flickers at the edge of a line).
+  const [wrapped, setWrapped] = React.useState(false);
+  if (wrapped && resting) setWrapped(false);
+  const lined =
+    line &&
+    !lead &&
+    !resting &&
+    !wrapped &&
+    !hasAttachments &&
+    uploading === 0 &&
+    !hearing;
+  // Measured on the text itself, as it changes size: a word that wraps, Enter's empty line, a
+  // narrower column, a late font, a restored draft whether or not it can be edited yet. The open
+  // card goes back to the line only once it is empty and one line tall again.
+  const lineOpen = line && !lead && !resting;
+  React.useLayoutEffect(() => {
+    const el = card.current;
+    if (!lineOpen || !el) return;
+    let text: HTMLElement | null = null;
+    let observer: ResizeObserver | undefined;
+    const measure = () => {
+      if (!text?.isConnected) {
+        // The read view gives way to the editor as it loads: watch whichever is there now.
+        if (text) observer?.unobserve(text);
+        text = el.querySelector<HTMLElement>(
+          "[data-slot=composer-input] .tiptap, [data-slot=composer-input] [data-slot=text-edit-read]",
+        );
+        if (text) observer?.observe(text);
+      }
+      if (!text) return;
+      const style = getComputedStyle(text);
+      const lineHeight = parseFloat(style.lineHeight) || 20;
+      const height =
+        text.scrollHeight -
+        (parseFloat(style.paddingTop) || 0) -
+        (parseFloat(style.paddingBottom) || 0);
+      const tall = height > lineHeight * 1.5;
+      setWrapped((was) =>
+        tall ? true : was && !sendable(latest.current) ? false : was,
+      );
+    };
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(measure);
+      observer.observe(el);
+    }
+    measure();
+    const swapped = new MutationObserver(measure);
+    const input = el.querySelector("[data-slot=composer-input]");
+    if (input) swapped.observe(input, { childList: true, subtree: true });
+    return () => {
+      observer?.disconnect();
+      swapped.disconnect();
+    };
+  }, [lineOpen, body]);
   React.useLayoutEffect(() => {
     wasResting.current = resting;
   }, [resting]);
@@ -1119,7 +1182,9 @@ export function Composer({
           <div
             ref={card}
             data-slot="composer-box"
-            data-rest={resting ? "" : undefined}
+            // `line` while the words fit one line: the resting shape, with the caret in it.
+            data-rest={resting || lined ? "" : undefined}
+            data-line={lined ? "" : undefined}
             // Words or files are in it: what opens a closed `ComposerPill`.
             data-filled={empty ? undefined : ""}
             data-size={size}

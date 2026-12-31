@@ -11129,6 +11129,10 @@
               "values": [""]
             },
             {
+              "name": "data-line",
+              "values": [""]
+            },
+            {
               "name": "data-rest",
               "values": [""]
             },
@@ -19392,6 +19396,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "CommentComposerSubmitDetails",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/comments.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -19491,7 +19504,6 @@
         "@vegastack/item",
         "@vegastack/composer",
         "@vegastack/activity-feed",
-        "@vegastack/composer-surface",
         "@vegastack/day-line"
       ],
       "npmDependencies": [
@@ -19557,6 +19569,7 @@
               "values": [
                 "comment-actions",
                 "comment-actions-content",
+                "comment-agent-face",
                 "comment-agent-label",
                 "comment-attachments",
                 "comment-avatar",
@@ -19611,7 +19624,8 @@
               "values": [
                 "comment-media",
                 "comment-media-item",
-                "comment-media-more"
+                "comment-media-more",
+                "comment-media-more-words"
               ]
             }
           ],
@@ -19628,7 +19642,8 @@
               "values": [
                 "comment-composer",
                 "comment-composer-guest",
-                "comment-composer-name"
+                "comment-composer-name",
+                "comment-composer-title"
               ]
             }
           ],
@@ -19685,7 +19700,6 @@
                 "comment-thread-quote",
                 "comment-thread-replies",
                 "comment-thread-reply",
-                "comment-thread-reply-hint",
                 "comment-thread-reply-note",
                 "comment-thread-resolved",
                 "comment-thread-scroll",

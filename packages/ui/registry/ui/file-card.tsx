@@ -1,4 +1,4 @@
-// @vegastack file-card@0.235.0 sha256-YHsX4Ex0rq4u3HoxHiD9M43OJ+zo/Myvw2ZjoW54OTs=
+// @vegastack file-card@0.235.0 sha256-qWDKJT2D0WbEKBxLo1VlARcVNKCVdjpKcwt62ij7chk=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -75,8 +75,11 @@ const LazyFilePreview = /* @__PURE__ */ React.lazy(() =>
   })),
 );
 
-/** A `FileCard`'s size (DS-2.28): a side panel's `row`, a `grid` tile, or `lg`, the file previewed. */
-export type FileCardSize = "row" | "grid" | "lg";
+/**
+ * A `FileCard`'s size (DS-2.28): a side panel's `row`, a `grid` tile, `lg`, the file previewed, or
+ * `chip`, a file under a thread's words (CMT-1).
+ */
+export type FileCardSize = "row" | "grid" | "lg" | "chip";
 
 /** A file uploading in place of the card (DS-2.28). */
 export interface FileCardUpload {
@@ -170,7 +173,10 @@ export interface FileCardBaseProps {
   preview?: string | null;
   /**
    * `row`: a side panel's file row (as `variant="row"`); `grid`: a tile for a grid or list of
-   * files (as `variant="card"`); `lg`: the file previewed (`FileCardPreviewProps`). The tile sizes
+   * files (as `variant="card"`); `chip`: a file under a comment's or an email's words — 48px, a
+   * 28px tile in its type colour, the name and its size under it, as wide as the name (at most
+   * 240px); it opens the viewer, which downloads, so it draws no ⋯ (`extra` still shows); `lg`:
+   * the file previewed (`FileCardPreviewProps`). The tile sizes
    * `xs`, `sm` and `default` are kept until R2 (they draw a `grid` tile at that size).
    * @default the `variant`'s size (`grid` for `card`)
    */
@@ -353,7 +359,10 @@ function FileCardTile({
   // `size="row"` is the designed row (DS-2.28): a 28px FileTile in its type colour, the name, the
   // meta at the row's end, 40px. The old `variant="row"` keeps its look until R2.
   const designed = size === "row";
-  const tileSize = size === "grid" || size === "row" ? undefined : size;
+  // `size="chip"`: a file in a thread (CMT-1), a 28px FileTile, the name over its size.
+  const chip = size === "chip";
+  const tileSize =
+    size === "grid" || size === "row" || size === "chip" ? undefined : size;
   if (upload) {
     return (
       <UploadCard
@@ -389,7 +398,15 @@ function FileCardTile({
   // COL-33: a card's media waits in its kind's type colour — the icon tile, and the ground under a
   // thumbnail until it loads. A row's 20px icon and a caller's own `icon` stay neutral.
   const typeFill =
-    !row && !icon ? FILE_KIND_FILL[fileKindOf(contentType, name)] : undefined;
+    !row && !chip && !icon
+      ? FILE_KIND_FILL[fileKindOf(contentType, name)]
+      : undefined;
+  // A chip that opens the viewer draws no ⋯ (the viewer downloads); one that can't open keeps its
+  // actions, so its file is never out of reach.
+  const menu =
+    chip && (file !== undefined || onOpen !== undefined || href !== undefined)
+      ? []
+      : actions;
   const card = (
     <Attachment
       role={row ? undefined : "listitem"}
@@ -398,19 +415,23 @@ function FileCardTile({
       onOpen={onOpen}
       size={row ? "default" : tileSize}
       data-variant={row ? "row" : "card"}
-      data-size={row ? "row" : "grid"}
+      data-size={row ? "row" : chip ? "chip" : "grid"}
       className={
-        row
-          ? // 44px and borderless, 8px in (RecordPanelItem's edge); its padding overrides the
-            // tile's own, which is set per part present.
-            cn(
-              "w-full min-w-0 flex-nowrap items-center rounded-item border-0 bg-transparent has-data-[slot=attachment-content]:px-2 has-data-[slot=attachment-content]:py-0 has-data-[slot=attachment-media]:px-2 has-data-[slot=attachment-media]:py-0",
-              designed ? "h-10 gap-2.5" : "h-11 gap-2",
-            )
-          : undefined
+        chip
+          ? // 48px on the surface beneath (CMT-1 v3): the two lines in 7px, 10px before the tile
+            // and 14px after the words; as wide as the name, up to 240px.
+            "max-w-60 min-w-0 flex-nowrap items-center gap-2.5 rounded-block bg-transparent has-data-[slot=attachment-content]:py-1.75 has-data-[slot=attachment-content]:ps-2.5 has-data-[slot=attachment-content]:pe-3.5 has-data-[slot=attachment-media]:py-1.75 has-data-[slot=attachment-media]:ps-2.5 has-data-[slot=attachment-media]:pe-3.5"
+          : row
+            ? // 44px and borderless, 8px in (RecordPanelItem's edge); its padding overrides the
+              // tile's own, which is set per part present.
+              cn(
+                "w-full min-w-0 flex-nowrap items-center rounded-item border-0 bg-transparent has-data-[slot=attachment-content]:px-2 has-data-[slot=attachment-content]:py-0 has-data-[slot=attachment-media]:px-2 has-data-[slot=attachment-media]:py-0",
+                designed ? "h-10 gap-2.5" : "h-11 gap-2",
+              )
+            : undefined
       }
     >
-      {designed ? (
+      {designed || chip ? (
         <span data-slot="attachment-media" className="flex shrink-0">
           {icon ?? (
             <FileTile
@@ -418,6 +439,8 @@ function FileCardTile({
               name={name}
               thumbnail={src ?? undefined}
               size={28}
+              // The chip's open button names the file; its tile needn't say "PDF" again.
+              aria-hidden={chip || undefined}
             />
           )}
         </span>
@@ -489,15 +512,19 @@ function FileCardTile({
                 ? "text-small font-normal"
                 : row
                   ? "font-normal"
-                  : undefined
+                  : chip
+                    ? "text-small leading-4"
+                    : undefined
             }
           >
             {name}
           </AttachmentTitle>
         )}
-        {designed ? null : row ? (
+        {designed ? null : row || chip ? (
           lines.length > 0 ? (
-            <AttachmentDescription className={cn("mt-0", ERROR_WRAPS)}>
+            <AttachmentDescription
+              className={cn("mt-0", chip && "text-xs leading-4", ERROR_WRAPS)}
+            >
               {lines.map((line, i) => (
                 <React.Fragment key={i}>
                   {i > 0 ? " · " : null}
@@ -548,7 +575,7 @@ function FileCardTile({
           }
         />
       ) : null}
-      {actions.length > 0 || extra ? (
+      {menu.length > 0 || extra ? (
         <AttachmentActions
           className={
             row
@@ -563,7 +590,7 @@ function FileCardTile({
           }
         >
           {extra}
-          {actions.length > 0 ? (
+          {menu.length > 0 ? (
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
@@ -577,7 +604,7 @@ function FileCardTile({
                 <MoreHorizontal />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" onKeyDown={pickShortcut}>
-                <RowActionMenuItems actions={actions} />
+                <RowActionMenuItems actions={menu} />
               </DropdownMenuContent>
             </DropdownMenu>
           ) : null}

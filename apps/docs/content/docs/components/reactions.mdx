@@ -24,12 +24,12 @@ import { Reactions, toggleReaction } from "@/components/ui/reactions";
 />;
 ```
 
-Each pill shows an emoji and its count on a light surface — a soft hairline border, no fill. It
-takes a light primary tint (border and fill) and is pressed when the viewer reacted, and a
-click toggles it. Hover a pill to see who reacted, for example "Neha Kapoor, Arjun Mehta and 3
+Each pill shows an emoji and its count on a soft filled pill with no edge. The
+viewer's own reaction is ringed in the link blue on its soft tint (the accent's ink once a
+workspace picks one) and pressed, so it reads apart from everyone else's; a click toggles it. Hover a pill to see who reacted, for example "Neha Kapoor, Arjun Mehta and 3
 others reacted with :thumbs_up:". People who are no longer active are marked "(Inactive)".
 
-The ghost "Add reaction" button opens the compact [`EmojiPicker`](/docs/components/emoji-picker)
+The "Add reaction" button, a soft round disc after the pills, opens the compact [`EmojiPicker`](/docs/components/emoji-picker)
 with a quick row: 👍 ❤️ 😄 🎉 👀 🙏. Picking an emoji you already reacted with does nothing.
 
 The host owns the data. `onToggle` may return a promise: the pill stays busy until it settles,

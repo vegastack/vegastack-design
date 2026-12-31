@@ -17,7 +17,17 @@ import {
   type CommentThreadData,
 } from "@/components/ui/comments";
 import { Button } from "@/components/ui/button";
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  HEALTH_LABEL,
+  HealthIndicator,
+} from "@/components/ui/health-indicator";
+import type { HealthPickerValue } from "@/components/ui/health-picker";
 import { agentFaceFor } from "@/components/ui/agent-face";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { AgentName } from "@/components/ui/person-hover-card";
@@ -29,10 +39,10 @@ import {
 import {
   Bot,
   CalendarDays,
-  FileSpreadsheet,
-  FileText,
+  ChevronDown,
   ListTodo,
   Send,
+  Sparkles,
 } from "lucide-react";
 import {
   ActivityDecided,
@@ -47,14 +57,10 @@ import {
   type ActivityFilter,
   type ActivityOrder,
 } from "@/components/ui/activity-feed";
-import {
-  Attachment,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentMedia,
-  AttachmentPreview,
-  AttachmentTitle,
-} from "@/components/ui/attachment";
+import { AttachmentPreview } from "@/components/ui/attachment";
+import { ComposerMic, type ComposerHandle } from "@/components/ui/composer";
+import { FileCard } from "@/components/ui/file-card";
+import { FileTile } from "@/components/ui/file-tile";
 
 const NOW = Date.parse("2026-09-26T10:00:00Z");
 const ME = { name: "Asha Rao", email: "asha@acme.com", hue: "blue" as const };
@@ -188,11 +194,32 @@ export function comments(): ReactNode {
   return <CommentsDemo />;
 }
 
-/** The composer at rest: the chat's box without a model, one line until it is focused. */
+/** A stand-in for the host's dictation: the mic listens until it is pressed again. */
+function PreviewMic() {
+  const [state, setState] = React.useState<"idle" | "listening">("idle");
+  return (
+    <ComposerMic
+      state={state}
+      onToggle={() =>
+        setState((now) => (now === "idle" ? "listening" : "idle"))
+      }
+    />
+  );
+}
+
+/**
+ * The composer at rest: one line, + at its left and the mic at its right; Send takes the mic's
+ * place once you type, and the box stays one line until the words wrap.
+ */
 export function commentsComposer(): ReactNode {
   return (
     <Demo className="flex max-w-2xl flex-col items-stretch gap-6">
-      <CommentComposer onSubmit={() => {}} onAttachFiles={() => {}} />
+      <CommentComposer
+        placeholder="Comment, or type @ to ask an agent"
+        onSubmit={() => {}}
+        onAttachFiles={() => {}}
+        mic={() => <PreviewMic />}
+      />
       <CommentComposer
         size="sm"
         submitVariant="text"
@@ -202,6 +229,90 @@ export function commentsComposer(): ReactNode {
         hint="Asha can't see this page yet"
         defaultValue="Check the finish with the site team"
       />
+    </Demo>
+  );
+}
+
+const HEALTHS: readonly HealthPickerValue[] = [
+  "on_track",
+  "at_risk",
+  "off_track",
+];
+
+/** The host's health menu, in the Updates box's row. */
+function PreviewHealthMenu() {
+  const [health, setHealth] = React.useState<HealthPickerValue>("at_risk");
+  return (
+    <DropdownMenu density="compact">
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="sm"
+            shape="pill"
+            aria-label={`Health: ${HEALTH_LABEL[health]}`}
+          />
+        }
+      >
+        <HealthIndicator health={health} />
+        <ChevronDown aria-hidden className="text-muted-foreground" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="top" align="start">
+        {HEALTHS.map((value) => (
+          <DropdownMenuItem key={value} onClick={() => setHealth(value)}>
+            <HealthIndicator health={value} />
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function UpdatesBox() {
+  const handle = React.useRef<ComposerHandle>(null);
+  const [title, setTitle] = React.useState("");
+  return (
+    <CommentComposer
+      placeholder="Post an update, or type @ to ask an agent"
+      submitLabel="Post update"
+      title={{ placeholder: "Title", value: title, onChange: setTitle }}
+      handleRef={handle}
+      onSubmit={() => wait(400)}
+      onAttachFiles={() => {}}
+      mic={() => <PreviewMic />}
+      attachments={
+        <>
+          <PreviewHealthMenu />
+          <Button
+            variant="ghost"
+            size="sm"
+            shape="pill"
+            className="text-muted-foreground hover:text-foreground"
+            onClick={() => {
+              setTitle("Week 53: permit late");
+              handle.current?.setValue(
+                "The council hasn't confirmed the drainage permit.",
+              );
+            }}
+          >
+            <Sparkles aria-hidden />
+            {/* A phone-wide box keeps the sparkle; the words stay for the button's name. */}
+            <span className="@max-sm/composer:sr-only">Draft it for me</span>
+          </Button>
+        </>
+      }
+    />
+  );
+}
+
+/**
+ * A project's Updates box: at rest the comment box with its own words; writing, it grows in place
+ * to a title, the words, and a row of +, the health, Draft it for me and Send.
+ */
+export function commentsUpdatesBox(): ReactNode {
+  return (
+    <Demo className="flex max-w-2xl flex-col items-stretch gap-6">
+      <UpdatesBox />
     </Demo>
   );
 }
@@ -281,7 +392,7 @@ export function commentsEditing(): ReactNode {
 export function commentsComposerStates(): ReactNode {
   return (
     <Demo className="flex max-w-2xl flex-col items-stretch gap-6">
-      <CommentComposer onSubmit={() => {}} posting />
+      <CommentComposer onSubmit={() => {}} posting mic={() => <PreviewMic />} />
       <CommentComposer
         onSubmit={() => {}}
         error="Couldn't post the comment. Check your connection and try again."
@@ -1036,26 +1147,44 @@ const SCOUT_AGENT = {
   forPerson: { name: "Vikram" },
 };
 
-/** A file card as a row shows it under its words. */
-function FileCard({
+/** A file as a row shows it under its words: the 48px chip in its type colour. */
+function DealFile({
   name,
   meta,
-  icon: Icon = FileText,
+  contentType,
+  page = false,
 }: {
   name: string;
   meta: string;
-  icon?: typeof FileText;
+  contentType?: string;
+  page?: boolean;
 }) {
   return (
-    <Attachment>
-      <AttachmentMedia variant="icon">
-        <Icon />
-      </AttachmentMedia>
-      <AttachmentContent>
-        <AttachmentTitle>{name}</AttachmentTitle>
-        <AttachmentDescription>{meta}</AttachmentDescription>
-      </AttachmentContent>
-    </Attachment>
+    <FileCard
+      size="chip"
+      name={name}
+      contentType={contentType}
+      descriptions={[meta]}
+      icon={page ? <FileTile kind="page" size={28} aria-hidden /> : undefined}
+      file={
+        page
+          ? undefined
+          : {
+              id: name,
+              name,
+              contentType: contentType ?? null,
+              pdfSrc:
+                contentType === "application/pdf"
+                  ? "/preview/spec-sheet.pdf"
+                  : undefined,
+              downloadHref:
+                contentType === "application/pdf"
+                  ? "/preview/spec-sheet.pdf"
+                  : "/preview/fixture-schedule.xlsx",
+            }
+      }
+      href={page ? "#po-terms" : undefined}
+    />
   );
 }
 
@@ -1069,20 +1198,47 @@ const VISIT_PHOTOS = [
   key: name,
   src: `/preview/${name}.svg`,
   name: `Clubhouse photo ${i + 1}`,
+  file: {
+    id: name,
+    name: `Clubhouse photo ${i + 1}`,
+    contentType: "image/svg+xml",
+    src: `/preview/${name}.svg`,
+    downloadHref: `/preview/${name}.svg`,
+  },
 }));
 
 /** What each row carries under its words, by its first comment's id. */
 const DEAL_FILES: Record<string, ReactNode> = {
-  email1: <FileCard name="site-plan.pdf" meta="1.2 MB" />,
+  email1: (
+    <div role="list" aria-label="Files" className="flex flex-wrap gap-2">
+      <DealFile
+        name="site-plan.pdf"
+        meta="1.2 MB"
+        contentType="application/pdf"
+      />
+    </div>
+  ),
   visit: <CommentMedia items={VISIT_PHOTOS} max={3} />,
   email2: (
     // Files wrap to a new line in a row; they never scroll out of sight.
-    <div className="flex flex-wrap gap-2">
-      <FileCard name="clubhouse-layout-v2.pdf" meta="860 KB" />
-      <FileCard name="quote-Q-212.xlsx" meta="48 KB" icon={FileSpreadsheet} />
+    <div role="list" aria-label="Files" className="flex flex-wrap gap-2">
+      <DealFile
+        name="clubhouse-layout-v2.pdf"
+        meta="860 KB"
+        contentType="application/pdf"
+      />
+      <DealFile
+        name="quote-Q-212.xlsx"
+        meta="48 KB"
+        contentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      />
     </div>
   ),
-  scout: <FileCard name="PO terms, draft" meta="Page" />,
+  scout: (
+    <div role="list" aria-label="Files" className="flex flex-wrap gap-2">
+      <DealFile name="PO terms, draft" meta="Page" page />
+    </div>
+  ),
 };
 
 const logged = (
@@ -1405,6 +1561,8 @@ function DealActivity({ newFrom }: { newFrom?: string }) {
           newFrom={newFrom}
           viewer={ASHA}
           onReply={() => wait(400)}
+          // Every reply box is the comment box, with the host's mic.
+          replyComposer={{ mic: () => <PreviewMic />, onAttachFiles: () => {} }}
           onReactionToggle={() => {}}
           // The host's own ⋯ items, beside Resolve, Edit and Delete where those apply.
           renderMenuItems={() => (
@@ -1422,6 +1580,8 @@ function DealActivity({ newFrom }: { newFrom?: string }) {
             <CommentComposer
               placeholder="Log a call, a visit or a note…"
               onSubmit={() => wait(400)}
+              onAttachFiles={() => {}}
+              mic={() => <PreviewMic />}
             />
           }
         />
@@ -1589,11 +1749,27 @@ const REPLIES: CommentData[] = [
 
 /** What each of the task's rows carries under its words, by its first comment's id. */
 const TASK_FILES: Record<string, ReactNode> = {
-  quote: <FileCard name="pendant-quote.pdf" meta="240 KB" />,
+  quote: (
+    <div role="list" aria-label="Files" className="flex flex-wrap gap-2">
+      <DealFile
+        name="pendant-quote.pdf"
+        meta="240 KB"
+        contentType="application/pdf"
+      />
+    </div>
+  ),
   "quote-v2": (
-    <div className="flex flex-wrap gap-2">
-      <FileCard name="pendant-quote-v2.pdf" meta="260 KB" />
-      <FileCard name="fittings.xlsx" meta="38 KB" icon={FileSpreadsheet} />
+    <div role="list" aria-label="Files" className="flex flex-wrap gap-2">
+      <DealFile
+        name="pendant-quote-v2.pdf"
+        meta="260 KB"
+        contentType="application/pdf"
+      />
+      <DealFile
+        name="fittings.xlsx"
+        meta="38 KB"
+        contentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      />
     </div>
   ),
   photos: <CommentMedia items={VISIT_PHOTOS.slice(0, 4)} max={3} />,

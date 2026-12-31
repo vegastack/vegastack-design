@@ -13,6 +13,7 @@ import { Wrapper } from "./wrapper";
 import { AttachmentGroup } from "@/components/ui/attachment";
 import type { FileViewerItem } from "@/components/ui/file-viewer";
 import { FileCard } from "@/components/ui/file-card";
+import { FileTile } from "@/components/ui/file-tile";
 
 const LANDSCAPE: FileViewerItem = {
   id: "landscape",
@@ -276,6 +277,56 @@ export function fileCardSizeRow(): ReactNode {
               file={LANDSCAPE}
             />
           </ul>
+        </AttachmentPreview>
+      </div>
+    </Wrapper>
+  );
+}
+
+/**
+ * `size="chip"`: files under a thread's words — a 28px tile in the type colour, the name over its
+ * size, as wide as the name; a long name stops at 240px.
+ */
+export function fileCardSizeChip(): ReactNode {
+  return (
+    <Wrapper className="items-start">
+      <div className="flex w-full max-w-xl flex-col gap-2 rounded-card border bg-background p-4">
+        <p className="text-sm">
+          Here is the revised layout, with the quote for 48 fittings.
+        </p>
+        <AttachmentPreview>
+          <div role="list" aria-label="Files" className="flex flex-wrap gap-2">
+            <FileCard
+              size="chip"
+              name="clubhouse-layout-v2.pdf"
+              contentType="application/pdf"
+              descriptions={["860 KB"]}
+              file={SPEC}
+              actions={menuFor("/preview/spec-sheet.pdf")}
+            />
+            <FileCard
+              size="chip"
+              name="quote-Q-212.xlsx"
+              contentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              descriptions={["48 KB"]}
+              href="/preview/fixture-schedule.xlsx"
+              download
+            />
+            <FileCard
+              size="chip"
+              name="PO terms, draft"
+              icon={<FileTile kind="page" size={28} aria-hidden />}
+              descriptions={["Page"]}
+              href="#po-terms"
+            />
+            <FileCard
+              size="chip"
+              name="Clubhouse lobby lighting schedule, revision 4, for the walkthrough.docx"
+              contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              descriptions={["1.2 MB"]}
+              href="#schedule"
+            />
+          </div>
         </AttachmentPreview>
       </div>
     </Wrapper>

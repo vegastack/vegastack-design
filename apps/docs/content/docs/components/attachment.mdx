@@ -231,7 +231,9 @@ click or tap, or <kbd>Enter</kbd>/<kbd>Space</kbd> on it, opens the
 download card for anything else. The viewer is its own chunk, loaded the first time a tile opens.
 It pages through every tile in the same `AttachmentGroup`; wrap several groups (a record's file
 sections) or a `SortableList` of tiles in `AttachmentPreview` to page across all of them. The
-overlay actions sit above the open button, so a click on × never opens the viewer.
+overlay actions sit above the open button, so a click on × never opens the viewer. When the name
+alone doesn't say all the tile opens, `label` names the button instead: the last photo tile that
+reads "+2" is "Open Clubhouse photo 3, and 2 more photos".
 
 Preview is on by default. `preview={false}` on a tile or a group keeps plain cards, and `onOpen`
 replaces the built-in viewer with your own handler.
@@ -430,7 +432,7 @@ function ChatVideo({ file }: { file: FileViewerItem }) {
   `aria-label` naming the action and its target — "Remove sales-dashboard.pdf", not "Remove".
 - **Label the trigger.** `AttachmentTrigger` covers the card and has no text of its own, so give it
   an `aria-label` for what activating it does. A tile given a `file` labels its own open button
-  `Open {name}`, and <kbd>Enter</kbd> or <kbd>Space</kbd> on it opens the viewer.
+  `Open {name}` (or its `label`), and <kbd>Enter</kbd> or <kbd>Space</kbd> on it opens the viewer.
 - **Overlay slots reveal on focus too.** A tile's overlay actions show while anything in the tile
   has focus, so a keyboard user tabbing from the open button to × sees every control it reaches.
 - The trigger sits behind the actions in the stacking order, so an `AttachmentAction` and the

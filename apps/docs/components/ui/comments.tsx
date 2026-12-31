@@ -1,4 +1,4 @@
-// @vegastack comments@0.237.0 sha256-GdFY5KNtNyELwIYqXb3AhANSHcHjsezpvzqRvJ12ne8=
+// @vegastack comments@0.237.0 sha256-SWFkAbPtFXAh2DSybw5rK+ilIKjkaLm5MCo2Mo5hfRM=
 
 "use client";
 
@@ -36,14 +36,12 @@ import {
   ComposerAddButton,
   ComposerAttachments,
   ComposerCancel,
-  ComposerFileRow,
   ComposerInput,
   ComposerSubmit,
   type ComposerAttachment,
   type ComposerHandle,
 } from "@/components/ui/composer";
 import { Input } from "@/components/ui/input";
-import { composerSurfaceVariants } from "@/lib/composer-surface";
 import { DayLine, NewLine } from "@/components/ui/day-line";
 import { ItemTrailing } from "@/components/ui/item";
 import {
@@ -253,8 +251,20 @@ const TOUCH_TARGET =
 /** A comment's avatar (and the reply row's): 20px, as Linear's. */
 const AVATAR = "data-[size=sm]:size-5";
 
-/** A plain thread's avatar: 24px, the column its replies and the stream's changes line up on. */
-const PLAIN_AVATAR = "data-[size=sm]:size-6";
+/**
+ * A plain thread's avatar: 24px, the column its replies and the stream's changes line up on. Its
+ * initials are the drawn two letters, 10px semibold in the hue's ink, and a hued circle has no
+ * hairline ring: the soft tint is its edge (CMT-1). A photo keeps the ring.
+ */
+const PLAIN_AVATAR =
+  "data-[size=sm]:size-6 has-data-hue:after:hidden [&_[data-slot=avatar-fallback]]:font-semibold [&_[data-slot=person-avatar-initials]]:text-[83.333%]";
+
+/**
+ * An agent's face in an Activity row: the character's own face (`AgentFace`, at 16px) on a soft
+ * 24px square in the agents' tint, beside the Agent label (CMT-1 #9).
+ */
+const AGENT_TILE =
+  "flex size-6 shrink-0 items-center justify-center rounded-tile bg-tag-purple-subtle";
 
 /** A panel thread's avatar: 26px, one column for every comment. */
 const PANEL_AVATAR = "data-[size=sm]:size-6.5";
@@ -1017,6 +1027,10 @@ export function CommentItem({
               >
                 <Trash2 className="size-3" />
               </span>
+            ) : row && agent ? (
+              <span data-slot="comment-agent-face" className={AGENT_TILE}>
+                <PersonAvatar person={author} size="2xs" />
+              </span>
             ) : (
               <PersonAvatar
                 person={author}
@@ -1404,6 +1418,8 @@ export function CommentItem({
                   )}
                   mentionHref={mentionHref}
                   mentionImage={mentionImage}
+                  // An Activity row's name line shows the faces: its words name people as "@Name".
+                  people={row ? "mention" : "chip"}
                   fileContentType={fileContentType}
                   // A pasted address shows as its site's chip, as in chat and every other surface.
                   linkChips
@@ -1649,8 +1665,9 @@ export function CommentMedia({
 }: {
   items: readonly CommentMediaItem[];
   /**
-   * Show at most this many, as 120px square tiles; the last says "+N" for those left, which stay
-   * in the viewer's pages. @default undefined
+   * Show at most this many, as square tiles of one width each, at most 128px; in a narrow column
+   * they shrink together to fit one line (CMT-5). The last says "+N" for those left, which stay
+   * in the viewer's pages, and its open button names them. @default undefined
    */
   max?: number;
   /** Classes for the row. @default undefined */
@@ -1665,7 +1682,16 @@ export function CommentMedia({
       role="list"
       data-slot="comment-media"
       data-layout={tiles ? "tiles" : undefined}
-      className={cn("flex min-w-0 flex-wrap gap-1.5", className)}
+      className={cn(
+        tiles ? "grid min-w-0 gap-1.5" : "flex min-w-0 flex-wrap gap-1.5",
+        className,
+      )}
+      // One line of equal tiles, each at most 128px: three fit a 390px column without wrapping.
+      style={
+        tiles
+          ? { gridTemplateColumns: `repeat(${shownCount}, minmax(0, 8rem))` }
+          : undefined
+      }
     >
       {items.map((item, index) => {
         const busy = item.state === "uploading" || item.state === "processing";
@@ -1676,12 +1702,20 @@ export function CommentMedia({
             key={item.key}
             role="listitem"
             file={item.file}
+            label={
+              more && item.file
+                ? `Open ${item.name}, and ${rest} more ${rest === 1 ? "photo" : "photos"}`
+                : undefined
+            }
             state={item.state ?? "done"}
             data-slot="comment-media-item"
             className={cn(
               "max-w-full overflow-hidden rounded-block border-border bg-transparent p-0 has-[>a,>button]:hover:not-focus-visible:bg-none",
-              tiles && "size-30 min-w-0",
+              tiles && "aspect-square w-full min-w-0",
               hiddenTile && "hidden",
+              // With an open button, the button's own name says "+N"; without one, the words do.
+              more &&
+                "has-data-[slot=attachment-trigger]:[&_[data-slot=comment-media-more-words]]:hidden",
             )}
           >
             <img
@@ -1704,7 +1738,7 @@ export function CommentMedia({
                 className="pointer-events-none absolute inset-0 grid place-items-center bg-black/40 text-base font-medium text-white"
               >
                 <span aria-hidden>+{rest}</span>
-                <span className="sr-only">
+                <span data-slot="comment-media-more-words" className="sr-only">
                   , and {rest} more {rest === 1 ? "photo" : "photos"}
                 </span>
               </span>
@@ -2094,66 +2128,29 @@ function CommentBox({
   );
 }
 
-/**
- * The ↑ send icon button (`rounded-icon`). Disabled (nothing to send) it turns into a quiet grey square with a
- * full-strength muted arrow rather than a half-transparent primary one, so it still reads clearly.
- */
-function SendButton({
-  label,
-  disabled,
-  loading,
-  onClick,
-  ...props
-}: {
-  label: string;
-  disabled: boolean;
-  loading?: boolean;
-  onClick: () => void;
-} & Omit<React.ComponentProps<typeof Button>, "onClick" | "disabled">) {
-  const idle = disabled && !loading;
-  return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Button
-            size="icon-xs"
-            variant={idle ? "secondary" : "default"}
-            aria-label={label}
-            loading={loading}
-            disabled={disabled}
-            onClick={onClick}
-            {...props}
-            className={cn(
-              "data-disabled:not-data-loading:opacity-100 data-disabled:not-data-loading:text-muted-foreground",
-              TOUCH_TARGET,
-            )}
-          />
-        }
-      >
-        <ArrowUp aria-hidden />
-      </TooltipTrigger>
-      <TooltipContent>
-        {label} · {submitShortcut()}
-      </TooltipContent>
-    </Tooltip>
-  );
-}
-
 /* ------------------------------------------------------------------------------------------------
  * CommentComposer
  * ----------------------------------------------------------------------------------------------*/
 
+/** What `CommentComposer`'s `onSubmit` is told besides the words. */
+export interface CommentComposerSubmitDetails {
+  /** The post's title, with `title` (trimmed; may be empty). */
+  title?: string;
+}
+
 /** Props for `CommentComposer`. */
 export interface CommentComposerProps {
   /**
-   * Post the Markdown. The box clears at once; a rejection puts the words back and shows its
-   * message.
+   * Post the Markdown, and with `title` the post's title. The box clears at once; a rejection puts
+   * the words back and shows its message.
    */
-  onSubmit: MaybeAsync<[body: string]>;
+  onSubmit: MaybeAsync<[body: string, details?: CommentComposerSubmitDetails]>;
   /** The starting text on mount: a restored draft. @default undefined */
   defaultValue?: string;
   /** Shown in the empty box. @default "Add a comment…" */
   placeholder?: string;
+  /** The text box's name, for a screen reader: "Reply" in a thread's reply box. @default "Comment" */
+  label?: string;
   /** The round send button's name, or the words on the button with `submitVariant="text"`. @default "Send comment" */
   submitLabel?: string;
   /**
@@ -2163,6 +2160,35 @@ export interface CommentComposerProps {
   submitVariant?: "icon" | "text";
   /** Extra controls in the open row, after +. @default undefined */
   attachments?: React.ReactNode;
+  /**
+   * The box's mic (a `ComposerMic`, the host's dictation), given the composer's handle so its words
+   * go into the text. It stands at the box's right while the box is empty, and the round Send
+   * takes its place once there are words or files (CMT-1 #11); while someone speaks it stays.
+   * @default undefined
+   */
+  mic?: (composer: React.RefObject<ComposerHandle | null>) => React.ReactNode;
+  /**
+   * A post with a title: a project's or a space's Updates box (CMT-7 v3). At rest it is the comment
+   * box with its own `placeholder`; writing, it grows in place to the title, the words and a row of
+   * + with `attachments` (the health menu, Draft it for me) and Send. `value` and `onChange` make
+   * the title the host's (Draft it for me fills it); otherwise it clears once the post is sent.
+   * @default undefined
+   */
+  title?: {
+    /** @default "Title" */
+    placeholder?: string;
+    /** The field's name. @default "Title" */
+    label?: string;
+    /** The title (controlled). @default undefined */
+    value?: string;
+    /** Every change of the title. @default undefined */
+    onChange?: (title: string) => void;
+  };
+  /**
+   * Reach into the box: `setValue` for words the host puts in (Draft it for me), `focus`.
+   * @default undefined
+   */
+  handleRef?: React.RefObject<ComposerHandle | null>;
   /** Focus the box when it mounts. @default false */
   autoFocus?: boolean;
   /** The comment is on its way (controlled; otherwise it follows `onSubmit`'s promise). @default undefined */
@@ -2280,9 +2306,13 @@ export function CommentComposer({
   onSubmit,
   defaultValue,
   placeholder = "Add a comment…",
+  label = "Comment",
   submitLabel = "Send comment",
   submitVariant = "icon",
   attachments,
+  mic,
+  title,
+  handleRef,
   autoFocus = false,
   posting,
   error: errorProp,
@@ -2308,7 +2338,16 @@ export function CommentComposer({
   guest,
   className,
 }: CommentComposerProps) {
-  const handle = React.useRef<ComposerHandle>(null);
+  const ownHandle = React.useRef<ComposerHandle>(null);
+  const handle = handleRef ?? ownHandle;
+  const [ownTitle, setOwnTitle] = React.useState("");
+  const titleText = title?.value ?? ownTitle;
+  const titleNow = React.useRef(titleText);
+  titleNow.current = titleText;
+  const setTitle = (next: string) => {
+    if (title?.value === undefined) setOwnTitle(next);
+    title?.onChange?.(next);
+  };
   const fileInput = React.useRef<HTMLInputElement>(null);
   const [errorState, setErrorState] = React.useState<string | null>(null);
   const [body, setBody] = React.useState(defaultValue ?? "");
@@ -2330,7 +2369,13 @@ export function CommentComposer({
       if (!(await guest.onRequestName())) return false;
     }
     try {
-      await onSubmit(guest ? plainText(postable(raw)) : postable(raw));
+      const words = guest ? plainText(postable(raw)) : postable(raw);
+      if (title) {
+        const sent = titleText;
+        await onSubmit(words, { title: sent.trim() });
+        // A title changed while it posted is the next post's: it stays.
+        if (titleNow.current === sent) setTitle("");
+      } else await onSubmit(words);
     } catch (e) {
       setErrorState(errorMessage(e, "Couldn't post the comment."));
       return false;
@@ -2347,9 +2392,42 @@ export function CommentComposer({
   };
   const quiet = variant === "quiet";
   const guestLine = guest && (guest.name?.trim() || guest.signInHref);
+  const micControl = guest || !mic ? null : mic(handle);
+  // The mic and the round Send share the box's right: the mic while it is empty, Send once it
+  // holds words or files. A labelled Send stays, the mic beside it.
+  const micSwaps = micControl != null && submitVariant === "icon";
+  const root = React.useRef<HTMLDivElement>(null);
+  // The swap hides whichever of the two has the focus (the mic stopped over dictated words, Send
+  // pressed): the caret goes back into the text, so a keyboard never loses its place.
+  React.useEffect(() => {
+    const box = root.current?.querySelector("[data-slot=composer-box]");
+    if (!micSwaps || !box) return;
+    const observer = new MutationObserver(() => {
+      const active = box.ownerDocument.activeElement;
+      if (
+        !(active instanceof HTMLElement) ||
+        !box.contains(active) ||
+        !active.matches("[data-slot=composer-mic], [data-slot=composer-send]")
+      )
+        return;
+      requestAnimationFrame(() => {
+        const hidden =
+          typeof active.checkVisibility === "function"
+            ? !active.checkVisibility()
+            : active.offsetParent === null;
+        if (hidden) handle.current?.focus();
+      });
+    });
+    observer.observe(box, {
+      attributes: true,
+      attributeFilter: ["data-filled", "data-voice"],
+    });
+    return () => observer.disconnect();
+  }, [micSwaps]);
 
   return (
     <div
+      ref={root}
       data-slot="comment-composer"
       className={cn(
         // It stands in the page as part of what it answers: the edge alone. Only a box that floats
@@ -2361,11 +2439,42 @@ export function CommentComposer({
           "[&_[data-slot=composer-box][data-rest]>div]:min-h-9.5 [&_[data-slot=composer-box][data-rest]>div]:py-0 [&_[data-slot=composer-box][data-rest]>div]:ps-2.5 [&_[data-slot=composer-box][data-rest]>div]:pe-2.5",
           "[&_[data-slot=composer-box][data-rest]_:is([data-slot=composer-add],[data-slot=composer-send])]:hidden",
         ],
+        micSwaps && [
+          // Send stays while a comment is on its way, its spinner the sign.
+          "[&_[data-slot=composer-box]:not([data-filled]):not([data-voice])_[data-slot=composer-send]:not([data-face=sending])]:hidden",
+          "[&_[data-slot=composer-box][data-filled]:not([data-voice])_[data-slot=composer-mic]]:hidden",
+          "[&_[data-slot=composer-box]:has([data-slot=composer-send][data-face=sending])_[data-slot=composer-mic]]:hidden",
+          // As drawn: the idle mic is a plain muted glyph.
+          "[&_[data-slot=composer-mic][data-state=idle]]:bg-transparent [&_[data-slot=composer-mic][data-state=idle]]:text-muted-foreground [&_[data-slot=composer-mic][data-state=idle]:hover]:text-foreground [&_[data-slot=composer-mic][data-state=idle]_svg:not([data-icon-tone])]:text-current",
+        ],
+        // The resting line as drawn (CMT-1 #11, CMT-7 v3): + in a 32px soft circle, the mic or Send
+        // beside it, 44px with the edge.
+        !quiet &&
+          size === "default" &&
+          "[&_[data-slot=composer-box]_:is([data-slot=composer-add],[data-slot=composer-mic],[data-slot=composer-send])]:size-8 [&_[data-slot=composer-box][data-rest]_[data-slot=composer-parts]]:p-1.25",
+        // The grown Updates box (CMT-7 v3): the words 4px under the title, the row 10px under them.
+        title &&
+          "[&_[data-slot=composer-box]:not([data-rest])_[data-slot=text-edit]]:pt-1 [&_[data-slot=composer-box]:not([data-rest])_[data-slot=composer-actions]]:pt-1",
         className,
       )}
     >
       <Composer
         size={size}
+        // One box everywhere (CMT-7 v3): a comment or a reply stays one line while you write; a
+        // post with a title grows to hold it.
+        // A box with Cancel or a labelled Send (an edit, a page's first comment) opens as it did.
+        line={
+          !title &&
+          !quiet &&
+          !askName &&
+          lead == null &&
+          !onCancel &&
+          submitVariant === "icon" &&
+          // The host's own controls (Add email, @) need the open row to stand in.
+          attachments == null
+        }
+        // A title written and left keeps the post open, so it never hides under the resting line.
+        holdOpen={!!title && !!titleText.trim()}
         state={posting ? "sending" : "idle"}
         onSubmit={submit}
         // A lone "@" is a mention started and left: nothing to post.
@@ -2390,13 +2499,32 @@ export function CommentComposer({
         maxLength={maxLength}
         maxLengthMessage={maxLengthMessage}
         labels={{
-          message: "Comment",
+          message: label,
           send: submitLabel,
           drop: "Drop files to attach",
         }}
         lead={
-          askName || lead != null ? (
+          askName || lead != null || title ? (
             <>
+              {title ? (
+                <Input
+                  variant="ghost"
+                  data-slot="comment-composer-title"
+                  aria-label={title.label ?? "Title"}
+                  placeholder={title.placeholder ?? "Title"}
+                  value={titleText}
+                  disabled={disabled || posting}
+                  onChange={(event) => setTitle(event.currentTarget.value)}
+                  onKeyDown={(event) => {
+                    // Enter goes on to the words, as a title's line ends there.
+                    if (event.key !== "Enter" || event.nativeEvent.isComposing)
+                      return;
+                    event.preventDefault();
+                    handle.current?.focus();
+                  }}
+                  className="h-6 px-0.5 py-0 text-base font-semibold placeholder:font-normal"
+                />
+              ) : null}
               {askName ? (
                 <Input
                   data-slot="comment-composer-name"
@@ -2478,6 +2606,7 @@ export function CommentComposer({
               </span>
             ) : null}
             {onCancel ? <ComposerCancel onClick={cancel} /> : null}
+            {micControl}
             <ComposerSubmit>
               {submitVariant === "text" ? submitLabel : undefined}
             </ComposerSubmit>
@@ -3017,6 +3146,7 @@ export interface CommentThreadProps {
       | "maxLength"
       | "maxLengthMessage"
       | "hint"
+      | "mic"
     >
   >;
   /**
@@ -3144,6 +3274,11 @@ export function CommentThread({
   );
   const [generation, setGeneration] = React.useState(0);
   const [draft, setDraft] = React.useState(composer?.defaultValue ?? "");
+  // The box's words as they are now (a reply's promise reads them after it settles), and whether a
+  // reply is on its way: the box clears as it sends, but the host's draft keeps its words until
+  // the reply is in, so a press elsewhere or a reload never loses them.
+  const draftNow = React.useRef(draft);
+  const replying = React.useRef(false);
   const [pending, setPending] = React.useState(false);
   const posting = pending || !!composer?.posting;
   const [errorState, setError] = React.useState<string | null>(null);
@@ -3153,13 +3288,9 @@ export function CommentThread({
     composer?.maxLengthMessage,
   );
   const error = errorState ?? overLimit;
-  const errorId = React.useId();
-  const hintId = React.useId();
   const replyBox = React.useRef<HTMLDivElement>(null);
   const card = React.useRef<HTMLElement>(null);
-  // An upload into the reply holds Send until it lands (see `CommentComposer`).
-  const [uploading, setUploading] = React.useState(0);
-  const box = React.useRef<TextEditHandle>(null);
+  const replyHandle = React.useRef<ComposerHandle>(null);
   const { resolved, orphaned, quote, root } = thread;
   // Under a day divider (`time="clock"`), a reply posted the same day as the first comment reads
   // its clock time too; one from a later day stays relative, since the divider doesn't name it.
@@ -3243,12 +3374,7 @@ export function CommentThread({
   );
   const [openedHere, setOpenedHere] = React.useState(false);
   // Any text keeps the row — a lone "@" too: its mention menu is portalled outside the row.
-  const idle =
-    !draft.trim() &&
-    !composer?.files?.length &&
-    !posting &&
-    uploading === 0 &&
-    !error;
+  const idle = !draft.trim() && !composer?.files?.length && !posting && !error;
   // The replies stay open while one is in use, has the focus, or is being written.
   const [holds, setHolds] = React.useState(0);
   const holdReplies = React.useCallback(() => {
@@ -3305,6 +3431,7 @@ export function CommentThread({
     // It reopens empty, never on a restored draft that was cleared.
     setGeneration((g) => g + 1);
     setDraft("");
+    draftNow.current = "";
     if (focusReply)
       requestAnimationFrame(() =>
         card.current?.querySelector<HTMLElement>(REPLY_FROM)?.focus(),
@@ -3335,30 +3462,35 @@ export function CommentThread({
       composer?.disabled ||
       (!body.trim() && !composer?.files?.length) ||
       posting ||
-      uploading > 0 ||
       filesOnTheWay(composer?.files) ||
-      (box.current?.pendingUploads() ?? 0) > 0 ||
-      // Beside a restored draft: words the editor hasn't taken yet would be lost with it.
-      box.current?.pendingInput() ||
       overLimitMessage(raw, composer?.maxLength, composer?.maxLengthMessage) !==
         null
     )
       return;
     setPending(true);
     setError(null);
+    replying.current = true;
     try {
       posted.current = true;
       await onReply?.(body);
-      setGeneration((g) => g + 1);
+      replying.current = false;
+      // The box cleared itself as it sent; words typed since stay in it, and the host hears ""
+      // only when nothing was.
+      const typedSince = !!postable(draftNow.current).trim();
+      // A host whose `onReply` cleared its draft hears the words typed since again.
+      composer?.onValueChange?.(typedSince ? draftNow.current : "");
       setOpenedHere(true);
-      setDraft("");
       changeReplies(true);
-      composer?.onValueChange?.("");
-      // An Activity thread keeps its open replies and their box, with the caret in it.
-      if (compact && !rowThread) closeReply(true);
+      // An Activity thread keeps its open replies and their box, with the caret in it; a compact
+      // card's folds away, unless words were typed while it posted.
+      if (compact && !rowThread && !typedSince) closeReply(true);
     } catch (e) {
+      replying.current = false;
       posted.current = false;
-      setError(errorMessage(e, "Couldn't post the reply."));
+      const message = errorMessage(e, "Couldn't post the reply.");
+      setError(message);
+      // The box shows it under itself and puts the words back.
+      throw new Error(message);
     } finally {
       setPending(false);
     }
@@ -3587,16 +3719,12 @@ export function CommentThread({
       data-slot="comment-thread-reply"
       className={cn(
         "flex min-w-0 flex-col gap-1",
-        // An Activity thread's box is a pill of its own, last in the open replies: there is no
-        // card around it, and it shows focus as a text box does (FOC-14).
-        // A panel's is a pill at its foot; a long reply scrolls in it, not over the comments.
+        // The box is its own edge: an Activity thread's stands last in the open replies, a
+        // panel's at its foot, a card's under a hairline.
         panel
-          ? "relative mx-3 mb-3 max-h-48 shrink-0 overflow-y-auto rounded-bubble bg-muted px-3.5 py-1.75"
+          ? "mx-3 mb-3 shrink-0"
           : plain
-            ? cn(
-                composerSurfaceVariants({ flat: true }),
-                "min-h-9 justify-center rounded-capsule px-4 py-1.5",
-              )
+            ? undefined
             : "border-t border-border/50 px-4 py-3",
       )}
       onFocus={() => setReplyOpen(true)}
@@ -3626,37 +3754,50 @@ export function CommentThread({
       ) : null}
       <div className="flex min-w-0 items-start gap-2">
         {face ? (
-          <PersonAvatar person={face} className={cn(AVATAR, "my-0.5")} />
+          <PersonAvatar person={face} className={cn(AVATAR, "my-1.5")} />
         ) : null}
-        <CommentBox
+        {/* Every reply box is the comment box (CMT-7 v3): 44px, + and the mic, the edge alone,
+            one line while you write. */}
+        <CommentComposer
           key={generation}
-          layout="inline"
+          className="min-w-0 flex-1"
           autoFocus={openedHere}
-          label="Reply"
           defaultValue={generation === 0 ? composer?.defaultValue : undefined}
-          placeholder={composer?.placeholder ?? (panel ? "Reply" : "Reply…")}
+          placeholder={
+            composer?.placeholder ??
+            (root.author.name
+              ? `Reply to ${root.author.name.split(/\s+/)[0]}`
+              : "Reply")
+          }
+          label="Reply"
+          submitLabel={composer?.submitLabel ?? "Send reply"}
           onValueChange={(value) => {
             setDraft(value);
-            composer?.onValueChange?.(value);
+            draftNow.current = value;
+            if (value) {
+              composer?.onValueChange?.(value);
+              return;
+            }
+            // The box empties just before it hands the words over: wait a beat to tell a send
+            // (the host hears "" once the reply is in) from words cleared by hand.
+            queueMicrotask(() => {
+              if (!replying.current && !draftNow.current)
+                composer?.onValueChange?.("");
+            });
           }}
-          onSubmit={(value) => void reply(value)}
-          busy={posting}
-          sending={pending}
+          onSubmit={(value) => reply(value)}
+          posting={posting}
           disabled={composer?.disabled}
-          invalid={!!error}
-          describedBy={
-            [error ? errorId : null, composer?.hint ? hintId : null]
-              .filter(Boolean)
-              .join(" ") || undefined
-          }
           maxLength={composer?.maxLength}
-          value={draft}
-          extraActions={
+          maxLengthMessage={composer?.maxLengthMessage}
+          hint={composer?.hint}
+          handleRef={replyHandle}
+          attachments={
             panel && composer?.mentions ? (
               <>
                 <MentionButton
                   disabled={composer.disabled || pending}
-                  onClick={() => box.current?.openMentionMenu()}
+                  onClick={() => replyHandle.current?.openMentionMenu()}
                 />
                 {composer.attachments}
               </>
@@ -3664,6 +3805,7 @@ export function CommentThread({
               composer?.attachments
             )
           }
+          mic={composer?.mic}
           mentions={composer?.mentions}
           mentionHref={composer?.mentionHref}
           mentionImage={composer?.mentionImage}
@@ -3671,56 +3813,11 @@ export function CommentThread({
           onFileUpload={composer?.onFileUpload}
           onUploadError={composer?.onUploadError}
           onAttachFiles={composer?.onAttachFiles}
-          files={
-            composer?.files?.length ? (
-              <ComposerFileRow
-                attachments={composer.files}
-                onRemove={composer.onRemoveFile}
-                onRetry={composer.onRetryFile}
-                disabled={composer.disabled}
-              />
-            ) : undefined
-          }
-          onPendingUploadsChange={setUploading}
-          handleRef={box}
-          // A panel's pill and an Activity thread's box at rest say "Reply" alone; Send comes with
-          // the caret or the words.
-          actions={
-            (panel || rowThread) && idle && !replyOpen ? null : (
-              <SendButton
-                label={composer?.submitLabel ?? "Send reply"}
-                loading={posting}
-                disabled={
-                  !!composer?.disabled ||
-                  uploading > 0 ||
-                  filesOnTheWay(composer?.files) ||
-                  overLimit !== null ||
-                  (!postable(draft).trim() && !composer?.files?.length)
-                }
-                onClick={() => void reply(draft)}
-              />
-            )
-          }
+          files={composer?.files}
+          onRemoveFile={composer?.onRemoveFile}
+          onRetryFile={composer?.onRetryFile}
         />
       </div>
-      {error ? (
-        <p
-          id={errorId}
-          role="alert"
-          className={cn("text-xs text-destructive", face && "ps-7")}
-        >
-          {error}
-        </p>
-      ) : null}
-      {composer?.hint ? (
-        <p
-          id={hintId}
-          data-slot="comment-thread-reply-hint"
-          className={cn("text-xs text-muted-foreground", face && "ps-7")}
-        >
-          {composer.hint}
-        </p>
-      ) : null}
     </div>
   );
 

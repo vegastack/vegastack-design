@@ -120,7 +120,8 @@ language or house style.
 
 ### Sizes
 
-`size="row"` is a side panel's file row, `size="grid"` a tile for a grid or list, and `size="lg"`
+`size="row"` is a side panel's file row, `size="grid"` a tile for a grid or list, `size="chip"` a
+file under a comment's or an email's words in a thread, and `size="lg"`
 the file previewed in place — Markdown formatted, a sheet's first rows, a PDF's first page, an
 image, a video or audio — as a thread shows a file an agent made. At `lg` the card takes
 `FilePreview`'s props (`url`, `mediaType`, `filename`, `poster`, `menu`, `actions`, `madeBy`), with
@@ -128,6 +129,16 @@ its byte size as `bytes`. `variant` and the tile sizes `xs`, `sm` and `default` 
 
 <ComponentPreview
   name="fileCardSizeRow"
+  file="components/preview/file-card.tsx"
+/>
+
+`size="chip"` is 48px with a 12px corner: a 28px tile in the file's type colour, the name in 13px,
+and its size under it in 12px muted text. It is as wide as the name and stops at 240px, where the name truncates in its
+middle so the extension stays. It opens the viewer, which has Download, so it draws no ⋯; `extra`
+still shows.
+
+<ComponentPreview
+  name="fileCardSizeChip"
   file="components/preview/file-card.tsx"
 />
 

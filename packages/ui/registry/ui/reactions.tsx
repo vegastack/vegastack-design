@@ -1,4 +1,4 @@
-// @vegastack reactions@0.235.0 sha256-DB5tVLtagumM4feRR8icH9oZQJocZZD9fR47mUaIsQ4=
+// @vegastack reactions@0.235.0 sha256-Gsf32FILW6xGsXfqkem6b4Hnqshnn1oZGJ5MY4As7oQ=
 
 "use client";
 
@@ -185,8 +185,11 @@ function ReactionPill({
             }`}
             onClick={() => void toggle()}
             className={cn(
-              "rounded-capsule border-border bg-transparent tabular-nums shadow-none state-layer dark:border-border dark:bg-transparent",
-              "data-[reacted]:border-primary/25 data-[reacted]:bg-primary/8 data-[reacted]:hover:bg-primary/12 dark:data-[reacted]:border-primary/30 dark:data-[reacted]:bg-primary/12 dark:data-[reacted]:hover:bg-primary/16",
+              // Everyone else's: a filled soft pill with no edge.
+              "rounded-capsule border-transparent bg-muted tabular-nums shadow-none state-layer dark:border-transparent dark:bg-muted",
+              // Your own reaction: ringed in the link blue on its soft tint (the accent's ink once
+              // a workspace picks one), so it reads apart from everyone else's at a glance (CMT-1).
+              "data-[reacted]:border-link/50 data-[reacted]:bg-link/10 data-[reacted]:hover:bg-link/15 dark:data-[reacted]:border-link/50 dark:data-[reacted]:bg-link/15 dark:data-[reacted]:hover:bg-link/20",
             )}
           />
         }
@@ -300,7 +303,7 @@ export function Reactions({
       className={cn(
         // Under a finger a pill is hit up to 11px above and below it: lines that wrap
         // stand 22px apart, so two areas meet and never overlap.
-        "flex flex-wrap items-center gap-1 pointer-coarse:gap-y-5.5",
+        "flex flex-wrap items-center gap-1.5 pointer-coarse:gap-y-5.5",
         className,
       )}
     >
@@ -313,7 +316,12 @@ export function Reactions({
         />
       ))}
       {showAdd && onToggle ? (
-        <ReactionAdd onSelect={add} quickReactions={quickReactions} />
+        // A soft disc after the pills, round like them.
+        <ReactionAdd
+          onSelect={add}
+          quickReactions={quickReactions}
+          className="rounded-capsule bg-muted text-muted-foreground hover:text-foreground"
+        />
       ) : null}
     </div>
   );

@@ -259,8 +259,9 @@ test("composer.posting holds the reply box busy: Send and Cmd/Ctrl+Enter do noth
       composer={{ defaultValue: "Uploading a photo", posting: true }}
     />,
   );
-  const send = screen.getByRole("button", { name: "Send reply" });
-  await expect.element(send).toHaveAttribute("data-loading");
+  // Busy, the box's Send says Sending: the comment box's own busy state.
+  const send = screen.getByRole("button", { name: /^(Send reply|Sending)$/ });
+  await expect.element(send).toHaveAttribute("data-face", "sending");
   await expect.element(send).toBeDisabled();
   (send.element() as HTMLButtonElement).click();
   const box = screen.getByRole("textbox", { name: "Reply" });
@@ -318,31 +319,41 @@ test("text typed while a comment posts is never dropped, and a failed post gives
   );
 });
 
-test("a reply typed into while it posts keeps the box still too", async () => {
-  const post = deferred();
-  const onReply = vi.fn(() => post.promise);
-  const onValueChange = vi.fn();
-  const screen = await render(
-    <CommentThread
-      thread={{ id: "t1", root: rootComment, replies: [] }}
-      onReply={onReply}
-      composer={{
-        defaultValue: "Agreed",
-        onValueChange,
-        onImageUpload: () => new Promise(() => {}),
-      }}
-    />,
-  );
-  await screen.getByRole("button", { name: "Send reply" }).click();
-  await vi.waitFor(() => expect(onReply).toHaveBeenCalledWith("Agreed"));
-  await vi.waitFor(() =>
-    expect(surfaceOf(screen).getAttribute("contenteditable")).toBe("false"),
-  );
-  await expect
-    .element(screen.getByRole("button", { name: "Attach files" }))
-    .toBeDisabled();
-  post.resolve();
-  await vi.waitFor(() => expect(onValueChange).toHaveBeenLastCalledWith(""));
+test("text typed into a reply while it posts is never dropped, and a failed reply gives its words back", async () => {
+  // The reply box is the comment box (CMT-7 v3): the same invariant as above, in a thread and in a
+  // compact card (whose box folds away after a reply), and the host's draft keeps the words too.
+  for (const density of ["default", "compact"] as const) {
+    let post = deferred();
+    const onReply = vi.fn(() => post.promise);
+    const onValueChange = vi.fn();
+    const screen = await render(
+      <CommentThread
+        density={density}
+        thread={{ id: "t1", root: rootComment, replies: [] }}
+        onReply={onReply}
+        composer={{ defaultValue: "Agreed", onValueChange }}
+      />,
+    );
+    await screen.getByRole("button", { name: "Send reply" }).click();
+    await vi.waitFor(() => expect(onReply).toHaveBeenCalledWith("Agreed"));
+    // While it posts, the host's draft is not told the box emptied.
+    expect(onValueChange).not.toHaveBeenCalledWith("");
+    await userEvent.click(surfaceOf(screen));
+    await userEvent.keyboard("And Friday");
+    post.resolve();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(onValueChange).toHaveBeenLastCalledWith("And Friday");
+    await expect.element(surfaceOf(screen)).toHaveTextContent("And Friday");
+    post = deferred();
+    await userEvent.keyboard(submitKeys());
+    await vi.waitFor(() => expect(onReply).toHaveBeenCalledWith("And Friday"));
+    post.reject(new Error("offline"));
+    await expect
+      .element(screen.getByRole("alert"))
+      .toHaveTextContent("offline");
+    await expect.element(surfaceOf(screen)).toHaveTextContent("And Friday");
+    await screen.unmount();
+  }
 });
 
 test("Send and Cmd/Ctrl+Enter wait for an upload into the text, for a comment and a reply", async () => {
@@ -404,7 +415,7 @@ test("an upload left behind by a collapsed thread never holds the reopened reply
   await userEvent.click(screen.getByRole("textbox", { name: "Reply" }));
   await userEvent.upload(
     screen.container.querySelector<HTMLInputElement>(
-      '[data-slot="comment-box"] input[type="file"]',
+      '[data-slot="comment-thread-reply"] input[type="file"]',
     )!,
     new File(["x"], "shot.png", { type: "image/png" }),
   );
