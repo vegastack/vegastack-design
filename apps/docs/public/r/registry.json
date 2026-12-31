@@ -1939,7 +1939,7 @@
         "whenToUse": "A labelled, optionally removable pill — a record label, an applied filter, a selected value in a multi-select.",
         "whenNotToUse": "A status signal (Badge) or a clickable action (Button); a Chip's root is not interactive.",
         "version": "0.235.0",
-        "integrity": "sha256-OAPb3VAbuAiNXQj0rzCZsig3BuUDv6frp75swAtnROw="
+        "integrity": "sha256-uLqNpJP9Ww6Ya/XNQpdYyPPDAAZJDyR3fBEBsVMrRqI="
       }
     },
     {

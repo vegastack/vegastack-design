@@ -168,7 +168,11 @@ export function chipField(): ReactNode {
         </Chip>
       </ComposerChipRow>
       {/* `wrap`: what a reading found, every chip in view on a narrow box. */}
-      <ComposerChipRow wrap aria-label="What was read" className="w-full max-w-64">
+      <ComposerChipRow
+        wrap
+        aria-label="What was read"
+        className="w-full max-w-64"
+      >
         <Chip
           variant="value"
           render={<button type="button" aria-haspopup="dialog" />}

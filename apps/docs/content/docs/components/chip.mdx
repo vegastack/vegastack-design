@@ -92,8 +92,8 @@ usually a picker's trigger (`render`), deeper while its picker is open. `suggest
 VegaStack proposed with a sparkle; `placeholder` names an empty field, muted. `ComposerChipRow`
 lays them on one line, 6 apart, scrolling sideways under an edge fade when they don't fit; with
 `wrap` they go on to a next line instead, 8 between lines, for a row whose every chip must stay in
-view (what a reading found). They
-replace `ComposerChip` and `SuggestionChip`, which stay published unchanged until the R2 release.
+view (what a reading found). They replace `ComposerChip` and `SuggestionChip`, which stay
+published unchanged until the R2 release.
 
 <ComponentPreview name="chipField" file="components/preview/chip.tsx" />
 
@@ -121,6 +121,11 @@ Render it yourself only when the remove control belongs to another engine — ot
 
 `ComposerChipRow` takes every `div` prop; with an `aria-label` it is a named `group`. `wrap`
 (default `false`) puts chips that don't fit on a next line instead of scrolling the row.
+
+<ApiTable
+  path="../../packages/ui/registry/ui/chip.tsx"
+  name="ComposerChipRowProps"
+/>
 
 ## Accessibility
 

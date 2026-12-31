@@ -1,4 +1,4 @@
-// @vegastack chip@0.235.0 sha256-OAPb3VAbuAiNXQj0rzCZsig3BuUDv6frp75swAtnROw=
+// @vegastack chip@0.235.0 sha256-uLqNpJP9Ww6Ya/XNQpdYyPPDAAZJDyR3fBEBsVMrRqI=
 
 "use client";
 
@@ -318,8 +318,8 @@ export type ComposerChipRowProps = React.ComponentPropsWithRef<"div"> & {
 };
 
 /**
- * `ComposerChipRow` — the one line of field chips under a composer's title (New task: Place ·
- * Assignee · Due · More), 6 px apart. A row too long for its width scrolls sideways under an edge
+ * `ComposerChipRow` — the row of field chips under a composer's title (New task: Place ·
+ * Assignee · Due · More), 6 px apart, on one line unless `wrap`. A row too long for its width scrolls sideways under an edge
  * fade; with `wrap` its chips go on to a next line instead, nothing hidden. Name it (`aria-label`)
  * when the chips are the form's fields.
  *
@@ -329,7 +329,11 @@ export type ComposerChipRowProps = React.ComponentPropsWithRef<"div"> & {
  *   <Chip variant="placeholder" render={<PopoverTrigger />}>Due</Chip>
  * </ComposerChipRow>
  */
-export function ComposerChipRow({ className, wrap = false, ...props }: ComposerChipRowProps) {
+export function ComposerChipRow({
+  className,
+  wrap = false,
+  ...props
+}: ComposerChipRowProps) {
   return (
     <div
       role={
@@ -338,10 +342,9 @@ export function ComposerChipRow({ className, wrap = false, ...props }: ComposerC
       data-slot="composer-chip-row"
       data-wrap={wrap || undefined}
       className={cn(
-        "relative flex min-w-0 items-center gap-1.5",
         wrap
-          ? "flex-wrap gap-y-2"
-          : "overflow-x-auto scrollbar-none scroll-fade-x",
+          ? "relative flex min-w-0 flex-wrap items-center gap-1.5 gap-y-2"
+          : "relative flex min-w-0 items-center gap-1.5 overflow-x-auto scrollbar-none scroll-fade-x",
         className,
       )}
       {...props}
