@@ -1750,14 +1750,16 @@ const REPLIES: CommentData[] = [
 /** What each of the task's rows carries under its words, by its first comment's id. */
 const TASK_FILES: Record<string, ReactNode> = {
   quote: (
-    <DealFile
-      name="pendant-quote.pdf"
-      meta="240 KB"
-      contentType="application/pdf"
-    />
+    <div role="list" aria-label="Files" className="flex flex-wrap gap-2">
+      <DealFile
+        name="pendant-quote.pdf"
+        meta="240 KB"
+        contentType="application/pdf"
+      />
+    </div>
   ),
   "quote-v2": (
-    <div className="flex flex-wrap gap-2">
+    <div role="list" aria-label="Files" className="flex flex-wrap gap-2">
       <DealFile
         name="pendant-quote-v2.pdf"
         meta="260 KB"
