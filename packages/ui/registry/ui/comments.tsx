@@ -1,4 +1,4 @@
-// @vegastack comments@0.234.0 sha256-vuh52l8BnAiAgjxxkFrPwpxq+DyR7RFVqld3eZkYo3Q=
+// @vegastack comments@0.234.0 sha256-UqkMhts2JlkFcVYDQoO65TpLj9/7E22lO07CSLq/fIU=
 
 "use client";
 
@@ -1411,7 +1411,7 @@ export function CommentMedia({
 }: {
   items: readonly CommentMediaItem[];
   /**
-   * Show at most this many, as square tiles of one width each, at most 120px; in a narrow column
+   * Show at most this many, as square tiles of one width each, at most 128px; in a narrow column
    * they shrink together to fit one line (CMT-5). The last says "+N" for those left, which stay
    * in the viewer's pages, and its open button names them. @default undefined
    */
@@ -1432,10 +1432,10 @@ export function CommentMedia({
         tiles ? "grid min-w-0 gap-1.5" : "flex min-w-0 flex-wrap gap-1.5",
         className,
       )}
-      // One line of equal tiles, each at most 120px: three fit a 390px column without wrapping.
+      // One line of equal tiles, each at most 128px: three fit a 390px column without wrapping.
       style={
         tiles
-          ? { gridTemplateColumns: `repeat(${shownCount}, minmax(0, 7.5rem))` }
+          ? { gridTemplateColumns: `repeat(${shownCount}, minmax(0, 8rem))` }
           : undefined
       }
     >
@@ -2191,13 +2191,16 @@ export function CommentComposer({
           "[&_[data-slot=composer-box][data-filled]:not([data-voice])_[data-slot=composer-mic]]:hidden",
           "[&_[data-slot=composer-box]:has([data-slot=composer-send][data-face=sending])_[data-slot=composer-mic]]:hidden",
           // As drawn: the idle mic is a plain muted glyph.
-          "[&_[data-slot=composer-mic][data-state=idle]]:bg-transparent [&_[data-slot=composer-mic][data-state=idle]]:text-muted-foreground [&_[data-slot=composer-mic][data-state=idle]:hover]:text-foreground",
+          "[&_[data-slot=composer-mic][data-state=idle]]:bg-transparent [&_[data-slot=composer-mic][data-state=idle]]:text-muted-foreground [&_[data-slot=composer-mic][data-state=idle]:hover]:text-foreground [&_[data-slot=composer-mic][data-state=idle]_svg]:text-current",
         ],
         // The resting line as drawn (CMT-1 #11, CMT-7 v3): + in a 32px soft circle, the mic or Send
         // beside it, 44px with the edge.
         !quiet &&
           size === "default" &&
-          "[&_[data-slot=composer-box][data-rest]_:is([data-slot=composer-add],[data-slot=composer-mic],[data-slot=composer-send])]:size-8 [&_[data-slot=composer-box][data-rest]_[data-slot=composer-parts]]:p-1.25",
+          "[&_[data-slot=composer-box]_:is([data-slot=composer-add],[data-slot=composer-mic],[data-slot=composer-send])]:size-8 [&_[data-slot=composer-box][data-rest]_[data-slot=composer-parts]]:p-1.25",
+        // The grown Updates box (CMT-7 v3): the words 4px under the title, the row 10px under them.
+        title &&
+          "[&_[data-slot=composer-box]:not([data-rest])_[data-slot=text-edit]]:pt-1 [&_[data-slot=composer-box]:not([data-rest])_[data-slot=composer-actions]]:pt-1",
         className,
       )}
     >
@@ -2265,7 +2268,7 @@ export function CommentComposer({
                     event.preventDefault();
                     handle.current?.focus();
                   }}
-                  className="h-7 text-base font-semibold placeholder:font-normal"
+                  className="h-6 px-0.5 py-0 text-base font-semibold placeholder:font-normal"
                 />
               ) : null}
               {askName ? (

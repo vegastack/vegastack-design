@@ -1,4 +1,4 @@
-// @vegastack file-card@0.234.0 sha256-IKdCp8SDtJqiLG1+MBqC873qAZmuHbtoTDSq94ce2kA=
+// @vegastack file-card@0.234.0 sha256-9SzcOz4VV7OP2oS4j4kHT0kF6wJk2DhlP0RxA/O88l0=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -173,7 +173,7 @@ export interface FileCardBaseProps {
   preview?: string | null;
   /**
    * `row`: a side panel's file row (as `variant="row"`); `grid`: a tile for a grid or list of
-   * files (as `variant="card"`); `chip`: a file under a comment's or an email's words — 44px, a
+   * files (as `variant="card"`); `chip`: a file under a comment's or an email's words — 48px, a
    * 28px tile in its type colour, the name and its size under it, as wide as the name (at most
    * 240px); it opens the viewer, which downloads, so it draws no ⋯ (`extra` still shows); `lg`:
    * the file previewed (`FileCardPreviewProps`). The tile sizes
@@ -420,9 +420,9 @@ function FileCardTile({
       data-size={row ? "row" : chip ? "chip" : "grid"}
       className={
         chip
-          ? // 44px on the surface beneath: the tile centred in 8px, the two lines in 6px; as wide as
-            // the name, up to 240px.
-            "max-w-60 min-w-0 flex-nowrap items-center gap-2.5 rounded-item bg-transparent has-data-[slot=attachment-content]:py-1.25 has-data-[slot=attachment-content]:ps-2.5 has-data-[slot=attachment-content]:pe-3 has-data-[slot=attachment-media]:py-1.25 has-data-[slot=attachment-media]:ps-2.5 has-data-[slot=attachment-media]:pe-3"
+          ? // 48px on the surface beneath (CMT-1 v3): the two lines in 7px, 10px before the tile
+            // and 14px after the words; as wide as the name, up to 240px.
+            "max-w-60 min-w-0 flex-nowrap items-center gap-2.5 rounded-block bg-transparent has-data-[slot=attachment-content]:py-1.75 has-data-[slot=attachment-content]:ps-2.5 has-data-[slot=attachment-content]:pe-3.5 has-data-[slot=attachment-media]:py-1.75 has-data-[slot=attachment-media]:ps-2.5 has-data-[slot=attachment-media]:pe-3.5"
           : row
             ? // 44px and borderless, 8px in (RecordPanelItem's edge); its padding overrides the
               // tile's own, which is set per part present.
@@ -515,7 +515,7 @@ function FileCardTile({
                 : row
                   ? "font-normal"
                   : chip
-                    ? "text-sm leading-4"
+                    ? "text-small leading-4"
                     : undefined
             }
           >
@@ -525,11 +525,7 @@ function FileCardTile({
         {designed ? null : row || chip ? (
           lines.length > 0 ? (
             <AttachmentDescription
-              className={cn(
-                "mt-0",
-                chip && "text-small leading-4",
-                ERROR_WRAPS,
-              )}
+              className={cn("mt-0", chip && "text-xs leading-4", ERROR_WRAPS)}
             >
               {lines.map((line, i) => (
                 <React.Fragment key={i}>

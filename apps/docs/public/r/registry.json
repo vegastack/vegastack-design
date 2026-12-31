@@ -598,7 +598,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.234.0",
-        "integrity": "sha256-vuh52l8BnAiAgjxxkFrPwpxq+DyR7RFVqld3eZkYo3Q="
+        "integrity": "sha256-UqkMhts2JlkFcVYDQoO65TpLj9/7E22lO07CSLq/fIU="
       }
     },
     {
@@ -18663,7 +18663,7 @@
         "whenToUse": "A record's or task's files as a list or grid of cards (put them in AttachmentGroup layout=\"cards\" or list): a thumbnail or type icon, name, size and who/when, a ⋯ menu, opening the viewer or linking to a download or page; upload for the files still uploading.",
         "whenNotToUse": "A square tile grid or a scrolling strip (compose Attachment with orientation=\"vertical\"), or a single inline chip in chat.",
         "version": "0.234.0",
-        "integrity": "sha256-IKdCp8SDtJqiLG1+MBqC873qAZmuHbtoTDSq94ce2kA="
+        "integrity": "sha256-9SzcOz4VV7OP2oS4j4kHT0kF6wJk2DhlP0RxA/O88l0="
       }
     },
     {

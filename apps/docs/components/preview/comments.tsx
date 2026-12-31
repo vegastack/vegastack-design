@@ -286,6 +286,7 @@ function UpdatesBox() {
             variant="ghost"
             size="sm"
             shape="pill"
+            className="text-muted-foreground hover:text-foreground"
             onClick={() => {
               setTitle("Week 53: permit late");
               handle.current?.setValue(
