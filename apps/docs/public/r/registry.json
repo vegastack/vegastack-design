@@ -28170,8 +28170,7 @@
         "@vegastack/icon-tile",
         "@vegastack/relative-time",
         "@vegastack/skeleton",
-        "@vegastack/truncated-text",
-        "@vegastack/use-overflow"
+        "@vegastack/truncated-text"
       ],
       "files": [
         {
@@ -28184,7 +28183,7 @@
         "whenToUse": "A call, WhatsApp, email, meeting, site visit, note, recording, clip, voice note, event or task on a company, contact, lead, deal or project's Activity tab.",
         "whenNotToUse": "A change to a record's fields or a comment (ActivityEvent, CommentThread in ActivityFeed).",
         "version": "0.235.0",
-        "integrity": "sha256-gsKm4WpHGSGvxhjM6E3FWkqNCQQWpuI+shTKVf9GTeY="
+        "integrity": "sha256-/kNy0s7Yll1GNlqXWj+z9VljREn64UISZuG8iCOLzYs="
       }
     },
     {

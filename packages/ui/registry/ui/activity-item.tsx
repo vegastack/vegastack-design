@@ -1,4 +1,4 @@
-// @vegastack activity-item@0.235.0 sha256-gsKm4WpHGSGvxhjM6E3FWkqNCQQWpuI+shTKVf9GTeY=
+// @vegastack activity-item@0.235.0 sha256-/kNy0s7Yll1GNlqXWj+z9VljREn64UISZuG8iCOLzYs=
 
 "use client";
 
@@ -14,7 +14,6 @@ import { IconTile, type TagHue } from "@/components/ui/icon-tile";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TruncatedText } from "@/components/ui/truncated-text";
-import { useOverflow } from "@/components/ui/use-overflow";
 
 /* ---
 `ActivityItem` is one entry on a record's Activity tab — a call, a WhatsApp, an email, a meeting,
@@ -96,6 +95,7 @@ export function ActivityItem({
   now,
   className,
 }: ActivityItemProps) {
+  const titleId = React.useId();
   const body = (
     <>
       <IconTile
@@ -109,7 +109,11 @@ export function ActivityItem({
       {/* A title alone centres on the tile; with a second line it starts at the tile's top. */}
       <span className="flex min-h-8 min-w-0 flex-1 flex-col justify-center">
         {/* The via badge wraps under the title on a narrow row instead of both cutting short. */}
-        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+        {/* Its id names the entry for the secondary's Show more (no part writes over it). */}
+        <span
+          id={titleId}
+          className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5"
+        >
           {/* The row is the button: its cut words are never one too (a tap would do both). */}
           {onOpen ? (
             <span
@@ -146,7 +150,9 @@ export function ActivityItem({
             {secondary}
           </span>
         ) : expandable ? (
-          <ExpandableSecondary>{secondary}</ExpandableSecondary>
+          <ExpandableSecondary describedBy={titleId}>
+            {secondary}
+          </ExpandableSecondary>
         ) : (
           <TruncatedText
             data-slot="activity-item-secondary"
@@ -259,26 +265,73 @@ export function ActivityItemSkeleton({ className }: { className?: string }) {
 
 /**
  * The secondary clamped to two lines, with **Show more** under it only while it is cut; open, it
- * reads in full with **Show less**. The clamp is measured, never guessed from the text's length.
+ * reads in full with **Show less**. The cut is measured before paint, again once the font is in and
+ * whenever the box or its words change, never guessed from the text's length. `describedBy`: the
+ * row's title, so each row's button says which entry it opens.
  */
-function ExpandableSecondary({ children }: { children: React.ReactNode }) {
-  const [node, setNode] = React.useState<HTMLElement | null>(null);
+function ExpandableSecondary({
+  describedBy,
+  children,
+}: {
+  describedBy: string;
+  children: React.ReactNode;
+}) {
+  const box = React.useRef<HTMLSpanElement>(null);
+  const more = React.useRef<HTMLButtonElement>(null);
   const [open, setOpen] = React.useState(false);
+  const [cut, setCut] = React.useState(false);
   const id = React.useId();
-  // Not measured while open: the unclamped text would read as fitting and fold itself.
-  const cut = useOverflow(node, {
-    axis: "block",
-    paused: open,
-    deps: [children],
-  });
+  React.useLayoutEffect(() => {
+    const node = box.current;
+    // Not measured while open: the unclamped text would read as fitting and fold itself.
+    if (open || !node) return;
+    // A late answer (the font, a frame) after this effect ended measures nothing.
+    let live = true;
+    const measure = () => {
+      if (!live) return;
+      const next = node.scrollHeight > node.clientHeight + 1;
+      // Folded back to words that now fit: focus stays on the entry, not lost with the button.
+      if (!next && document.activeElement === more.current) node.focus();
+      setCut(next);
+    };
+    measure();
+    let frame = 0;
+    const later = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    };
+    void document.fonts?.ready.then(later);
+    const watchers: { disconnect(): void }[] = [];
+    if (typeof ResizeObserver !== "undefined") {
+      const resized = new ResizeObserver(later);
+      resized.observe(node);
+      watchers.push(resized);
+    }
+    // New words under the same box (its height stays two lines) are measured again too.
+    if (typeof MutationObserver !== "undefined") {
+      const changed = new MutationObserver(later);
+      changed.observe(node, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+      });
+      watchers.push(changed);
+    }
+    return () => {
+      live = false;
+      cancelAnimationFrame(frame);
+      for (const w of watchers) w.disconnect();
+    };
+  }, [open]);
   return (
     <>
       <span
-        ref={setNode}
+        ref={box}
         id={id}
+        tabIndex={-1}
         data-slot="activity-item-secondary"
         className={cn(
-          "min-w-0 break-words text-xs text-muted-foreground",
+          "min-w-0 break-words text-xs text-muted-foreground outline-none",
           !open && "line-clamp-2",
         )}
       >
@@ -286,12 +339,14 @@ function ExpandableSecondary({ children }: { children: React.ReactNode }) {
       </span>
       {cut || open ? (
         <Button
+          ref={more}
           variant="inline"
           data-slot="activity-item-more"
           aria-expanded={open}
           aria-controls={id}
+          aria-describedby={describedBy}
           onClick={() => setOpen((was) => !was)}
-          className="mt-1 self-start text-xs text-link"
+          className="mt-1 self-start text-small text-link hover:text-link-hover aria-expanded:text-link aria-expanded:hover:text-link-hover"
         >
           {open ? "Show less" : "Show more"}
         </Button>

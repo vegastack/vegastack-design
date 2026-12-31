@@ -73501,8 +73501,7 @@
         "@vegastack/skeleton",
         "@vegastack/icon-tile",
         "@vegastack/truncated-text",
-        "@vegastack/button",
-        "@vegastack/use-overflow"
+        "@vegastack/button"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",

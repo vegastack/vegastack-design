@@ -23440,8 +23440,7 @@
         "@vegastack/icon-tile",
         "@vegastack/relative-time",
         "@vegastack/skeleton",
-        "@vegastack/truncated-text",
-        "@vegastack/use-overflow"
+        "@vegastack/truncated-text"
       ],
       "files": [
         {
