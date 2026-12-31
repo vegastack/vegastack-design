@@ -8,7 +8,7 @@ import {
   Lock,
   Menu,
   MoreHorizontal,
-  PanelRight,
+  PanelTopOpen,
   Search,
   Star,
 } from "lucide-react";
@@ -173,7 +173,7 @@ export function shellTopBarDivider(): ReactNode {
   const panel = (
     <ShellTopBarPanel>
       <Button variant="ghost" size="icon-sm" aria-label="Show details">
-        <PanelRight />
+        <PanelTopOpen />
       </Button>
     </ShellTopBarPanel>
   );
