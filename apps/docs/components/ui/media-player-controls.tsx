@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.235.0 sha256-Z1iswQI6+kz1hLJRFpO88ZrtOmsWv9yNDaHcgw2Dm44=
+// @vegastack media-player-controls@0.235.0 sha256-ukQdVQSr4oqttTkL86XK/8sgSdfwzdtvPOLBQBpoczo=
 
 "use client";
 
@@ -1813,48 +1813,77 @@ function MediaMarkerPins({
   const [openKey, setOpenKey] = React.useState<string | null>(null);
   const [focusKey, setFocusKey] = React.useState<string | null>(null);
   // The pin last pressed stays while the playhead it moved to sits under the button (a press does
-  // not focus a button in every browser).
+  // not focus a button in every browser). Only the button makes way for it: there is none on a wide
+  // player, and the dashed pin of a comment being written always takes its place.
   const [pressedKey, setPressedKey] = React.useState<string | null>(null);
+  const pressedReached = React.useRef(false);
+  const press = (key: string) => {
+    if (commentAt == null) return;
+    pressedReached.current = false;
+    setPressedKey(key);
+  };
   // Keyed by their place among all the pins, so one stepping aside never renames another.
   const pins = clusters.map((cluster, index) => {
     const key = `${cluster.at}-${cluster.primary.id ?? index}`;
     const underButton =
       commentAt != null && touches(cluster, commentAt, COMMENT_AT_PX);
-    const kept = key === openKey || key === focusKey || key === pressedKey;
+    const engaged = key === openKey || key === focusKey;
+    const kept = engaged || key === pressedKey;
     return {
       ...cluster,
       key,
       underButton,
       kept,
       aside:
-        !kept &&
-        (pending.some((item) => touches(cluster, item.at, PENDING_PIN_PX)) ||
-          (commentShown && underButton)),
+        (!engaged &&
+          pending.some((item) => touches(cluster, item.at, PENDING_PIN_PX))) ||
+        (!kept && commentShown && underButton),
     };
   });
   const held = pins.some((pin) => pin.kept && pin.underButton);
+  const listOpen = openKey != null;
   // Which pins sit under the playhead's button, for the effect below that sees a list close.
   const underButtonKeys = pins
     .filter((pin) => pin.underButton)
     .map((pin) => pin.key)
     .join("\n");
   const underButton = React.useRef(new Set<string>());
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     underButton.current = new Set(underButtonKeys.split("\n"));
   }, [underButtonKeys]);
-  React.useEffect(() => onHoldChange(held), [held, onHoldChange]);
+  // Told before paint, so the button never shows for a frame over a pin that keeps its place.
+  React.useLayoutEffect(() => onHoldChange(held), [held, onHoldChange]);
+  React.useLayoutEffect(
+    () => onListOpenChange(listOpen),
+    [listOpen, onListOpenChange],
+  );
+  // Gone with an open list or a held pin (the markers went, the source changed): nothing holds.
+  const release = React.useRef({ onHoldChange, onListOpenChange });
+  React.useLayoutEffect(() => {
+    release.current = { onHoldChange, onListOpenChange };
+  });
+  React.useLayoutEffect(
+    () => () => {
+      release.current.onHoldChange(false);
+      release.current.onListOpenChange(false);
+    },
+    [],
+  );
   const pressedCovered = pins.some(
     (pin) => pin.key === pressedKey && pin.underButton,
   );
-  // Let go once the playhead has moved on from it (it may reach it a moment after the press).
-  const pressedReached = React.useRef(false);
-  React.useEffect(() => {
-    if (pressedCovered) pressedReached.current = true;
+  // Let go once the playhead has moved on from it (it may reach it a moment after the press), or
+  // the button has gone (the player grew wide).
+  React.useLayoutEffect(() => {
+    if (commentAt == null) {
+      pressedReached.current = false;
+      setPressedKey(null);
+    } else if (pressedCovered) pressedReached.current = true;
     else if (pressedReached.current) {
       pressedReached.current = false;
       setPressedKey(null);
     }
-  }, [pressedCovered]);
+  }, [pressedCovered, commentAt]);
   const shown = pins.filter((pin) => !pin.aside);
   // The pin that holds the tab stop, by key: pins stepping aside never move it to another.
   const [activeKey, setActiveKey] = React.useState<string | null>(null);
@@ -1866,14 +1895,12 @@ function MediaMarkerPins({
     layerRef.current?.querySelector<HTMLElement>(
       `[data-pin-key="${CSS.escape(key)}"]`,
     ) ?? null;
-  const setListOpen = (key: string, open: boolean) => {
+  const setListOpen = (key: string, open: boolean) =>
     setOpenKey((current) => (open ? key : current === key ? null : current));
-    onListOpenChange(open);
-  };
   // A list closing over the playhead keeps its pin there (focus goes back to it) until playback
   // moves on, as a pressed pin does.
   const lastOpen = React.useRef<string | null>(null);
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     const closed = lastOpen.current;
     lastOpen.current = openKey;
     if (openKey != null || closed == null) return;
@@ -1883,11 +1910,17 @@ function MediaMarkerPins({
   }, [openKey]);
   // A stack that came apart (the pins regrouped) took its open list with it.
   const openGone = openKey != null && !pins.some((pin) => pin.key === openKey);
-  React.useEffect(() => {
-    if (!openGone) return;
-    setOpenKey(null);
-    onListOpenChange(false);
-  }, [openGone, onListOpenChange]);
+  React.useLayoutEffect(() => {
+    if (openGone) setOpenKey(null);
+  }, [openGone]);
+  // The button opened a pin's thread and steps aside for it: focus goes to the pin, never the page.
+  const focusNext = React.useRef<string | null>(null);
+  React.useLayoutEffect(() => {
+    const key = focusNext.current;
+    if (key == null || key !== pressedKey) return;
+    focusNext.current = null;
+    pinElement(key)?.focus();
+  });
 
   // The playhead's button over a pin opens that moment: its thread, or a stack's list.
   React.useImperativeHandle(handleRef, () => ({
@@ -1899,14 +1932,18 @@ function MediaMarkerPins({
           (a, b) => Math.abs(a.at - commentAt) - Math.abs(b.at - commentAt),
         )[0];
       if (!covered) return false;
-      if (opensList(covered)) setListOpen(covered.key, true);
-      else
-        onSelect(
-          covered.at,
-          covered.primary,
-          pinElement(covered.key)?.getBoundingClientRect() ??
-            new DOMRect(0, 0, 0, 0),
-        );
+      if (opensList(covered)) {
+        setListOpen(covered.key, true);
+        return true;
+      }
+      press(covered.key);
+      focusNext.current = covered.key;
+      onSelect(
+        covered.at,
+        covered.primary,
+        pinElement(covered.key)?.getBoundingClientRect() ??
+          new DOMRect(0, 0, 0, 0),
+      );
       return true;
     },
   }));
@@ -1977,8 +2014,7 @@ function MediaMarkerPins({
           open={openKey === pin.key}
           formatTime={formatTime}
           onSelect={(at, marker, anchor) => {
-            pressedReached.current = false;
-            setPressedKey(pin.key);
+            press(pin.key);
             onSelect(at, marker, anchor);
           }}
           onFocus={() => {
