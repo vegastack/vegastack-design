@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.235.0 sha256-uNb7ndBGOQ7D3SnsCrUFVAinEAdypsUtgo78/nAcka0=
+// @vegastack media-player-controls@0.235.0 sha256-nkiqu9uEoCiVgQtqoqJiMuqSsXgOjcyOvyWZJSQKXso=
 
 "use client";
 
@@ -1750,18 +1750,22 @@ function MediaMarkerPins({
     pxPerSecond > 0 &&
     Math.abs(cluster.at - at) * pxPerSecond <
       (cluster.width + size) / 2 + MARKER_GAP_PX;
-  const shown = clusters.filter(
-    (cluster) =>
-      !pending.some((item) => touches(cluster, item.at, PENDING_PIN_PX)) &&
-      !(commentAt != null && touches(cluster, commentAt, COMMENT_AT_PX)),
-  );
-  const keyOf = (cluster: MarkerCluster, index: number) =>
-    `${cluster.at}-${cluster.primary.id ?? index}`;
+  // Keyed by their place among all the pins, so one stepping aside never renames another.
+  const shown = clusters
+    .map((cluster, index) => ({
+      ...cluster,
+      key: `${cluster.at}-${cluster.primary.id ?? index}`,
+    }))
+    .filter(
+      (cluster) =>
+        !pending.some((item) => touches(cluster, item.at, PENDING_PIN_PX)) &&
+        !(commentAt != null && touches(cluster, commentAt, COMMENT_AT_PX)),
+    );
   // The pin that holds the tab stop, by key: pins stepping aside never move it to another.
   const [activeKey, setActiveKey] = React.useState<string | null>(null);
   const activeIndex = Math.max(
     0,
-    shown.findIndex((cluster, index) => keyOf(cluster, index) === activeKey),
+    shown.findIndex((cluster) => cluster.key === activeKey),
   );
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -1774,10 +1778,11 @@ function MediaMarkerPins({
     else if (event.key === backward) next = Math.max(activeIndex - 1, 0);
     else if (event.key === "Home") next = 0;
     else if (event.key === "End") next = shown.length - 1;
-    if (next == null || !shown[next]) return;
+    const target = next == null ? undefined : shown[next];
+    if (next == null || !target) return;
     event.preventDefault();
     event.stopPropagation();
-    setActiveKey(keyOf(shown[next], next));
+    setActiveKey(target.key);
     event.currentTarget
       .querySelectorAll<HTMLElement>("[data-media-marker]")
       [next]?.focus();
@@ -1821,14 +1826,14 @@ function MediaMarkerPins({
       </span>
       {shown.map((cluster, index) => (
         <MarkerPin
-          key={keyOf(cluster, index)}
+          key={cluster.key}
           cluster={cluster}
           max={max}
           surface={surface}
           tabIndex={index === activeIndex ? 0 : -1}
           formatTime={formatTime}
           onSelect={onSelect}
-          onFocus={() => setActiveKey(keyOf(cluster, index))}
+          onFocus={() => setActiveKey(cluster.key)}
           onPreview={onPreview}
         />
       ))}
@@ -1855,6 +1860,7 @@ function MediaMarkerPins({
   );
 }
 
+/** The storyboard tile at its own size, cut from its sprite sheet. */
 function StoryboardTile({ cue }: { cue: MediaStoryboardCue }) {
   // A small player shows the tile at 60%: a full 160px tile would not fit above a phone-sized
   // frame. The box takes the scaled size; the sprite inside is scaled from its corner.
@@ -2733,7 +2739,8 @@ export interface MediaPlayerControlsProps extends Omit<
   onMarkerSelect?: (marker: MediaMarker, anchor: DOMRect) => void;
   /**
    * Comment at a moment: the scrubber's hover card offers "+ Comment", C comments at the
-   * playhead, and under 28rem (a phone) a comment button rides the playhead. Called with the moment in the media's own milliseconds and the box of that spot on
+   * playhead, and under 28rem (a phone) a comment button rides the playhead. Called with the
+   * moment in the media's own milliseconds and the box of that spot on
    * the scrubber (viewport coordinates), to anchor a composer to. When set, C no longer toggles
    * captions (their button still does).
    * @default undefined
