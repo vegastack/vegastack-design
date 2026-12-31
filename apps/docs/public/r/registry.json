@@ -1938,8 +1938,8 @@
       "meta": {
         "whenToUse": "A labelled, optionally removable pill — a record label, an applied filter, a selected value in a multi-select.",
         "whenNotToUse": "A status signal (Badge) or a clickable action (Button); a Chip's root is not interactive.",
-        "version": "0.235.0",
-        "integrity": "sha256-QJmaGhksRZ3PH2x76T8W8JKf3BV9nGBRlG6jHfLWUUE="
+        "version": "0.239.0",
+        "integrity": "sha256-iWNZfSyy9y1DWsYzI6HxBw0/EZ5ayxi2AFAUgzVq/NY="
       }
     },
     {

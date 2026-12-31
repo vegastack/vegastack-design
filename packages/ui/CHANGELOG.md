@@ -1,5 +1,13 @@
 # @vegastack/ui
 
+## 0.239.0
+
+### Minor Changes
+
+- [#1379](https://github.com/vegastack/vegastack-design/pull/1379) [`46ccf4b`](https://github.com/vegastack/vegastack-design/commit/46ccf4b85b4b6c10b2e5f68972dec358d45bd4dd) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 ComposerChipRow: `wrap` puts chips that don't fit on a next line
+
+  - `ComposerChipRow` takes `wrap` (default `false`). With it, chips that don't fit go on to a next line, 6 apart across and 8 between lines, instead of scrolling sideways under the edge fade. Use it for a row whose every chip must stay in view, such as what a reading of spoken words found. Without it nothing changes.
+
 ## 0.238.1
 
 ### Patch Changes
