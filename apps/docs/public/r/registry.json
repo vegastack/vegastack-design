@@ -28353,8 +28353,8 @@
       "meta": {
         "whenToUse": "Any action that needs a yes first: delete, remove, leave, discard, revoke.",
         "whenNotToUse": "An undoable action (do it and offer Undo), a form in a dialog (ResponsiveDialog).",
-        "version": "0.235.0",
-        "integrity": "sha256-lLRxRi6mYIUr6Erh1ZC0iHa/ylvKNohtBnzGUI4UqWg="
+        "version": "0.238.1",
+        "integrity": "sha256-OhStYQzPGg0d6b/k7uzRQwmgtTbIRzjkrf9t4UETiww="
       }
     },
     {

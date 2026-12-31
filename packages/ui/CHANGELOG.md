@@ -1,5 +1,13 @@
 # @vegastack/ui
 
+## 0.238.1
+
+### Patch Changes
+
+- [#1378](https://github.com/vegastack/vegastack-design/pull/1378) [`e34387f`](https://github.com/vegastack/vegastack-design/commit/e34387f53b15ca9061d52b006792c153ac1c5fc1) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 ConfirmDialog: Cancel is the grey secondary button from 640px up
+
+  - From 640px up, `ConfirmDialog`'s Cancel was an outlined button. Every other overlay's Cancel is the grey `secondary` one (OVL-18), and so is this dialog's own Cancel on a phone. It now uses `AlertDialogCancel`, so the dialog matches the other overlays at every width. Nothing changes on a phone.
+
 ## 0.238.0
 
 ### Minor Changes

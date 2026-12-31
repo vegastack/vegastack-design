@@ -9,6 +9,21 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.238.1] — December 31, 2026
+
+<!-- assembled from 1 changeset: 1350f76ad87e -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.238.0 → 0.238.1.
+
+### 🐛 Fixed
+
+- ConfirmDialog: Cancel is the grey secondary button from 640px up
+
+  - From 640px up, `ConfirmDialog`'s Cancel was an outlined button. Every other overlay's Cancel is the grey `secondary` one (OVL-18), and so is this dialog's own Cancel on a phone. It now uses `AlertDialogCancel`, so the dialog matches the other overlays at every width. Nothing changes on a phone.
+    [`e34387f`](https://github.com/VegaStack/vegastack-design/commit/e34387f)
+
 ## [0.238.0] — December 31, 2026
 
 <!-- assembled from 1 changeset: eaf8431670f8 -->
