@@ -597,8 +597,8 @@
       "meta": {
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
-        "version": "0.235.0",
-        "integrity": "sha256-KH7boHREJCilvycY610TgCFTTL5v48NR5nLYHoZUMLI="
+        "version": "0.237.0",
+        "integrity": "sha256-SWFkAbPtFXAh2DSybw5rK+ilIKjkaLm5MCo2Mo5hfRM="
       }
     },
     {
@@ -634,8 +634,8 @@
       "meta": {
         "whenToUse": "A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads.",
         "whenNotToUse": "Comments alone (Comments), a cross-record notification list (Inbox).",
-        "version": "0.235.0",
-        "integrity": "sha256-764XDR6dInJ/DYY6uFKrT+HDquL2eT+zGN5AP/acfss="
+        "version": "0.237.0",
+        "integrity": "sha256-uFFNLpz8BvPjtSN36aNsB1sKxDD+axD9AT2cbSXcpws="
       }
     },
     {
@@ -22845,8 +22845,8 @@
       "meta": {
         "whenToUse": "The day and the New line between a thread's messages, inside a thread-rhythm list.",
         "whenNotToUse": "A sticky day band in a message scroller (ThreadDayDivider) or a section heading in a list.",
-        "version": "0.235.0",
-        "integrity": "sha256-rYt9OUQmlTH5NqELfLF+1kKZJDVTGWcQIziyOX5tT1A="
+        "version": "0.237.0",
+        "integrity": "sha256-5nj0TZaLDusp025P0NnvdCewCWLSNcSHdRkk0Xx3PM0="
       }
     },
     {
