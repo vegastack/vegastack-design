@@ -170,6 +170,18 @@ export interface CommentData {
   /** Emoji reactions, shown as pills under the body. @default undefined */
   reactions?: ReactionData[];
   /**
+   * `false`: this one takes no reactions (no React action, no add disc, and any pills it has
+   * can't be pressed) while the rest of its thread keeps them, as for a record's entry that leads
+   * the replies under it. @default true
+   */
+  reactable?: false;
+  /**
+   * Fold its words at three lines when they run longer, with Show more (Show less once open), as
+   * an Activity row's do. `false` shows them whole in an Activity row too. Covers the Markdown
+   * body and a host's `content`. @default false (true in an Activity row)
+   */
+  fold?: boolean;
+  /**
    * A visitor wrote it from a public link (guest mode): "Guest" after the name, and the body is
    * shown as the plain text it was typed — a visitor's words are untrusted, so no Markdown, links
    * or mentions. It takes no edit or reply; delete still shows with `canDelete`. @default false
@@ -597,11 +609,15 @@ export function CommentItem({
     [inUse, holdReplies],
   );
   const reactions = comment.reactions?.filter((r) => r.count > 0) ?? [];
-  const toggleReaction = onReactionToggle
-    ? (emoji: string) => onReactionToggle(comment.id, emoji)
-    : undefined;
+  // One that takes no reactions (`reactable: false`) is handed no toggle, whatever its thread's.
+  const toggleReaction =
+    onReactionToggle && comment.reactable !== false
+      ? (emoji: string) => onReactionToggle(comment.id, emoji)
+      : undefined;
   const canReact =
     !!toggleReaction && !comment.deleted && !editing && !comment.sendState;
+  // Long words fold at three lines in an Activity row, or wherever the comment asks (`fold`).
+  const folds = comment.fold ?? row;
   const unchanged = postable(draft).trim() === comment.body.trim();
   const overLimit = editing
     ? overLimitMessage(draft, maxLength, maxLengthMessage)
@@ -1383,15 +1399,17 @@ export function CommentItem({
               ) : null}
             </>
           ) : comment.content != null ? (
-            <div
-              data-slot="comment-content"
-              className={cn(
-                "min-w-0 wrap-anywhere",
-                row ? "text-sm/5.5 pointer-coarse:text-chat/5.5" : "text-sm",
-              )}
-            >
-              {comment.content}
-            </div>
+            <LongWords fold={folds} words={comment.body}>
+              <div
+                data-slot="comment-content"
+                className={cn(
+                  "min-w-0 wrap-anywhere",
+                  row ? "text-sm/5.5 pointer-coarse:text-chat/5.5" : "text-sm",
+                )}
+              >
+                {comment.content}
+              </div>
+            </LongWords>
           ) : guest && comment.body.trim() ? (
             // A visitor's words are untrusted: the plain text they typed, never Markdown.
             <p
@@ -1404,9 +1422,9 @@ export function CommentItem({
               {comment.body}
             </p>
           ) : comment.body.trim() ? (
-            // A posted comment's images open in the `FileViewer`. An Activity row folds long words
-            // at three lines, with Show more.
-            <LongWords fold={row} words={comment.body}>
+            // A posted comment's images open in the `FileViewer`. An Activity row (or `fold`) folds
+            // long words at three lines, with Show more.
+            <LongWords fold={folds} words={comment.body}>
               <ImageViewerScope>
                 <MarkdownView
                   // On its way, or not sent: its words stay muted until the server has them.
@@ -1554,8 +1572,8 @@ export function CommentItem({
 }
 
 /**
- * An Activity row's words, folded at three lines when they run longer, with Show more (Show less
- * once open) 4px under them. Short words, and every other place, show whole.
+ * A comment's words, folded at three lines when they run longer, with Show more (Show less once
+ * open) 4px under them: an Activity row's, or any with `fold`. Short words show whole.
  */
 function LongWords({
   fold,
