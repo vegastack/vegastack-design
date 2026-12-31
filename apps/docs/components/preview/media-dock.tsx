@@ -19,6 +19,8 @@ import {
 } from "@/components/ui/audio-player-global";
 import { Button } from "@/components/ui/button";
 import { MediaDockFloating } from "@/components/ui/media-dock-floating";
+import { CommentPopover } from "@/components/ui/comment-margin";
+import { CommentComposer } from "@/components/ui/comments";
 
 const SAMPLE_AUDIO = "/preview/media-player-demo.wav";
 const SAMPLE_VIDEO = "/preview/media-player-demo.mp4";
@@ -148,12 +150,40 @@ const CROWD: MediaDockMarker[] = CROWD_ROWS.map(
   }),
 );
 
+const MOMENTS: MediaDockMarker[] = [
+  {
+    at: 18,
+    id: "thread-vn",
+    label: "Vikram Nair: The soft ground shows up here.",
+    author: VIKRAM,
+  },
+  {
+    at: 34,
+    id: "thread-ar",
+    label: "Asha Rao: This is the permit question.",
+    author: ASHA,
+    people: [ASHA, MEERA],
+    count: 2,
+  },
+  ...CROWD,
+  {
+    at: 74,
+    id: "thread-ps",
+    label: "Priya Shah: Photos added.",
+    author: PRIYA,
+  },
+];
+
 /**
- * Comments on the waveform: avatars above the bars with a line to their moment, a stack with a
- * count where many sit together, and the dashed avatar of a comment being written.
+ * Comments on the waveform: a bubble of faces above the bars with a short line to its moment, a
+ * stack with a count where many sit together (it lists them), the pressed pin's thread open and
+ * its pin ringed, and, on a narrow player, the comment button riding the playhead (over a pin it
+ * opens that pin).
  */
 export function mediaDockComments(): ReactNode {
   const [status, setStatus] = useState("");
+  // The open thread's pin is ringed; while one is open the playhead's button steps aside.
+  const [open, setOpen] = useState("");
   return (
     <Wrapper>
       <div className="flex w-full max-w-3xl flex-col gap-6">
@@ -167,25 +197,17 @@ export function mediaDockComments(): ReactNode {
             title: "North yard site meeting",
           }}
           peaks={PEAKS}
-          markers={[
-            {
-              at: 18,
-              id: "thread-vn",
-              label: "Vikram Nair: The soft ground shows up here.",
-              author: VIKRAM,
-            },
-            ...CROWD,
-            {
-              at: 34,
-              id: "thread-ar",
-              label: "Asha Rao: This is the permit question.",
-              author: ASHA,
-              people: [ASHA, MEERA],
-              count: 2,
-            },
-            { at: 36, label: "Your comment at 0:36", pending: true },
-          ]}
-          onMarkerSelect={(marker) => setStatus(marker.label)}
+          markers={MOMENTS.map((marker) => ({
+            ...marker,
+            active: marker.id === open,
+          }))}
+          onMarkerSelect={(marker) => {
+            setOpen(marker.id ?? "");
+            setStatus(marker.label);
+          }}
+          onCommentAt={(seconds) =>
+            setStatus(`Comment at ${Math.round(seconds)} seconds`)
+          }
           defaultPlaybackRate={1.2}
         />
         {/* Very short (0:14): the same 5 px rhythm, the player its usual size. */}
@@ -194,6 +216,103 @@ export function mediaDockComments(): ReactNode {
           peaks={speech(420, 4)}
           markers={[{ at: 2, label: "Asha Rao: Listen to this", author: ASHA }]}
         />
+      </div>
+    </Wrapper>
+  );
+}
+
+/**
+ * Writing a comment at 0:36: its dashed pin holds the moment and takes the place of the stack it
+ * touches, and the composer opens over it with a caret pointing at the pin.
+ */
+export function mediaDockWriting(): ReactNode {
+  const dock = useRef<HTMLDivElement>(null);
+  const [writing, setWriting] = useState(false);
+  return (
+    <Wrapper>
+      <div className="flex w-full max-w-3xl flex-col items-start gap-4 pt-40">
+        <Button variant="outline" size="sm" onClick={() => setWriting(true)}>
+          Comment at 0:36
+        </Button>
+        <div ref={dock} className="w-full">
+          <MediaDock
+            source={{
+              src: SAMPLE_AUDIO,
+              kind: "audio",
+              title: "North yard site meeting",
+            }}
+            peaks={PEAKS}
+            markers={[
+              ...MOMENTS,
+              ...(writing
+                ? [{ at: 36, label: "Your comment at 0:36", pending: true }]
+                : []),
+            ]}
+            defaultPlaybackRate={1.2}
+          />
+        </div>
+        <CommentPopover
+          arrow
+          side="top"
+          align="center"
+          open={writing}
+          onOpenChange={(next) => !next && setWriting(false)}
+          anchorElement={dock.current}
+          anchorRect={() =>
+            dock.current
+              ?.querySelector("[data-slot=media-player-pending-pin]")
+              ?.getBoundingClientRect() ?? new DOMRect()
+          }
+          label="Comment at 0:36"
+        >
+          <CommentComposer
+            mentions={MENTIONS}
+            onSubmit={async () => setWriting(false)}
+          />
+        </CommentPopover>
+      </div>
+    </Wrapper>
+  );
+}
+
+const MENTIONS = {
+  kinds: [{ id: "user", noun: "Person", plural: "People", order: 0 }],
+  search: async () => [{ kind: "user", id: "vikram", label: "Vikram Nair" }],
+};
+
+/** In glass at the foot of its column: what scrolls under the bar shows through it. */
+export function mediaDockOverContent(): ReactNode {
+  return (
+    <Wrapper>
+      <div className="relative h-80 w-full max-w-3xl overflow-auto rounded-card border border-border bg-background">
+        <div className="flex flex-col gap-3 p-4 pb-0 text-sm">
+          {Array.from({ length: 8 }, (_, index) => (
+            <p key={index}>
+              <span className="font-medium">
+                {[ASHA, VIKRAM, MEERA, PRIYA][index % 4]!.name}
+              </span>{" "}
+              {
+                [
+                  "The crane blocks the gate until noon, so deliveries wait at the north yard.",
+                  "Soft ground near the east fence again: we need plates before the pour.",
+                  "The council answered: the permit covers Saturday work until 4 PM.",
+                  "Photos of the trench are in the folder, with the depth marked.",
+                ][index % 4]
+              }
+            </p>
+          ))}
+        </div>
+        <div className="sticky bottom-0 p-3">
+          <MediaDock
+            source={{
+              src: SAMPLE_AUDIO,
+              kind: "audio",
+              title: "North yard site meeting",
+            }}
+            peaks={PEAKS}
+            markers={MOMENTS.slice(0, 2)}
+          />
+        </div>
       </div>
     </Wrapper>
   );

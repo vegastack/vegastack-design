@@ -163,6 +163,18 @@ along the frame's bottom edge, so marked moments never vanish.
 card, <kbd>C</kbd> at the playhead (anchored where the scrubber's thumb is, or along the frame when
 the controls are away), and a drag on the scrubber that chooses the stretch a comment is about.
 
+Over video a comment pin is a dark bubble of faces with a short line down to the scrubber. A marker
+with `active` (its thread is open) wears the link ring. On a player narrower than 28rem (a phone)
+with `onCommentAt`, a round comment button rides the playhead, "Comment at 0:30", and calls it as C
+does. Over a pin it takes the pin's place and opens that moment; while a thread is open it steps
+aside. A marker with `pending` (the comment being written) is a white
+dashed pin, and it too takes the place of a pin it touches until it goes.
+
+<ComponentPreview
+  name="videoPlayerComments"
+  file="components/preview/video-player.tsx"
+/>
+
 ### Small players
 
 On a small player the time shows elapsed alone whenever "elapsed / length" would not fit — measured,

@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.235.0 sha256-2vgkT98C9QnB/Ko/TuLR0VHYXC2pCYEKKOQvsRK3JBU=
+// @vegastack media-player-controls@0.235.0 sha256-ukQdVQSr4oqttTkL86XK/8sgSdfwzdtvPOLBQBpoczo=
 
 "use client";
 
@@ -11,6 +11,7 @@ import {
   ListVideo,
   CaptionsOff,
   Maximize,
+  MessageSquarePlus,
   Minimize,
   Pause,
   PictureInPicture2,
@@ -153,7 +154,8 @@ const MEDIA_SUBMENU_RADIO_ITEM_CLASS =
  */
 const MEDIA_OVERLAY_CHROME_CLASS = cn(
   "text-media-foreground [--foreground:var(--media-foreground)] [--muted-foreground:var(--media-foreground)]",
-  // Pins keep their own fills (a comment pin is the accent, a reaction pin a light bubble).
+  // Pins keep their own fills (a comment pin is a bubble, a reaction pin a light one), and so does
+  // the comment button at the playhead.
   "[&_button:not([data-media-marker])]:hover:bg-media-foreground/10",
   "[&_button:not([data-media-marker])]:aria-expanded:bg-media-foreground/15",
 );
@@ -402,9 +404,12 @@ export interface MediaMarker {
   resolved?: boolean;
   /**
    * A comment being written at this moment: a dashed avatar marks it, above every other pin and
-   * never joined with them. It opens nothing (the composer is already open). @default false
+   * never joined with them, and a pin it would touch steps aside until it goes. It opens nothing
+   * (the composer is already open). @default false
    */
   pending?: boolean;
+  /** Its thread is open (beside the player or in a sheet): its pin wears the link ring. @default false */
+  active?: boolean;
 }
 
 /** A stretch of the media, in its own milliseconds (a range comment being written). */
@@ -1206,9 +1211,35 @@ const CHAPTER_GAP_HALF_PX = 1.5;
  * join into one stack with a count (CMT-6).
  */
 const MARKER_GAP_PX = 4;
-/** The thin line from a pin down to its moment, and the room it takes under the pin. */
+/**
+ * The short line from a pin down to its moment (2 × 6 px, CMT-6 v3); the pins' layer sits that far
+ * above the rail. Over video it reaches on to the scrubber's track, in the middle of its control.
+ */
 const PIN_STEM_CLASS =
-  "pointer-events-none absolute top-full start-1/2 h-2.5 w-px -translate-x-1/2 rtl:translate-x-1/2";
+  "pointer-events-none absolute top-full start-1/2 h-1.5 w-0.5 -translate-x-1/2 rounded-full rtl:translate-x-1/2";
+const PIN_STEM_TONE: Record<MediaRailSurface, string> = {
+  overlay: "h-2.5 bg-media-foreground/80",
+  page: "bg-muted-foreground/60",
+  dock: "bg-muted-foreground/60",
+};
+/**
+ * The bubble a comment pin's faces sit in: the page's colour with a hairline edge and a short drop,
+ * 2 px round 20 px faces; over video a dark see-through one with a light edge.
+ */
+const PIN_BUBBLE: Record<MediaRailSurface, string> = {
+  overlay:
+    "border-media-foreground/18 bg-media-scrim-strong text-media-foreground aria-expanded:bg-media-scrim-strong aria-expanded:text-media-foreground",
+  page: "border-border bg-background text-foreground aria-expanded:bg-background aria-expanded:text-foreground",
+  dock: "border-border bg-background text-foreground aria-expanded:bg-background aria-expanded:text-foreground",
+};
+/** The width of the dashed pin of a comment being written, and of the comment button at the playhead. */
+const PENDING_PIN_PX = 24;
+const COMMENT_AT_PX = 32;
+/**
+ * Below this container width (28rem, where the dock stacks its controls under the rail) the
+ * comment button rides the playhead.
+ */
+const COMMENT_AT_MAX_REM = 28;
 /** A list of the comments at one place shows this many, then "Show N more". */
 const PIN_LIST_SHOWN = 4;
 /** A comment pin's avatar (`PersonAvatar` `xs`), and how much the next one in a stack covers. */
@@ -1381,6 +1412,20 @@ function clusterRange(cluster: MarkerCluster): RailRange | null {
 }
 
 /**
+ * Several moments share the pin: it opens a list of them, so each one stays reachable. Reactions
+ * alone, none with an id to hand back, have nothing to choose between — each is the moment itself —
+ * so that pin is one press, with everyone who reacted named in its tooltip.
+ */
+function opensList(cluster: MarkerCluster): boolean {
+  return (
+    cluster.items.length > 1 &&
+    cluster.items.some(
+      (item) => item.marker.emoji == null || item.marker.id != null,
+    )
+  );
+}
+
+/**
  * What a marker says in a tooltip or a list: its label, with a reaction's emoji in front once (a
  * label may already start with it, or just name who reacted).
  */
@@ -1393,21 +1438,34 @@ function markerText(marker: MediaMarker): string {
 
 function MarkerPin({
   cluster,
+  pinKey,
   max,
   surface,
   tabIndex,
+  aside,
+  open,
   formatTime,
   onSelect,
   onFocus,
+  onBlur,
+  onOpenChange,
   onPreview,
 }: {
   cluster: MarkerCluster;
+  /** Its key among the pins, on the element, so the toolbar can find it. */
+  pinKey: string;
   max: number;
   surface: MediaRailSurface;
   tabIndex: number;
+  /** Stepped aside for the dashed pin or the playhead's button: still there, unseen and unreachable. */
+  aside: boolean;
+  /** Its list is open (a stack). */
+  open: boolean;
   formatTime: (seconds: number) => string;
   onSelect: (at: number, marker: MediaMarker, anchor: DOMRect) => void;
   onFocus: () => void;
+  onBlur: () => void;
+  onOpenChange: (open: boolean) => void;
   /** The pin is hovered or focused (its range shows on the rail), or no longer. */
   onPreview: (range: RailRange | null) => void;
 }) {
@@ -1418,14 +1476,7 @@ function MarkerPin({
   const label = `${cluster.markers.map(markerText).join("; ")} · ${formatTime(cluster.at)}`;
   const container = React.useContext(MediaPortalContainerContext);
   const pinRef = React.useRef<HTMLButtonElement | null>(null);
-  // Several moments share the pin: it opens a list of them, so each one stays reachable. Reactions
-  // alone, none with an id to hand back, have nothing to choose between — each is the moment
-  // itself — so that pin is one press, with everyone who reacted named in its tooltip.
-  const several =
-    cluster.items.length > 1 &&
-    cluster.items.some(
-      (item) => item.marker.emoji == null || item.marker.id != null,
-    );
+  const several = opensList(cluster);
   const shape = pinShape(cluster.markers);
   const avatars = shape.avatars.length > 0;
   const anchor = () =>
@@ -1434,13 +1485,31 @@ function MarkerPin({
   // A long list of the moments it holds, unfolded ("Show N more") until it closes.
   const [showAll, setShowAll] = React.useState(false);
   const listRef = React.useRef<HTMLDivElement | null>(null);
+  // A pin that steps aside while it shows its range gives the range up: it gets no pointer-leave.
+  const previewing = React.useRef(false);
+  const preview = (next: RailRange | null) => {
+    previewing.current = next != null;
+    onPreview(next);
+  };
+  React.useEffect(() => {
+    if (aside && previewing.current) {
+      previewing.current = false;
+      onPreview(null);
+    }
+  }, [aside, onPreview]);
 
   const pin = (
     <Button
       ref={pinRef}
       data-media-marker=""
+      data-pin-key={pinKey}
+      data-aside={aside ? "" : undefined}
+      aria-hidden={aside || undefined}
       data-kind={isComment ? "comment" : "reaction"}
       data-resolved={resolved ? "" : undefined}
+      data-active={
+        cluster.markers.some((marker) => marker.active) ? "" : undefined
+      }
       variant={
         avatars
           ? "ghost"
@@ -1451,7 +1520,7 @@ function MarkerPin({
               : "outline"
       }
       size="icon-xs"
-      tabIndex={tabIndex}
+      tabIndex={aside ? -1 : tabIndex}
       aria-label={several ? `${label}. Choose one` : label}
       onClick={
         several
@@ -1460,11 +1529,14 @@ function MarkerPin({
       }
       onFocus={() => {
         onFocus();
-        onPreview(range);
+        preview(range);
       }}
-      onBlur={() => onPreview(null)}
-      onPointerEnter={() => onPreview(range)}
-      onPointerLeave={() => onPreview(null)}
+      onBlur={() => {
+        onBlur();
+        preview(null);
+      }}
+      onPointerEnter={() => preview(range)}
+      onPointerLeave={() => preview(null)}
       className={cn(
         "absolute bottom-0 w-auto -translate-x-1/2 rounded-capsule rtl:translate-x-1/2",
         PIN_BOX_CLASS,
@@ -1474,40 +1546,22 @@ function MarkerPin({
         !isComment &&
           surface === "overlay" &&
           "bg-media-foreground text-scrim hover:bg-media-foreground/90 aria-expanded:bg-media-foreground/90 aria-expanded:text-scrim",
-        // An avatar pin is the avatars: no box of its own, the count beside them on the surface.
-        avatars &&
-          cn(
-            "gap-0 border-0 p-0 hover:bg-none",
-            !shape.text && "hover:bg-transparent",
-            surface === "overlay"
-              ? "text-media-foreground [&_[data-slot=media-player-pin-count]]:bg-media-scrim-strong"
-              : "text-foreground [&_[data-slot=media-player-pin-count]]:bg-muted",
-            // A stack with a count is one pill: the faces and "+4" together (CMT-6).
-            shape.text &&
-              cn(
-                "pe-1 [&_[data-slot=media-player-pin-count]]:bg-transparent",
-                surface === "overlay"
-                  ? "bg-media-scrim-strong"
-                  : "bg-background shadow-sm",
-              ),
-          ),
-        // Its list is open: the stack that opened it is marked.
+        // An avatar pin is one bubble round its faces and its "+4" (CMT-6 v3).
+        avatars && cn("h-6.5 gap-0 p-0.5 shadow-md", PIN_BUBBLE[surface]),
+        // Its list or its thread is open: the pin that opened it wears the link ring.
+        "data-active:ring-2 data-active:ring-link",
         several && "aria-expanded:ring-2 aria-expanded:ring-link",
         // A resolved thread steps back; it still opens.
         resolved && "opacity-60 hover:opacity-100 focus-visible:opacity-100",
+        // Stepped aside: its place is the dashed pin's or the playhead button's.
+        aside && "invisible",
       )}
       style={{ insetInlineStart: `${(cluster.at / max) * 100}%` }}
     >
       <span
         aria-hidden="true"
         data-slot="media-player-pin-stem"
-        className={cn(
-          PIN_STEM_CLASS,
-          // Over video the scrubber's track sits in the middle of its 12px control.
-          surface === "overlay"
-            ? "h-3.5 bg-media-foreground/60"
-            : "bg-muted-foreground/60",
-        )}
+        className={cn(PIN_STEM_CLASS, PIN_STEM_TONE[surface])}
       />
       {avatars ? (
         <>
@@ -1515,7 +1569,7 @@ function MarkerPin({
           {shape.text ? (
             <span
               data-slot="media-player-pin-count"
-              className="ms-0.5 flex h-5 items-center rounded-capsule px-1"
+              className="flex h-5 items-center ps-1 pe-1.5"
             >
               {shape.text}
             </span>
@@ -1556,8 +1610,10 @@ function MarkerPin({
     : cluster.items;
   return (
     <DropdownMenu
+      open={open}
+      onOpenChange={onOpenChange}
       // Folded again once it has closed, never while it fades out.
-      onOpenChangeComplete={(open) => !open && setShowAll(false)}
+      onOpenChangeComplete={(next) => !next && setShowAll(false)}
     >
       <MediaControlTooltip content={label}>
         <DropdownMenuTrigger render={pin} />
@@ -1566,14 +1622,15 @@ function MarkerPin({
         align="center"
         // Over video above the scrubber; on the page under the player, as drawn.
         side={surface === "overlay" ? "top" : "bottom"}
-        className="w-80 max-w-[calc(100vw-2rem)]"
+        // 360 px, as drawn ("Many at one moment"), at any width the window leaves it.
+        className="w-90 max-w-[calc(100vw-2rem)]"
         container={container}
         ref={listRef}
       >
         <DropdownMenuGroup>
           <DropdownMenuLabel
             data-slot="media-player-marker-heading"
-            className="font-normal"
+            className="text-small font-normal"
           >
             {heading} at {first}
             {last !== first ? ` to ${last}` : ""}
@@ -1582,7 +1639,7 @@ function MarkerPin({
             <DropdownMenuItem
               key={item.marker.id ?? index}
               data-slot="media-player-marker-choice"
-              className="min-h-10 gap-2.5"
+              className="min-h-10 gap-2.5 text-small"
               onClick={() => onSelect(item.at, item.marker, anchor())}
             >
               {item.marker.emoji == null &&
@@ -1590,10 +1647,11 @@ function MarkerPin({
                 <PersonAvatar
                   person={(item.marker.people?.[0] ?? item.marker.author)!}
                   size="xs"
+                  className="size-5.5"
                   aria-hidden="true"
                 />
               ) : null}
-              <span className="shrink-0 text-link tabular-nums">
+              <span className="shrink-0 text-xs text-link tabular-nums">
                 {formatTime(item.at)}
               </span>
               <span className="min-w-0 flex-1 truncate">
@@ -1607,7 +1665,7 @@ function MarkerPin({
             <DropdownMenuItem
               data-slot="media-player-marker-more"
               closeOnClick={false}
-              className="text-link"
+              className="min-h-10 text-small font-medium text-link"
               onClick={() => {
                 setShowAll(true);
                 // The row pressed goes: the keyboard carries on at the first row it unfolded.
@@ -1629,9 +1687,16 @@ function MarkerPin({
   );
 }
 
+/** What the playhead's comment button asks of the pins: open the one it covers, if any. */
+interface MarkerPinsHandle {
+  openCovered: () => boolean;
+}
+
 /**
  * The pins above the rail. One tab stop for all of them (a toolbar with a roving tab index): Tab
  * reaches the pins once, ←/→ move between them, Home/End jump to the ends, Enter or Space opens one.
+ * The dashed pin of a comment being written, and the comment button at the playhead, take the
+ * place of any pin they would touch: it steps aside until they move on (CMT-6 v3).
  */
 function MediaMarkerPins({
   markers,
@@ -1641,6 +1706,11 @@ function MediaMarkerPins({
   formatTime,
   onSelect,
   onPreview,
+  commentAt,
+  commentShown,
+  onListOpenChange,
+  onHoldChange,
+  handleRef,
 }: {
   /** Over video the pins float above the rail; on the page they sit in a row the rail reserves. */
   markers: readonly RailMarker[];
@@ -1650,6 +1720,16 @@ function MediaMarkerPins({
   formatTime: (seconds: number) => string;
   onSelect: (at: number, marker: MediaMarker, anchor: DOMRect) => void;
   onPreview: (range: RailRange | null) => void;
+  /** Where the comment button rides the playhead (seconds shown), wherever it may show. */
+  commentAt: number | null;
+  /** The comment button shows: the pins it covers step aside. */
+  commentShown: boolean;
+  /** A stack's list opened or closed. */
+  onListOpenChange: (open: boolean) => void;
+  /** A pin the button would cover is open, focused or just pressed: the button steps aside for it. */
+  onHoldChange: (held: boolean) => void;
+  /** What the playhead's button asks of the pins. */
+  handleRef: React.RefObject<MarkerPinsHandle | null>;
 }) {
   const layerRef = React.useRef<HTMLDivElement | null>(null);
   // Two invisible pins: `rulerRef` takes each candidate's text to measure it; `fontRef` keeps a
@@ -1678,7 +1758,9 @@ function MediaMarkerPins({
     observer.observe(font);
     return () => observer.disconnect();
   }, []);
-  const [clusters, setClusters] = React.useState<MarkerCluster[]>([]);
+  const [clusters, setClusters] = React.useState<
+    Array<MarkerCluster & { width: number }>
+  >([]);
   // Clustered over MEASURED widths, before paint: the pins are never drawn overlapping.
   React.useLayoutEffect(() => {
     const ruler = rulerRef.current;
@@ -1693,10 +1775,12 @@ function MediaMarkerPins({
       }
       return found;
     };
-    // An avatar pin is its stack plus the count's own box; the others are their text's box.
+    // An avatar pin is its bubble: its edge and 2px round its stack and its count; the others are
+    // their text's box.
     const pinWidth = (shape: PinShape) =>
       shape.avatars.length > 0
-        ? shape.avatars.length * PIN_AVATAR_PX -
+        ? 6 +
+          shape.avatars.length * PIN_AVATAR_PX -
           (shape.avatars.length - 1) * PIN_AVATAR_OVERLAP_PX +
           (shape.text ? measure(shape.text) : 0)
         : measure(shape.text);
@@ -1706,13 +1790,163 @@ function MediaMarkerPins({
         max,
         layout.width,
         pinWidth,
-      ),
+      ).map((cluster) => ({
+        ...cluster,
+        width: pinWidth(pinShape(cluster.markers)),
+      })),
     );
   }, [markers, max, layout]);
   // The comment being written: drawn over the others, never joined with them.
   const pending = markers.filter((item) => item.marker.pending);
-  const [active, setActive] = React.useState(0);
-  const activeIndex = Math.min(active, clusters.length - 1);
+  // A pin within reach of the dashed pin or the playhead's comment button gives up its place (the
+  // same 4px apart two pins keep), and comes back once they have moved on. It stays mounted, unseen
+  // and out of the tab order, and a pin that has focus or its list open never steps aside.
+  const pxPerSecond = max > 0 ? layout.width / max : 0;
+  const touches = (
+    cluster: MarkerCluster & { width: number },
+    at: number,
+    size: number,
+  ) =>
+    pxPerSecond > 0 &&
+    Math.abs(cluster.at - at) * pxPerSecond <
+      (cluster.width + size) / 2 + MARKER_GAP_PX;
+  const [openKey, setOpenKey] = React.useState<string | null>(null);
+  const [focusKey, setFocusKey] = React.useState<string | null>(null);
+  // The pin last pressed stays while the playhead it moved to sits under the button (a press does
+  // not focus a button in every browser). Only the button makes way for it: there is none on a wide
+  // player, and the dashed pin of a comment being written always takes its place.
+  const [pressedKey, setPressedKey] = React.useState<string | null>(null);
+  const pressedReached = React.useRef(false);
+  const press = (key: string) => {
+    if (commentAt == null) return;
+    pressedReached.current = false;
+    setPressedKey(key);
+  };
+  // Keyed by their place among all the pins, so one stepping aside never renames another.
+  const pins = clusters.map((cluster, index) => {
+    const key = `${cluster.at}-${cluster.primary.id ?? index}`;
+    const underButton =
+      commentAt != null && touches(cluster, commentAt, COMMENT_AT_PX);
+    const engaged = key === openKey || key === focusKey;
+    const kept = engaged || key === pressedKey;
+    return {
+      ...cluster,
+      key,
+      underButton,
+      kept,
+      aside:
+        (!engaged &&
+          pending.some((item) => touches(cluster, item.at, PENDING_PIN_PX))) ||
+        (!kept && commentShown && underButton),
+    };
+  });
+  const held = pins.some((pin) => pin.kept && pin.underButton);
+  const listOpen = openKey != null;
+  // Which pins sit under the playhead's button, for the effect below that sees a list close.
+  const underButtonKeys = pins
+    .filter((pin) => pin.underButton)
+    .map((pin) => pin.key)
+    .join("\n");
+  const underButton = React.useRef(new Set<string>());
+  React.useLayoutEffect(() => {
+    underButton.current = new Set(underButtonKeys.split("\n"));
+  }, [underButtonKeys]);
+  // Told before paint, so the button never shows for a frame over a pin that keeps its place.
+  React.useLayoutEffect(() => onHoldChange(held), [held, onHoldChange]);
+  React.useLayoutEffect(
+    () => onListOpenChange(listOpen),
+    [listOpen, onListOpenChange],
+  );
+  // Gone with an open list or a held pin (the markers went, the source changed): nothing holds.
+  const release = React.useRef({ onHoldChange, onListOpenChange });
+  React.useLayoutEffect(() => {
+    release.current = { onHoldChange, onListOpenChange };
+  });
+  React.useLayoutEffect(
+    () => () => {
+      release.current.onHoldChange(false);
+      release.current.onListOpenChange(false);
+    },
+    [],
+  );
+  const pressedCovered = pins.some(
+    (pin) => pin.key === pressedKey && pin.underButton,
+  );
+  // Let go once the playhead has moved on from it (it may reach it a moment after the press), or
+  // the button has gone (the player grew wide).
+  React.useLayoutEffect(() => {
+    if (commentAt == null) {
+      pressedReached.current = false;
+      setPressedKey(null);
+    } else if (pressedCovered) pressedReached.current = true;
+    else if (pressedReached.current) {
+      pressedReached.current = false;
+      setPressedKey(null);
+    }
+  }, [pressedCovered, commentAt]);
+  const shown = pins.filter((pin) => !pin.aside);
+  // The pin that holds the tab stop, by key: pins stepping aside never move it to another.
+  const [activeKey, setActiveKey] = React.useState<string | null>(null);
+  const activeIndex = Math.max(
+    0,
+    shown.findIndex((pin) => pin.key === activeKey),
+  );
+  const pinElement = (key: string) =>
+    layerRef.current?.querySelector<HTMLElement>(
+      `[data-pin-key="${CSS.escape(key)}"]`,
+    ) ?? null;
+  const setListOpen = (key: string, open: boolean) =>
+    setOpenKey((current) => (open ? key : current === key ? null : current));
+  // A list closing over the playhead keeps its pin there (focus goes back to it) until playback
+  // moves on, as a pressed pin does.
+  const lastOpen = React.useRef<string | null>(null);
+  React.useLayoutEffect(() => {
+    const closed = lastOpen.current;
+    lastOpen.current = openKey;
+    if (openKey != null || closed == null) return;
+    if (!underButton.current.has(closed)) return;
+    pressedReached.current = true;
+    setPressedKey(closed);
+  }, [openKey]);
+  // A stack that came apart (the pins regrouped) took its open list with it.
+  const openGone = openKey != null && !pins.some((pin) => pin.key === openKey);
+  React.useLayoutEffect(() => {
+    if (openGone) setOpenKey(null);
+  }, [openGone]);
+  // The button opened a pin's thread and steps aside for it: focus goes to the pin, never the page.
+  const focusNext = React.useRef<string | null>(null);
+  React.useLayoutEffect(() => {
+    const key = focusNext.current;
+    if (key == null || key !== pressedKey) return;
+    focusNext.current = null;
+    pinElement(key)?.focus();
+  });
+
+  // The playhead's button over a pin opens that moment: its thread, or a stack's list.
+  React.useImperativeHandle(handleRef, () => ({
+    openCovered: () => {
+      if (commentAt == null) return false;
+      const covered = pins
+        .filter((pin) => pin.underButton)
+        .sort(
+          (a, b) => Math.abs(a.at - commentAt) - Math.abs(b.at - commentAt),
+        )[0];
+      if (!covered) return false;
+      if (opensList(covered)) {
+        setListOpen(covered.key, true);
+        return true;
+      }
+      press(covered.key);
+      focusNext.current = covered.key;
+      onSelect(
+        covered.at,
+        covered.primary,
+        pinElement(covered.key)?.getBoundingClientRect() ??
+          new DOMRect(0, 0, 0, 0),
+      );
+      return true;
+    },
+  }));
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
@@ -1720,35 +1954,34 @@ function MediaMarkerPins({
     const backward = rtl ? "ArrowRight" : "ArrowLeft";
     let next: number | null = null;
     if (event.key === forward)
-      next = Math.min(activeIndex + 1, clusters.length - 1);
+      next = Math.min(activeIndex + 1, shown.length - 1);
     else if (event.key === backward) next = Math.max(activeIndex - 1, 0);
     else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = clusters.length - 1;
-    if (next == null) return;
+    else if (event.key === "End") next = shown.length - 1;
+    const target = next == null ? undefined : shown[next];
+    if (next == null || !target) return;
     event.preventDefault();
     event.stopPropagation();
-    setActive(next);
-    event.currentTarget
-      .querySelectorAll<HTMLElement>("[data-media-marker]")
-      [next]?.focus();
+    setActiveKey(target.key);
+    pinElement(target.key)?.focus();
   };
 
   return (
     <div
       ref={layerRef}
       // A toolbar only with something to reach (a pending avatar alone is a mark, not a control).
-      role={clusters.length > 0 ? "toolbar" : undefined}
+      role={shown.length > 0 ? "toolbar" : undefined}
       aria-label={
-        clusters.length > 0 ? `${label} comments and reactions` : undefined
+        shown.length > 0 ? `${label} comments and reactions` : undefined
       }
-      aria-orientation={clusters.length > 0 ? "horizontal" : undefined}
+      aria-orientation={shown.length > 0 ? "horizontal" : undefined}
       data-slot="media-player-markers"
       onKeyDown={handleKeyDown}
       className={cn(
-        "pointer-events-none absolute inset-x-0 h-5 [&_[data-media-marker]]:pointer-events-auto",
-        // Above the rail, each with a thin line down to its moment (CMT-6): over video, in the
+        "pointer-events-none absolute inset-x-0 h-6 [&_[data-media-marker]]:pointer-events-auto",
+        // Above the rail, each with a short line down to its moment (CMT-6): over video, in the
         // dock's bar (which keeps room for them) and in a page's card (the rail's own row).
-        surface === "page" ? "top-0" : "bottom-full mb-2.5",
+        surface === "page" ? "top-0" : "bottom-full mb-1.5",
       )}
     >
       <span
@@ -1769,16 +2002,29 @@ function MediaMarkerPins({
       >
         99+
       </span>
-      {clusters.map((cluster, index) => (
+      {pins.map((pin) => (
         <MarkerPin
-          key={`${cluster.at}-${cluster.primary.id ?? index}`}
-          cluster={cluster}
+          key={pin.key}
+          pinKey={pin.key}
+          cluster={pin}
           max={max}
           surface={surface}
-          tabIndex={index === activeIndex ? 0 : -1}
+          tabIndex={pin.key === shown[activeIndex]?.key ? 0 : -1}
+          aside={pin.aside}
+          open={openKey === pin.key}
           formatTime={formatTime}
-          onSelect={onSelect}
-          onFocus={() => setActive(index)}
+          onSelect={(at, marker, anchor) => {
+            press(pin.key);
+            onSelect(at, marker, anchor);
+          }}
+          onFocus={() => {
+            setActiveKey(pin.key);
+            setFocusKey(pin.key);
+          }}
+          onBlur={() =>
+            setFocusKey((current) => (current === pin.key ? null : current))
+          }
+          onOpenChange={(open) => setListOpen(pin.key, open)}
           onPreview={onPreview}
         />
       ))}
@@ -1787,11 +2033,18 @@ function MediaMarkerPins({
           key={`pending-${index}`}
           aria-hidden="true"
           data-slot="media-player-pending-pin"
-          className="pointer-events-none absolute bottom-0 flex size-5 -translate-x-1/2 items-center justify-center rounded-full border border-dashed border-link bg-background text-link rtl:translate-x-1/2"
+          className={cn(
+            // 20px inside a 1.5px dashed ring and 2px of the page's colour: the size of a pin.
+            "pointer-events-none absolute bottom-0 flex size-6 -translate-x-1/2 items-center justify-center rounded-full border-[1.5px] border-dashed shadow-md rtl:translate-x-1/2",
+            // Over video the white one, its + dark on white in either theme.
+            surface === "overlay"
+              ? "border-media-foreground bg-media-foreground text-scrim"
+              : "border-link bg-background text-link",
+          )}
           style={{ insetInlineStart: `${(item.at / max) * 100}%` }}
         >
-          <Plus className="size-3" />
-          <span className={cn(PIN_STEM_CLASS, "bg-link")} />
+          <Plus className="size-3.25" />
+          <span className={cn(PIN_STEM_CLASS, PIN_STEM_TONE[surface])} />
         </span>
       ))}
     </div>
@@ -1872,10 +2125,22 @@ export interface MediaSeekRailProps {
   /** Called with where to move, in seconds shown. */
   onSeek: (seconds: number) => void;
   /**
-   * "+ Comment" in the hover card: that moment (seconds shown) and its box.
+   * "+ Comment" in the hover card: that moment (seconds shown) and its box. On a narrow player
+   * (under 28rem) a comment button also rides the playhead, calling it with `playhead`.
    * @default undefined
    */
   onCommentAt?: (seconds: number, anchor: DOMRect) => void;
+  /**
+   * Where playback is (seconds shown): the comment button rides it on a narrow player.
+   * @default undefined
+   */
+  playhead?: number;
+  /**
+   * Reads where playback is right now (seconds shown), for the comment button's press: the moment
+   * C would comment at, not the last time update's.
+   * @default undefined
+   */
+  readPlayhead?: () => number;
   /**
    * A highlighted stretch.
    * @default undefined
@@ -1914,6 +2179,8 @@ export function MediaSeekRail({
   onMarkerSelect,
   onSeek,
   onCommentAt,
+  playhead,
+  readPlayhead,
   range,
   onRangeChange,
   waveform = false,
@@ -1952,11 +2219,56 @@ export function MediaSeekRail({
   }, [cues, hoverTime, showHover, storyboard, timeline]);
   // The card offers "+ Comment" (and so takes the pointer) unless a stretch is being chosen.
   const actionable = onCommentAt != null && onRangeChange == null;
+  // A narrow player (its dock or its controls under 28rem, a phone): the comment button rides the
+  // playhead (CMT-6 v3). Measured on the player, the same box its container queries read.
+  const progressRef = React.useRef<HTMLDivElement | null>(null);
+  const [narrow, setNarrow] = React.useState(false);
+  React.useLayoutEffect(() => {
+    if (!actionable) return;
+    const player = progressRef.current?.closest<HTMLElement>(
+      "[data-slot=media-dock], [data-slot=media-player-controls]",
+    );
+    if (!player) return;
+    const read = () => {
+      const rem =
+        parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      setNarrow(player.clientWidth < COMMENT_AT_MAX_REM * rem);
+    };
+    read();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(read);
+    observer.observe(player);
+    return () => observer.disconnect();
+  }, [actionable]);
 
   const shownMarkers =
     max > 0
       ? markers?.filter((item) => item.at >= 0 && item.at <= max)
       : undefined;
+  // A stack's list is open; a pin under the playhead is open, focused or just pressed; what the
+  // playhead's button asks of the pins.
+  const [listOpen, setListOpen] = React.useState(false);
+  const [held, setHeld] = React.useState(false);
+  const pinsRef = React.useRef<MarkerPinsHandle | null>(null);
+  // While a comment is being written its dashed pin holds the moment: the button is gone.
+  const reach =
+    actionable &&
+    narrow &&
+    !disabled &&
+    playhead != null &&
+    max > 0 &&
+    !shownMarkers?.some((item) => item.marker.pending)
+      ? Math.min(Math.max(playhead, 0), max)
+      : null;
+  // While a thread or a stack's list is open, or the pin just pressed sits under the playhead, that
+  // pin is what matters (as drawn, "An avatar, tapped"): the button steps aside for it.
+  const commentAt =
+    reach != null &&
+    !held &&
+    !(listOpen && shownMarkers?.length) &&
+    !shownMarkers?.some((item) => item.marker.active)
+      ? reach
+      : null;
   const gapRatios =
     max > 0 && chapters?.length
       ? chapters
@@ -2008,6 +2320,7 @@ export function MediaSeekRail({
 
   return (
     <div
+      ref={progressRef}
       data-slot="media-player-progress"
       data-variant={surface === "overlay" ? "overlay" : "default"}
       data-selecting={onRangeChange ? "" : undefined}
@@ -2015,8 +2328,10 @@ export function MediaSeekRail({
         "relative",
         gapRatios.length > 0 && CHAPTER_GAP_CLASS,
         // On the page the pins get their own row above the rail, inside the card, with room for
-        // their lines down to the rail.
-        surface === "page" && shownMarkers?.length && "pt-7.5",
+        // their lines down to the rail; the comment button at the playhead stands taller.
+        // The room stays while the button steps aside, so the rail never jumps.
+        surface === "page" &&
+          (actionable && narrow ? "pt-10" : shownMarkers?.length && "pt-7.5"),
       )}
       style={
         gapRatios.length
@@ -2141,7 +2456,55 @@ export function MediaSeekRail({
           formatTime={formatTime}
           onSelect={selectMarker}
           onPreview={setPreviewRange}
+          commentAt={reach}
+          commentShown={commentAt != null}
+          onListOpenChange={setListOpen}
+          onHoldChange={setHeld}
+          handleRef={pinsRef}
         />
+      ) : null}
+      {commentAt != null ? (
+        <Button
+          data-slot="media-player-comment-at"
+          // Keeps its own fill over video, as a pin does (the overlay's hover tint skips pins).
+          data-media-marker=""
+          size="icon"
+          aria-label={`Comment at ${formatTime(commentAt)}`}
+          aria-keyshortcuts="C"
+          className={cn(
+            // 32px round, above the playhead with an 8px line down to the rail; it moves with it.
+            "absolute bottom-full z-10 mb-2 -translate-x-1/2 rounded-full shadow-md rtl:translate-x-1/2",
+            surface === "overlay"
+              ? "bg-media-foreground text-scrim hover:bg-media-foreground/90 focus-visible:bg-media-foreground/80 active:not-data-disabled:bg-media-foreground/90"
+              : "bg-foreground text-background hover:bg-foreground/90 focus-visible:bg-foreground/80 active:not-data-disabled:bg-foreground/90",
+          )}
+          style={{ insetInlineStart: `${(commentAt / max) * 100}%` }}
+          onClick={() => {
+            // Over a pin it opens that moment, its reply box ready ("On top of a comment").
+            if (pinsRef.current?.openCovered()) return;
+            // Else as C does: the moment playback is at now, anchored to the playhead.
+            const at = Math.min(
+              Math.max(readPlayhead?.() ?? commentAt, 0),
+              max,
+            );
+            onCommentAt?.(
+              at,
+              playheadAnchor(progressRef.current?.parentElement ?? null) ??
+                spotAt(at / max),
+            );
+          }}
+        >
+          <MessageSquarePlus className="size-4" />
+          <span
+            aria-hidden="true"
+            className={cn(
+              PIN_STEM_CLASS,
+              surface === "overlay"
+                ? "h-3 bg-media-foreground/90"
+                : "h-2 bg-foreground/90",
+            )}
+          />
+        </Button>
       ) : null}
       {showHover ? (
         <div
@@ -2598,8 +2961,9 @@ export interface MediaPlayerControlsProps extends Omit<
    */
   onMarkerSelect?: (marker: MediaMarker, anchor: DOMRect) => void;
   /**
-   * Comment at a moment: the scrubber's hover card offers "+ Comment" and C comments at the
-   * playhead. Called with the moment in the media's own milliseconds and the box of that spot on
+   * Comment at a moment: the scrubber's hover card offers "+ Comment", C comments at the
+   * playhead, and under 28rem (a phone) a comment button rides the playhead. Called with the
+   * moment in the media's own milliseconds and the box of that spot on
    * the scrubber (viewport coordinates), to anchor a composer to. When set, C no longer toggles
    * captions (their button still does).
    * @default undefined
@@ -3038,6 +3402,11 @@ export function MediaPlayerControls({
         : undefined,
     [onRangeChange, timeline],
   );
+  // Where playback is now, on the displayed timeline: what the playhead's comment button reads.
+  const readDisplayTime = React.useCallback(
+    () => timeline.toDisplay(mediaRef.current?.currentTime ?? 0),
+    [mediaRef, timeline],
+  );
   const commentAtSpot = React.useMemo(
     () =>
       onCommentAt
@@ -3243,6 +3612,8 @@ export function MediaPlayerControls({
       onMarkerSelect={onMarkerSelect}
       onSeek={seekToDisplay}
       onCommentAt={commentAtSpot}
+      playhead={Math.min(currentTime, seekMax)}
+      readPlayhead={readDisplayTime}
       range={displayRange}
       onRangeChange={chooseRange}
       waveform={seekTarget === "waveform"}
