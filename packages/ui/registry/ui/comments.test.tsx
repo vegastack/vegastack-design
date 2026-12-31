@@ -1369,10 +1369,41 @@ test("a stream keeps a reply and a new comment through the Changes filter and a 
   await screen.rerender(view({ filter: "changes" }));
   expect(reply.closest("[hidden]")).not.toBeNull();
   expect(
-    document
-      .querySelector('[data-slot="comment-stream-change"]')!
-      .closest("[hidden]"),
+    document.querySelector('[data-slot="activity-event"]')!.closest("[hidden]"),
   ).toBeNull();
+});
+
+test("a comment that couldn't be sent keeps its words, says Not sent, and Try again hands it back", async () => {
+  const onRetrySend = vi.fn();
+  const screen = await render(
+    <CommentThread
+      variant="plain"
+      density="compact"
+      foldReplies
+      onRetrySend={onRetrySend}
+      onReply={() => {}}
+      onEdit={() => {}}
+      onReactionToggle={() => {}}
+      onResolve={() => {}}
+      thread={{
+        id: "t1",
+        root: { ...rootComment, sendState: "failed", canEdit: true },
+        replies: [],
+      }}
+      now={0}
+    />,
+  );
+  await expect.element(screen.getByText("Not sent")).toBeVisible();
+  await expect.element(screen.getByText(rootComment.body)).toBeVisible();
+  const failed = document.querySelector('[data-slot="comment-send-failed"]')!;
+  expect(failed.getAttribute("role")).toBe("alert");
+  expect(failed.textContent).toContain("Couldn't send the comment");
+  // Nothing acts on a comment the server doesn't have.
+  expect(
+    document.querySelector('[data-slot="comment-row-actions"]'),
+  ).toBeNull();
+  await screen.getByRole("button", { name: "Try again" }).click();
+  expect(onRetrySend).toHaveBeenCalledWith(rootComment.id);
 });
 
 test("a list keeps the composer's text through a refetch", async () => {
@@ -1477,7 +1508,7 @@ function coarsePointer() {
   onTestFinished(() => spy.mockRestore());
 }
 
-test("on touch a plain comment's actions are all in the ⋯ a long press opens, and Reply and Add reaction keep the focus they take", async () => {
+test("on touch a plain comment keeps Reply on its name line, the rest in the ⋯ a long press opens, and Add reaction keeps the focus it takes", async () => {
   coarsePointer();
   const onReactionToggle = vi.fn();
   const onResolve = vi.fn();
@@ -1507,21 +1538,18 @@ test("on touch a plain comment's actions are all in the ⋯ a long press opens, 
       clientY: 10,
     };
     body.dispatchEvent(new PointerEvent("pointerdown", init));
-    await expect.poll(names).toEqual(["Reply", "Add reaction", "Resolve"]);
+    await expect.poll(names).toEqual(["Add reaction", "Resolve"]);
     body.dispatchEvent(new PointerEvent("pointerup", init));
     body.dispatchEvent(
       new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
     );
   };
-  expect(document.querySelector('[data-slot="comment-reply"]')).toBeNull();
-  await hold();
-  (
-    screen.getByRole("menuitem", { name: "Reply" }).element() as HTMLElement
-  ).click();
-  await expect.poll(names).toEqual([]);
-  await new Promise((r) => setTimeout(r, 200));
-  expect(surfaceOf(screen).contains(document.activeElement)).toBe(true);
-  await userEvent.keyboard("{Escape}");
+  // The same Reply as under a mouse: a quiet button at the end of the name line.
+  expect(
+    document.querySelector(
+      '[data-slot="comment-header"] [data-slot="comment-reply"]',
+    )?.textContent,
+  ).toBe("Reply");
   await hold();
   (
     screen
@@ -1553,7 +1581,7 @@ test("under a day label a folded run says when its last reply came, as that repl
   );
   expect(
     document.querySelector('[data-slot="comment-replies-fold"]')!.textContent,
-  ).toMatch(/last 0?9:34/);
+  ).toMatch(/Last reply 0?9:34/);
   // The fold is one button: nothing in it takes focus of its own.
   expect(
     document.querySelector(
@@ -1613,6 +1641,7 @@ test("a plain comment on a touch device: a mouse over it shows the ⋯, and a pr
       }}
       onReply={async () => {}}
       onCopyText={onCopyText}
+      onCopyLink={() => {}}
       now={0}
     />
   );
@@ -1698,12 +1727,16 @@ const twoReplies = {
   ],
 };
 
+// An Activity thread's line stands beside the reactions and opens its replies under the comment;
+// it reads Hide replies in the same place, as a card's does.
 for (const variant of ["card", "plain"] as const)
   test(`the line of a folded ${variant} thread opens its replies and hides them again, by mouse and by keys, and keeps the focus`, async () => {
     const onRepliesOpenChange = vi.fn();
     await render(
       <CommentThread
         variant={variant}
+        density={variant === "plain" ? "compact" : "default"}
+        onReply={variant === "plain" ? () => {} : undefined}
         foldReplies
         onRepliesOpenChange={onRepliesOpenChange}
         thread={twoReplies}
@@ -1732,7 +1765,7 @@ for (const variant of ["card", "plain"] as const)
     expect(onRepliesOpenChange.mock.calls).toEqual([[true], [false], [true]]);
   });
 
-test("the line stays where it was pressed, both ways, also cut by the top of its scroller", async () => {
+test("the comment stays where it was as its replies open and fold, also cut by the top of its scroller", async () => {
   withStyles();
   await render(
     <div data-testid="scroller" style={{ height: 300, overflow: "auto" }}>
@@ -1755,14 +1788,18 @@ test("the line stays where it was pressed, both ways, also cut by the top of its
     new Promise((done) =>
       requestAnimationFrame(() => requestAnimationFrame(done)),
     );
-  const top = () => foldLine()!.getBoundingClientRect().top;
+  const top = () =>
+    document
+      .querySelector('[data-slot="comment-thread"]')!
+      .getBoundingClientRect().top;
+  const press = () => foldLine()!.click();
   // Well inside, and with its upper half out of sight.
   for (const at of [100, -14]) {
     scroller.scrollTop += top() - scroller.getBoundingClientRect().top - at;
     await frames();
     const before = top();
     for (const shown of [2, 0]) {
-      foldLine()!.click();
+      press();
       await expect.poll(repliesShown).toBe(shown);
       await frames();
       expect(Math.abs(top() - before)).toBeLessThan(1);

@@ -92,16 +92,26 @@ const feedRef = useActivityFeedKeyboard();
 ```
 
 The parts are presentational and data-agnostic: the host merges its comment threads and its
-change events into one list, applies the filter and the order, and pages them. Events sit 4px
-apart; a thread card or a divider keeps 12px around it. Each event leads with a 20px node in the
-same column as the comments' avatars — an `ActivityKindIcon`, the new value's `StatusIcon` or
-`PriorityIcon`, or the actor's avatar (`icon="avatar"`) — then the actor, whose name opens their
-person hover card, the sentence with its `ActivityValue`s, and the relative time. A field's own
+change events into one list, applies the filter and the order, and pages them. It reads oldest
+first, with the box at the foot; newest first is the reader's own choice in the **All** menu, which
+the host remembers for them. The same menu holds what shows: All, Comments or Changes.
+
+One thread draws every row: a person's row is a plain `CommentThread` (`variant="plain"`) — the
+24px face, the name and the clock 8px apart on one line ending in a quiet Reply, the words at the
+face's left edge 6px under it — and a change is one quiet `ActivityEvent` line. People, agents and
+changes stand 24px apart and changes in a run 12px; a person's next message within five minutes adds
+only its words, 6px down (`ActivityFeedItem` `continued`, from `continuesThread`). Each change leads with its node in the faces' 24px column —
+an `ActivityKindIcon`, the new value's `StatusIcon` or `PriorityIcon`, or the actor's avatar
+(`icon="avatar"`) — then the actor, whose name opens their person hover card, the sentence with
+its `ActivityValue`s at the names' edge in 13px, the time 6px after the words and Undo 10px after
+the time where it can be undone. A field's own
 display inside an `ActivityValue` (a status chip, a number a cell right-aligns) reads inline, at its
 own width, so "Quote value to ₹5,88,000.00" stays one phrase.
 
-Put `CommentDayDivider` (from `comments`) between items on different days, and one
-`ActivityUnreadDivider` before the first item the viewer hasn't seen; its `onVisible` fires once,
+Put `CommentDayDivider` (from `comments`) between items on different days — the day in the
+middle of a hairline, 36px under the row above and 20px over the next — and one
+`ActivityUnreadDivider` before the first item the viewer hasn't seen: "New" in the accent ink, and
+"New · Today" in that day's label's place when you give it the `date`. Its `onVisible` fires once,
 when the line is half on screen. The host chooses whether observing that line acknowledges anything.
 `ActivityJumpToLatest` takes the host's latest-content boundary. It observes that element in its scrolling
 container, points toward it, and transfers focus after reaching it. It floats only while that boundary is off
@@ -121,8 +131,9 @@ when an on-screen batch keeps the action visible. An `agent` event says "Agent" 
 
 ### Event kinds
 
-`ActivityKindIcon` draws a 14px muted icon for twenty-eight common kinds and the eleven touchpoint kinds; `approved`, `rejected`,
-`requested` and the agent-run kinds keep their status colour.
+`ActivityKindIcon` draws a 16px muted icon for thirty-four common kinds and the eleven touchpoint kinds; `approved`, `rejected`,
+`requested` and the agent-run kinds keep their status colour, and so do `won` (green) and `lost` (red). A deal's
+outcome in the sentence takes the same colour: `<ActivityValue intent="success">Won</ActivityValue>`, `intent="destructive"` for Lost.
 
 <ComponentPreview
   name="activityFeedKinds"
@@ -178,8 +189,10 @@ default) of the run's first, ended by any `isBreak` item (a comment) or the host
 different changes reads "made 3 changes" (or `summarizeRun`'s words), a disclosure that lists them
 under the line. Agents' bursts read as one line this way.
 
-An event's `action` ("Put back") stands after its time and shows on hover, on focus and always on
-touch. The group's own `action` is for a line of several changes at once; in an opened run each
+An event's `action` ("Undo") stands 10px after its time in the link ink, at rest too. The
+`children` form folds its rows to the first `visible` with one `ActivityEventFold` line, "2 more
+changes", which a press opens; `ActivityEventFold` alone is the line a `CommentStream` folds a long
+run of changes to ("3 more changes by Asha Rao and Scout"). The group's own `action` is for a line of several changes at once; in an opened run each
 change shows its own.
 
 ```tsx
@@ -238,16 +251,16 @@ one server-written step of the run.
 
 ### Comments only
 
-The filter's Comments option: the host shows the threads alone.
+The All menu's Comments: the host shows the threads alone.
 
 <ComponentPreview
   name="activityFeedComments"
   file="components/preview/activity-feed.tsx"
 />
 
-### Activity only
+### Changes only
 
-The filter's Activity option: the events alone.
+The All menu's Changes: the events alone.
 
 <ComponentPreview
   name="activityFeedActivity"
@@ -256,8 +269,7 @@ The filter's Activity option: the events alone.
 
 ### Header actions
 
-`actions` puts extra controls in the header — a Summarize button, a menu — before the filter
-menu and the order toggle.
+`actions` puts extra controls in the header — a Summarize button, a menu — before the All menu.
 
 <ComponentPreview
   name="activityFeedActions"
@@ -266,8 +278,8 @@ menu and the order toggle.
 
 ### Loading
 
-`ActivityFeedSkeleton` holds the feed's shape — event rows, a thread card and the composer — while
-it loads. Set `pending` on `ActivityFeed` instead while a new filter or order loads: the old items
+`ActivityFeedSkeleton` holds the rows' shape — the face and the name on one line, a line of words
+under it — while it loads. Set `pending` on `ActivityFeed` instead while a new filter or order loads: the old items
 stay, dimmed.
 
 <ComponentPreview
@@ -277,12 +289,35 @@ stay, dimmed.
 
 ### Empty
 
-A record with no history yet shows the header and the composer.
+`ActivityFeedEmpty` says "No activity yet" and what shows here; the box stays under it.
 
 <ComponentPreview
   name="activityFeedEmpty"
   file="components/preview/activity-feed.tsx"
 />
+
+### Couldn't load
+
+`ActivityFeedError` stands in the section where the rows would be: "Couldn't load activity" and Try
+again, announced once — not a toast over an empty section. `retrying` keeps Try again waiting while
+it loads again.
+
+<ComponentPreview
+  name="activityFeedError"
+  file="components/preview/activity-feed.tsx"
+/>
+
+### Logged entries, emails and recordings
+
+What a person logged or sent is their row, with its first line under the name:
+`ActivityTypeLine` (the kind's icon, "Call with Gaurav Chopra", then "Connected · 12 min" muted),
+then the note. An email adds `ActivityEmailPreview` (the subject in bold, its first lines muted);
+a call's transcript folds to `ActivityTranscript` ("› Transcript · 0:48"); a visit's photos are
+`CommentMedia max={3}`, the last tile saying "+2". A linked recording is a change line with
+`ActivityDecided` under it: what it decided, each moment's time a link. An agent's row says
+**Agent** beside its name and ends in `ActivityWorkSummary`, its one line of work. `ActivityFeedNotice`
+is the one line where the box would be for a reader who can view but not comment. See the deal in
+[Comments › Comments and changes in one stream](/docs/components/comments#comments-and-changes-in-one-stream).
 
 ## API Reference
 

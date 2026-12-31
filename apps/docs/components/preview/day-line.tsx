@@ -23,6 +23,19 @@ export function dayLine(): ReactNode {
   );
 }
 
+/** `rule`: a record's Activity names its days in the middle of a hairline. */
+export function dayLineRule(): ReactNode {
+  return (
+    <Wrapper className="items-start bg-background">
+      <div className="flex w-full max-w-180 flex-col gap-7">
+        <DayLine rule date={Date.now() - 2 * DAY} />
+        <DayLine rule date={Date.now() - DAY} />
+        <NewLine date={Date.now()} />
+      </div>
+    </Wrapper>
+  );
+}
+
 /** New since you left: on its own, and replacing the day line it lands on ("New · Today"). */
 export function dayLineNew(): ReactNode {
   return (

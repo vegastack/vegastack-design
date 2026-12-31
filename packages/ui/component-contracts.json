@@ -1855,6 +1855,105 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "ActivityDecided",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/activity-feed.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ActivityDecidedItem",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/activity-feed.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ActivityEmailPreview",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/activity-feed.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ActivityFeedEmpty",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/activity-feed.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ActivityFeedError",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/activity-feed.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ActivityFeedNotice",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/activity-feed.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ActivityTranscript",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/activity-feed.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ActivityTypeLine",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/activity-feed.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ActivityWorkSummary",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/activity-feed.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ActivityEventFold",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/activity-feed.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ActivityEventFoldProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/activity-feed.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -1921,9 +2020,11 @@
         "@vegastack/button",
         "@vegastack/person-avatar",
         "@vegastack/relative-time",
-        "@vegastack/select",
         "@vegastack/skeleton",
-        "@vegastack/person-hover-card"
+        "@vegastack/person-hover-card",
+        "@vegastack/day-line",
+        "@vegastack/dropdown-menu",
+        "@vegastack/empty"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -1950,6 +2051,10 @@
         "ActivityFeed": {
           "attributes": [
             {
+              "name": "data-icon",
+              "values": ["inline-end"]
+            },
+            {
               "name": "data-pending",
               "values": [""]
             },
@@ -1960,6 +2065,7 @@
                 "activity-feed-count",
                 "activity-feed-filter",
                 "activity-feed-header",
+                "activity-feed-menu",
                 "activity-feed-more",
                 "activity-feed-more-skeleton",
                 "activity-feed-order"
@@ -1979,6 +2085,10 @@
         },
         "ActivityFeedItem": {
           "attributes": [
+            {
+              "name": "data-continued",
+              "values": [""]
+            },
             {
               "name": "data-kind",
               "values": []
@@ -2011,13 +2121,21 @@
             },
             {
               "name": "data-slot",
-              "values": ["activity-event", "activity-event-icon"]
+              "values": [
+                "activity-event",
+                "activity-event-icon",
+                "activity-event-time"
+              ]
             }
           ],
           "cssVariables": []
         },
         "ActivityValue": {
           "attributes": [
+            {
+              "name": "data-intent",
+              "values": []
+            },
             {
               "name": "data-slot",
               "values": ["activity-value"]
@@ -2048,10 +2166,94 @@
               "values": [
                 "activity-change",
                 "activity-event-group",
-                "activity-event-group-toggle",
                 "activity-run-changes",
                 "activity-run-toggle"
               ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ActivityEventFold": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["activity-event-fold"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ActivityTypeLine": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["activity-type-line"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ActivityEmailPreview": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["activity-email-preview"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ActivityTranscript": {
+          "attributes": [
+            {
+              "name": "data-open",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["activity-transcript"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ActivityDecided": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["activity-decided"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ActivityWorkSummary": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["activity-work-summary"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ActivityFeedEmpty": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["activity-feed-empty"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ActivityFeedError": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["activity-feed-error", "activity-feed-retry"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ActivityFeedNotice": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["activity-feed-notice"]
             }
           ],
           "cssVariables": []
@@ -2083,10 +2285,6 @@
             {
               "name": "data-slot",
               "values": ["activity-feed-skeleton"]
-            },
-            {
-              "name": "data-surface",
-              "values": [""]
             }
           ],
           "cssVariables": []
@@ -13230,6 +13428,10 @@
         "DayLine": {
           "attributes": [
             {
+              "name": "data-rule",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": ["day-line"]
             },
@@ -19181,6 +19383,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "continuesThread",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/comments.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -19277,9 +19488,11 @@
         "@vegastack/tooltip",
         "@vegastack/use-media-query",
         "@vegastack/inline-chip",
-        "@vegastack/toggle-group",
         "@vegastack/item",
-        "@vegastack/composer"
+        "@vegastack/composer",
+        "@vegastack/activity-feed",
+        "@vegastack/composer-surface",
+        "@vegastack/day-line"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -19320,6 +19533,10 @@
               "values": [""]
             },
             {
+              "name": "data-continued",
+              "values": [""]
+            },
+            {
               "name": "data-deleted",
               "values": [""]
             },
@@ -19332,28 +19549,39 @@
               "values": [""]
             },
             {
+              "name": "data-send-state",
+              "values": []
+            },
+            {
               "name": "data-slot",
               "values": [
                 "comment-actions",
                 "comment-actions-content",
+                "comment-agent-label",
                 "comment-attachments",
                 "comment-avatar",
                 "comment-body",
                 "comment-card",
                 "comment-choices",
                 "comment-content",
+                "comment-continued-author",
+                "comment-deleted",
                 "comment-edit-actions",
                 "comment-edit-hint",
                 "comment-edited",
+                "comment-foot",
                 "comment-guest",
                 "comment-guest-body",
                 "comment-header",
                 "comment-item",
                 "comment-meta",
+                "comment-not-sent",
                 "comment-question",
                 "comment-replies",
                 "comment-reply",
                 "comment-resolve",
+                "comment-row-actions",
+                "comment-send-failed",
                 "comment-time-control"
               ]
             },
@@ -19375,8 +19603,16 @@
         "CommentMedia": {
           "attributes": [
             {
+              "name": "data-layout",
+              "values": ["tiles"]
+            },
+            {
               "name": "data-slot",
-              "values": ["comment-media", "comment-media-item"]
+              "values": [
+                "comment-media",
+                "comment-media-item",
+                "comment-media-more"
+              ]
             }
           ],
           "cssVariables": []
@@ -19444,6 +19680,7 @@
                 "comment-thread-comments",
                 "comment-thread-fold",
                 "comment-thread-header",
+                "comment-thread-open",
                 "comment-thread-owner",
                 "comment-thread-quote",
                 "comment-thread-replies",
@@ -19500,21 +19737,18 @@
               "values": []
             },
             {
+              "name": "data-order",
+              "values": []
+            },
+            {
               "name": "data-slot",
               "values": [
                 "comment-stream",
-                "comment-stream-change",
-                "comment-stream-empty"
+                "comment-stream-earlier",
+                "comment-stream-empty",
+                "comment-stream-list",
+                "comment-stream-under"
               ]
-            }
-          ],
-          "cssVariables": []
-        },
-        "CommentStreamSkeleton": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["comment-stream-skeleton"]
             }
           ],
           "cssVariables": []
