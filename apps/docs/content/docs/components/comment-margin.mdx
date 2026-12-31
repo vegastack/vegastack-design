@@ -74,7 +74,11 @@ On a media scrubber, anchor it to a moment: `side="top"` and `align="center"` op
 `anchorRect` may be a function read every time it positions (so it follows the page as it scrolls),
 `container` keeps it inside a fullscreen player, and `anchorElement` (the player) lets it follow the scroll containers around it. `onOpenChange` hands back Base UI's change
 details: call `details.cancel()` on an `outside-press` that landed on the scrubber, which chooses the
-stretch a comment is about rather than closing it. `label` names it ("Comment at 1:04").
+stretch a comment is about rather than closing it. `label` names it ("Comment at 1:04"). `arrow`
+adds a 14px caret on the side facing the anchor, pointing at the moment, in the popover's own
+surface; the space to the anchor grows to 12px for it. The
+[Media Dock's comment preview](/docs/components/media-dock#writing-a-comment) opens one over its
+dashed pin.
 
 <ComponentPreview
   name="commentMarginPopover"

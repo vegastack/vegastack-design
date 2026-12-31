@@ -2753,7 +2753,8 @@
  * `text-muted-foreground`. Its edge is `border-glass-edge` on the side that meets the page. Solid
  * under Reduce Transparency and Increase Contrast, where the browser has no blur, and in forced
  * colours. Never on a page, a card, a dialog or a menu; at desktop width only a
- * thread's jump button wears it (operator, chat polish, 22-12-2026).
+ * thread's jump button (operator, chat polish, 22-12-2026) and the recording player's docked bar
+ * (`MediaDock`, the approved Activity v3 design: "the docked player in glass") wear it.
  * ------------------------------------------------------------------------------------------- */
 @utility surface-chrome {
   background-color: var(--glass-solid);

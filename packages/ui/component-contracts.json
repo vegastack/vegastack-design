@@ -19089,7 +19089,11 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["comment-popover"]
+              "values": [
+                "comment-popover",
+                "comment-popover-arrow",
+                "comment-popover-body"
+              ]
             }
           ],
           "cssVariables": []
@@ -40323,12 +40327,17 @@
               "values": [""]
             },
             {
+              "name": "data-media-marker",
+              "values": [""]
+            },
+            {
               "name": "data-selecting",
               "values": [""]
             },
             {
               "name": "data-slot",
               "values": [
+                "media-player-comment-at",
                 "media-player-progress",
                 "media-player-range",
                 "media-player-range-select",

@@ -91,7 +91,9 @@ round buttons and capsules, menus and toasts. The phone app draws it with `AppGl
 web app draws it with `surface-chrome`: at phone width on the chat composer and, with
 `chrome-float` (the edge, the top light and the drop), the top bar's circle and capsule; at every width
 on a thread's jump button (`MessageScrollerButton`, `ThreadJumpToLatest`), which floats over whatever
-message is under it. A composer in a side panel under 24rem is glass too. Both read the same tokens
+message is under it; and on the recording player's docked bar (`MediaDock`, with `chrome-float`),
+which floats at the foot of its column over what scrolls under it (Activity v3, approved design).
+A composer in a side panel under 24rem is glass too. Both read the same tokens
 (`DesignGlass` in Dart):
 
 | Token              | Light                      | Dark                 |
@@ -130,6 +132,6 @@ With **Reduce Transparency** or **Increase Contrast** on, the fill is `glass-sol
 dropped. Where iOS draws its own Liquid Glass, that stays.
 
 <DoDont
-  do="Use surface-chrome for what floats over the page at phone width, and for a thread's jump button at every width, with glass-ink and glass-ink-muted."
+  do="Use surface-chrome for what floats over the page at phone width, and for a thread's jump button and the recording player's docked bar at every width, with glass-ink and glass-ink-muted."
   dont="Put surface-chrome on a page, a card, a dialog, a menu or any other desktop chrome."
 />

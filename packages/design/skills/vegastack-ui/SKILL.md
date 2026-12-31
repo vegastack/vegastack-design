@@ -91,7 +91,8 @@ overriding it in the app.
 - `HeroSurface` is the one coloured ground, at most one per screen and never under dense text. A main
   page takes it through `PageHeader ground`; which page takes which is in vegastack-pages.
 - Glass is only for floating chrome: `surface-glass` on desktop windows; `surface-chrome` (with
-  `text-glass-ink`) for what floats over a page at phone width and a thread's jump button.
+  `text-glass-ink`) for what floats over a page at phone width, a thread's jump button and the
+  recording player's docked bar (`MediaDock`).
   `ShellBottomBar` draws its own veil, so add no fill or line to it. Content fades under a floating
   header with `scroll-edge-t`.
 

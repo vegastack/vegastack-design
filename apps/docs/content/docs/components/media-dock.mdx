@@ -24,9 +24,11 @@ import { MediaDock } from "@/components/ui/media-dock";
 />;
 ```
 
-`MediaDock` is how a recording plays. Inline, it is one bar at the foot of the column: play, back
-and forward 10 seconds, the time, the waveform rail, the length and the speed. It is never a
-bordered card in the middle of a page. Space and K play or pause, J and L skip 10 seconds, ← and →
+`MediaDock` is how a recording plays. Inline, it is one bar in glass at the foot of the column:
+play, back and forward 10 seconds, the time, the waveform rail, the length and the speed. It is
+never a bordered card in the middle of a page. Narrower than 28rem (a phone) it stacks: the rail
+across the whole width with its pins above it, then the time, back, play and forward in the middle,
+and the length with the speed ("21:40 · 1.2×"). Space and K play or pause, J and L skip 10 seconds, ← and →
 on the rail move 5, M mutes, and C comments at the playhead where `onCommentAt` is given.
 
 <ComponentPreview name="mediaDock" file="components/preview/media-dock.tsx" />
@@ -70,15 +72,40 @@ only if it was. `defaultPlaybackRate` and `onPlaybackRateChange` keep the listen
 
 ### Comments on the waveform
 
-Avatars sit above the bars. Avatars closer than 24 px join into one stack with a count, so a long
-recording never crowds, and the stack lists them ("6 comments at 1:01 to 1:03", the first four, then "Show 2 more"). A
-marker with `pending` is the comment being written: a dashed avatar at its moment, over the other
-pins and never joined with them. A short recording keeps the player's size and its 5 px rhythm;
-only one with fewer levels than the rail has room for (a few seconds) spreads its bars over the
-width.
+A comment's faces sit in a bubble above the bars, with a short line down to its moment. Avatars
+closer than 24 px join into one stack with a count, so a long recording never crowds, and the stack
+lists them in a 360 px list ("6 comments at 1:01 to 1:03", the first four, then "Show 2 more"). A
+marker with `active` (its thread is open) wears the link ring. On a narrow dock with `onCommentAt`,
+a round comment button rides the playhead and calls it as C does. Over a pin it takes the pin's
+place and opens that moment (its thread, or a stack's list); while a thread or a list is open it
+steps aside. A
+short recording keeps the player's size and its 5 px rhythm; only one with fewer levels than the
+rail has room for (a few seconds) spreads its bars over the width.
 
 <ComponentPreview
   name="mediaDockComments"
+  file="components/preview/media-dock.tsx"
+/>
+
+### Writing a comment
+
+A marker with `pending` is the comment being written: a dashed pin at its moment, over the other
+pins and never joined with them. A pin it touches steps aside until it goes, so no count is ever
+half hidden. Open the composer over it in a `CommentPopover` with `arrow`, its caret pointing at the
+pin.
+
+<ComponentPreview
+  name="mediaDockWriting"
+  file="components/preview/media-dock.tsx"
+/>
+
+### Over the page
+
+The bar is glass: what scrolls under it shows through, softened. Under Reduce Transparency and
+Increase Contrast it is solid.
+
+<ComponentPreview
+  name="mediaDockOverContent"
   file="components/preview/media-dock.tsx"
 />
 
