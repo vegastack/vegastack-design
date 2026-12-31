@@ -538,7 +538,7 @@
       "meta": {
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
-        "version": "0.235.0"
+        "version": "0.237.0"
       }
     },
     {
@@ -572,7 +572,7 @@
       "meta": {
         "whenToUse": "A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads.",
         "whenNotToUse": "Comments alone (Comments), a cross-record notification list (Inbox).",
-        "version": "0.235.0"
+        "version": "0.237.0"
       }
     },
     {
@@ -18968,7 +18968,7 @@
       "meta": {
         "whenToUse": "The day and the New line between a thread's messages, inside a thread-rhythm list.",
         "whenNotToUse": "A sticky day band in a message scroller (ThreadDayDivider) or a section heading in a list.",
-        "version": "0.235.0"
+        "version": "0.237.0"
       }
     },
     {
