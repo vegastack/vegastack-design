@@ -1,4 +1,4 @@
-// @vegastack comment-margin@0.235.0 sha256-mX/q90DPUw4aGPq7gZhxzFJ9B9LgAjCfw+Jv81dHIo0=
+// @vegastack comment-margin@0.235.0 sha256-J8e3rE4h10yUHq2iuCBhDDGbga+i+7+W5tZ8g/W0XbI=
 
 "use client";
 
@@ -234,8 +234,14 @@ export interface CommentPopoverProps {
    * @default "default"
    */
   variant?: "default" | "panel";
-  /** The space between it and the anchor, in px. @default 6 */
+  /** The space between it and the anchor, in px. @default 6, or 12 with `arrow` */
   sideOffset?: number;
+  /**
+   * A 14px caret on the side facing the anchor, pointing at it, in the popover's own surface: for
+   * a moment on a media scrubber, where the popover stands over the pins (CMT-6 v3).
+   * @default false
+   */
+  arrow?: boolean;
   /** How it lines up with the anchor. @default "start" */
   align?: "start" | "center" | "end";
   /**
@@ -278,7 +284,8 @@ export function CommentPopover({
   side = "bottom",
   align = "start",
   variant = "default",
-  sideOffset = 6,
+  arrow = false,
+  sideOffset = arrow ? 12 : 6,
   container,
   label = "Comment",
   anchorElement,
@@ -334,6 +341,8 @@ export function CommentPopover({
               "rounded-card border border-popover-border surface-popup bg-popover text-popover-foreground shadow-md",
               variant === "panel" &&
                 "flex max-h-(--available-height) w-91 flex-col overflow-hidden rounded-bubble shadow-panel",
+              // The caret stands outside the popup's edge.
+              arrow && "overflow-visible",
               // One border, one fill, one shadow: the surface is the popup's, not the card's too.
               "[&_:is([data-slot=comment-thread],[data-slot=comment-thread-skeleton])]:border-0 [&_[data-slot=comment-thread]]:bg-transparent [&_[data-slot=comment-thread][data-active]]:shadow-none",
               // A composer alone: its box is its own border, and text entry's focus cue, so the
@@ -345,6 +354,22 @@ export function CommentPopover({
               className,
             )}
           >
+            {arrow ? (
+              <PopoverPrimitive.Arrow
+                data-slot="comment-popover-arrow"
+                className={cn(
+                  // A square turned 45°, its centre on the popup's edge: the outer half is the
+                  // caret, its two outer edges carrying on the popup's border. First in the popup,
+                  // so what the popup holds paints over its inner half.
+                  "pointer-events-none size-3.5 rotate-45 border-popover-border bg-popover",
+                  "data-[side=top]:-bottom-1.75 data-[side=top]:border-r data-[side=top]:border-b",
+                  "data-[side=bottom]:-top-1.75 data-[side=bottom]:border-t data-[side=bottom]:border-l",
+                  // Beside the words: the side the anchor is on, mirrored in RTL.
+                  "ltr:data-[side=inline-end]:-left-1.75 ltr:data-[side=inline-end]:border-b ltr:data-[side=inline-end]:border-l rtl:data-[side=inline-start]:-left-1.75 rtl:data-[side=inline-start]:border-b rtl:data-[side=inline-start]:border-l",
+                  "ltr:data-[side=inline-start]:-right-1.75 ltr:data-[side=inline-start]:border-t ltr:data-[side=inline-start]:border-r rtl:data-[side=inline-end]:-right-1.75 rtl:data-[side=inline-end]:border-t rtl:data-[side=inline-end]:border-r",
+                )}
+              />
+            ) : null}
             {contentRef.current}
           </PopoverPrimitive.Popup>
         </PopoverPrimitive.Positioner>

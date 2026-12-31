@@ -1,4 +1,4 @@
-// @vegastack media-dock@0.235.0 sha256-Ws/5lgBrIFNDnANU8zDn+6V4KDC7DR5asq9FQA4iZ1U=
+// @vegastack media-dock@0.235.0 sha256-qHmEHJdMHlLspmT3zIEKDFt/ygWaZJzENYfysiU3fL0=
 
 "use client";
 
@@ -151,10 +151,16 @@ export interface MediaDockMarker {
    */
   resolved?: boolean;
   /**
-   * A comment being written at this moment: a dashed avatar marks it (CMT-6).
+   * A comment being written at this moment: a dashed pin marks it, and a pin it touches steps
+   * aside until it goes (CMT-6).
    * @default false
    */
   pending?: boolean;
+  /**
+   * Its thread is open: its pin wears the link ring.
+   * @default false
+   */
+  active?: boolean;
 }
 
 /** A chapter: where it starts, in seconds of the media's own clock, and its title. */
@@ -466,9 +472,9 @@ export interface MediaDockProps extends Omit<
    */
   onTrimChange?: (trim: MediaDockRange) => void;
   /**
-   * Comment at a moment: C at the playhead, and "+ Comment" in the rail's hover card. Called with
-   * the seconds and that spot's box (viewport coordinates) to anchor the composer to; the floating
-   * capsule passes no box.
+   * Comment at a moment: C at the playhead, "+ Comment" in the rail's hover card, and on a narrow
+   * dock (under 28rem) a comment button riding the playhead. Called with the seconds and that
+   * spot's box (viewport coordinates) to anchor the composer to; the floating capsule passes no box.
    * @default undefined
    */
   onCommentAt?: (seconds: number, anchor?: DOMRect) => void;
@@ -579,36 +585,36 @@ export function MediaDock(props: MediaDockProps) {
 }
 
 /*
- * The bar. One row wherever it holds the rail and everything beside it, a phone's width too; narrower,
- * the rail takes the row beside play, and under it stand the time ("0:42 / 1:30") and the buttons.
+ * The bar, in glass (`surface-chrome`, the approved docked player: Activity CMT-6 v3), floating at
+ * the foot of its column over what scrolls under it. From 28rem it is one row: play, back and
+ * forward, the time, the rail, the length, the chapters and the speed. Narrower (a phone) it stacks
+ * as drawn ("Audio only"): the rail across the whole width with its pins above it, then one row
+ * with the time at the start, back, play and forward in the middle, and "21:40 · 1.2×" at the end.
  */
 const BAR =
-  "min-h-14 flex-wrap gap-x-2 rounded-card bg-background p-2 shadow-composer";
-const WRAPPED = {
-  /** From 320px one row holds it all: play, the time, the rail, the length and the speed. */
-  plain: {
-    bar: "@xs/media-dock:flex-nowrap @xs/media-dock:py-0",
-    /** The row beside play: the bar less play's 40px and the gap. */
-    rail: "basis-[calc(100%-var(--spacing)*12)] @xs/media-dock:basis-0",
-    /** Under the rail, on its edge; under play where that leaves the buttons no room. */
-    time: "order-1 ms-2 @3xs/media-dock:ms-12 @xs/media-dock:order-none @xs/media-dock:ms-0",
-    length:
-      "order-1 -ms-1 me-auto before:me-1 before:content-['/'] @xs/media-dock:order-none @xs/media-dock:ms-0 @xs/media-dock:me-0 @xs/media-dock:before:content-none",
-    /** Follows the time on the second row. */
-    end: "order-1 @xs/media-dock:order-none",
-    /** With pins, room above the rail for them and their lines down to it (CMT-6). */
-    pinned: "pt-9 @xs/media-dock:pt-9 @xs/media-dock:pb-2.5",
-  },
-  /** With its volume the row needs 448px. */
-  volume: {
-    bar: "@md/media-dock:flex-nowrap @md/media-dock:py-0",
-    rail: "basis-[calc(100%-var(--spacing)*12)] @md/media-dock:basis-0",
-    time: "order-1 ms-2 @3xs/media-dock:ms-12 @md/media-dock:order-none @md/media-dock:ms-0",
-    length:
-      "order-1 -ms-1 me-auto before:me-1 before:content-['/'] @md/media-dock:order-none @md/media-dock:ms-0 @md/media-dock:me-0 @md/media-dock:before:content-none",
-    end: "order-1 @md/media-dock:order-none",
-    pinned: "pt-9 @md/media-dock:pt-9 @md/media-dock:pb-2.5",
-  },
+  "min-h-14 flex-wrap gap-x-2 rounded-card surface-chrome chrome-float";
+const DOCK = {
+  bar: "gap-y-2.5 px-4 pt-2.5 pb-3 @md/media-dock:flex-nowrap @md/media-dock:px-2 @md/media-dock:py-0",
+  /** Narrow: the first row, the whole width. */
+  rail: "order-first basis-full @md/media-dock:order-none @md/media-dock:basis-0",
+  /** Narrow: the start of the row under the rail, as wide as its end so play sits in the middle. */
+  time: "order-1 flex-1 basis-0 @md/media-dock:flex-none @md/media-dock:basis-auto @md/media-dock:order-none",
+  back: "order-2 @md/media-dock:order-none",
+  play: "order-3 @md/media-dock:order-none",
+  forward: "order-4 @md/media-dock:order-none",
+  /** Narrow: the end of that row ("21:40 · 1.2×", then the rest); wide, its items join the bar. */
+  end: "order-5 flex flex-1 basis-0 items-center justify-end gap-x-1 @md/media-dock:contents",
+  /** Narrow, the length and the speed read as one: "21:40 · 1.2×". */
+  length:
+    "@max-md/media-dock:after:ms-1 @max-md/media-dock:after:content-['·']",
+  speed:
+    "@max-md/media-dock:h-6 @max-md/media-dock:px-0.5 @max-md/media-dock:text-xs @max-md/media-dock:font-normal @max-md/media-dock:text-glass-ink-muted",
+  /** Narrow, after "21:40 · 1.2×". */
+  after: "@max-md/media-dock:order-last",
+  /** With pins, room above the rail for them and their lines down to it (CMT-6). */
+  pinned: "pt-10 @md/media-dock:pt-9 @md/media-dock:pb-2.5",
+  /** Narrow, with the comment button riding the playhead: room for it and its line. */
+  commenting: "pt-12",
 } as const;
 
 const MEDIA_EVENTS = [
@@ -1030,6 +1036,7 @@ function InlineDock({
         text: marker.text,
         resolved: marker.resolved,
         pending: marker.pending,
+        active: marker.active,
       };
       own.set(pin, marker);
       rail.push({
@@ -1083,7 +1090,9 @@ function InlineDock({
     "aria-label": name,
   } as const;
 
-  const place = volume ? WRAPPED.volume : WRAPPED.plain;
+  const place = timeline ? null : DOCK;
+  // Narrow, play is 44px with an 18px glyph between back and forward; 40px with 16 in the row.
+  const glyph = timeline ? "size-4" : "size-4.5 @md/media-dock:size-4";
   const playButton = (
     <Button
       data-slot="media-dock-play"
@@ -1093,30 +1102,37 @@ function InlineDock({
       aria-busy={loading || undefined}
       className={cn(
         "rounded-full bg-foreground text-background hover:bg-foreground/90 focus-visible:bg-foreground/80 active:not-data-disabled:bg-foreground/90",
-        !timeline && "size-10",
+        place && ["size-11 @md/media-dock:size-10", place.play],
       )}
       onClick={toggle}
     >
       {loading ? (
         <Spinner
-          className="size-4"
+          className={glyph}
           aria-hidden
           role={undefined}
           aria-label={undefined}
         />
       ) : playing ? (
-        <Pause className="size-4 fill-current" />
+        <Pause className={cn(glyph, "fill-current")} />
       ) : (
-        <Play className="size-4 translate-x-px fill-current rtl:-translate-x-px rtl:-scale-x-100" />
+        <Play
+          className={cn(
+            glyph,
+            "translate-x-px fill-current rtl:-translate-x-px rtl:-scale-x-100",
+          )}
+        />
       )}
     </Button>
   );
 
+  // On the glass bar secondary text is the glass's own muted ink, held to 4.5:1 over anything.
   const readout = (seconds: number, slot: string, className?: string) => (
     <span
       data-slot={slot}
       className={cn(
-        "shrink-0 text-xs text-muted-foreground tabular-nums",
+        "shrink-0 text-xs tabular-nums",
+        timeline ? "text-muted-foreground" : "text-glass-ink-muted",
         className,
       )}
     >
@@ -1191,27 +1207,30 @@ function InlineDock({
         data-slot="media-dock-bar"
         className={cn(
           "flex min-w-0 items-center",
-          timeline
-            ? "gap-3"
-            : [BAR, place.bar, pins.rail.length > 0 && place.pinned],
+          place
+            ? [
+                BAR,
+                place.bar,
+                pins.rail.length > 0 && place.pinned,
+                onCommentAt && place.commenting,
+              ]
+            : "gap-3",
         )}
       >
         {playButton}
-        {timeline ? null : (
-          // A narrow bar gives their room to the rail, as the phone's capsule does.
-          <div
-            data-slot="media-dock-skips"
-            className="hidden shrink-0 items-center gap-2 @md/media-dock:flex"
-          >
+        {place ? (
+          // Their own items in the bar's row (`contents`), so narrow they stand either side of play.
+          <div data-slot="media-dock-skips" className="contents">
             <Button
               data-slot="media-dock-back"
               variant="ghost"
               size="icon-sm"
               aria-label={`Back ${skipSeconds} seconds`}
               aria-keyshortcuts="J"
+              className={place.back}
               onClick={() => shortcuts.skipBy(-skipSeconds)}
             >
-              <RotateCcw />
+              <RotateCcw className="size-4 @max-md/media-dock:size-4.5" />
             </Button>
             <Button
               data-slot="media-dock-forward"
@@ -1219,14 +1238,15 @@ function InlineDock({
               size="icon-sm"
               aria-label={`Forward ${skipSeconds} seconds`}
               aria-keyshortcuts="L"
+              className={place.forward}
               onClick={() => shortcuts.skipBy(skipSeconds)}
             >
-              <RotateCw />
+              <RotateCw className="size-4 @max-md/media-dock:size-4.5" />
             </Button>
           </div>
-        )}
-        {readout(shown, "media-dock-time", timeline ? undefined : place.time)}
-        <div className={cn("min-w-0 flex-1", !timeline && place.rail)}>
+        ) : null}
+        {readout(shown, "media-dock-time", place?.time)}
+        <div className={cn("min-w-0 flex-1", place?.rail)}>
           {timeline ? (
             <React.Suspense
               fallback={<div className="flex h-11 items-center">{rail}</div>}
@@ -1254,6 +1274,7 @@ function InlineDock({
               timeline={clock}
               formatTime={formatTime}
               onSeek={seekShown}
+              playhead={shown}
               onMarkerSelect={(pin, anchor) => {
                 const marker = pins.own.get(pin);
                 if (marker) onMarkerSelect?.(marker, anchor);
@@ -1283,104 +1304,102 @@ function InlineDock({
             </MediaSeekRail>
           )}
         </div>
-        {readout(
-          length,
-          "media-dock-duration",
-          timeline ? undefined : place.length,
-        )}
-        {railChapters && chapter && !timeline ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  data-slot="media-dock-chapters"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={`Chapters, now ${chapter.title}`}
-                  className={place.end}
+        <div data-slot="media-dock-end" className={place?.end ?? "contents"}>
+          {readout(length, "media-dock-duration", place?.length)}
+          {railChapters && chapter && !timeline ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    data-slot="media-dock-chapters"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={`Chapters, now ${chapter.title}`}
+                    className={place?.after}
+                  >
+                    <ListVideo />
+                  </Button>
+                }
+              />
+              <DropdownMenuContent
+                align="end"
+                side="top"
+                className="max-w-80 min-w-56"
+              >
+                <DropdownMenuRadioGroup
+                  value={String(chapterIndex)}
+                  onValueChange={(value: string) => {
+                    const next = railChapters[Number(value)];
+                    if (next) seek(next.media);
+                  }}
                 >
-                  <ListVideo />
-                </Button>
-              }
-            />
-            <DropdownMenuContent
-              align="end"
-              side="top"
-              className="max-w-80 min-w-56"
-            >
-              <DropdownMenuRadioGroup
-                value={String(chapterIndex)}
-                onValueChange={(value: string) => {
-                  const next = railChapters[Number(value)];
-                  if (next) seek(next.media);
+                  <DropdownMenuLabel>Chapters</DropdownMenuLabel>
+                  {railChapters.map((item, index) => (
+                    <DropdownMenuRadioItem key={index} value={String(index)}>
+                      <span className="min-w-0 flex-1 truncate">
+                        {item.title}
+                      </span>
+                      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                        {formatTime(item.start)}
+                      </span>
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : null}
+          {volume && !timeline ? (
+            <>
+              <Button
+                data-slot="media-dock-mute"
+                variant="ghost"
+                size="icon-sm"
+                aria-label={muted ? `Unmute ${name}` : `Mute ${name}`}
+                aria-pressed={muted}
+                aria-keyshortcuts="M"
+                className={place?.after}
+                onClick={() => {
+                  const element = media.current;
+                  if (element) setMediaMuted(element, !isMediaMuted(element));
                 }}
               >
-                <DropdownMenuLabel>Chapters</DropdownMenuLabel>
-                {railChapters.map((item, index) => (
-                  <DropdownMenuRadioItem key={index} value={String(index)}>
-                    <span className="min-w-0 flex-1 truncate">
-                      {item.title}
-                    </span>
-                    <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                      {formatTime(item.start)}
-                    </span>
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ) : null}
-        {volume && !timeline ? (
-          <>
+                {muted ? <VolumeX /> : <Volume2 />}
+              </Button>
+              <Slider
+                data-slot="media-dock-volume"
+                value={[Math.round((muted ? 0 : level) * 100)]}
+                min={0}
+                max={100}
+                step={1}
+                aria-label={`${name} volume`}
+                className={cn(
+                  "shrink-0 max-sm:hidden data-horizontal:w-20",
+                  place && "@max-md/media-dock:hidden",
+                )}
+                onValueChange={(value) => {
+                  const element = media.current;
+                  if (!element) return;
+                  const next = Array.isArray(value) ? value[0] : value;
+                  const normalized = clamp((next ?? 0) / 100, 0, 1);
+                  element.volume = normalized;
+                  setMediaMuted(element, normalized === 0);
+                }}
+              />
+            </>
+          ) : null}
+          {timeline ? null : (
             <Button
-              data-slot="media-dock-mute"
+              data-slot="media-dock-speed"
               variant="ghost"
-              size="icon-sm"
-              aria-label={muted ? `Unmute ${name}` : `Mute ${name}`}
-              aria-pressed={muted}
-              aria-keyshortcuts="M"
-              className={place.end}
-              onClick={() => {
-                const element = media.current;
-                if (element) setMediaMuted(element, !isMediaMuted(element));
-              }}
+              size="sm"
+              aria-label={`Playback speed ${formatPlaybackRate(rate)}`}
+              className={cn("tabular-nums", place?.speed)}
+              onClick={nextRate}
             >
-              {muted ? <VolumeX /> : <Volume2 />}
+              {formatPlaybackRate(rate)}
             </Button>
-            <Slider
-              data-slot="media-dock-volume"
-              value={[Math.round((muted ? 0 : level) * 100)]}
-              min={0}
-              max={100}
-              step={1}
-              aria-label={`${name} volume`}
-              className={cn(
-                "shrink-0 max-sm:hidden data-horizontal:w-20",
-                place.end,
-              )}
-              onValueChange={(value) => {
-                const element = media.current;
-                if (!element) return;
-                const next = Array.isArray(value) ? value[0] : value;
-                const normalized = clamp((next ?? 0) / 100, 0, 1);
-                element.volume = normalized;
-                setMediaMuted(element, normalized === 0);
-              }}
-            />
-          </>
-        ) : null}
-        {timeline ? null : (
-          <Button
-            data-slot="media-dock-speed"
-            variant="ghost"
-            size="sm"
-            aria-label={`Playback speed ${formatPlaybackRate(rate)}`}
-            className={cn("tabular-nums", place.end)}
-            onClick={nextRate}
-          >
-            {formatPlaybackRate(rate)}
-          </Button>
-        )}
+          )}
+        </div>
       </div>
       {failed ? (
         <div
@@ -1420,16 +1439,19 @@ export function MediaDockSkeleton({
       className={cn("@container/media-dock min-w-0", className)}
       {...props}
     >
-      <div className={cn("flex min-w-0 items-center", BAR, WRAPPED.plain.bar)}>
-        <span className="size-10 shrink-0 rounded-full bg-muted" />
+      <div className={cn("flex min-w-0 items-center", BAR, DOCK.bar)}>
         <span
           className={cn(
-            "h-7 min-w-0 flex-1 rounded-mark bg-muted",
-            WRAPPED.plain.rail,
+            "size-11 shrink-0 rounded-full bg-muted @md/media-dock:size-10",
+            DOCK.play,
           )}
         />
-        {/* The second row's room, on a narrow bar. */}
-        <span className="order-1 ms-12 h-7 w-16 @xs/media-dock:hidden" />
+        <span
+          className={cn("h-8 min-w-0 flex-1 rounded-mark bg-muted", DOCK.rail)}
+        />
+        {/* Narrow, the row under the rail: its sides either side of play. */}
+        <span className={cn(DOCK.time, "h-7 @md/media-dock:hidden")} />
+        <span className={cn(DOCK.end, "h-7 @md/media-dock:hidden")} />
       </div>
     </div>
   );

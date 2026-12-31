@@ -178,6 +178,63 @@ export function videoPlayerChapters(): ReactNode {
   );
 }
 
+const ASHA = { name: "Asha Rao", hue: "orange" as const };
+const MEERA = { name: "Meera Iyer", hue: "green" as const };
+const VIKRAM = { name: "Vikram Nair", hue: "purple" as const };
+const PRIYA = { name: "Priya Shah", hue: "red" as const };
+const COMMENT_MARKERS = [
+  {
+    at_ms: 12_000,
+    id: "vn",
+    label: "Vikram Nair: The soft ground",
+    author: VIKRAM,
+  },
+  {
+    at_ms: 30_000,
+    id: "ar",
+    label: "Asha Rao: The permit question",
+    author: ASHA,
+    people: [ASHA, MEERA],
+    count: 2,
+    active: true,
+  },
+  { at_ms: 62_000, id: "ps", label: "Priya Shah: Photos added", author: PRIYA },
+];
+
+/**
+ * Comments over video: dark bubbles of faces above the scrubber, the open thread's ringed; on a
+ * phone-sized frame the comment button rides the playhead. Below, a comment being written at 0:32:
+ * its white dashed pin takes the place of the stack it touches.
+ */
+export function videoPlayerComments(): ReactNode {
+  return (
+    <Wrapper>
+      <div className="flex w-full max-w-2xl flex-col gap-6">
+        <VideoPlayer
+          src={SAMPLE_VIDEO}
+          poster={POSTER}
+          label="North yard site meeting"
+          markers={COMMENT_MARKERS}
+          onCommentAt={() => {}}
+          defaultPlaybackRate={1.2}
+          controlsVisible
+        />
+        <VideoPlayer
+          src={SAMPLE_VIDEO}
+          poster={POSTER}
+          label="North yard site meeting, writing a comment"
+          markers={[
+            ...COMMENT_MARKERS,
+            { at_ms: 32_000, label: "Your comment at 0:32", pending: true },
+          ]}
+          defaultPlaybackRate={1.2}
+          controlsVisible
+        />
+      </div>
+    </Wrapper>
+  );
+}
+
 /**
  * Small players (320, 375, 400 and 448px) with every control on: the time shows elapsed alone
  * whenever "elapsed / length" would not fit (measured), the chapter list sits behind an icon below

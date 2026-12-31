@@ -19089,7 +19089,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["comment-popover"]
+              "values": ["comment-popover", "comment-popover-arrow"]
             }
           ],
           "cssVariables": []
@@ -40329,6 +40329,7 @@
             {
               "name": "data-slot",
               "values": [
+                "media-player-comment-at",
                 "media-player-progress",
                 "media-player-range",
                 "media-player-range-select",
