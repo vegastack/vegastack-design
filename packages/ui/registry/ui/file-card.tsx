@@ -1,4 +1,4 @@
-// @vegastack file-card@0.235.0 sha256-R4OZlMaAoYsCSfx+gyYqLvznMrqCBIf1pCsLGeVDP8E=
+// @vegastack file-card@0.235.0 sha256-qWDKJT2D0WbEKBxLo1VlARcVNKCVdjpKcwt62ij7chk=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -404,9 +404,7 @@ function FileCardTile({
   // A chip that opens the viewer draws no ⋯ (the viewer downloads); one that can't open keeps its
   // actions, so its file is never out of reach.
   const menu =
-    chip &&
-    (file !== undefined || onOpen !== undefined || href !== undefined) &&
-    preview !== false
+    chip && (file !== undefined || onOpen !== undefined || href !== undefined)
       ? []
       : actions;
   const card = (

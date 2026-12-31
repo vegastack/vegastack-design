@@ -18663,7 +18663,7 @@
         "whenToUse": "A record's or task's files as a list or grid of cards (put them in AttachmentGroup layout=\"cards\" or list): a thumbnail or type icon, name, size and who/when, a ⋯ menu, opening the viewer or linking to a download or page; upload for the files still uploading.",
         "whenNotToUse": "A square tile grid or a scrolling strip (compose Attachment with orientation=\"vertical\"), or a single inline chip in chat.",
         "version": "0.235.0",
-        "integrity": "sha256-R4OZlMaAoYsCSfx+gyYqLvznMrqCBIf1pCsLGeVDP8E="
+        "integrity": "sha256-qWDKJT2D0WbEKBxLo1VlARcVNKCVdjpKcwt62ij7chk="
       }
     },
     {

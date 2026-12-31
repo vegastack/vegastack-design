@@ -1147,7 +1147,7 @@ const SCOUT_AGENT = {
   forPerson: { name: "Vikram" },
 };
 
-/** A file as a row shows it under its words: the 44px chip in its type colour. */
+/** A file as a row shows it under its words: the 48px chip in its type colour. */
 function DealFile({
   name,
   meta,
@@ -1749,11 +1749,25 @@ const REPLIES: CommentData[] = [
 
 /** What each of the task's rows carries under its words, by its first comment's id. */
 const TASK_FILES: Record<string, ReactNode> = {
-  quote: <FileCard name="pendant-quote.pdf" meta="240 KB" />,
+  quote: (
+    <DealFile
+      name="pendant-quote.pdf"
+      meta="240 KB"
+      contentType="application/pdf"
+    />
+  ),
   "quote-v2": (
     <div className="flex flex-wrap gap-2">
-      <FileCard name="pendant-quote-v2.pdf" meta="260 KB" />
-      <FileCard name="fittings.xlsx" meta="38 KB" icon={FileSpreadsheet} />
+      <DealFile
+        name="pendant-quote-v2.pdf"
+        meta="260 KB"
+        contentType="application/pdf"
+      />
+      <DealFile
+        name="fittings.xlsx"
+        meta="38 KB"
+        contentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      />
     </div>
   ),
   photos: <CommentMedia items={VISIT_PHOTOS.slice(0, 4)} max={3} />,
