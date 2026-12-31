@@ -125,7 +125,8 @@ export function shapeTokens(): ReactNode {
 
 /**
  * The field chips of a composer's chip row (New task): a filled `value`, a `suggested` value with
- * its sparkle, a `placeholder` naming the empty field, and one whose picker is open.
+ * its sparkle, a `placeholder` naming the empty field, and one whose picker is open; then a row
+ * with `wrap`, its chips on two lines.
  */
 export function chipField(): ReactNode {
   return (
@@ -164,6 +165,44 @@ export function chipField(): ReactNode {
         >
           <MoreHorizontal aria-hidden />
           More
+        </Chip>
+      </ComposerChipRow>
+      {/* `wrap`: what a reading found, every chip in view on a narrow box. */}
+      <ComposerChipRow
+        wrap
+        aria-label="What was read"
+        className="w-full max-w-64"
+      >
+        <Chip
+          variant="value"
+          render={<button type="button" aria-haspopup="dialog" />}
+        >
+          Call
+        </Chip>
+        <Chip
+          variant="value"
+          render={<button type="button" aria-haspopup="dialog" />}
+        >
+          <UserRound aria-hidden />
+          Meera Shah
+        </Chip>
+        <Chip
+          variant="value"
+          render={<button type="button" aria-haspopup="dialog" />}
+        >
+          Connected
+        </Chip>
+        <Chip
+          variant="value"
+          render={<button type="button" aria-haspopup="dialog" />}
+        >
+          12 min
+        </Chip>
+        <Chip
+          variant="suggested"
+          render={<button type="button" aria-haspopup="dialog" />}
+        >
+          Stage: Quoted
         </Chip>
       </ComposerChipRow>
     </Wrapper>

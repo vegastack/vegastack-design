@@ -1,4 +1,4 @@
-// @vegastack chip@0.235.0 sha256-QJmaGhksRZ3PH2x76T8W8JKf3BV9nGBRlG6jHfLWUUE=
+// @vegastack chip@0.235.0 sha256-uLqNpJP9Ww6Ya/XNQpdYyPPDAAZJDyR3fBEBsVMrRqI=
 
 "use client";
 
@@ -308,12 +308,20 @@ export function ChipRemove({
 }
 
 /** Props accepted by `ComposerChipRow`. */
-export type ComposerChipRowProps = React.ComponentPropsWithRef<"div">;
+export type ComposerChipRowProps = React.ComponentPropsWithRef<"div"> & {
+  /**
+   * Chips that don't fit go on to a next line (6 apart across, 8 between lines) instead of
+   * scrolling sideways: for a row whose every chip must stay in view, such as what a reading
+   * found. @default false
+   */
+  wrap?: boolean;
+};
 
 /**
- * `ComposerChipRow` — the one line of field chips under a composer's title (New task: Place ·
- * Assignee · Due · More), 6 px apart. Chips never wrap: a row too long for its width scrolls
- * sideways under an edge fade. Name it (`aria-label`) when the chips are the form's fields.
+ * `ComposerChipRow` — the row of field chips under a composer's title (New task: Place ·
+ * Assignee · Due · More), 6 px apart, on one line unless `wrap`. A row too long for its width scrolls sideways under an edge
+ * fade; with `wrap` its chips go on to a next line instead, nothing hidden. Name it (`aria-label`)
+ * when the chips are the form's fields.
  *
  * @example
  * <ComposerChipRow aria-label="Task details">
@@ -321,15 +329,22 @@ export type ComposerChipRowProps = React.ComponentPropsWithRef<"div">;
  *   <Chip variant="placeholder" render={<PopoverTrigger />}>Due</Chip>
  * </ComposerChipRow>
  */
-export function ComposerChipRow({ className, ...props }: ComposerChipRowProps) {
+export function ComposerChipRow({
+  className,
+  wrap = false,
+  ...props
+}: ComposerChipRowProps) {
   return (
     <div
       role={
         props["aria-label"] || props["aria-labelledby"] ? "group" : undefined
       }
       data-slot="composer-chip-row"
+      data-wrap={wrap || undefined}
       className={cn(
-        "relative flex min-w-0 items-center gap-1.5 overflow-x-auto scrollbar-none scroll-fade-x",
+        wrap
+          ? "relative flex min-w-0 flex-wrap items-center gap-1.5 gap-y-2"
+          : "relative flex min-w-0 items-center gap-1.5 overflow-x-auto scrollbar-none scroll-fade-x",
         className,
       )}
       {...props}
