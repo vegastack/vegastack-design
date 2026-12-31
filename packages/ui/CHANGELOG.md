@@ -1,5 +1,57 @@
 # @vegastack/ui
 
+## 0.236.1
+
+### Patch Changes
+
+- [#1371](https://github.com/vegastack/vegastack-design/pull/1371) [`46ce69d`](https://github.com/vegastack/vegastack-design/commit/46ce69d13d318f6424101133e400f33aa61f0ff1) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 Record Layout: the side panel's toggle is the panel-top-open icon
+
+  - `RecordPanelToggle` shows the panel-top-open icon alone, the same on every record, filled while the panel shows; its name and tooltip stay "Show details" or "Hide details", the tooltip with ⌘. too, under the button and lined up with its right edge.
+  - The Record Layout page says a peek has no side panel, so no toggle.
+
+## 0.236.0
+
+### Minor Changes
+
+- [#1376](https://github.com/vegastack/vegastack-design/pull/1376) [`407f5f2`](https://github.com/vegastack/vegastack-design/commit/407f5f23ef6f7138ee4af6333d706bfd6058cdbe) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 Filters and lists: a chip's editor in the phone sheet, "Value required" in its field, Layout in View options
+
+  - `FilterChip`: at phone width (the toolbar's phone form, else the window's) a chip's editor opens in the toolbar's bottom sheet (`ListToolbarPopover`), as Filter and Save view do, not in a popover. The sheet follows the sheet rule: × at the start, the field's name as its title (`editorHead`'s label, or the new `editorTitle`), and Clear and the green ✓ at the head's end. Clear closes the sheet and then takes that one filter away (`onRemove`), the focus going on to the next chip's × (the toolbar's Filter tool after the last); ✓ closes it and hands the focus back to the chip. A Filter sheet's Clear-all never shows there. Wide screens keep the popover beside the chip. New `clearLabel` and `doneLabel`; `FilterRow` passes its `clear` and new `sort` and `done` labels.
+  - `FilterPageHead` in a phone sheet draws only is / is not, at the top of the page: the sheet's title already names the field.
+  - `FilterBuilder`: "Value required" stands in the empty value field itself, in place of "Choose a value", in the error colour inside the red outline; no line under the row, so nothing moves when it comes or goes (adding, filling, clearing, leaving, another operator). A copy stays tied to the field by `aria-describedby`. On a phone the condition's Value row reads it in the same colour, and going back from the Value page with nothing chosen counts as leaving the value. Value editors get a new `valueRequired` prop with the words; the built-in ones show it in place of their placeholder, and `Select search` marks its empty words `data-placeholder` like its trigger.
+  - `FilterChip`: never wider than its row, so a long value ends in "…" inside the chip and the × always shows, on a phone's sliding row too. Open, a chip in the row takes the selected layer an open Button takes. The editor's open state is one for the sheet and the popover, so turning the screen never reopens it, and a Clear still closing when the screen turns takes the filter away then.
+  - `DataList`: `views` with `onViewChange` put a Layout choice into a `ListToolbar`'s View options (its `DisplayMenu`, mounted when there is none), beside Row height, instead of a Layout tool on the row. The API is unchanged; a toolbar that sets its own `layout` keeps it, and a `display` of the host's own that isn't a `DisplayMenu` keeps the Layout tool.
+  - `ListToolbarPopover`: new `onOpenChangeComplete`, called once it has finished opening or closing.
+  - `DataGrid`: a sorted column too narrow for its type icon shows its arrow in the icon's place, before the name, and the menu chevron after the name gives way as in an unsorted column, so a short name ("Amount" at 106px) stays whole. End-aligned headers are unchanged.
+  - `Drawer`: on a phone a wide header action's room (Clear and the ✓, say) is mirrored at the start, so the title stays centred on the sheet and wraps up to three lines instead of moving over; it moves over only when that would leave the title under 80px.
+  - `SearchableSelect` marks its empty words `data-placeholder`, like its trigger, so a filter's red "Value required" reaches them in an option picker too. On a phone each filter chip is narrower than its sliding row by the row's two soft edges, and an opened chip slides to the row's middle, clear of them.
+
+## 0.235.1
+
+### Patch Changes
+
+- [#1377](https://github.com/vegastack/vegastack-design/pull/1377) [`b9e94f4`](https://github.com/vegastack/vegastack-design/commit/b9e94f42a8d3e8986d109189c2323dd5c2e53fd7) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Drawer: a sheet closed in the same frame its page changed height now finishes closing
+
+  - A closing drawer's height no longer animates. Base UI pins a closing drawer to the last height it measured. A sheet closed in the same frame its page grew or shrank (Done pressed right after Clear on a phone's sort page) animated to that stale height while Base UI measured the animation and pinned it back, frame after frame. Under reduced motion it stayed on screen for seconds, flickering between the two heights, and the keys never went back to the trigger.
+
+## 0.235.0
+
+### Minor Changes
+
+- [#1374](https://github.com/vegastack/vegastack-design/pull/1374) [`dcaf25f`](https://github.com/vegastack/vegastack-design/commit/dcaf25f13821e9749f2288afd0799ad4f7c46090) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 Signed Out Frame: one large serif line, a passing light and a stroke
+
+  - `SignedOutFrame` takes `line`, a `SignedOutLine`: one sentence in the display serif saying what the page is for, beside the form on a wide screen and above it on a phone. Every 9 seconds a band of light in the three hero colours passes through its words in 2.6 seconds; one thin stroke of the same colours sits under it, its glow breathing on the same beat. The light rests while the tab is hidden and under reduced motion; a new line fades in as the one before fades out.
+  - `SignedOutLine` `status`: the moment after sign-in. The line greets, the stroke runs across, and the status ("Opening your workspace.") stands under it with a thin line that fills. The greeting carries no light.
+  - With `line`, dark mode lays the page on a very faint aurora. The fields stay solid, an empty field's edge reads at 3:1 on the page in both themes, a focused field takes the soft focus tint, and a refused field keeps its red edge without it. Fields and the form's action are 40px beside the line, 50 and 52 under it. Such a page gives back the scrollbar's gutter, so the aurora reaches the window's edge.
+  - `moment` and `SignedOutMoment` (a drawing on a ground beside the panel) are deprecated and go once no page uses them.
+  - One Time Code Input: six boxes standing apart, three and three with a wider gap between, digits at 24px, across the field's width; a refused code gives them a small shake (none under reduced motion).
+  - Tokens: `text-display-statement` (84/82 serif on web, 38/39 on the phone), `light-pass-period` (9s) and `light-pass` (2.6s), and the `motion-light-pass`, `motion-glow-breathe`, `motion-fill`, `motion-fade-out` and `signed-out-fields` utilities.
+
+### Patch Changes
+
+- Updated dependencies [[`dcaf25f`](https://github.com/vegastack/vegastack-design/commit/dcaf25f13821e9749f2288afd0799ad4f7c46090)]:
+  - @vegastack/design-tokens@0.64.0
+  - @vegastack/design@0.64.0
+
 ## 0.234.0
 
 ### Minor Changes

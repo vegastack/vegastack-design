@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu@0.234.0 sha256-/Yl9LCZP/HawALZROvSKgZ07He6OQQNWyamE2jEbNPg=
+// @vegastack dropdown-menu@0.235.0 sha256-tkrWmxzKiU37pKUxzb5CQ5b75QP0WEfSs6N/v6OOP5w=
 
 "use client";
 

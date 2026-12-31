@@ -411,6 +411,7 @@
   }
   :is(
     [class*="motion-enter-up"],
+    [class*="motion-fade-out"],
     [class*="motion-swap"],
     [class*="motion-stagger"] > *
   ) {

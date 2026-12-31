@@ -201,11 +201,19 @@ unset facet; on, the row's set chip with a ✓. It counts as set while on.
 
 The "Label: value" pill `FilterRow` draws for each of its `chips` — the
 [`Chip`](/docs/components/chip) primitive in the row's chip shape. Give it an `editor` and its
-label and value become a button (`filter-chip-trigger`) that opens the editor in a popover, and
-Escape closes it and returns focus to the chip. Inside a `FilterRow` (one of its `chips`, or in
-`facets`) the chip has no ×: its `onRemove` becomes the Clear option ("Clear Meeting") at the foot
-of that popover. Standalone (a read-only summary), `onRemove` still draws the × as its own 24px
-target. `unset` draws a pinned facet with no value yet as a dashed `+ Label` offer.
+label and value become a button (`filter-chip-trigger`) that opens the editor in a popover beside
+it, and Escape closes it and returns focus to the chip. At phone width (the toolbar's phone form)
+it opens in the toolbar's bottom sheet instead, as Filter and Save view do: the sheet is titled by
+the field (`editorHead`'s label, or `editorTitle`). The is / is not choice is at the top of the
+sheet, and its head ends in Clear, which takes that one filter away and closes the sheet, and the green ✓,
+which closes it; the focus goes into the sheet and back to the chip. `onRemove` draws the × as its
+own 24px target, and a chip is never wider than its row: a long value ends in "…" inside the chip,
+so the × always shows. Open, the chip takes the selected layer, as an open Button does. `unset` draws a pinned facet with no value yet as a dashed `+ Label` offer.
+
+<ComponentPreview
+  name="filterRowChipEditor"
+  file="components/preview/filter-row.tsx"
+/>
 
 <ApiTable
   path="../../packages/ui/registry/ui/filter-row.tsx"

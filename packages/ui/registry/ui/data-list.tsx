@@ -1,4 +1,4 @@
-// @vegastack data-list@0.234.0 sha256-t7pQefPckzmM4u+FQfdW3N1+S6SZyuFps1jXbW1h0sA=
+// @vegastack data-list@0.236.0 sha256-iWUXOdFoVkWvCIlicQjBuHQSfnVWJLysY7oKdo6s5Bk=
 
 "use client";
 
@@ -696,7 +696,7 @@ export interface DataListProps<T> extends Omit<
    */
   getRowLabel?: (row: T) => string;
   /**
-   * Slot rendered above the table — a `ListToolbar` (it then takes the Layout tool and Row
+   * Slot rendered above the table — a `ListToolbar` (its View options then take Layout and Row
    * height from `onViewChange` and `onDensityChange`), or any toolbar of the host's own.
    * Renders nothing when omitted (per the G7 split, the search/filter *logic* lives in the host;
    * this is just the mount point).
@@ -910,13 +910,16 @@ export interface DataListProps<T> extends Omit<
    */
   defaultView?: DataListView;
   /**
-   * Called with the view the user picks. Setting it gives a `ListToolbar` toolbar its Layout tool
-   * (unless the host set `layout`), and the chosen view is remembered for the browser session.
+   * Called with the view the user picks. Setting it puts a Layout choice into a `ListToolbar`
+   * toolbar's View options (its `DisplayMenu`, mounting one when there is none), as Row height is,
+   * unless the host set the toolbar's `layout`; a `display` of the host's own that isn't a
+   * `DisplayMenu` keeps the toolbar's Layout tool instead. The chosen view is remembered for the
+   * browser session.
    * @default undefined
    */
   onViewChange?: (view: DataListView) => void;
   /**
-   * The views the Layout tool offers, in order.
+   * The views View options' Layout offers, in order.
    * @default ["grid", "list"]
    */
   views?: readonly DataListView[];
@@ -4586,8 +4589,10 @@ export function DataList<T>({
       />
     );
 
-  // A ListToolbar takes the views as its Layout tool and the density as Display's Row height,
-  // unless the host already set them. Any other toolbar renders as it is.
+  // A ListToolbar takes the views as View options' Layout (as the density is its Row height), not
+  // as a tool of their own, unless the host already set them. A display of the host's own that
+  // isn't a `DisplayMenu` can't hold them: the views then stay the toolbar's Layout tool. Any other
+  // toolbar renders as it is.
   const listToolbar =
     React.isValidElement<ListToolbarProps>(toolbar) &&
     toolbar.type === ListToolbar
@@ -4608,31 +4613,47 @@ export function DataList<T>({
           },
         }
       : undefined;
+  const viewLayout =
+    onViewChange && listToolbar?.props.layout == null && views.length > 1
+      ? {
+          value: activeView,
+          options: views,
+          // View options offer only `views`, so a pick is always a DataListView.
+          onValueChange: (next: ListToolbarLayoutValue) =>
+            changeView(next as DataListView),
+        }
+      : undefined;
+  const hostDisplay = listToolbar?.props.display;
+  const displayMenu =
+    React.isValidElement<DisplayMenuProps>(hostDisplay) &&
+    hostDisplay.type === DisplayMenu
+      ? hostDisplay
+      : null;
+  /** Layout goes into View options wherever there is one to hold it (or none at all yet). */
+  const layoutInDisplay =
+    viewLayout != null && (hostDisplay == null || displayMenu != null);
   const injectDisplay = (display: React.ReactNode): React.ReactNode => {
-    if (rowHeight == null) return display;
-    if (display == null) return <DisplayMenu rowHeight={rowHeight} />;
-    if (
-      React.isValidElement<DisplayMenuProps>(display) &&
-      display.type === DisplayMenu &&
-      display.props.rowHeight == null
-    )
-      return React.cloneElement(display, { rowHeight });
+    const layout =
+      layoutInDisplay && displayMenu?.props.layout == null
+        ? viewLayout
+        : undefined;
+    const height = displayMenu?.props.rowHeight == null ? rowHeight : undefined;
+    if (layout == null && height == null) return display;
+    if (display == null)
+      return <DisplayMenu layout={layout} rowHeight={height} />;
+    if (displayMenu)
+      return React.cloneElement(displayMenu, {
+        ...(layout ? { layout } : {}),
+        ...(height ? { rowHeight: height } : {}),
+      });
     return display;
   };
   const toolbarWithLayout = listToolbar
     ? React.cloneElement(listToolbar, {
         layout:
           listToolbar.props.layout ??
-          (onViewChange
-            ? {
-                value: activeView,
-                options: views,
-                // The toolbar offers only `views`, so a pick is always a DataListView.
-                onValueChange: (next: ListToolbarLayoutValue) =>
-                  changeView(next as DataListView),
-              }
-            : undefined),
-        display: injectDisplay(listToolbar.props.display),
+          (viewLayout != null && !layoutInDisplay ? viewLayout : undefined),
+        display: injectDisplay(hostDisplay),
       })
     : null;
   const toolbarNode = toolbarWithLayout ?? toolbar;

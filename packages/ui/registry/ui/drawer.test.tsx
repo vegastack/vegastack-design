@@ -7,6 +7,7 @@ import "../../test/stacking.css";
 import { Button } from "./button";
 import {
   Drawer,
+  DrawerAction,
   DrawerBody,
   DrawerClose,
   DrawerContent,
@@ -671,6 +672,42 @@ test("OVL-33: on a phone the × starts the header on its circle, the title is ce
   expect(save.width).toBe(notNow.width);
   expect(save.width).toBeGreaterThan(sheet.width - 40);
   expect(save.bottom).toBeLessThanOrEqual(sheet.bottom);
+});
+
+test("OVL-33: on a phone a wide head action's room is mirrored: the title stays centred on the sheet and wraps", async () => {
+  await page.viewport(390, 844);
+  onTestFinished(() => page.viewport(414, 896));
+  const screen = await render(
+    <Drawer swipeDirection="right">
+      <DrawerTrigger>Open Drawer</DrawerTrigger>
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>Type of visit for the site</DrawerTitle>
+          <DrawerAction>
+            <Button variant="ghost">Reset all</Button>
+          </DrawerAction>
+        </DrawerHeader>
+        <DrawerBody>
+          <input aria-label="Title" />
+        </DrawerBody>
+      </DrawerContent>
+    </Drawer>,
+  );
+  await openDrawer(screen);
+  await expect.poll(() => popup()!.getAnimations().length).toBe(0);
+  const sheet = boxOf('[data-slot="drawer-popup"]');
+  const close = boxOf('[data-slot="drawer-dismiss"]');
+  const action = boxOf('[data-slot="drawer-action"]');
+  await expect
+    .poll(() => middle(boxOf('[data-slot="drawer-title"]')))
+    .toBeCloseTo(middle(sheet), 0);
+  const title = boxOf('[data-slot="drawer-title"]');
+  expect(close.right).toBeLessThanOrEqual(title.left);
+  expect(title.right).toBeLessThanOrEqual(action.left);
+  // Wrapped, not moved over: more than one line, no more than three.
+  const line = parseFloat(getComputedStyle(bySlot("drawer-title")!).lineHeight);
+  expect(title.height).toBeGreaterThan(line * 1.5);
+  expect(title.height).toBeLessThanOrEqual(line * 3 + 1);
 });
 
 test("OVL-33: on a phone a footer Save gives way to the header's ✓, which saves as it would", async () => {

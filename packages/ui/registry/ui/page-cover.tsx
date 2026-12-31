@@ -1,4 +1,4 @@
-// @vegastack page-cover@0.234.0 sha256-SSwhuegDcUl508JSmqPqTC4rDXAWjPgE720Oi/TNRoE=
+// @vegastack page-cover@0.235.0 sha256-YfqUxZkrfwJwIfHRq2PfCIYBN79WjEbpL3tBA/Z7i5w=
 
 "use client";
 
