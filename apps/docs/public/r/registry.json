@@ -662,8 +662,8 @@
       "meta": {
         "whenToUse": "Inline comment threads beside a document (TextEdit annotations + onAnnotationsLayout) on wide screens; the popover below the margin breakpoint.",
         "whenNotToUse": "A plain comments section under a record (CommentList), or touch-sized screens (a bottom Drawer).",
-        "version": "0.235.0",
-        "integrity": "sha256-m6X47Wxt+V2JAjeJV7gMt9u4ulsJAVirHPSW/2+q+xY="
+        "version": "0.240.0",
+        "integrity": "sha256-h1ygnfAdWZXvtQEbvNMWMMkyVNZFlEcPKjQC/whqL0o="
       }
     },
     {
@@ -1251,8 +1251,8 @@
       "meta": {
         "whenToUse": "Playing a recording: the bar at the foot of a recording page or a file stage (inline, with a signed or lazy src, stored peaks, chapters and comment pins, or bound to a video playing in its own frame), the floating capsule that keeps the global recording playing across routes (variant=\"floating\" under AudioPlayerProvider), or a clip editor (MediaDockTimeline from media-dock-timeline: range, trim, splits, speeds, words). MediaDockControls is the full transport for a video frame.",
         "whenNotToUse": "Recording audio, playlists, or a bar of bulk actions over a selection (ActionBar).",
-        "version": "0.235.0",
-        "integrity": "sha256-3dsd3nS9BPMLyW7FwFVvKtF6OBmntOdcH+qQOayCw5I="
+        "version": "0.240.0",
+        "integrity": "sha256-cKmxMcLrTAJdz4ahgonYM4ySsv3AxAcrAE0Beyy7ukM="
       }
     },
     {
@@ -18386,8 +18386,8 @@
       "meta": {
         "whenToUse": "You are building a player around your own <audio>/<video> element and want the VegaStack transport, chrome and keyboard map.",
         "whenNotToUse": "A ready-made player — reach for Audio Player or Video Player, which compose this.",
-        "version": "0.235.0",
-        "integrity": "sha256-ukQdVQSr4oqttTkL86XK/8sgSdfwzdtvPOLBQBpoczo="
+        "version": "0.240.0",
+        "integrity": "sha256-syiTA+NM+G38DO8J3WCypVpEyr5Cc8jxo/syA7p7Anc="
       }
     },
     {
