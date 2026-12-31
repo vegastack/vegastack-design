@@ -9,6 +9,21 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.239.0] — December 31, 2026
+
+<!-- assembled from 1 changeset: c6947fcccdf7 -->
+
+### 🔧 Changed components
+
+- ComposerChipRow: `wrap` puts chips that don't fit on a next line
+
+  - `ComposerChipRow` takes `wrap` (default `false`). With it, chips that don't fit go on to a next line, 6 apart across and 8 between lines, instead of scrolling sideways under the edge fade. Use it for a row whose every chip must stay in view, such as what a reading of spoken words found. Without it nothing changes.
+    [`46ccf4b`](https://github.com/VegaStack/vegastack-design/commit/46ccf4b)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.238.1 → 0.239.0.
+
 ## [0.238.1] — December 31, 2026
 
 <!-- assembled from 1 changeset: 1350f76ad87e -->
