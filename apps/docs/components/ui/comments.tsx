@@ -1,4 +1,4 @@
-// @vegastack comments@0.234.0 sha256-UqkMhts2JlkFcVYDQoO65TpLj9/7E22lO07CSLq/fIU=
+// @vegastack comments@0.234.0 sha256-SV8PW1SGTys0K0r3QBz4rdzyBwb9JnjW8hG4eo3C1tI=
 
 "use client";
 
@@ -2191,7 +2191,7 @@ export function CommentComposer({
           "[&_[data-slot=composer-box][data-filled]:not([data-voice])_[data-slot=composer-mic]]:hidden",
           "[&_[data-slot=composer-box]:has([data-slot=composer-send][data-face=sending])_[data-slot=composer-mic]]:hidden",
           // As drawn: the idle mic is a plain muted glyph.
-          "[&_[data-slot=composer-mic][data-state=idle]]:bg-transparent [&_[data-slot=composer-mic][data-state=idle]]:text-muted-foreground [&_[data-slot=composer-mic][data-state=idle]:hover]:text-foreground [&_[data-slot=composer-mic][data-state=idle]_svg]:text-current",
+          "[&_[data-slot=composer-mic][data-state=idle]]:bg-transparent [&_[data-slot=composer-mic][data-state=idle]]:text-muted-foreground [&_[data-slot=composer-mic][data-state=idle]:hover]:text-foreground [&_[data-slot=composer-mic][data-state=idle]_svg:not([data-icon-tone])]:text-current",
         ],
         // The resting line as drawn (CMT-1 #11, CMT-7 v3): + in a 32px soft circle, the mic or Send
         // beside it, 44px with the edge.

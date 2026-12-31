@@ -598,7 +598,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.234.0",
-        "integrity": "sha256-UqkMhts2JlkFcVYDQoO65TpLj9/7E22lO07CSLq/fIU="
+        "integrity": "sha256-SV8PW1SGTys0K0r3QBz4rdzyBwb9JnjW8hG4eo3C1tI="
       }
     },
     {
