@@ -97,10 +97,10 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/attachment.tsx b/attachment.tsx
-index f8ca4a8..003cee4 100644
+index f8ca4a8..c86d515 100644
 --- a/attachment.tsx
 +++ b/attachment.tsx
-@@ -1,66 +1,532 @@
+@@ -1,66 +1,539 @@
 -import * as React from "react"
 -import { mergeProps } from "@base-ui/react/merge-props"
 -import { useRender } from "@base-ui/react/use-render"
@@ -540,6 +540,12 @@ index f8ca4a8..003cee4 100644
 +     * @default undefined
 +     */
 +    onOpen?: (file: FileViewerItem) => void;
++    /**
++     * The open button's name, when the file's name alone doesn't say all it opens: the last photo
++     * tile that reads "+2" is "Open Clubhouse photo 3, and 2 more photos". Needs `file`.
++     * @default `Open ${file.name}`
++     */
++    label?: string;
 +  };
 +
 +function Attachment(props: AttachmentProps) {
@@ -567,6 +573,7 @@ index f8ca4a8..003cee4 100644
 +  file,
 +  preview = true,
 +  onOpen,
++  label,
 +  ref,
 +  children,
    ...props
@@ -623,7 +630,7 @@ index f8ca4a8..003cee4 100644
 +      <AttachmentTileContext.Provider value={tileContext}>
 +        {opens && file ? (
 +          <AttachmentTrigger
-+            aria-label={`Open ${file.name}`}
++            aria-label={label ?? `Open ${file.name}`}
 +            onClick={() => (onOpen ? onOpen(file) : scope?.open(key))}
 +          />
 +        ) : null}
@@ -656,7 +663,7 @@ index f8ca4a8..003cee4 100644
  
  function AttachmentMedia({
    className,
-@@ -74,7 +540,7 @@ function AttachmentMedia({
+@@ -74,7 +547,7 @@ function AttachmentMedia({
        className={cn(attachmentMediaVariants({ variant }), className)}
        {...props}
      />
@@ -665,7 +672,7 @@ index f8ca4a8..003cee4 100644
  }
  
  function AttachmentContent({
-@@ -86,27 +552,46 @@ function AttachmentContent({
+@@ -86,27 +559,46 @@ function AttachmentContent({
        data-slot="attachment-content"
        className={cn(
          "max-w-full min-w-0 flex-1 leading-tight group-data-[orientation=vertical]/attachment:px-1",
@@ -718,7 +725,7 @@ index f8ca4a8..003cee4 100644
  }
  
  function AttachmentDescription({
-@@ -117,29 +602,87 @@ function AttachmentDescription({
+@@ -117,29 +609,87 @@ function AttachmentDescription({
      <span
        data-slot="attachment-description"
        className={cn(
@@ -813,7 +820,7 @@ index f8ca4a8..003cee4 100644
  }
  
  function AttachmentAction({
-@@ -148,15 +691,20 @@ function AttachmentAction({
+@@ -148,15 +698,20 @@ function AttachmentAction({
    size = "icon-xs",
    ...props
  }: React.ComponentProps<typeof Button>) {
@@ -836,7 +843,7 @@ index f8ca4a8..003cee4 100644
  }
  
  function AttachmentTrigger({
-@@ -170,38 +718,145 @@ function AttachmentTrigger({
+@@ -170,38 +725,145 @@ function AttachmentTrigger({
      props: mergeProps<"button">(
        {
          type: render ? type : (type ?? "button"),
