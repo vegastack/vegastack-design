@@ -23452,7 +23452,7 @@
       "meta": {
         "whenToUse": "A call, WhatsApp, email, meeting, site visit, note, recording, clip, voice note, event or task on a company, contact, lead, deal or project's Activity tab.",
         "whenNotToUse": "A change to a record's fields or a comment (ActivityEvent, CommentThread in ActivityFeed).",
-        "version": "0.235.0"
+        "version": "0.241.0"
       }
     },
     {

@@ -1,5 +1,13 @@
 # @vegastack/ui
 
+## 0.241.0
+
+### Minor Changes
+
+- [#1380](https://github.com/vegastack/vegastack-design/pull/1380) [`d0ee313`](https://github.com/vegastack/vegastack-design/commit/d0ee313a2e7849375a605f9adf1ccec2b9e1ff90) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 ActivityItem: `expandable` opens a long secondary in place
+
+  - `ActivityItem` takes `expandable` (default `false`). With it, a secondary longer than its two lines gets **Show more** under it, which opens it in full; **Show less** folds it again. The cut is measured, so a short one shows no link. A row with `onOpen` ignores it. Without it nothing changes.
+
 ## 0.240.0
 
 ### Minor Changes

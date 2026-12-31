@@ -9,6 +9,21 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.241.0] — December 31, 2026
+
+<!-- assembled from 1 changeset: c891df27abf0 -->
+
+### 🔧 Changed components
+
+- ActivityItem: `expandable` opens a long secondary in place
+
+  - `ActivityItem` takes `expandable` (default `false`). With it, a secondary longer than its two lines gets **Show more** under it, which opens it in full; **Show less** folds it again. The cut is measured, so a short one shows no link. A row with `onOpen` ignores it. Without it nothing changes.
+    [`d0ee313`](https://github.com/VegaStack/vegastack-design/commit/d0ee313)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.240.0 → 0.241.0.
+
 ## [0.240.0] — December 31, 2026
 
 <!-- assembled from 1 changeset: e9dc52312de1 -->

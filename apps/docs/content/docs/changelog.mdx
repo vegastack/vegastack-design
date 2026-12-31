@@ -10,6 +10,19 @@ npm package versions are listed per entry. This page is generated from the repo'
 
 {/* CHANGELOG:START — generated from /CHANGELOG.md by tooling/sync-changelog.mjs. DO NOT EDIT. */}
 
+## [0.241.0] — December 31, 2026
+
+### 🔧 Changed components
+
+- ActivityItem: `expandable` opens a long secondary in place
+
+  - `ActivityItem` takes `expandable` (default `false`). With it, a secondary longer than its two lines gets **Show more** under it, which opens it in full; **Show less** folds it again. The cut is measured, so a short one shows no link. A row with `onOpen` ignores it. Without it nothing changes.
+    [`d0ee313`](https://github.com/VegaStack/vegastack-design/commit/d0ee313)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.240.0 → 0.241.0.
+
 ## [0.240.0] — December 31, 2026
 
 ### 🧩 New components
