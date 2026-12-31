@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.235.0 sha256-f2oHHZ2rRcwlpYHPiuPB1/28u5G6oozJTj4ro6SiPg0=
+// @vegastack media-player-controls@0.235.0 sha256-uNb7ndBGOQ7D3SnsCrUFVAinEAdypsUtgo78/nAcka0=
 
 "use client";
 
@@ -154,7 +154,8 @@ const MEDIA_SUBMENU_RADIO_ITEM_CLASS =
  */
 const MEDIA_OVERLAY_CHROME_CLASS = cn(
   "text-media-foreground [--foreground:var(--media-foreground)] [--muted-foreground:var(--media-foreground)]",
-  // Pins keep their own fills (a comment pin is the accent, a reaction pin a light bubble).
+  // Pins keep their own fills (a comment pin is a bubble, a reaction pin a light one), and so does
+  // the comment button at the playhead.
   "[&_button:not([data-media-marker])]:hover:bg-media-foreground/10",
   "[&_button:not([data-media-marker])]:aria-expanded:bg-media-foreground/15",
 );
@@ -1587,7 +1588,7 @@ function MarkerPin({
         <DropdownMenuGroup>
           <DropdownMenuLabel
             data-slot="media-player-marker-heading"
-            className="text-small font-normal pointer-coarse:text-small"
+            className="text-small font-normal"
           >
             {heading} at {first}
             {last !== first ? ` to ${last}` : ""}
@@ -1596,7 +1597,7 @@ function MarkerPin({
             <DropdownMenuItem
               key={item.marker.id ?? index}
               data-slot="media-player-marker-choice"
-              className="min-h-10 gap-2.5 text-small pointer-coarse:min-h-10"
+              className="min-h-10 gap-2.5 text-small"
               onClick={() => onSelect(item.at, item.marker, anchor())}
             >
               {item.marker.emoji == null &&
@@ -1622,7 +1623,7 @@ function MarkerPin({
             <DropdownMenuItem
               data-slot="media-player-marker-more"
               closeOnClick={false}
-              className="min-h-10 text-small font-medium text-link pointer-coarse:min-h-10"
+              className="min-h-10 text-small font-medium text-link"
               onClick={() => {
                 setShowAll(true);
                 // The row pressed goes: the keyboard carries on at the first row it unfolded.
@@ -2135,11 +2136,7 @@ export function MediaSeekRail({
               if (target?.closest("[data-slot=media-player-seek-preview]"))
                 return;
               // A pin names itself in its own tooltip; the card would cover it.
-              if (
-                target?.closest(
-                  "[data-media-marker], [data-slot=media-player-comment-at]",
-                )
-              ) {
+              if (target?.closest("[data-media-marker]")) {
                 setHoverRatio(null);
                 return;
               }
@@ -2246,6 +2243,8 @@ export function MediaSeekRail({
       {commentAt != null ? (
         <Button
           data-slot="media-player-comment-at"
+          // Keeps its own fill over video, as a pin does (the overlay's hover tint skips pins).
+          data-media-marker=""
           size="icon"
           aria-label={`Comment at ${formatTime(commentAt)}`}
           aria-keyshortcuts="C"

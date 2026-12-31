@@ -18387,7 +18387,7 @@
         "whenToUse": "You are building a player around your own <audio>/<video> element and want the VegaStack transport, chrome and keyboard map.",
         "whenNotToUse": "A ready-made player — reach for Audio Player or Video Player, which compose this.",
         "version": "0.235.0",
-        "integrity": "sha256-f2oHHZ2rRcwlpYHPiuPB1/28u5G6oozJTj4ro6SiPg0="
+        "integrity": "sha256-uNb7ndBGOQ7D3SnsCrUFVAinEAdypsUtgo78/nAcka0="
       }
     },
     {
