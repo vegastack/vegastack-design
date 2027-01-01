@@ -1,4 +1,4 @@
-// @vegastack comments@0.244.0 sha256-UBauilfHYWCR399RlmlXGktvqucT8fbXnVgho5oMx6g=
+// @vegastack comments@0.244.0 sha256-ajLYdALfWL41RrWA9IhR1AD4I69NNjk61No9X/7N34M=
 
 "use client";
 
@@ -2254,6 +2254,13 @@ export interface CommentComposerProps {
   /** Extra controls in the open row, after +. @default undefined */
   attachments?: React.ReactNode;
   /**
+   * The host's own rows in the + menu (`DropdownMenuItem`s with an icon), after Attach files: what
+   * goes into a comment besides its words, such as Add email. With them + opens a menu instead of
+   * the file picker, and the box stays one line as drawn (`attachments` opens a row).
+   * @default undefined
+   */
+  addMenu?: React.ReactNode;
+  /**
    * The box's mic (a `ComposerMic`, the host's dictation), given the composer's handle so its words
    * go into the text. It stands at the box's right while the box is empty, and the round Send
    * takes its place once there are words or files (CMT-1 #11); while someone speaks it stays.
@@ -2403,6 +2410,7 @@ export function CommentComposer({
   submitLabel = "Send comment",
   submitVariant = "icon",
   attachments,
+  addMenu,
   mic,
   title,
   handleRef,
@@ -2558,7 +2566,8 @@ export function CommentComposer({
           lead == null &&
           !onCancel &&
           submitVariant === "icon" &&
-          // The host's own controls (Add email, @) need the open row to stand in.
+          // The host's own controls need the open row to stand in; rows in the + menu
+          // (`addMenu`) keep the line.
           attachments == null
         }
         // A title written and left keeps the post open, so it never hides under the resting line.
@@ -2672,7 +2681,23 @@ export function CommentComposer({
         />
         <ComposerActions>
           <ComposerActionsStart>
-            {canAttach ? (
+            {addMenu && !guest ? (
+              <ComposerAddButton
+                menu={
+                  <>
+                    {canAttach ? (
+                      <DropdownMenuItem
+                        onClick={() => fileInput.current?.click()}
+                      >
+                        <Paperclip aria-hidden />
+                        Attach files
+                      </DropdownMenuItem>
+                    ) : null}
+                    {addMenu}
+                  </>
+                }
+              />
+            ) : canAttach ? (
               <ComposerAddButton
                 aria-label="Attach files"
                 onClick={() => fileInput.current?.click()}
