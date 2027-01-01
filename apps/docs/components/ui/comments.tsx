@@ -1,4 +1,4 @@
-// @vegastack comments@0.242.0 sha256-YLuluDW58Skq77ZV8JXvCukTDeGT6WXufU/PhOZnfzA=
+// @vegastack comments@0.242.0 sha256-zUc70S9gw6pzc8r/x1xduA58LgubshV4EnT+40nZnOU=
 
 "use client";
 
@@ -139,6 +139,13 @@ export interface CommentData {
    * composed text). `body` stays what Edit and Copy text work on. @default undefined
    */
   content?: React.ReactNode;
+  /**
+   * A line over the words, 2px above them and never folded: what the comment is, such as a
+   * logged call's kind line ("Call · Connected · 12 min") over its notes. The words stay `body`,
+   * so `fold` still folds them under it. Not shown while it is edited or once deleted.
+   * @default undefined
+   */
+  lead?: React.ReactNode;
   /** When it was posted. */
   createdAt: Date | string | number;
   /** When it was last edited; shows "(edited)" with this time on hover. @default undefined */
@@ -749,7 +756,7 @@ export function CommentItem({
   const selectable =
     !canCopyText &&
     !comment.deleted &&
-    !!(comment.body.trim() || comment.content);
+    !!(comment.body.trim() || comment.content || comment.lead != null);
   // Copy text is a copy, not a save: the body as this reader may see it (Text Edit › Restricted mentions).
   const chipResolver = useInlineChipResolver();
   const canDeleteThis = !!onDelete && !!comment.canDelete && !comment.deleted;
@@ -1398,62 +1405,70 @@ export function CommentItem({
                 </p>
               ) : null}
             </>
-          ) : comment.content != null ? (
-            <div
-              data-slot="comment-content"
-              className={cn(
-                "min-w-0 wrap-anywhere",
-                row ? "text-sm/5.5 pointer-coarse:text-chat/5.5" : "text-sm",
-              )}
-            >
-              {comment.content}
-            </div>
-          ) : guest && comment.body.trim() ? (
-            // A visitor's words are untrusted: the plain text they typed, never Markdown.
-            <p
-              data-slot="comment-guest-body"
-              className={cn(
-                "wrap-break-word whitespace-pre-wrap",
-                row ? "text-sm/5.5 pointer-coarse:text-chat/5.5" : "text-sm",
-              )}
-            >
-              {comment.body}
-            </p>
-          ) : comment.body.trim() ? (
-            // A posted comment's images open in the `FileViewer`. An Activity row (or `fold`) folds
-            // long words at three lines, with Show more.
-            <LongWords fold={folds} words={comment.body}>
-              <ImageViewerScope>
-                <MarkdownView
-                  // On its way, or not sent: its words stay muted until the server has them.
+          ) : (
+            <CommentLead lead={comment.lead}>
+              {comment.content != null ? (
+                <div
+                  data-slot="comment-content"
                   className={cn(
+                    "min-w-0 wrap-anywhere",
                     row
                       ? "text-sm/5.5 pointer-coarse:text-chat/5.5"
                       : "text-sm",
-                    comment.sendState && "text-muted-foreground",
                   )}
-                  mentionHref={mentionHref}
-                  mentionImage={mentionImage}
-                  // An Activity row's name line shows the faces: its words name people as "@Name".
-                  people={row ? "mention" : "chip"}
-                  fileContentType={fileContentType}
-                  // A pasted address shows as its site's chip, as in chat and every other surface.
-                  linkChips
-                  // An agent's words may not match where its links go, and its Markdown must not
-                  // fetch anything for the reader on its own.
-                  {...(agentWritten
-                    ? {
-                        ...agentMarkdown,
-                        untrusted: true,
-                        showLinkDomains: true,
-                      }
-                    : null)}
+                >
+                  {comment.content}
+                </div>
+              ) : guest && comment.body.trim() ? (
+                // A visitor's words are untrusted: the plain text they typed, never Markdown.
+                <p
+                  data-slot="comment-guest-body"
+                  className={cn(
+                    "wrap-break-word whitespace-pre-wrap",
+                    row
+                      ? "text-sm/5.5 pointer-coarse:text-chat/5.5"
+                      : "text-sm",
+                  )}
                 >
                   {comment.body}
-                </MarkdownView>
-              </ImageViewerScope>
-            </LongWords>
-          ) : null}
+                </p>
+              ) : comment.body.trim() ? (
+                // A posted comment's images open in the `FileViewer`. An Activity row (or `fold`) folds
+                // long words at three lines, with Show more.
+                <LongWords fold={folds} words={comment.body}>
+                  <ImageViewerScope>
+                    <MarkdownView
+                      // On its way, or not sent: its words stay muted until the server has them.
+                      className={cn(
+                        row
+                          ? "text-sm/5.5 pointer-coarse:text-chat/5.5"
+                          : "text-sm",
+                        comment.sendState && "text-muted-foreground",
+                      )}
+                      mentionHref={mentionHref}
+                      mentionImage={mentionImage}
+                      // An Activity row's name line shows the faces: its words name people as "@Name".
+                      people={row ? "mention" : "chip"}
+                      fileContentType={fileContentType}
+                      // A pasted address shows as its site's chip, as in chat and every other surface.
+                      linkChips
+                      // An agent's words may not match where its links go, and its Markdown must not
+                      // fetch anything for the reader on its own.
+                      {...(agentWritten
+                        ? {
+                            ...agentMarkdown,
+                            untrusted: true,
+                            showLinkDomains: true,
+                          }
+                        : null)}
+                    >
+                      {comment.body}
+                    </MarkdownView>
+                  </ImageViewerScope>
+                </LongWords>
+              ) : null}
+            </CommentLead>
+          )}
           {showChoices ? (
             <div
               role="group"
@@ -1566,6 +1581,31 @@ export function CommentItem({
         </ul>
       ) : null}
     </li>
+  );
+}
+
+/**
+ * A comment's `lead` over its words, 2px apart, in one block of the body (whose own gap is wider):
+ * the words alone when there is none.
+ */
+function CommentLead({
+  lead,
+  children,
+}: {
+  lead: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  if (lead == null) return children;
+  return (
+    <div
+      data-slot="comment-lead-group"
+      className="flex min-w-0 flex-col gap-0.5"
+    >
+      <div data-slot="comment-lead" className="min-w-0">
+        {lead}
+      </div>
+      {children}
+    </div>
   );
 }
 

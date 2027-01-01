@@ -2436,7 +2436,9 @@ test("lead: none leaves a comment's body as it was; a lead stands over the words
     )!;
   // No lead: the words are the body's first block, with no lead wrapper around them.
   const plain = bodyOf("c2");
-  expect(plain.firstElementChild?.getAttribute("data-slot")).toBe("comment-words");
+  expect(plain.firstElementChild?.getAttribute("data-slot")).toBe(
+    "comment-words",
+  );
   expect(plain.querySelector('[data-slot^="comment-lead"]')).toBeNull();
   // A lead: over the words, never inside their fold, and the long words still fold under it.
   const entry = bodyOf("c1");
@@ -2449,9 +2451,13 @@ test("lead: none leaves a comment's body as it was; a lead stands over the words
     "Site visit",
   );
   expect(
-    group.querySelector('[data-slot="comment-words"] [data-slot="comment-lead"]'),
+    group.querySelector(
+      '[data-slot="comment-words"] [data-slot="comment-lead"]',
+    ),
   ).toBeNull();
   await expect
-    .poll(() => entry.querySelector('[data-slot="comment-show-more"]')?.textContent)
+    .poll(
+      () => entry.querySelector('[data-slot="comment-show-more"]')?.textContent,
+    )
     .toBe("Show more");
 });

@@ -1,4 +1,4 @@
-// @vegastack comments@0.242.0 sha256-YLuluDW58Skq77ZV8JXvCukTDeGT6WXufU/PhOZnfzA=
+// @vegastack comments@0.242.0 sha256-zUc70S9gw6pzc8r/x1xduA58LgubshV4EnT+40nZnOU=
 
 "use client";
 
@@ -1408,61 +1408,65 @@ export function CommentItem({
           ) : (
             <CommentLead lead={comment.lead}>
               {comment.content != null ? (
-            <div
-              data-slot="comment-content"
-              className={cn(
-                "min-w-0 wrap-anywhere",
-                row ? "text-sm/5.5 pointer-coarse:text-chat/5.5" : "text-sm",
-              )}
-            >
-              {comment.content}
-            </div>
-          ) : guest && comment.body.trim() ? (
-            // A visitor's words are untrusted: the plain text they typed, never Markdown.
-            <p
-              data-slot="comment-guest-body"
-              className={cn(
-                "wrap-break-word whitespace-pre-wrap",
-                row ? "text-sm/5.5 pointer-coarse:text-chat/5.5" : "text-sm",
-              )}
-            >
-              {comment.body}
-            </p>
-          ) : comment.body.trim() ? (
-            // A posted comment's images open in the `FileViewer`. An Activity row (or `fold`) folds
-            // long words at three lines, with Show more.
-            <LongWords fold={folds} words={comment.body}>
-              <ImageViewerScope>
-                <MarkdownView
-                  // On its way, or not sent: its words stay muted until the server has them.
+                <div
+                  data-slot="comment-content"
                   className={cn(
+                    "min-w-0 wrap-anywhere",
                     row
                       ? "text-sm/5.5 pointer-coarse:text-chat/5.5"
                       : "text-sm",
-                    comment.sendState && "text-muted-foreground",
                   )}
-                  mentionHref={mentionHref}
-                  mentionImage={mentionImage}
-                  // An Activity row's name line shows the faces: its words name people as "@Name".
-                  people={row ? "mention" : "chip"}
-                  fileContentType={fileContentType}
-                  // A pasted address shows as its site's chip, as in chat and every other surface.
-                  linkChips
-                  // An agent's words may not match where its links go, and its Markdown must not
-                  // fetch anything for the reader on its own.
-                  {...(agentWritten
-                    ? {
-                        ...agentMarkdown,
-                        untrusted: true,
-                        showLinkDomains: true,
-                      }
-                    : null)}
+                >
+                  {comment.content}
+                </div>
+              ) : guest && comment.body.trim() ? (
+                // A visitor's words are untrusted: the plain text they typed, never Markdown.
+                <p
+                  data-slot="comment-guest-body"
+                  className={cn(
+                    "wrap-break-word whitespace-pre-wrap",
+                    row
+                      ? "text-sm/5.5 pointer-coarse:text-chat/5.5"
+                      : "text-sm",
+                  )}
                 >
                   {comment.body}
-                </MarkdownView>
-              </ImageViewerScope>
-            </LongWords>
-          ) : null}
+                </p>
+              ) : comment.body.trim() ? (
+                // A posted comment's images open in the `FileViewer`. An Activity row (or `fold`) folds
+                // long words at three lines, with Show more.
+                <LongWords fold={folds} words={comment.body}>
+                  <ImageViewerScope>
+                    <MarkdownView
+                      // On its way, or not sent: its words stay muted until the server has them.
+                      className={cn(
+                        row
+                          ? "text-sm/5.5 pointer-coarse:text-chat/5.5"
+                          : "text-sm",
+                        comment.sendState && "text-muted-foreground",
+                      )}
+                      mentionHref={mentionHref}
+                      mentionImage={mentionImage}
+                      // An Activity row's name line shows the faces: its words name people as "@Name".
+                      people={row ? "mention" : "chip"}
+                      fileContentType={fileContentType}
+                      // A pasted address shows as its site's chip, as in chat and every other surface.
+                      linkChips
+                      // An agent's words may not match where its links go, and its Markdown must not
+                      // fetch anything for the reader on its own.
+                      {...(agentWritten
+                        ? {
+                            ...agentMarkdown,
+                            untrusted: true,
+                            showLinkDomains: true,
+                          }
+                        : null)}
+                    >
+                      {comment.body}
+                    </MarkdownView>
+                  </ImageViewerScope>
+                </LongWords>
+              ) : null}
             </CommentLead>
           )}
           {showChoices ? (
@@ -1593,7 +1597,10 @@ function CommentLead({
 }) {
   if (lead == null) return children;
   return (
-    <div data-slot="comment-lead-group" className="flex min-w-0 flex-col gap-0.5">
+    <div
+      data-slot="comment-lead-group"
+      className="flex min-w-0 flex-col gap-0.5"
+    >
       <div data-slot="comment-lead" className="min-w-0">
         {lead}
       </div>
