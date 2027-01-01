@@ -58,7 +58,7 @@ full-width muted row with a chevron, `hiddenReplies` + `onShowReplies`; "Show le
 the body. The first comment's body runs the row's full width; **a reply's body is indented to the
 name** (28px). At the card's foot, over a hairline, sits **the reply row**: the viewer's avatar
 (`viewer`) and the comment box, "Reply to \{name\}" with + and the mic; Send takes the mic's place
-once you type. It opens when the words wrap, Esc leaves it, and Cmd/Ctrl+Enter sends.
+once you type. It grows line by line when the words wrap, Esc leaves it, and Cmd/Ctrl+Enter sends.
 
 `CommentComposer` — a record's new comment — is the [`Composer`](/docs/components/composer) without a
 model: one line at rest ("Add a comment…"), and the open card on focus, with + for files at the start
@@ -212,8 +212,8 @@ One box everywhere: the comment box, every reply box (a thread's open replies, u
 page's comment, a recording's moment) and a side panel's box are this `CommentComposer`. At rest it
 is one 44px line: + in its soft circle at the left, the placeholder, and the mic at the right when
 the host gives one (`mic`, handed the composer's handle so the dictated words land in the text). It
-stays one line while you write; it opens only when the words wrap, take a new paragraph or files
-come, and goes back to the line once it is empty. Once there are words or files the round Send
+stays one line while you write; when the words wrap or take a new paragraph it grows line by line,
++ and Send on its last line, and files open the card, which goes back to the line once it is empty. Once there are words or files the round Send
 takes the mic's place, and the mic comes back when the box is empty again; while someone speaks
 both stay. A labelled Send (`submitVariant="text"`) keeps the mic beside it. A thread's reply box
 says "Reply to \{name\}" and takes the same `mic` through `composer` (or `replyComposer` on
