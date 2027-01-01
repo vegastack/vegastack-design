@@ -1,5 +1,13 @@
 # @vegastack/ui
 
+## 0.243.0
+
+### Minor Changes
+
+- [#1383](https://github.com/vegastack/vegastack-design/pull/1383) [`b93b2f1`](https://github.com/vegastack/vegastack-design/commit/b93b2f1b5e1006ffdb7463af2abdec8542e0f5dc) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Comments: a line over a comment's words (`lead`)
+
+  - `CommentData.lead` stands 2px over the words and is never folded: what the comment is, such as a logged entry's kind line (`ActivityTypeLine`) over its notes. The words stay the Markdown `body`, so `fold` still folds them under it. It isn't shown while the comment is edited or once it is deleted. Left unset, nothing changes.
+
 ## 0.242.0
 
 ### Minor Changes
