@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.240.0 sha256-2eBXE6nTb0n/Qk5lQjfUvWd/NtC630E4AbShN6xab4E=
+// @vegastack media-player-controls@0.240.0 sha256-hkgOCp+kcWLF4IINn0uutJhK42g8tcmker2zZ0IPwj0=
 
 "use client";
 
@@ -1462,6 +1462,14 @@ function useNavKeyWatch() {
       (event) => {
         // Any other key (Enter, Escape closing a sheet) is not one that moved focus.
         lastNavKeyAt = NAV_KEYS.has(event.key) ? event.timeStamp : -Infinity;
+      },
+      { capture: true },
+    );
+    // A press (a sheet's Close) moves no focus by key either.
+    window.addEventListener(
+      "pointerdown",
+      () => {
+        lastNavKeyAt = -Infinity;
       },
       { capture: true },
     );
