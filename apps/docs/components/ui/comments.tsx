@@ -1,4 +1,4 @@
-// @vegastack comments@0.245.0 sha256-bPrRvd1DzUDLwDS7UMUdUF7Chl3T0soMVESSjlHnuOc=
+// @vegastack comments@0.245.0 sha256-7oFc2nlPoV+HrXhBM6zvmIOQayIdvoJVSeyZVZ3TGMg=
 
 "use client";
 
@@ -3230,7 +3230,7 @@ export interface CommentThreadProps {
    * The reply box's options, passed through to its editor — `mentions`, `mentionHref`,
    * `mentionImage`, `onImageUpload`, `onFileUpload`, `onUploadError`, `onAttachFiles`, `files`,
    * `onRemoveFile`, `onRetryFile`, `placeholder`, `submitLabel`, `disabled`,
-   * `attachments`; `defaultValue` (the starting text on mount, e.g. a restored draft —
+   * `attachments`, `addMenu`; `defaultValue` (the starting text on mount, e.g. a restored draft —
    * Send is enabled), `onValueChange` (every change, and `""` after a reply
    * posts) and `posting` (busy, OR'd with the reply's own posting state: Send shows loading and
    * neither it nor Cmd/Ctrl+Enter sends — e.g. while an upload in the box is running).
@@ -3253,6 +3253,7 @@ export interface CommentThreadProps {
       | "submitLabel"
       | "disabled"
       | "attachments"
+      | "addMenu"
       | "defaultValue"
       | "onValueChange"
       | "posting"
@@ -3551,13 +3552,15 @@ export function CommentThread({
       );
   };
 
-  // `compact`: a press anywhere else folds an empty row (a file picker's dialog is no press).
+  // `compact`: a press anywhere else folds an empty row (a file picker's dialog is no press, nor
+  // is a row of the box's own + menu).
   React.useEffect(() => {
     if (!compact || !replyOpen || !idle) return;
     const onDown = (event: PointerEvent) => {
       const target = event.target as Element | null;
       if (
         replyBox.current?.contains(target) ||
+        target?.closest('[role="menu"]') ||
         (card.current?.contains(target) &&
           target?.closest('[data-slot="comment-reply"]'))
       )
@@ -3843,7 +3846,10 @@ export function CommentThread({
       onFocus={() => setReplyOpen(true)}
       onBlur={(event) => {
         const next = event.relatedTarget as Node | null;
-        if (!next || event.currentTarget.contains(next) || !idle) return;
+        // The box's + menu takes focus as it opens: the box stays open under it.
+        const menu = next instanceof Element && next.closest('[role="menu"]');
+        if (!next || menu || event.currentTarget.contains(next) || !idle)
+          return;
         if (compact) closeReply(false);
         else setReplyOpen(false);
       }}
@@ -3918,6 +3924,7 @@ export function CommentThread({
               composer?.attachments
             )
           }
+          addMenu={composer?.addMenu}
           mic={composer?.mic}
           mentions={composer?.mentions}
           mentionHref={composer?.mentionHref}

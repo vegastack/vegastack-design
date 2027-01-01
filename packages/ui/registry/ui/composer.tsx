@@ -1,4 +1,4 @@
-// @vegastack composer@0.244.0 sha256-o/ha01mRd5guHic6KU2XJWYTqhcenTsU5DR/1/cSWiA=
+// @vegastack composer@0.244.0 sha256-nLlxLUQsD6tcDH6etSf1vP8eiwBnBlbkvFrxVO7Qqkw=
 
 "use client";
 
@@ -2398,6 +2398,9 @@ export function ComposerInput({
             "px-4 pt-3 pb-1.5 text-sm not-group-data-rest/composer:group-data-[size=sm]/composer:px-3 not-group-data-rest/composer:group-data-[size=sm]/composer:pt-2 not-group-data-rest/composer:group-data-[size=sm]/composer:pb-1 group-data-rest/composer:px-1.5 group-data-rest/composer:not-group-data-grown/composer:py-0 [&_[data-slot=text-edit-content]]:scroll-fade-y",
             // Grown, the last line sits on the centre line of the + and Send beside it.
             "group-data-grown/composer:py-1.5",
+            // On touch the words are at least 16px (base.css), so `lh` is measured at that size:
+            // the resting line holds the whole line and never scrolls it up as the caret comes.
+            "pointer-coarse:text-base",
             // With nothing before them at rest, the words stand where they do in the open box.
             "group-data-rest/composer:group-not-data-[size=sm]/composer:group-not-has-[[data-slot=composer-actions-start]_[data-rest-keep]]/composer:ps-2.5",
             // The placeholder is one line ending in an ellipsis, laid over the empty first line, so
