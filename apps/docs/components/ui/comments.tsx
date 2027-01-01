@@ -1,4 +1,4 @@
-// @vegastack comments@0.243.1 sha256-lvbAK32C1cN68V+oBOZhHCXZCI7vkZGG4w9yeGQAuv0=
+// @vegastack comments@0.243.1 sha256-RM3egOGvDMbg4nwv5i1pu2Bo0A8h1D7X+CTS931SK7Q=
 
 "use client";
 
@@ -3552,13 +3552,15 @@ export function CommentThread({
       );
   };
 
-  // `compact`: a press anywhere else folds an empty row (a file picker's dialog is no press).
+  // `compact`: a press anywhere else folds an empty row (a file picker's dialog is no press, nor
+  // is a row of the box's own + menu).
   React.useEffect(() => {
     if (!compact || !replyOpen || !idle) return;
     const onDown = (event: PointerEvent) => {
       const target = event.target as Element | null;
       if (
         replyBox.current?.contains(target) ||
+        target?.closest('[role="menu"]') ||
         (card.current?.contains(target) &&
           target?.closest('[data-slot="comment-reply"]'))
       )
@@ -3844,7 +3846,10 @@ export function CommentThread({
       onFocus={() => setReplyOpen(true)}
       onBlur={(event) => {
         const next = event.relatedTarget as Node | null;
-        if (!next || event.currentTarget.contains(next) || !idle) return;
+        // The box's + menu takes focus as it opens: the box stays open under it.
+        const menu = next instanceof Element && next.closest('[role="menu"]');
+        if (!next || menu || event.currentTarget.contains(next) || !idle)
+          return;
         if (compact) closeReply(false);
         else setReplyOpen(false);
       }}
