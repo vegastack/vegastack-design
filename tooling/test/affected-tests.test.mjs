@@ -163,6 +163,8 @@ describe("affected component closure", () => {
       // link-provider's preview shows an agent's answer through a MarkdownView.
       "link-provider",
       "markdown-view",
+      // media-dock's preview writes a moment's comment in a CommentComposer (the player's dock).
+      "media-dock",
       // media-group opens the viewer through attachment (A.3 C).
       "media-group",
       // mermaid-block's previews draw diagrams in a MarkdownView and a TextEdit (B.2).
