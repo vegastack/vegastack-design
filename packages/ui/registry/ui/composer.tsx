@@ -1213,9 +1213,10 @@ export function Composer({
               variant === "comment" && [
                 // As drawn: the idle mic is a plain muted glyph.
                 "[&_[data-slot=composer-mic][data-state=idle]]:bg-transparent [&_[data-slot=composer-mic][data-state=idle]]:text-muted-foreground [&_[data-slot=composer-mic][data-state=idle]:hover]:text-foreground [&_[data-slot=composer-mic][data-state=idle]_svg:not([data-icon-tone])]:text-current",
-                // The resting line: + in a 32px soft circle, the mic or Send beside it, 44px with the edge.
+                // The resting line: + in a 32px soft circle, the mic or the round Send beside it, 44px
+                // with the edge. A labelled Send ("Log call") keeps its own width.
                 size === "default" &&
-                  "[&_:is([data-slot=composer-add],[data-slot=composer-mic],[data-slot=composer-send])]:size-8 [&[data-rest]>[data-slot=composer-parts]]:p-1.25",
+                  "[&_:is([data-slot=composer-add],[data-slot=composer-mic],[data-slot=composer-send][data-face])]:size-8 [&[data-rest]>[data-slot=composer-parts]]:p-1.25",
               ],
               disabled && "bg-muted/40",
             )}
