@@ -1,4 +1,4 @@
-// @vegastack composer@0.238.0 sha256-R3jJbdcvJtQNp5i/XXvvmsKOwWIz+qcbTLp5lx8WAzg=
+// @vegastack composer@0.238.0 sha256-J/We7h4tyGLkZ2MPpAKEONkawU7JvtzOYkshziWwqMw=
 
 "use client";
 
@@ -908,12 +908,7 @@ export function Composer({
   const [wrapped, setWrapped] = React.useState(false);
   if (wrapped && resting) setWrapped(false);
   const lined =
-    line &&
-    !lead &&
-    !resting &&
-    !hasAttachments &&
-    uploading === 0 &&
-    !hearing;
+    line && !lead && !resting && !hasAttachments && uploading === 0 && !hearing;
   // Measured on the text itself, as it changes size: a word that wraps, Enter's empty line, a
   // narrower column, a late font, a restored draft whether or not it can be edited yet.
   const lineOpen = line && !lead && !resting;
