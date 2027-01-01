@@ -1,5 +1,14 @@
 # @vegastack/ui
 
+## 0.242.0
+
+### Minor Changes
+
+- [#1382](https://github.com/vegastack/vegastack-design/pull/1382) [`2ea333b`](https://github.com/vegastack/vegastack-design/commit/2ea333b945da832f8e74b242b95c701035eb2e35) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Comments: a comment can take no reactions (`reactable: false`) and fold its words (`fold`)
+
+  - `CommentData.reactable: false` hands that one comment no reaction toggle: no React action and no add button; any pills it has only show who reacted. The rest of the thread keeps `onReactionToggle`. A record's entry that leads its replies uses it. Left unset, nothing changes.
+  - `CommentData.fold` folds long words at three lines, with **Show more** (**Show less** once open), as an Activity row's do. It covers the Markdown body; a host's `content` is never folded. `fold: false` shows an Activity row's words whole. Left unset, nothing changes.
+
 ## 0.241.0
 
 ### Minor Changes

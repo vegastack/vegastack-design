@@ -9,6 +9,22 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.242.0] — January 1, 2027
+
+<!-- assembled from 1 changeset: ae77b6d80ce1 -->
+
+### 🔧 Changed components
+
+- Comments: a comment can take no reactions (`reactable: false`) and fold its words (`fold`)
+
+  - `CommentData.reactable: false` hands that one comment no reaction toggle: no React action and no add button; any pills it has only show who reacted. The rest of the thread keeps `onReactionToggle`. A record's entry that leads its replies uses it. Left unset, nothing changes.
+  - `CommentData.fold` folds long words at three lines, with **Show more** (**Show less** once open), as an Activity row's do. It covers the Markdown body; a host's `content` is never folded. `fold: false` shows an Activity row's words whole. Left unset, nothing changes.
+    [`2ea333b`](https://github.com/VegaStack/vegastack-design/commit/2ea333b)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.241.0 → 0.242.0.
+
 ## [0.241.0] — December 31, 2026
 
 <!-- assembled from 1 changeset: c891df27abf0 -->
