@@ -2380,3 +2380,29 @@ test("a panel thread with a height limit scrolls its comments alone: the reply b
   });
   expect(inSight(box)).toBe(true);
 });
+
+// An entry that leads its replies takes no reactions while its replies keep theirs.
+test("a comment with reactable false is handed no reaction toggle, and its thread's replies still are", async () => {
+  const onReactionToggle = vi.fn();
+  const thumbs = { emoji: "👍", count: 1, reacted: false, users: [] };
+  const screen = await render(
+    <CommentThread
+      thread={{
+        id: "t1",
+        root: { ...rootComment, reactable: false, reactions: [thumbs] },
+        replies: [
+          { ...reply("c2", "Yes, 25 A is fine."), reactions: [thumbs] },
+        ],
+      }}
+      onReactionToggle={onReactionToggle}
+      now={0}
+    />,
+  );
+  const pills = screen.container.querySelectorAll<HTMLButtonElement>(
+    '[data-slot="reaction-pill"]',
+  );
+  expect(pills).toHaveLength(2);
+  pills[0]!.click();
+  pills[1]!.click();
+  await expect.poll(() => onReactionToggle.mock.calls).toEqual([["c2", "👍"]]);
+});

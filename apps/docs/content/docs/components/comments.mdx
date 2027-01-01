@@ -172,6 +172,21 @@ The add-reaction button sits in the hover actions and stays visible on touch scr
   file="components/preview/comments.tsx"
 />
 
+### An entry that leads replies
+
+A record's entry with replies under it (a logged call, a site visit) is a thread whose first
+comment sets `reactable: false`, and `fold` when the entry's words are its Markdown `body`.
+`fold` folds a Markdown body at three lines with Show more (Show less once open), as an Activity
+row's do; an entry drawn as the host's `content` is never folded, whatever `fold` says.
+`fold: false` shows an Activity row's body whole. `reactable: false` hands that one
+comment no reaction toggle (no React action and no add button; any pills only show who reacted)
+while the thread's `onReactionToggle` still reaches every reply.
+
+<ComponentPreview
+  name="commentsEntryThread"
+  file="components/preview/comments.tsx"
+/>
+
 ### Composer
 
 <ComponentPreview

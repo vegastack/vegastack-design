@@ -427,6 +427,75 @@ export function commentsReactions(): ReactNode {
   return <ReactionsDemo />;
 }
 
+function EntryThreadDemo() {
+  const [thread, setThread] = React.useState<CommentThreadData>({
+    id: "e1",
+    root: {
+      id: "e1-1",
+      author: ARJUN,
+      body:
+        "Site visit with the facilities team. We walked the lobby and both stairs, measured " +
+        "every ceiling and agreed the brass finish for the pendants. They want delivery in two " +
+        "lots, lobby first, and the warranty letter before the order. The electrician confirmed " +
+        "a 25 A radial for the cooker in the staff kitchen, on its own 6 mm² cable. Next step: " +
+        "send the revised quote with both lots priced separately.",
+      createdAt: NOW - 3 * 3_600_000,
+      // The entry leads its replies: folded at three lines, and no reactions of its own.
+      fold: true,
+      reactable: false,
+    },
+    replies: [
+      {
+        id: "e1-2",
+        author: PRIYA,
+        body: "I'll send the warranty letter today.",
+        createdAt: NOW - 3_600_000,
+        reactions: [
+          {
+            emoji: "👍",
+            count: 1,
+            reacted: false,
+            users: [{ id: "u-arjun", name: "Arjun Mehta" }],
+          },
+        ],
+      },
+    ],
+  });
+  return (
+    <Demo>
+      <CommentThread
+        thread={thread}
+        now={NOW}
+        onReply={async () => {}}
+        onReactionToggle={async (id, emoji) => {
+          setThread((t) => ({
+            ...t,
+            replies: t.replies.map((c) =>
+              c.id === id
+                ? {
+                    ...c,
+                    reactions: toggleReaction(
+                      c.reactions ?? [],
+                      emoji,
+                      ME_REACTOR,
+                    ),
+                  }
+                : c,
+            ),
+          }));
+          await wait(300);
+        }}
+      />
+    </Demo>
+  );
+}
+
+/** A record's entry leading its replies: its words fold at three lines (`fold`), and it takes no
+ * reactions (`reactable: false`) while its replies keep theirs. */
+export function commentsEntryThread(): ReactNode {
+  return <EntryThreadDemo />;
+}
+
 const THREAD: CommentThreadData = {
   id: "t1",
   quote: "Use a 25 A breaker for the cooker",
