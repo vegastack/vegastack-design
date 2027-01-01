@@ -1,0 +1,7 @@
+---
+"@vegastack/ui": patch
+---
+
+🔧 Composer: the resting line holds a touch screen's larger words
+
+- On touch the words are at least 16px, and the one-line box now measures its line at that size. The placeholder no longer moves up 4px when the box takes focus, and the card's row limit counts whole lines.
