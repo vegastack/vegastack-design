@@ -329,6 +329,41 @@ export function commentsEmpty(): ReactNode {
   );
 }
 
+/**
+ * A comment's photos in their drawn boxes: one with its stored size keeps its shape inside 320 × 198 (this one 4:3);
+ * one stored without a size fills that box, cropped; several fill 128px squares (108 on a phone). No
+ * box grows when its image loads.
+ */
+export function commentsPhotos(): ReactNode {
+  const [lobby, reception, corridor] = VISIT_PHOTOS;
+  const unsized = (photo: (typeof VISIT_PHOTOS)[number]) => ({
+    ...photo,
+    key: `${photo.key}-unsized`,
+  });
+  return (
+    <Demo>
+      <AttachmentPreview>
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-2">
+            <p className="text-small text-muted-foreground">With its size</p>
+            <CommentMedia items={[{ ...lobby!, width: 1200, height: 900 }]} />
+          </div>
+          <div className="flex flex-col gap-2">
+            <p className="text-small text-muted-foreground">Without its size</p>
+            <CommentMedia items={[unsized(reception!)]} />
+          </div>
+          <div className="flex flex-col gap-2">
+            <p className="text-small text-muted-foreground">Several</p>
+            <CommentMedia
+              items={[unsized(lobby!), unsized(corridor!), unsized(reception!)]}
+            />
+          </div>
+        </div>
+      </AttachmentPreview>
+    </Demo>
+  );
+}
+
 /** Loading: the skeleton. */
 export function commentsLoading(): ReactNode {
   return (

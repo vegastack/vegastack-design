@@ -1,4 +1,4 @@
-// @vegastack comments@0.242.0 sha256-YLuluDW58Skq77ZV8JXvCukTDeGT6WXufU/PhOZnfzA=
+// @vegastack comments@0.242.0 sha256-wcsRs1KqW/W7Iwg9pppDTMuxXtR7IMdiHhMlVsUVvTA=
 
 "use client";
 
@@ -1662,8 +1662,11 @@ export interface CommentMediaItem {
 }
 
 /**
- * `CommentMedia` — a wrapping row of rounded image previews, each at most 200px tall in its own
- * aspect ratio; a click opens the `FileViewer`. A comment's posted images and a draft's pasted or
+ * `CommentMedia` — a wrapping row of rounded image previews in the drawn boxes (CMT-6 v3): one
+ * image fits 320 × 198 (280 × 174 on a phone), several fit 128px squares (108 on a phone). An image
+ * with its stored `width` and `height` keeps its own aspect ratio inside that box; one without fills
+ * the box, cropped, so the row's height is set before the image loads and never grows after. A
+ * click opens the `FileViewer`. A comment's posted images and a draft's pasted or
  * picked ones look the same (the draft's dim under a spinner while they upload, with a × to take
  * them off). Other files stay `Attachment` cards beside it. With `max`, a logged visit's photos:
  * that many square tiles, the last saying "+N" for the rest, which the viewer still pages through.
@@ -1681,8 +1684,8 @@ export function CommentMedia({
 }: {
   items: readonly CommentMediaItem[];
   /**
-   * Show at most this many, as square tiles of one width each, at most 128px; in a narrow column
-   * they shrink together to fit one line (CMT-5). The last says "+N" for those left, which stay
+   * Show at most this many, as square tiles of one width each, at most 128px (108 on a phone); in
+   * a narrow column they shrink together to fit one line (CMT-5). The last says "+N" for those left, which stay
    * in the viewer's pages, and its open button names them. @default undefined
    */
   max?: number;
@@ -1693,19 +1696,24 @@ export function CommentMedia({
   const tiles = max !== undefined && max > 0;
   const shownCount = tiles ? Math.min(max, items.length) : items.length;
   const rest = items.length - shownCount;
+  const single = !tiles && items.length === 1;
   return (
     <div
       role="list"
       data-slot="comment-media"
       data-layout={tiles ? "tiles" : undefined}
       className={cn(
-        tiles ? "grid min-w-0 gap-1.5" : "flex min-w-0 flex-wrap gap-1.5",
+        tiles
+          ? "grid min-w-0 gap-1.5 [--comment-media-tile:--spacing(32)] max-sm:[--comment-media-tile:--spacing(27)]"
+          : "flex min-w-0 flex-wrap gap-1.5",
         className,
       )}
-      // One line of equal tiles, each at most 128px: three fit a 390px column without wrapping.
+      // One line of equal tiles, each at most 128px (108 on a phone): three fit a 390px column.
       style={
         tiles
-          ? { gridTemplateColumns: `repeat(${shownCount}, minmax(0, 8rem))` }
+          ? {
+              gridTemplateColumns: `repeat(${shownCount}, minmax(0, var(--comment-media-tile)))`,
+            }
           : undefined
       }
     >
@@ -1713,6 +1721,8 @@ export function CommentMedia({
         const busy = item.state === "uploading" || item.state === "processing";
         const hiddenTile = index >= shownCount;
         const more = tiles && rest > 0 && index === shownCount - 1;
+        // Stored size: its own aspect ratio inside the drawn box. None: the box itself, cropped.
+        const sized = Boolean(item.width && item.height);
         return (
           <Attachment
             key={item.key}
@@ -1728,6 +1738,13 @@ export function CommentMedia({
             className={cn(
               "max-w-full overflow-hidden rounded-block border-border bg-transparent p-0 has-[>a,>button]:hover:not-focus-visible:bg-none",
               tiles && "aspect-square w-full min-w-0",
+              // A photo's box is its own size, never an attachment card's least width.
+              !tiles && "min-w-0",
+              !tiles &&
+                !sized &&
+                (single
+                  ? "h-49.5 w-80 max-sm:h-43.5 max-sm:w-70"
+                  : "size-32 max-sm:size-27"),
               hiddenTile && "hidden",
               // With an open button, the button's own name says "+N"; without one, the words do.
               more &&
@@ -1742,11 +1759,28 @@ export function CommentMedia({
               loading="lazy"
               decoding="async"
               className={cn(
-                tiles
+                tiles || !sized
                   ? "block size-full object-cover"
-                  : "block h-auto max-h-50 w-auto max-w-full object-contain",
+                  : cn(
+                      "block w-auto max-w-full object-contain",
+                      single
+                        ? "[--comment-media-h:--spacing(49.5)] [--comment-media-w:--spacing(80)] max-sm:[--comment-media-h:--spacing(43.5)] max-sm:[--comment-media-w:--spacing(70)]"
+                        : "[--comment-media-h:--spacing(32)] max-sm:[--comment-media-h:--spacing(27)]",
+                    ),
                 busy && "opacity-60",
               )}
+              // Its stored shape, its height set before it loads: as tall as the box allows, and for
+              // one image no wider than the box either (the box's hairline, 1px a side, inside it).
+              style={
+                !tiles && sized
+                  ? {
+                      aspectRatio: `${item.width} / ${item.height}`,
+                      height: single
+                        ? `min(calc(var(--comment-media-h) - 2px), calc((var(--comment-media-w) - 2px) * ${item.height} / ${item.width}))`
+                        : "calc(var(--comment-media-h) - 2px)",
+                    }
+                  : undefined
+              }
             />
             {more ? (
               <span
