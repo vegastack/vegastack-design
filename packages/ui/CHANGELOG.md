@@ -1,5 +1,13 @@
 # @vegastack/ui
 
+## 0.245.0
+
+### Minor Changes
+
+- [#1386](https://github.com/vegastack/vegastack-design/pull/1386) [`7ea7232`](https://github.com/vegastack/vegastack-design/commit/7ea7232fc8be695bffa47cc29cfb9ee675b5df03) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 CommentComposer: the host's own rows in the + menu (`addMenu`)
+
+  - `addMenu` puts a host's rows (Add email, say) in the + menu after Attach files. + opens a menu with them, and the box stays one line while you write, where `attachments` opens the row.
+
 ## 0.244.0
 
 ### Minor Changes
