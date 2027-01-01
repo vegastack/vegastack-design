@@ -9,6 +9,21 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.245.0] — January 1, 2027
+
+<!-- assembled from 1 changeset: 98411d2be171 -->
+
+### 🔧 Changed components
+
+- CommentComposer: the host's own rows in the + menu (`addMenu`)
+
+  - `addMenu` puts a host's rows (Add email, say) in the + menu after Attach files. + opens a menu with them, and the box stays one line while you write, where `attachments` opens the row.
+    [`7ea7232`](https://github.com/VegaStack/vegastack-design/commit/7ea7232)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.244.0 → 0.245.0.
+
 ## [0.244.0] — January 1, 2027
 
 <!-- assembled from 1 changeset: 8707dbf8608f -->
