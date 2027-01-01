@@ -41,6 +41,7 @@ import {
   CalendarDays,
   ChevronDown,
   ListTodo,
+  Mail,
   Send,
   Sparkles,
 } from "lucide-react";
@@ -218,6 +219,18 @@ export function commentsComposer(): ReactNode {
         placeholder="Comment, or type @ to ask an agent"
         onSubmit={() => {}}
         onAttachFiles={() => {}}
+        mic={() => <PreviewMic />}
+      />
+      <CommentComposer
+        placeholder="Comment, or type @ to ask an agent"
+        onSubmit={() => {}}
+        onAttachFiles={() => {}}
+        addMenu={
+          <DropdownMenuItem onClick={() => {}}>
+            <Mail aria-hidden />
+            Add email
+          </DropdownMenuItem>
+        }
         mic={() => <PreviewMic />}
       />
       <CommentComposer
