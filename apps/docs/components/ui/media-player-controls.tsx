@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.240.0 sha256-rTrVVK6AepBTBMBhIfz+0o9Vr3DZzhwtnDtWv6V+hfQ=
+// @vegastack media-player-controls@0.240.0 sha256-YIS3S/Af38eJxvQGGFgy9QtjAwFpRPdzItSfht4saIQ=
 
 "use client";
 
@@ -1149,7 +1149,7 @@ function MediaControlTooltip({
 }: {
   children: React.ReactElement;
   content: React.ReactNode;
-  /** Asked as it would open: held shut, as what it names has handed off to what it opened. */
+  /** Asked as it would open: held shut, as what it names has opened something (a pin its thread). */
   quiet?: () => boolean;
 }) {
   const container = React.useContext(MediaPortalContainerContext);
