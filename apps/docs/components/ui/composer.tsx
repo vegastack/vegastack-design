@@ -1,4 +1,4 @@
-// @vegastack composer@0.238.0 sha256-C3rK+zBb6p5+okD6lYuQN9KK3wbXqEA8c70ayN3mVHs=
+// @vegastack composer@0.238.0 sha256-uJIewJ54aY6EKutgdKNksBzzDLzljNNFHdTjavDK174=
 
 "use client";
 
@@ -409,6 +409,9 @@ const CHROME_SLOTS = new Set([
 /** The card's size: `sm` beside a page's text (a comment in its margin), 28px controls. */
 export type ComposerSize = "default" | "sm";
 
+/** The card's look: `comment` is the box that stands in a thread (see `ComposerProps.variant`). */
+export type ComposerVariant = "default" | "comment";
+
 /** What `onSent` receives: the words that left and where the card stood as they left it. */
 export interface ComposerSent {
   /** The message as it was sent (Markdown). */
@@ -494,8 +497,8 @@ export interface ComposerProps extends Omit<
   size?: ComposerSize;
   /**
    * Stay one line while you write (a comment box, CMT-1/CMT-7 v3): + at the left, the words, Send
-   * at the right, until the words wrap onto a second line, take a new paragraph or files come;
-   * then the card opens, and it goes back to the line once it is empty. Not with `lead`.
+   * at the right. Words that wrap or take a new paragraph grow it line by line in that row, + and
+   * Send on its last line; files or a voice note open the card. Not with `lead`.
    * @default false
    */
   line?: boolean;
@@ -505,6 +508,14 @@ export interface ComposerProps extends Omit<
    * @default false
    */
   flat?: boolean;
+  /**
+   * `comment` — the comment box as drawn (CMT-1, CMT-7 v3), for a box that stands in a thread: the
+   * edge alone (no drop), 44px at rest with +, the mic and Send in 32px circles, the idle mic a
+   * plain muted glyph. `CommentComposer` wears it, and so does a host's own box in a thread (a
+   * record's log box) so that every box there is one box.
+   * @default "default"
+   */
+  variant?: ComposerVariant;
   /** The starting text, as Markdown: a restored draft. @default undefined */
   defaultValue?: string;
   /** Every change of the text, as Markdown, and `""` once it sent. @default undefined */
@@ -594,6 +605,7 @@ export function Composer({
   size = "default",
   line = false,
   flat = false,
+  variant = "default",
   defaultValue,
   onValueChange,
   autoFocus = false,
@@ -889,21 +901,16 @@ export function Composer({
     state !== "sending" &&
     !holdsOpen(children);
   const [resting, setResting] = React.useState(mayRest);
-  // `line`: the card keeps the resting line's shape while the words fit it. Once they wrap it opens,
-  // and stays open until the box is empty again (so it never flickers at the edge of a line).
+  // `line`: the card keeps the resting line's shape while you write: +, the words, Send. Once the
+  // words wrap it grows line by line in that same row (`wrapped`), + and Send on its last line, so
+  // the text's width never changes and nothing flickers at the edge of a line. Files, or a voice
+  // note, open the card.
   const [wrapped, setWrapped] = React.useState(false);
   if (wrapped && resting) setWrapped(false);
   const lined =
-    line &&
-    !lead &&
-    !resting &&
-    !wrapped &&
-    !hasAttachments &&
-    uploading === 0 &&
-    !hearing;
+    line && !lead && !resting && !hasAttachments && uploading === 0 && !hearing;
   // Measured on the text itself, as it changes size: a word that wraps, Enter's empty line, a
-  // narrower column, a late font, a restored draft whether or not it can be edited yet. The open
-  // card goes back to the line only once it is empty and one line tall again.
+  // narrower column, a late font, a restored draft whether or not it can be edited yet.
   const lineOpen = line && !lead && !resting;
   React.useLayoutEffect(() => {
     const el = card.current;
@@ -926,10 +933,7 @@ export function Composer({
         text.scrollHeight -
         (parseFloat(style.paddingTop) || 0) -
         (parseFloat(style.paddingBottom) || 0);
-      const tall = height > lineHeight * 1.5;
-      setWrapped((was) =>
-        tall ? true : was && !sendable(latest.current) ? false : was,
-      );
+      setWrapped(height > lineHeight * 1.5);
     };
     if (typeof ResizeObserver !== "undefined") {
       observer = new ResizeObserver(measure);
@@ -1185,6 +1189,8 @@ export function Composer({
             // `line` while the words fit one line: the resting shape, with the caret in it.
             data-rest={resting || lined ? "" : undefined}
             data-line={lined ? "" : undefined}
+            // The line's words wrap: it grows line by line, + and Send on its last line.
+            data-grown={lined && wrapped ? "" : undefined}
             // Words or files are in it: what opens a closed `ComposerPill`.
             data-filled={empty ? undefined : ""}
             data-size={size}
@@ -1198,7 +1204,15 @@ export function Composer({
               // One radius; the hairline darkens a little while the text has focus (FOC-14's
               // text-entry cue). Nothing on it ever turns red: a failed send says so under it.
               "group/composer @container/composer relative flex min-w-0 flex-col justify-end overflow-clip rounded-overlay corner-scope",
-              composerSurfaceVariants({ flat }),
+              composerSurfaceVariants({ flat: flat || variant === "comment" }),
+              variant === "comment" && [
+                // As drawn: the idle mic is a plain muted glyph.
+                "[&_[data-slot=composer-mic][data-state=idle]]:bg-transparent [&_[data-slot=composer-mic][data-state=idle]]:text-muted-foreground [&_[data-slot=composer-mic][data-state=idle]:hover]:text-foreground [&_[data-slot=composer-mic][data-state=idle]_svg:not([data-icon-tone])]:text-current",
+                // The resting line: + in a 32px soft circle, the mic or the round Send beside it, 44px
+                // with the edge. A labelled Send ("Log call") keeps its own width.
+                size === "default" &&
+                  "[&_:is([data-slot=composer-add],[data-slot=composer-mic],[data-slot=composer-send][data-face])]:size-8 [&[data-rest]>[data-slot=composer-parts]]:p-1.25",
+              ],
               disabled && "bg-muted/40",
             )}
             onFocus={(event) => {
@@ -1345,7 +1359,7 @@ export function Composer({
               data-slot="composer-parts"
               // At rest one row: 6px in, its 36px controls make it 50px tall with the card's edge
               // (`composerRestClasses` says the same for a field that stands in for it).
-              className="relative flex min-w-0 shrink-0 flex-col group-data-rest/composer:flex-row group-data-rest/composer:items-center group-data-rest/composer:gap-1.5 group-data-rest/composer:p-1.5"
+              className="relative flex min-w-0 shrink-0 flex-col group-data-rest/composer:flex-row group-data-rest/composer:not-group-data-grown/composer:items-center group-data-rest/composer:gap-1.5 group-data-rest/composer:p-1.5 group-data-grown/composer:items-end"
             >
               {lead ? (
                 <div
@@ -2334,7 +2348,7 @@ export function ComposerInput({
         "min-w-0",
         // At rest: one line on the controls' centre line (a resting card is always empty). While
         // someone speaks from it, the sound line takes its place and its gap.
-        "group-data-rest/composer:flex-1 group-data-voice/composer:group-data-rest/composer:w-0 group-data-voice/composer:group-data-rest/composer:-ms-1.5 group-data-voice/composer:group-data-rest/composer:flex-none group-data-voice/composer:group-data-rest/composer:overflow-hidden group-data-voice/composer:group-data-rest/composer:opacity-0 group-data-rest/composer:[--chat-composer-max-h:1lh] group-data-rest/composer:[--chat-composer-min-h:1lh] group-data-rest/composer:[&_.overflow-y-auto]:overflow-hidden",
+        "group-data-rest/composer:flex-1 group-data-voice/composer:group-data-rest/composer:w-0 group-data-voice/composer:group-data-rest/composer:-ms-1.5 group-data-voice/composer:group-data-rest/composer:flex-none group-data-voice/composer:group-data-rest/composer:overflow-hidden group-data-voice/composer:group-data-rest/composer:opacity-0 group-data-rest/composer:[--chat-composer-min-h:1lh] group-data-rest/composer:not-group-data-grown/composer:[--chat-composer-max-h:1lh] group-data-rest/composer:not-group-data-grown/composer:[&_.overflow-y-auto]:overflow-hidden",
       )}
     >
       <div className="relative min-w-0">
@@ -2381,7 +2395,9 @@ export function ComposerInput({
           minHeight={`var(--chat-composer-min-h, ${Math.max(1, minRows)}lh)`}
           maxHeight={`var(--chat-composer-max-h, ${Math.max(minRows, maxRows)}lh)`}
           className={cn(
-            "px-4 pt-3 pb-1.5 text-sm not-group-data-rest/composer:group-data-[size=sm]/composer:px-3 not-group-data-rest/composer:group-data-[size=sm]/composer:pt-2 not-group-data-rest/composer:group-data-[size=sm]/composer:pb-1 group-data-rest/composer:px-1.5 group-data-rest/composer:py-0 [&_[data-slot=text-edit-content]]:scroll-fade-y",
+            "px-4 pt-3 pb-1.5 text-sm not-group-data-rest/composer:group-data-[size=sm]/composer:px-3 not-group-data-rest/composer:group-data-[size=sm]/composer:pt-2 not-group-data-rest/composer:group-data-[size=sm]/composer:pb-1 group-data-rest/composer:px-1.5 group-data-rest/composer:not-group-data-grown/composer:py-0 [&_[data-slot=text-edit-content]]:scroll-fade-y",
+            // Grown, the last line sits on the centre line of the + and Send beside it.
+            "group-data-grown/composer:py-1.5",
             // With nothing before them at rest, the words stand where they do in the open box.
             "group-data-rest/composer:group-not-data-[size=sm]/composer:group-not-has-[[data-slot=composer-actions-start]_[data-rest-keep]]/composer:ps-2.5",
             // The placeholder is one line ending in an ellipsis, laid over the empty first line, so

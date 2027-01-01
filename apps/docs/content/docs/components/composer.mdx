@@ -193,6 +193,17 @@ pale disc with a grey arrow.
   file="components/preview/composer.tsx"
 />
 
+A box that stands in a thread, under what it answers, is the comment box: `variant="comment"`,
+44px at rest with +, the mic and Send in 32px circles, the edge alone and a plain mic.
+`CommentComposer` wears it; a host's own box there (a record's log box, with its chips) wears it
+too, so every box in a thread is one box. Give it `line` while it is empty, and it stays that one
+line with the caret in it, after a send too.
+
+<ComponentPreview
+  name="composerComment"
+  file="components/preview/composer.tsx"
+/>
+
 ### Send, Stop and the states between
 
 `state` drives `ComposerSubmit`, a circle (`capsule-scope`) the size of +. `idle` with text
