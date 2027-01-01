@@ -2390,7 +2390,9 @@ test("a comment with reactable false is handed no reaction toggle, and its threa
       thread={{
         id: "t1",
         root: { ...rootComment, reactable: false, reactions: [thumbs] },
-        replies: [{ ...reply("c2", "Yes, 25 A is fine."), reactions: [thumbs] }],
+        replies: [
+          { ...reply("c2", "Yes, 25 A is fine."), reactions: [thumbs] },
+        ],
       }}
       onReactionToggle={onReactionToggle}
       now={0}

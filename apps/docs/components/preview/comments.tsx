@@ -451,7 +451,12 @@ function EntryThreadDemo() {
         body: "I'll send the warranty letter today.",
         createdAt: NOW - 3_600_000,
         reactions: [
-          { emoji: "👍", count: 1, reacted: false, users: [{ id: "u-arjun", name: "Arjun Mehta" }] },
+          {
+            emoji: "👍",
+            count: 1,
+            reacted: false,
+            users: [{ id: "u-arjun", name: "Arjun Mehta" }],
+          },
         ],
       },
     ],
@@ -467,7 +472,14 @@ function EntryThreadDemo() {
             ...t,
             replies: t.replies.map((c) =>
               c.id === id
-                ? { ...c, reactions: toggleReaction(c.reactions ?? [], emoji, ME_REACTOR) }
+                ? {
+                    ...c,
+                    reactions: toggleReaction(
+                      c.reactions ?? [],
+                      emoji,
+                      ME_REACTOR,
+                    ),
+                  }
                 : c,
             ),
           }));
