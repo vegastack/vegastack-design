@@ -9,6 +9,21 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.243.0] — January 1, 2027
+
+<!-- assembled from 1 changeset: b58c558906f6 -->
+
+### 🔧 Changed components
+
+- Comments: a line over a comment's words (`lead`)
+
+  - `CommentData.lead` stands 2px over the words and is never folded: what the comment is, such as a logged entry's kind line (`ActivityTypeLine`) over its notes. The words stay the Markdown `body`, so `fold` still folds them under it. It isn't shown while the comment is edited or once it is deleted. Left unset, nothing changes.
+    [`b93b2f1`](https://github.com/VegaStack/vegastack-design/commit/b93b2f1)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.242.0 → 0.243.0.
+
 ## [0.242.0] — January 1, 2027
 
 <!-- assembled from 1 changeset: ae77b6d80ce1 -->

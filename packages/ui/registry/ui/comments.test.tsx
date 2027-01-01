@@ -2441,3 +2441,58 @@ test("a photo stored without its size holds the drawn box before it loads, so th
   await expect.poll(() => box(one.container)).toEqual([280, 174]);
   expect(box(several.container, 1)).toEqual([108, 108]);
 });
+
+// A comment with no `lead` keeps its body as it was; an entry's lead stands over its words, outside
+// their fold, and the words under it still fold.
+test("lead: none leaves a comment's body as it was; a lead stands over the words, outside their fold", async () => {
+  withStyles();
+  const long =
+    "We walked the lobby and both stairs, measured every ceiling and agreed the brass finish. " +
+    "They want delivery in two lots, lobby first, and the warranty letter before the order. " +
+    "The electrician confirmed a 25 A radial for the cooker, on its own 6 mm² cable.";
+  const screen = await render(
+    <div style={{ width: 280 }}>
+      <CommentThread
+        variant="plain"
+        density="compact"
+        thread={{
+          id: "t1",
+          root: { ...rootComment, body: long, lead: <span>Site visit</span> },
+          replies: [reply("c2", "I'll send the warranty letter today.")],
+        }}
+        onReply={async () => {}}
+        now={0}
+      />
+    </div>,
+  );
+  const bodyOf = (id: string) =>
+    screen.container.querySelector<HTMLElement>(
+      `#comment-${id} [data-slot="comment-body"]`,
+    )!;
+  // No lead: the words are the body's first block, with no lead wrapper around them.
+  const plain = bodyOf("c2");
+  expect(plain.firstElementChild?.getAttribute("data-slot")).toBe(
+    "comment-words",
+  );
+  expect(plain.querySelector('[data-slot^="comment-lead"]')).toBeNull();
+  // A lead: over the words, never inside their fold, and the long words still fold under it.
+  const entry = bodyOf("c1");
+  const group = entry.firstElementChild!;
+  expect(group.getAttribute("data-slot")).toBe("comment-lead-group");
+  expect(
+    [...group.children].map((child) => child.getAttribute("data-slot")),
+  ).toEqual(["comment-lead", "comment-words"]);
+  expect(group.querySelector('[data-slot="comment-lead"]')!.textContent).toBe(
+    "Site visit",
+  );
+  expect(
+    group.querySelector(
+      '[data-slot="comment-words"] [data-slot="comment-lead"]',
+    ),
+  ).toBeNull();
+  await expect
+    .poll(
+      () => entry.querySelector('[data-slot="comment-show-more"]')?.textContent,
+    )
+    .toBe("Show more");
+});

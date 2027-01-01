@@ -188,6 +188,8 @@ The add-reaction button sits in the hover actions and stays visible on touch scr
 
 A record's entry with replies under it (a logged call, a site visit) is a thread whose first
 comment sets `reactable: false`, and `fold` when the entry's words are its Markdown `body`.
+Its kind line goes in `lead` (an `ActivityTypeLine`): it stands 2px over the words and is never
+folded, so the words under it still fold. A comment with no `lead` is drawn as before.
 `fold` folds a Markdown body at three lines with Show more (Show less once open), as an Activity
 row's do; an entry drawn as the host's `content` is never folded, whatever `fold` says.
 `fold: false` shows an Activity row's body whole. `reactable: false` hands that one

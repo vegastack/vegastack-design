@@ -468,8 +468,17 @@ function EntryThreadDemo() {
     root: {
       id: "e1-1",
       author: ARJUN,
+      // What it is, over its words and never folded; the words are its Markdown body.
+      lead: (
+        <ActivityTypeLine
+          icon={<ActivityKindIcon kind="site-visit" />}
+          meta="Facilities team · 45 min"
+        >
+          Site visit
+        </ActivityTypeLine>
+      ),
       body:
-        "Site visit with the facilities team. We walked the lobby and both stairs, measured " +
+        "We walked the lobby and both stairs with the facilities team, measured " +
         "every ceiling and agreed the brass finish for the pendants. They want delivery in two " +
         "lots, lobby first, and the warranty letter before the order. The electrician confirmed " +
         "a 25 A radial for the cooker in the staff kitchen, on its own 6 mm² cable. Next step: " +
@@ -500,6 +509,8 @@ function EntryThreadDemo() {
     <Demo>
       <CommentThread
         thread={thread}
+        variant="plain"
+        density="compact"
         now={NOW}
         onReply={async () => {}}
         onReactionToggle={async (id, emoji) => {
@@ -525,8 +536,9 @@ function EntryThreadDemo() {
   );
 }
 
-/** A record's entry leading its replies: its words fold at three lines (`fold`), and it takes no
- * reactions (`reactable: false`) while its replies keep theirs. */
+/** A record's entry leading its replies, as in a record's Activity: its kind line (`lead`) over its
+ * words, which fold at three lines (`fold`), and no reactions of its own (`reactable: false`) while
+ * its replies keep theirs. */
 export function commentsEntryThread(): ReactNode {
   return <EntryThreadDemo />;
 }
