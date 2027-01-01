@@ -10964,12 +10964,26 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "ComposerVariant",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/composer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "One look; the turn's status is a data attribute."
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "variant",
+            "values": ["default", "comment"],
+            "evidence": "packages/ui/registry/ui/composer.tsx: variant prop"
+          }
+        ]
       },
       "sizes": {
         "status": "observed",
@@ -11126,6 +11140,10 @@
             },
             {
               "name": "data-filled",
+              "values": [""]
+            },
+            {
+              "name": "data-grown",
               "values": [""]
             },
             {

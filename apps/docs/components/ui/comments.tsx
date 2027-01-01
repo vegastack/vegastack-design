@@ -1,4 +1,4 @@
-// @vegastack comments@0.243.1 sha256-TSJcdfHlq1QWYO0P1gkPAmsdQwwanofhQRyAStYySUw=
+// @vegastack comments@0.243.1 sha256-4JdOb5EOYLd3jOXmgVoTizat+Dy0hautGPk8M/pEffo=
 
 "use client";
 
@@ -2531,9 +2531,7 @@ export function CommentComposer({
       ref={root}
       data-slot="comment-composer"
       className={cn(
-        // It stands in the page as part of what it answers: the edge alone. Only a box that floats
-        // over the page (the Assistant's) has the drop.
-        "min-w-0 [&_[data-slot=composer-box]]:shadow-none",
+        "min-w-0",
         // The grey pill: 6px less than the usual line at each side, its text on the pill's own curve.
         quiet && [
           "[&_[data-slot=composer-box]]:rounded-bubble [&_[data-slot=composer-box]]:bg-muted [&_[data-slot=composer-box][data-rest]]:border-transparent",
@@ -2545,14 +2543,7 @@ export function CommentComposer({
           "[&_[data-slot=composer-box]:not([data-filled]):not([data-voice])_[data-slot=composer-send]:not([data-face=sending])]:hidden",
           "[&_[data-slot=composer-box][data-filled]:not([data-voice])_[data-slot=composer-mic]]:hidden",
           "[&_[data-slot=composer-box]:has([data-slot=composer-send][data-face=sending])_[data-slot=composer-mic]]:hidden",
-          // As drawn: the idle mic is a plain muted glyph.
-          "[&_[data-slot=composer-mic][data-state=idle]]:bg-transparent [&_[data-slot=composer-mic][data-state=idle]]:text-muted-foreground [&_[data-slot=composer-mic][data-state=idle]:hover]:text-foreground [&_[data-slot=composer-mic][data-state=idle]_svg:not([data-icon-tone])]:text-current",
         ],
-        // The resting line as drawn (CMT-1 #11, CMT-7 v3): + in a 32px soft circle, the mic or Send
-        // beside it, 44px with the edge.
-        !quiet &&
-          size === "default" &&
-          "[&_[data-slot=composer-box]_:is([data-slot=composer-add],[data-slot=composer-mic],[data-slot=composer-send])]:size-8 [&_[data-slot=composer-box][data-rest]_[data-slot=composer-parts]]:p-1.25",
         // The grown Updates box (CMT-7 v3): the words 4px under the title, the row 10px under them.
         title &&
           "[&_[data-slot=composer-box]:not([data-rest])_[data-slot=text-edit]]:pt-1 [&_[data-slot=composer-box]:not([data-rest])_[data-slot=composer-actions]]:pt-1",
@@ -2561,6 +2552,10 @@ export function CommentComposer({
     >
       <Composer
         size={size}
+        // It stands in the page as part of what it answers: the comment box as drawn (CMT-1 #11,
+        // CMT-7 v3), the edge alone. The quiet grey pill keeps its own shape, without the drop too.
+        variant={quiet ? "default" : "comment"}
+        flat={quiet}
         // One box everywhere (CMT-7 v3): a comment or a reply stays one line while you write; a
         // post with a title grows to hold it.
         // A box with Cancel or a labelled Send (an edit, a page's first comment) opens as it did.
