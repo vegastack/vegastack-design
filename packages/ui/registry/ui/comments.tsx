@@ -139,6 +139,13 @@ export interface CommentData {
    * composed text). `body` stays what Edit and Copy text work on. @default undefined
    */
   content?: React.ReactNode;
+  /**
+   * A line over the words, 2px above them and never folded: what the comment is, such as a
+   * logged call's kind line ("Call · Connected · 12 min") over its notes. The words stay `body`,
+   * so `fold` still folds them under it. Not shown while it is edited or once deleted.
+   * @default undefined
+   */
+  lead?: React.ReactNode;
   /** When it was posted. */
   createdAt: Date | string | number;
   /** When it was last edited; shows "(edited)" with this time on hover. @default undefined */
@@ -749,7 +756,7 @@ export function CommentItem({
   const selectable =
     !canCopyText &&
     !comment.deleted &&
-    !!(comment.body.trim() || comment.content);
+    !!(comment.body.trim() || comment.content || comment.lead != null);
   // Copy text is a copy, not a save: the body as this reader may see it (Text Edit › Restricted mentions).
   const chipResolver = useInlineChipResolver();
   const canDeleteThis = !!onDelete && !!comment.canDelete && !comment.deleted;
@@ -1398,7 +1405,9 @@ export function CommentItem({
                 </p>
               ) : null}
             </>
-          ) : comment.content != null ? (
+          ) : (
+            <CommentLead lead={comment.lead}>
+              {comment.content != null ? (
             <div
               data-slot="comment-content"
               className={cn(
@@ -1454,6 +1463,8 @@ export function CommentItem({
               </ImageViewerScope>
             </LongWords>
           ) : null}
+            </CommentLead>
+          )}
           {showChoices ? (
             <div
               role="group"
@@ -1566,6 +1577,28 @@ export function CommentItem({
         </ul>
       ) : null}
     </li>
+  );
+}
+
+/**
+ * A comment's `lead` over its words, 2px apart, in one block of the body (whose own gap is wider):
+ * the words alone when there is none.
+ */
+function CommentLead({
+  lead,
+  children,
+}: {
+  lead: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  if (lead == null) return children;
+  return (
+    <div data-slot="comment-lead-group" className="flex min-w-0 flex-col gap-0.5">
+      <div data-slot="comment-lead" className="min-w-0">
+        {lead}
+      </div>
+      {children}
+    </div>
   );
 }
 
