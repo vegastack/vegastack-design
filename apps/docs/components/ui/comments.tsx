@@ -1,4 +1,4 @@
-// @vegastack comments@0.238.0 sha256-Em/Kr/+H+WCZJsET5WTmd9CjNRFH/vTMsG+f8Jz6xKg=
+// @vegastack comments@0.238.0 sha256-RtgSs4QWfKtczWdXS2V7ULZv7WAzGAlo00VY9H87haQ=
 
 "use client";
 
@@ -170,15 +170,15 @@ export interface CommentData {
   /** Emoji reactions, shown as pills under the body. @default undefined */
   reactions?: ReactionData[];
   /**
-   * `false`: this one takes no reactions (no React action, no add disc, and any pills it has
-   * can't be pressed) while the rest of its thread keeps them, as for a record's entry that leads
+   * `false`: this one takes no reactions (no React action and no add disc; any pills it has only
+   * show who reacted) while the rest of its thread keeps them, as for a record's entry that leads
    * the replies under it. @default true
    */
   reactable?: false;
   /**
-   * Fold its words at three lines when they run longer, with Show more (Show less once open), as
-   * an Activity row's do. `false` shows them whole in an Activity row too. Covers the Markdown
-   * body and a host's `content`. @default false (true in an Activity row)
+   * Fold its Markdown body at three lines when it runs longer, with Show more (Show less once
+   * open), as an Activity row's does. `false` shows it whole in an Activity row too. A host's
+   * `content` is never folded. @default false (true in an Activity row)
    */
   fold?: boolean;
   /**
@@ -1399,17 +1399,15 @@ export function CommentItem({
               ) : null}
             </>
           ) : comment.content != null ? (
-            <LongWords fold={folds} words={comment.body}>
-              <div
-                data-slot="comment-content"
-                className={cn(
-                  "min-w-0 wrap-anywhere",
-                  row ? "text-sm/5.5 pointer-coarse:text-chat/5.5" : "text-sm",
-                )}
-              >
-                {comment.content}
-              </div>
-            </LongWords>
+            <div
+              data-slot="comment-content"
+              className={cn(
+                "min-w-0 wrap-anywhere",
+                row ? "text-sm/5.5 pointer-coarse:text-chat/5.5" : "text-sm",
+              )}
+            >
+              {comment.content}
+            </div>
           ) : guest && comment.body.trim() ? (
             // A visitor's words are untrusted: the plain text they typed, never Markdown.
             <p
