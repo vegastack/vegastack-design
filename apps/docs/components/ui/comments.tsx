@@ -1,4 +1,4 @@
-// @vegastack comments@0.242.0 sha256-wHn6be3vFx5XX0GClPMFSH6lb9y1qOI617OtVWr9JUo=
+// @vegastack comments@0.242.0 sha256-nFMTOYbUD4+VLX+1VQVuoCMMXYcwVQm4l5L7s6a232g=
 
 "use client";
 
@@ -1738,9 +1738,9 @@ export function CommentMedia({
             className={cn(
               "max-w-full overflow-hidden rounded-block border-border bg-transparent p-0 has-[>a,>button]:hover:not-focus-visible:bg-none",
               tiles && "aspect-square w-full min-w-0",
-              // A photo's box is its own size, never an attachment card's least width; a tall narrow
-              // photo still leaves room for its ×.
-              !tiles && (sized ? "min-w-10" : "min-w-0"),
+              // A photo's box is its own size, never an attachment card's least width; a very tall or
+              // very wide photo still leaves room for its ×.
+              !tiles && (sized ? "min-h-10 min-w-10" : "min-w-0"),
               !tiles &&
                 !sized &&
                 (single
