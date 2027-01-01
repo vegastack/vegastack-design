@@ -1090,6 +1090,41 @@ export function composerFlatRow(): ReactNode {
   );
 }
 
+/**
+ * A host's own box in a thread (a record's log box): `variant="comment"` makes it the comment box,
+ * 44px with + and a plain mic, the edge alone, one line while it is empty even with the caret in it.
+ */
+export function composerComment(): ReactNode {
+  function Demo(): ReactNode {
+    const [words, setWords] = useState("");
+    return (
+      <ChatComposer
+        variant="comment"
+        line={!words.trim()}
+        className="w-full max-w-120"
+        onValueChange={setWords}
+        onSubmit={() => {}}
+      >
+        <ComposerInput placeholder="Log a call, a visit or a note…" />
+        <ComposerActions>
+          <ComposerActionsStart>
+            <ComposerAddButton aria-label="Attach a file" onClick={() => {}} />
+          </ComposerActionsStart>
+          <ComposerActionsEnd>
+            {words.trim() ? null : <ComposerMic state="idle" onToggle={() => {}} />}
+            <ComposerSubmit>Log</ComposerSubmit>
+          </ComposerActionsEnd>
+        </ComposerActions>
+      </ChatComposer>
+    );
+  }
+  return (
+    <Wrapper className="items-center justify-center">
+      <Demo />
+    </Wrapper>
+  );
+}
+
 /** An invented thread, long enough to run behind the composer at every size. */
 const TALK: readonly { from: "you" | "agent"; text: string; time: string }[] = [
   {
