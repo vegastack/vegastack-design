@@ -93,6 +93,8 @@ web app draws it with `surface-chrome`: at phone width on the chat composer and,
 on a thread's jump button (`MessageScrollerButton`, `ThreadJumpToLatest`), which floats over whatever
 message is under it; and on the recording player's docked bar (`MediaDock`, with `chrome-float`),
 which floats at the foot of its column over what scrolls under it (Activity v3, approved design).
+That bar is frosted: its fill is the solid glass at 88%, not the shared 70%, because it carries text
+over the page's text.
 A composer in a side panel under 24rem is glass too. Both read the same tokens
 (`DesignGlass` in Dart):
 

@@ -280,26 +280,29 @@ const MENTIONS = {
   search: async () => [{ kind: "user", id: "vikram", label: "Vikram Nair" }],
 };
 
-/** In glass at the foot of its column: what scrolls under the bar shows through it. */
+/** In frosted glass at the foot of its column: what scrolls under the bar shows through it, softened. */
 export function mediaDockOverContent(): ReactNode {
   return (
     <Wrapper>
       <div className="relative h-80 w-full max-w-3xl overflow-auto rounded-card border border-border bg-background">
         <div className="flex flex-col gap-3 p-4 pb-0 text-sm">
-          {Array.from({ length: 8 }, (_, index) => (
-            <p key={index}>
-              <span className="font-medium">
-                {[ASHA, VIKRAM, MEERA, PRIYA][index % 4]!.name}
-              </span>{" "}
-              {
-                [
-                  "The crane blocks the gate until noon, so deliveries wait at the north yard.",
-                  "Soft ground near the east fence again: we need plates before the pour.",
-                  "The council answered: the permit covers Saturday work until 4 PM.",
-                  "Photos of the trench are in the folder, with the depth marked.",
-                ][index % 4]
-              }
-            </p>
+          {Array.from({ length: 10 }, (_, index) => (
+            <div key={index} className="flex items-baseline gap-3">
+              <p className="min-w-0 flex-1">
+                <span className="font-medium">
+                  {[ASHA, VIKRAM, MEERA, PRIYA][index % 4]!.name}
+                </span>{" "}
+                {
+                  [
+                    "The crane blocks the gate until noon, so deliveries wait at the north yard.",
+                    "Soft ground near the east fence again: we need plates before the pour.",
+                    "The council answered: the permit covers Saturday work until 4 PM.",
+                    "Photos of the trench are in the folder, with the depth marked.",
+                  ][index % 4]
+                }
+              </p>
+              <span className="text-muted-foreground">Reply</span>
+            </div>
           ))}
         </div>
         <div className="sticky bottom-0 p-3">

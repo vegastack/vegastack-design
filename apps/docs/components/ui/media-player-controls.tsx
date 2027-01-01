@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.240.0 sha256-syiTA+NM+G38DO8J3WCypVpEyr5Cc8jxo/syA7p7Anc=
+// @vegastack media-player-controls@0.240.0 sha256-GZGeXa+gGWMAW6em75ekirkVkET5c2jpUEobaJ3Y8L8=
 
 "use client";
 
@@ -1145,14 +1145,21 @@ function useFullscreenPortalContainer(
 function MediaControlTooltip({
   children,
   content,
+  quiet = false,
 }: {
   children: React.ReactElement;
   content: React.ReactNode;
+  /** Held shut: what it names has handed off to something that opened (a pin's thread). */
+  quiet?: boolean;
 }) {
   const container = React.useContext(MediaPortalContainerContext);
+  const [open, setOpen] = React.useState(false);
 
   return (
-    <Tooltip>
+    <Tooltip
+      open={open && !quiet}
+      onOpenChange={(next) => setOpen(next && !quiet)}
+    >
       <TooltipTrigger render={children} />
       <TooltipContent container={container}>{content}</TooltipContent>
     </Tooltip>
@@ -1497,6 +1504,16 @@ function MarkerPin({
       onPreview(null);
     }
   }, [aside, onPreview]);
+  // Pressed, the pin hands off to what it opened (a thread, often a sheet on a phone): its tooltip
+  // and range stay shut while that is open ("handed") and when focus comes back to the pin as it
+  // closes ("back"), until focus then leaves the pin or a mouse moves off it. On touch nothing else
+  // would ever close them.
+  const [quiet, setQuiet] = React.useState<false | "handed" | "back">(false);
+  const handOff = (at: number, marker: MediaMarker) => {
+    setQuiet("handed");
+    preview(null);
+    onSelect(at, marker, anchor());
+  };
 
   const pin = (
     <Button
@@ -1522,21 +1539,23 @@ function MarkerPin({
       size="icon-xs"
       tabIndex={aside ? -1 : tabIndex}
       aria-label={several ? `${label}. Choose one` : label}
-      onClick={
-        several
-          ? undefined
-          : () => onSelect(cluster.at, cluster.primary, anchor())
-      }
+      onClick={several ? undefined : () => handOff(cluster.at, cluster.primary)}
       onFocus={() => {
         onFocus();
-        preview(range);
+        if (quiet === "handed") setQuiet("back");
+        else if (!quiet) preview(range);
       }}
       onBlur={() => {
         onBlur();
+        if (quiet === "back") setQuiet(false);
         preview(null);
       }}
-      onPointerEnter={() => preview(range)}
-      onPointerLeave={() => preview(null)}
+      onPointerEnter={() => !quiet && preview(range)}
+      onPointerLeave={(event) => {
+        // A finger leaves as it lifts: only a mouse moving off ends the quiet.
+        if (event.pointerType === "mouse") setQuiet(false);
+        preview(null);
+      }}
       className={cn(
         "absolute bottom-0 w-auto -translate-x-1/2 rounded-capsule rtl:translate-x-1/2",
         PIN_BOX_CLASS,
@@ -1581,7 +1600,11 @@ function MarkerPin({
     </Button>
   );
   if (!several)
-    return <MediaControlTooltip content={label}>{pin}</MediaControlTooltip>;
+    return (
+      <MediaControlTooltip content={label} quiet={quiet !== false}>
+        {pin}
+      </MediaControlTooltip>
+    );
   // As many comments as the pin's count says (a thread counts each of its comments).
   const comments = cluster.items.reduce(
     (sum, item) =>
@@ -1615,7 +1638,7 @@ function MarkerPin({
       // Folded again once it has closed, never while it fades out.
       onOpenChangeComplete={(next) => !next && setShowAll(false)}
     >
-      <MediaControlTooltip content={label}>
+      <MediaControlTooltip content={label} quiet={quiet !== false}>
         <DropdownMenuTrigger render={pin} />
       </MediaControlTooltip>
       <DropdownMenuContent
@@ -1640,7 +1663,7 @@ function MarkerPin({
               key={item.marker.id ?? index}
               data-slot="media-player-marker-choice"
               className="min-h-10 gap-2.5 text-small"
-              onClick={() => onSelect(item.at, item.marker, anchor())}
+              onClick={() => handOff(item.at, item.marker)}
             >
               {item.marker.emoji == null &&
               (item.marker.people?.[0] ?? item.marker.author) ? (
