@@ -1,5 +1,19 @@
 # @vegastack/ui
 
+## 0.246.0
+
+### Minor Changes
+
+- [#1387](https://github.com/vegastack/vegastack-design/pull/1387) [`455da67`](https://github.com/vegastack/vegastack-design/commit/455da67c4a76c8d814a703c7503a1032e99d655b) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 CommentComposer: the host's own rows in the + menu (`addMenu`)
+
+  - `addMenu` puts a host's rows (Add email, say) in the + menu after Attach files. + opens a menu with them, and the box stays one line while you write, where `attachments` opens the row.
+
+- [#1387](https://github.com/vegastack/vegastack-design/pull/1387) [`455da67`](https://github.com/vegastack/vegastack-design/commit/455da67c4a76c8d814a703c7503a1032e99d655b) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Composer: the resting line holds a touch screen's larger words
+
+  - On touch the words are at least 16px, and the one-line box now measures its line at that size. The placeholder no longer moves up 4px when the box takes focus, and the card's row limit counts whole lines.
+  - A thread's reply box takes `addMenu` through `composer` (and `replyComposer`), as the new-comment box does, so both stay one line with the host's rows in +.
+  - A reply box stays open while its + menu is open, so a row there (Attach files, the host's own) can be picked.
+
 ## 0.245.0
 
 ### Minor Changes

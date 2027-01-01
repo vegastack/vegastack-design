@@ -9,6 +9,28 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.246.0] — January 1, 2027
+
+<!-- assembled from 2 changesets: c83d8aa6b697 -->
+
+### 🔧 Changed components
+
+- CommentComposer: the host's own rows in the + menu (`addMenu`)
+
+  - `addMenu` puts a host's rows (Add email, say) in the + menu after Attach files. + opens a menu with them, and the box stays one line while you write, where `attachments` opens the row.
+    [`455da67`](https://github.com/VegaStack/vegastack-design/commit/455da67)
+
+- Composer: the resting line holds a touch screen's larger words
+
+  - On touch the words are at least 16px, and the one-line box now measures its line at that size. The placeholder no longer moves up 4px when the box takes focus, and the card's row limit counts whole lines.
+  - A thread's reply box takes `addMenu` through `composer` (and `replyComposer`), as the new-comment box does, so both stay one line with the host's rows in +.
+  - A reply box stays open while its + menu is open, so a row there (Attach files, the host's own) can be picked.
+    [`455da67`](https://github.com/VegaStack/vegastack-design/commit/455da67)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.245.0 → 0.246.0.
+
 ## [0.245.0] — January 1, 2027
 
 <!-- assembled from 1 changeset: 98411d2be171 -->
