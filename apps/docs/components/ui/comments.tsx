@@ -1,4 +1,4 @@
-// @vegastack comments@0.243.1 sha256-RM3egOGvDMbg4nwv5i1pu2Bo0A8h1D7X+CTS931SK7Q=
+// @vegastack comments@0.244.0 sha256-DqZooGc2lSH/7Wst5Cg47lIHxnqTFgvrPhB+DR4Oh7w=
 
 "use client";
 

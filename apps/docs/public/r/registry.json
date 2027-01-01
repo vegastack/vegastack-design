@@ -597,8 +597,8 @@
       "meta": {
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
-        "version": "0.243.1",
-        "integrity": "sha256-RM3egOGvDMbg4nwv5i1pu2Bo0A8h1D7X+CTS931SK7Q="
+        "version": "0.244.0",
+        "integrity": "sha256-DqZooGc2lSH/7Wst5Cg47lIHxnqTFgvrPhB+DR4Oh7w="
       }
     },
     {
@@ -23352,8 +23352,8 @@
       "meta": {
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and ModelEffortMenu in ComposerActionsStart, the mic and Send in ComposerActionsEnd.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer, the same box without a model), or a one-line prompt in a popover (Textarea in an InputGroup).",
-        "version": "0.238.0",
-        "integrity": "sha256-nOiUfhdEzlaZq51pWRTNsLbzBN41ZASNmRj7vSiv8E0="
+        "version": "0.244.0",
+        "integrity": "sha256-nLlxLUQsD6tcDH6etSf1vP8eiwBnBlbkvFrxVO7Qqkw="
       }
     },
     {
