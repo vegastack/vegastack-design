@@ -1,4 +1,4 @@
-// @vegastack composer@0.238.0 sha256-C3rK+zBb6p5+okD6lYuQN9KK3wbXqEA8c70ayN3mVHs=
+// @vegastack composer@0.238.0 sha256-R3jJbdcvJtQNp5i/XXvvmsKOwWIz+qcbTLp5lx8WAzg=
 
 "use client";
 
@@ -409,6 +409,9 @@ const CHROME_SLOTS = new Set([
 /** The card's size: `sm` beside a page's text (a comment in its margin), 28px controls. */
 export type ComposerSize = "default" | "sm";
 
+/** The card's look: `comment` is the box that stands in a thread (see `ComposerProps.variant`). */
+export type ComposerVariant = "default" | "comment";
+
 /** What `onSent` receives: the words that left and where the card stood as they left it. */
 export interface ComposerSent {
   /** The message as it was sent (Markdown). */
@@ -505,6 +508,14 @@ export interface ComposerProps extends Omit<
    * @default false
    */
   flat?: boolean;
+  /**
+   * `comment` — the comment box as drawn (CMT-1, CMT-7 v3), for a box that stands in a thread: the
+   * edge alone (no drop), 44px at rest with +, the mic and Send in 32px circles, the idle mic a
+   * plain muted glyph. `CommentComposer` wears it, and so does a host's own box in a thread (a
+   * record's log box) so that every box there is one box.
+   * @default "default"
+   */
+  variant?: ComposerVariant;
   /** The starting text, as Markdown: a restored draft. @default undefined */
   defaultValue?: string;
   /** Every change of the text, as Markdown, and `""` once it sent. @default undefined */
@@ -594,6 +605,7 @@ export function Composer({
   size = "default",
   line = false,
   flat = false,
+  variant = "default",
   defaultValue,
   onValueChange,
   autoFocus = false,
@@ -1198,7 +1210,14 @@ export function Composer({
               // One radius; the hairline darkens a little while the text has focus (FOC-14's
               // text-entry cue). Nothing on it ever turns red: a failed send says so under it.
               "group/composer @container/composer relative flex min-w-0 flex-col justify-end overflow-clip rounded-overlay corner-scope",
-              composerSurfaceVariants({ flat }),
+              composerSurfaceVariants({ flat: flat || variant === "comment" }),
+              variant === "comment" && [
+                // As drawn: the idle mic is a plain muted glyph.
+                "[&_[data-slot=composer-mic][data-state=idle]]:bg-transparent [&_[data-slot=composer-mic][data-state=idle]]:text-muted-foreground [&_[data-slot=composer-mic][data-state=idle]:hover]:text-foreground [&_[data-slot=composer-mic][data-state=idle]_svg:not([data-icon-tone])]:text-current",
+                // The resting line: + in a 32px soft circle, the mic or Send beside it, 44px with the edge.
+                size === "default" &&
+                  "[&_:is([data-slot=composer-add],[data-slot=composer-mic],[data-slot=composer-send])]:size-8 [&[data-rest]>[data-slot=composer-parts]]:p-1.25",
+              ],
               disabled && "bg-muted/40",
             )}
             onFocus={(event) => {

@@ -1111,7 +1111,9 @@ export function composerComment(): ReactNode {
             <ComposerAddButton aria-label="Attach a file" onClick={() => {}} />
           </ComposerActionsStart>
           <ComposerActionsEnd>
-            {words.trim() ? null : <ComposerMic state="idle" onToggle={() => {}} />}
+            {words.trim() ? null : (
+              <ComposerMic state="idle" onToggle={() => {}} />
+            )}
             <ComposerSubmit>Log</ComposerSubmit>
           </ComposerActionsEnd>
         </ComposerActions>
