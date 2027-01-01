@@ -1,4 +1,4 @@
-// @vegastack comments@0.242.0 sha256-wcsRs1KqW/W7Iwg9pppDTMuxXtR7IMdiHhMlVsUVvTA=
+// @vegastack comments@0.242.0 sha256-wHn6be3vFx5XX0GClPMFSH6lb9y1qOI617OtVWr9JUo=
 
 "use client";
 
@@ -1738,8 +1738,9 @@ export function CommentMedia({
             className={cn(
               "max-w-full overflow-hidden rounded-block border-border bg-transparent p-0 has-[>a,>button]:hover:not-focus-visible:bg-none",
               tiles && "aspect-square w-full min-w-0",
-              // A photo's box is its own size, never an attachment card's least width.
-              !tiles && "min-w-0",
+              // A photo's box is its own size, never an attachment card's least width; a tall narrow
+              // photo still leaves room for its ×.
+              !tiles && (sized ? "min-w-10" : "min-w-0"),
               !tiles &&
                 !sized &&
                 (single
@@ -1765,19 +1766,17 @@ export function CommentMedia({
                       "block w-auto max-w-full object-contain",
                       single
                         ? "[--comment-media-h:--spacing(49.5)] [--comment-media-w:--spacing(80)] max-sm:[--comment-media-h:--spacing(43.5)] max-sm:[--comment-media-w:--spacing(70)]"
-                        : "[--comment-media-h:--spacing(32)] max-sm:[--comment-media-h:--spacing(27)]",
+                        : "[--comment-media-h:--spacing(32)] [--comment-media-w:--spacing(32)] max-sm:[--comment-media-h:--spacing(27)] max-sm:[--comment-media-w:--spacing(27)]",
                     ),
                 busy && "opacity-60",
               )}
-              // Its stored shape, its height set before it loads: as tall as the box allows, and for
-              // one image no wider than the box either (the box's hairline, 1px a side, inside it).
+              // Its stored shape, its height set before it loads: as large as the box allows, no
+              // taller and no wider (the box's hairline, 1px a side, inside it).
               style={
                 !tiles && sized
                   ? {
                       aspectRatio: `${item.width} / ${item.height}`,
-                      height: single
-                        ? `min(calc(var(--comment-media-h) - 2px), calc((var(--comment-media-w) - 2px) * ${item.height} / ${item.width}))`
-                        : "calc(var(--comment-media-h) - 2px)",
+                      height: `min(calc(var(--comment-media-h) - 2px), calc((var(--comment-media-w) - 2px) * ${item.height} / ${item.width}))`,
                     }
                   : undefined
               }

@@ -598,7 +598,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.242.0",
-        "integrity": "sha256-wcsRs1KqW/W7Iwg9pppDTMuxXtR7IMdiHhMlVsUVvTA="
+        "integrity": "sha256-wHn6be3vFx5XX0GClPMFSH6lb9y1qOI617OtVWr9JUo="
       }
     },
     {
@@ -18387,7 +18387,7 @@
         "whenToUse": "You are building a player around your own <audio>/<video> element and want the VegaStack transport, chrome and keyboard map.",
         "whenNotToUse": "A ready-made player — reach for Audio Player or Video Player, which compose this.",
         "version": "0.240.0",
-        "integrity": "sha256-hkgOCp+kcWLF4IINn0uutJhK42g8tcmker2zZ0IPwj0="
+        "integrity": "sha256-rTrVVK6AepBTBMBhIfz+0o9Vr3DZzhwtnDtWv6V+hfQ="
       }
     },
     {

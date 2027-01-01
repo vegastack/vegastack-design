@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.240.0 sha256-hkgOCp+kcWLF4IINn0uutJhK42g8tcmker2zZ0IPwj0=
+// @vegastack media-player-controls@0.240.0 sha256-rTrVVK6AepBTBMBhIfz+0o9Vr3DZzhwtnDtWv6V+hfQ=
 
 "use client";
 
@@ -1996,14 +1996,9 @@ function MediaMarkerPins({
         setListOpen(covered.key, true);
         return true;
       }
-      press(covered.key);
+      // As a press on the pin itself: it hands off (its tooltip and range stay shut) and is kept.
       focusNext.current = covered.key;
-      onSelect(
-        covered.at,
-        covered.primary,
-        pinElement(covered.key)?.getBoundingClientRect() ??
-          new DOMRect(0, 0, 0, 0),
-      );
+      pinElement(covered.key)?.click();
       return true;
     },
   }));
