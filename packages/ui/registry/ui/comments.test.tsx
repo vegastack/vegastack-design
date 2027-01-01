@@ -6,6 +6,7 @@ import {
   CommentComposer,
   CommentItem,
   CommentList,
+  CommentMedia,
   CommentStream,
   CommentThread,
   CommentWorkingRow,
@@ -2405,6 +2406,40 @@ test("a comment with reactable false is handed no reaction toggle, and its threa
   pills[0]!.click();
   pills[1]!.click();
   await expect.poll(() => onReactionToggle.mock.calls).toEqual([["c2", "👍"]]);
+});
+
+test("a photo stored without its size holds the drawn box before it loads, so the row never grows", async () => {
+  withStyles();
+  await page.viewport(1200, 800);
+  onTestFinished(() => page.viewport(414, 896));
+  // An image that never loads: its box is all the row has to go on.
+  const photo = (key: string) => ({
+    key,
+    src: "data:image/png;base64,",
+    name: `${key}.jpg`,
+  });
+  const box = (root: Element, index = 0) => {
+    const item = root.querySelectorAll('[data-slot="comment-media-item"]')[
+      index
+    ]!;
+    const { width, height } = item.getBoundingClientRect();
+    return [Math.round(width), Math.round(height)];
+  };
+  const one = await render(<CommentMedia items={[photo("a")]} />);
+  expect(box(one.container)).toEqual([320, 198]);
+  // With its stored size it keeps its shape, as tall as the box allows, also before it loads.
+  const sized = await render(
+    <CommentMedia items={[{ ...photo("s"), width: 1600, height: 1000 }]} />,
+  );
+  expect(box(sized.container)).toEqual([316, 198]);
+  const several = await render(
+    <CommentMedia items={[photo("b"), photo("c")]} />,
+  );
+  expect(box(several.container, 1)).toEqual([128, 128]);
+  // A phone: 280 × 174 and 108 squares.
+  await page.viewport(390, 844);
+  await expect.poll(() => box(one.container)).toEqual([280, 174]);
+  expect(box(several.container, 1)).toEqual([108, 108]);
 });
 
 // A comment with no `lead` keeps its body as it was; an entry's lead stands over its words, outside

@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.240.0 sha256-syiTA+NM+G38DO8J3WCypVpEyr5Cc8jxo/syA7p7Anc=
+// @vegastack media-player-controls@0.240.0 sha256-YIS3S/Af38eJxvQGGFgy9QtjAwFpRPdzItSfht4saIQ=
 
 "use client";
 
@@ -1145,14 +1145,18 @@ function useFullscreenPortalContainer(
 function MediaControlTooltip({
   children,
   content,
+  quiet,
 }: {
   children: React.ReactElement;
   content: React.ReactNode;
+  /** Asked as it would open: held shut, as what it names has opened something (a pin its thread). */
+  quiet?: () => boolean;
 }) {
   const container = React.useContext(MediaPortalContainerContext);
+  const [open, setOpen] = React.useState(false);
 
   return (
-    <Tooltip>
+    <Tooltip open={open} onOpenChange={(next) => setOpen(next && !quiet?.())}>
       <TooltipTrigger render={children} />
       <TooltipContent container={container}>{content}</TooltipContent>
     </Tooltip>
@@ -1436,6 +1440,43 @@ function markerText(marker: MediaMarker): string {
     : label;
 }
 
+// When a key that moves focus (Tab, the arrows, Home, End) was last pressed: focus that lands on a pin
+// right after one was sought there; focus a closing sheet or menu hands back was not.
+let lastNavKeyAt = -Infinity;
+let navKeysWatched = false;
+const NAV_KEYS = new Set([
+  "Tab",
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowUp",
+  "ArrowDown",
+  "Home",
+  "End",
+]);
+function useNavKeyWatch() {
+  React.useEffect(() => {
+    if (navKeysWatched) return;
+    navKeysWatched = true;
+    window.addEventListener(
+      "keydown",
+      (event) => {
+        // Any other key (Enter, Escape closing a sheet) is not one that moved focus.
+        lastNavKeyAt = NAV_KEYS.has(event.key) ? event.timeStamp : -Infinity;
+      },
+      { capture: true },
+    );
+    // A press (a sheet's Close) moves no focus by key either.
+    window.addEventListener(
+      "pointerdown",
+      () => {
+        lastNavKeyAt = -Infinity;
+      },
+      { capture: true },
+    );
+  }, []);
+}
+const soughtByKey = () => performance.now() - lastNavKeyAt < 200;
+
 function MarkerPin({
   cluster,
   pinKey,
@@ -1497,6 +1538,21 @@ function MarkerPin({
       onPreview(null);
     }
   }, [aside, onPreview]);
+  // Pressed, the pin hands off to what it opened (a thread, often a sheet on a phone): its tooltip
+  // and range stay shut, also when focus comes back to the pin as that closes, until someone comes
+  // to the pin on purpose: a mouse, or focus moved there by Tab, an arrow, Home or End. On touch
+  // nothing else would ever close them.
+  useNavKeyWatch();
+  const quiet = React.useRef(false);
+  const stillQuiet = () => {
+    if (quiet.current && soughtByKey()) quiet.current = false;
+    return quiet.current;
+  };
+  const handOff = (at: number, marker: MediaMarker) => {
+    quiet.current = true;
+    preview(null);
+    onSelect(at, marker, anchor());
+  };
 
   const pin = (
     <Button
@@ -1522,20 +1578,20 @@ function MarkerPin({
       size="icon-xs"
       tabIndex={aside ? -1 : tabIndex}
       aria-label={several ? `${label}. Choose one` : label}
-      onClick={
-        several
-          ? undefined
-          : () => onSelect(cluster.at, cluster.primary, anchor())
-      }
+      onClick={several ? undefined : () => handOff(cluster.at, cluster.primary)}
       onFocus={() => {
         onFocus();
-        preview(range);
+        if (!stillQuiet()) preview(range);
       }}
       onBlur={() => {
         onBlur();
         preview(null);
       }}
-      onPointerEnter={() => preview(range)}
+      onPointerEnter={(event) => {
+        // A finger arrives as it presses: only a mouse coming to the pin ends the quiet.
+        if (event.pointerType === "mouse") quiet.current = false;
+        if (!quiet.current) preview(range);
+      }}
       onPointerLeave={() => preview(null)}
       className={cn(
         "absolute bottom-0 w-auto -translate-x-1/2 rounded-capsule rtl:translate-x-1/2",
@@ -1581,7 +1637,11 @@ function MarkerPin({
     </Button>
   );
   if (!several)
-    return <MediaControlTooltip content={label}>{pin}</MediaControlTooltip>;
+    return (
+      <MediaControlTooltip content={label} quiet={stillQuiet}>
+        {pin}
+      </MediaControlTooltip>
+    );
   // As many comments as the pin's count says (a thread counts each of its comments).
   const comments = cluster.items.reduce(
     (sum, item) =>
@@ -1615,7 +1675,7 @@ function MarkerPin({
       // Folded again once it has closed, never while it fades out.
       onOpenChangeComplete={(next) => !next && setShowAll(false)}
     >
-      <MediaControlTooltip content={label}>
+      <MediaControlTooltip content={label} quiet={stillQuiet}>
         <DropdownMenuTrigger render={pin} />
       </MediaControlTooltip>
       <DropdownMenuContent
@@ -1640,7 +1700,7 @@ function MarkerPin({
               key={item.marker.id ?? index}
               data-slot="media-player-marker-choice"
               className="min-h-10 gap-2.5 text-small"
-              onClick={() => onSelect(item.at, item.marker, anchor())}
+              onClick={() => handOff(item.at, item.marker)}
             >
               {item.marker.emoji == null &&
               (item.marker.people?.[0] ?? item.marker.author) ? (
@@ -1936,14 +1996,9 @@ function MediaMarkerPins({
         setListOpen(covered.key, true);
         return true;
       }
-      press(covered.key);
+      // As a press on the pin itself: it hands off (its tooltip and range stay shut) and is kept.
       focusNext.current = covered.key;
-      onSelect(
-        covered.at,
-        covered.primary,
-        pinElement(covered.key)?.getBoundingClientRect() ??
-          new DOMRect(0, 0, 0, 0),
-      );
+      pinElement(covered.key)?.click();
       return true;
     },
   }));

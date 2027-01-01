@@ -1,4 +1,4 @@
-// @vegastack media-dock@0.240.0 sha256-cKmxMcLrTAJdz4ahgonYM4ySsv3AxAcrAE0Beyy7ukM=
+// @vegastack media-dock@0.240.0 sha256-TytOgpSvYg7Jjq1GBd1ULTc63UdgyOEElX1GeL3+GIw=
 
 "use client";
 
@@ -585,14 +585,20 @@ export function MediaDock(props: MediaDockProps) {
 }
 
 /*
- * The bar, in glass (`surface-chrome`, the approved docked player: Activity CMT-6 v3), floating at
- * the foot of its column over what scrolls under it. From 28rem it is one row: play, back and
- * forward, the time, the rail, the length, the chapters and the speed. Narrower (a phone) it stacks
- * as drawn ("Audio only"): the rail across the whole width with its pins above it, then one row
- * with the time at the start, back, play and forward in the middle, and "21:40 · 1.2×" at the end.
+ * The bar, in frosted glass (`surface-chrome`, denser: the approved docked player, Activity CMT-6
+ * v3), floating at the foot of its column over what scrolls under it. From 28rem it is one row:
+ * play, back and forward, the time, the rail, the length, the chapters and the speed. Narrower (a
+ * phone) it stacks as drawn ("Audio only"): the rail across the whole width with its pins above it,
+ * then one row with the time at the start, back, play and forward in the middle, and "21:40 · 1.2×"
+ * at the end.
  */
-const BAR =
-  "min-h-14 flex-wrap gap-x-2 rounded-card surface-chrome chrome-float";
+const BAR = cn(
+  "min-h-14 flex-wrap gap-x-2 rounded-card surface-chrome chrome-float",
+  // Frosted, as drawn: the glass's solid ground at 88% (the shared fill is 70%), because the bar
+  // carries text over the page's text, where a button of glass carries only an icon. Solid under
+  // Reduce Transparency and Increase Contrast, as all glass is.
+  "[--glass-fill:color-mix(in_oklab,var(--glass-solid)_88%,transparent)]",
+);
 const DOCK = {
   bar: "gap-y-2.5 px-4 pt-2.5 pb-3 @max-xs/media-dock:gap-x-1 @max-xs/media-dock:px-3 @md/media-dock:flex-nowrap @md/media-dock:px-2 @md/media-dock:py-0",
   /** Narrow: the first row, the whole width. */

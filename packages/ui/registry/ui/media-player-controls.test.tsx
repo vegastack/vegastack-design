@@ -383,6 +383,53 @@ test("pressing a pin seeks to it and hands back its marker", async () => {
   expect(anchor.top).toBeCloseTo(box.top, 0);
 });
 
+test("a pin that opened its thread shows no tooltip or range when focus comes back to it", async () => {
+  const mediaRef = React.createRef<HTMLMediaElement>();
+  const screen = await render(
+    <div style={{ width: 800 }}>
+      <Host
+        mediaRef={mediaRef}
+        variant="overlay"
+        onMarkerSelect={() => {}}
+        markers={[
+          { at_ms: 45_000, end_ms: 60_000, label: "Ana: look", id: "thread-1" },
+        ]}
+      />
+      <button type="button">Close</button>
+    </div>,
+  );
+  await withDuration(mediaRef, 120);
+  const [pin] = await vi.waitFor(() => {
+    const found = pins(screen.container);
+    if (!found.length) throw new Error("no pins yet");
+    return found;
+  });
+  const close = screen.getByRole("button", { name: "Close" }).element();
+  const tips = () =>
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        '[data-slot="tooltip-content"]',
+      ),
+    ].filter((tip) => tip.textContent?.includes("Ana: look"));
+  const range = () =>
+    screen.container.querySelector('[data-slot="media-player-range"]');
+  // Pressed, it hands its thread off (a sheet takes focus); closed from the keyboard, the sheet hands
+  // focus back to the pin. Its tooltip and range would stand over the player with nothing to close them.
+  await userEvent.click(pin!);
+  close.focus();
+  await userEvent.keyboard("{Escape}");
+  pin!.focus();
+  await new Promise((resolve) => setTimeout(resolve, 900));
+  expect(tips()).toHaveLength(0);
+  expect(range()).toBeNull();
+  // Moved to on purpose (focus that follows a Tab), the pin shows both again.
+  close.focus();
+  await userEvent.keyboard("{Tab}");
+  pin!.focus();
+  await expect.poll(() => tips().length, { timeout: 2000 }).toBeGreaterThan(0);
+  expect(range()).not.toBeNull();
+});
+
 test("pins that sit together share one, which lists each of them to open", async () => {
   const onMarkerSelect = vi.fn();
   const mediaRef = React.createRef<HTMLMediaElement>();
