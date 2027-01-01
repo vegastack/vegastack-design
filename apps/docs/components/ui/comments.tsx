@@ -1,4 +1,4 @@
-// @vegastack comments@0.242.0 sha256-zUc70S9gw6pzc8r/x1xduA58LgubshV4EnT+40nZnOU=
+// @vegastack comments@0.242.0 sha256-b2K+Dmt3iuLtU4BAZC9RLlskPQ8/dF1YR5wbjwzIhDo=
 
 "use client";
 
@@ -756,7 +756,7 @@ export function CommentItem({
   const selectable =
     !canCopyText &&
     !comment.deleted &&
-    !!(comment.body.trim() || comment.content || comment.lead != null);
+    !!(comment.body.trim() || comment.content || hasLead(comment.lead));
   // Copy text is a copy, not a save: the body as this reader may see it (Text Edit › Restricted mentions).
   const chipResolver = useInlineChipResolver();
   const canDeleteThis = !!onDelete && !!comment.canDelete && !comment.deleted;
@@ -1584,6 +1584,10 @@ export function CommentItem({
   );
 }
 
+/** A `lead` that draws something: not unset, `false` (`cond && <Line />`) or "". `0` draws. */
+const hasLead = (lead: React.ReactNode) =>
+  lead != null && lead !== false && lead !== true && lead !== "";
+
 /**
  * A comment's `lead` over its words, 2px apart, in one block of the body (whose own gap is wider):
  * the words alone when there is none.
@@ -1595,7 +1599,7 @@ function CommentLead({
   lead: React.ReactNode;
   children: React.ReactNode;
 }) {
-  if (lead == null) return children;
+  if (!hasLead(lead)) return children;
   return (
     <div
       data-slot="comment-lead-group"
