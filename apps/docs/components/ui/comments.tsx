@@ -1,4 +1,4 @@
-// @vegastack comments@0.243.1 sha256-4JdOb5EOYLd3jOXmgVoTizat+Dy0hautGPk8M/pEffo=
+// @vegastack comments@0.243.1 sha256-lvbAK32C1cN68V+oBOZhHCXZCI7vkZGG4w9yeGQAuv0=
 
 "use client";
 
@@ -3230,7 +3230,7 @@ export interface CommentThreadProps {
    * The reply box's options, passed through to its editor — `mentions`, `mentionHref`,
    * `mentionImage`, `onImageUpload`, `onFileUpload`, `onUploadError`, `onAttachFiles`, `files`,
    * `onRemoveFile`, `onRetryFile`, `placeholder`, `submitLabel`, `disabled`,
-   * `attachments`; `defaultValue` (the starting text on mount, e.g. a restored draft —
+   * `attachments`, `addMenu`; `defaultValue` (the starting text on mount, e.g. a restored draft —
    * Send is enabled), `onValueChange` (every change, and `""` after a reply
    * posts) and `posting` (busy, OR'd with the reply's own posting state: Send shows loading and
    * neither it nor Cmd/Ctrl+Enter sends — e.g. while an upload in the box is running).
@@ -3253,6 +3253,7 @@ export interface CommentThreadProps {
       | "submitLabel"
       | "disabled"
       | "attachments"
+      | "addMenu"
       | "defaultValue"
       | "onValueChange"
       | "posting"
@@ -3918,6 +3919,7 @@ export function CommentThread({
               composer?.attachments
             )
           }
+          addMenu={composer?.addMenu}
           mic={composer?.mic}
           mentions={composer?.mentions}
           mentionHref={composer?.mentionHref}
