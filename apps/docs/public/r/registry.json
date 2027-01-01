@@ -597,8 +597,8 @@
       "meta": {
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
-        "version": "0.243.0",
-        "integrity": "sha256-MBBrgnSTtaef3PGgse18MhqIjcG4RlC/c1xdx0eGQU4="
+        "version": "0.243.1",
+        "integrity": "sha256-YjOukqLLkIPohIszkeUk85jueMFf0zWoxCZ07T/XnHM="
       }
     },
     {
@@ -1251,8 +1251,8 @@
       "meta": {
         "whenToUse": "Playing a recording: the bar at the foot of a recording page or a file stage (inline, with a signed or lazy src, stored peaks, chapters and comment pins, or bound to a video playing in its own frame), the floating capsule that keeps the global recording playing across routes (variant=\"floating\" under AudioPlayerProvider), or a clip editor (MediaDockTimeline from media-dock-timeline: range, trim, splits, speeds, words). MediaDockControls is the full transport for a video frame.",
         "whenNotToUse": "Recording audio, playlists, or a bar of bulk actions over a selection (ActionBar).",
-        "version": "0.240.0",
-        "integrity": "sha256-TytOgpSvYg7Jjq1GBd1ULTc63UdgyOEElX1GeL3+GIw="
+        "version": "0.243.1",
+        "integrity": "sha256-WWtBUT5b+ThJ3eepYJF3qokctM4nvLQ72Mvd0ebwAuI="
       }
     },
     {
@@ -18386,8 +18386,8 @@
       "meta": {
         "whenToUse": "You are building a player around your own <audio>/<video> element and want the VegaStack transport, chrome and keyboard map.",
         "whenNotToUse": "A ready-made player — reach for Audio Player or Video Player, which compose this.",
-        "version": "0.240.0",
-        "integrity": "sha256-YIS3S/Af38eJxvQGGFgy9QtjAwFpRPdzItSfht4saIQ="
+        "version": "0.243.1",
+        "integrity": "sha256-YvAJdTWXtro/JA2mubf2IQDeQLZ3ePB+MaYnQl0E8vU="
       }
     },
     {
