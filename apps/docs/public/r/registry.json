@@ -962,7 +962,7 @@
         "whenToUse": "Naming a connected app by its logo — a connections list, a tool step, a permission line, an automation row — beside the app's name.",
         "whenNotToUse": "A model provider or tool named by brand (BrandLogo); a cited web page's icon (SiteIcon); a person (Avatar).",
         "version": "0.235.0",
-        "integrity": "sha256-ZUiLStQSFK25fY3XWEamJ/ofzF/O2wHUorBa3oisMfw="
+        "integrity": "sha256-cqCKEBOofZzmUbv5XxY89cIVoSQJIc6f4UIK+tK2taU="
       }
     },
     {
@@ -18959,7 +18959,7 @@
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Drawer, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
         "version": "0.235.0",
-        "integrity": "sha256-IllKEYS/8HiEBbLJuRKamsMDcoAbsPXahUR+WF/dAGo="
+        "integrity": "sha256-qTHV/7hyUiG5wp33FDVi7CHpO8f4px8ZBDXVB/eeDWQ="
       }
     },
     {

@@ -1,4 +1,4 @@
-// @vegastack connection-icon@0.235.0 sha256-ZUiLStQSFK25fY3XWEamJ/ofzF/O2wHUorBa3oisMfw=
+// @vegastack connection-icon@0.235.0 sha256-cqCKEBOofZzmUbv5XxY89cIVoSQJIc6f4UIK+tK2taU=
 
 import * as React from "react";
 import { Plug } from "lucide-react";
@@ -183,7 +183,7 @@ export function ConnectionIcon({
         {...shared}
         data-fallback=""
         className={cn(
-          "inline-grid shrink-0 place-items-center",
+          "inline-grid shrink-0 place-items-center text-muted-foreground",
           BOX[size],
           shared.className,
         )}
