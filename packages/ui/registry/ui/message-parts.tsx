@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.235.0 sha256-CM0vTSSZt30Rz8+/xyGH4kkWuPjD1RFQDWGezDvEhlA=
+// @vegastack message-parts@0.235.0 sha256-h2jw5e8i5CKgftJS/u1OmszOE3gYisnyJ26kazuTnQI=
 
 "use client";
 
@@ -1046,6 +1046,7 @@ export function MessageTime({
     <RelativeTime
       data-slot="message-time"
       data-reveal={reveal}
+      mode="ago"
       className={cn(
         "text-xs text-muted-foreground tabular-nums",
         reveal === "hover" && REVEAL_ON_HOVER,
