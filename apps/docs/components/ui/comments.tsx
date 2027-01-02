@@ -1,4 +1,4 @@
-// @vegastack comments@0.249.0 sha256-c/PoHncYsHZ3TaLNMZ87rq2r6EKLjNAaQbuUnfx48M0=
+// @vegastack comments@0.249.0 sha256-msOzKtrJYNOrqHd2SeD8VQMOk9KetATkpE1YaPhMg1o=
 
 "use client";
 
@@ -326,6 +326,16 @@ const REPLY_FROM = '[data-slot="comment-reply"],[data-slot="comment-actions"]';
 const HOVER_ACTION =
   "opacity-0 transition-opacity duration-instant group-hover/comment:opacity-100 group-focus-within/comment:opacity-100 focus-visible:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100";
 
+/** How a comment's time reads: see `CommentItemProps.time`. */
+type CommentTime = "relative" | "clock" | "ladder" | "today";
+
+/** What each of them, but the bare clock, asks of `RelativeTime`. */
+const TIME_MODES = {
+  relative: { mode: "ago" },
+  ladder: { mode: "auto", clock: true },
+  today: { mode: "day", withTime: true, capitalize: true },
+} as const;
+
 /* ------------------------------------------------------------------------------------------------
  * CommentItem
  * ----------------------------------------------------------------------------------------------*/
@@ -417,11 +427,12 @@ export interface CommentItemProps {
   now?: number;
   /**
    * How the header time reads: `relative` ("2h ago"); `clock` ("4:12 PM") under a day divider that
-   * already names its day, so the day isn't said twice (like `ActivityEvent`); or `ladder` ("2h",
-   * "Yesterday, 4:12 PM", "Tue, 4:12 PM") for a later day's reply under that divider.
+   * already names its day, so the day isn't said twice (like `ActivityEvent`); or, for a later
+   * day's reply under that divider, `ladder` ("Yesterday, 4:12 PM", "Tue, 4:12 PM") and `today`
+   * ("Today, 4:12 PM", never a bare clock that reads as the divider's day).
    * @default "relative"
    */
-  time?: "relative" | "clock" | "ladder";
+  time?: CommentTime;
   /**
    * Under the body — the comment's files, e.g. an `AttachmentGroup layout="list"`.
    * @default undefined
@@ -1157,8 +1168,7 @@ export function CommentItem({
               ) : (
                 <RelativeTime
                   date={comment.createdAt}
-                  mode={time === "ladder" ? "auto" : "ago"}
-                  clock={time === "ladder"}
+                  {...TIME_MODES[time]}
                   now={now}
                 />
               )}
@@ -2961,7 +2971,7 @@ function RepliesFold({
   count: number;
   now?: number;
   /** How the last reply's time reads, as that reply's own header says it. */
-  time: "relative" | "clock" | "ladder";
+  time: CommentTime;
   open: boolean;
   onToggle: () => void;
   /** An Activity row's, in its foot beside the reactions. */
@@ -3038,8 +3048,7 @@ function RepliesFold({
               ) : (
                 <RelativeTime
                   date={last.createdAt}
-                  mode={time === "ladder" ? "auto" : "ago"}
-                  clock={time === "ladder"}
+                  {...TIME_MODES[time]}
                   now={now}
                   title={false}
                   focusable={false}
@@ -3428,7 +3437,7 @@ export function CommentThread({
   const replyHandle = React.useRef<ComposerHandle>(null);
   const { resolved, orphaned, quote, root } = thread;
   // Under a day divider (`time="clock"`), a reply posted the same day as the first comment reads
-  // its clock time too; one from a later day reads the ladder ("Tue"), since the divider doesn't name it.
+  // its clock time too; one from a later day names its day, since the divider doesn't.
   const dayClock = useDayClock(now);
   const timeOf = (comment: CommentData, isRoot: boolean) =>
     time !== "clock"
@@ -3438,7 +3447,10 @@ export function CommentThread({
             dayKey(comment.createdAt, dayClock.now, dayClock.timeZone) ===
               dayKey(root.createdAt, dayClock.now, dayClock.timeZone))
         ? "clock"
-        : "ladder";
+        : dayClock !== null &&
+            dayKey(comment.createdAt, dayClock.now, dayClock.timeZone) === 0
+          ? "today"
+          : "ladder";
   // A resolved thread that folds starts folded; a reopened one shows in full.
   const foldable = foldResolved && !!resolved;
   const [unfolded, setUnfolded] = React.useState(false);
