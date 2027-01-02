@@ -485,7 +485,7 @@
       "meta": {
         "whenToUse": "A record page (a task, a meeting, a page, a company): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
-        "version": "0.236.1"
+        "version": "0.246.1"
       }
     },
     {
@@ -537,7 +537,7 @@
       "meta": {
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
-        "version": "0.246.0"
+        "version": "0.246.1"
       }
     },
     {
@@ -15815,7 +15815,7 @@
       "meta": {
         "whenToUse": "Show who has access to or is in a place: the page bar's members slot, a space or record header, the Share button, a list row's Members cell (with count).",
         "whenNotToUse": "A picker of people (PeoplePicker) or a full member list (DataList).",
-        "version": "0.235.0"
+        "version": "0.246.1"
       }
     },
     {
@@ -19639,7 +19639,7 @@
       "meta": {
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
-        "version": "0.235.0"
+        "version": "0.246.1"
       }
     },
     {
@@ -22643,7 +22643,7 @@
       "meta": {
         "whenToUse": "Pinned under a page's header after an agent edited or created it, so people can see the change and undo it.",
         "whenNotToUse": "An agent asking before it acts (RequestCard), a transient result after the viewer's own action (Toast), or a page-wide notice (Alert).",
-        "version": "0.235.0"
+        "version": "0.246.1"
       }
     },
     {
@@ -22686,7 +22686,7 @@
       "meta": {
         "whenToUse": "A record (a task, a table row) with an agent on it: the rail card on its page, the section in its peek, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (RequestCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
-        "version": "0.235.0"
+        "version": "0.246.1"
       }
     },
     {
@@ -23485,7 +23485,7 @@
       "meta": {
         "whenToUse": "A company, contact, lead or deal's Overview: who has been in touch, how often and how strongly.",
         "whenNotToUse": "A dashboard's metrics (StatGroup), or a value against a limit (Meter).",
-        "version": "0.235.0"
+        "version": "0.246.1"
       }
     },
     {

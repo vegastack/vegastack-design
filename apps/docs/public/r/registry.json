@@ -542,8 +542,8 @@
       "meta": {
         "whenToUse": "A record page (a task, a meeting, a page, a company): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
-        "version": "0.236.1",
-        "integrity": "sha256-CoRHdXKP87zvhN3Zb+xe4Dbw+8NZdZMMnLp32vRoOkI="
+        "version": "0.246.1",
+        "integrity": "sha256-7++2MKUEeDy0WJaXnIbG0MaNDSrCIbhMlMMz9GLlUtU="
       }
     },
     {
@@ -597,8 +597,8 @@
       "meta": {
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
-        "version": "0.246.0",
-        "integrity": "sha256-i4ovChUZ4daIESpAGI2Z1xRnylhdO65h5Efr+ICoMYA="
+        "version": "0.246.1",
+        "integrity": "sha256-vI6h7PC8xJk0yijdRXDu3nVBuUWvrgQdbzDO+xq4Txw="
       }
     },
     {
@@ -19303,8 +19303,8 @@
       "meta": {
         "whenToUse": "Show who has access to or is in a place: the page bar's members slot, a space or record header, the Share button, a list row's Members cell (with count).",
         "whenNotToUse": "A picker of people (PeoplePicker) or a full member list (DataList).",
-        "version": "0.235.0",
-        "integrity": "sha256-D+XM4F3zhjjWJ9B4wsX9wxXd76TDbP3K4ItFUjmnXsI="
+        "version": "0.246.1",
+        "integrity": "sha256-i44fcKFX5dGoaAdpBcUqnaHooiaXLp12VwD8pZQVVRE="
       }
     },
     {
@@ -23588,8 +23588,8 @@
       "meta": {
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
-        "version": "0.235.0",
-        "integrity": "sha256-h2jw5e8i5CKgftJS/u1OmszOE3gYisnyJ26kazuTnQI="
+        "version": "0.246.1",
+        "integrity": "sha256-jarHTgTVo4FxGMg+zg8avrnUWGpEZopF0VTryMO8Wyw="
       }
     },
     {
@@ -27279,8 +27279,8 @@
       "meta": {
         "whenToUse": "Pinned under a page's header after an agent edited or created it, so people can see the change and undo it.",
         "whenNotToUse": "An agent asking before it acts (RequestCard), a transient result after the viewer's own action (Toast), or a page-wide notice (Alert).",
-        "version": "0.235.0",
-        "integrity": "sha256-dOrXAaXdgRMSodysYdz34H01idOL0HUhbUY8gF3g0Zg="
+        "version": "0.246.1",
+        "integrity": "sha256-UeIABtvF8hwgF9kgYS17yzPgbPYzenp2mY0CWMaIGkk="
       }
     },
     {
@@ -27325,8 +27325,8 @@
       "meta": {
         "whenToUse": "A record (a task, a table row) with an agent on it: the rail card on its page, the section in its peek, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (RequestCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
-        "version": "0.235.0",
-        "integrity": "sha256-G70A0tUGfrBagIN4YVQHxM5II6gFw/zsl+R0taO8zLE="
+        "version": "0.246.1",
+        "integrity": "sha256-ZVnoVjE6bER5r/uWY+oSEYh+9gkaXCkx0YTMTRwBksM="
       }
     },
     {
@@ -28218,8 +28218,8 @@
       "meta": {
         "whenToUse": "A company, contact, lead or deal's Overview: who has been in touch, how often and how strongly.",
         "whenNotToUse": "A dashboard's metrics (StatGroup), or a value against a limit (Meter).",
-        "version": "0.235.0",
-        "integrity": "sha256-uAOM9wLWMpwgsNYX+7fqv4tFutrGiOShF9hAWfj1v0I="
+        "version": "0.246.1",
+        "integrity": "sha256-j03QNv0xT3OrqqIMW6BhpdSkbqzhKVoyEbUH9jPk8tk="
       }
     },
     {
