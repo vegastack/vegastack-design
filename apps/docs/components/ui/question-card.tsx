@@ -1,4 +1,4 @@
-// @vegastack question-card@0.235.0 sha256-O4Yrg9oRsZGU/dSMHjuhpYzQRd0bKZEkg3rLUnZuM6Q=
+// @vegastack question-card@0.235.0 sha256-Q0jGcWxmMBGYcpnx6AiCrpWeSao13Fn9HsNUUgjoxJs=
 
 "use client";
 
@@ -1081,34 +1081,31 @@ function QuestionLine({
         return (
           <div
             key={question.id}
-            className={cn("flex min-w-0 gap-2.5 py-1.5", ROW_TYPE)}
+            className={cn(
+              "relative flex min-w-0 flex-wrap gap-x-2.5 py-1.5 ps-6.5",
+              ROW_TYPE,
+            )}
           >
-            <span className="grid h-lh flex-none place-items-center">
+            <dt className="wrap-anywhere text-muted-foreground">
               {words ? (
-                <Check
-                  aria-hidden="true"
-                  strokeWidth={1.5}
-                  className="size-4 text-foreground"
-                />
-              ) : (
-                <span className="size-4" />
+                <span className="absolute start-0 top-1.5 grid h-lh place-items-center">
+                  <Check
+                    aria-hidden="true"
+                    strokeWidth={1.5}
+                    className="size-4 text-foreground"
+                  />
+                </span>
+              ) : null}
+              {question.header ?? question.prompt}
+            </dt>
+            <dd
+              className={cn(
+                "min-w-0 wrap-anywhere whitespace-pre-wrap",
+                words ? "font-medium text-foreground" : "text-muted-foreground",
               )}
-            </span>
-            <div className="flex min-w-0 flex-1 flex-wrap gap-x-2.5">
-              <dt className="wrap-anywhere text-muted-foreground">
-                {question.header ?? question.prompt}
-              </dt>
-              <dd
-                className={cn(
-                  "min-w-0 wrap-anywhere whitespace-pre-wrap",
-                  words
-                    ? "font-medium text-foreground"
-                    : "text-muted-foreground",
-                )}
-              >
-                {words || "Skipped"}
-              </dd>
-            </div>
+            >
+              {words || "Skipped"}
+            </dd>
           </div>
         );
       })}
