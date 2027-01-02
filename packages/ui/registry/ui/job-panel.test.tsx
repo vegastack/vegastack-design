@@ -62,6 +62,19 @@ test("what ended well leaves by itself, paused while hovered; what went wrong st
   expect(onClose).toHaveBeenCalledOnce();
 });
 
+test("a panel closed under the pointer forgets it: the next job that ends still leaves", async () => {
+  const onClose = vi.fn();
+  const props = { onClose, dismissMs: 200 };
+  const screen = await render(<Panel {...props} />);
+  screen
+    .getByRole("region")
+    .element()
+    .dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+  await screen.rerender(<Panel {...props} jobs={[]} />);
+  await screen.rerender(<Panel {...props} jobs={[done]} />);
+  await expect.poll(() => onClose.mock.calls.length).toBe(1);
+});
+
 test("nothing leaves while the tab is out of sight", async () => {
   const sight = vi
     .spyOn(document, "visibilityState", "get")
@@ -91,7 +104,11 @@ test("a job's start and end are read out, its progress is not, and a bar is neve
 
 test("when a row goes, focus moves to the next one, then back to where it came from", async () => {
   function Host() {
-    const [jobs, setJobs] = React.useState([running, { ...running, id: "b" }]);
+    const [jobs, setJobs] = React.useState([
+      running,
+      { ...running, id: "b", title: "Exporting deals" },
+      { ...running, id: "c", title: "Uploading 6 photos" },
+    ]);
     return (
       <>
         <button type="button">Before</button>
@@ -107,8 +124,11 @@ test("when a row goes, focus moves to the next one, then back to where it came f
   (before.element() as HTMLElement).focus();
   const closes = () =>
     document.querySelectorAll<HTMLElement>('[data-slot="job-close"]');
-  closes()[0]!.focus();
-  closes()[0]!.click();
+  closes()[1]!.focus();
+  closes()[1]!.click();
+  await expect.poll(() => closes().length).toBe(2);
+  expect(document.activeElement).toBe(closes()[1]);
+  closes()[1]!.click();
   await expect.poll(() => closes().length).toBe(1);
   expect(document.activeElement).toBe(closes()[0]);
   closes()[0]!.click();

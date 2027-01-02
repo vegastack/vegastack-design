@@ -1,4 +1,4 @@
-// @vegastack job-panel@0.235.0 sha256-EiBlPqb6NB6WFnM0flXwvmFPBeP5zuivEL0IvvjlFj4=
+// @vegastack job-panel@0.235.0 sha256-jy+pMSjAAySwfZsy5EQ2jXiOQHrZobBqkRnwC9zWV5Q=
 
 "use client";
 
@@ -117,7 +117,9 @@ export interface Job {
    * @default undefined
    */
   onCancel?: () => void;
-  /** An upload's files, folded behind a chevron.
+  /**
+   * An upload's files, folded behind a chevron. One file has none: its name is the title, and Try
+   * again or Choose file is one of the job's `actions`.
    * @default undefined
    */
   files?: readonly JobFile[];
@@ -357,7 +359,8 @@ function JobRow({
   React.useEffect(() => {
     closeRef.current = onClose;
   });
-  const stays = held || open || !leaves(job.state) || !dismissMs;
+  const reading = open && files.length > 0;
+  const stays = held || reading || !leaves(job.state) || !dismissMs;
   React.useEffect(() => {
     if (stays) return;
     const timer = window.setTimeout(() => closeRef.current(job.id), dismissMs);
@@ -564,7 +567,10 @@ export function JobPanel({
   React.useEffect(() => {
     const before = said.current;
     const now = new Map(jobs.map((job) => [job.id, job.state]));
-    const news = jobs.filter((job) => before.get(job.id) !== job.state);
+    const news = jobs.filter((job) => {
+      const was = before.get(job.id);
+      return !was || (isOpen(was) && !isOpen(job.state));
+    });
     said.current = now;
     if (news.length)
       announce(
@@ -581,31 +587,48 @@ export function JobPanel({
   React.useLayoutEffect(() => {
     if (!root) return;
     const host = document.documentElement;
-    const measure = () =>
-      host.style.setProperty(
-        "--job-panel-inset",
-        `${Math.max(0, Math.round(window.innerHeight - root.getBoundingClientRect().top + TOAST_GAP_PX - TOAST_OFFSET_PX))}px`,
-      );
+    const measure = () => {
+      const inset = `${Math.max(0, Math.round(window.innerHeight - root.getBoundingClientRect().top + TOAST_GAP_PX - TOAST_OFFSET_PX))}px`;
+      if (host.style.getPropertyValue("--job-panel-inset") !== inset)
+        host.style.setProperty("--job-panel-inset", inset);
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(root);
+    // A dock below (the audio player) moves the panel without resizing it: `--dock-inset-bottom`.
+    const moved = new MutationObserver(measure);
+    for (const el of [host, root.closest('[data-slot="shell"]')])
+      if (el)
+        moved.observe(el, { attributes: true, attributeFilter: ["style"] });
     window.addEventListener("resize", measure);
     return () => {
       observer.disconnect();
+      moved.disconnect();
       window.removeEventListener("resize", measure);
       host.style.removeProperty("--job-panel-inset");
     };
   }, [root]);
 
-  // The row that held focus went: to the next row's close, or with none left, back to where focus
-  // came from.
+  // Gone with its last row, the panel never hears the pointer or focus leave.
+  if (!jobs.length && (hovered || focused || all)) {
+    setHovered(false);
+    setFocused(false);
+    setAll(false);
+  }
+
+  // The row that held focus went: to the close of the row in its place, or with none left, back to
+  // where focus came from.
   const held = React.useRef(false);
+  const at = React.useRef(0);
   React.useLayoutEffect(() => {
     if (!held.current) return;
-    const at = document.activeElement;
-    if (at && at !== document.body) return;
-    const next = root?.querySelector<HTMLElement>('[data-slot="job-close"]');
-    if (next?.isConnected) return next.focus({ preventScroll: true });
+    const active = document.activeElement;
+    if (active && active !== document.body) return;
+    const closes = root?.isConnected
+      ? root.querySelectorAll<HTMLElement>('[data-slot="job-close"]')
+      : [];
+    const next = closes[Math.min(at.current, closes.length - 1)];
+    if (next) return next.focus({ preventScroll: true });
     held.current = false;
     const main = document.querySelector<HTMLElement>("main, [role='main']");
     const back = cameFrom.current?.isConnected ? cameFrom.current : main;
@@ -626,6 +649,8 @@ export function JobPanel({
         onPointerLeave={() => setHovered(false)}
         onFocus={(event) => {
           held.current = true;
+          const row = event.target.closest('[data-slot="job"]');
+          if (row) at.current = [...row.parentElement!.children].indexOf(row);
           setFocused(true);
           const from = event.relatedTarget as HTMLElement | null;
           if (from && !event.currentTarget.contains(from))

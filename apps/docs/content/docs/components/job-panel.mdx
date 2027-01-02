@@ -55,7 +55,7 @@ the step. Never make up a percentage.
 ### Done
 
 The result, with View and, where it can be undone, Undo. It leaves after ten seconds, paused while it
-is hovered or focused, or while the tab is out of sight.
+is hovered or focused, or while the tab is out of sight, and counted again after that.
 
 <ComponentPreview name="jobPanelDone" file="components/preview/job-panel.tsx" />
 
@@ -71,7 +71,8 @@ stays until it is closed.
 
 ### Uploads
 
-One batch of files is one job. Its chevron unfolds the files in place.
+One batch of files is one job. Its chevron unfolds the files in place. One file has no list: its name
+is the title, and Try again or Choose file is the job's own action.
 
 <ComponentPreview
   name="jobPanelUploads"
@@ -90,7 +91,7 @@ a reload asks for its file again.
 
 ### Several
 
-Three show at once, the rest wait behind "1 more".
+Three show at once, the rest wait behind "1 more". A result there doesn't leave before it was shown.
 
 <ComponentPreview
   name="jobPanelSeveral"
