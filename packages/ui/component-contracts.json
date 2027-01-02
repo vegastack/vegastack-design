@@ -18744,6 +18744,33 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "CommandSearchMark",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/command-search.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CommandSearchMarks",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/command-search.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CommandSearchMarksProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/command-search.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -18805,7 +18832,12 @@
           "rationale": "The global reduced-motion reset in base.css collapses the opacity transition to its end state."
         }
       },
-      "engines": [],
+      "engines": [
+        {
+          "package": "cmdk",
+          "role": "The open row's field is cmdk's Command.Input drawn borderless, so typing drives the list the Command root filters and navigates."
+        }
+      ],
       "docsSlug": "/docs/components/command-search",
       "registryDependencies": [
         "@vegastack/command",
@@ -18817,7 +18849,8 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.65.0",
-        "@vegastack/design-tokens@^0.65.0"
+        "@vegastack/design-tokens@^0.65.0",
+        "cmdk@^1.1.1"
       ],
       "invariants": [
         "Visible chips and the More menu report the picked scope and Include archived",
@@ -18844,6 +18877,19 @@
             {
               "name": "data-slot",
               "values": ["command-search"]
+            },
+            {
+              "name": "data-variant",
+              "values": ["field", "line"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "CommandSearchMarks": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["command-search-marks"]
             }
           ],
           "cssVariables": []

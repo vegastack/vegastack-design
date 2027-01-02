@@ -279,3 +279,49 @@ export function commandSearchNoResults(): ReactNode {
 export function commandSearchPreview(): ReactNode {
   return <Palette defaultQuery="s" preview />;
 }
+
+/** The words the sample search reads as a rule. */
+const UNDERSTOOD = /\b(failed|last week)\b/gi;
+
+/** An open search row: the words it understood are underlined, and the line below says what they meant. */
+export function commandSearchLine(): ReactNode {
+  const [open, setOpen] = React.useState(false);
+  const [query, setQuery] = React.useState("failed last week");
+  const marks = Array.from(query.matchAll(UNDERSTOOD), (m) => ({
+    start: m.index,
+    end: m.index + m[0].length,
+  }));
+  return (
+    <Wrapper className="block">
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+        Open search
+      </Button>
+      <CommandSearch variant="line" open={open} onOpenChange={setOpen}>
+        <CommandSearchInput
+          placeholder="Search everything"
+          value={query}
+          onValueChange={setQuery}
+          marks={marks}
+        />
+        <CommandSearchResults>
+          {marks.length === 2 ? (
+            <p className="px-5 pt-3.5 text-small text-muted-foreground">
+              Tasks that failed, 14 to 20 December
+            </p>
+          ) : null}
+          <CommandGroup heading="2 tasks">
+            {INDEX.filter((r) => r.type === "tasks").map((r) => (
+              <CommandItem key={r.id} value={r.id}>
+                <ResultMark type={r.type} />
+                <ItemContent>
+                  <ItemTitle>{r.title}</ItemTitle>
+                  <ItemDescription>{r.meta}</ItemDescription>
+                </ItemContent>
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        </CommandSearchResults>
+      </CommandSearch>
+    </Wrapper>
+  );
+}

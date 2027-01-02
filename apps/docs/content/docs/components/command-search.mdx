@@ -142,6 +142,18 @@ widens and shows it beside the results. Below 1280px the pane is not shown.
 search-or-ask box, so typing in the box looks like the box growing its results. Put the box's
 `Ask {name}` chip in the field's end with `CommandSearchInput`'s `trailing`.
 
+### An open search row
+
+`CommandSearch`'s `variant="line"` is for a palette that is one search and nothing else: a 56px row
+with no box, a hairline under it and roomier results below. When the search reads some words as a rule ("failed",
+"last week"), pass where they are in the value as `CommandSearchInput`'s `marks`: they are underlined while typed. Say what
+they meant in a muted line above the results; the underline alone explains nothing.
+
+<ComponentPreview
+  name="commandSearchLine"
+  file="components/preview/command-search.tsx"
+/>
+
 ## API Reference
 
 ### CommandSearch
@@ -155,7 +167,12 @@ It also takes `Command`'s props (`value`, `onValueChange`, `onKeyDown`, `results
 
 ### CommandSearchInput
 
-`CommandInput`'s props; the placeholder defaults to "Search or jump to…".
+<ApiTable
+  path="../../packages/ui/registry/ui/command-search.tsx"
+  name="CommandSearchInputProps"
+/>
+
+It also takes `CommandInput`'s props; the placeholder defaults to "Search or jump to…".
 
 ### CommandSearchScopes
 

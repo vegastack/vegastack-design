@@ -22789,6 +22789,7 @@
       "description": "The search palette's frame, results first — one row of scope chips with a More menu (and Include archived), results up to min(60dvh, 520px), an in-flight state that dims stale results under an input progress bar, Recent · Create · Places start sections, and a preview pane from 1280px.",
       "categories": ["search", "navigation", "overlay"],
       "dependencies": [
+        "cmdk@^1.1.1",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.65.0",
         "@vegastack/design-tokens@^0.65.0"
