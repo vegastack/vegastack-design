@@ -3163,7 +3163,7 @@
         }
       ],
       "meta": {
-        "version": "0.205.4",
+        "version": "0.247.0",
         "whenToUse": "Any number a chart, tile, table, tooltip or CSV shows from analytics: money, percentages, bytes, durations, date axes and changes.",
         "whenNotToUse": "Dates as instants (date-time's formatDate) or anything that would re-aggregate: format what the server sent."
       }
@@ -3191,7 +3191,7 @@
         }
       ],
       "meta": {
-        "version": "0.235.0",
+        "version": "0.247.0",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module."
       }
@@ -3414,7 +3414,7 @@
       "meta": {
         "whenToUse": "Any number or amount of the workspace's money shown to people.",
         "whenNotToUse": "AI usage in US dollars or a table column's own currency, which are not the workspace's money.",
-        "version": "0.205.4"
+        "version": "0.247.0"
       }
     },
     {
@@ -3830,7 +3830,7 @@
       "meta": {
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
-        "version": "0.235.0"
+        "version": "0.247.0"
       }
     },
     {
@@ -15611,7 +15611,10 @@
         "@vegastack/design@^0.64.0",
         "@vegastack/design-tokens@^0.64.0"
       ],
-      "registryDependencies": ["@vegastack/input-group"],
+      "registryDependencies": [
+        "@vegastack/input-group",
+        "@vegastack/number-format"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/number-field.tsx",
@@ -15622,7 +15625,7 @@
       "meta": {
         "whenToUse": "Any numeric value — quantities, limits, percentages, money (format={{ style: 'currency', currency }}) — where parsing, locale formatting, and stepping should be correct by construction.",
         "whenNotToUse": "Free-text that merely contains digits (phone numbers, postal codes, ids) — formatting/stepping semantics would fight the value; use Input.",
-        "version": "0.235.0"
+        "version": "0.247.0"
       }
     },
     {
@@ -16540,7 +16543,7 @@
       "meta": {
         "whenToUse": "Any date, time, duration, due label or day grouping shown in UI — pick the function per the Dates & times page's where-to-use table.",
         "whenNotToUse": "API/JSON output — keep ISO strings there.",
-        "version": "0.235.0"
+        "version": "0.247.0"
       }
     },
     {

@@ -1,4 +1,4 @@
-// @vegastack chart-scene@0.235.0 sha256-gTKdQAvKm6BFy2wIOihpjKiRiubvlg/Aei2+FfwuUFg=
+// @vegastack chart-scene@0.247.0 sha256-tbOXpw/PkX6YMkR7fljv5fekgr5ReFUj7ubNFWdwgeg=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
@@ -31,6 +31,8 @@ import {
   formatChartDate,
   formatChartValue,
   formatPercent,
+  withAmounts,
+  type ChartFormatOptions,
 } from "@/lib/chart-format";
 
 /**
@@ -715,16 +717,13 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
   const ticks: number[] = [];
   for (let v = scale.lo; v <= scale.hi + scale.step / 2; v += scale.step)
     ticks.push(v);
-  const tickLabels = ticks.map((v) =>
-    formatChartValue(v, format, {
-      compact: true,
-      amountFormat: ctx.amountFormat,
-    }),
+  const tickOptions = { compact: true, amountFormat: ctx.amountFormat };
+  const tickLabels = ticks.map((v) => formatChartValue(v, format, tickOptions));
+  // As wide as the amounts themselves, also while they are hidden: the plot never moves.
+  const tickRoom = ticks.map((v) =>
+    textWidth(formatChartValue(v, format, withAmounts(tickOptions)), 11),
   );
-  const axisW = Math.max(
-    28,
-    Math.ceil(Math.max(...tickLabels.map((t) => textWidth(t, 11)))) + 10,
-  );
+  const axisW = Math.max(28, Math.ceil(Math.max(...tickRoom)) + 10);
   const start = countsStart(ctx, spec.x);
   // "Since <date>" takes a strip of its own, so a tall bar never runs over it.
   const top = start ? 8 + SINCE_STRIP : 8;
@@ -1122,23 +1121,41 @@ function buildRanked(ctx: Ctx): Partial<ChartScene> {
   const valueTexts = rows.map((row) =>
     all.length === 1 ? valueText(ctx, all[0]!.key, row[all[0]!.key]) : "",
   );
-  const changes = rows.map((row) => {
-    if (!cmp || all.length !== 1) return null;
-    const c = chartChange(
-      row[all[0]!.key] as number,
-      row[cmp.key] as number,
-      ctx.formats.get(all[0]!.key),
-    );
-    return c.text ? c : null;
-  });
+  const changesIn = (options: ChartFormatOptions) =>
+    rows.map((row) => {
+      if (!cmp || all.length !== 1) return null;
+      const c = chartChange(
+        row[all[0]!.key] as number,
+        row[cmp.key] as number,
+        ctx.formats.get(all[0]!.key),
+        "up",
+        options,
+      );
+      return c.text ? c : null;
+    });
+  const changes = changesIn({ amountFormat: ctx.amountFormat });
+  // What the columns are measured by: the amounts themselves, also while they are hidden.
+  const measured = withAmounts(ctx);
+  const valueRoom =
+    measured === ctx
+      ? valueTexts
+      : rows.map((row) =>
+          all.length === 1
+            ? valueText(measured, all[0]!.key, row[all[0]!.key])
+            : "",
+        );
+  const changeRoom =
+    measured === ctx
+      ? changes
+      : changesIn({ amountFormat: measured.amountFormat });
   // The value and the change columns are as wide as their longest text (tabular figures, set
   // flush right); the label column takes what its longest label needs from what is left, and the
   // bars keep at least a third of it, so a long name is cut only when the bars would vanish.
-  const valueW = Math.max(0, ...valueTexts.map((t) => textWidth(t, 12)));
+  const valueW = Math.max(0, ...valueRoom.map((t) => textWidth(t, 12)));
   // The change column is at least 32px, so "↑ 5" and "↓ 1" line up whatever their width.
   const anyChange = changes.some((c) => c);
   const changeW = anyChange
-    ? Math.max(32, ...changes.map((c) => (c ? textWidth(c.text, 12) : 0)))
+    ? Math.max(32, ...changeRoom.map((c) => (c ? textWidth(c.text, 12) : 0)))
     : 0;
   const rightW = (valueW ? gap + valueW : 0) + (changeW ? 12 + changeW : 0);
   const room = ctx.width - gap - rightW;
@@ -1612,7 +1629,14 @@ function buildStats(ctx: Ctx): Partial<ChartScene> {
   const cards = statCards(ctx.payload, ctx.dateFormat, ctx.amountFormat);
   const gap = 12;
   // As many columns as the widest value fits; one a row when even that is tight.
-  const widestValue = Math.max(0, ...cards.map((c) => textWidth(c.value, 24)));
+  const widestValue = Math.max(
+    0,
+    ...statCards(
+      ctx.payload,
+      ctx.dateFormat,
+      withAmounts(ctx).amountFormat,
+    ).map((c) => textWidth(c.value, 24)),
+  );
   let cols = Math.min(cards.length, ctx.width >= 600 ? 3 : 2) || 1;
   while (cols > 1 && (ctx.width - gap * (cols - 1)) / cols < widestValue + 32)
     cols--;
@@ -1696,14 +1720,19 @@ function buildStats(ctx: Ctx): Partial<ChartScene> {
 /** Rows a static table draws before "and N more". */
 export const STATIC_TABLE_ROWS = 20;
 
-function buildTable(ctx: Ctx, table: ChartTableModel): Partial<ChartScene> {
+function buildTable(
+  ctx: Ctx,
+  table: ChartTableModel,
+  /** The same table with amounts shown: its columns keep their places while they are hidden. */
+  measured: ChartTableModel,
+): Partial<ChartScene> {
   const rowH = 32;
   const cols = table.columns;
   const widths = cols.map(
     (c, j) =>
       Math.max(
         textWidth(c.label, 12),
-        ...table.rows
+        ...measured.rows
           .slice(0, STATIC_TABLE_ROWS)
           .map((r) => textWidth(r[j] ?? "", 13)),
       ) + 24,
@@ -1797,6 +1826,14 @@ export function buildChartScene(
     options.valueText,
     options.amountFormat,
   );
+  const measured = options.amountFormat?.hideAmounts
+    ? chartTable(
+        payload,
+        options.dateFormat,
+        options.valueText,
+        withAmounts(options).amountFormat,
+      )
+    : table;
   let drawn: ChartKind = payload.spec.kind;
   let part: Partial<ChartScene>;
   switch (payload.spec.kind) {
@@ -1809,7 +1846,7 @@ export function buildChartScene(
       const band = (width - 48) / Math.max(payload.rows.length, 1);
       if (groups > 1 && (band * 0.72) / groups < 2) {
         drawn = "table";
-        part = buildTable(ctx, table);
+        part = buildTable(ctx, table, measured);
       } else part = buildCartesian(ctx);
       break;
     }
@@ -1839,7 +1876,7 @@ export function buildChartScene(
         ).size !== payload.rows.length;
       if (negative || duplicate || cells > HEATMAP_MAX_CELLS) {
         drawn = "table";
-        part = buildTable(ctx, table);
+        part = buildTable(ctx, table, measured);
       } else if (spec.kind === "ranked") part = buildRanked(ctx);
       else if (spec.kind === "heatmap") part = buildHeatmap(ctx);
       else if (payload.rows.length > DONUT_MAX_SLICES) {
@@ -1852,13 +1889,13 @@ export function buildChartScene(
       part = buildStats(ctx);
       break;
     case "table":
-      part = buildTable(ctx, table);
+      part = buildTable(ctx, table, measured);
       break;
   }
   // A builder that can't fit its data says so; the table draws instead.
   if (part.drawn === "table" && !part.marks) {
     drawn = "table";
-    part = buildTable(ctx, table);
+    part = buildTable(ctx, table, measured);
   }
   return {
     kind: payload.spec.kind,

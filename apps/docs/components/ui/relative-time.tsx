@@ -1,4 +1,4 @@
-// @vegastack relative-time@0.235.0 sha256-gSeQFbjMOKHGi82QfUbp/lYo1+T2afdabs9JsSiXjVc=
+// @vegastack relative-time@0.247.0 sha256-q62JTUkWP9fs31ldD3K66PrqQs1stC847Ej80aIQrmo=
 
 "use client";
 
@@ -195,7 +195,7 @@ export function TimeZoneProvider({
    * How a `FieldCell` and its editors write and read numbers, percentages and amounts: the number
    * style the person or the workspace chose (null when neither did) and the person's language. With
    * none chosen, rupees group in lakhs and all else goes by language. Omit it and the browser's
-   * locale decides, rupees still in lakhs.
+   * locale decides, rupees still in lakhs. `hideAmounts` turns every amount below into dots.
    * @default undefined
    */
   numberFormat?: NumberFormat;
@@ -220,9 +220,10 @@ export function TimeZoneProvider({
   const given = !!numberFormat;
   const style = numberFormat?.style ?? null;
   const language = numberFormat?.language ?? null;
+  const hideAmounts = numberFormat?.hideAmounts ?? false;
   const numbers = React.useMemo(
-    () => (given ? { style, language } : undefined),
-    [given, style, language],
+    () => (given ? { style, language, hideAmounts } : undefined),
+    [given, style, language, hideAmounts],
   );
   return (
     <TimeZoneContext.Provider value={timeZone}>

@@ -9,6 +9,25 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.247.0] — January 2, 2027
+
+<!-- assembled from 1 changeset: f641f99a12df -->
+
+### 🔧 Changed components
+
+- Hidden amounts: every amount as dots with one setting
+
+  - **TimeZoneProvider**: `numberFormat.hideAmounts` turns every amount below it into "••••", in `FieldCell`s, their inputs at rest, charts, `formatAmount`, `formatShortAmount` and `formatCurrency`. Counts and percentages stay, and a chart keeps its layout.
+  - **`maskAmounts`**, `HIDDEN_AMOUNT`: the same for a line that arrives already written.
+  - **NumberField**: `masked` shows dots until the field has focus.
+  - **FieldTypeIcon**: `slashed` strikes a currency's sign through, for the control that hides amounts.
+  - **FieldCell**: a calculated field takes a `currency` when its result is an amount, and reads and hides as one.
+    [`690ea83`](https://github.com/VegaStack/vegastack-design/commit/690ea83)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.246.1 → 0.247.0.
+
 ## [0.246.1] — January 2, 2027
 
 <!-- assembled from 1 changeset: 0b5bba1f07d9 -->
