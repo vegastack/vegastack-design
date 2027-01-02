@@ -9,6 +9,23 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.250.0] — January 2, 2027
+
+<!-- assembled from 1 changeset: f5a5d916c467 -->
+
+### 🔧 Changed components
+
+- Command Search: an open search row that underlines the words it understood
+
+  - `CommandSearch` takes `variant="line"`: a 56px row with no box, larger text and a hairline under it, over roomier results.
+  - In it, `CommandSearchInput`'s `marks` underlines parts of the typed text ("failed", "last week"), and they move with a long query.
+  - `CommandSearchMarks` draws the same underlines behind a borderless field elsewhere, such as the search page's.
+    [`1d3671b`](https://github.com/VegaStack/vegastack-design/commit/1d3671b)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.249.0 → 0.250.0.
+
 ## [0.249.0] — January 2, 2027
 
 <!-- assembled from 1 changeset: 92d8e8a54e09 -->

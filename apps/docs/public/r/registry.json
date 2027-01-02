@@ -4190,7 +4190,7 @@
         "whenToUse": "Work that outlives the action that started it: an import, an export, a change to many rows, one or many uploads. Mounted once in the app shell, so it survives navigation.",
         "whenNotToUse": "Something that is done at once (Toast), a file inside a composer (Attachment), choosing files (Dropzone), or an agent's own steps (WorkLog).",
         "version": "0.249.0",
-        "integrity": "sha256-hG6+1fN6bUT9xGwJ8opLoMpVCqmg2yVCpMClM/0P73I="
+        "integrity": "sha256-2ZEWpvCmi5maiKZKOm2ZthPjVjv+NOPeJdYfjbH8pMs="
       }
     },
     {
@@ -27437,6 +27437,7 @@
         "overlay"
       ],
       "dependencies": [
+        "cmdk@^1.1.1",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.65.0",
         "@vegastack/design-tokens@^0.65.0"
@@ -27458,8 +27459,8 @@
       "meta": {
         "whenToUse": "App-wide search behind ⌘K: scopes, results from your search call (with useAsyncSearch), recents and places when empty.",
         "whenNotToUse": "A command menu of actions only (Command), or filtering one list in place (ListToolbar's search).",
-        "version": "0.249.0",
-        "integrity": "sha256-kEkV4GaTfrSvkK7rOPQs6DcP9DKsyK9wlO4ZVjBLSMg="
+        "version": "0.250.0",
+        "integrity": "sha256-1l3S4ZhaRxGk82Wp+e5CGX/xPDPfb5lAPFVs/byKfvY="
       }
     },
     {
