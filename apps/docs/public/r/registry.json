@@ -962,7 +962,7 @@
         "whenToUse": "Naming a connected app by its logo — a connections list, a tool step, a permission line, an automation row — beside the app's name.",
         "whenNotToUse": "A model provider or tool named by brand (BrandLogo); a cited web page's icon (SiteIcon); a person (Avatar).",
         "version": "0.235.0",
-        "integrity": "sha256-cqCKEBOofZzmUbv5XxY89cIVoSQJIc6f4UIK+tK2taU="
+        "integrity": "sha256-PwGaIcE272VA5DhozOIsi48x7KazAOU7dFxZiWiukE4="
       }
     },
     {

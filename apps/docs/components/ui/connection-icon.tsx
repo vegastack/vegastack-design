@@ -1,4 +1,4 @@
-// @vegastack connection-icon@0.235.0 sha256-cqCKEBOofZzmUbv5XxY89cIVoSQJIc6f4UIK+tK2taU=
+// @vegastack connection-icon@0.235.0 sha256-PwGaIcE272VA5DhozOIsi48x7KazAOU7dFxZiWiukE4=
 
 import * as React from "react";
 import { Plug } from "lucide-react";
@@ -177,7 +177,8 @@ export function ConnectionIcon({
       />
     );
   // Alone, the icon fills the logo's box, as a lucide icon of that size does beside text.
-  if (fallback && !plate)
+  if (!plate) {
+    const icon = fallback ?? <Plug strokeWidth={1.5} />;
     return (
       <span
         {...shared}
@@ -188,11 +189,12 @@ export function ConnectionIcon({
           shared.className,
         )}
       >
-        {React.cloneElement(fallback, {
-          className: cn(fallback.props.className, "size-full"),
+        {React.cloneElement(icon, {
+          className: cn(icon.props.className, "size-full"),
         })}
       </span>
     );
+  }
   return (
     <IconTile
       {...shared}
