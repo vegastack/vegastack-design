@@ -1,4 +1,4 @@
-// @vegastack question-card@0.235.0 sha256-t+zPa7bsOY0XpgaWrjonc9YgHbEhbm+syPhC66A6PQY=
+// @vegastack question-card@0.235.0 sha256-bdfHXuL+q1oHMuMSQCRpI5r9zgkgoE1vzOW5GSNwrBA=
 
 "use client";
 
@@ -237,7 +237,17 @@ function readKept(name: string): Kept | null {
     return {
       page: Math.max(0, Math.trunc(Number(kept.page)) || 0),
       drafts: Object.fromEntries(
-        drafts.map(([key, draft]) => [key, { ...emptyDraft(), ...draft }]),
+        drafts.map(([key, draft]) => [
+          key,
+          {
+            ...emptyDraft(),
+            ...draft,
+            // Kept by an earlier version: own words that were typed, then put aside.
+            ...((draft as { otherOn?: boolean }).otherOn === false && {
+              other: "",
+            }),
+          },
+        ]),
       ),
     };
   } catch {
@@ -393,13 +403,6 @@ function Stepper(props: QuestionCardProps) {
   const [drafts, setDrafts] = React.useState<Record<string, Draft>>({});
   // The answer just pressed, while it stands and the others fade.
   const [chosen, setChosen] = React.useState<string | null>(null);
-  const turning = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  React.useEffect(
-    () => () => {
-      if (turning.current) clearTimeout(turning.current);
-    },
-    [],
-  );
   const [focused, setFocused] = React.useState<string | null>(null);
   const [restored, setRestored] = React.useState(false);
   const [status, setStatus] = React.useState<"idle" | "sending" | "sent">(
@@ -501,16 +504,10 @@ function Stepper(props: QuestionCardProps) {
   /** One answer: it stands a moment, then the next question comes or the answers go. */
   const choose = (key: string) => {
     if (locked || chosen !== null) return;
-    const next = { ...draft, picked: [key], other: "" };
-    setDraft(next);
+    setDraft({ ...draft, picked: [key], other: "" });
     // A note being written belongs to this question: it is confirmed with the button.
     if (draft.notesOn) return;
     setChosen(key);
-    turning.current = setTimeout(() => {
-      turning.current = null;
-      advance({ [question.key]: next });
-      setChosen(null);
-    }, PICKED_MS);
   };
   const toggle = (key: string) =>
     setDraft({
@@ -617,6 +614,24 @@ function Stepper(props: QuestionCardProps) {
     if (last) return send(over);
     go(index + 1);
   };
+  // The pressed answer stands, then moves on as the card is by then. A card locked meanwhile (the
+  // host is busy, the reader may no longer answer) keeps the pick and waits for the button.
+  const moveOn = React.useRef(advance);
+  React.useEffect(() => {
+    moveOn.current = advance;
+  });
+  React.useEffect(() => {
+    if (chosen === null) return;
+    if (locked) {
+      setChosen(null);
+      return;
+    }
+    const timer = setTimeout(() => {
+      setChosen(null);
+      moveOn.current();
+    }, PICKED_MS);
+    return () => clearTimeout(timer);
+  }, [chosen, locked]);
   /** Leaves this question to the agent and goes on; after the last one, what was answered goes. */
   const skip = () => {
     if (locked || chosen !== null) return;
@@ -793,7 +808,8 @@ function Stepper(props: QuestionCardProps) {
         // Enter moves on; Shift+Enter is a new line.
         if (event.key === "Enter" && !event.shiftKey && !composing(event)) {
           event.preventDefault();
-          advance();
+          // A pressed answer is already on its way.
+          if (chosen === null) advance();
         }
       }}
       className={cn(
@@ -803,7 +819,8 @@ function Stepper(props: QuestionCardProps) {
       )}
     />
   );
-  // One press answers; what is typed, ticked or gone back to is confirmed here instead.
+  // One press answers; what is typed or ticked, and an answer kept after going back, is confirmed
+  // here instead. A send that failed offers Skip beside it.
   const confirms = (answered && chosen === null) || sending;
 
   return (
@@ -910,7 +927,11 @@ function Stepper(props: QuestionCardProps) {
               aria-expanded={draft.notesOn}
               aria-controls={draft.notesOn ? `${id}-notes` : undefined}
               disabled={locked}
-              onClick={() => setDraft({ ...draft, notesOn: !draft.notesOn })}
+              onClick={() => {
+                // A note started while the answer stands: the button sends both.
+                setChosen(null);
+                setDraft({ ...draft, notesOn: !draft.notesOn });
+              }}
               className="-ms-2 text-muted-foreground"
             >
               <PlusIcon
@@ -975,6 +996,18 @@ function Stepper(props: QuestionCardProps) {
           ) : (
             <span className="flex-1" />
           )}
+          {skippable && (!confirms || (error && !sending)) ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              data-slot="question-card-skip"
+              aria-label="Skip this question"
+              disabled={locked}
+              onClick={skip}
+            >
+              Skip
+            </Button>
+          ) : null}
           {confirms ? (
             <Button
               size="sm"
@@ -985,17 +1018,6 @@ function Stepper(props: QuestionCardProps) {
               onClick={() => advance()}
             >
               {last ? "Send" : "Next"}
-            </Button>
-          ) : skippable ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              data-slot="question-card-skip"
-              aria-label="Skip this question"
-              disabled={locked}
-              onClick={skip}
-            >
-              Skip
             </Button>
           ) : null}
         </div>

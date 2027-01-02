@@ -82,6 +82,52 @@ test("one press answers each question and sends once; arrows move and never answ
   expect(onSubmit).toHaveBeenCalledOnce();
 });
 
+test("while the pressed answer stands, a locked card sends nothing and a second way to send adds nothing", async () => {
+  const held = vi.fn();
+  const card = (pending: boolean) => (
+    <QuestionCard
+      mode="thread"
+      data={ONE}
+      pending={pending}
+      onSubmit={held}
+      onSkip={() => {}}
+    />
+  );
+  const screen = await render(card(false));
+  await userEvent.click(
+    screen.getByRole("radio", { name: /Google directory/ }),
+  );
+  await screen.rerender(card(true));
+  await new Promise((done) => setTimeout(done, 600));
+  await screen.rerender(card(false));
+  expect(held).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole("button", { name: "Send" }));
+  await vi.waitFor(() => expect(held).toHaveBeenCalledOnce());
+
+  const refused = vi.fn(() => Promise.reject(new Error("Couldn't send.")));
+  const other = await render(
+    <QuestionCard
+      mode="thread"
+      data={{ ...ONE, interactionId: "q-refused" }}
+      onSubmit={refused}
+      onSkip={() => {}}
+    />,
+  );
+  const own = other.container;
+  rows(own)[0]!.click();
+  await vi.waitFor(() =>
+    expect(rows(own)[0]!.getAttribute("aria-checked")).toBe("true"),
+  );
+  own.querySelector("textarea")!.focus();
+  await userEvent.keyboard("{Enter}");
+  await new Promise((done) => setTimeout(done, 700));
+  expect(refused).toHaveBeenCalledOnce();
+  // A failed send can be skipped too.
+  await expect
+    .element(other.getByRole("button", { name: "Skip this question" }).last())
+    .toBeEnabled();
+});
+
 test("number keys belong to the card that holds focus", async () => {
   const first = vi.fn();
   const screen = await render(
