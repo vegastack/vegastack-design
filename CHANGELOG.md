@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.251.0] — January 2, 2027
+
+<!-- assembled from 1 changeset: d87b850817f0 -->
+
+### 🧩 New components
+
+- `JobPanel`: every job that takes a while (an import, an export, a change to many rows, an upload) in one card at the bottom right, with the same layout in every state. Closing a row hides it and the work goes on; Cancel stops it; an upload's files unfold in place. It replaces `UploadPanel` and the toast's `ProgressToast`, and publishes `--job-panel-inset` in place of `--upload-panel-inset`. A toast stands on the panel or on the app's `--toaster-offset-bottom`, whichever is higher.
+  [`7734ef7`](https://github.com/VegaStack/vegastack-design/commit/7734ef7)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.250.0 → 0.251.0.
+
 ## [0.250.0] — January 2, 2027
 
 <!-- assembled from 1 changeset: f5a5d916c467 -->

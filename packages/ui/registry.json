@@ -3330,7 +3330,7 @@
       "meta": {
         "whenToUse": "Any file surface that shows a size, picks an icon for a file, or branches on what kind of file it holds.",
         "whenNotToUse": "Previewing a file (FileViewer) or acquiring one (use-file-drop).",
-        "version": "0.249.0"
+        "version": "0.251.0"
       }
     },
     {
@@ -3711,7 +3711,7 @@
       "meta": {
         "whenToUse": "Work that outlives the action that started it: an import, an export, a change to many rows, one or many uploads. Mounted once in the app shell, so it survives navigation.",
         "whenNotToUse": "Something that is done at once (Toast), a file inside a composer (Attachment), choosing files (Dropzone), or an agent's own steps (WorkLog).",
-        "version": "0.249.0"
+        "version": "0.251.0"
       }
     },
     {
@@ -18085,7 +18085,7 @@
       "meta": {
         "whenToUse": "Brief confirmations of an action — 'Saved', 'Copied', 'Invitation sent' — and the loading → success/error arc of an async one.",
         "whenNotToUse": "Errors the user must resolve, destructive confirmations, or essential info — use inline copy or a Dialog.",
-        "version": "0.249.0"
+        "version": "0.251.0"
       }
     },
     {
@@ -18458,7 +18458,7 @@
       "meta": {
         "whenToUse": "Show how much of a chat's working window the last request used, in ComposerActionsEnd before the mic.",
         "whenNotToUse": "Work under way (Progress, JobPanel), or money and run cost (RunUsageChip).",
-        "version": "0.249.0"
+        "version": "0.251.0"
       }
     },
     {
@@ -18653,7 +18653,7 @@
       "meta": {
         "whenToUse": "A file an agent made or a person attached, shown in the chat where it appeared.",
         "whenNotToUse": "A list of a record's files (FileCard), a file named inside running text (InlineChip's file chip), or a file being uploaded (JobPanel).",
-        "version": "0.249.0"
+        "version": "0.251.0"
       }
     },
     {
