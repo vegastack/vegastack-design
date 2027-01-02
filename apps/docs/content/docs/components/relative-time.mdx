@@ -58,6 +58,7 @@ add the absolute time in a hover tooltip ("Sep 25, 2026 · 2:30 PM IST").
 | Surface                                  | Use                                                              | Reads                                               |
 | ---------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------- |
 | Lists, cards, headers (when it happened) | `<RelativeTime>` (the ladder) / `formatRelativeLadder`           | now · 5m · 3h · Yesterday · Mon · 15 Dec            |
+| Chat messages, comments                  | `<MessageTime>`; `<RelativeTime mode="ago">`                     | now · 5m ago · 3h ago · 2d ago · 1w ago             |
 | Versions, an automation's runs           | `<RelativeTime clock>` / `formatRelativeLadder({ clock: true })` | 5m · 14:00 · Yesterday, 14:00 · 15 Dec, 14:00       |
 | Table columns (updated, last activity)   | `<RelativeTime>` (the ladder)                                    | now · 5m · 3h · Yesterday · Mon · 15 Dec            |
 | Table columns (created, due, start date) | `formatDate` / `<DateTime>`                                      | Today · Mon · Sep 25                                |

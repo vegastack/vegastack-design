@@ -1,4 +1,4 @@
-// @vegastack contact-history@0.235.0 sha256-G44AG46gdOIJN9dbb5D7cqoXAvtZ5EgtlhpOLzdEOKY=
+// @vegastack contact-history@0.246.1 sha256-j03QNv0xT3OrqqIMW6BhpdSkbqzhKVoyEbUH9jPk8tk=
 
 "use client";
 
@@ -337,6 +337,7 @@ export function ConnectionsList({
                   {labels.interactions(connection.count)} ·{" "}
                   <RelativeTime
                     date={connection.lastAt}
+                    mode="ago"
                     now={now}
                     focusable={false}
                   />

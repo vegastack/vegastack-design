@@ -170,7 +170,7 @@ test("more agents: the line ends with +N more agents, a popover with each one's 
     />,
   );
   expect(visible(slot(screen.container, "summary")!)).toBe(
-    "Edited by Claude, for Manoj · 3 changes · 2m · +3 more agents",
+    "Edited by Claude, for Manoj · 3 changes · 2m ago · +3 more agents",
   );
   await screen.getByRole("button", { name: "+3 more agents" }).click();
   const items = document.body.querySelectorAll<HTMLElement>(
@@ -178,7 +178,7 @@ test("more agents: the line ends with +N more agents, a popover with each one's 
   );
   expect(items).toHaveLength(3);
   expect(visible(items[0]!)).toContain(
-    "Edited by Codex, for Priya · 2 changes · 10m",
+    "Edited by Codex, for Priya · 2 changes · 10m ago",
   );
   await screen
     .getByRole("button", { name: "Undo Codex, for Priya's changes" })

@@ -1,5 +1,15 @@
 # @vegastack/ui
 
+## 0.246.1
+
+### Patch Changes
+
+- [#1388](https://github.com/vegastack/vegastack-design/pull/1388) [`60c85ad`](https://github.com/vegastack/vegastack-design/commit/60c85ad815bb898e75222e91107380e5467f51da) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Record Layout, Message parts, Comments: the web's side-panel icon is back, and messages say how long ago
+
+  - `RecordPanelToggle` shows the panel-right icon again. Panel-top-open is the phone app's icon, for its details sheet; the phone app is unchanged.
+  - `MessageTime`, a comment's time, "Last reply" and "Resolved by" read "3h ago" again, as their pages say. They had taken the list form ("3h", "Mon", "15 Dec") when `RelativeTime`'s default changed.
+  - So do the agent edit banner, the agent panel's one-line run, a contact's connections and who viewed a shared link. Lists, cards and table columns keep the list form.
+
 ## 0.246.0
 
 ### Minor Changes

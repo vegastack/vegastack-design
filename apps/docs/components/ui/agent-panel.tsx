@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.235.0 sha256-l4aACyJK+0nEHEO8soqrTytJF76nncWu2G6192fPPsg=
+// @vegastack agent-panel@0.246.1 sha256-ZVnoVjE6bER5r/uWY+oSEYh+9gkaXCkx0YTMTRwBksM=
 
 "use client";
 
@@ -1651,6 +1651,7 @@ function RunsLine({ run, p }: { run: AgentPanelRun; p: ResolvedProps }) {
       >
         <RelativeTime
           date={run.at}
+          mode="ago"
           now={p.nowMs}
           focusable={false}
           aria-live="off"
