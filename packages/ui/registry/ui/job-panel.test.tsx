@@ -159,3 +159,16 @@ test("publishes --job-panel-inset while on screen and clears it after", async ()
   await screen.rerender(<Panel jobs={[]} />);
   expect(inset()).toBe("");
 });
+
+test("two panels on one page settle instead of answering each other's inset for ever", async () => {
+  const screen = await render(
+    <>
+      <Panel />
+      <Panel jobs={[done]} className="bottom-40" />
+    </>,
+  );
+  document.documentElement.style.setProperty("--dock-inset-bottom", "40px");
+  await wait(50);
+  expect(screen.getByRole("region").elements()).toHaveLength(2);
+  document.documentElement.style.removeProperty("--dock-inset-bottom");
+});
