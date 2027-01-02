@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.235.0 sha256-eL013Sv1FOVia7mxdZ0Dh0OJt8jRyNNRxtVZKdMaOSI=
+// @vegastack field-cell@0.235.0 sha256-B883RwIvdht8l7PqaPKfbHK2GXlV7ZdqDbMIdUJC8D8=
 
 "use client";
 
@@ -132,6 +132,7 @@ import { FileKindTile } from "@/lib/file-kind";
 import {
   amountLocale,
   decimalMark,
+  HIDDEN_AMOUNT,
   numberLocale,
   readNumber,
   type NumberFormat,
@@ -255,6 +256,11 @@ export interface FieldTypeIconProps extends Omit<
    * @default undefined
    */
   currency?: string;
+  /**
+   * Strikes a currency's sign through, for the control that hides every amount.
+   * @default false
+   */
+  slashed?: boolean;
 }
 
 /** A currency's short sign ("₹", "R$"), or `null` where it has only its code ("CHF"). */
@@ -279,14 +285,20 @@ function currencySign(code: string): string | null {
  *
  * @example
  * <FieldTypeIcon type="currency" currency="INR" />
+ *
+ * @example
+ * <FieldTypeIcon type="currency" currency="INR" slashed={hidden} />
  */
 export function FieldTypeIcon({
   type,
   currency,
+  slashed = false,
   ...props
 }: FieldTypeIconProps) {
+  const cut = React.useId();
   const sign = type === "currency" && currency ? currencySign(currency) : null;
-  if (sign)
+  const struck = slashed && type === "currency";
+  if (sign || struck)
     return (
       <Icon
         iconNode={[]}
@@ -297,16 +309,36 @@ export function FieldTypeIcon({
         fill="currentColor"
         stroke="none"
       >
-        <text
-          x="12"
-          y="12"
-          textAnchor="middle"
-          dominantBaseline="central"
-          fontSize={[...sign].length > 1 ? 16 : 22}
-          fontWeight="500"
-        >
-          {sign}
-        </text>
+        {struck ? (
+          <mask id={cut}>
+            <rect width="24" height="24" fill="white" />
+            <path d="m2 2 20 20" stroke="black" strokeWidth="6" />
+          </mask>
+        ) : null}
+        <g mask={struck ? `url(#${cut})` : undefined}>
+          {sign ? (
+            <text
+              x="12"
+              y="12"
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontSize={[...sign].length > 1 ? 16 : 22}
+              fontWeight="500"
+            >
+              {sign}
+            </text>
+          ) : (
+            <Coins width="24" height="24" />
+          )}
+        </g>
+        {struck ? (
+          <path
+            d="m2 2 20 20"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+        ) : null}
       </Icon>
     );
   const TypeIcon = FIELD_TYPE_ICONS[type];
@@ -448,7 +480,11 @@ export interface FieldConfig {
    * @default undefined
    */
   onCreateOption?: (label: string) => Promise<FieldChoiceOption>;
-  /** A currency field's ISO code. Without one an amount shows no sign. @default undefined */
+  /**
+   * A currency field's ISO code. Without one an amount shows no sign. A calculated field whose
+   * result is an amount takes one too, and then reads (and hides) as an amount.
+   * @default undefined
+   */
   currency?: string;
   /** Decimal places a number, currency or percent shows. @default the value's own */
   decimals?: number;
@@ -627,6 +663,10 @@ function choiceFace(option: FieldChoiceOption) {
   );
 }
 
+/** Whether a field's numbers are amounts: a currency field's, or a calculated one's with a currency. */
+const isAmount = (type: FieldType, config: FieldConfig) =>
+  type === "currency" || (type === "calculated" && !!config.currency);
+
 /**
  * The locale a type's numbers are written and typed in, from `TimeZoneProvider`'s `numberFormat`: the
  * chosen number style, else rupees in lakhs and crores, else by language. With no provider,
@@ -638,7 +678,8 @@ function localeOf(
   numbers: NumberFormat | undefined,
 ): string | undefined {
   const { currency } = config;
-  if (type !== "currency" || !currency) return numbers && numberLocale(numbers);
+  if (!isAmount(type, config) || !currency)
+    return numbers && numberLocale(numbers);
   if (numbers) return amountLocale(currency, numbers);
   return currency.toUpperCase() === "INR"
     ? amountLocale(currency, { style: null, language: null })
@@ -659,9 +700,11 @@ function formatNumber(
           minimumFractionDigits: config.decimals,
           maximumFractionDigits: config.decimals,
         };
+  const amount = isAmount(type, config);
+  if (amount && numbers?.hideAmounts) return HIDDEN_AMOUNT;
   const { currency } = config;
   const options: Intl.NumberFormatOptions =
-    type === "currency" && currency
+    amount && currency
       ? { style: "currency", currency, ...digits }
       : type === "percent"
         ? { style: "percent", maximumFractionDigits: 2, ...digits }
@@ -669,7 +712,7 @@ function formatNumber(
   // Only an amount groups its digits, so a year reads 2026 and not 2,026; a total may (`grouping`).
   return new Intl.NumberFormat(localeOf(type, config, numbers), {
     ...options,
-    useGrouping: type === "currency" || config.grouping === true,
+    useGrouping: amount || config.grouping === true,
   }).format(value);
 }
 
@@ -1555,7 +1598,14 @@ export function FieldCellDisplay({
         );
       }
       return root(
-        <TruncatedText className="tabular-nums">
+        <TruncatedText
+          className={cn(
+            "tabular-nums",
+            isAmount(type, config) &&
+              numbers?.hideAmounts &&
+              "text-muted-foreground",
+          )}
+        >
           {formatNumber(type, value, config, numbers)}
         </TruncatedText>,
         "justify-end",
@@ -2043,7 +2093,8 @@ function NumberInput({
   disabled?: boolean;
   className?: string;
 }) {
-  const locale = localeOf(type, config, useNumberFormat());
+  const numbers = useNumberFormat();
+  const locale = localeOf(type, config, numbers);
   const input = React.useRef<HTMLInputElement>(null);
   const draft = React.useRef<NumberDraft | null>(null);
   const [unclear, setUnclear] = React.useState(false);
@@ -2095,6 +2146,7 @@ function NumberInput({
       aria-invalid={invalid || unclear || undefined}
       locale={locale}
       format={format}
+      masked={type === "currency" && !!numbers?.hideAmounts}
       value={value}
       onValueChange={(next, { reason, event, ...details }) => {
         if (reason === "input-clear") return typed(null);

@@ -1,4 +1,4 @@
-// @vegastack number-field@0.235.0 sha256-bvqSCD1lJbvq2jkrTKpfs98q/eUnybFYiM2LZCeze4M=
+// @vegastack number-field@0.235.0 sha256-amu0Qwq1dWiBWjvVIS2u+Veis2ljtKu2VghKKGZ79Gg=
 
 "use client";
 
@@ -12,6 +12,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
+import { HIDDEN_AMOUNT } from "@/lib/number-format";
 
 /* ---
 `NumberField` exists because the roster has no numeric input otherwise: quantities, limits,
@@ -110,6 +111,12 @@ export interface NumberFieldProps extends Omit<
    */
   hideControls?: boolean;
   /**
+   * Show dots in place of the number until the field has focus, for an amount the person hid on
+   * this device. What the field holds, steps and submits stays the number.
+   * @default false
+   */
+  masked?: boolean;
+  /**
    * The − stepper's accessible name.
    * @default "Decrease"
    */
@@ -168,6 +175,31 @@ const stepperDividerClasses = {
 const stepperSlotClasses =
   "self-stretch p-0 has-[>button]:ms-0 has-[>button]:me-0";
 
+/** The input, showing dots for a number it holds while `masked` and not focused. */
+function MaskedInput({
+  masked,
+  value,
+  onFocus,
+  onBlur,
+  ...props
+}: React.ComponentProps<typeof InputGroupInput> & { masked: boolean }) {
+  const [focused, setFocused] = React.useState(false);
+  return (
+    <InputGroupInput
+      {...props}
+      value={masked && !focused && value ? HIDDEN_AMOUNT : value}
+      onFocus={(event) => {
+        setFocused(true);
+        onFocus?.(event);
+      }}
+      onBlur={(event) => {
+        setFocused(false);
+        onBlur?.(event);
+      }}
+    />
+  );
+}
+
 /**
  * `NumberField` — a locale-aware numeric input on Base UI's NumberField, wearing upstream's
  * `InputGroup` chrome. Formatting is `Intl`: pass `format={{ style: "percent" }}`,
@@ -200,6 +232,7 @@ export function NumberField({
   prefix,
   suffix,
   hideControls = false,
+  masked = false,
   decrementLabel = "Decrease",
   incrementLabel = "Increase",
   className,
@@ -260,7 +293,7 @@ export function NumberField({
         // two registrations agreeing, so `FieldLabel` points at the id the caller chose.
         // Only a DEFINED id — an explicit `undefined` would override the id Base UI hands the
         // input, and the steppers' `aria-controls` would point at nothing.
-        render={<InputGroupInput {...(id ? { id } : {})} />}
+        render={<MaskedInput masked={masked} {...(id ? { id } : {})} />}
         ref={inputRef}
         aria-label={ariaLabel}
         // Only DEFINED props: Base UI's merge lets an explicit `undefined` erase the label and
