@@ -1,4 +1,4 @@
-// @vegastack signed-out-frame@0.235.0 sha256-W6cewlT8FH3ZGHRo+KpZs1hRLztocqpupPtxHCcluMQ=
+// @vegastack signed-out-frame@0.235.0 sha256-+Q18AXrrESkBdPXr6cagZb30AA61jOiAb7xshnvdLHs=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
