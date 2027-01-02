@@ -1,4 +1,4 @@
-// @vegastack signed-out-frame@0.235.0 sha256-+Q18AXrrESkBdPXr6cagZb30AA61jOiAb7xshnvdLHs=
+// @vegastack signed-out-frame@0.235.0 sha256-X8k1W7nW2pbtxrQYjt6WyQDRjzq7DTtdi4qWBw4p4Hg=
 
 "use client";
 
@@ -38,27 +38,34 @@ const STROKE = "bg-linear-to-r from-hero-a via-hero-b to-hero-c";
 function useWordsWidth(key: string | undefined) {
   const words = React.useRef<HTMLParagraphElement | null>(null);
   const [width, setWidth] = React.useState<number>();
+  const measure = React.useCallback(() => {
+    const element = words.current;
+    if (element == null) return;
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const next = Math.ceil(range.getBoundingClientRect().width);
+    if (next > 0) setWidth(next);
+  }, []);
+  // After every render: other words can keep the box's size (a node line, one row to one row). The
+  // same width changes nothing.
+  React.useLayoutEffect(measure);
   React.useLayoutEffect(() => {
     const element = words.current;
     if (element == null) return;
     let live = true;
-    const measure = () => {
-      if (!live) return;
-      const range = document.createRange();
-      range.selectNodeContents(element);
-      const next = Math.ceil(range.getBoundingClientRect().width);
-      if (next > 0) setWidth(next);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
+    const observer = new ResizeObserver(() => {
+      if (live) measure();
+    });
     observer.observe(element);
     // The serif may arrive after the first measure, at another width.
-    void document.fonts?.ready.then(measure);
+    void document.fonts?.ready.then(() => {
+      if (live) measure();
+    });
     return () => {
       live = false;
       observer.disconnect();
     };
-  }, [key]);
+  }, [key, measure]);
   return [words, width] as const;
 }
 
