@@ -1,4 +1,4 @@
-// @vegastack logo@0.249.0 sha256-/xj6DkQeD2xE+NpbwO8YCHUYAhvPEEeeIMoXN75uAzc=
+// @vegastack logo@0.249.0 sha256-iE53MTGXcOQzYz0AJ1c9wF9ctPqlcXXJxfYugGLcGB4=
 
 "use client";
 
@@ -29,7 +29,8 @@ ground, never a white square. A mark swaps to its kit's dark-surface file with t
 keeps a light ground in dark, dimmed. Until the image has loaded, and when there is none or it fails, the
 name's monogram shows in a tag hue: a letter first, never a grey box. A Google or Microsoft service
 people connect (`OWN_LOGO_ONLY`) is only ever its own logo: until that is there, nothing shows, plate
-included, in the space it will take.
+included, in the space it will take. Beside text on one line (`plate={false}`) the logo stands alone
+at the icon's size, as large as a lucide icon of that size beside it.
 --- */
 
 /** The logo sizes, in px. */
@@ -150,6 +151,24 @@ const PLATE_WITH_MARK = cn(
   "dark:has-[>img]:shadow-[inset_0_0_0_0.5px_color-mix(in_oklch,var(--foreground)_12%,transparent),inset_0_1px_0_color-mix(in_oklch,var(--foreground)_8%,transparent),0_1px_2px_rgb(0_0_0/0.4)]",
 );
 
+/**
+ * How much of the box the image takes. On the plate, 68%: the plate keeps the clear space. Alone
+ * beside text, a Google or Microsoft product's artwork (the site icon of an `OWN_LOGO_ONLY` service)
+ * fills the box: its file carries its own margin, so it reads as large as a lucide icon of the same
+ * size. A bundled mark or any other image takes 7/8, as `BrandLogo` draws it.
+ */
+const INSET = {
+  plate: "size-[68%]",
+  alone: "size-[87.5%]",
+  own: "size-full",
+} as const;
+
+/**
+ * Product artwork that leaves more of its canvas empty than its peers, drawn larger so it reads at
+ * their size: Outlook's icon takes 79% of its width where Gmail's takes 92%. Scaled, never cropped.
+ */
+const OPTICAL: Partial<Record<Brand, string>> = { outlook: "scale-112" };
+
 /** "halohotels.in", "https://www.halohotels.in/x" → "halohotels.in". */
 function hostOf(domain: string): string | null {
   const raw = domain.trim().toLowerCase();
@@ -180,6 +199,13 @@ export interface LogoProps extends Omit<
   /** The plate's size in px (12 is a badge beside small text). @default 24 */
   size?: LogoSize;
   /**
+   * The soft tile under the logo. `false` beside text on one line (an email's mailbox beside its
+   * subject, an automation's send line): the logo stands alone at the icon's size, so a Gmail or
+   * Outlook logo reads as large as the lucide `Mail` it stands beside or in for.
+   * @default true
+   */
+  plate?: boolean;
+  /**
    * Where a site's icon is served from, given the site and its page. The web app's own route by
    * default; the desktop app and the docs site point elsewhere.
    * @default (site) => `/api/favicon?site=${encodeURIComponent(site)}`
@@ -205,12 +231,13 @@ export function Logo({
   src,
   shape = "tile",
   size = 24,
+  plate: onPlate = true,
   iconUrl = brandIconUrl,
   className,
   ...props
 }: LogoProps) {
   const brand = provider
-    ? brandSource(provider, Math.round(size * 0.68))
+    ? brandSource(provider, Math.round(size * (onPlate ? 0.68 : 0.875)))
     : null;
   const host = domain ? hostOf(domain) : null;
   const own =
@@ -225,11 +252,14 @@ export function Logo({
   const ownLogoOnly = !!provider && OWN_LOGO_ONLY.has(provider);
   // A company's own icon may be black on nothing; a service known by name never is.
   const known = !src && (host ? isServiceSite(host) : !!provider);
-  const plate = showMark
-    ? ownLogoOnly
-      ? PLATE_WITH_MARK
-      : LOGO_PLATE
-    : imageSrc && loaded && (known ? LOGO_PLATE : LOGO_PLATE_UNKNOWN);
+  const plate = !onPlate
+    ? null
+    : showMark
+      ? ownLogoOnly
+        ? PLATE_WITH_MARK
+        : LOGO_PLATE
+      : imageSrc && loaded && (known ? LOGO_PLATE : LOGO_PLATE_UNKNOWN);
+  const inset = onPlate ? INSET.plate : ownLogoOnly ? INSET.own : INSET.alone;
   const monogram = ownLogoOnly ? null : (
     <IconTile
       aria-hidden
@@ -249,6 +279,7 @@ export function Logo({
       data-shape={shape}
       data-brand={provider}
       data-size={size}
+      data-plate={onPlate ? undefined : "false"}
       data-state={
         showMark
           ? "mark"
@@ -262,7 +293,9 @@ export function Logo({
       aria-label={name}
       {...props}
       className={cn(
-        "relative inline-grid shrink-0 place-items-center overflow-hidden leading-none select-none",
+        "relative inline-grid shrink-0 place-items-center leading-none select-none",
+        // Alone, nothing clips the artwork's own corners.
+        onPlate && "overflow-hidden",
         shape === "circle" ? "rounded-full" : "rounded-tile",
         SIZE[size],
         plate,
@@ -273,7 +306,13 @@ export function Logo({
         <BrandMark
           brand={provider!}
           fallback={monogram}
-          className={brand!.ownClearSpace ? "size-full" : "size-[68%]"}
+          className={
+            brand!.ownClearSpace
+              ? "size-full"
+              : onPlate
+                ? INSET.plate
+                : INSET.alone
+          }
         />
       ) : (
         <>
@@ -287,7 +326,9 @@ export function Logo({
               loading={known ? "eager" : "lazy"}
               referrerPolicy="no-referrer"
               className={cn(
-                "relative size-[68%] object-contain",
+                "relative object-contain",
+                inset,
+                own && provider && OPTICAL[provider],
                 !loaded && "invisible",
                 own?.darkSrc && "dark:hidden",
               )}
@@ -300,7 +341,9 @@ export function Logo({
               decoding="async"
               referrerPolicy="no-referrer"
               className={cn(
-                "relative hidden size-[68%] object-contain dark:block",
+                "relative hidden object-contain dark:block",
+                inset,
+                provider && OPTICAL[provider],
                 !loaded && "invisible",
               )}
             />

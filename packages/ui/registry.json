@@ -3316,7 +3316,7 @@
       "name": "file-kind",
       "type": "registry:lib",
       "title": "File Kind",
-      "description": "The one answer to \"what is this file and how big is it\" — formatBytes (1024 base, one decimal under 10), fileKindOf (MIME first, extension fallback, 25 kinds from images and PDFs to CAD, photometric and design files) and FileTypeIcon/FileKindTile (the lucide icon, tint and label per kind) — shared by Attachment rows, FileViewer, UploadPanel, AvatarPicker and FolderTree.",
+      "description": "The one answer to \"what is this file and how big is it\" — formatBytes (1024 base, one decimal under 10), fileKindOf (MIME first, extension fallback, 25 kinds from images and PDFs to CAD, photometric and design files) and FileTypeIcon/FileKindTile (the lucide icon, tint and label per kind) — shared by Attachment rows, FileViewer, JobPanel, AvatarPicker and FolderTree.",
       "categories": ["data"],
       "dependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.65.0"],
       "registryDependencies": [],
@@ -3330,7 +3330,7 @@
       "meta": {
         "whenToUse": "Any file surface that shows a size, picks an icon for a file, or branches on what kind of file it holds.",
         "whenNotToUse": "Previewing a file (FileViewer) or acquiring one (use-file-drop).",
-        "version": "0.249.0"
+        "version": "0.251.0"
       }
     },
     {
@@ -3683,39 +3683,35 @@
       }
     },
     {
-      "name": "upload-panel",
+      "name": "job-panel",
       "type": "registry:ui",
-      "title": "Upload Panel",
-      "description": "The uploads card pinned bottom-end: a header naming the batch with time left, file and folder rows with progress rings, failures with Retry, interrupted rows with Choose file and destination links, a done card that dismisses itself, a confirm before cancelling, and a bottom sheet on phones. Controlled; the host engine uploads.",
-      "categories": ["forms"],
+      "title": "Job Panel",
+      "description": "Every job that takes a while in one card pinned bottom-end: imports, exports, changes to many rows and uploads, each with a glyph, a title, one line saying how far it is, a bar while it runs, and View, Undo, Cancel or Try again. Closing a row hides it and the work goes on; an upload's files unfold in place. Controlled; the host runs the jobs.",
+      "categories": ["feedback"],
       "dependencies": [
         "@vegastack/design@^0.65.0",
         "@vegastack/design-tokens@^0.65.0",
         "lucide-react@^1.47.0"
       ],
       "registryDependencies": [
-        "@vegastack/alert-dialog",
         "@vegastack/button",
         "@vegastack/file-kind",
         "@vegastack/image",
         "@vegastack/progress",
-        "@vegastack/responsive-dialog",
-        "@vegastack/upload-progress",
-        "@vegastack/use-announcer",
-        "@vegastack/use-media-query",
-        "@vegastack/file-tile"
+        "@vegastack/undo",
+        "@vegastack/use-announcer"
       ],
       "files": [
         {
-          "path": "packages/ui/registry/ui/upload-panel.tsx",
+          "path": "packages/ui/registry/ui/job-panel.tsx",
           "type": "registry:ui",
-          "target": "@ui/upload-panel.tsx"
+          "target": "@ui/job-panel.tsx"
         }
       ],
       "meta": {
-        "whenToUse": "Showing every upload in flight across the app — files and folders, progress, time left, failures and where each one lands — from the app shell, so uploads survive navigation.",
-        "whenNotToUse": "Choosing files (Dropzone), an attachment inside a composer (Attachment), or a one-off short save (a toast).",
-        "version": "0.249.0"
+        "whenToUse": "Work that outlives the action that started it: an import, an export, a change to many rows, one or many uploads. Mounted once in the app shell, so it survives navigation.",
+        "whenNotToUse": "Something that is done at once (Toast), a file inside a composer (Attachment), choosing files (Dropzone), or an agent's own steps (WorkLog).",
+        "version": "0.251.0"
       }
     },
     {
@@ -18089,7 +18085,7 @@
       "meta": {
         "whenToUse": "Brief confirmations of an action — 'Saved', 'Copied', 'Invitation sent' — and the loading → success/error arc of an async one.",
         "whenNotToUse": "Errors the user must resolve, destructive confirmations, or essential info — use inline copy or a Dialog.",
-        "version": "0.249.0"
+        "version": "0.251.0"
       }
     },
     {
@@ -18461,8 +18457,8 @@
       ],
       "meta": {
         "whenToUse": "Show how much of a chat's working window the last request used, in ComposerActionsEnd before the mic.",
-        "whenNotToUse": "Upload or task progress (Progress, UploadPanel), or money and run cost (RunUsageChip).",
-        "version": "0.249.0"
+        "whenNotToUse": "Work under way (Progress, JobPanel), or money and run cost (RunUsageChip).",
+        "version": "0.251.0"
       }
     },
     {
@@ -18656,8 +18652,8 @@
       ],
       "meta": {
         "whenToUse": "A file an agent made or a person attached, shown in the chat where it appeared.",
-        "whenNotToUse": "A list of a record's files (FileCard), a file named inside running text (InlineChip's file chip), or a file being uploaded (UploadPanel).",
-        "version": "0.249.0"
+        "whenNotToUse": "A list of a record's files (FileCard), a file named inside running text (InlineChip's file chip), or a file being uploaded (JobPanel).",
+        "version": "0.251.0"
       }
     },
     {

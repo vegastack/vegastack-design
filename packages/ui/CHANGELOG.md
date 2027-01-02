@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.251.0
+
+### Minor Changes
+
+- [#1392](https://github.com/vegastack/vegastack-design/pull/1392) [`7734ef7`](https://github.com/vegastack/vegastack-design/commit/7734ef74d32bcd10705037a7687b1bdc8d322e06) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 `JobPanel`: every job that takes a while (an import, an export, a change to many rows, an upload) in one card at the bottom right, with the same layout in every state. Closing a row hides it and the work goes on; Cancel stops it; an upload's files unfold in place. It replaces `UploadPanel` and the toast's `ProgressToast`, and publishes `--job-panel-inset` in place of `--upload-panel-inset`. A toast stands on the panel or on the app's `--toaster-offset-bottom`, whichever is higher.
+
 ## 0.250.0
 
 ### Minor Changes

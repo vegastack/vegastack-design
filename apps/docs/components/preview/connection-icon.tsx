@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Mail } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import { ConnectionIcon } from "@/components/ui/connection-icon";
 import { TruncatedText } from "@/components/ui/truncated-text";
@@ -82,6 +83,61 @@ export function connectionIconSizes(): ReactNode {
           size="lg"
         />
       </span>
+    </Wrapper>
+  );
+}
+
+const EMAILS: { mailbox: string | null; subject: string; from: string }[] = [
+  {
+    mailbox: "gmail",
+    subject: "Quote for the lobby lights",
+    from: "Priya Nair",
+  },
+  { mailbox: "outlook", subject: "Site visit on Friday", from: "Tom Becker" },
+  { mailbox: null, subject: "Signed order form", from: "Halo Hotels" },
+];
+
+/**
+ * Beside text on one line (`plate={false}`): Gmail, Outlook and the `Mail` fallback read at one
+ * size, the size of a lucide icon in the same place: 16px in a row, 20px in a card's header.
+ */
+export function connectionIconInline(): ReactNode {
+  return (
+    <Wrapper>
+      <div className="flex w-full flex-col gap-4">
+        {(["sm", "default"] as const).map((size) => (
+          <ul
+            key={size}
+            className={
+              size === "sm"
+                ? "flex flex-col gap-1 text-sm"
+                : "flex flex-col gap-2 text-base font-medium"
+            }
+          >
+            {EMAILS.map((email) => (
+              <li
+                key={email.subject}
+                className="flex min-w-0 items-center gap-2"
+              >
+                <ConnectionIcon
+                  connectionKey={email.mailbox}
+                  plate={false}
+                  fallback={<Mail aria-hidden />}
+                  size={size}
+                  iconUrl={iconUrl}
+                />
+                <TruncatedText className="min-w-0">
+                  {email.subject}
+                  <span className="text-muted-foreground">
+                    {" · "}
+                    {email.from}
+                  </span>
+                </TruncatedText>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
     </Wrapper>
   );
 }
