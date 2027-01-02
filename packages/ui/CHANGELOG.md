@@ -1,5 +1,31 @@
 # @vegastack/ui
 
+## 0.250.0
+
+### Minor Changes
+
+- [#1391](https://github.com/vegastack/vegastack-design/pull/1391) [`1d3671b`](https://github.com/vegastack/vegastack-design/commit/1d3671b510a2b844496d1b57daef103eb0358082) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Command Search: an open search row that underlines the words it understood
+
+  - `CommandSearch` takes `variant="line"`: a 56px row with no box, larger text and a hairline under it, over roomier results.
+  - In it, `CommandSearchInput`'s `marks` underlines parts of the typed text ("failed", "last week"), and they move with a long query.
+  - `CommandSearchMarks` draws the same underlines behind a borderless field elsewhere, such as the search page's.
+
+## 0.249.0
+
+### Minor Changes
+
+- [#1393](https://github.com/vegastack/vegastack-design/pull/1393) [`bea400d`](https://github.com/vegastack/vegastack-design/commit/bea400d394b6511a464ab5c3048b727fec596d5c) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 SignedOutFrame and SignedOutLine: the app's own ground, a clean hairline and a smooth light
+
+  - The page is the app's own ground in both themes: the faint aurora under the dark page is gone, so dark reads near-black, not navy.
+  - The stroke under the line is a thin hairline with no glow. `motion-glow-breathe` is removed.
+  - `motion-light-pass` is a soft band whose edges fade along an ease, sized to the words (`--light-span`, which `SignedOutLine` measures) and off them at both ends of its pass, so it never jumps as it loops. It glides across in `light-pass`, now 3.4s of the 9s period, easing in and out. Reduced motion shows the words plain.
+
+### Patch Changes
+
+- Updated dependencies [[`bea400d`](https://github.com/vegastack/vegastack-design/commit/bea400d394b6511a464ab5c3048b727fec596d5c)]:
+  - @vegastack/design-tokens@0.65.0
+  - @vegastack/design@0.65.0
+
 ## 0.248.0
 
 ### Minor Changes

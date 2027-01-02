@@ -15,7 +15,6 @@ import {
   ToastTitle,
   ToastViewport,
   Toaster,
-  ProgressToast,
   UndoToast,
   createToastManager,
   useToastManager,
@@ -40,7 +39,6 @@ const customToast = createToastManager();
 const updateToast = createToastManager();
 const undoToast = createToastManager();
 const undoKeyToast = createToastManager();
-const progressToast = createToastManager();
 const kindsToast = createToastManager();
 const stackToast = createToastManager();
 
@@ -474,65 +472,8 @@ export function toastUndoShortcut(): ReactNode {
   );
 }
 
-/**
- * `ProgressToast`: work under way. The ring fills and the title counts ("Filling 3 of 14"); Stop is
- * how it ends, so there is no close. When the work is done, update the same toast to the result.
- */
-export function toastProgress(): ReactNode {
-  const timer = useRef<number | null>(null);
-  useEffect(
-    () => () => {
-      if (timer.current) window.clearInterval(timer.current);
-    },
-    [],
-  );
-  function start() {
-    if (timer.current) return;
-    let value = 0;
-    const max = 14;
-    const stop = () => {
-      if (timer.current) window.clearInterval(timer.current);
-      timer.current = null;
-    };
-    // A swipe or Escape ends the work too, not only Stop.
-    const id = progressToast.add({
-      ...ProgressToast({ label: "Filling", value, max, onStop: stop }),
-      onClose: stop,
-    });
-    timer.current = window.setInterval(() => {
-      value += 1;
-      if (value <= max) {
-        progressToast.update(
-          id,
-          ProgressToast({ label: "Filling", value, max, onStop: stop }),
-        );
-        return;
-      }
-      stop();
-      progressToast.update(id, {
-        type: "success",
-        title: `${max} rows filled`,
-        timeout: 5000,
-        data: { actions: [{ label: "Undo", onClick() {} }] },
-      });
-    }, 450);
-  }
-
-  return (
-    <Wrapper>
-      <Toaster toastManager={progressToast}>
-        <Button variant="outline" onClick={start}>
-          Fill 14 rows
-        </Button>
-      </Toaster>
-    </Wrapper>
-  );
-}
-
 /** Every layout a toast takes, one at a time: one action in the row, two under the text, a long label. */
 const KINDS: Record<string, () => Parameters<typeof kindsToast.add>[0]> = {
-  Progress: () =>
-    ProgressToast({ label: "Filling", value: 5, max: 14, onStop() {} }),
   Done: () => ({
     type: "success",
     title: "14 rows filled",
@@ -644,14 +585,11 @@ export function toastStack(): ReactNode {
         <Button
           variant="outline"
           onClick={() => {
-            stackToast.add(
-              ProgressToast({
-                label: "Filling",
-                value: 5,
-                max: 14,
-                onStop() {},
-              }),
-            );
+            stackToast.add({
+              type: "loading",
+              title: "Restoring the page",
+              timeout: 0,
+            });
             three();
           }}
         >

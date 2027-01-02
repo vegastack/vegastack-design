@@ -320,6 +320,14 @@
     "allow": []
   },
   {
+    "name": "ProgressToast",
+    "kind": "export",
+    "package": "NXT-8",
+    "replacedBy": "JobPanel",
+    "match": "token",
+    "allow": []
+  },
+  {
     "name": "RecordCard",
     "kind": "export",
     "package": "DS batch 4",
@@ -382,6 +390,30 @@
     "kind": "export",
     "package": "DS-3.11",
     "replacedBy": "ReplyRow",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "UploadGroup",
+    "kind": "export",
+    "package": "NXT-8",
+    "replacedBy": "JobPanel",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "UploadItem",
+    "kind": "export",
+    "package": "NXT-8",
+    "replacedBy": "JobPanel",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "UploadPanel",
+    "kind": "export",
+    "package": "NXT-8",
+    "replacedBy": "JobPanel",
     "match": "token",
     "allow": []
   },

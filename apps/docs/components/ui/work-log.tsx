@@ -1,4 +1,4 @@
-// @vegastack work-log@0.235.0 sha256-MNF6mi+Lo6o4amep8A/lqs56NOl/dyDwRwMFasBRwaw=
+// @vegastack work-log@0.249.0 sha256-3Z/NbgSUG5gCpnTbYUbBMpNfqRgbnNgAxMXTELGZSt0=
 
 "use client";
 

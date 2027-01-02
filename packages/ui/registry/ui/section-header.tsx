@@ -1,4 +1,4 @@
-// @vegastack section-header@0.235.0 sha256-awDIcbp+B38wyNRmLgb7YGrgX50jz8VyiUMg30sez80=
+// @vegastack section-header@0.249.0 sha256-hcyqpPlrZi9onN/S8BZlN0AGo8Mz46YfTHlGWfrWrdo=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

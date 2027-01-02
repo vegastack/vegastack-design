@@ -1,4 +1,4 @@
-// @vegastack review-split-01@0.235.0 sha256-FSGrTILYWJgVA7aAb1xtVnMCwb/Tc2vBAaWM7nltRDo=
+// @vegastack review-split-01@0.249.0 sha256-9GyuY86yy2VjZFlqdtr3cnpSa31gRZZ6ADHGVDNifGs=
 
 /**
  * Sample data for `review-split-01`: one meeting's summary, action items and transcript. Replace it

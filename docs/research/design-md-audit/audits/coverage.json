@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "2ba23f5fb48d942b80f6a5fbcf6000efe792e55fff4ef01bbf612e3ff03d556d",
+  "contractSha256": "976b4894a40848fde56e1c28a808972e1d1e42d86405078b50b6be36289b3c46",
   "inventory": {
     "expected": 960,
     "actual": 960,
@@ -49,8 +49,8 @@
       ]
     },
     "Forms/editing": {
-      "expected": 68,
-      "actual": 68,
+      "expected": 67,
+      "actual": 67,
       "members": [
         "accent-scope",
         "address-input",
@@ -118,8 +118,7 @@
         "text-edit",
         "theme-picker",
         "time-field",
-        "underline",
-        "upload-panel"
+        "underline"
       ]
     },
     "Navigation/layout": {
@@ -159,8 +158,8 @@
       ]
     },
     "Overlays": {
-      "expected": 30,
-      "actual": 30,
+      "expected": 31,
+      "actual": 31,
       "members": [
         "action-bar",
         "alert-dialog",
@@ -178,6 +177,7 @@
         "hover-card",
         "illustration-picker",
         "info-hint",
+        "job-panel",
         "option-merge-dialog",
         "peek",
         "permission-menu",

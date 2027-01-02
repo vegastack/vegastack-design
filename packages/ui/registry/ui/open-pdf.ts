@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.235.0 sha256-ZK2PG754wcPhRJEKTErmWyxe25h6gCLuAyRXWRYb/hE=
+// @vegastack file-viewer@0.249.0 sha256-Aqmll3afCvXbrl+fBCTw4uNjhhtuJE/K87M2yqGcxrA=
 
 import type {
   PDFDataRangeTransport,

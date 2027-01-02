@@ -1,4 +1,4 @@
-// @vegastack mic-button@0.235.0 sha256-OvFyY6sCQ7bimgijXgXe37KtChnCRK+VOpcn5qk+mOA=
+// @vegastack mic-button@0.249.0 sha256-/7r630SM6Our6JFCDM75scPcuzXtvfNgYtpFBO8DsKI=
 
 // @vegastack mic-button
 
