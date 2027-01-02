@@ -27464,7 +27464,7 @@
         "whenToUse": "App-wide search behind ⌘K: scopes, results from your search call (with useAsyncSearch), recents and places when empty.",
         "whenNotToUse": "A command menu of actions only (Command), or filtering one list in place (ListToolbar's search).",
         "version": "0.235.0",
-        "integrity": "sha256-bVh0+/Nayyw2XUUL6sEnD5TzdYmGhbnU+dPSb9VmRYU="
+        "integrity": "sha256-q4sXVOOI5hpJDwboAsN6OseHlvY3X2XfGz8LOAfZCYM="
       }
     },
     {

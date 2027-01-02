@@ -1,4 +1,4 @@
-// @vegastack command-search@0.235.0 sha256-bVh0+/Nayyw2XUUL6sEnD5TzdYmGhbnU+dPSb9VmRYU=
+// @vegastack command-search@0.235.0 sha256-q4sXVOOI5hpJDwboAsN6OseHlvY3X2XfGz8LOAfZCYM=
 
 "use client";
 
@@ -343,6 +343,65 @@ function markedParts(value: string, marks: readonly CommandSearchMark[]) {
   return parts;
 }
 
+/** Props accepted by `CommandSearchMarks`. */
+export interface CommandSearchMarksProps extends React.ComponentProps<"span"> {
+  /** The field's text. */
+  value: string;
+  /**
+   * The parts of it to underline.
+   * @default undefined
+   */
+  marks?: readonly CommandSearchMark[];
+}
+
+/**
+ * `CommandSearchMarks` — the underlines of the words a search understood, drawn behind a borderless
+ * field in the same text: put it in the field's `relative` box, give it the field's inline padding,
+ * and set its `scrollLeft` from the field's `onScroll`. `CommandSearchInput` draws its own; this is
+ * for the search page's field.
+ *
+ * @example
+ * <span className="relative flex min-w-0 flex-1 items-center">
+ *   <CommandSearchMarks ref={layer} value={query} marks={marks} />
+ *   <InputGroupInput className="relative" value={query} onChange={onChange} onScroll={onScroll} />
+ * </span>
+ */
+export function CommandSearchMarks({
+  value,
+  marks,
+  className,
+  ...props
+}: CommandSearchMarksProps) {
+  const parts = markedParts(value, marks ?? []);
+  if (!parts.length) return null;
+  return (
+    <span
+      aria-hidden
+      data-slot="command-search-marks"
+      className={cn(
+        "pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre text-transparent",
+        className,
+      )}
+      {...props}
+    >
+      <span>
+        {parts.map((part, i) =>
+          part.mark ? (
+            <span
+              key={i}
+              className="underline decoration-tag-blue decoration-2 underline-offset-4"
+            >
+              {part.text}
+            </span>
+          ) : (
+            <React.Fragment key={i}>{part.text}</React.Fragment>
+          ),
+        )}
+      </span>
+    </span>
+  );
+}
+
 /** The open row's field: the input, with its marks drawn behind it in the same text. */
 function LineInput({
   marks,
@@ -355,7 +414,6 @@ function LineInput({
   trailing?: boolean;
 }) {
   const layer = React.useRef<HTMLSpanElement>(null);
-  const parts = markedParts(String(props.value ?? ""), marks ?? []);
   return (
     <div
       data-slot="command-input-wrapper"
@@ -369,29 +427,11 @@ function LineInput({
         className="size-5 shrink-0 text-muted-foreground"
       />
       <span className="relative flex h-full min-w-0 flex-1 items-center">
-        {parts.length ? (
-          <span
-            ref={layer}
-            aria-hidden
-            data-slot="command-search-marks"
-            className="pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre text-transparent"
-          >
-            <span>
-              {parts.map((part, i) =>
-                part.mark ? (
-                  <span
-                    key={i}
-                    className="underline decoration-tag-blue decoration-2 underline-offset-4"
-                  >
-                    {part.text}
-                  </span>
-                ) : (
-                  <React.Fragment key={i}>{part.text}</React.Fragment>
-                ),
-              )}
-            </span>
-          </span>
-        ) : null}
+        <CommandSearchMarks
+          ref={layer}
+          value={String(props.value ?? "")}
+          marks={marks}
+        />
         <CommandPrimitive.Input
           data-slot="command-input"
           className={cn(

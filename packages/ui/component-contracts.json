@@ -18753,6 +18753,24 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "CommandSearchMarks",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/command-search.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CommandSearchMarksProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/command-search.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -18814,7 +18832,12 @@
           "rationale": "The global reduced-motion reset in base.css collapses the opacity transition to its end state."
         }
       },
-      "engines": [],
+      "engines": [
+        {
+          "package": "cmdk",
+          "role": "The open row's field is cmdk's Command.Input drawn borderless, so typing drives the list the Command root filters and navigates."
+        }
+      ],
       "docsSlug": "/docs/components/command-search",
       "registryDependencies": [
         "@vegastack/command",
@@ -18858,6 +18881,15 @@
             {
               "name": "data-variant",
               "values": ["field", "line"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "CommandSearchMarks": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["command-search-marks"]
             }
           ],
           "cssVariables": []
