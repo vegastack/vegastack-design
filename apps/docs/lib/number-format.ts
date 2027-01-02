@@ -1,4 +1,4 @@
-// @vegastack number-format@0.205.4 sha256-qxeSSm7X6RYpG7y5aUg8f7kMv/tx8jrx5h/zUb6BTIk=
+// @vegastack number-format@0.247.0 sha256-HHo+xqb4Wa93vmPyKfJ8zZpCDnvycM79JS6Q8coYc9Q=
 
 /**
  * How numbers are grouped and separated (P2.5 W1.1b; R2-16): International 1,234,567.89, Indian
