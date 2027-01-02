@@ -283,11 +283,23 @@ double-click anywhere in it opens. `FieldCellDisplay` shows a value and has noth
 `FieldTypeIcon` draws the icon of a field type; a currency field's is the sign of its `currency` (₹, €,
 $), or a coin without one. `FIELD_TYPE_LABELS` and `FIELD_TYPE_ICONS` are the
 words and icons for every `FieldType`, so a column header, a type picker and a field menu show a type the
-same way. The icon is decorative (`aria-hidden`); the label is what a screen reader reads.
+same way. The icon is decorative (`aria-hidden`); the label is what a screen reader reads. `slashed`
+strikes the sign through, for the control that hides every amount.
 
 ```tsx
 <FieldTypeIcon type="multi_choice" /> {FIELD_TYPE_LABELS.multi_choice}
 ```
+
+### Hidden amounts
+
+With `hideAmounts` in `TimeZoneProvider`'s `numberFormat`, every currency value below reads as four
+dots, whatever its size. Numbers and percentages stay. A currency input shows the dots until it has
+focus, then the amount while it is typed; what it holds and saves is always the amount.
+
+<ComponentPreview
+  name="fieldCellHiddenAmounts"
+  file="components/preview/field-cell.tsx"
+/>
 
 ### Property rows
 
