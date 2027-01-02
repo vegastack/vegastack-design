@@ -1539,7 +1539,8 @@
  *                       band of the three hero colours glides across them in `light-pass` (3.4s;
  *                       37.78% of the period), start to end, easing in and out. The element sets
  *                       `--light-span`, the words' own width (their longest row; `SignedOutLine`
- *                       measures it), so the band crosses the words and not the room beside them.
+ *                       measures it), so the band crosses the words and not the room beside them;
+ *                       without it the words stand in their plain ink.
  *                       The band lies over the ink at up to 70%: its edges fade along an ease, never a
  *                       straight ramp, so no edge or stripe shows, and it is wholly off the words at
  *                       both ends of its pass, so the loop has no seam. Large display text only
@@ -1556,7 +1557,7 @@
  * the words to its own start, the band goes from wholly before them to wholly after. */
 @keyframes vs-light-pass {
   from {
-    background-position: left calc(var(--light-span) * -2) top 0;
+    background-position: left calc(var(--light-span, 0px) * -2) top 0;
     animation-timing-function: cubic-bezier(0.3, 0, 0.7, 1);
   }
   37.78%,
@@ -1568,7 +1569,7 @@
 /* Right to left: the same pass from the other edge. */
 @keyframes vs-light-pass-rtl {
   from {
-    background-position: right calc(var(--light-span) * -2) top 0;
+    background-position: right calc(var(--light-span, 0px) * -2) top 0;
     animation-timing-function: cubic-bezier(0.3, 0, 0.7, 1);
   }
   37.78%,
@@ -1599,7 +1600,7 @@
     transparent 65%
   );
   background-repeat: no-repeat;
-  background-size: calc(var(--light-span) * 3) 100%;
+  background-size: calc(var(--light-span, 0px) * 3) 100%;
   background-position: left 0 top 0;
   background-clip: text;
   -webkit-background-clip: text;
