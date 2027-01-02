@@ -962,7 +962,7 @@
         "whenToUse": "Naming a connected app by its logo — a connections list, a tool step, a permission line, an automation row — beside the app's name.",
         "whenNotToUse": "A model provider or tool named by brand (BrandLogo); a cited web page's icon (SiteIcon); a person (Avatar).",
         "version": "0.249.0",
-        "integrity": "sha256-dmfTOomE39pVl9BbSUKUDRy9UjFZ4YCDRvb2C1j4d2o="
+        "integrity": "sha256-JHQlpcUNkm0uExov1feTAybNevv8b7Dm9b7zav+m6qs="
       }
     },
     {
@@ -18955,7 +18955,7 @@
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Drawer, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
         "version": "0.249.0",
-        "integrity": "sha256-OA7yKvWffsRyf5Txqdh8eKlyfoBHwahH8uVgvXt88ls="
+        "integrity": "sha256-l8yCChRzvCTX4lvZko9GFtwdO0ohYFrhFWBBkd6SzKk="
       }
     },
     {
@@ -22900,7 +22900,7 @@
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (RequestCard) or a composer for the person's own message (Composer).",
         "version": "0.249.0",
-        "integrity": "sha256-rkVZ2wZlZfROKT+zb4XdyNsqVEvaxVUeRn6bpdowRX4="
+        "integrity": "sha256-Zx1jxxsYkj2p39oWw9yfTSx+EotrB8sjTeE2eYJBoco="
       }
     },
     {
@@ -29152,7 +29152,7 @@
         "whenToUse": "A company, a provider or a connected app named by its logo: lists, pickers, settings rows, record headers.",
         "whenNotToUse": "A person (PersonAvatar), a space or team (PlaceIcon), a file (FileTile).",
         "version": "0.249.0",
-        "integrity": "sha256-/xj6DkQeD2xE+NpbwO8YCHUYAhvPEEeeIMoXN75uAzc="
+        "integrity": "sha256-iE53MTGXcOQzYz0AJ1c9wF9ctPqlcXXJxfYugGLcGB4="
       }
     },
     {
