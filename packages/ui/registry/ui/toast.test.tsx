@@ -15,7 +15,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "./drawer";
-import { ProgressToast, Toaster, UndoToast, createToastManager } from "./toast";
+import { Toaster, UndoToast, createToastManager } from "./toast";
 
 /*
  * Every test makes its OWN manager. `toast` is a module-scope singleton, so a shared one would leak
@@ -240,9 +240,9 @@ test("A11Y-9: an aria-hidden toast leaves the tab order, and comes back with it"
 // the `z-60` band in `test/stacking.browser.test.tsx`, the COL-23 inks in
 // `test/contrast.browser.test.tsx`.
 
-/** A bottom stack's edge: 16px, plus the room `UploadPanel` publishes while it is on screen. */
+/** A bottom stack's edge: 16px, plus the room `JobPanel` publishes while it is on screen. */
 const BOTTOM_EDGE =
-  "bottom-[calc(var(--spacing)*4+var(--upload-panel-inset,0px)+var(--toaster-offset-bottom,0px)+var(--toast-clear,0px))]";
+  "bottom-[calc(var(--spacing)*4+var(--job-panel-inset,0px)+var(--toaster-offset-bottom,0px)+var(--toast-clear,0px))]";
 
 /** The six logical corners, with the growth sign and block edge each one must emit. */
 const POSITIONS = [
@@ -318,15 +318,22 @@ test("data.actions renders two actions after the text with the type icon kept; e
   await expect.poll(() => toastEl("Created in General")).toBeUndefined();
 });
 
-// --- Progress (API-29) ---------------------------------------------------------------------------
+// --- Lasting toasts (API-29) ---------------------------------------------------------------------
 
-test("API-29: work under way keeps its place and its Stop past the limit of three", async () => {
+/** A toast that stays until it is answered, with Stop. */
+const lasting = (title: string, onStop: () => void) => ({
+  title,
+  timeout: 0,
+  data: { actions: [{ label: "Stop", onClick: onStop }] as const },
+});
+
+test("API-29: a lasting toast keeps its place and its action past the limit of three", async () => {
   const { manager, ui } = host();
   await render(ui);
   const onStop = vi.fn();
-  manager.add(ProgressToast({ label: "Filling", value: 3, max: 14, onStop }));
+  manager.add(lasting("Filling 3 of 14", onStop));
   await waitForToast("Filling 3 of 14");
-  manager.add(ProgressToast({ label: "Importing", value: 1, max: 9 }));
+  manager.add(lasting("Importing 1 of 9", () => {}));
   // Many newer ones: those past the limit are hidden and must leave no gap above the work.
   for (let n = 1; n <= 14; n++)
     manager.add({ title: `Newer ${n}`, timeout: 60_000 });
@@ -364,9 +371,7 @@ test("API-29: work under way keeps its place and its Stop past the limit of thre
 test("API-29: an action that changes is a new button, and focus goes to it; one that stays keeps focus", async () => {
   const { manager, ui } = host();
   await render(ui);
-  const id = manager.add(
-    ProgressToast({ label: "Filling", value: 13, max: 14, onStop() {} }),
-  );
+  const id = manager.add(lasting("Filling 13 of 14", () => {}));
   await waitForToast("Filling 13 of 14");
   const stop = toastEl("Filling 13 of 14")!.querySelector<HTMLElement>(
     '[data-slot="toast-action"]',

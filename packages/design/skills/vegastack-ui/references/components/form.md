@@ -59,4 +59,3 @@
 - `textarea`: Multi-line free text — descriptions, comments, messages, notes. Not for: Single-line entry (input), rich text (editor), or fixed options (select).
 - `theme-picker`: The Theme setting on a preferences page. Not for: The theme in a user menu (DropdownMenuRadioGroup), the person's colour (AccentPicker), or options that aren't themes (ChoiceCard).
 - `time-field`: A time of day on its own: a schedule's time, a reminder, opening hours. Typed ("930", "9:30 pm") or stepped with the arrow keys; the value is always HH:mm. Not for: A date and a time together (DateTimePicker), a duration (NumberField with a unit), or an instant across time zones.
-- `upload-panel`: Showing every upload in flight across the app — files and folders, progress, time left, failures and where each one lands — from the app shell, so uploads survive navigation. Not for: Choosing files (Dropzone), an attachment inside a composer (Attachment), or a one-off short save (a toast).

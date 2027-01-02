@@ -1,0 +1,126 @@
+---
+title: Job Panel
+description: Every job that takes a while in one card pinned bottom-end — what runs, how far it is, and what came of it.
+audience: public
+registry: job-panel
+status: stable
+since: 0.247.0
+a11y: named region, labelled bars, start and end announced
+preview: jobPanel
+---
+
+## Install
+
+<InstallSteps name="job-panel" />
+
+## Usage
+
+```tsx
+import { JobPanel } from "@/components/ui/job-panel";
+
+// Mount once in the app shell, so jobs outlive the page that started them.
+<JobPanel jobs={jobs} onClose={hide} />;
+```
+
+The panel is presentational and controlled: the host runs the jobs and hands them over newest first.
+A job says what is under way, then what came of it. Its `detail` is the one muted line: how far it is
+("144 of 480"), then what else to know ("28 were already here"). Say each fact once: the count
+belongs in the line, not in the title too.
+
+<ComponentPreview name="jobPanel" file="components/preview/job-panel.tsx" />
+
+## Scope
+
+| Behaviour                                    | Where it lives                                               |
+| -------------------------------------------- | ------------------------------------------------------------ |
+| The card, its rows, states, files and timing | `JobPanel`                                                   |
+| Running, cancelling and undoing the work     | Host                                                         |
+| Showing a closed job again once it ends      | Host: `onClose` hides a running job, it never stops it       |
+| Time left and bytes wording of an upload     | `upload-progress` lib                                        |
+| Something that is done at once               | `Toast`                                                      |
+| Toasts clearing the panel                    | `Toast` reads `--job-panel-inset`, which the panel publishes |
+
+## Examples
+
+### Running
+
+With a known total the bar fills. Without one leave `progress` out: the bar sweeps, and `detail` names
+the step. Never make up a percentage.
+
+<ComponentPreview
+  name="jobPanelRunning"
+  file="components/preview/job-panel.tsx"
+/>
+
+### Done
+
+The result, with View and, where it can be undone, Undo. It leaves after ten seconds, paused while it
+is hovered or focused, or while the tab is out of sight.
+
+<ComponentPreview name="jobPanelDone" file="components/preview/job-panel.tsx" />
+
+### States
+
+Waiting, running without a total, paused, done, done in part, failed and cancelled. What went wrong
+stays until it is closed.
+
+<ComponentPreview
+  name="jobPanelStates"
+  file="components/preview/job-panel.tsx"
+/>
+
+### Uploads
+
+One batch of files is one job. Its chevron unfolds the files in place.
+
+<ComponentPreview
+  name="jobPanelUploads"
+  file="components/preview/job-panel.tsx"
+/>
+
+### Failed files
+
+The job's Try again sends every failed file again; a file's own sends that one. An upload cut short by
+a reload asks for its file again.
+
+<ComponentPreview
+  name="jobPanelFailedFile"
+  file="components/preview/job-panel.tsx"
+/>
+
+### Several
+
+Three show at once, the rest wait behind "1 more".
+
+<ComponentPreview
+  name="jobPanelSeveral"
+  file="components/preview/job-panel.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/job-panel.tsx"
+  name="JobPanelProps"
+/>
+
+<ApiTable path="../../packages/ui/registry/ui/job-panel.tsx" name="Job" />
+
+## Accessibility
+
+| Key              | Action                                                    |
+| ---------------- | --------------------------------------------------------- |
+| `Tab`            | Moves through each job's actions, its files and its close |
+| `Enter`, `Space` | Presses the focused button                                |
+
+A job's start and its end are announced, never its progress. When a row goes, focus moves to the next
+row, then back to where it was before the panel.
+
+<StatesTested name="job-panel" />
+
+## Do / Don't
+
+<DoDont
+  do="Give Cancel its own button, and let the close only hide the row."
+  dont="Stop work because someone closed its message."
+/>

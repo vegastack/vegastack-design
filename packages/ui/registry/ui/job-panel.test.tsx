@@ -1,0 +1,125 @@
+import * as React from "react";
+import { render } from "vitest-browser-react";
+import { afterEach, expect, test, vi } from "vitest";
+import "../../test/stacking.css";
+import { JobPanel, type Job, type JobPanelProps } from "./job-panel";
+
+const running: Job = {
+  id: "a",
+  state: "running",
+  title: "Importing contacts",
+  detail: "479 of 480",
+  progress: { value: 479.9, max: 480 },
+};
+const done: Job = {
+  id: "a",
+  state: "done",
+  title: "452 contacts imported",
+  detail: "28 were already here",
+  actions: [{ label: "View", href: "#contacts" }],
+};
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const spoken = () =>
+  document.querySelector('[data-slot="announcer"]')?.textContent;
+
+function Panel(props: Partial<JobPanelProps>) {
+  return <JobPanel jobs={[running]} onClose={() => {}} {...props} />;
+}
+
+afterEach(() => vi.restoreAllMocks());
+
+test("closing a running job hides it and never cancels the work", async () => {
+  const onClose = vi.fn();
+  const onCancel = vi.fn();
+  const screen = await render(
+    <Panel jobs={[{ ...running, onCancel }]} onClose={onClose} />,
+  );
+  const press = (name: string) =>
+    (screen.getByRole("button", { name }).element() as HTMLElement).click();
+  press("Close: Importing contacts");
+  expect(onClose).toHaveBeenCalledExactlyOnceWith("a");
+  expect(onCancel).not.toHaveBeenCalled();
+  press("Cancel");
+  expect(onCancel).toHaveBeenCalledOnce();
+});
+
+test("what ended well leaves by itself, paused while hovered; what went wrong stays", async () => {
+  const onClose = vi.fn();
+  const screen = await render(
+    <Panel
+      jobs={[done, { ...done, id: "b", state: "partial" }]}
+      onClose={onClose}
+      dismissMs={200}
+    />,
+  );
+  const panel = screen.getByRole("region").element();
+  panel.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+  await wait(400);
+  expect(onClose).not.toHaveBeenCalled();
+  panel.dispatchEvent(new PointerEvent("pointerout", { bubbles: true }));
+  await expect.poll(() => onClose.mock.calls).toEqual([["a"]]);
+  await wait(300);
+  expect(onClose).toHaveBeenCalledOnce();
+});
+
+test("nothing leaves while the tab is out of sight", async () => {
+  const sight = vi
+    .spyOn(document, "visibilityState", "get")
+    .mockReturnValue("hidden");
+  const onClose = vi.fn();
+  await render(<Panel jobs={[done]} onClose={onClose} dismissMs={100} />);
+  await wait(300);
+  expect(onClose).not.toHaveBeenCalled();
+  sight.mockReturnValue("visible");
+  document.dispatchEvent(new Event("visibilitychange"));
+  await expect.poll(() => onClose.mock.calls.length).toBe(1);
+});
+
+test("a job's start and end are read out, its progress is not, and a bar is never full early", async () => {
+  const screen = await render(<Panel />);
+  await expect.poll(spoken).toBe("Importing contacts");
+  await expect
+    .element(screen.getByRole("progressbar", { name: "Importing contacts" }))
+    .toHaveAttribute("aria-valuenow", "99");
+  await screen.rerender(
+    <Panel jobs={[{ ...running, detail: "480 of 480" }]} />,
+  );
+  expect(spoken()).toBe("Importing contacts");
+  await screen.rerender(<Panel jobs={[done]} />);
+  await expect.poll(spoken).toBe("452 contacts imported. 28 were already here");
+});
+
+test("when a row goes, focus moves to the next one, then back to where it came from", async () => {
+  function Host() {
+    const [jobs, setJobs] = React.useState([running, { ...running, id: "b" }]);
+    return (
+      <>
+        <button type="button">Before</button>
+        <JobPanel
+          jobs={jobs}
+          onClose={(id) => setJobs(jobs.filter((job) => job.id !== id))}
+        />
+      </>
+    );
+  }
+  const screen = await render(<Host />);
+  const before = screen.getByRole("button", { name: "Before" });
+  (before.element() as HTMLElement).focus();
+  const closes = () =>
+    document.querySelectorAll<HTMLElement>('[data-slot="job-close"]');
+  closes()[0]!.focus();
+  closes()[0]!.click();
+  await expect.poll(() => closes().length).toBe(1);
+  expect(document.activeElement).toBe(closes()[0]);
+  closes()[0]!.click();
+  await expect.element(before).toHaveFocus();
+});
+
+test("publishes --job-panel-inset while on screen and clears it after", async () => {
+  const screen = await render(<Panel />);
+  const inset = () =>
+    document.documentElement.style.getPropertyValue("--job-panel-inset");
+  await expect.poll(() => parseInt(inset(), 10)).toBeGreaterThan(40);
+  await screen.rerender(<Panel jobs={[]} />);
+  expect(inset()).toBe("");
+});

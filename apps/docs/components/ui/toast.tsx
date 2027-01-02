@@ -1,4 +1,4 @@
-// @vegastack toast@0.235.0 sha256-x0JhgiLAcaOhcTiMiinBlDmw24nb9QOLPALNO6T/LRg=
+// @vegastack toast@0.235.0 sha256-Rc+duCjCeJTM5dto2RdKdEhjJdm9bRnlz/uMSMXCQ50=
 
 "use client";
 
@@ -60,8 +60,8 @@ type ToastPosition =
  * frontmost), `1` pins it to the top. The mobile layout is upstream's — full width inside a 16px
  * gutter — and the inline corner only applies from `sm` up.
  *
- * OVL-15: a bottom stack rises by `--upload-panel-inset`, which `UploadPanel` publishes on the
- * document root while it is on screen, so a toast never covers the upload panel (`0px` without one).
+ * OVL-15: a bottom stack rises by `--job-panel-inset`, which `JobPanel` publishes on the
+ * document root while it is on screen, so a toast never covers the panel (`0px` without one).
  * It also rises by `--toaster-offset-bottom` (default `0px`): an app with a sticky footer sets it
  * on `:root` (e.g. `--toaster-offset-bottom: 4.5rem`) while the footer is mounted. And by
  * `--toast-clear`, which `useClearOfSheet` measures, over an open sheet's buttons.
@@ -78,11 +78,11 @@ const toastViewportVariants = cva(
         "top-center": "top-4 [--toast-dir:1] sm:inset-x-0 sm:mx-auto",
         "top-end": "top-4 [--toast-dir:1] sm:end-4 sm:start-auto",
         "bottom-start":
-          "bottom-[calc(var(--spacing)*4+var(--upload-panel-inset,0px)+var(--toaster-offset-bottom,0px)+var(--toast-clear,0px))] [--toast-dir:-1] sm:start-4 sm:end-auto",
+          "bottom-[calc(var(--spacing)*4+var(--job-panel-inset,0px)+var(--toaster-offset-bottom,0px)+var(--toast-clear,0px))] [--toast-dir:-1] sm:start-4 sm:end-auto",
         "bottom-center":
-          "bottom-[calc(var(--spacing)*4+var(--upload-panel-inset,0px)+var(--toaster-offset-bottom,0px)+var(--toast-clear,0px))] [--toast-dir:-1] sm:inset-x-0 sm:mx-auto",
+          "bottom-[calc(var(--spacing)*4+var(--job-panel-inset,0px)+var(--toaster-offset-bottom,0px)+var(--toast-clear,0px))] [--toast-dir:-1] sm:inset-x-0 sm:mx-auto",
         "bottom-end":
-          "bottom-[calc(var(--spacing)*4+var(--upload-panel-inset,0px)+var(--toaster-offset-bottom,0px)+var(--toast-clear,0px))] [--toast-dir:-1] sm:end-4 sm:start-auto",
+          "bottom-[calc(var(--spacing)*4+var(--job-panel-inset,0px)+var(--toaster-offset-bottom,0px)+var(--toast-clear,0px))] [--toast-dir:-1] sm:end-4 sm:start-auto",
       },
     },
     defaultVariants: { position: "bottom-end" },
@@ -166,13 +166,6 @@ type ToastData = {
    * @default undefined
    */
   icon?: React.ReactNode;
-  /**
-   * Work under way, drawn as a ring in place of the glyph that fills from `value` of `max`. The
-   * title carries the count in words ("Filling 3 of 14"); `ProgressToast` writes both. With an
-   * action (Stop) the toast has no close button: Stop is how it ends.
-   * @default undefined
-   */
-  progress?: { value: number; max: number };
 };
 
 /** One button of a toast's `data.actions`. */
@@ -657,45 +650,6 @@ function ToastIcon({
 }
 
 /**
- * API-29: `data.progress` as a 16px ring in the glyph's place: the track in `strength-track` (the
- * system's track ink, one step over `border`, so it holds in dark), the done part
- * in the body ink, moving on `state` as the count rises. The title says the count, so the ring is
- * hidden from assistive technology.
- */
-function ToastProgressRing({ value, max }: { value: number; max: number }) {
-  const done = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
-  return (
-    <span
-      data-slot="toast-icon"
-      className="flex h-5 shrink-0 items-center"
-      aria-hidden="true"
-    >
-      <svg
-        data-slot="toast-progress"
-        viewBox="0 0 16 16"
-        className="size-4 -rotate-90"
-        fill="none"
-        strokeWidth={2}
-      >
-        <circle cx="8" cy="8" r="6" className="stroke-strength-track" />
-        {/* Nothing done yet: the track alone, not a dot from the round end. */}
-        {done > 0 && (
-          <circle
-            cx="8"
-            cy="8"
-            r="6"
-            pathLength={100}
-            strokeLinecap="round"
-            strokeDasharray={`${done * 100} 100`}
-            className="stroke-current transition-[stroke-dasharray] duration-state ease-standard"
-          />
-        )}
-      </svg>
-    </span>
-  );
-}
-
-/**
  * OVL-15: the buttons of `data.actions`, in order, each closing its toast once taken. API-29: the
  * first is `secondary`, a second one `ghost` in the muted ink, both `sm`.
  */
@@ -795,43 +749,6 @@ function UndoToast({
   };
 }
 
-/** Options for {@link ProgressToast}. */
-interface ProgressToastOptions {
-  /** What is under way, as a verb ("Filling"). The count follows it: "Filling 3 of 14". */
-  label: string;
-  /** How many are done. */
-  value: number;
-  /** How many there are in all. */
-  max: number;
-  /** Stops the work. Without it the toast keeps its close button. @default undefined */
-  onStop?: () => void;
-}
-
-/**
- * API-29: the toast for work under way: a ring that fills, the count in the title ("Filling 3 of
- * 14") and Stop beside it. It stays until it is updated or closed (`timeout: 0`); call
- * `toast.update(id, ProgressToast(…))` as the count rises, then update it to the result.
- *
- * @example
- * const id = toast.add(ProgressToast({ label: "Filling", value: 0, max: 14, onStop: stop }));
- * toast.update(id, ProgressToast({ label: "Filling", value: 3, max: 14, onStop: stop }));
- */
-function ProgressToast({
-  label,
-  value,
-  max,
-  onStop,
-}: ProgressToastOptions): Parameters<typeof toast.add>[0] {
-  return {
-    title: `${label} ${value} of ${max}`,
-    timeout: 0,
-    data: {
-      progress: { value, max },
-      actions: onStop ? [{ label: "Stop", onClick: onStop }] : undefined,
-    },
-  };
-}
-
 /**
  * API-29, BRD-12: the default body. The row is 48 high (60 with a second line), 16 in and 8 at the
  * end, its parts 12 apart; the glyph, the one action and the close each sit in a box as high as
@@ -915,11 +832,7 @@ function ToastBody({
       className="group/toast-row h-auto min-h-12 items-stretch gap-x-3 gap-y-2.5 py-2.5 ps-4 pe-2 data-tall:py-3"
     >
       <span className={box}>
-        {data?.progress ? (
-          <ToastProgressRing {...data.progress} />
-        ) : (
-          <ToastIcon type={toastItem.type} override={data?.icon} />
-        )}
+        <ToastIcon type={toastItem.type} override={data?.icon} />
       </span>
       <div className="flex min-w-0 flex-1 flex-col justify-center">
         {/* Measured, not the column around it: that one stretches with the toast in a stack. */}
@@ -947,14 +860,9 @@ function ToastBody({
           <ToastAction onClick={onTaken} />
         )}
       </div>
-      {data?.progress && (data.actions?.length || toastItem.actionProps) ? (
-        // Work under way ends with Stop, not with a close: a little air at the end instead.
-        <span className="w-1 shrink-0" aria-hidden="true" />
-      ) : (
-        <span className={box}>
-          <ToastClose className="my-0 me-0 after:-start-1.5 pointer-coarse:after:-start-1.5" />
-        </span>
-      )}
+      <span className={box}>
+        <ToastClose className="my-0 me-0 after:-start-1.5 pointer-coarse:after:-start-1.5" />
+      </span>
     </ToastContent>
   );
 }
@@ -966,15 +874,13 @@ function ToastList({
   Pick<ToastPrimitive.Root.Props, "swipeDirection">) {
   const { toasts, close } = ToastPrimitive.useToastManager();
 
-  // API-29: work under way (a progress or loading toast, or one with no timeout) is never hidden
+  // API-29: a toast that lasts (loading, or with no timeout) is never hidden
   // past `limit`. Base UI marks it `limited` (invisible and inert) like any older toast, and counts
   // the hidden toasts in front of it when it places the stack, which would leave its Stop out of
   // reach or off the screen. So it stays, and stands where it would if the hidden ones weren't
   // there: its index and offset count only the toasts that show.
   const isPersistent = (item: (typeof toasts)[number]) =>
-    item.timeout === 0 ||
-    item.type === "loading" ||
-    Boolean((item.data as ToastData | undefined)?.progress);
+    item.timeout === 0 || item.type === "loading";
   let shown = 0;
   let above = 0;
   const places = toasts.map((item) => {
@@ -1091,7 +997,6 @@ export {
   ToastProvider,
   ToastTitle,
   ToastViewport,
-  ProgressToast,
   UndoToast,
   createToastManager,
   toast,
@@ -1099,6 +1004,5 @@ export {
   type ToastActionItem,
   type ToastData,
   type ToastPosition,
-  type ProgressToastOptions,
   type UndoToastOptions,
 };
