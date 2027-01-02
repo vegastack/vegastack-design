@@ -22699,8 +22699,8 @@
       "meta": {
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ThreadBlockRow); a fold of work (ThreadBlockGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
-        "version": "0.235.0",
-        "integrity": "sha256-cJWVcvLfmIGYj5kCMbfzPHRBlWKFE1IbMIJocyhm8dM="
+        "version": "0.248.0",
+        "integrity": "sha256-9HcsChvLfsAVti6e0i9J5GhUUyLmIYNyj54eXJbbXvE="
       }
     },
     {
@@ -23048,8 +23048,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/question-option-row",
-        "@vegastack/textarea",
-        "@vegastack/thread-block"
+        "@vegastack/textarea"
       ],
       "files": [
         {
@@ -23061,8 +23060,8 @@
       "meta": {
         "whenToUse": "An agent's question in a thread (mode=\"thread\") or a form of questions with several answers, own words and a note (mode=\"form\").",
         "whenNotToUse": "A permission ask (RequestCard) or a draft's gap (Placeholder in DraftBlock).",
-        "version": "0.235.0",
-        "integrity": "sha256-KXMPrNIRskL+gMRRBkKJyqpxNAEp/pxd1lay02fz5WI="
+        "version": "0.248.0",
+        "integrity": "sha256-1k21mlsNS63Q16g5s48hE7GsIbmSwKsnBMp9W3sspwo="
       }
     },
     {
@@ -28463,7 +28462,7 @@
         "whenToUse": "Signing in, a new password, two-factor setup, connecting an app, a link that stopped, an unsubscribe.",
         "whenNotToUse": "Any page inside the app (Shell), a page that is missing or closed there (Empty with its sketch).",
         "version": "0.235.0",
-        "integrity": "sha256-W6cewlT8FH3ZGHRo+KpZs1hRLztocqpupPtxHCcluMQ="
+        "integrity": "sha256-X8k1W7nW2pbtxrQYjt6WyQDRjzq7DTtdi4qWBw4p4Hg="
       }
     },
     {

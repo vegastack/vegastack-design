@@ -110,10 +110,11 @@ state's spoken name and each state's status word — comes from `labels` (`Threa
 
 #### Compact
 
-`variant="compact"` is the card a reply links to: the row's status glyph, the title, the status
-word and its reason ("Needs you · Post the result in #sales-quotes?", "Failed · …"; while it
-works, the step alone), the time and an Open chevron. The whole line is the link (`href` or `onOpen`); it draws no buttons. The
-status line is `ThreadStatusWords`, which the compact `ThreadRow` draws too.
+`variant="compact"` is one row under the message that started the thread: the status glyph, the
+title, then how it stands ("Reading Price list v7", "Needs you · Post the result in
+#sales-quotes?", its result once done), the time and an Open chevron. It never grows: the words
+change in place. `selected` marks the thread open beside the chat, `unread` one that ended and
+wasn't opened since. The whole line is the link (`href` or `onOpen`); it draws no buttons.
 
 <ComponentPreview
   name="threadLineCompact"

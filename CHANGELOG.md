@@ -9,6 +9,24 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.248.0] — January 2, 2027
+
+<!-- assembled from 1 changeset: 4b890fe67b76 -->
+
+### 🔧 Changed components
+
+- QuestionCard: one press answers and brings the next question; ThreadLine compact is one row
+
+  - QuestionCard: a press on an answer answers, the others fade, and the next question comes or the answers go. Next and the dashes are gone; own words, several answers and a question gone back to are confirmed with Next or Send in Skip's place. Skip leaves out its own question only. "Something else" is a field at the foot.
+  - Answered, the card shrinks to the answers. `QuestionItem.header` is the short lead before each ("Based on").
+  - The arrows move between answers and no longer pick one.
+  - ThreadLine `variant="compact"` is one row on the surface tone whose words change in place, with `selected` (open beside the chat) and `unread`.
+    [`3e2e268`](https://github.com/VegaStack/vegastack-design/commit/3e2e268)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.247.0 → 0.248.0.
+
 ## [0.247.0] — January 2, 2027
 
 <!-- assembled from 1 changeset: f641f99a12df -->
