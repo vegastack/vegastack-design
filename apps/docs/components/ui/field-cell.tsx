@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.235.0 sha256-ssepElEiNn+E2vrmBYwaJyu/e9QB9I43c85wRs11BCI=
+// @vegastack field-cell@0.235.0 sha256-xbgPTNfWlPfq3zED6/z2bzLuocUuIzdp92vRTXHn1Ps=
 
 "use client";
 
@@ -480,7 +480,11 @@ export interface FieldConfig {
    * @default undefined
    */
   onCreateOption?: (label: string) => Promise<FieldChoiceOption>;
-  /** A currency field's ISO code. Without one an amount shows no sign. @default undefined */
+  /**
+   * A currency field's ISO code. Without one an amount shows no sign. A calculated field whose
+   * result is an amount takes one too, and then reads (and hides) as an amount.
+   * @default undefined
+   */
   currency?: string;
   /** Decimal places a number, currency or percent shows. @default the value's own */
   decimals?: number;
@@ -659,6 +663,10 @@ function choiceFace(option: FieldChoiceOption) {
   );
 }
 
+/** Whether a field's numbers are amounts: a currency field's, or a calculated one's with a currency. */
+const isAmount = (type: FieldType, config: FieldConfig) =>
+  type === "currency" || (type === "calculated" && !!config.currency);
+
 /**
  * The locale a type's numbers are written and typed in, from `TimeZoneProvider`'s `numberFormat`: the
  * chosen number style, else rupees in lakhs and crores, else by language. With no provider,
@@ -670,7 +678,7 @@ function localeOf(
   numbers: NumberFormat | undefined,
 ): string | undefined {
   const { currency } = config;
-  if (type !== "currency" || !currency) return numbers && numberLocale(numbers);
+  if (!isAmount(type, config) || !currency) return numbers && numberLocale(numbers);
   if (numbers) return amountLocale(currency, numbers);
   return currency.toUpperCase() === "INR"
     ? amountLocale(currency, { style: null, language: null })
@@ -691,10 +699,11 @@ function formatNumber(
           minimumFractionDigits: config.decimals,
           maximumFractionDigits: config.decimals,
         };
-  if (type === "currency" && numbers?.hideAmounts) return HIDDEN_AMOUNT;
+  const amount = isAmount(type, config);
+  if (amount && numbers?.hideAmounts) return HIDDEN_AMOUNT;
   const { currency } = config;
   const options: Intl.NumberFormatOptions =
-    type === "currency" && currency
+    amount && currency
       ? { style: "currency", currency, ...digits }
       : type === "percent"
         ? { style: "percent", maximumFractionDigits: 2, ...digits }
@@ -702,7 +711,7 @@ function formatNumber(
   // Only an amount groups its digits, so a year reads 2026 and not 2,026; a total may (`grouping`).
   return new Intl.NumberFormat(localeOf(type, config, numbers), {
     ...options,
-    useGrouping: type === "currency" || config.grouping === true,
+    useGrouping: amount || config.grouping === true,
   }).format(value);
 }
 
@@ -1591,7 +1600,7 @@ export function FieldCellDisplay({
         <TruncatedText
           className={cn(
             "tabular-nums",
-            type === "currency" &&
+            isAmount(type, config) &&
               numbers?.hideAmounts &&
               "text-muted-foreground",
           )}

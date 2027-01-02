@@ -8,3 +8,4 @@
 - **`maskAmounts`**, `HIDDEN_AMOUNT`: the same for a line that arrives already written.
 - **NumberField**: `masked` shows dots until the field has focus.
 - **FieldTypeIcon**: `slashed` strikes a currency's sign through, for the control that hides amounts.
+- **FieldCell**: a calculated field takes a `currency` when its result is an amount, and reads and hides as one.
