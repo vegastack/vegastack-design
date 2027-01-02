@@ -1,30 +1,29 @@
-// @vegastack question-card@0.235.0 sha256-KXMPrNIRskL+gMRRBkKJyqpxNAEp/pxd1lay02fz5WI=
+// @vegastack question-card@0.235.0 sha256-Q0jGcWxmMBGYcpnx6AiCrpWeSao13Fn9HsNUUgjoxJs=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
-import { Check, PlusIcon } from "lucide-react";
+import { Check, ChevronLeft, PenLine, PlusIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { QuestionOptionRow } from "@/components/ui/question-option-row";
 import { Textarea } from "@/components/ui/textarea";
-import { ThreadBlockGroup } from "@/components/ui/thread-block-rows";
 
 /* ------------------------------------------------------------------------------------------------
- * QuestionCard — an agent asking the person to choose (decision 49): transparent with a hairline,
- * one question at a time. Several questions show their dots and "2 of 3"; each has Next
- * and one Skip that ends them all, and the last says Send all; one question has Skip and Send. Options are
- * grouped rows with inset dividers (`QuestionOptionRow`), "Recommended" only where the agent sent
- * it, and "Something else" opens a field in place. A tap on an earlier dot goes back.
+ * QuestionCard — an agent asking the person to choose (decision 49): one question at a time. A press
+ * on an answer answers: the others fade, and the next question comes (or the answers go). Under
+ * every answer stands what it leads to, "Recommended" only where the agent sent it. "Something
+ * else" is a field at the foot, beside one button: Skip, or Next and Send once there is an answer
+ * to confirm (own words, several answers, a question gone back to).
  *
  * Two shapes of question, one card: `mode="thread"` takes the thread's `data-question` part
- * (`QuestionData`) and settles into a line once answered or skipped; `mode="form"` takes an
+ * (`QuestionData`) and shrinks to the answers once answered; `mode="form"` takes an
  * agent's batch (`QuestionFormQuestion[]`, with several answers, own words and a note) and is
  * answered together. `QuestionAnswers` reads a form's answers back, read-only.
  *
- * It draws its own steps rather than composing upstream `Questionnaire`: the design's dots, the
- * Skip that ends them and the end without a review step are not in that primitive's model.
+ * It draws its own steps rather than composing upstream `Questionnaire`: one press that answers and
+ * moves on, and the end without a review step, are not in that primitive's model.
  * ----------------------------------------------------------------------------------------------*/
 
 /** One question the agent asks in a thread. */
@@ -33,7 +32,9 @@ export type QuestionItem = {
   id: string;
   /** The question. */
   prompt: string;
-  /** The choices, each with an optional muted description. */
+  /** Two or three words that read before the answer once given ("Based on"). @default the prompt */
+  header?: string;
+  /** The choices, each with what it leads to. */
   options: { id: string; label: string; description?: string }[];
   /** Adds "Something else", a field for the person's own words; with no options, the field alone. */
   allowOther: boolean;
@@ -61,7 +62,7 @@ export type QuestionData = {
 export type QuestionFormOption = {
   /** What the person picks, and what the answer reports: "Use 4000 K". */
   label: string;
-  /** One sentence on what picking it means. Always shown. @default undefined */
+  /** One sentence on what picking it leads to. Always shown. @default undefined */
   description?: string;
   /** Monospace text shown while the option is focused, hovered or picked. @default undefined */
   preview?: string;
@@ -147,7 +148,7 @@ export type QuestionCardProps =
        * hands it back with the answers kept, the error shown, so the person can try again or skip.
        */
       onSubmit: (answers: Record<string, string>) => void | Promise<void>;
-      /** Skips the questions: Skip with nothing answered before it. With an answer, Skip sends what there is by `onSubmit`. Held like a send; a rejected promise lets go. */
+      /** Every question was skipped. With any answer, the last Skip sends what there is by `onSubmit`. Held like a send; a rejected promise lets go. */
       onSkip: () => void | Promise<void>;
     })
   | (QuestionCardCommon & {
@@ -202,30 +203,26 @@ type Question = {
 };
 type Draft = {
   picked: string[];
-  otherOn: boolean;
   other: string;
   notesOn: boolean;
   notes: string;
 };
 
-const OTHER = "\u0000other";
 const SETTLE = "animate-in fade-in-0 duration-state ease-enter";
-/** The thread's reading type (`text-chat`, 15/24) and its quiet lines (`text-small`, 13/20) (TYP-21). */
-const CHAT_TYPE = "text-chat";
-const SMALL_TYPE = "text-small";
-/** In a narrow card Skip and the send share the row, at the size of a request's answers. */
-const NARROW_BUTTON =
-  "@max-sm/question-card:h-11 @max-sm/question-card:flex-1 @max-sm/question-card:text-sm";
+const SMALL_TYPE = "text-small max-sm:text-sm";
+/** How long a picked answer stands, the others faded, before the next question. */
+const PICKED_MS = 420;
+/** The card's type: the app's own, a phone's at 16px. */
+const ROW_TYPE = "text-sm max-sm:text-base";
 
 const emptyDraft = (): Draft => ({
   picked: [],
-  otherOn: false,
   other: "",
   notesOn: false,
   notes: "",
 });
 
-type Kept = { page: number; drafts: Record<string, Draft>; settled: string[] };
+type Kept = { page: number; drafts: Record<string, Draft> };
 const keptKey = (name: string) => `vs_question:${name}`;
 
 function readKept(name: string): Kept | null {
@@ -233,16 +230,26 @@ function readKept(name: string): Kept | null {
     const kept = JSON.parse(
       sessionStorage.getItem(keptKey(name)) ?? "null",
     ) as Partial<Kept> | null;
-    if (!kept?.drafts || !Array.isArray(kept.settled)) return null;
+    if (!kept?.drafts) return null;
     const drafts = Object.entries(kept.drafts).filter(([, draft]) =>
       Array.isArray(draft?.picked),
     );
     return {
       page: Math.max(0, Math.trunc(Number(kept.page)) || 0),
       drafts: Object.fromEntries(
-        drafts.map(([key, draft]) => [key, { ...emptyDraft(), ...draft }]),
+        drafts.map(([key, kept]) => {
+          // An earlier version kept own words that were typed, then put aside.
+          const { otherOn, ...draft } = kept as Draft & { otherOn?: boolean };
+          return [
+            key,
+            {
+              ...emptyDraft(),
+              ...draft,
+              ...(otherOn === false && { other: "" }),
+            },
+          ];
+        }),
       ),
-      settled: kept.settled,
     };
   } catch {
     return null;
@@ -265,9 +272,7 @@ const isOpen = (question: Question) =>
 
 function isAnswered(draft: Draft | undefined): boolean {
   if (!draft) return false;
-  return (
-    draft.picked.length > 0 || (draft.otherOn && draft.other.trim().length > 0)
-  );
+  return draft.picked.length > 0 || draft.other.trim().length > 0;
 }
 
 /** True for the Enter that confirms an input method's candidate rather than the field. */
@@ -275,14 +280,14 @@ const composing = (event: React.KeyboardEvent) =>
   event.nativeEvent.isComposing || event.keyCode === 229;
 
 /**
- * An agent's questions, one at a time (decision 49): dots and "2 of 3" when there are several, the
- * question, grouped option rows with inset dividers, "Something else" as a field in place
- * (a question with no options is that field alone, open from the start), and
- * Skip with Next, Send or Send all. Keys 1–9 pick while the card holds focus, arrows rove, Enter
- * picks and moves on.
+ * An agent's questions, one at a time (decision 49), with "1 of 2" when there are several. A press on
+ * an answer answers and brings the next question; the last one sends. Own words go in the field at
+ * the foot (a question with no options is that field alone); several answers, and own words, are
+ * confirmed with Next or Send, in Skip's place. Keys 1–9 answer while the card holds focus, arrows
+ * move between the answers.
  *
- * `mode="thread"` answers the thread's `data-question` part and settles into a line ("✓ You
- * answered: …"); a new `interactionId` starts clean. `mode="form"` answers an agent's batch
+ * `mode="thread"` answers the thread's `data-question` part and shrinks to a card of
+ * the answers; a new `interactionId` starts clean. `mode="form"` answers an agent's batch
  * together, with several answers per question, own words and a note; `disabled` locks it for a
  * reader who may not answer.
  *
@@ -397,12 +402,10 @@ function Stepper(props: QuestionCardProps) {
 
   const [page, setPage] = React.useState(0);
   const [drafts, setDrafts] = React.useState<Record<string, Draft>>({});
-  // The questions answered with Next and not touched since: what Skip still sends.
-  const [settledKeys, setSettledKeys] = React.useState<ReadonlySet<string>>(
-    new Set(),
-  );
+  // The answer just pressed, while it stands and the others fade.
+  const [chosen, setChosen] = React.useState<string | null>(null);
+  const [focused, setFocused] = React.useState<string | null>(null);
   const [restored, setRestored] = React.useState(false);
-  const [skipping, setSkipping] = React.useState(false);
   const [status, setStatus] = React.useState<"idle" | "sending" | "sent">(
     "idle",
   );
@@ -446,15 +449,13 @@ function Stepper(props: QuestionCardProps) {
     if (kept) {
       setPage(kept.page);
       setDrafts(kept.drafts);
-      setSettledKeys(new Set(kept.settled));
     }
     setRestored(true);
   }, [keepAs]);
   React.useEffect(() => {
     if (!keepAs || !restored || status === "sent") return;
-    if (Object.keys(drafts).length)
-      writeKept(keepAs, { page, drafts, settled: [...settledKeys] });
-  }, [keepAs, restored, status, page, drafts, settledKeys]);
+    if (Object.keys(drafts).length) writeKept(keepAs, { page, drafts });
+  }, [keepAs, restored, status, page, drafts]);
 
   const index = Math.min(page, total - 1);
   const question = questions[index]!;
@@ -470,15 +471,11 @@ function Stepper(props: QuestionCardProps) {
     return {
       ...d,
       picked: d.picked.filter((key) => offered.has(key)),
-      otherOn: d.otherOn || isOpen(q),
     };
   };
   const draft = draftOf(question);
   const answered = isAnswered(draft);
-  const choices = [
-    ...question.options.map((option) => option.key),
-    ...(question.allowOther ? [OTHER] : []),
-  ];
+  const choices = question.options.map((option) => option.key);
 
   // After the person moves to another question, focus follows: its picked option, else its first,
   // else the field of a question with none.
@@ -498,46 +495,29 @@ function Stepper(props: QuestionCardProps) {
   const go = (next: number) => {
     moved.current = true;
     setShownOption(null);
+    setFocused(null);
+    setChosen(null);
     setPage(next);
   };
-  const settle = (key: string, on: boolean) =>
-    setSettledKeys((keys) => {
-      const next = new Set(keys);
-      if (on) next.add(key);
-      else next.delete(key);
-      return next;
-    });
-  const setDraft = (next: Draft) => {
+  const setDraft = (next: Draft) =>
     setDrafts((all) => ({ ...all, [question.key]: next }));
-    settle(question.key, false);
-  };
 
-  /** Picks (or, for several, toggles) one choice; returns the draft after it. */
-  const pick = (key: string): Draft => {
-    let next: Draft;
-    if (key === OTHER) {
-      const on = question.multi ? !draft.otherOn : true;
-      next = {
-        ...draft,
-        otherOn: on,
-        picked: question.multi ? draft.picked : [],
-      };
-      if (on) requestAnimationFrame(() => otherRef.current?.focus());
-    } else {
-      const picked = question.multi
-        ? draft.picked.includes(key)
-          ? draft.picked.filter((p) => p !== key)
-          : [...draft.picked, key]
-        : [key];
-      next = {
-        ...draft,
-        picked,
-        otherOn: question.multi ? draft.otherOn : false,
-      };
-    }
-    setDraft(next);
-    return next;
+  /** One answer: it stands a moment, then the next question comes or the answers go. */
+  const choose = (key: string) => {
+    if (locked || chosen !== null) return;
+    setDraft({ ...draft, picked: [key], other: "" });
+    // A note being written belongs to this question: it is confirmed with the button.
+    if (draft.notesOn) return;
+    setChosen(key);
   };
+  const toggle = (key: string) =>
+    setDraft({
+      ...draft,
+      picked: draft.picked.includes(key)
+        ? draft.picked.filter((p) => p !== key)
+        : [...draft.picked, key],
+    });
+  const pick = (key: string) => (question.multi ? toggle(key) : choose(key));
   // The rows are already mounted (only their selection changes), so focus moves at once.
   const focusChoice = (key: string) =>
     optionsRef.current
@@ -549,7 +529,7 @@ function Stepper(props: QuestionCardProps) {
   /** The thread's answer to one question: option ids, own words last, joined by ", ". */
   const threadAnswer = (q: Question, d: Draft): string | null => {
     if (!isAnswered(d)) return null;
-    const words = d.otherOn ? d.other.trim() : "";
+    const words = d.other.trim();
     const parts = [...d.picked, ...(words ? [words] : [])];
     return q.multi ? parts.join(", ") : (parts[0] ?? null);
   };
@@ -567,7 +547,7 @@ function Stepper(props: QuestionCardProps) {
         .filter((o) => d.picked.includes(o.key))
         .map((o) => o.label),
     };
-    const other = d.otherOn ? d.other.trim() : "";
+    const other = d.other.trim();
     if (other) answer.other = other;
     const notes = d.notesOn ? d.notes.trim() : "";
     if (notes) answer.notes = notes;
@@ -579,10 +559,9 @@ function Stepper(props: QuestionCardProps) {
    * its answered or skipped state replaces the card; a throw or rejection lets the person try again.
    * A form send resolves with an error to show, or `null` once sent.
    */
-  const decide = (send: () => void | Promise<unknown>, skipped = false) => {
+  const decide = (send: () => void | Promise<unknown>) => {
     if (deciding.current) return;
     deciding.current = true;
-    setSkipping(skipped);
     errorAtDecide.current = hostError || null;
     setStatus("sending");
     setFailure(null);
@@ -611,16 +590,18 @@ function Stepper(props: QuestionCardProps) {
   const send = (over?: Record<string, Draft>) => {
     if (locked) return;
     const all = { ...drafts, ...over };
-    // Every question needs an answer; the first open one takes the person back.
+    if (props.mode === "thread") {
+      // A skipped question has no answer: the agent decides it.
+      const { onSubmit, onSkip } = props;
+      const answers = threadAnswers(questions, all);
+      const any = Object.keys(answers).length > 0;
+      decide(() => (any ? onSubmit(answers) : onSkip()));
+      return;
+    }
+    // A form's every question needs an answer; the first open one takes the person back.
     const open = questions.findIndex((q) => !isAnswered(draftOf(q, all)));
     if (open !== -1) {
       go(open);
-      return;
-    }
-    if (props.mode === "thread") {
-      const answers = threadAnswers(questions, all);
-      const onSubmit = props.onSubmit;
-      decide(() => onSubmit(answers));
       return;
     }
     const onSubmit = props.onSubmit;
@@ -632,27 +613,36 @@ function Stepper(props: QuestionCardProps) {
   const advance = (over?: Record<string, Draft>) => {
     if (locked || !isAnswered(draftOf(question, over))) return;
     if (last) return send(over);
-    settle(question.key, true);
     go(index + 1);
   };
-  /**
-   * Ends the questions: what was answered with Next still goes, and the agent decides the rest. With
-   * nothing answered they are skipped.
-   */
+  // The pressed answer stands, then moves on as the card is by then. A card locked meanwhile (the
+  // host is busy, the reader may no longer answer) keeps the pick and waits for the button.
+  const moveOn = React.useRef(advance);
+  React.useEffect(() => {
+    moveOn.current = advance;
+  });
+  React.useEffect(() => {
+    if (chosen === null) return;
+    if (locked) {
+      setChosen(null);
+      return;
+    }
+    const timer = setTimeout(() => {
+      setChosen(null);
+      moveOn.current();
+    }, PICKED_MS);
+    return () => clearTimeout(timer);
+  }, [chosen, locked]);
+  /** Leaves this question to the agent and goes on; after the last one, what was answered goes. */
   const skip = () => {
-    if (locked || props.mode !== "thread") return;
-    const { onSubmit, onSkip } = props;
-    const answers = threadAnswers(
-      questions.filter((q) => settledKeys.has(q.key)),
-      drafts,
-    );
-    decide(
-      () => (Object.keys(answers).length ? onSubmit(answers) : onSkip()),
-      true,
-    );
+    if (locked || chosen !== null) return;
+    const over = { [question.key]: emptyDraft() };
+    setDrafts((all) => ({ ...all, ...over }));
+    if (last) send(over);
+    else go(index + 1);
   };
 
-  /** Keys on an option row: arrows rove (and pick, for one answer), Enter picks and moves on. */
+  /** Keys on an option row: arrows move, never answer; Enter moves on with several picked. */
   const onOptionKeyDown = (
     event: React.KeyboardEvent<HTMLElement>,
     key: string,
@@ -674,35 +664,22 @@ function Stepper(props: QuestionCardProps) {
         getComputedStyle(event.currentTarget).direction === "rtl";
       const delta = rtl ? -step : step;
       const next = choices[(at + delta + choices.length) % choices.length]!;
-      // A single-answer group selects as focus moves (the radio pattern), but focus stays on Other's row.
-      if (!question.multi) {
-        if (next === OTHER) setDraft({ ...draft, picked: [], otherOn: true });
-        else pick(next);
-      }
       focusChoice(next);
       return;
     }
-    if (event.key === "Enter" && !composing(event)) {
+    // Space and a click toggle one of several; Enter moves on with what is picked.
+    if (question.multi && event.key === "Enter" && !composing(event)) {
       event.preventDefault();
-      if (question.multi) {
-        // Space and click toggle; Enter moves on with what is picked.
-        advance();
-        return;
-      }
-      if (key === OTHER) {
-        pick(OTHER);
-        return;
-      }
-      advance({ [question.key]: pick(key) });
+      advance();
     }
   };
 
-  // One tab stop for a single-answer group: the picked option, else the first.
+  // One tab stop for a single-answer group: where the arrows are, the picked option, else the first.
   const tabStop = question.multi
     ? null
-    : (choices.find((key) =>
-        key === OTHER ? draft.otherOn : draft.picked.includes(key),
-      ) ?? choices[0]);
+    : (choices.find((key) => key === focused) ??
+      choices.find((key) => draft.picked.includes(key)) ??
+      choices[0]);
   const titleId = `${id}-title`;
   const hasPreview = question.options.some((option) => option.preview);
   const previewed =
@@ -710,39 +687,48 @@ function Stepper(props: QuestionCardProps) {
     question.options.find((o) => draft.picked.includes(o.key)) ??
     question.options[0];
   const error = failure ?? hostError;
+  const failed = failure !== null || !!hostError;
   const sending = hostPending || status === "sending";
   const hint = last ? fallback : null;
 
-  const row = (key: string, at: number, option?: Option) => {
-    const selected = key === OTHER ? draft.otherOn : draft.picked.includes(key);
+  const row = (option: Option, at: number) => {
+    const { key } = option;
+    const selected = draft.picked.includes(key);
+    const faded = chosen !== null ? chosen !== key : false;
     return (
       <QuestionOptionRow
         key={key}
         // Number keys belong to the card that holds focus, so two open cards never both pick.
         index={active && !locked ? at : undefined}
         role={question.multi ? "checkbox" : "radio"}
-        // The design's grouped rows carry the pick on the mark alone: no row tint (the row's
-        // own picked tint is off; its checked state stays for assistive tech).
+        // The mark carries the pick: the row's own picked tint is off, its checked state stays.
         selected={false}
         aria-checked={selected}
         data-picked={selected ? "" : undefined}
         disabled={locked}
         tabIndex={tabStop === null || tabStop === key ? 0 : -1}
         data-choice-index={at}
-        data-other={key === OTHER ? "" : undefined}
         onSelect={() => {
           pick(key);
-          if (key !== OTHER) focusChoice(key);
+          // A number key picks from anywhere in the card: focus goes to what it picked.
+          focusChoice(key);
         }}
         onKeyDown={(event) => onOptionKeyDown(event, key)}
-        onFocus={() => option?.preview && setShownOption(key)}
-        onPointerEnter={() => option?.preview && setShownOption(key)}
+        onFocus={() => {
+          setFocused(key);
+          if (option.preview) setShownOption(key);
+        }}
+        onPointerEnter={() => option.preview && setShownOption(key)}
         onPointerLeave={() => setShownOption(null)}
         className={cn(
-          // Grouped rows: no box of their own, a divider inset to the words (start 32px).
-          "relative min-h-0 rounded-item border-transparent px-2 py-2 hover:border-transparent hover:bg-state-hover data-selected:border-transparent data-selected:bg-transparent",
-          at > 0 &&
-            "before:pointer-events-none before:absolute before:end-2 before:start-10 before:top-0 before:h-px before:bg-chat-hairline before:content-['']",
+          // The number sits in the small corner of a mark, not in the row's own curve.
+          "min-h-0 rounded-item [--corner-outer:0.375rem] [--inset:0px] border-transparent px-2.5 py-2 transition-opacity duration-state ease-standard hover:border-transparent hover:bg-state-hover max-sm:py-3",
+          faded && "opacity-35",
+          // Sent, the answer stays as picked and the rest stay back.
+          !disabled &&
+            locked &&
+            (selected ? "disabled:opacity-100" : "disabled:opacity-35"),
+          chosen === key && "bg-state-hover",
         )}
       >
         <span className="flex min-w-0 items-start gap-3">
@@ -750,25 +736,28 @@ function Stepper(props: QuestionCardProps) {
             aria-hidden="true"
             data-slot="question-card-mark"
             className={cn(
-              "mt-0.75 grid size-4.5 flex-none place-items-center border-[1.5px] transition-colors duration-quick ease-standard",
-              question.multi ? "rounded-inline" : "rounded-full",
+              "grid size-5 flex-none place-items-center text-xs tabular-nums transition-colors duration-state ease-standard max-sm:mt-0.5",
               selected
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-foreground/25",
+                ? "bg-foreground text-background"
+                : "bg-muted text-muted-foreground",
+              selected && !question.multi ? "rounded-full" : "rounded-inline",
             )}
           >
             {selected ? (
-              question.multi ? (
-                <Check strokeWidth={2.5} className="size-3" />
-              ) : (
-                <span className="size-1.5 rounded-full bg-primary-foreground" />
-              )
-            ) : null}
+              <Check strokeWidth={3} className="size-3 motion-swap" />
+            ) : (
+              at + 1
+            )}
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className={cn("block text-foreground", CHAT_TYPE)}>
-              {option ? option.label : words.other}
-              {option?.recommended ? (
+            <span
+              className={cn(
+                "flex flex-wrap items-baseline gap-x-2 text-foreground",
+                ROW_TYPE,
+              )}
+            >
+              <span className="min-w-0 wrap-anywhere">{option.label}</span>
+              {option.recommended ? (
                 <span
                   data-slot="question-card-recommended"
                   className={cn(
@@ -776,12 +765,11 @@ function Stepper(props: QuestionCardProps) {
                     SMALL_TYPE,
                   )}
                 >
-                  {" · "}
                   {words.recommended}
                 </span>
               ) : null}
             </span>
-            {option?.description ? (
+            {option.description ? (
               <span
                 className={cn(
                   "block text-pretty wrap-anywhere text-muted-foreground",
@@ -797,6 +785,46 @@ function Stepper(props: QuestionCardProps) {
     );
   };
 
+  const field = (
+    <Textarea
+      ref={otherRef}
+      variant={isOpen(question) ? "default" : "ghost"}
+      aria-label={isOpen(question) ? undefined : words.other}
+      aria-labelledby={isOpen(question) ? titleId : undefined}
+      placeholder={isOpen(question) ? words.otherPlaceholder : words.other}
+      maxLength={limits.other}
+      rows={1}
+      value={draft.other}
+      disabled={locked}
+      readOnly={chosen !== null}
+      onChange={(event) => {
+        const other = event.currentTarget.value;
+        // One answer: own words take the place of a pick.
+        setDraft({
+          ...draft,
+          other,
+          picked: question.multi || !other.trim() ? draft.picked : [],
+        });
+      }}
+      onKeyDown={(event) => {
+        // Enter moves on; Shift+Enter is a new line.
+        if (event.key === "Enter" && !event.shiftKey && !composing(event)) {
+          event.preventDefault();
+          // A pressed answer is already on its way.
+          if (chosen === null) advance();
+        }
+      }}
+      className={cn(
+        "relative max-h-40 min-w-0 overflow-y-auto",
+        ROW_TYPE,
+        isOpen(question) ? "min-h-10 resize-none" : "flex-1 py-1.5",
+      )}
+    />
+  );
+  // One press answers; what is typed or ticked, and an answer kept after going back, is confirmed
+  // here instead. A send that failed offers Skip beside it.
+  const confirms = (answered && chosen === null) || sending;
+
   return (
     <div
       data-slot="question-card"
@@ -810,213 +838,191 @@ function Stepper(props: QuestionCardProps) {
           setActive(false);
       }}
       className={cn(
-        "@container/question-card flex min-w-0 flex-col rounded-card border border-chat-hairline px-4 pt-3 pb-3",
+        "flex min-w-0 flex-col rounded-card border border-border bg-background p-1.5",
         className,
       )}
       {...(divProps as React.HTMLAttributes<HTMLDivElement>)}
     >
-      {many ? (
-        <div
-          data-slot="question-card-progress"
-          className="mb-1.5 flex items-center gap-2"
-        >
-          <span className="flex items-center gap-1">
-            {questions.map((q, at) =>
-              at < index ? (
-                <Button
-                  key={q.key}
-                  variant="ghost"
-                  size="xs"
-                  aria-label={`Back to question ${at + 1}`}
-                  disabled={locked}
-                  onClick={() => go(at)}
-                  className="-mx-1 -my-2 h-5 w-auto min-w-0 rounded-capsule px-1 hover:bg-transparent hover:bg-none"
-                >
-                  <span className="block h-1 w-1.5 rounded-full bg-foreground/40" />
-                </Button>
-              ) : (
-                <span
-                  key={q.key}
-                  aria-hidden="true"
-                  className={cn(
-                    "block h-1 rounded-full transition-[width] duration-state ease-standard",
-                    at === index
-                      ? "w-4 bg-foreground/70"
-                      : "w-1.5 bg-foreground/15",
-                  )}
-                />
-              ),
-            )}
-          </span>
-          <span className="text-xs text-muted-foreground tabular-nums">
-            {index + 1} of {total}
-          </span>
-        </div>
-      ) : null}
-      <h3
-        id={titleId}
-        data-slot="question-card-title"
-        className={cn("font-semibold text-pretty text-foreground", CHAT_TYPE)}
-      >
-        {question.prompt}
-      </h3>
-      <div
-        ref={optionsRef}
-        role={
-          isOpen(question) ? undefined : question.multi ? "group" : "radiogroup"
-        }
-        aria-labelledby={isOpen(question) ? undefined : titleId}
-        data-slot="question-card-options"
-        className="-mx-2 mt-1.5 flex min-w-0 flex-col"
-      >
-        {question.options.map((option, at) => row(option.key, at, option))}
-        {question.allowOther && !isOpen(question)
-          ? row(OTHER, question.options.length)
-          : null}
-        {question.allowOther && draft.otherOn ? (
-          <div
-            data-slot="question-card-other"
+      <div key={index} className={cn("flex min-w-0 flex-col", SETTLE)}>
+        <div className="flex min-w-0 items-baseline gap-3 px-2.5 pt-2 pb-1.5">
+          <h3
+            id={titleId}
+            data-slot="question-card-title"
             className={cn(
-              "grid min-w-0 gap-1 pe-2 pb-2",
-              isOpen(question) ? "ps-2" : "ps-9.5",
+              "min-w-0 flex-1 font-medium text-pretty wrap-anywhere text-foreground",
+              ROW_TYPE,
             )}
           >
-            <Textarea
-              ref={otherRef}
-              aria-label={isOpen(question) ? undefined : words.other}
-              aria-labelledby={isOpen(question) ? titleId : undefined}
-              placeholder={words.otherPlaceholder}
-              maxLength={limits.other}
-              rows={1}
-              value={draft.other}
+            {question.prompt}
+          </h3>
+          {many ? (
+            <span
+              data-slot="question-card-progress"
+              className={cn(
+                "flex flex-none items-center gap-0.5 text-muted-foreground tabular-nums",
+                SMALL_TYPE,
+              )}
+            >
+              {index > 0 && status !== "sent" ? (
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  aria-label={`Back to question ${index}`}
+                  disabled={locked || chosen !== null}
+                  onClick={() => go(index - 1)}
+                  className="-my-1"
+                >
+                  <ChevronLeft
+                    aria-hidden="true"
+                    strokeWidth={1.5}
+                    className="rtl:rotate-180"
+                  />
+                </Button>
+              ) : null}
+              {index + 1} of {total}
+            </span>
+          ) : null}
+        </div>
+        {isOpen(question) ? (
+          <div data-slot="question-card-other" className="px-2.5 pb-1">
+            {field}
+          </div>
+        ) : (
+          <div
+            ref={optionsRef}
+            role={question.multi ? "group" : "radiogroup"}
+            aria-labelledby={titleId}
+            data-slot="question-card-options"
+            className="flex min-w-0 flex-col"
+          >
+            {question.options.map(row)}
+          </div>
+        )}
+        {hasPreview && previewed ? (
+          <figure
+            data-slot="question-card-preview"
+            className="mt-2 flex min-w-0 flex-col gap-1.5 px-2.5"
+          >
+            <figcaption className="flex min-w-0 gap-1 text-xs text-muted-foreground">
+              <span className="shrink-0">{words.preview}</span>
+              <span aria-hidden="true">·</span>
+              <span className="min-w-0 truncate">{previewed.label}</span>
+            </figcaption>
+            {previewed.preview ? (
+              <pre
+                tabIndex={0}
+                className="relative max-h-80 min-w-0 overflow-auto rounded-block bg-muted p-3 font-mono text-xs leading-relaxed whitespace-pre text-foreground"
+              >
+                {previewed.preview}
+              </pre>
+            ) : null}
+          </figure>
+        ) : null}
+        {question.notes ? (
+          <div
+            data-slot="question-card-notes"
+            className="mt-1 flex min-w-0 flex-col items-start gap-1.5 px-2.5"
+          >
+            <Button
+              variant="ghost"
+              size="xs"
+              aria-expanded={draft.notesOn}
+              aria-controls={draft.notesOn ? `${id}-notes` : undefined}
               disabled={locked}
-              onChange={(event) =>
-                setDraft({ ...draft, other: event.currentTarget.value })
-              }
-              onKeyDown={(event) => {
-                // Enter moves on; Shift+Enter is a new line.
-                if (
-                  event.key === "Enter" &&
-                  !event.shiftKey &&
-                  !composing(event)
-                ) {
-                  event.preventDefault();
-                  advance();
-                }
+              onClick={() => {
+                // A note started while the answer stands: the button sends both.
+                setChosen(null);
+                setDraft({ ...draft, notesOn: !draft.notesOn });
               }}
-              className={cn("min-h-10", CHAT_TYPE)}
-            />
+              className="-ms-2 text-muted-foreground"
+            >
+              <PlusIcon
+                data-icon="inline-start"
+                aria-hidden="true"
+                className={cn(
+                  "transition-transform duration-quick ease-standard",
+                  draft.notesOn && "rotate-45",
+                )}
+              />
+              {words.addNote}
+            </Button>
+            {draft.notesOn ? (
+              <Textarea
+                id={`${id}-notes`}
+                aria-label={words.addNote}
+                placeholder={words.notesPlaceholder}
+                maxLength={limits.notes}
+                rows={2}
+                value={draft.notes}
+                disabled={locked}
+                onChange={(event) =>
+                  setDraft({ ...draft, notes: event.currentTarget.value })
+                }
+              />
+            ) : null}
           </div>
         ) : null}
-      </div>
-      {hasPreview && previewed ? (
-        <figure
-          data-slot="question-card-preview"
-          className="mt-2 flex min-w-0 flex-col gap-1.5"
-        >
-          <figcaption className="flex min-w-0 gap-1 text-xs text-muted-foreground">
-            <span className="shrink-0">{words.preview}</span>
-            <span aria-hidden="true">·</span>
-            <span className="min-w-0 truncate">{previewed.label}</span>
-          </figcaption>
-          {previewed.preview ? (
-            <pre
-              tabIndex={0}
-              className="relative max-h-80 min-w-0 overflow-auto rounded-block bg-muted p-3 font-mono text-xs leading-relaxed whitespace-pre text-foreground"
-            >
-              {previewed.preview}
-            </pre>
-          ) : null}
-        </figure>
-      ) : null}
-      {question.notes ? (
-        <div
-          data-slot="question-card-notes"
-          className="mt-1 flex min-w-0 flex-col items-start gap-1.5"
-        >
-          <Button
-            variant="ghost"
-            size="xs"
-            aria-expanded={draft.notesOn}
-            aria-controls={draft.notesOn ? `${id}-notes` : undefined}
-            disabled={locked}
-            onClick={() => setDraft({ ...draft, notesOn: !draft.notesOn })}
-            className="-ms-2 text-muted-foreground"
+        {error ? (
+          <p
+            role="alert"
+            data-slot="question-card-error"
+            className="mt-2 px-2.5 text-sm wrap-anywhere text-destructive-text"
           >
-            <PlusIcon
-              data-icon="inline-start"
-              aria-hidden="true"
-              className={cn(
-                "transition-transform duration-quick ease-standard",
-                draft.notesOn && "rotate-45",
-              )}
-            />
-            {words.addNote}
-          </Button>
-          {draft.notesOn ? (
-            <Textarea
-              id={`${id}-notes`}
-              aria-label={words.addNote}
-              placeholder={words.notesPlaceholder}
-              maxLength={limits.notes}
-              rows={2}
-              value={draft.notes}
+            {error}
+          </p>
+        ) : null}
+        {hint ? (
+          <p
+            data-slot="question-card-hint"
+            className="px-2.5 pt-1.5 text-xs text-muted-foreground"
+          >
+            {hint}
+          </p>
+        ) : null}
+        <div
+          data-slot="question-card-footer"
+          className="flex min-h-10 min-w-0 items-end gap-3 px-2.5 py-1 max-sm:min-h-12"
+        >
+          {question.allowOther && !isOpen(question) ? (
+            <label
+              data-slot="question-card-other"
+              className="flex min-w-0 flex-1 cursor-text items-start gap-3"
+            >
+              <PenLine
+                aria-hidden="true"
+                strokeWidth={1.5}
+                className="mx-0.5 mt-2 size-4 flex-none text-muted-foreground"
+              />
+              {field}
+            </label>
+          ) : (
+            <span className="flex-1" />
+          )}
+          {skippable && (!confirms || (failed && !sending)) ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              data-slot="question-card-skip"
+              aria-label="Skip this question"
               disabled={locked}
-              onChange={(event) =>
-                setDraft({ ...draft, notes: event.currentTarget.value })
-              }
-            />
+              onClick={skip}
+            >
+              Skip
+            </Button>
+          ) : null}
+          {confirms ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              data-slot="question-card-send"
+              loading={sending}
+              disabled={locked}
+              onClick={() => advance()}
+            >
+              {last ? "Send" : "Next"}
+            </Button>
           ) : null}
         </div>
-      ) : null}
-      {error ? (
-        <p
-          role="alert"
-          data-slot="question-card-error"
-          className="mt-2 text-sm wrap-anywhere text-destructive-text"
-        >
-          {error}
-        </p>
-      ) : null}
-      <div
-        data-slot="question-card-footer"
-        className="mt-1 flex min-w-0 items-center gap-2 @max-sm/question-card:mt-2 @max-sm/question-card:flex-wrap"
-      >
-        <span
-          data-slot="question-card-hint"
-          className="min-w-0 flex-1 text-xs text-muted-foreground @max-sm/question-card:basis-full @max-sm/question-card:empty:hidden"
-        >
-          {hint}
-        </span>
-        {skippable ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            shape="pill"
-            data-slot="question-card-skip"
-            aria-label={many ? "Skip the questions" : "Skip this question"}
-            loading={sending && skipping}
-            disabled={locked}
-            onClick={skip}
-            className={cn(
-              NARROW_BUTTON,
-              "px-3 text-muted-foreground hover:text-foreground @max-sm/question-card:bg-secondary @max-sm/question-card:text-secondary-foreground",
-            )}
-          >
-            Skip
-          </Button>
-        ) : null}
-        <Button
-          size="sm"
-          shape="pill"
-          data-slot="question-card-send"
-          loading={sending && !skipping && (last || !many)}
-          disabled={locked || !answered}
-          onClick={() => advance()}
-          className={cn(NARROW_BUTTON, "px-3")}
-        >
-          {!many ? "Send" : last ? "Send all" : "Next"}
-        </Button>
       </div>
     </div>
   );
@@ -1035,70 +1041,75 @@ function answerWords(question: QuestionItem, answer: string | undefined) {
 }
 
 /**
- * Answered or skipped thread questions as quiet lines: "✓ You answered: …" for one, a fold
- * "Answered 2 questions" for several (a skipped one reads "Skipped"), "You skipped …" when skipped.
+ * Thread questions once answered: a card of the answers, each after its question's short lead
+ * ("Based on Halo Lighting"). All skipped, one quiet line.
  */
 function QuestionLine({
   data,
   className,
   ...props
 }: Omit<React.ComponentProps<"div">, "children"> & { data: QuestionData }) {
-  const total = data.questions.length;
-  const quiet = cn(
-    "-mx-2 flex min-h-7 min-w-0 items-center gap-2 px-2 text-muted-foreground",
-    SMALL_TYPE,
-  );
   if (data.state === "skipped") {
-    const n = data.skipped ?? total;
+    const n = data.skipped ?? data.questions.length;
     return (
       <div
         data-slot="question-card-line"
         data-state="skipped"
-        className={cn(quiet, className)}
+        className={cn(
+          "flex min-h-7 min-w-0 items-center text-muted-foreground",
+          SMALL_TYPE,
+          className,
+        )}
         {...props}
       >
         You skipped {n === 1 ? "the question" : `${n} questions`}.
       </div>
     );
   }
-  const answered = data.questions.filter((q) =>
-    answerWords(q, data.answers?.[q.id]),
-  ).length;
-  const line = (question: QuestionItem, prompt?: string) => {
-    const words = answerWords(question, data.answers?.[question.id]);
-    return (
-      <div key={question.id} className={quiet}>
-        <Check aria-hidden="true" className="size-4 flex-none" />
-        <span className="min-w-0 truncate">
-          {words ? (
-            <>
-              You answered: <span className="text-foreground">{words}</span>
-            </>
-          ) : (
-            "Skipped"
-          )}
-          {prompt ? <span> · {prompt}</span> : null}
-        </span>
-      </div>
-    );
-  };
   return (
-    <div
+    <dl
       data-slot="question-card-line"
       data-state="answered"
-      className={cn("min-w-0", className)}
-      {...props}
-    >
-      {total === 1 ? (
-        line(data.questions[0]!)
-      ) : (
-        <ThreadBlockGroup
-          summary={`Answered ${answered} ${answered === 1 ? "question" : "questions"}`}
-        >
-          {data.questions.map((question) => line(question, question.prompt))}
-        </ThreadBlockGroup>
+      className={cn(
+        "flex min-w-0 flex-col rounded-card border border-border bg-background px-4 py-3",
+        className,
       )}
-    </div>
+      {...(props as React.ComponentProps<"dl">)}
+    >
+      {data.questions.map((question) => {
+        const words = answerWords(question, data.answers?.[question.id]);
+        return (
+          <div
+            key={question.id}
+            className={cn(
+              "relative flex min-w-0 flex-wrap gap-x-2.5 py-1.5 ps-6.5",
+              ROW_TYPE,
+            )}
+          >
+            <dt className="wrap-anywhere text-muted-foreground">
+              {words ? (
+                <span className="absolute start-0 top-1.5 grid h-lh place-items-center">
+                  <Check
+                    aria-hidden="true"
+                    strokeWidth={1.5}
+                    className="size-4 text-foreground"
+                  />
+                </span>
+              ) : null}
+              {question.header ?? question.prompt}
+            </dt>
+            <dd
+              className={cn(
+                "min-w-0 wrap-anywhere whitespace-pre-wrap",
+                words ? "font-medium text-foreground" : "text-muted-foreground",
+              )}
+            >
+              {words || "Skipped"}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
   );
 }
 

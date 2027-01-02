@@ -1,6 +1,6 @@
 ---
 title: Question Card
-description: An agent asks one question at a time — dots and "2 of 3", grouped option rows, Something else, Skip and Next, then Send or Send all; in a thread or as a form.
+description: An agent's questions to the person, one at a time. A press on an answer answers, and under each one stands what it leads to.
 audience: public
 registry: question-card
 status: preview
@@ -40,8 +40,7 @@ import { QuestionAnswers, QuestionCard } from "@/components/ui/question-card";
 ```
 
 `mode="thread"` sends the answers keyed by question id (one nobody answered has no key) and holds
-until its answered or skipped state replaces it (Skip, then Next or Send at the right edge; in a narrow
-card the two share the width); a send that throws lets the person try again.
+until its answered or skipped state replaces it; a send that throws lets the person try again.
 `mode="form"` sends one answer per question, `{ selected, other?, notes? }`: resolve with an error
 to show it, which keeps the card editable, or with `null` once sent, which keeps it locked.
 `QuestionAnswers` reads a form's answers back.
@@ -56,14 +55,18 @@ stay in the browser tab: a reload comes back to the same question with them in p
 
 ## Scope
 
-- One question at a time. Several show their dots and "2 of 3"; a tap on an earlier dot goes back.
-- In a thread, one Skip ends the questions: what was answered with Next is sent, and the agent
-  decides the rest; with nothing answered it calls `onSkip`. A form has no Skip: every question
-  needs an answer.
+- One question at a time. A press on an answer answers: it stands for a moment while the others
+  fade, then the next question comes, or the answers go. Several questions show "2 of 3" and a way
+  back to the one before.
+- Say under each answer what it leads to (`description`), never its label again.
+- In a thread, Skip leaves that one question to the agent and goes on; when every question was
+  skipped it calls `onSkip`. A form has no Skip: every question needs an answer.
+- What one press can't say is confirmed with Next or Send, in Skip's place: own words, several
+  answers, an answer with a note, a question gone back to.
 - "Recommended" shows only where the agent sent one (a thread item's `recommended`, a form's
   `recommended`); the fallback line shows only when the agent sent a date (`fallback`).
-- "Something else" opens a field in place for the person's own words. A question with no options is
-  that field alone, open from the start.
+- "Something else" is a field at the card's foot for the person's own words. A question with no
+  options is that field alone.
 - `disabled` locks a form for a reader who may not answer, or once answered elsewhere; `pending`
   holds either mode while the host sends; `error` shows the host's reason.
 
@@ -75,7 +78,7 @@ stay in the browser tab: a reload comes back to the same question with them in p
 
 ### One question
 
-Skip and Send.
+One press answers and sends.
 
 <ComponentPreview
   name="questionCardOne"
@@ -91,7 +94,7 @@ Skip and Send.
 
 ### The last question
 
-Send all, with the fallback date the agent sent.
+With the fallback date the agent sent.
 
 <ComponentPreview
   name="questionCardLast"
@@ -116,8 +119,8 @@ The text field is the question, open at once.
 
 ### Answered
 
-Answered or skipped, a thread's card settles into one quiet line ("✓ You answered: …"), or a fold
-for several questions.
+Answered, a thread's card shrinks to the answers, each after its question's `header` ("Based on
+Halo Lighting"), or the question itself without one. Skipped, it is one quiet line.
 
 <ComponentPreview
   name="questionCardAnswered"
@@ -186,14 +189,15 @@ Several answers per question, own words and a note.
 
 - The options are a radio group (or a checkbox group for several answers) named by the question.
 - Focus moves to the new question's picked option, else its first, when the question changes.
+- The arrows move between answers and never answer, so nobody sends an answer by looking.
 - Number keys belong to the card that holds focus, so two open cards never both pick.
 - A failed send shows its reason as an alert.
 
-| Key                         | Action                                             |
-| --------------------------- | -------------------------------------------------- |
-| <kbd>1</kbd>–<kbd>9</kbd>   | Pick an option (the last number is Something else) |
-| <kbd>↑</kbd> / <kbd>↓</kbd> | Move between options; one answer picks as it moves |
-| <kbd>Enter</kbd>            | Pick and move on, or send on the last question     |
+| Key                         | Action                                            |
+| --------------------------- | ------------------------------------------------- |
+| <kbd>1</kbd>–<kbd>9</kbd>   | Answer with that option                           |
+| <kbd>↑</kbd> / <kbd>↓</kbd> | Move between options                              |
+| <kbd>Enter</kbd>            | Answer; with several picked or words typed, go on |
 
 <StatesTested name="question-card" />
 

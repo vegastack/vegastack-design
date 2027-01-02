@@ -47,8 +47,8 @@ const rows = (root: Element) => [
   ...root.querySelectorAll<HTMLElement>('[data-slot="question-option-row"]'),
 ];
 
-test("thread keys: 1–9 pick and take focus, arrows rove, Enter picks and moves on, then sends once", async () => {
-  const onSubmit = vi.fn();
+test("one press answers each question and sends once; arrows move and never answer", async () => {
+  const onSubmit = vi.fn(() => new Promise<void>(() => {}));
   const screen = await render(
     <QuestionCard
       mode="thread"
@@ -59,30 +59,73 @@ test("thread keys: 1–9 pick and take focus, arrows rove, Enter picks and moves
   );
   await expect.element(screen.getByText("1 of 2")).toBeInTheDocument();
   // One tab stop in a single-answer group.
-  expect(rows(screen.container).map((o) => o.tabIndex)).toEqual([0, -1, -1]);
+  expect(rows(screen.container).map((o) => o.tabIndex)).toEqual([0, -1]);
   rows(screen.container)[0]!.focus();
-  await userEvent.keyboard("2");
-  await expect
-    .element(screen.getByRole("radio", { name: /sm\+t1/ }))
-    .toHaveAttribute("aria-checked", "true");
+  await userEvent.keyboard("{ArrowDown}");
   await vi.waitFor(() =>
     expect(document.activeElement?.textContent).toContain("sm+t1"),
   );
-  await userEvent.keyboard("{Enter}");
+  expect(screen.container.querySelector('[aria-checked="true"]')).toBeNull();
+  await userEvent.keyboard("2");
+  // A second press while the first answer stands changes nothing.
+  await userEvent.keyboard("1");
   await expect.element(screen.getByText("How formal?")).toBeInTheDocument();
   await vi.waitFor(() =>
     expect(document.activeElement?.textContent).toContain("Warm"),
   );
-  await userEvent.keyboard("{ArrowDown}");
-  await expect
-    .element(screen.getByRole("radio", { name: "Formal" }))
-    .toHaveAttribute("aria-checked", "true");
-  await userEvent.keyboard("{Enter}");
-  expect(onSubmit).toHaveBeenCalledWith({ address: "t1", tone: "formal" });
+  const formal = screen.getByRole("radio", { name: "Formal" });
+  await userEvent.dblClick(formal);
+  await vi.waitFor(() =>
+    expect(onSubmit).toHaveBeenCalledWith({ address: "t1", tone: "formal" }),
+  );
+  await userEvent.click(formal, { force: true });
   expect(onSubmit).toHaveBeenCalledOnce();
+});
+
+test("while the pressed answer stands, a locked card sends nothing and a second way to send adds nothing", async () => {
+  const held = vi.fn();
+  const card = (pending: boolean) => (
+    <QuestionCard
+      mode="thread"
+      data={ONE}
+      pending={pending}
+      onSubmit={held}
+      onSkip={() => {}}
+    />
+  );
+  const screen = await render(card(false));
+  await userEvent.click(
+    screen.getByRole("radio", { name: /Google directory/ }),
+  );
+  await screen.rerender(card(true));
+  await new Promise((done) => setTimeout(done, 600));
+  await screen.rerender(card(false));
+  expect(held).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole("button", { name: "Send" }));
+  await vi.waitFor(() => expect(held).toHaveBeenCalledOnce());
+
+  const refused = vi.fn(() => Promise.reject(new Error("Couldn't send.")));
+  const other = await render(
+    <QuestionCard
+      mode="thread"
+      data={{ ...ONE, interactionId: "q-refused" }}
+      onSubmit={refused}
+      onSkip={() => {}}
+    />,
+  );
+  const own = other.container;
+  rows(own)[0]!.click();
+  await vi.waitFor(() =>
+    expect(rows(own)[0]!.getAttribute("aria-checked")).toBe("true"),
+  );
+  own.querySelector("textarea")!.focus();
+  await userEvent.keyboard("{Enter}");
+  await new Promise((done) => setTimeout(done, 700));
+  expect(refused).toHaveBeenCalledOnce();
+  // A failed send can be skipped too.
   await expect
-    .element(screen.getByRole("button", { name: "Send all" }))
-    .toBeDisabled();
+    .element(other.getByRole("button", { name: "Skip this question" }).last())
+    .toBeEnabled();
 });
 
 test("number keys belong to the card that holds focus", async () => {
@@ -111,7 +154,7 @@ test("number keys belong to the card that holds focus", async () => {
   expect(picked).toHaveLength(1);
 });
 
-test("Skip ends the questions: what was answered before it is sent, the rest is left out", async () => {
+test("Skip leaves one question out and goes on; what was answered is sent", async () => {
   const onSubmit = vi.fn();
   const onSkip = vi.fn();
   const screen = await render(
@@ -125,47 +168,44 @@ test("Skip ends the questions: what was answered before it is sent, the rest is 
   await userEvent.click(
     screen.getByRole("radio", { name: /Google directory/ }),
   );
-  await userEvent.click(screen.getByRole("button", { name: "Next" }));
   await expect.element(screen.getByText("How formal?")).toBeInTheDocument();
-  await userEvent.click(screen.getByRole("radio", { name: "Warm" }));
   await userEvent.click(
-    screen.getByRole("button", { name: "Skip the questions" }),
+    screen.getByRole("button", { name: "Skip this question" }),
+  );
+  await vi.waitFor(() =>
+    expect(onSubmit).toHaveBeenCalledWith({ address: "sm" }),
   );
   expect(onSubmit).toHaveBeenCalledOnce();
-  expect(Object.keys(onSubmit.mock.calls[0]![0])).toHaveLength(1);
-  expect(onSubmit.mock.calls[0]![0]).not.toHaveProperty("tone");
   expect(onSkip).not.toHaveBeenCalled();
 });
 
-test("Skip sends what Next settled, whichever question is on screen, and never a pick left behind", async () => {
+test("going back keeps the answer, and another press changes it", async () => {
   const onSubmit = vi.fn();
-  const onSkip = vi.fn();
   const screen = await render(
     <QuestionCard
       mode="thread"
       data={DATA}
       onSubmit={onSubmit}
-      onSkip={onSkip}
+      onSkip={() => {}}
     />,
   );
   await userEvent.click(
     screen.getByRole("radio", { name: /Google directory/ }),
   );
-  await userEvent.click(screen.getByRole("button", { name: "Next" }));
+  await userEvent.click(
+    screen.getByRole("button", { name: "Back to question 1" }),
+  );
+  await expect
+    .element(screen.getByRole("radio", { name: /Google directory/ }))
+    .toHaveAttribute("aria-checked", "true");
+  await userEvent.click(screen.getByRole("radio", { name: /Test seat/ }));
   await userEvent.click(screen.getByRole("radio", { name: "Warm" }));
-  await userEvent.click(
-    screen.getByRole("button", { name: /Back to question 1/ }),
+  await vi.waitFor(() =>
+    expect(onSubmit).toHaveBeenCalledWith({ address: "t1", tone: "warm" }),
   );
-  await userEvent.click(
-    screen.getByRole("button", { name: "Skip the questions" }),
-  );
-  expect(onSkip).not.toHaveBeenCalled();
-  expect(onSubmit).toHaveBeenCalledOnce();
-  expect(Object.keys(onSubmit.mock.calls[0]![0])).toHaveLength(1);
-  expect(onSubmit.mock.calls[0]![0]).not.toHaveProperty("tone");
 });
 
-test("Skip on a lone question skips rather than sending", async () => {
+test("Skip with nothing answered skips rather than sending", async () => {
   const onSubmit = vi.fn();
   const onSkip = vi.fn();
   const screen = await render(
@@ -176,12 +216,9 @@ test("Skip on a lone question skips rather than sending", async () => {
       onSkip={onSkip}
     />,
   );
-  await userEvent.click(
-    screen.getByRole("radio", { name: /Google directory/ }),
-  );
   screen.getByRole("button", { name: "Skip this question" }).element().focus();
   await userEvent.keyboard("{Enter}");
-  expect(onSkip).toHaveBeenCalledOnce();
+  await vi.waitFor(() => expect(onSkip).toHaveBeenCalledOnce());
   expect(onSubmit).not.toHaveBeenCalled();
 });
 
@@ -210,7 +247,7 @@ test("a new interaction starts clean", async () => {
     .toHaveAttribute("aria-checked", "false");
 });
 
-test("Something else opens a field whose words are the answer", async () => {
+test("Something else: typed words are the answer", async () => {
   const onSubmit = vi.fn();
   const screen = await render(
     <QuestionCard
@@ -220,7 +257,6 @@ test("Something else opens a field whose words are the answer", async () => {
       onSkip={() => {}}
     />,
   );
-  await userEvent.click(screen.getByRole("radio", { name: "Something else" }));
   await userEvent.fill(
     screen.getByRole("textbox", { name: "Something else" }),
     "Friendly but short",
@@ -300,7 +336,7 @@ test("several answers: number keys toggle, Enter sends what is picked", async ()
   expect(onSubmit).toHaveBeenCalledWith({ buzz: "send, done" });
 });
 
-test("Send and Skip are one decision; a send that throws lets the person try again", async () => {
+test("a send that throws lets the person try again; Skip is held like a send", async () => {
   const onSkip = vi.fn(() => new Promise<void>(() => {}));
   const onSubmit = vi.fn(() => {
     throw new Error("offline");
@@ -316,29 +352,27 @@ test("Send and Skip are one decision; a send that throws lets the person try aga
   await userEvent.click(
     screen.getByRole("radio", { name: /Google directory/ }),
   );
+  await expect.element(screen.getByRole("alert")).toHaveTextContent("offline");
   await userEvent.click(screen.getByRole("button", { name: "Send" }));
-  expect(onSubmit).toHaveBeenCalledOnce();
-  await expect
-    .element(screen.getByRole("button", { name: "Send" }))
-    .toBeEnabled();
-  screen.rerender(
+  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(2));
+
+  const other = await render(
     <QuestionCard
       mode="thread"
-      data={ONE}
-      onSubmit={onSubmit}
+      data={{ ...ONE, interactionId: "held" }}
+      onSubmit={() => {}}
       onSkip={onSkip}
     />,
   );
-  await userEvent.click(
-    screen.getByRole("button", { name: "Skip this question" }),
-  );
-  await expect
-    .element(screen.getByRole("button", { name: "Send" }))
-    .toBeDisabled();
-  await expect
-    .element(screen.getByRole("button", { name: "Skip this question" }))
-    .toBeDisabled();
-  expect(onSkip).toHaveBeenCalledOnce();
+  const held = other.container.querySelector<HTMLElement>(
+    '[data-slot="question-card-skip"]',
+  )!;
+  held.click();
+  held.click();
+  await vi.waitFor(() => expect(onSkip).toHaveBeenCalledOnce());
+  expect(
+    rows(other.container).every((row) => row.hasAttribute("data-disabled")),
+  ).toBe(true);
 });
 
 // A host may answer a send with `error` instead of a rejection. Each new failure must hand the
@@ -358,7 +392,6 @@ test("a host-reported error hands the card back each time, with the answer kept"
   const screen = await render(card());
   const send = () => screen.getByRole("button", { name: "Send" });
   const words = () => screen.getByRole("textbox", { name: "Something else" });
-  await userEvent.click(screen.getByRole("radio", { name: "Something else" }));
   await userEvent.fill(words(), "Friendly but short");
   await userEvent.click(send());
   await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
@@ -381,9 +414,6 @@ test("a host-reported error hands the card back each time, with the answer kept"
   await expect.element(send()).toBeDisabled();
   screen.rerender(card("Retry failed"));
   await expect.element(send()).toBeEnabled();
-  await expect
-    .element(screen.getByRole("button", { name: "Skip this question" }))
-    .toBeEnabled();
   await expect
     .element(screen.getByRole("alert"))
     .toHaveTextContent("Retry failed");
@@ -422,12 +452,8 @@ test("form: one answer per question, with own words and a note", async () => {
     <QuestionCard mode="form" questions={BATCH} onSubmit={onSubmit} />,
   );
   await userEvent.click(screen.getByRole("radio", { name: /Tabs/ }));
-  await userEvent.click(screen.getByRole("button", { name: "Next" }));
   await userEvent.click(screen.getByRole("checkbox", { name: "Assignee" }));
   await userEvent.click(screen.getByRole("checkbox", { name: "Channel" }));
-  await userEvent.click(
-    screen.getByRole("checkbox", { name: "Something else" }),
-  );
   await userEvent.fill(
     screen.getByRole("textbox", { name: "Something else" }),
     "the client",
@@ -437,7 +463,7 @@ test("form: one answer per question, with own words and a note", async () => {
     screen.getByRole("textbox", { name: "Add a note" }),
     "Only this week",
   );
-  await userEvent.click(screen.getByRole("button", { name: "Send all" }));
+  await userEvent.click(screen.getByRole("button", { name: "Send" }));
   expect(onSubmit).toHaveBeenCalledWith([
     { selected: ["Tabs"] },
     {
@@ -465,7 +491,6 @@ test("form: an error keeps it editable; disabled locks every answer", async () =
     />,
   );
   await userEvent.click(screen.getByRole("radio", { name: /Sidebar/ }));
-  await userEvent.click(screen.getByRole("button", { name: "Send" }));
   await expect
     .element(screen.getByRole("alert"))
     .toHaveTextContent("The agent stopped.");
@@ -499,15 +524,20 @@ test("a reload brings back the answers not sent yet and the question on screen; 
   );
   const first = await render(card);
   await first.getByText("sm@vegastack.com").click();
-  await first.getByRole("button", { name: "Next" }).click();
-  await first.getByText("Formal", { exact: true }).click();
+  await expect.element(first.getByText("2 of 2")).toBeInTheDocument();
+  await first
+    .getByRole("textbox", { name: "Something else" })
+    .fill("Like a friend");
   await first.unmount();
 
   const again = await render(card);
   await expect.element(again.getByText("2 of 2")).toBeInTheDocument();
-  await again.getByRole("button", { name: "Send all" }).click();
+  await again.getByRole("button", { name: "Send" }).click();
   await vi.waitFor(() =>
-    expect(onSubmit).toHaveBeenCalledWith({ address: "sm", tone: "formal" }),
+    expect(onSubmit).toHaveBeenCalledWith({
+      address: "sm",
+      tone: "Like a friend",
+    }),
   );
   await vi.waitFor(() =>
     expect(sessionStorage.getItem("vs_question:kept")).toBeNull(),

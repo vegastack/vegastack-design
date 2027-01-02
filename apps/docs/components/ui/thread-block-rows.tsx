@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.235.0 sha256-cJWVcvLfmIGYj5kCMbfzPHRBlWKFE1IbMIJocyhm8dM=
+// @vegastack thread-block@0.235.0 sha256-iAQxNMdctfs1/S2XQfudBV3ahmdBNes4keVpikP4yTw=
 
 "use client";
 
@@ -977,13 +977,18 @@ export interface ThreadLineProps extends Omit<
   /** The line's fixed words, over `THREAD_LABELS`. @default THREAD_LABELS */
   labels?: ThreadLabelOverrides;
   /**
-   * `default` — the full line with its state line and buttons. `compact` (DS-2.43) — the card a
-   * reply links to: the status glyph, the title, the status word and its reason (the state's
-   * words, else `summary`; while it works, the step alone), the time and an Open chevron. The whole line is the link (`href` or
+   * `default` — the full line with its state line and buttons. `compact` — one row under the
+   * message that started the thread: the status glyph, the title, then how it stands in the
+   * state's words, else `summary` ("Needs you · " before what it asks), the time, and an Open
+   * chevron. It never grows: the words change in place. The whole line is the link (`href` or
    * `onOpen`); it draws no buttons, choices, forward note or artifacts.
    * @default "default"
    */
   variant?: "default" | "compact";
+  /** Compact: its thread is open beside the chat. @default false */
+  selected?: boolean;
+  /** Compact: it ended and its person hasn't opened it since. @default false */
+  unread?: boolean;
 }
 
 /** The status word takes the one ink every meta line reads (`metaStatusInk`): "Done" is green here too (T8). */
@@ -1118,6 +1123,8 @@ function ThreadLine({
   pending = false,
   surface = "var(--surface)",
   labels: labelsProp,
+  selected = false,
+  unread = false,
   variant = "default",
   className,
   ...props
@@ -1125,20 +1132,60 @@ function ThreadLine({
   const labels = threadLabels(labelsProp);
   const kind = state.kind;
   if (variant === "compact") {
+    const reason = compactReason(
+      state,
+      labels,
+      kind === "working" ? undefined : summary,
+    );
+    const said =
+      reason ?? (kind === "working" ? threadStateWords(state, labels) : null);
+    // The mark says done and failed; "Needs you" is said in words too, before what it asks.
+    const status =
+      kind === "needs-you" || !said ? labels.status[kind] : undefined;
     const body = (
       <>
         <span className="flex shrink-0 items-center text-sm">
-          <ThreadMark state={state} variant="glyph" surface={surface} />
+          <ThreadMark
+            key={kind}
+            state={state}
+            variant="glyph"
+            surface={surface}
+            className="motion-swap"
+          />
         </span>
-        <span className="flex min-w-0 flex-1 flex-col">
+        <span className="flex min-w-0 flex-1 items-baseline gap-2">
           <span
             data-slot="thread-line-title"
-            className="min-w-0 truncate text-sm font-medium text-foreground"
+            className="max-w-3/5 shrink-0 truncate text-sm font-medium text-foreground"
           >
             {title}
             <span className="sr-only">, {labels.spoken[kind]}</span>
           </span>
-          <ThreadStatusWords state={state} summary={summary} labels={labels} />
+          <span
+            data-slot="thread-status-words"
+            data-state={kind}
+            title={said ?? undefined}
+            className="flex min-w-0 flex-1 text-small text-muted-foreground"
+          >
+            {status ? (
+              <span
+                className={cn(
+                  "shrink-0 font-medium whitespace-pre",
+                  STATUS_STATE[kind] &&
+                    metaStatusInk({ state: STATUS_STATE[kind] }),
+                )}
+              >
+                {status}
+                {said ? " · " : ""}
+              </span>
+            ) : null}
+            {said ? (
+              // Only the words that change move.
+              <span key={said} className="min-w-0 truncate motion-swap">
+                {said}
+              </span>
+            ) : null}
+          </span>
         </span>
         {time != null ? (
           <span
@@ -1146,6 +1193,14 @@ function ThreadLine({
             className="shrink-0 text-xs text-muted-foreground tabular-nums"
           >
             {time}
+          </span>
+        ) : null}
+        {unread ? (
+          <span
+            data-slot="thread-line-unread"
+            className="size-2 shrink-0 rounded-full bg-unread"
+          >
+            <span className="sr-only">New</span>
           </span>
         ) : null}
         <ChevronRight
@@ -1156,14 +1211,17 @@ function ThreadLine({
       </>
     );
     const compactClass = cn(
-      // The design's 14px card corner: concentric inside the bubble's corner (corner-scope).
-      "flex w-full min-w-0 items-center gap-3 corner-scope rounded-(--corner-inner) [--corner-outer:var(--corner-bubble)] [--inset:calc(var(--spacing)*1.5)] border border-thread-hairline px-3.5 py-2.5 text-start text-inherit no-underline outline-none state-layer focus-visible:layer-focus",
+      "flex min-h-12 w-full min-w-0 items-center gap-2.5 rounded-item bg-surface px-3 py-2 text-start text-inherit no-underline outline-none state-layer focus-visible:layer-focus",
+      selected && "bg-state-selected",
       className,
     );
     const shared = {
       "data-slot": "thread-line",
       "data-variant": "compact",
       "data-state": kind,
+      "data-selected": selected ? "" : undefined,
+      // Says which thread is open beside the chat.
+      "aria-current": selected ? ("true" as const) : undefined,
     } as const;
     if (href)
       return (

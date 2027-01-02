@@ -19154,8 +19154,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/question-option-row",
-        "@vegastack/textarea",
-        "@vegastack/thread-block"
+        "@vegastack/textarea"
       ],
       "files": [
         {
