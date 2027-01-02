@@ -504,14 +504,14 @@ the face's place, with its replies line under it.
 />
 
 Replies are one level. Once someone answers, they fold to one line beside the reactions — the faces,
-"2 replies" in the link ink and "Last reply 2:30 PM" — and a press opens them in place: on the
+"2 replies" in the link ink and "Last reply 2:30 PM" (with its day, when that is another one) — and a press opens them in place: on the
 name's edge, oldest first, 16px apart with 20px faces and no rule, ending in the comment box. The
 line then reads **Hide replies** in the same place and keeps the focus both ways. While a reply is
 being written, edited, waits for an answer or shows an error, Hide replies stays in sight but can't
 be pressed. Reply on a comment with no replies opens the box under it with the caret in it.
 Starting a reply and a link to one (`highlightedId`) open the fold too, once for each link. On
 `CommentThread`, `onRepliesOpenChange` tells you when it opens or folds, and `repliesOpen` lets you
-keep that yourself. On the phone the replies open in a sheet.
+keep that yourself; `onFootChange` also counts the box alone. On the phone the replies open in a sheet.
 
 <ComponentPreview
   name="commentsStreamReplies"

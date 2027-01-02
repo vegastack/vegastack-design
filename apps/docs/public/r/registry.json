@@ -303,7 +303,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.249.0",
-        "integrity": "sha256-Xf1p6qNVrARogbDfrDZnm//12HPq8gUnqwo1nDLi9iA="
+        "integrity": "sha256-6GVi6eSKwYbRyUBwW6r7sbrREy+gA4S6RicryfM4w0g="
       }
     },
     {
@@ -598,7 +598,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.249.0",
-        "integrity": "sha256-IJR65Gmlva4V+YOtHbhbUWI2p3YwdxzP/3DGt2JztoM="
+        "integrity": "sha256-msOzKtrJYNOrqHd2SeD8VQMOk9KetATkpE1YaPhMg1o="
       }
     },
     {
@@ -635,7 +635,7 @@
         "whenToUse": "A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads.",
         "whenNotToUse": "Comments alone (Comments), a cross-record notification list (Inbox).",
         "version": "0.249.0",
-        "integrity": "sha256-+aoklzRz/YdkcvaHXeUEoLSrM+ncZQ5fkPGLfBzujdA="
+        "integrity": "sha256-42fLpol/rgYAog9DvwbyHN4V91jfy+hqTIWelAK+N0E="
       }
     },
     {
@@ -3958,7 +3958,7 @@
         "whenToUse": "A field of your own that must look like Composer's card, or match its resting line.",
         "whenNotToUse": "Any other card or input — use Card or InputGroup.",
         "version": "0.221.0",
-        "integrity": "sha256-J1Fp0YhpOqiXJI3UMouhRZ35LICIWe540oT+GRbHfns="
+        "integrity": "sha256-YD2mvdHm42kDmqzZfBeFY8YHGzfxJjadbrhlmHvr55g="
       }
     },
     {
@@ -18383,7 +18383,7 @@
         "whenToUse": "You are building a player around your own <audio>/<video> element and want the VegaStack transport, chrome and keyboard map.",
         "whenNotToUse": "A ready-made player — reach for Audio Player or Video Player, which compose this.",
         "version": "0.249.0",
-        "integrity": "sha256-iHea0LbEng8M3W2d+uAOOSr6aSmvJEgZALKSk5cN7js="
+        "integrity": "sha256-8sc4vqpoa4HKghU4nl3WrH6aMA8FTHkJAFf8yGqqeaY="
       }
     },
     {
@@ -23349,7 +23349,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and ModelEffortMenu in ComposerActionsStart, the mic and Send in ComposerActionsEnd.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer, the same box without a model), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.249.0",
-        "integrity": "sha256-+bWRswrZ0yCjseHXKOnu1GZYg7JNSB3L5t4Cf5mmjfk="
+        "integrity": "sha256-3ENg2YYkZ9I9NCV6/o54DKWehNv4stgLMh/rj7gDYEM="
       }
     },
     {

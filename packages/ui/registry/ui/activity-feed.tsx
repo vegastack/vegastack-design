@@ -1,4 +1,4 @@
-// @vegastack activity-feed@0.249.0 sha256-+aoklzRz/YdkcvaHXeUEoLSrM+ncZQ5fkPGLfBzujdA=
+// @vegastack activity-feed@0.249.0 sha256-42fLpol/rgYAog9DvwbyHN4V91jfy+hqTIWelAK+N0E=
 
 "use client";
 
@@ -165,6 +165,8 @@ export interface ActivityFeedProps extends Omit<
   loadingMoreLabel?: string;
   /** The action that loads the earlier items again. @default "Try loading earlier again" */
   retryMoreLabel?: string;
+  /** The resting button's words, while older rows wait. @default "Show earlier" */
+  moreLabel?: string;
   /**
    * Extra header controls (an "Ask about this" button, a menu), placed before the filter menu in
    * the header's trailing cluster.
@@ -198,6 +200,7 @@ export function ActivityFeed({
   paginationKey,
   loadingMoreLabel = "Loading earlier…",
   retryMoreLabel = "Try loading earlier again",
+  moreLabel = "Show earlier",
   actions,
   ref,
   className,
@@ -438,7 +441,17 @@ export function ActivityFeed({
           <Button variant="ghost" size="sm" onClick={() => void load(true)}>
             {retryMoreLabel}
           </Button>
-        ) : null}
+        ) : (
+          // At rest it says there is more, before a scroll brings it in.
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-muted-foreground"
+            onClick={() => void load(true)}
+          >
+            {moreLabel}
+          </Button>
+        )}
       </div>
     ) : null;
   return (
@@ -470,7 +483,7 @@ export function ActivityFeed({
           {count && filter !== "activity" ? (
             <span
               data-slot="activity-feed-count"
-              className="font-normal whitespace-nowrap text-muted-foreground tabular-nums"
+              className="text-sm font-normal whitespace-nowrap text-muted-foreground tabular-nums"
             >
               {countLabel(count)}
             </span>
@@ -834,11 +847,12 @@ export interface ActivityEventProps {
   /** Pin the clock (docs, tests). @default undefined */
   now?: number;
   /**
-   * How the time at the line's end reads: `relative` ("2h", "Yesterday") or `clock` ("4:12 PM")
-   * for an event under a day label that already names its day, so the day isn't said twice.
+   * How the time at the line's end reads: `relative` ("2h", "Yesterday"); `clock` ("4:12 PM")
+   * for an event under a day label that already names its day, so the day isn't said twice; or
+   * `none` for one that has only a day (a task's due date) under that label.
    * @default "relative"
    */
-  time?: "relative" | "clock";
+  time?: "relative" | "clock" | "none";
   /**
    * One quiet action on this event, after the words: "· Undo" (a `Button variant="inline"`), in
    * the link ink, at rest too. In a group each change shows its own only where the changes are
@@ -858,7 +872,7 @@ export interface ActivityEventProps {
  *
  * @example
  * <ActivityEvent actor={priya} icon={<StatusIcon group="completed" size="xs" />} date={at}>
- *   changed status from <ActivityValue>Open</ActivityValue> to <ActivityValue>Done</ActivityValue>
+ *   changed the status from <ActivityValue>Open</ActivityValue> to <ActivityValue>Done</ActivityValue>
  * </ActivityEvent>
  */
 export function ActivityEvent({
@@ -906,6 +920,8 @@ export function ActivityEvent({
         ) : (
           <span className="font-medium text-foreground">System</span>
         )}
+        {/* "Assistant, for Ravi Kumar, set the value": the second comma closes the aside. */}
+        {who?.forPerson ? "," : null}
         {actor === undefined ? null : " "}
         {actor?.badge != null && actor.badge !== false ? (
           <>
@@ -918,21 +934,23 @@ export function ActivityEvent({
         {/* Right after the words, 6px on, with no break before it: it wraps with the last word and
             Undo. The exact date shows on hover. */}
         <span className="whitespace-nowrap">
-          <span
-            data-slot="activity-event-time"
-            // Its 24px target overhangs the 20px line.
-            className="ms-1.5 inline-flex align-baseline text-xs text-muted-foreground tabular-nums *:-my-0.5"
-          >
-            {time === "clock" ? (
-              <DateTime
-                date={date}
-                variant="time"
-                options={now !== undefined ? { now } : undefined}
-              />
-            ) : (
-              <RelativeTime date={date} now={now} />
-            )}
-          </span>
+          {time === "none" ? null : (
+            <span
+              data-slot="activity-event-time"
+              // Its 24px target overhangs the 20px line.
+              className="ms-1.5 inline-flex align-baseline text-xs text-muted-foreground tabular-nums *:-my-0.5"
+            >
+              {time === "clock" ? (
+                <DateTime
+                  date={date}
+                  variant="time"
+                  options={now !== undefined ? { now } : undefined}
+                />
+              ) : (
+                <RelativeTime date={date} now={now} />
+              )}
+            </span>
+          )}
           <EventAction>{action}</EventAction>
         </span>
       </p>
@@ -2075,8 +2093,9 @@ export function ActivityJumpToLatest({
         )}
       >
         <Button
-          variant="secondary"
+          variant="outline"
           size="sm"
+          shape="pill"
           tabIndex={shown ? 0 : -1}
           aria-hidden={!shown}
           className="shadow-md"

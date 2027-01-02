@@ -1,4 +1,4 @@
-// @vegastack comments@0.249.0 sha256-IJR65Gmlva4V+YOtHbhbUWI2p3YwdxzP/3DGt2JztoM=
+// @vegastack comments@0.249.0 sha256-msOzKtrJYNOrqHd2SeD8VQMOk9KetATkpE1YaPhMg1o=
 
 "use client";
 
@@ -326,6 +326,16 @@ const REPLY_FROM = '[data-slot="comment-reply"],[data-slot="comment-actions"]';
 const HOVER_ACTION =
   "opacity-0 transition-opacity duration-instant group-hover/comment:opacity-100 group-focus-within/comment:opacity-100 focus-visible:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100";
 
+/** How a comment's time reads: see `CommentItemProps.time`. */
+type CommentTime = "relative" | "clock" | "ladder" | "today";
+
+/** What each of them, but the bare clock, asks of `RelativeTime`. */
+const TIME_MODES = {
+  relative: { mode: "ago" },
+  ladder: { mode: "auto", clock: true },
+  today: { mode: "day", withTime: true, capitalize: true },
+} as const;
+
 /* ------------------------------------------------------------------------------------------------
  * CommentItem
  * ----------------------------------------------------------------------------------------------*/
@@ -417,11 +427,12 @@ export interface CommentItemProps {
   now?: number;
   /**
    * How the header time reads: `relative` ("2h ago"); `clock` ("4:12 PM") under a day divider that
-   * already names its day, so the day isn't said twice (like `ActivityEvent`); or `ladder` ("2h",
-   * "Yesterday", "Tue") for a later day's reply under that divider.
+   * already names its day, so the day isn't said twice (like `ActivityEvent`); or, for a later
+   * day's reply under that divider, `ladder` ("Yesterday, 4:12 PM", "Tue, 4:12 PM") and `today`
+   * ("Today, 4:12 PM", never a bare clock that reads as the divider's day).
    * @default "relative"
    */
-  time?: "relative" | "clock" | "ladder";
+  time?: CommentTime;
   /**
    * Under the body — the comment's files, e.g. an `AttachmentGroup layout="list"`.
    * @default undefined
@@ -1157,7 +1168,7 @@ export function CommentItem({
               ) : (
                 <RelativeTime
                   date={comment.createdAt}
-                  mode={time === "ladder" ? "auto" : "ago"}
+                  {...TIME_MODES[time]}
                   now={now}
                 />
               )}
@@ -1496,7 +1507,11 @@ export function CommentItem({
             </div>
           ) : null}
           {!comment.deleted && !editing && attachments ? (
-            <div data-slot="comment-attachments" className="min-w-0">
+            // An attachment that draws nothing takes no gap.
+            <div
+              data-slot="comment-attachments"
+              className="min-w-0 empty:hidden"
+            >
               {attachments}
             </div>
           ) : null}
@@ -1507,7 +1522,7 @@ export function CommentItem({
             <div
               data-slot="comment-foot"
               // The replies line's padding hangs out on the avatar edge, on its own line or 14 after the pills.
-              className="flex min-h-7 min-w-0 flex-wrap items-center gap-1.5 *:data-[slot=reactions]:not-last:me-2"
+              className="flex min-h-5 min-w-0 flex-wrap items-center gap-1.5 *:data-[slot=reactions]:not-last:me-2"
             >
               {!editing && !comment.deleted && reactions.length > 0 ? (
                 // No add disc after the pills: React is in the row's bar (the ⋯ on touch).
@@ -2937,7 +2952,7 @@ function RepliesToggle({
 
 /**
  * The line a thread's replies fold to: up to three faces, "2 replies" in the link ink and "Last
- * reply Tue" ("Last reply 2:30 PM" under a day label). While they are open the same button reads
+ * reply Tue, 2:30 PM" ("Last reply 2:30 PM" under a day label). While they are open the same button reads
  * "Hide replies", so focus stays on it both ways; an Activity row's (`inline`) sits beside its
  * reactions and reads "⌃ Hide replies" in the link ink, the replies opening under it. 28px (36 on a
  * coarse pointer, with a 44px tap area).
@@ -2956,7 +2971,7 @@ function RepliesFold({
   count: number;
   now?: number;
   /** How the last reply's time reads, as that reply's own header says it. */
-  time: "relative" | "clock" | "ladder";
+  time: CommentTime;
   open: boolean;
   onToggle: () => void;
   /** An Activity row's, in its foot beside the reactions. */
@@ -2982,22 +2997,24 @@ function RepliesFold({
       disabled={disabled}
       className={cn(
         inline
-          ? // First in its foot, its faces stand at the avatar's edge; after the reactions, 6px on.
-            "h-7 max-w-full min-w-0 justify-start gap-2 px-2 text-small font-normal -ms-2 pointer-coarse:h-9 pointer-coarse:after:-inset-1.25"
+          ? // First in its foot, its faces (inside a border and a 2px ring) stand at the avatar's edge.
+            // Its height hangs over the 20px line its words take in the foot.
+            "-my-1 h-7 max-w-full min-w-0 justify-start gap-2 px-2 text-small font-normal -ms-2.75 pointer-coarse:-my-2 pointer-coarse:h-9 pointer-coarse:after:-inset-1.25"
           : cn(
               REPLIES_FOLD,
               "-ms-1.5 max-w-full min-w-0 justify-start gap-2 px-1.5 text-small font-normal pointer-coarse:after:-inset-1.25",
             ),
         // A fold is open at rest: no fill, and it stays quiet.
         inline
-          ? "aria-expanded:gap-1.5 aria-expanded:bg-transparent aria-expanded:font-medium aria-expanded:text-link aria-expanded:hover:text-link-hover"
+          ? "aria-expanded:-ms-2.25 aria-expanded:gap-1.5 aria-expanded:bg-transparent aria-expanded:font-medium aria-expanded:text-link aria-expanded:hover:text-link-hover"
           : "aria-expanded:bg-transparent aria-expanded:not-hover:text-muted-foreground",
       )}
     >
       {open ? (
         inline ? (
           <>
-            <ChevronUp aria-hidden className="size-3.5" />
+            {/* In the words' own ink, not a button icon's. */}
+            <ChevronUp aria-hidden data-icon-tone="" className="size-3.5" />
             Hide replies
           </>
         ) : (
@@ -3031,7 +3048,7 @@ function RepliesFold({
               ) : (
                 <RelativeTime
                   date={last.createdAt}
-                  mode={time === "ladder" ? "auto" : "ago"}
+                  {...TIME_MODES[time]}
                   now={now}
                   title={false}
                   focusable={false}
@@ -3166,6 +3183,11 @@ export interface CommentThreadProps {
    * link to one; also without `repliesOpen`. @default undefined
    */
   onRepliesOpenChange?: (open: boolean) => void;
+  /**
+   * Called as something opens under the first comment (its replies, or the box for one) or closes:
+   * what follows then isn't the same run of words (`continued`). @default undefined
+   */
+  onFootChange?: (open: boolean) => void;
   /** Quiet words at the end of the first comment's header, an update's health (`CommentItem`'s `meta`). @default undefined */
   meta?: React.ReactNode;
   /**
@@ -3278,10 +3300,11 @@ export interface CommentThreadProps {
   /**
    * How the first comment's time reads: `clock` under a day divider that already names its day
    * (see `CommentItem`'s `time`). Replies from that same day read their clock too; replies from a
-   * later day read the ladder ("Tue").
+   * later day read the ladder ("Tue, 4:12 PM"). `ladder`: every comment does, for a thread under no
+   * day divider of its own.
    * @default "relative"
    */
-  time?: "relative" | "clock";
+  time?: "relative" | "clock" | "ladder";
   /**
    * A plain thread's first comment follows one by the same person within five minutes
    * (`continuesThread`): it shows only its words, 6px under the one above. @default false
@@ -3332,6 +3355,7 @@ export function CommentThread({
   foldReplies = false,
   repliesOpen: repliesOpenProp,
   onRepliesOpenChange,
+  onFootChange,
   meta,
   renderMeta,
   onExpand,
@@ -3413,17 +3437,20 @@ export function CommentThread({
   const replyHandle = React.useRef<ComposerHandle>(null);
   const { resolved, orphaned, quote, root } = thread;
   // Under a day divider (`time="clock"`), a reply posted the same day as the first comment reads
-  // its clock time too; one from a later day reads the ladder ("Tue"), since the divider doesn't name it.
+  // its clock time too; one from a later day names its day, since the divider doesn't.
   const dayClock = useDayClock(now);
   const timeOf = (comment: CommentData, isRoot: boolean) =>
     time !== "clock"
-      ? "relative"
+      ? time
       : isRoot ||
           (dayClock !== null &&
             dayKey(comment.createdAt, dayClock.now, dayClock.timeZone) ===
               dayKey(root.createdAt, dayClock.now, dayClock.timeZone))
         ? "clock"
-        : "ladder";
+        : dayClock !== null &&
+            dayKey(comment.createdAt, dayClock.now, dayClock.timeZone) === 0
+          ? "today"
+          : "ladder";
   // A resolved thread that folds starts folded; a reopened one shows in full.
   const foldable = foldResolved && !!resolved;
   const [unfolded, setUnfolded] = React.useState(false);
@@ -3538,6 +3565,12 @@ export function CommentThread({
       : compact
         ? replyOpen
         : !repliesFolded);
+  const footOpen =
+    showReplyRow || (hasReplies && !repliesFolded && !collapsed && !folded);
+  const tellFoot = React.useEffectEvent((open: boolean) =>
+    onFootChange?.(open),
+  );
+  React.useEffect(() => tellFoot(footOpen), [footOpen]);
   // Hide replies can't fold what is in use: a reply edited, answered, being written or failed.
   const hideHeld =
     holds > 0 ||
@@ -4684,6 +4717,7 @@ export interface CommentStreamProps extends Omit<
   | "foldReplies"
   | "repliesOpen"
   | "onRepliesOpenChange"
+  | "onFootChange"
   | "working"
   | "time"
   | "className"

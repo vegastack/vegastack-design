@@ -1,4 +1,4 @@
-// @vegastack composer@0.249.0 sha256-+bWRswrZ0yCjseHXKOnu1GZYg7JNSB3L5t4Cf5mmjfk=
+// @vegastack composer@0.249.0 sha256-3ENg2YYkZ9I9NCV6/o54DKWehNv4stgLMh/rj7gDYEM=
 
 "use client";
 
@@ -2619,6 +2619,11 @@ export interface ComposerAddButtonProps extends Omit<
    * button: give it `onClick` to open the host's file picker. @default undefined
    */
   menu?: React.ReactNode;
+  /**
+   * Where `menu` opens: over the card, or under it for a box at the top of its page, where the menu
+   * would cover what stands above. @default "top"
+   */
+  side?: "top" | "bottom";
   /** Whether the resting line keeps it. `hide`: it shows once the card opens. @default "keep" */
   rest?: "keep" | "hide";
   /** The button's name. @default labels.add ?? "Add" */
@@ -2626,7 +2631,8 @@ export interface ComposerAddButtonProps extends Omit<
 }
 
 /**
- * `ComposerAddButton` — + in the actions row: opens `menu` over the card, or calls `onClick`.
+ * `ComposerAddButton` — + in the actions row: opens `menu` over the card (`side`: or under it), or
+ * calls `onClick`.
  *
  * @example
  * <ComposerAddButton
@@ -2641,6 +2647,7 @@ export interface ComposerAddButtonProps extends Omit<
  */
 export function ComposerAddButton({
   menu,
+  side = "top",
   rest = "keep",
   "aria-label": ariaLabel,
   ...props
@@ -2648,7 +2655,7 @@ export function ComposerAddButton({
   const { labels } = useComposer("ComposerAddButton");
   const [open, setOpen] = React.useState(false);
   const trigger = React.useRef<HTMLButtonElement>(null);
-  const offset = useComposerMenuOffset(open, trigger);
+  const offset = useComposerMenuOffset(open, trigger, side);
   const label = ariaLabel ?? labels?.add ?? "Add";
   const keep = rest === "keep" ? "" : undefined;
   if (menu) {
@@ -2668,7 +2675,7 @@ export function ComposerAddButton({
           }
         />
         <DropdownMenuContent
-          side="top"
+          side={side}
           align="start"
           sideOffset={offset.side}
           alignOffset={offset.align}
