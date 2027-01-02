@@ -19,7 +19,7 @@ decides, as long as sidebar neighbours differ.
 | Deals, companies, contacts, leads       | quiet header                                                                             | `sketch-sales` empty                                              |
 | A record, Settings, Trash               | quiet header; a space or project may carry its `Cover`                                   | none                                                              |
 | An agent's first run, voice             | `HeroSurface variant="conic"`, moving                                                    | the agent's face                                                  |
-| Sign in, password, second step, connect | `SignedOutFrame`: one serif line with a passing light and a stroke; faint aurora in dark | none                                                              |
+| Sign in, password, second step, connect | `SignedOutFrame`: one serif line with a passing light and a hairline; the plain ground   | none                                                              |
 | Page missing, no access, error, offline | none                                                                                     | `sketch-lost`, `sketch-closed`, `sketch-broken`, `sketch-offline` |
 | Invite email, morning brief email       | none                                                                                     | `sketch-invite`, `sketch-morning`                                 |
 

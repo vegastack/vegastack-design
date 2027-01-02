@@ -20,10 +20,11 @@ import { VegaStackMark } from "@/components/ui/vegastack-mark";
 `SignedOutFrame` is the one frame of the pages outside the app: signing in, a new password, two-factor
 setup, connecting an app, a link that stopped, an unsubscribe. The product's wordmark stands at the
 top. Its `line` (`SignedOutLine`) says in one large serif sentence what the page is for, with a band
-of light passing through its words and one thin stroke of the hero colours under it. The page's panel
-stands on its own: beside the line on a wide screen, under it on a phone, so the form sits in thumb
-reach. In dark the page lies on a very faint aurora; the fields stay solid and their empty edge reads
-at 3:1, and a focused field takes the soft focus tint.
+of light passing through its words and one thin hairline of the hero colours under it. The page's
+panel stands on its own: beside the line on a wide screen, under it on a phone, so the form sits in
+thumb reach. The page is the app's own ground in both themes, white and near-black, with no wash or
+glow over it; the fields stay solid and their empty edge reads at 3:1, and a focused field takes the
+soft focus tint.
 
 `SignedOutPanel` is what the page asks for: a title, one line and the form. No card: the frame is the
 surface. Every part keeps its room when it is empty, so a title stays at one height from the skeleton
@@ -96,16 +97,11 @@ export function SignedOutFrame({
       data-slot="signed-out-frame"
       data-layout="line"
       className={cn(
-        "group/frame @container/frame relative isolate min-h-svh w-full bg-background text-foreground",
+        "group/frame @container/frame min-h-svh w-full bg-background text-foreground",
         className,
       )}
       {...props}
     >
-      {/* In dark, a very faint aurora under the whole page; light stays plain. Decoration. */}
-      <HeroSurface
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-1 hidden opacity-15 dark:block"
-      />
       {/* The grid inside the container: a container query never reads its own element. */}
       <div className="grid min-h-svh grid-cols-1 grid-rows-[auto_auto_1fr] ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] @5xl/frame:grid-cols-[minmax(0,1fr)_auto] @5xl/frame:grid-rows-[auto_1fr]">
         <header

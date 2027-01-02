@@ -1533,54 +1533,85 @@
 }
 
 /* ---------------------------------------------------------------------------
- * The light through a signed-out page's line. Three utilities, one moment:
+ * The light through a signed-out page's line. Two utilities, one moment:
  *
- *   motion-light-pass   the line's words: plain ink, and once every `light-pass-period` (9s) a band
- *                       of the three hero colours, each mixed 70% into the ink, crosses them in
- *                       `light-pass` (2.6s; 28.89% of the period), start to end. Large display text
- *                       only (`text-display-*`); the band's darkest and lightest points stay well
- *                       above 4.5:1 on the page in both themes.
- *   motion-glow-breathe the stroke's soft glow, .25 to .5 opacity and back over the same period.
+ *   motion-light-pass   the line's words: plain ink, and once every `light-pass-period` (9s) a soft
+ *                       band of the three hero colours glides across them in `light-pass` (3.4s;
+ *                       37.78% of the period), start to end, easing in and out. The element sets
+ *                       `--light-span`, the words' own width (their longest row; `SignedOutLine`
+ *                       measures it), so the band crosses the words and not the room beside them.
+ *                       The band lies over the ink at up to 70%: its edges fade along an ease, never a
+ *                       straight ramp, so no edge or stripe shows, and it is wholly off the words at
+ *                       both ends of its pass, so the loop has no seam. Large display text only
+ *                       (`text-display-*`); its darkest and lightest points stay well above 4.5:1 on
+ *                       the page in both themes.
  *   motion-fill         a thin progress line that fills to 90% and waits there, while a page opens.
  *
- * Paint only (`background-position`, `opacity`) except the fill's `inline-size`, on one 2px line.
+ * Paint only (`background-position`) except the fill's `inline-size`, on one 2px line.
  * `data-paused` on the element or an ancestor holds them (a hidden tab). Reduced motion, forced
- * colours and print show the plain ink, a still glow and the fill at its end.
+ * colours and print show the plain ink and the fill at its end.
  * ------------------------------------------------------------------------- */
+
+/* The band's image is three words wide with the band in its middle third: from two widths before
+ * the words to its own start, the band goes from wholly before them to wholly after. */
 @keyframes vs-light-pass {
   from {
-    background-position: 100% 0;
+    background-position: left calc(var(--light-span) * -2) top 0;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.7, 1);
   }
-  28.89%,
+  37.78%,
   to {
-    background-position: 0 0;
+    background-position: left 0 top 0;
+  }
+}
+
+/* Right to left: the same pass from the other edge. */
+@keyframes vs-light-pass-rtl {
+  from {
+    background-position: right calc(var(--light-span) * -2) top 0;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.7, 1);
+  }
+  37.78%,
+  to {
+    background-position: right 0 top 0;
   }
 }
 
 @utility motion-light-pass {
-  --_ink: currentColor;
+  --_a: var(--color-hero-a);
+  --_b: var(--color-hero-b);
+  --_c: var(--color-hero-c);
+  --_ab: color-mix(in oklab, var(--_a), var(--_b));
+  --_bc: color-mix(in oklab, var(--_b), var(--_c));
+  /* The ink is the ground, so a word the band isn't on is always its plain colour. */
+  background-color: currentColor;
+  /* The band's strength across it follows smoothstep (0, .16, .5, .84, 1 of 70%). */
   background-image: linear-gradient(
-    100deg,
-    var(--_ink) 38.7%,
-    color-mix(in oklch, var(--color-hero-a) 70%, var(--_ink)) 46%,
-    color-mix(in oklch, var(--color-hero-b) 70%, var(--_ink)) 50%,
-    color-mix(in oklch, var(--color-hero-c) 70%, var(--_ink)) 54%,
-    var(--_ink) 61.3%
+    100deg in oklab,
+    transparent 35%,
+    color-mix(in oklab, var(--_a) 11%, transparent) 38.75%,
+    color-mix(in oklab, var(--_a) 35%, transparent) 42.5%,
+    color-mix(in oklab, var(--_ab) 59%, transparent) 46.25%,
+    color-mix(in oklab, var(--_b) 70%, transparent) 50%,
+    color-mix(in oklab, var(--_bc) 59%, transparent) 53.75%,
+    color-mix(in oklab, var(--_c) 35%, transparent) 57.5%,
+    color-mix(in oklab, var(--_c) 11%, transparent) 61.25%,
+    transparent 65%
   );
   background-repeat: no-repeat;
-  background-size: 300% 100%;
-  background-position: 0 0;
+  background-size: calc(var(--light-span) * 3) 100%;
+  background-position: left 0 top 0;
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   /* The band reaches below the baseline: descenders keep their colour. */
   padding-block-end: 0.2em;
   margin-block-end: -0.2em;
-  /* An even pace: the band stays on the words for most of its pass. */
   animation: vs-light-pass var(--light-pass-period) linear infinite;
 
   &:where([dir="rtl"], [dir="rtl"] *) {
-    animation-direction: reverse;
+    background-position: right 0 top 0;
+    animation-name: vs-light-pass-rtl;
   }
   &:where([data-paused], [data-paused] *) {
     animation-play-state: paused;
@@ -1589,30 +1620,8 @@
   @media (prefers-reduced-motion: reduce), (forced-colors: active), print {
     animation: none;
     background-image: none;
+    background-color: transparent;
     -webkit-text-fill-color: currentColor;
-  }
-}
-
-@keyframes vs-glow-breathe {
-  from,
-  to {
-    opacity: 0.25;
-  }
-  50% {
-    opacity: 0.5;
-  }
-}
-
-@utility motion-glow-breathe {
-  opacity: 0.35;
-  animation: vs-glow-breathe var(--light-pass-period) ease-in-out infinite;
-
-  &:where([data-paused], [data-paused] *) {
-    animation-play-state: paused;
-  }
-
-  @media (prefers-reduced-motion: reduce), (forced-colors: active), print {
-    animation: none;
   }
 }
 
@@ -1663,7 +1672,7 @@
     --input-hover: var(--muted-foreground);
     @variant dark {
       --border: oklch(from var(--foreground) l c h / 0.44);
-      /* Solid: the dark page's aurora never shows through a field. */
+      /* Solid, a step off the page: the field reads as a field on the near-black ground. */
       &:not(input:read-only) {
         background-color: color-mix(
           in oklab,
