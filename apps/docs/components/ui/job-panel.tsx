@@ -1,4 +1,4 @@
-// @vegastack job-panel@0.235.0 sha256-VlHIxMdB62MitOvmUTVlFcYRCNSzIgRBvc+iUOLsBY4=
+// @vegastack job-panel@0.249.0 sha256-hG6+1fN6bUT9xGwJ8opLoMpVCqmg2yVCpMClM/0P73I=
 
 "use client";
 

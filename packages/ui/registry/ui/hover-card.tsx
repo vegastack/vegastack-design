@@ -1,4 +1,4 @@
-// @vegastack hover-card@0.235.0 sha256-PvCLb0LZEgi0UveuG8E92jcc1+jgAC5oRd8lkC7TaVg=
+// @vegastack hover-card@0.249.0 sha256-kx8J0q662A3uwdJZ/FvYArJRLzjouLbbMY3yZXK9IeI=
 
 "use client";
 

@@ -1,4 +1,4 @@
-// @vegastack signed-out-frame@0.235.0 sha256-W6cewlT8FH3ZGHRo+KpZs1hRLztocqpupPtxHCcluMQ=
+// @vegastack signed-out-frame@0.249.0 sha256-NIWyBwgquIO16+5MC4liawXMOkQLMgKJZ3aKJFQOrLQ=
 
 "use client";
 
@@ -31,10 +31,50 @@ const TEXT =
 const STROKE = "bg-linear-to-r from-hero-a via-hero-b to-hero-c";
 
 /**
- * `SignedOutLine` — a signed-out page's one line in the display serif, a band of light passing
- * through its words every few seconds, and one thin stroke of the hero colours under it. Its
- * `status` is the moment after sign-in. Decoration: the panel's title says the same to a screen
- * reader. The light rests while the tab is hidden and under reduced motion.
+ * The words' own width, their longest row, for the light: balanced rows leave room beside them, and
+ * a band sized to the box would spend part of its pass on nothing. Until it is known (the server's
+ * page, before hydration) the words stand plain, so the band always starts from its beginning.
+ */
+function useWordsWidth(key: string | undefined) {
+  const words = React.useRef<HTMLParagraphElement | null>(null);
+  const [width, setWidth] = React.useState<number>();
+  const measure = React.useCallback(() => {
+    const element = words.current;
+    if (element == null) return;
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const next = Math.ceil(range.getBoundingClientRect().width);
+    if (next > 0) setWidth(next);
+  }, []);
+  // After every render: other words can keep the box's size (a node line, one row to one row). The
+  // same width changes nothing.
+  React.useLayoutEffect(measure);
+  React.useLayoutEffect(() => {
+    const element = words.current;
+    if (element == null) return;
+    let live = true;
+    const observer = new ResizeObserver(() => {
+      if (live) measure();
+    });
+    observer.observe(element);
+    // The serif may arrive after the first measure, at another width.
+    void document.fonts?.ready.then(() => {
+      if (live) measure();
+    });
+    return () => {
+      live = false;
+      observer.disconnect();
+    };
+  }, [key, measure]);
+  return [words, width] as const;
+}
+
+/**
+ * `SignedOutLine` — a signed-out page's one line in the display serif, a soft band of light
+ * gliding through its words every few seconds, and one thin hairline of the hero colours under it.
+ * Its `status` is the moment after sign-in. Decoration: the panel's title says the same to a
+ * screen reader. The light rests while the tab is hidden, and under reduced motion the words stand
+ * plain.
  *
  * @example
  * <SignedOutFrame line={<SignedOutLine line="Where people and their agents work." />}>…</SignedOutFrame>
@@ -65,6 +105,7 @@ export function SignedOutLine({
   // The line it replaces fades where it stood while the new one comes in.
   const key = typeof line === "string" ? line : undefined;
   const [shown, setShown] = React.useState({ key, line });
+  const [words, wordsWidth] = useWordsWidth(key);
   const [leaving, setLeaving] = React.useState<{
     key: string | undefined;
     line: React.ReactNode;
@@ -98,23 +139,32 @@ export function SignedOutLine({
             elements: each animation needs its own, or one `animation` would replace the other.
             The greeting stands plain. */}
         <div key={key} className="col-start-1 row-start-1 motion-enter-up">
-          <p className={cn(TEXT, !arrived && "motion-light-pass")}>{line}</p>
+          <p
+            ref={words}
+            className={cn(
+              TEXT,
+              !arrived && wordsWidth != null && "motion-light-pass",
+            )}
+            style={
+              wordsWidth == null
+                ? undefined
+                : ({
+                    "--light-span": `${wordsWidth}px`,
+                  } as React.CSSProperties)
+            }
+          >
+            {line}
+          </p>
         </div>
       </div>
+      {/* A hairline, nothing under it. */}
       <div
         className={cn(
-          "relative mt-5.5 h-0.5 w-30 rounded-full transition-[width] duration-draw ease-emphasized @5xl/frame:mt-9 @5xl/frame:w-50",
+          "mt-5.5 h-0.5 w-30 rounded-full transition-[width] duration-draw ease-emphasized @5xl/frame:mt-9 @5xl/frame:w-50",
           STROKE,
           arrived && "w-full @5xl/frame:w-140",
         )}
-      >
-        <div
-          className={cn(
-            "absolute inset-x-0 -inset-y-1.5 rounded-full blur-md motion-glow-breathe",
-            STROKE,
-          )}
-        />
-      </div>
+      />
       {arrived ? (
         <div className="mt-6 flex motion-enter-up flex-col gap-4">
           <p className="text-base text-muted-foreground">{status}</p>

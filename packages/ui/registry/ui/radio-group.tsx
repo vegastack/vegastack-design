@@ -1,4 +1,4 @@
-// @vegastack radio-group@0.235.0 sha256-U+SrGHADYZuDE/hnYaAuQKLIVR5oon4nYCtGIcmbayw=
+// @vegastack radio-group@0.249.0 sha256-IKhJNNX2Kz7n4WvDnsjRyjEt+vohMJ8vnvOvbkW7Sso=
 
 "use client";
 

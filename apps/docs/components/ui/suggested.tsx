@@ -1,4 +1,4 @@
-// @vegastack suggested@0.235.0 sha256-uOwwK6oGBCAEBUO/u4fWn1zKJ4TXZSdGBdCszbanS8k=
+// @vegastack suggested@0.249.0 sha256-xIm99G0PSqgBeR/sT9J0GoVHFhGsHDEbOFLPaWqunWk=
 
 "use client";
 

@@ -1,4 +1,4 @@
-// @vegastack slider@0.235.0 sha256-lf9B7i0qMPiMf81HHniyDvou7BKVTijtmu5RUGfD2X4=
+// @vegastack slider@0.249.0 sha256-ueF9kv7YoMbuJtXvwdP7uYuScVLqUP6HJSXO5qRencc=
 
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { Slider as SliderPrimitive } from "@base-ui/react/slider";
