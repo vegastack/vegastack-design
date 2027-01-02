@@ -76,7 +76,7 @@ const feedRef = useActivityFeedKeyboard();
             icon={<ActivityKindIcon kind={item.kind} />}
             date={item.at}
           >
-            changed status to <ActivityValue>{item.to}</ActivityValue>
+            changed the status to <ActivityValue>{item.to}</ActivityValue>
           </ActivityEvent>
         </ActivityFeedItem>
       ) : (
@@ -221,7 +221,7 @@ const runs = groupActivityRuns(items, {
 Pass `loadMore={{ hasMore, onLoadMore, loading, error }}` and a `paginationKey` containing
 the filter, list generation and next cursor to `ActivityFeed`. The history edge loads automatically when it enters view: above the list
 oldest first, below it newest first. Loading older items preserves the current visible change in both orders, including when you scroll during the request or the page joins an existing group.
-While a page loads, skeleton event rows hold its place. Set `loadMore.error` after a failed read; automatic retries stop and a "Try loading earlier again" button appears.
+At rest the edge reads "Show earlier" (`moreLabel`). While a page loads, skeleton event rows hold its place. Set `loadMore.error` after a failed read; automatic retries stop and a "Try loading earlier again" button appears.
 `loadingMoreLabel` and `retryMoreLabel` override the pagination copy. Keep an unread divider within the same timeline rather than paginating unread items separately.
 
 ### Agents and the system

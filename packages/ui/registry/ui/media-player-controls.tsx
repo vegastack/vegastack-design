@@ -1307,6 +1307,9 @@ interface PinShape {
   text: string;
 }
 
+/** The playhead is at a pin's moment within this long: its button opens the pin. */
+const SAME_MOMENT_S = 1;
+
 function pinShape(markers: readonly MediaMarker[]): PinShape {
   const comments = markers.filter((marker) => marker.emoji == null);
   if (comments.length > 0) {
@@ -1986,8 +1989,16 @@ function MediaMarkerPins({
   React.useImperativeHandle(handleRef, () => ({
     openCovered: () => {
       if (commentAt == null) return false;
+      // Only the moment the playhead is at: a pin close by on a narrow rail can be many seconds off,
+      // and there the button says "Comment at", so it does.
       const covered = pins
-        .filter((pin) => pin.underButton)
+        .filter(
+          (pin) =>
+            pin.underButton &&
+            pin.items.some(
+              (item) => Math.abs(item.at - commentAt) < SAME_MOMENT_S,
+            ),
+        )
         .sort(
           (a, b) => Math.abs(a.at - commentAt) - Math.abs(b.at - commentAt),
         )[0];

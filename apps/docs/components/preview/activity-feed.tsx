@@ -206,7 +206,7 @@ const ENTRIES: Entry[] = [
         date={NOW - 2 * HOUR}
         now={NOW}
       >
-        changed status from <ActivityValue>Todo</ActivityValue> to{" "}
+        changed the status from <ActivityValue>Todo</ActivityValue> to{" "}
         <ActivityValue>In progress</ActivityValue>
       </ActivityEvent>
     ),
@@ -686,7 +686,7 @@ export function activityFeedValues(): ReactNode {
               date={NOW - 30 * MIN}
               now={NOW}
             >
-              changed status to <ActivityValue>{label}</ActivityValue>
+              changed the status to <ActivityValue>{label}</ActivityValue>
             </ActivityEvent>
           </ActivityFeedItem>
         ))}
@@ -786,7 +786,7 @@ function statusStep(
     change: { field: "status", verb: "moved it", from, to },
     children: (
       <>
-        changed status from <ActivityValue>{from}</ActivityValue> to{" "}
+        changed the status from <ActivityValue>{from}</ActivityValue> to{" "}
         <ActivityValue>{to}</ActivityValue>
       </>
     ),
@@ -901,7 +901,7 @@ export function activityFeedActors(): ReactNode {
             date={NOW - 45 * MIN}
             now={NOW}
           >
-            changed status to <ActivityValue>In review</ActivityValue>
+            changed the status to <ActivityValue>In review</ActivityValue>
           </ActivityEvent>
         </ActivityFeedItem>
         <ActivityFeedItem>
