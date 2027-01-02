@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.235.0 sha256-xbgPTNfWlPfq3zED6/z2bzLuocUuIzdp92vRTXHn1Ps=
+// @vegastack field-cell@0.235.0 sha256-B883RwIvdht8l7PqaPKfbHK2GXlV7ZdqDbMIdUJC8D8=
 
 "use client";
 
@@ -678,7 +678,8 @@ function localeOf(
   numbers: NumberFormat | undefined,
 ): string | undefined {
   const { currency } = config;
-  if (!isAmount(type, config) || !currency) return numbers && numberLocale(numbers);
+  if (!isAmount(type, config) || !currency)
+    return numbers && numberLocale(numbers);
   if (numbers) return amountLocale(currency, numbers);
   return currency.toUpperCase() === "INR"
     ? amountLocale(currency, { style: null, language: null })
