@@ -1,4 +1,4 @@
-// @vegastack draft-block@0.249.0 sha256-Zx1jxxsYkj2p39oWw9yfTSx+EotrB8sjTeE2eYJBoco=
+// @vegastack draft-block@0.252.0 sha256-mRMRSHfyIFJ81uPG6HevoKBG8nlyR9vHf3/AhAMFhPA=
 
 "use client";
 

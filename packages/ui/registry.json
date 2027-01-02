@@ -866,7 +866,7 @@
       "meta": {
         "whenToUse": "Naming a connected app by its logo — a connections list, a tool step, a permission line, an automation row — beside the app's name.",
         "whenNotToUse": "A model provider or tool named by brand (BrandLogo); a cited web page's icon (SiteIcon); a person (Avatar).",
-        "version": "0.249.0"
+        "version": "0.252.0"
       }
     },
     {
@@ -15510,7 +15510,7 @@
       "meta": {
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Drawer, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
-        "version": "0.249.0"
+        "version": "0.252.0"
       }
     },
     {
@@ -19020,7 +19020,7 @@
       "meta": {
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (RequestCard) or a composer for the person's own message (Composer).",
-        "version": "0.249.0"
+        "version": "0.252.0"
       }
     },
     {
@@ -24329,7 +24329,7 @@
       "meta": {
         "whenToUse": "A company, a provider or a connected app named by its logo: lists, pickers, settings rows, record headers.",
         "whenNotToUse": "A person (PersonAvatar), a space or team (PlaceIcon), a file (FileTile).",
-        "version": "0.249.0"
+        "version": "0.252.0"
       }
     },
     {
