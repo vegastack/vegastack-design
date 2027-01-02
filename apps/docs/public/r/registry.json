@@ -23060,7 +23060,7 @@
         "whenToUse": "An agent's question in a thread (mode=\"thread\") or a form of questions with several answers, own words and a note (mode=\"form\").",
         "whenNotToUse": "A permission ask (RequestCard) or a draft's gap (Placeholder in DraftBlock).",
         "version": "0.235.0",
-        "integrity": "sha256-bdfHXuL+q1oHMuMSQCRpI5r9zgkgoE1vzOW5GSNwrBA="
+        "integrity": "sha256-O4Yrg9oRsZGU/dSMHjuhpYzQRd0bKZEkg3rLUnZuM6Q="
       }
     },
     {

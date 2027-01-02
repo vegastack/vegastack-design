@@ -1,4 +1,4 @@
-// @vegastack question-card@0.235.0 sha256-bdfHXuL+q1oHMuMSQCRpI5r9zgkgoE1vzOW5GSNwrBA=
+// @vegastack question-card@0.235.0 sha256-O4Yrg9oRsZGU/dSMHjuhpYzQRd0bKZEkg3rLUnZuM6Q=
 
 "use client";
 
@@ -237,17 +237,18 @@ function readKept(name: string): Kept | null {
     return {
       page: Math.max(0, Math.trunc(Number(kept.page)) || 0),
       drafts: Object.fromEntries(
-        drafts.map(([key, draft]) => [
-          key,
-          {
-            ...emptyDraft(),
-            ...draft,
-            // Kept by an earlier version: own words that were typed, then put aside.
-            ...((draft as { otherOn?: boolean }).otherOn === false && {
-              other: "",
-            }),
-          },
-        ]),
+        drafts.map(([key, kept]) => {
+          // An earlier version kept own words that were typed, then put aside.
+          const { otherOn, ...draft } = kept as Draft & { otherOn?: boolean };
+          return [
+            key,
+            {
+              ...emptyDraft(),
+              ...draft,
+              ...(otherOn === false && { other: "" }),
+            },
+          ];
+        }),
       ),
     };
   } catch {
@@ -686,6 +687,7 @@ function Stepper(props: QuestionCardProps) {
     question.options.find((o) => draft.picked.includes(o.key)) ??
     question.options[0];
   const error = failure ?? hostError;
+  const failed = failure !== null || !!hostError;
   const sending = hostPending || status === "sending";
   const hint = last ? fallback : null;
 
@@ -996,7 +998,7 @@ function Stepper(props: QuestionCardProps) {
           ) : (
             <span className="flex-1" />
           )}
-          {skippable && (!confirms || (error && !sending)) ? (
+          {skippable && (!confirms || (failed && !sending)) ? (
             <Button
               variant="ghost"
               size="sm"
