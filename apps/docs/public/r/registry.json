@@ -22699,7 +22699,7 @@
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ThreadBlockRow); a fold of work (ThreadBlockGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
         "version": "0.235.0",
-        "integrity": "sha256-cJWVcvLfmIGYj5kCMbfzPHRBlWKFE1IbMIJocyhm8dM="
+        "integrity": "sha256-iAQxNMdctfs1/S2XQfudBV3ahmdBNes4keVpikP4yTw="
       }
     },
     {
@@ -23047,8 +23047,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/question-option-row",
-        "@vegastack/textarea",
-        "@vegastack/thread-block"
+        "@vegastack/textarea"
       ],
       "files": [
         {
@@ -23061,7 +23060,7 @@
         "whenToUse": "An agent's question in a thread (mode=\"thread\") or a form of questions with several answers, own words and a note (mode=\"form\").",
         "whenNotToUse": "A permission ask (RequestCard) or a draft's gap (Placeholder in DraftBlock).",
         "version": "0.235.0",
-        "integrity": "sha256-KXMPrNIRskL+gMRRBkKJyqpxNAEp/pxd1lay02fz5WI="
+        "integrity": "sha256-t+zPa7bsOY0XpgaWrjonc9YgHbEhbm+syPhC66A6PQY="
       }
     },
     {

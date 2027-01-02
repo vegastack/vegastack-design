@@ -395,7 +395,7 @@ export function threadLineRtl(): ReactNode {
   );
 }
 
-/** `variant="compact"` (DS-2.43): the threads a reply links to — the status glyph, the title, the status word and its reason, the time and Open; no buttons. */
+/** `variant="compact"`: one row under the message that started the thread; the open one is selected, one with news has its dot. */
 export function threadLineCompact(): ReactNode {
   return (
     <Wrapper className="flex-col items-stretch bg-background p-4 sm:p-6">
@@ -409,6 +409,7 @@ export function threadLineCompact(): ReactNode {
             kind: "needs-you",
             words: "Post the result in #sales-quotes?",
           }}
+          selected
         />
         <ThreadLine
           variant="compact"
@@ -424,6 +425,7 @@ export function threadLineCompact(): ReactNode {
           time="08:52"
           summary="No differences from v7"
           state={{ kind: "idle" }}
+          unread
         />
         <ThreadLine
           variant="compact"
