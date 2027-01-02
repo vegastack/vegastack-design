@@ -122,7 +122,7 @@ it("amounts in a written line are hidden, and nothing else in it", () => {
   expect(read("Room 12, level 4")).toBe("Room 12, level 4");
   // Whatever a formatter here writes is masked whole.
   for (const currency of ["INR", "USD", "EUR", "AUD", "CHF", "JPY"])
-    for (const style of ["indian", "international", "european"] as const)
+    for (const style of ["indian", "intl", "european"] as const)
       for (const value of [0, 12, 1200.5, 1234567.89, 45600000]) {
         const format = { currency, style, language: null };
         for (const amount of [
