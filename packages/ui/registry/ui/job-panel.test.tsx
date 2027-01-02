@@ -100,6 +100,15 @@ test("a job's start and end are read out, its progress is not, and a bar is neve
   expect(spoken()).toBe("Importing contacts");
   await screen.rerender(<Panel jobs={[done]} />);
   await expect.poll(spoken).toBe("452 contacts imported. 28 were already here");
+  // Tried again and over at once: its new end is read out, though it never ran in between.
+  const failed = { ...done, state: "failed" as const, title: "Import stopped" };
+  await screen.rerender(<Panel jobs={[{ ...failed, detail: undefined }]} />);
+  await expect.poll(spoken).toBe("Import stopped");
+  await screen.rerender(<Panel jobs={[done]} />);
+  await expect.poll(spoken).toBe("452 contacts imported. 28 were already here");
+  // And so is its start.
+  await screen.rerender(<Panel jobs={[running]} />);
+  await expect.poll(spoken).toBe("Importing contacts");
 });
 
 test("when a row goes, focus moves to the next one, then back to where it came from", async () => {
