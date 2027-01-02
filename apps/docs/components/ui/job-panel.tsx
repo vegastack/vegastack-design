@@ -1,4 +1,4 @@
-// @vegastack job-panel@0.235.0 sha256-jy+pMSjAAySwfZsy5EQ2jXiOQHrZobBqkRnwC9zWV5Q=
+// @vegastack job-panel@0.235.0 sha256-u1lrcpfJA2N0JwteVwlhtlhXmg367MwRv9m1/aNcvTE=
 
 "use client";
 
@@ -620,10 +620,15 @@ export function JobPanel({
   // where focus came from.
   const held = React.useRef(false);
   const at = React.useRef(0);
+  const noteRow = (target: Element) => {
+    const row = target.closest('[data-slot="job"]');
+    if (row) at.current = [...row.parentElement!.children].indexOf(row);
+  };
   React.useLayoutEffect(() => {
     if (!held.current) return;
     const active = document.activeElement;
-    if (active && active !== document.body) return;
+    // Still there, perhaps lower: a job that arrived on top moved it.
+    if (active && active !== document.body) return noteRow(active);
     const closes = root?.isConnected
       ? root.querySelectorAll<HTMLElement>('[data-slot="job-close"]')
       : [];
@@ -649,8 +654,7 @@ export function JobPanel({
         onPointerLeave={() => setHovered(false)}
         onFocus={(event) => {
           held.current = true;
-          const row = event.target.closest('[data-slot="job"]');
-          if (row) at.current = [...row.parentElement!.children].indexOf(row);
+          noteRow(event.target);
           setFocused(true);
           const from = event.relatedTarget as HTMLElement | null;
           if (from && !event.currentTarget.contains(from))

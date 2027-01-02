@@ -112,8 +112,15 @@ test("when a row goes, focus moves to the next one, then back to where it came f
     return (
       <>
         <button type="button">Before</button>
+        <button
+          type="button"
+          onClick={() => setJobs([{ ...running, id: "new" }, ...jobs])}
+        >
+          Start
+        </button>
         <JobPanel
           jobs={jobs}
+          maxJobs={4}
           onClose={(id) => setJobs(jobs.filter((job) => job.id !== id))}
         />
       </>
@@ -124,8 +131,17 @@ test("when a row goes, focus moves to the next one, then back to where it came f
   (before.element() as HTMLElement).focus();
   const closes = () =>
     document.querySelectorAll<HTMLElement>('[data-slot="job-close"]');
-  closes()[1]!.focus();
+  // A job that arrives on top moves the focused row down; the one after it is still next.
+  closes()[0]!.focus();
+  (
+    screen.getByRole("button", { name: "Start" }).element() as HTMLElement
+  ).click();
+  await expect.poll(() => closes().length).toBe(4);
   closes()[1]!.click();
+  await expect.poll(() => closes().length).toBe(3);
+  expect(document.activeElement).toBe(closes()[1]);
+  closes()[2]!.focus();
+  closes()[2]!.click();
   await expect.poll(() => closes().length).toBe(2);
   expect(document.activeElement).toBe(closes()[1]);
   closes()[1]!.click();
