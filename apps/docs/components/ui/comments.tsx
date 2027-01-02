@@ -1,4 +1,4 @@
-// @vegastack comments@0.246.0 sha256-Dvxt0+P7bdBPmXbVVAOCyxeXUL6S3moRu1HObmaW5Fc=
+// @vegastack comments@0.246.1 sha256-vI6h7PC8xJk0yijdRXDu3nVBuUWvrgQdbzDO+xq4Txw=
 
 "use client";
 
@@ -416,11 +416,12 @@ export interface CommentItemProps {
   /** Pin the relative time's clock (docs, tests). @default undefined */
   now?: number;
   /**
-   * How the header time reads: `relative` ("2h", "Yesterday") or `clock` ("4:12 PM") under a day
-   * divider that already names its day, so the day isn't said twice (like `ActivityEvent`).
+   * How the header time reads: `relative` ("2h ago"); `clock` ("4:12 PM") under a day divider that
+   * already names its day, so the day isn't said twice (like `ActivityEvent`); or `ladder` ("2h",
+   * "Yesterday", "Tue") for a later day's reply under that divider.
    * @default "relative"
    */
-  time?: "relative" | "clock";
+  time?: "relative" | "clock" | "ladder";
   /**
    * Under the body — the comment's files, e.g. an `AttachmentGroup layout="list"`.
    * @default undefined
@@ -1154,7 +1155,11 @@ export function CommentItem({
                   options={now !== undefined ? { now } : undefined}
                 />
               ) : (
-                <RelativeTime date={comment.createdAt} now={now} />
+                <RelativeTime
+                  date={comment.createdAt}
+                  mode={time === "ladder" ? "auto" : "ago"}
+                  now={now}
+                />
               )}
               {comment.editedAt && !comment.deleted && !notSent ? (
                 <Tooltip>
@@ -2951,7 +2956,7 @@ function RepliesFold({
   count: number;
   now?: number;
   /** How the last reply's time reads, as that reply's own header says it. */
-  time: "relative" | "clock";
+  time: "relative" | "clock" | "ladder";
   open: boolean;
   onToggle: () => void;
   /** An Activity row's, in its foot beside the reactions. */
@@ -3026,6 +3031,7 @@ function RepliesFold({
               ) : (
                 <RelativeTime
                   date={last.createdAt}
+                  mode={time === "ladder" ? "auto" : "ago"}
                   now={now}
                   title={false}
                   focusable={false}
@@ -3272,7 +3278,7 @@ export interface CommentThreadProps {
   /**
    * How the first comment's time reads: `clock` under a day divider that already names its day
    * (see `CommentItem`'s `time`). Replies from that same day read their clock too; replies from a
-   * later day stay relative.
+   * later day read the ladder ("Tue").
    * @default "relative"
    */
   time?: "relative" | "clock";
@@ -3407,16 +3413,17 @@ export function CommentThread({
   const replyHandle = React.useRef<ComposerHandle>(null);
   const { resolved, orphaned, quote, root } = thread;
   // Under a day divider (`time="clock"`), a reply posted the same day as the first comment reads
-  // its clock time too; one from a later day stays relative, since the divider doesn't name it.
+  // its clock time too; one from a later day reads the ladder ("Tue"), since the divider doesn't name it.
   const dayClock = useDayClock(now);
   const timeOf = (comment: CommentData, isRoot: boolean) =>
-    time === "clock" &&
-    (isRoot ||
-      (dayClock !== null &&
-        dayKey(comment.createdAt, dayClock.now, dayClock.timeZone) ===
-          dayKey(root.createdAt, dayClock.now, dayClock.timeZone)))
-      ? "clock"
-      : "relative";
+    time !== "clock"
+      ? "relative"
+      : isRoot ||
+          (dayClock !== null &&
+            dayKey(comment.createdAt, dayClock.now, dayClock.timeZone) ===
+              dayKey(root.createdAt, dayClock.now, dayClock.timeZone))
+        ? "clock"
+        : "ladder";
   // A resolved thread that folds starts folded; a reopened one shows in full.
   const foldable = foldResolved && !!resolved;
   const [unfolded, setUnfolded] = React.useState(false);
@@ -4002,6 +4009,7 @@ export function CommentThread({
                   <span aria-hidden>·</span>{" "}
                   <RelativeTime
                     date={resolved.at}
+                    mode={time === "clock" ? "auto" : "ago"}
                     now={now}
                     className="justify-start"
                   />

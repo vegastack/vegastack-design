@@ -485,7 +485,7 @@
       "meta": {
         "whenToUse": "A record page (a task, a meeting, a page, a company): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
-        "version": "0.236.1"
+        "version": "0.246.1"
       }
     },
     {
@@ -537,7 +537,7 @@
       "meta": {
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
-        "version": "0.246.0"
+        "version": "0.246.1"
       }
     },
     {
@@ -3163,7 +3163,7 @@
         }
       ],
       "meta": {
-        "version": "0.205.4",
+        "version": "0.247.0",
         "whenToUse": "Any number a chart, tile, table, tooltip or CSV shows from analytics: money, percentages, bytes, durations, date axes and changes.",
         "whenNotToUse": "Dates as instants (date-time's formatDate) or anything that would re-aggregate: format what the server sent."
       }
@@ -3191,7 +3191,7 @@
         }
       ],
       "meta": {
-        "version": "0.235.0",
+        "version": "0.247.0",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module."
       }
@@ -3414,7 +3414,7 @@
       "meta": {
         "whenToUse": "Any number or amount of the workspace's money shown to people.",
         "whenNotToUse": "AI usage in US dollars or a table column's own currency, which are not the workspace's money.",
-        "version": "0.205.4"
+        "version": "0.247.0"
       }
     },
     {
@@ -3830,7 +3830,7 @@
       "meta": {
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
-        "version": "0.235.0"
+        "version": "0.247.0"
       }
     },
     {
@@ -15611,7 +15611,10 @@
         "@vegastack/design@^0.64.0",
         "@vegastack/design-tokens@^0.64.0"
       ],
-      "registryDependencies": ["@vegastack/input-group"],
+      "registryDependencies": [
+        "@vegastack/input-group",
+        "@vegastack/number-format"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/number-field.tsx",
@@ -15622,7 +15625,7 @@
       "meta": {
         "whenToUse": "Any numeric value — quantities, limits, percentages, money (format={{ style: 'currency', currency }}) — where parsing, locale formatting, and stepping should be correct by construction.",
         "whenNotToUse": "Free-text that merely contains digits (phone numbers, postal codes, ids) — formatting/stepping semantics would fight the value; use Input.",
-        "version": "0.235.0"
+        "version": "0.247.0"
       }
     },
     {
@@ -15815,7 +15818,7 @@
       "meta": {
         "whenToUse": "Show who has access to or is in a place: the page bar's members slot, a space or record header, the Share button, a list row's Members cell (with count).",
         "whenNotToUse": "A picker of people (PeoplePicker) or a full member list (DataList).",
-        "version": "0.235.0"
+        "version": "0.246.1"
       }
     },
     {
@@ -16540,7 +16543,7 @@
       "meta": {
         "whenToUse": "Any date, time, duration, due label or day grouping shown in UI — pick the function per the Dates & times page's where-to-use table.",
         "whenNotToUse": "API/JSON output — keep ISO strings there.",
-        "version": "0.235.0"
+        "version": "0.247.0"
       }
     },
     {
@@ -19638,7 +19641,7 @@
       "meta": {
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
-        "version": "0.235.0"
+        "version": "0.246.1"
       }
     },
     {
@@ -22642,7 +22645,7 @@
       "meta": {
         "whenToUse": "Pinned under a page's header after an agent edited or created it, so people can see the change and undo it.",
         "whenNotToUse": "An agent asking before it acts (RequestCard), a transient result after the viewer's own action (Toast), or a page-wide notice (Alert).",
-        "version": "0.235.0"
+        "version": "0.246.1"
       }
     },
     {
@@ -22685,7 +22688,7 @@
       "meta": {
         "whenToUse": "A record (a task, a table row) with an agent on it: the rail card on its page, the section in its peek, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (RequestCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
-        "version": "0.235.0"
+        "version": "0.246.1"
       }
     },
     {
@@ -23484,7 +23487,7 @@
       "meta": {
         "whenToUse": "A company, contact, lead or deal's Overview: who has been in touch, how often and how strongly.",
         "whenNotToUse": "A dashboard's metrics (StatGroup), or a value against a limit (Meter).",
-        "version": "0.235.0"
+        "version": "0.246.1"
       }
     },
     {

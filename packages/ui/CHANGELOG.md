@@ -1,5 +1,27 @@
 # @vegastack/ui
 
+## 0.247.0
+
+### Minor Changes
+
+- [#1390](https://github.com/vegastack/vegastack-design/pull/1390) [`690ea83`](https://github.com/vegastack/vegastack-design/commit/690ea83e78864d10ea7a10eec4eba36c8b4cdb3f) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Hidden amounts: every amount as dots with one setting
+
+  - **TimeZoneProvider**: `numberFormat.hideAmounts` turns every amount below it into "••••", in `FieldCell`s, their inputs at rest, charts, `formatAmount`, `formatShortAmount` and `formatCurrency`. Counts and percentages stay, and a chart keeps its layout.
+  - **`maskAmounts`**, `HIDDEN_AMOUNT`: the same for a line that arrives already written.
+  - **NumberField**: `masked` shows dots until the field has focus.
+  - **FieldTypeIcon**: `slashed` strikes a currency's sign through, for the control that hides amounts.
+  - **FieldCell**: a calculated field takes a `currency` when its result is an amount, and reads and hides as one.
+
+## 0.246.1
+
+### Patch Changes
+
+- [#1388](https://github.com/vegastack/vegastack-design/pull/1388) [`60c85ad`](https://github.com/vegastack/vegastack-design/commit/60c85ad815bb898e75222e91107380e5467f51da) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Record Layout, Message parts, Comments: the web's side-panel icon is back, and messages say how long ago
+
+  - `RecordPanelToggle` shows the panel-right icon again. Panel-top-open is the phone app's icon, for its details sheet; the phone app is unchanged.
+  - `MessageTime`, a comment's time, "Last reply" and "Resolved by" read "3h ago" again, as their pages say. They had taken the list form ("3h", "Mon", "15 Dec") when `RelativeTime`'s default changed.
+  - So do the agent edit banner, the agent panel's one-line run, a contact's connections and who viewed a shared link. Lists, cards and table columns keep the list form.
+
 ## 0.246.0
 
 ### Minor Changes

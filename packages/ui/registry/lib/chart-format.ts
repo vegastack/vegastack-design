@@ -1,4 +1,4 @@
-// @vegastack chart-format@0.205.4 sha256-LIPlGyFvoI4ysj/jm7oVQK/xYY8ue7iGWtx1sPyfviE=
+// @vegastack chart-format@0.247.0 sha256-etpEL2hCxr5muoaNCCfTVfx6jRD9ryRzh0/0bCHUemE=
 
 import {
   DEFAULT_DATE_FORMAT,
@@ -9,6 +9,7 @@ import type { ChartBasis, ChartFormat } from "@/lib/chart-spec";
 import {
   amountLocale,
   formatShortAmount,
+  HIDDEN_AMOUNT,
   type NumberFormat,
 } from "@/lib/number-format";
 
@@ -44,6 +45,14 @@ export interface ChartFormatOptions {
 }
 
 const NO_CHOICE: NumberFormat = { style: null, language: null };
+
+/** The options with amounts as they are, for a width or a comparison a hidden amount can't decide. */
+export function withAmounts<T extends ChartFormatOptions>(options: T): T {
+  const { amountFormat } = options;
+  return amountFormat?.hideAmounts
+    ? { ...options, amountFormat: { ...amountFormat, hideAmounts: false } }
+    : options;
+}
 
 const MICRO = 1_000_000;
 
@@ -189,6 +198,7 @@ export function formatCurrency(
 ): string {
   if (!Number.isFinite(value)) return "";
   const amounts = options.amountFormat ?? NO_CHOICE;
+  if (amounts.hideAmounts) return HIDDEN_AMOUNT;
   const format = (digits?: Intl.NumberFormatOptions) =>
     new Intl.NumberFormat(options.locale ?? amountLocale(currency, amounts), {
       style: "currency",
@@ -389,25 +399,27 @@ export function chartChange(
   };
   if (diff === 0) return none;
   const direction = diff > 0 ? "up" : "down";
+  // Compared as they read when shown: hidden amounts all read the same.
+  const shown = withAmounts(options);
   // A percentage's change is in points, from the exact decimals written, rounded once; anything
   // else in the values' own unit.
-  const amount =
+  const said = (as: ChartFormatOptions) =>
     format === "percent"
       ? `${formatNumber(pointsBetween(current, previous))} pts`
-      : formatChartValue(Math.abs(diff), format, options);
+      : formatChartValue(Math.abs(diff), format, as);
   // Below the display precision is no change: the two figures read the same, or the amount reads
   // as a bound ("< $0.01") or as zero ("0", "0 B", "0 pts"). Never an arrow and a tone for it.
   if (
-    formatChartValue(current, format, options) ===
-      formatChartValue(previous, format, options) ||
-    /^(?:[<>]|0(?![.,\d]))/.test(amount)
+    formatChartValue(current, format, shown) ===
+      formatChartValue(previous, format, shown) ||
+    /^(?:[<>]|0(?![.,\d]))/.test(said(shown))
   )
     return none;
   return {
     direction,
     tone: direction === better ? "positive" : "negative",
     better,
-    text: `${direction === "up" ? "↑" : "↓"} ${amount}`,
+    text: `${direction === "up" ? "↑" : "↓"} ${said(options)}`,
   };
 }
 

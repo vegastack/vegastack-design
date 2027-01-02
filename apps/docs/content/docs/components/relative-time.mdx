@@ -58,6 +58,7 @@ add the absolute time in a hover tooltip ("Sep 25, 2026 · 2:30 PM IST").
 | Surface                                  | Use                                                              | Reads                                               |
 | ---------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------- |
 | Lists, cards, headers (when it happened) | `<RelativeTime>` (the ladder) / `formatRelativeLadder`           | now · 5m · 3h · Yesterday · Mon · 15 Dec            |
+| Chat messages, comments                  | `<MessageTime>`; `<RelativeTime mode="ago">`                     | now · 5m ago · 3h ago · 2d ago · 1w ago             |
 | Versions, an automation's runs           | `<RelativeTime clock>` / `formatRelativeLadder({ clock: true })` | 5m · 14:00 · Yesterday, 14:00 · 15 Dec, 14:00       |
 | Table columns (updated, last activity)   | `<RelativeTime>` (the ladder)                                    | now · 5m · 3h · Yesterday · Mon · 15 Dec            |
 | Table columns (created, due, start date) | `formatDate` / `<DateTime>`                                      | Today · Mon · Sep 25                                |
@@ -275,6 +276,11 @@ lakhs and crores ("₹1,25,000.00"), all else goes by `language`. Pass only what
 style already derived from the language. Number, percent and currency `FieldCell`s, their editors and
 a chart's amounts follow it; client code reads it with `useNumberFormat()` for `formatNumber`,
 `formatAmount` and `formatShortAmount`.
+
+`hideAmounts: true` beside them hides every amount below the provider ("••••") for someone who shows
+their screen: in cells, inputs at rest and charts, with the plot where it was. For a line that arrives
+already written, `maskAmounts(line, currency)` does the same. Exports and copied cells keep the amount:
+they never read through a formatter that was given this.
 
 `RelativeTime` renders a semantic `<time dateTime>` element and self-updates on a
 timer while the date is recent, with the exact date and time in the hover. It uses the

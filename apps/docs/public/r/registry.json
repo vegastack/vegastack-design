@@ -542,8 +542,8 @@
       "meta": {
         "whenToUse": "A record page (a task, a meeting, a page, a company): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
-        "version": "0.236.1",
-        "integrity": "sha256-pTtAjZTnTezfRa+cNZP6ZFU/EMk3Ia/ol/1iZ9xKQpM="
+        "version": "0.246.1",
+        "integrity": "sha256-7++2MKUEeDy0WJaXnIbG0MaNDSrCIbhMlMMz9GLlUtU="
       }
     },
     {
@@ -597,8 +597,8 @@
       "meta": {
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
-        "version": "0.246.0",
-        "integrity": "sha256-Dvxt0+P7bdBPmXbVVAOCyxeXUL6S3moRu1HObmaW5Fc="
+        "version": "0.246.1",
+        "integrity": "sha256-vI6h7PC8xJk0yijdRXDu3nVBuUWvrgQdbzDO+xq4Txw="
       }
     },
     {
@@ -3560,10 +3560,10 @@
         }
       ],
       "meta": {
-        "version": "0.205.4",
+        "version": "0.247.0",
         "whenToUse": "Any number a chart, tile, table, tooltip or CSV shows from analytics: money, percentages, bytes, durations, date axes and changes.",
         "whenNotToUse": "Dates as instants (date-time's formatDate) or anything that would re-aggregate: format what the server sent.",
-        "integrity": "sha256-LIPlGyFvoI4ysj/jm7oVQK/xYY8ue7iGWtx1sPyfviE="
+        "integrity": "sha256-etpEL2hCxr5muoaNCCfTVfx6jRD9ryRzh0/0bCHUemE="
       }
     },
     {
@@ -3593,10 +3593,10 @@
         }
       ],
       "meta": {
-        "version": "0.235.0",
+        "version": "0.247.0",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module.",
-        "integrity": "sha256-gTKdQAvKm6BFy2wIOihpjKiRiubvlg/Aei2+FfwuUFg="
+        "integrity": "sha256-tbOXpw/PkX6YMkR7fljv5fekgr5ReFUj7ubNFWdwgeg="
       }
     },
     {
@@ -3852,8 +3852,8 @@
       "meta": {
         "whenToUse": "Any number or amount of the workspace's money shown to people.",
         "whenNotToUse": "AI usage in US dollars or a table column's own currency, which are not the workspace's money.",
-        "version": "0.205.4",
-        "integrity": "sha256-l3AST5MyYD6ns2LZzwRLbWRBZewWVjanQKXHwDyOE9Y="
+        "version": "0.247.0",
+        "integrity": "sha256-HHo+xqb4Wa93vmPyKfJ8zZpCDnvycM79JS6Q8coYc9Q="
       }
     },
     {
@@ -4314,8 +4314,8 @@
       "meta": {
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
-        "version": "0.235.0",
-        "integrity": "sha256-eL013Sv1FOVia7mxdZ0Dh0OJt8jRyNNRxtVZKdMaOSI="
+        "version": "0.247.0",
+        "integrity": "sha256-pCM4IiKQzhfDDXegFCgVFlumCQ3ezaKttWkgdEjwF8g="
       }
     },
     {
@@ -19068,7 +19068,8 @@
         "@vegastack/design-tokens@^0.64.0"
       ],
       "registryDependencies": [
-        "@vegastack/input-group"
+        "@vegastack/input-group",
+        "@vegastack/number-format"
       ],
       "files": [
         {
@@ -19080,8 +19081,8 @@
       "meta": {
         "whenToUse": "Any numeric value — quantities, limits, percentages, money (format={{ style: 'currency', currency }}) — where parsing, locale formatting, and stepping should be correct by construction.",
         "whenNotToUse": "Free-text that merely contains digits (phone numbers, postal codes, ids) — formatting/stepping semantics would fight the value; use Input.",
-        "version": "0.235.0",
-        "integrity": "sha256-bvqSCD1lJbvq2jkrTKpfs98q/eUnybFYiM2LZCeze4M="
+        "version": "0.247.0",
+        "integrity": "sha256-9xr6NLlbqQ02c9AOXbJ5+d9S5C1rlfTFM3WLeb/kT5A="
       }
     },
     {
@@ -19303,8 +19304,8 @@
       "meta": {
         "whenToUse": "Show who has access to or is in a place: the page bar's members slot, a space or record header, the Share button, a list row's Members cell (with count).",
         "whenNotToUse": "A picker of people (PeoplePicker) or a full member list (DataList).",
-        "version": "0.235.0",
-        "integrity": "sha256-LtjHUyDbjsVF8t2bla3ahf2yCr8FLQnNSumcsfFoCJg="
+        "version": "0.246.1",
+        "integrity": "sha256-i44fcKFX5dGoaAdpBcUqnaHooiaXLp12VwD8pZQVVRE="
       }
     },
     {
@@ -20115,8 +20116,8 @@
       "meta": {
         "whenToUse": "Any date, time, duration, due label or day grouping shown in UI — pick the function per the Dates & times page's where-to-use table.",
         "whenNotToUse": "API/JSON output — keep ISO strings there.",
-        "version": "0.235.0",
-        "integrity": "sha256-gSeQFbjMOKHGi82QfUbp/lYo1+T2afdabs9JsSiXjVc="
+        "version": "0.247.0",
+        "integrity": "sha256-q62JTUkWP9fs31ldD3K66PrqQs1stC847Ej80aIQrmo="
       }
     },
     {
@@ -23587,8 +23588,8 @@
       "meta": {
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
-        "version": "0.235.0",
-        "integrity": "sha256-CM0vTSSZt30Rz8+/xyGH4kkWuPjD1RFQDWGezDvEhlA="
+        "version": "0.246.1",
+        "integrity": "sha256-jarHTgTVo4FxGMg+zg8avrnUWGpEZopF0VTryMO8Wyw="
       }
     },
     {
@@ -27278,8 +27279,8 @@
       "meta": {
         "whenToUse": "Pinned under a page's header after an agent edited or created it, so people can see the change and undo it.",
         "whenNotToUse": "An agent asking before it acts (RequestCard), a transient result after the viewer's own action (Toast), or a page-wide notice (Alert).",
-        "version": "0.235.0",
-        "integrity": "sha256-qC5+2wS7D/2ThwNkDrdo3K1/v/EqtOHGAeHz2E9Ec00="
+        "version": "0.246.1",
+        "integrity": "sha256-UeIABtvF8hwgF9kgYS17yzPgbPYzenp2mY0CWMaIGkk="
       }
     },
     {
@@ -27324,8 +27325,8 @@
       "meta": {
         "whenToUse": "A record (a task, a table row) with an agent on it: the rail card on its page, the section in its peek, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (RequestCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
-        "version": "0.235.0",
-        "integrity": "sha256-l4aACyJK+0nEHEO8soqrTytJF76nncWu2G6192fPPsg="
+        "version": "0.246.1",
+        "integrity": "sha256-ZVnoVjE6bER5r/uWY+oSEYh+9gkaXCkx0YTMTRwBksM="
       }
     },
     {
@@ -28217,8 +28218,8 @@
       "meta": {
         "whenToUse": "A company, contact, lead or deal's Overview: who has been in touch, how often and how strongly.",
         "whenNotToUse": "A dashboard's metrics (StatGroup), or a value against a limit (Meter).",
-        "version": "0.235.0",
-        "integrity": "sha256-G44AG46gdOIJN9dbb5D7cqoXAvtZ5EgtlhpOLzdEOKY="
+        "version": "0.246.1",
+        "integrity": "sha256-j03QNv0xT3OrqqIMW6BhpdSkbqzhKVoyEbUH9jPk8tk="
       }
     },
     {

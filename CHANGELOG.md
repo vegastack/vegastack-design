@@ -9,6 +9,42 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.247.0] — January 2, 2027
+
+<!-- assembled from 1 changeset: f641f99a12df -->
+
+### 🔧 Changed components
+
+- Hidden amounts: every amount as dots with one setting
+
+  - **TimeZoneProvider**: `numberFormat.hideAmounts` turns every amount below it into "••••", in `FieldCell`s, their inputs at rest, charts, `formatAmount`, `formatShortAmount` and `formatCurrency`. Counts and percentages stay, and a chart keeps its layout.
+  - **`maskAmounts`**, `HIDDEN_AMOUNT`: the same for a line that arrives already written.
+  - **NumberField**: `masked` shows dots until the field has focus.
+  - **FieldTypeIcon**: `slashed` strikes a currency's sign through, for the control that hides amounts.
+  - **FieldCell**: a calculated field takes a `currency` when its result is an amount, and reads and hides as one.
+    [`690ea83`](https://github.com/VegaStack/vegastack-design/commit/690ea83)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.246.1 → 0.247.0.
+
+## [0.246.1] — January 2, 2027
+
+<!-- assembled from 1 changeset: 0b5bba1f07d9 -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.246.0 → 0.246.1.
+
+### 🐛 Fixed
+
+- Record Layout, Message parts, Comments: the web's side-panel icon is back, and messages say how long ago
+
+  - `RecordPanelToggle` shows the panel-right icon again. Panel-top-open is the phone app's icon, for its details sheet; the phone app is unchanged.
+  - `MessageTime`, a comment's time, "Last reply" and "Resolved by" read "3h ago" again, as their pages say. They had taken the list form ("3h", "Mon", "15 Dec") when `RelativeTime`'s default changed.
+  - So do the agent edit banner, the agent panel's one-line run, a contact's connections and who viewed a shared link. Lists, cards and table columns keep the list form.
+    [`60c85ad`](https://github.com/VegaStack/vegastack-design/commit/60c85ad)
+
 ## [0.246.0] — January 1, 2027
 
 <!-- assembled from 2 changesets: c83d8aa6b697 -->
