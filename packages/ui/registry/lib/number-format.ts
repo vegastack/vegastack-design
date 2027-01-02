@@ -104,14 +104,15 @@ export function maskAmounts(text: string, currency: string): string {
   const number =
     "(?:\\d{1,3}(?:[.,'’\\u00a0\\u202f]\\d{2,3}(?!\\d))+(?:[.,]\\d+)?|\\d+(?:[.,]\\d+)?)";
   const space = "[ \\u00a0\\u202f]?";
-  const unit = `(?:${space}(?:Cr|L|K|T|M|B|Mio\\.?|Mrd\\.?|[Ll]akh|[Cc]rore|[Tt]housand|[Mm]illion|[Bb]illion)(?!\\p{L}))?`;
+  // Lakhs and crores stack: a thousand crore is "1KCr", a lakh crore "1LCr".
+  const unit = `(?:${space}(?:[KLT]?Cr|L|K|T|M|B|Mio\\.?|Mrd\\.?|Bio\\.?|[Ll]akh|[Cc]rore|[Tt]housand|[Mm]illion|[Bb]illion)(?!\\p{L}))?`;
   const after = `(?<![\\p{L}\\d.,])[-−]?${number}${unit}`;
   return text.replace(
     new RegExp(
       [
         `[-−]?(?:${sign})${space}[-−]?${number}${unit}`,
         // A sign after its number, unless it is the sign of the next one ("3 ₹500").
-        `${after}[\\u00a0\\u202f](?:${sign})(?!\\p{L})`,
+        `${after}[\\u00a0\\u202f](?:${sign})(?!\\p{L}|\\d)`,
         `${after} ?(?:${sign})(?!\\p{L}|${space}\\d)`,
       ].join("|"),
       "gu",
