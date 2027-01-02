@@ -1,4 +1,4 @@
-// @vegastack logo@0.235.0 sha256-Z65C7pKE604TqSzvAczjDaU9hq+YxsY9BkSKmDSPSoQ=
+// @vegastack logo@0.235.0 sha256-jcCOdXTdAy/n4q3qJsH82nW8EyhuFQg4AoCtS5Dvl5g=
 
 "use client";
 
@@ -163,6 +163,12 @@ const INSET = {
   own: "size-full",
 } as const;
 
+/**
+ * Product artwork that leaves more of its canvas empty than its peers, drawn larger so it reads at
+ * their size: Outlook's icon takes 79% of its width where Gmail's takes 92%. Scaled, never cropped.
+ */
+const OPTICAL: Partial<Record<Brand, string>> = { outlook: "scale-112" };
+
 /** "halohotels.in", "https://www.halohotels.in/x" → "halohotels.in". */
 function hostOf(domain: string): string | null {
   const raw = domain.trim().toLowerCase();
@@ -322,6 +328,7 @@ export function Logo({
               className={cn(
                 "relative object-contain",
                 inset,
+                own && provider && OPTICAL[provider],
                 !loaded && "invisible",
                 own?.darkSrc && "dark:hidden",
               )}
@@ -336,6 +343,7 @@ export function Logo({
               className={cn(
                 "relative hidden object-contain dark:block",
                 inset,
+                provider && OPTICAL[provider],
                 !loaded && "invisible",
               )}
             />
