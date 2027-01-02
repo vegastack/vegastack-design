@@ -27441,6 +27441,7 @@
         "overlay"
       ],
       "dependencies": [
+        "cmdk@^1.1.1",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.64.0",
         "@vegastack/design-tokens@^0.64.0"
@@ -27463,7 +27464,7 @@
         "whenToUse": "App-wide search behind ⌘K: scopes, results from your search call (with useAsyncSearch), recents and places when empty.",
         "whenNotToUse": "A command menu of actions only (Command), or filtering one list in place (ListToolbar's search).",
         "version": "0.235.0",
-        "integrity": "sha256-ZgAdOXFSnjPy3M8QOXRccav0+95afKZmE8XI+OMqATQ="
+        "integrity": "sha256-1R9C5kaT7C3v2nZX5CvZvK9kR9goUwJ/NbsJqOJxLek="
       }
     },
     {

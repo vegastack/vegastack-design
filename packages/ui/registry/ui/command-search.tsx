@@ -1,10 +1,11 @@
-// @vegastack command-search@0.235.0 sha256-ZgAdOXFSnjPy3M8QOXRccav0+95afKZmE8XI+OMqATQ=
+// @vegastack command-search@0.235.0 sha256-1R9C5kaT7C3v2nZX5CvZvK9kR9goUwJ/NbsJqOJxLek=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
-import { ChevronDown } from "lucide-react";
+import { Command as CommandPrimitive } from "cmdk";
+import { ChevronDown, SearchIcon } from "lucide-react";
 
 import {
   Command,
@@ -291,42 +292,164 @@ export interface CommandSearchInputProps extends React.ComponentProps<
    * @default undefined
    */
   trailing?: React.ReactNode;
+  /**
+   * `line` has no box: a 56px open row in larger text, with a hairline under it, for a palette
+   * that is one search and nothing else. `field` is the boxed 32px input.
+   * @default 'field'
+   */
+  variant?: "field" | "line";
+  /**
+   * With `variant="line"`: the parts of `value` the search understood ("failed", "last week"),
+   * underlined where they are typed. Say what they meant in the results, never by the line alone.
+   * @default undefined
+   */
+  marks?: readonly CommandSearchMark[];
+}
+
+/** A part of the typed text, as `value.slice(start, end)`. */
+export interface CommandSearchMark {
+  /** Where it starts in the value. */
+  start: number;
+  /** Where it ends, exclusive. */
+  end: number;
+}
+
+/** The value cut at its marks; a mark past its end (an older answer's) is dropped. */
+function markedParts(value: string, marks: readonly CommandSearchMark[]) {
+  const parts: { text: string; mark: boolean }[] = [];
+  let at = 0;
+  for (const { start, end } of marks) {
+    if (start < at || end <= start || end > value.length) continue;
+    if (start > at) parts.push({ text: value.slice(at, start), mark: false });
+    parts.push({ text: value.slice(start, end), mark: true });
+    at = end;
+  }
+  return parts;
+}
+
+/** The open row's field: the input, with its marks drawn behind it in the same text. */
+function LineInput({
+  marks,
+  trailing,
+  className,
+  onScroll,
+  ...props
+}: React.ComponentProps<typeof CommandPrimitive.Input> & {
+  marks?: readonly CommandSearchMark[];
+  trailing?: boolean;
+}) {
+  const layer = React.useRef<HTMLSpanElement>(null);
+  const parts = markedParts(String(props.value ?? ""), marks ?? []);
+  return (
+    <div
+      data-slot="command-input-wrapper"
+      className={cn(
+        "flex h-14 items-center gap-3 border-b px-5 text-base",
+        trailing && "pe-32",
+      )}
+    >
+      <SearchIcon
+        aria-hidden
+        className="size-5 shrink-0 text-muted-foreground"
+      />
+      <span className="relative flex h-full min-w-0 flex-1 items-center">
+        {parts.length ? (
+          <span
+            ref={layer}
+            aria-hidden
+            data-slot="command-search-marks"
+            className="pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre text-transparent"
+          >
+            <span>
+              {parts.map((part, i) =>
+                part.mark ? (
+                  <span
+                    key={i}
+                    className="underline decoration-tag-blue decoration-2 underline-offset-4"
+                  >
+                    {part.text}
+                  </span>
+                ) : (
+                  <React.Fragment key={i}>{part.text}</React.Fragment>
+                ),
+              )}
+            </span>
+          </span>
+        ) : null}
+        <CommandPrimitive.Input
+          data-slot="command-input"
+          className={cn(
+            "relative h-full w-full min-w-0 bg-transparent outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
+            className,
+          )}
+          // A long query scrolls in its field: the marks go with it.
+          onScroll={(event) => {
+            if (layer.current)
+              layer.current.scrollLeft = event.currentTarget.scrollLeft;
+            onScroll?.(event);
+          }}
+          {...props}
+        />
+      </span>
+    </div>
+  );
 }
 
 /**
  * `CommandSearchInput` — the palette's search field: `CommandInput` with a thin indeterminate bar
  * along its foot while `CommandSearch` is `pending`, and an optional `trailing` control inside the
- * field's end.
+ * field's end. `variant="line"` is an open row with no box, which underlines the words the search
+ * understood (`marks`).
  *
  * @example
  * <CommandSearchInput placeholder="Search or jump to…" value={query} onValueChange={setQuery} />
  * <CommandSearchInput value={query} onValueChange={setQuery} trailing={<AskChip />} />
+ * <CommandSearchInput variant="line" value="failed last week" onValueChange={setQuery}
+ *   marks={[{ start: 0, end: 6 }, { start: 7, end: 16 }]} />
  */
 export function CommandSearchInput({
   placeholder = "Search or jump to…",
   trailing,
+  variant = "field",
+  marks,
+  shape,
   className,
   ...props
 }: CommandSearchInputProps) {
   const { pending, bar } = React.useContext(CommandSearchContext);
+  const line = variant === "line";
   return (
     <div
       data-slot="command-search-input"
+      data-variant={variant}
       data-pending={pending ? "" : undefined}
       className="relative"
     >
-      <CommandInput
-        shape={bar ? "pill" : undefined}
-        placeholder={placeholder}
-        className={cn(trailing ? "pe-32" : undefined, className)}
-        {...props}
-      />
+      {line ? (
+        <LineInput
+          placeholder={placeholder}
+          marks={marks}
+          trailing={!!trailing}
+          className={className}
+          {...props}
+        />
+      ) : (
+        <CommandInput
+          shape={shape ?? (bar ? "pill" : undefined)}
+          placeholder={placeholder}
+          className={cn(trailing ? "pe-32" : undefined, className)}
+          {...props}
+        />
+      )}
       {trailing ? (
         <div
           data-slot="command-search-trailing"
           // Enter and Space press the control, not the highlighted result (cmdk listens above).
           onKeyDown={keepKeys}
-          className="absolute end-2 top-[calc(0.25rem+1rem)] flex -translate-y-1/2 items-center"
+          className={cn(
+            "absolute end-2 flex -translate-y-1/2 items-center",
+            line ? "top-1/2" : "top-[calc(0.25rem+1rem)]",
+          )}
         >
           {trailing}
         </div>
@@ -339,8 +462,8 @@ export function CommandSearchInput({
             "pointer-events-none absolute bottom-0 h-px overflow-hidden rounded-full",
             // Inside the field's corners (the pill's 16px curve over the bar's box), and short of
             // a trailing control: it runs under the text being searched, never under Ask.
-            bar ? "start-4" : "start-3",
-            trailing ? "end-32" : bar ? "end-4" : "end-3",
+            line ? "start-0" : bar ? "start-4" : "start-3",
+            line ? "end-0" : trailing ? "end-32" : bar ? "end-4" : "end-3",
           )}
         >
           {/* Quiet, not primary (operator, 2026-11-19): a 1px line in `muted-foreground` at 80%, 3.6:1 on the
