@@ -1,4 +1,4 @@
-// @vegastack link-provider@0.235.0 sha256-d25hsvFYTLAskfuwe5n27jCzBGnp1po+vVGcRYXjZKk=
+// @vegastack link-provider@0.249.0 sha256-8hMx/3aONPgUeMyBKENYTcfjrJwZTKA/IUKKOZF9sa0=
 
 "use client";
 

@@ -1,4 +1,4 @@
-// @vegastack accent-scope@0.235.0 sha256-+y8faYy4zHcOcyVisMJj3bOmAgkktqceNPlZqh2jtoE=
+// @vegastack accent-scope@0.249.0 sha256-6akmXJ5puUtfmN1fV34n9eWrbg2mkfEdX2039jxRfAw=
 
 "use client";
 

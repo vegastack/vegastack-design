@@ -1,4 +1,4 @@
-// @vegastack kpi-card@0.235.0 sha256-grx4UT1agtL1NxrOhRqDgVWy0xHaB28C3KNwpwzVI0Y=
+// @vegastack kpi-card@0.249.0 sha256-q1ivpsNpX8YofxxS8N9XYQr/8ktis6VzFNKJCqsiecM=
 
 import * as React from "react";
 import { CircleAlert, CircleCheck, TriangleAlert } from "lucide-react";

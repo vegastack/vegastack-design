@@ -1,4 +1,4 @@
-// @vegastack use-announcer@0.235.0 sha256-uyGmV0bV7m80zI2cae0mbf4InHU9NxaqGsu7zcQeBNA=
+// @vegastack use-announcer@0.249.0 sha256-HH/5wxsE+NRMsFuVR8AX2NtLrQpRRZcBNYuLaokPFoA=
 
 "use client";
 

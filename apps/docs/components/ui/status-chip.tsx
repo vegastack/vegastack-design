@@ -1,4 +1,4 @@
-// @vegastack status-chip@0.235.0 sha256-NZhRD40SELHbCmjyJ+LOqvkWOxg1RUWkHQ5MOw46uJA=
+// @vegastack status-chip@0.249.0 sha256-PwM8Pv2GaUDLbsyHg1HDvNNC6YQQx9cVPNX/JVOesIg=
 
 "use client";
 
