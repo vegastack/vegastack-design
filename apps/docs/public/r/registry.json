@@ -962,7 +962,7 @@
         "whenToUse": "Naming a connected app by its logo — a connections list, a tool step, a permission line, an automation row — beside the app's name.",
         "whenNotToUse": "A model provider or tool named by brand (BrandLogo); a cited web page's icon (SiteIcon); a person (Avatar).",
         "version": "0.235.0",
-        "integrity": "sha256-2j/MjqddC5qCdT/omUj9Eib5MhBhQNbiKZntQubSOS0="
+        "integrity": "sha256-ZUiLStQSFK25fY3XWEamJ/ofzF/O2wHUorBa3oisMfw="
       }
     },
     {
@@ -29155,7 +29155,7 @@
         "whenToUse": "A company, a provider or a connected app named by its logo: lists, pickers, settings rows, record headers.",
         "whenNotToUse": "A person (PersonAvatar), a space or team (PlaceIcon), a file (FileTile).",
         "version": "0.235.0",
-        "integrity": "sha256-8UJLU2nrTr+ic6aoX2U0w5Pl7zOntsvqXrHd1oaILL8="
+        "integrity": "sha256-Z65C7pKE604TqSzvAczjDaU9hq+YxsY9BkSKmDSPSoQ="
       }
     },
     {

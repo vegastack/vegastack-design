@@ -69459,6 +69459,7 @@
             "site-icon",
             "mcp-fallback",
             "plug-fallback",
+            "icon-fallback",
             "failed",
             "disabled"
           ],
@@ -69471,7 +69472,13 @@
         },
         "visual": {
           "status": "observed",
-          "values": ["default", "sm", "dark-light-tile", "dark-artwork"],
+          "values": [
+            "default",
+            "sm",
+            "dark-light-tile",
+            "dark-artwork",
+            "unplated"
+          ],
           "evidence": "packages/ui/registry/ui/connection-icon.tsx"
         }
       },
@@ -77729,7 +77736,14 @@
         },
         "visual": {
           "status": "observed",
-          "values": ["mark", "image", "monogram", "empty", "circle"],
+          "values": [
+            "mark",
+            "image",
+            "monogram",
+            "empty",
+            "circle",
+            "unplated"
+          ],
           "evidence": "packages/ui/registry/ui/logo.tsx"
         }
       },
@@ -77768,6 +77782,10 @@
             {
               "name": "data-brand",
               "values": []
+            },
+            {
+              "name": "data-plate",
+              "values": ["false"]
             },
             {
               "name": "data-shape",

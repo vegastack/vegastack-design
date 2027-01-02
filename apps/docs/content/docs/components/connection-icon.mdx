@@ -69,6 +69,19 @@ included, and the space keeps its size. `disabled` dims the tile for a connectio
   file="components/preview/connection-icon.tsx"
 />
 
+### Beside text
+
+In a line of text, such as an email's subject or an automation's send line, pass `plate={false}`:
+the logo stands alone at the icon's size and reads as large as a lucide icon there, 16px in a row
+and 20px in a card's header. Where no app is known (`connectionKey={null}`, or a key such as
+`vegastack` that names none), `fallback` draws its icon in the same box, so Gmail, Outlook and
+`Mail` line up.
+
+<ComponentPreview
+  name="connectionIconInline"
+  file="components/preview/connection-icon.tsx"
+/>
+
 ## API Reference
 
 <ApiTable
