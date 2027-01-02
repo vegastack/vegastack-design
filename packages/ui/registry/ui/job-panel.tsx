@@ -1,4 +1,4 @@
-// @vegastack job-panel@0.249.0 sha256-2ZEWpvCmi5maiKZKOm2ZthPjVjv+NOPeJdYfjbH8pMs=
+// @vegastack job-panel@0.249.0 sha256-MOXldH43pJuCPhLEyVyc6eJ9laAhBPaHprXabt80kOE=
 
 "use client";
 
@@ -264,10 +264,13 @@ function FileName({ name }: { name: string }) {
 
 function JobFileRow({
   file,
+  told,
   onRetry,
   onChoose,
 }: {
   file: JobFile;
+  /** The job's own mark says every file is done. */
+  told: boolean;
   onRetry?: (fileId: string) => void;
   onChoose?: (fileId: string) => void;
 }) {
@@ -294,7 +297,9 @@ function JobFileRow({
         className="size-3.5 animate-spin text-muted-foreground"
       />
     ),
-    done: <CircleCheckIcon aria-hidden className="size-3.5 text-check" />,
+    done: told ? null : (
+      <CircleCheckIcon aria-hidden className="size-3.5 text-check" />
+    ),
     failed: button(labels.retryFile, onRetry),
     cancelled: <span className={muted}>{labels.fileCancelled}</span>,
     interrupted: button(labels.chooseFile, onChoose),
@@ -325,7 +330,7 @@ function JobFileRow({
       <span className="flex min-w-0 flex-1 flex-col">
         <FileName name={file.name} />
         {file.state === "failed" ? (
-          <span className="text-xs text-pretty wrap-anywhere text-destructive-text">
+          <span className="text-xs text-pretty wrap-anywhere text-muted-foreground">
             {file.error || labels.fileFailed}
           </span>
         ) : null}
@@ -384,7 +389,7 @@ function JobRow({
         </span>
         <p
           data-slot="job-title"
-          className="line-clamp-2 min-w-0 flex-1 py-1 text-sm font-medium wrap-anywhere tabular-nums"
+          className="line-clamp-3 min-w-0 flex-1 py-1 text-sm font-medium wrap-anywhere tabular-nums"
           title={job.title}
         >
           {job.title}
@@ -461,6 +466,7 @@ function JobRow({
             <JobFileRow
               key={file.id}
               file={file}
+              told={job.state === "done"}
               onRetry={job.onRetryFile}
               onChoose={job.onChooseFile}
             />

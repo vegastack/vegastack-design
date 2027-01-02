@@ -4190,7 +4190,7 @@
         "whenToUse": "Work that outlives the action that started it: an import, an export, a change to many rows, one or many uploads. Mounted once in the app shell, so it survives navigation.",
         "whenNotToUse": "Something that is done at once (Toast), a file inside a composer (Attachment), choosing files (Dropzone), or an agent's own steps (WorkLog).",
         "version": "0.249.0",
-        "integrity": "sha256-2ZEWpvCmi5maiKZKOm2ZthPjVjv+NOPeJdYfjbH8pMs="
+        "integrity": "sha256-MOXldH43pJuCPhLEyVyc6eJ9laAhBPaHprXabt80kOE="
       }
     },
     {

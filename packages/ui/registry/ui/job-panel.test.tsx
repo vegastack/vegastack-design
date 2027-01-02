@@ -119,7 +119,9 @@ test("a job that ends under focus keeps it, though another arrives above at once
     screen.getByRole("button", { name: "Cancel" }).element() as HTMLElement
   ).focus();
   await screen.rerender(
-    <Panel jobs={[{ ...running, id: "new", title: "Exporting deals" }, done]} />,
+    <Panel
+      jobs={[{ ...running, id: "new", title: "Exporting deals" }, done]}
+    />,
   );
   await expect
     .poll(() => document.activeElement?.getAttribute("aria-label"))
