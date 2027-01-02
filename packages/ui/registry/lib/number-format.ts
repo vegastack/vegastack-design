@@ -1,4 +1,4 @@
-// @vegastack number-format@0.205.4 sha256-Sgrnb/+OI2gHUaBqx3LxVCVJsmRZrzR5NayfCb3w1gk=
+// @vegastack number-format@0.205.4 sha256-954pczLcPDZaBf8jq6JflIj1omf598MlDKZPq6ccRGM=
 
 /**
  * How numbers are grouped and separated (P2.5 W1.1b; R2-16): International 1,234,567.89, Indian
@@ -75,30 +75,45 @@ export const HIDDEN_AMOUNT = "••••";
  * maskAmounts("₹1,00,000 → ₹2.5 Cr", "INR") // "•••• → ••••"
  */
 export function maskAmounts(text: string, currency: string): string {
+  if (!currency) return text;
   const signs = new Set([currency]);
-  for (const currencyDisplay of ["symbol", "narrowSymbol"] as const)
-    try {
-      const sign = new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency,
-        currencyDisplay,
-      })
-        .formatToParts(0)
-        .find((part) => part.type === "currency")?.value;
-      if (sign) signs.add(sign);
-    } catch {
-      // A code `Intl` refuses is written out after its number.
-    }
+  for (const locale of Object.values(LOCALE_OF))
+    for (const currencyDisplay of ["symbol", "narrowSymbol"] as const)
+      try {
+        const sign = new Intl.NumberFormat(locale, {
+          style: "currency",
+          currency,
+          currencyDisplay,
+        })
+          .formatToParts(0)
+          .find((part) => part.type === "currency")?.value;
+        if (sign) signs.add(sign);
+      } catch {
+        // A code `Intl` refuses is written out after its number.
+      }
+  // A code or a letter sign is a word of its own; "$" may have its country's letters ("US$").
   const sign = [...signs]
     .sort((a, b) => b.length - a.length)
-    .map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .map((s) => {
+      const plain = s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      if (/^\p{L}/u.test(s)) return `(?<!\\p{L})${plain}`;
+      return s === "$" ? `(?:(?<!\\p{L})[A-Z]{1,2})?${plain}` : plain;
+    })
     .join("|");
+  // Digits with their grouping marks, so a comma before the next number ends the amount.
+  const number =
+    "(?:\\d{1,3}(?:[.,'’\\u00a0\\u202f]\\d{2,3}(?!\\d))+(?:[.,]\\d+)?|\\d+(?:[.,]\\d+)?)";
   const space = "[ \\u00a0\\u202f]?";
-  const unit = `(?:${space}(?:Cr|L|K|T|M|B|Mio\\.?|Mrd\\.?|lakh|crore)(?![\\p{L}]))?`;
-  const number = `\\d(?:[\\d.,'’\\u00a0\\u202f]*\\d)?${unit}`;
+  const unit = `(?:${space}(?:Cr|L|K|T|M|B|Mio\\.?|Mrd\\.?|[Ll]akh|[Cc]rore|[Tt]housand|[Mm]illion|[Bb]illion)(?!\\p{L}))?`;
+  const after = `(?<![\\p{L}\\d.,])[-−]?${number}${unit}`;
   return text.replace(
     new RegExp(
-      `[-−]?(?:${sign})${space}[-−]?${number}|[-−]?${number}${space}(?:${sign})(?![\\p{L}])`,
+      [
+        `[-−]?(?:${sign})${space}[-−]?${number}${unit}`,
+        // A sign after its number, unless it is the sign of the next one ("3 ₹500").
+        `${after}[\\u00a0\\u202f](?:${sign})(?!\\p{L})`,
+        `${after} ?(?:${sign})(?!\\p{L}|${space}\\d)`,
+      ].join("|"),
       "gu",
     ),
     HIDDEN_AMOUNT,

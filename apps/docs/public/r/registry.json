@@ -3596,7 +3596,7 @@
         "version": "0.235.0",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module.",
-        "integrity": "sha256-mgK6r702aXJVDycMjafSI0DLUuCJFQet13TOsle/Sf4="
+        "integrity": "sha256-v670NSRXkN8VmETLjdDBJHAwFsnGgH8HmYmRkChER9k="
       }
     },
     {
@@ -3853,7 +3853,7 @@
         "whenToUse": "Any number or amount of the workspace's money shown to people.",
         "whenNotToUse": "AI usage in US dollars or a table column's own currency, which are not the workspace's money.",
         "version": "0.205.4",
-        "integrity": "sha256-Sgrnb/+OI2gHUaBqx3LxVCVJsmRZrzR5NayfCb3w1gk="
+        "integrity": "sha256-954pczLcPDZaBf8jq6JflIj1omf598MlDKZPq6ccRGM="
       }
     },
     {

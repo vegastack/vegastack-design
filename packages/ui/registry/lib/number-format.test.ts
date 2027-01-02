@@ -113,6 +113,25 @@ it("amounts in a written line are hidden, and nothing else in it", () => {
   );
   expect(read("125.000,00 € in 2027, 40 %", "EUR")).toBe("•••• in 2027, 40 %");
   expect(read("CHF 1,200.00 for 12 doors", "CHF")).toBe("•••• for 12 doors");
-  expect(read("US$ 1,200 and $5 Million", "USD")).toContain("••••");
+  expect(read("US$ 1,200 and $5 Million", "USD")).toBe("•••• and ••••");
+  expect(read("3 ₹500, 3 deals, ₹500, 40%")).toBe("3 ••••, 3 deals, ••••, 40%");
+  expect(read("₹18.9 crore of ₹1 lakh")).toBe("•••• of ••••");
+  expect(read("125,00\u00a0€ 3 deals", "EUR")).toBe("•••• 3 deals");
+  expect(read("BUSD 12 seats, 40%", "USD")).toBe("BUSD 12 seats, 40%");
+  expect(read("Room 12, 40%", "")).toBe("Room 12, 40%");
   expect(read("Room 12, level 4")).toBe("Room 12, level 4");
+  // Whatever a formatter here writes is masked whole.
+  for (const currency of ["INR", "USD", "EUR", "AUD", "CHF", "JPY"])
+    for (const style of ["indian", "international", "european"] as const)
+      for (const value of [0, 12, 1200.5, 1234567.89, 45600000]) {
+        const format = { currency, style, language: null };
+        for (const amount of [
+          formatAmount(value, format),
+          formatShortAmount(value, format),
+        ])
+          expect([amount, read(`3 open, ${amount}, 4`, currency)]).toEqual([
+            amount,
+            "3 open, ••••, 4",
+          ]);
+      }
 });

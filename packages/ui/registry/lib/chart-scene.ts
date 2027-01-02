@@ -1,4 +1,4 @@
-// @vegastack chart-scene@0.235.0 sha256-mgK6r702aXJVDycMjafSI0DLUuCJFQet13TOsle/Sf4=
+// @vegastack chart-scene@0.235.0 sha256-v670NSRXkN8VmETLjdDBJHAwFsnGgH8HmYmRkChER9k=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
@@ -1720,14 +1720,19 @@ function buildStats(ctx: Ctx): Partial<ChartScene> {
 /** Rows a static table draws before "and N more". */
 export const STATIC_TABLE_ROWS = 20;
 
-function buildTable(ctx: Ctx, table: ChartTableModel): Partial<ChartScene> {
+function buildTable(
+  ctx: Ctx,
+  table: ChartTableModel,
+  /** The same table with amounts shown: its columns keep their places while they are hidden. */
+  measured: ChartTableModel,
+): Partial<ChartScene> {
   const rowH = 32;
   const cols = table.columns;
   const widths = cols.map(
     (c, j) =>
       Math.max(
         textWidth(c.label, 12),
-        ...table.rows
+        ...measured.rows
           .slice(0, STATIC_TABLE_ROWS)
           .map((r) => textWidth(r[j] ?? "", 13)),
       ) + 24,
@@ -1821,6 +1826,14 @@ export function buildChartScene(
     options.valueText,
     options.amountFormat,
   );
+  const measured = options.amountFormat?.hideAmounts
+    ? chartTable(
+        payload,
+        options.dateFormat,
+        options.valueText,
+        withAmounts(options).amountFormat,
+      )
+    : table;
   let drawn: ChartKind = payload.spec.kind;
   let part: Partial<ChartScene>;
   switch (payload.spec.kind) {
@@ -1833,7 +1846,7 @@ export function buildChartScene(
       const band = (width - 48) / Math.max(payload.rows.length, 1);
       if (groups > 1 && (band * 0.72) / groups < 2) {
         drawn = "table";
-        part = buildTable(ctx, table);
+        part = buildTable(ctx, table, measured);
       } else part = buildCartesian(ctx);
       break;
     }
@@ -1863,7 +1876,7 @@ export function buildChartScene(
         ).size !== payload.rows.length;
       if (negative || duplicate || cells > HEATMAP_MAX_CELLS) {
         drawn = "table";
-        part = buildTable(ctx, table);
+        part = buildTable(ctx, table, measured);
       } else if (spec.kind === "ranked") part = buildRanked(ctx);
       else if (spec.kind === "heatmap") part = buildHeatmap(ctx);
       else if (payload.rows.length > DONUT_MAX_SLICES) {
@@ -1876,13 +1889,13 @@ export function buildChartScene(
       part = buildStats(ctx);
       break;
     case "table":
-      part = buildTable(ctx, table);
+      part = buildTable(ctx, table, measured);
       break;
   }
   // A builder that can't fit its data says so; the table draws instead.
   if (part.drawn === "table" && !part.marks) {
     drawn = "table";
-    part = buildTable(ctx, table);
+    part = buildTable(ctx, table, measured);
   }
   return {
     kind: payload.spec.kind,
