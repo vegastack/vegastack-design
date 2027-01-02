@@ -19082,7 +19082,7 @@
         "whenToUse": "Any numeric value — quantities, limits, percentages, money (format={{ style: 'currency', currency }}) — where parsing, locale formatting, and stepping should be correct by construction.",
         "whenNotToUse": "Free-text that merely contains digits (phone numbers, postal codes, ids) — formatting/stepping semantics would fight the value; use Input.",
         "version": "0.235.0",
-        "integrity": "sha256-g0L3Ud0/E9NjW6/FeCpnQWjEp8xVrAWz/MEnyWkSv1s="
+        "integrity": "sha256-amu0Qwq1dWiBWjvVIS2u+Veis2ljtKu2VghKKGZ79Gg="
       }
     },
     {
