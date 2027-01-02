@@ -962,7 +962,7 @@ export const ShellTopBarMore = topBarSlot(
  * keeps its whole name beside ▥, Help and the avatar.
  */
 const PANEL_DIVIDER =
-  "before:mx-1 before:h-4.5 before:w-px before:bg-border before:content-none [[data-slot=shell-topbar]:has(:is([data-slot=shell-topbar-members],[data-slot=shell-topbar-share],[data-slot=shell-topbar-watch],[data-slot=shell-topbar-favorite],[data-slot=shell-topbar-more])_:is(button,a[href],[role=button]))>&:has(:is(button,[role=button]))]:@min-[40rem]/shell:before:content-['']";
+  "before:mx-1 before:h-4.5 before:w-px before:bg-border before:content-none [[data-slot=shell-topbar]:has(:is([data-slot=shell-topbar-members],[data-slot=shell-topbar-share],[data-slot=shell-topbar-watch],[data-slot=shell-topbar-favorite],[data-slot=shell-topbar-more])_:is(button,a[href],[role=button]))_&:has(:is(button,[role=button]))]:@min-[40rem]/shell:before:content-['']";
 
 /**
  * `ShellTopBarPanel` — a record page's ▥ (`RecordPanelToggle`), after ⋯ and a hairline divider:

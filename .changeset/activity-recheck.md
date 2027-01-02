@@ -10,3 +10,4 @@
 - `ComposerAddButton` takes `side="bottom"`, for a box at the top of its page.
 - On a narrow player the comment button opens a pin only at that pin's own moment; anywhere else it starts a comment.
 - An attachment that draws nothing no longer adds a gap under a comment, and the replies line stands 10px under the words.
+- The page bar draws its thin line before the details button again.
