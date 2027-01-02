@@ -1,5 +1,15 @@
 # @vegastack/ui
 
+## 0.250.0
+
+### Minor Changes
+
+- [#1391](https://github.com/vegastack/vegastack-design/pull/1391) [`1d3671b`](https://github.com/vegastack/vegastack-design/commit/1d3671b510a2b844496d1b57daef103eb0358082) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Command Search: an open search row that underlines the words it understood
+
+  - `CommandSearch` takes `variant="line"`: a 56px row with no box, larger text and a hairline under it, over roomier results.
+  - In it, `CommandSearchInput`'s `marks` underlines parts of the typed text ("failed", "last week"), and they move with a long query.
+  - `CommandSearchMarks` draws the same underlines behind a borderless field elsewhere, such as the search page's.
+
 ## 0.249.0
 
 ### Minor Changes
