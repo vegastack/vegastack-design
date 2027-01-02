@@ -1,4 +1,4 @@
-// @vegastack job-panel@0.235.0 sha256-u1lrcpfJA2N0JwteVwlhtlhXmg367MwRv9m1/aNcvTE=
+// @vegastack job-panel@0.235.0 sha256-/l+WZXx2E61kBWhUtt1rkRt8uFKz3mKlCTdFGj2TmeI=
 
 "use client";
 
@@ -596,7 +596,14 @@ export function JobPanel({
     const observer = new ResizeObserver(measure);
     observer.observe(root);
     // A dock below (the audio player) moves the panel without resizing it: `--dock-inset-bottom`.
-    const moved = new MutationObserver(measure);
+    // Only what moves it counts: two panels on a page would answer each other's inset for ever.
+    let bottom = getComputedStyle(root).bottom;
+    const moved = new MutationObserver(() => {
+      const now = getComputedStyle(root).bottom;
+      if (now === bottom) return;
+      bottom = now;
+      measure();
+    });
     for (const el of [host, root.closest('[data-slot="shell"]')])
       if (el)
         moved.observe(el, { attributes: true, attributeFilter: ["style"] });
