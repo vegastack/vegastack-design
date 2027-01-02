@@ -40,7 +40,8 @@
 #   COL-25 (amended for toasts, Regent coordinator 2026-12-15, polish L28 "one icon rule"): the success toast's check stays
 #     `check` (design-lint `no-success-check`), its actions neutral like every type's (R10);
 #     a toast with no type draws the neutral `Info` glyph in `muted-foreground`, so every toast shows its icon.
-#   OVL-15: the bottom viewport positions also rise by `--toaster-offset-bottom` (default `0px`),
+#   OVL-15: the bottom viewport positions rise by `--job-panel-inset` or `--toaster-offset-bottom`,
+#     whichever is higher (both are heights from the window's foot, default `0px`):
 #     the app-set offset that lifts the stack above a sticky footer. And by `--toast-clear`, which
 #     `ToastViewport` measures itself (`useClearOfSheet`) while a toast is up: where the front toast
 #     would land on the sheet, dialog or confirmation on top, the stack stands 8px above it, or above
@@ -221,7 +222,7 @@ index 325d01b..b5ebdf6 100644
 + *
 + * OVL-15: a bottom stack rises by `--job-panel-inset`, which `JobPanel` publishes on the
 + * document root while it is on screen, so a toast never covers the panel (`0px` without one).
-+ * It also rises by `--toaster-offset-bottom` (default `0px`): an app with a sticky footer sets it
++ * Or by `--toaster-offset-bottom` (default `0px`) when that is higher: an app with a sticky footer sets it
 + * on `:root` (e.g. `--toaster-offset-bottom: 4.5rem`) while the footer is mounted. And by
 + * `--toast-clear`, which `useClearOfSheet` measures, over an open sheet's buttons.
 + *
@@ -237,11 +238,11 @@ index 325d01b..b5ebdf6 100644
 +        "top-center": "top-4 [--toast-dir:1] sm:inset-x-0 sm:mx-auto",
 +        "top-end": "top-4 [--toast-dir:1] sm:end-4 sm:start-auto",
 +        "bottom-start":
-+          "bottom-[calc(var(--spacing)*4+var(--job-panel-inset,0px)+var(--toaster-offset-bottom,0px)+var(--toast-clear,0px))] [--toast-dir:-1] sm:start-4 sm:end-auto",
++          "bottom-[calc(var(--spacing)*4+max(var(--job-panel-inset,0px),var(--toaster-offset-bottom,0px))+var(--toast-clear,0px))] [--toast-dir:-1] sm:start-4 sm:end-auto",
 +        "bottom-center":
-+          "bottom-[calc(var(--spacing)*4+var(--job-panel-inset,0px)+var(--toaster-offset-bottom,0px)+var(--toast-clear,0px))] [--toast-dir:-1] sm:inset-x-0 sm:mx-auto",
++          "bottom-[calc(var(--spacing)*4+max(var(--job-panel-inset,0px),var(--toaster-offset-bottom,0px))+var(--toast-clear,0px))] [--toast-dir:-1] sm:inset-x-0 sm:mx-auto",
 +        "bottom-end":
-+          "bottom-[calc(var(--spacing)*4+var(--job-panel-inset,0px)+var(--toaster-offset-bottom,0px)+var(--toast-clear,0px))] [--toast-dir:-1] sm:end-4 sm:start-auto",
++          "bottom-[calc(var(--spacing)*4+max(var(--job-panel-inset,0px),var(--toaster-offset-bottom,0px))+var(--toast-clear,0px))] [--toast-dir:-1] sm:end-4 sm:start-auto",
 +      },
 +    },
 +    defaultVariants: { position: "bottom-end" },

@@ -1,4 +1,4 @@
-// @vegastack toast@0.235.0 sha256-Rc+duCjCeJTM5dto2RdKdEhjJdm9bRnlz/uMSMXCQ50=
+// @vegastack toast@0.235.0 sha256-+jV9eJ34gBlxFbf7smq2gNAGLIiU346D2ARgWlTh3KA=
 
 "use client";
 
@@ -62,7 +62,7 @@ type ToastPosition =
  *
  * OVL-15: a bottom stack rises by `--job-panel-inset`, which `JobPanel` publishes on the
  * document root while it is on screen, so a toast never covers the panel (`0px` without one).
- * It also rises by `--toaster-offset-bottom` (default `0px`): an app with a sticky footer sets it
+ * Or by `--toaster-offset-bottom` (default `0px`) when that is higher: an app with a sticky footer sets it
  * on `:root` (e.g. `--toaster-offset-bottom: 4.5rem`) while the footer is mounted. And by
  * `--toast-clear`, which `useClearOfSheet` measures, over an open sheet's buttons.
  *
@@ -78,11 +78,11 @@ const toastViewportVariants = cva(
         "top-center": "top-4 [--toast-dir:1] sm:inset-x-0 sm:mx-auto",
         "top-end": "top-4 [--toast-dir:1] sm:end-4 sm:start-auto",
         "bottom-start":
-          "bottom-[calc(var(--spacing)*4+var(--job-panel-inset,0px)+var(--toaster-offset-bottom,0px)+var(--toast-clear,0px))] [--toast-dir:-1] sm:start-4 sm:end-auto",
+          "bottom-[calc(var(--spacing)*4+max(var(--job-panel-inset,0px),var(--toaster-offset-bottom,0px))+var(--toast-clear,0px))] [--toast-dir:-1] sm:start-4 sm:end-auto",
         "bottom-center":
-          "bottom-[calc(var(--spacing)*4+var(--job-panel-inset,0px)+var(--toaster-offset-bottom,0px)+var(--toast-clear,0px))] [--toast-dir:-1] sm:inset-x-0 sm:mx-auto",
+          "bottom-[calc(var(--spacing)*4+max(var(--job-panel-inset,0px),var(--toaster-offset-bottom,0px))+var(--toast-clear,0px))] [--toast-dir:-1] sm:inset-x-0 sm:mx-auto",
         "bottom-end":
-          "bottom-[calc(var(--spacing)*4+var(--job-panel-inset,0px)+var(--toaster-offset-bottom,0px)+var(--toast-clear,0px))] [--toast-dir:-1] sm:end-4 sm:start-auto",
+          "bottom-[calc(var(--spacing)*4+max(var(--job-panel-inset,0px),var(--toaster-offset-bottom,0px))+var(--toast-clear,0px))] [--toast-dir:-1] sm:end-4 sm:start-auto",
       },
     },
     defaultVariants: { position: "bottom-end" },

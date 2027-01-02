@@ -242,7 +242,7 @@ test("A11Y-9: an aria-hidden toast leaves the tab order, and comes back with it"
 
 /** A bottom stack's edge: 16px, plus the room `JobPanel` publishes while it is on screen. */
 const BOTTOM_EDGE =
-  "bottom-[calc(var(--spacing)*4+var(--job-panel-inset,0px)+var(--toaster-offset-bottom,0px)+var(--toast-clear,0px))]";
+  "bottom-[calc(var(--spacing)*4+max(var(--job-panel-inset,0px),var(--toaster-offset-bottom,0px))+var(--toast-clear,0px))]";
 
 /** The six logical corners, with the growth sign and block edge each one must emit. */
 const POSITIONS = [
