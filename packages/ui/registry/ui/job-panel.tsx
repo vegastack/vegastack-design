@@ -627,9 +627,12 @@ export function JobPanel({
   // where focus came from.
   const held = React.useRef(false);
   const at = React.useRef(0);
+  const onRow = React.useRef<Element | null>(null);
   const noteRow = (target: Element) => {
     const row = target.closest('[data-slot="job"]');
-    if (row) at.current = [...row.parentElement!.children].indexOf(row);
+    if (!row) return;
+    onRow.current = row;
+    at.current = [...row.parentElement!.children].indexOf(row);
   };
   React.useLayoutEffect(() => {
     if (!held.current) return;
@@ -639,7 +642,11 @@ export function JobPanel({
     const closes = root?.isConnected
       ? root.querySelectorAll<HTMLElement>('[data-slot="job-close"]')
       : [];
-    const next = closes[Math.min(at.current, closes.length - 1)];
+    // Only its button went (Cancel, when it ended): the same row's close, wherever it is now.
+    const next =
+      (onRow.current?.isConnected &&
+        onRow.current.querySelector<HTMLElement>('[data-slot="job-close"]')) ||
+      closes[Math.min(at.current, closes.length - 1)];
     if (next) return next.focus({ preventScroll: true });
     held.current = false;
     const main = document.querySelector<HTMLElement>("main, [role='main']");

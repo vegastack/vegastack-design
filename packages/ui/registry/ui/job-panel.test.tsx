@@ -111,6 +111,21 @@ test("a job's start and end are read out, its progress is not, and a bar is neve
   await expect.poll(spoken).toBe("Importing contacts");
 });
 
+test("a job that ends under focus keeps it, though another arrives above at once", async () => {
+  const screen = await render(
+    <Panel jobs={[{ ...running, onCancel: () => {} }]} />,
+  );
+  (
+    screen.getByRole("button", { name: "Cancel" }).element() as HTMLElement
+  ).focus();
+  await screen.rerender(
+    <Panel jobs={[{ ...running, id: "new", title: "Exporting deals" }, done]} />,
+  );
+  await expect
+    .poll(() => document.activeElement?.getAttribute("aria-label"))
+    .toBe("Close: 452 contacts imported");
+});
+
 test("when a row goes, focus moves to the next one, then back to where it came from", async () => {
   function Host() {
     const [jobs, setJobs] = React.useState([
