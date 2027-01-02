@@ -16,6 +16,7 @@ const THREAD: QuestionData = {
   questions: [
     {
       id: "price",
+      header: "Based on",
       prompt: "Which price should line 2 use?",
       allowOther: true,
       recommended: "v7",
@@ -36,6 +37,7 @@ const THREAD: QuestionData = {
     },
     {
       id: "discount",
+      header: "12% off covers",
       prompt: "Should the 12% off cover installation too?",
       allowOther: true,
       recommended: "fixtures",
@@ -54,6 +56,7 @@ const THREAD: QuestionData = {
     },
     {
       id: "to",
+      header: "Reply goes to",
       prompt: "Who should the reply go to?",
       allowOther: true,
       recommended: "all",
@@ -104,9 +107,9 @@ const frame = () => new Promise((done) => requestAnimationFrame(done));
 const never = () => new Promise<void>(() => {});
 
 /**
- * Opens the card on question `step` (from 1) with the first option picked on each, as the design
- * draws it; `other` picks "Something else" and types into it. Preview-only: it presses the card's
- * own rows and buttons, the way a person would.
+ * Opens the card on question `step` (from 1) by pressing the first answer of each one before it;
+ * `other` types own words into the field. Preview-only: it presses the card's own rows, the way a
+ * person would.
  */
 function Stage({
   step = 1,
@@ -120,30 +123,24 @@ function Stage({
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let live = true;
-    const click = (selector: string) =>
-      ref.current?.querySelector<HTMLElement>(selector)?.click();
     void (async () => {
-      for (let at = 1; at <= step && live; at += 1) {
+      for (let at = 1; at < step && live; at += 1) {
         await frame();
-        if (at === step && other) click('[data-other=""]');
-        else click('[data-slot="question-option-row"]');
-        if (at < step) {
-          await frame();
-          click('[data-slot="question-card-send"]');
-        }
+        ref.current
+          ?.querySelector<HTMLElement>('[data-slot="question-option-row"]')
+          ?.click();
+        await wait(500);
       }
-      if (other && live) {
-        await frame();
-        const box = ref.current?.querySelector("textarea");
-        if (box) {
-          const set = Object.getOwnPropertyDescriptor(
-            HTMLTextAreaElement.prototype,
-            "value",
-          )?.set;
-          set?.call(box, other);
-          box.dispatchEvent(new Event("input", { bubbles: true }));
-        }
-      }
+      if (!other || !live) return;
+      await frame();
+      const box = ref.current?.querySelector("textarea");
+      if (!box) return;
+      const set = Object.getOwnPropertyDescriptor(
+        HTMLTextAreaElement.prototype,
+        "value",
+      )?.set;
+      set?.call(box, other);
+      box.dispatchEvent(new Event("input", { bubbles: true }));
     })();
     return () => {
       live = false;
@@ -162,7 +159,7 @@ function Column({ children }: { children: ReactNode }) {
   );
 }
 
-/** Several questions, the first open: "1 of 3", Skip and Next. */
+/** Several questions, the first open: "1 of 3"; a press answers and brings the next. */
 export function questionCard(): ReactNode {
   return (
     <Column>
@@ -179,7 +176,7 @@ export function questionCard(): ReactNode {
   );
 }
 
-/** One question: Skip and Send. */
+/** One question: a press answers and sends. */
 export function questionCardOne(): ReactNode {
   return (
     <Column>
@@ -196,7 +193,7 @@ export function questionCardOne(): ReactNode {
   );
 }
 
-/** The middle of three: "2 of 3"; an earlier dot goes back. */
+/** The middle of three: "2 of 3", and the way back. */
 export function questionCardMiddle(): ReactNode {
   return (
     <Column>
@@ -213,7 +210,7 @@ export function questionCardMiddle(): ReactNode {
   );
 }
 
-/** The last of three: Send all, and the fallback date the agent sent. */
+/** The last of three, with the fallback date the agent sent. */
 export function questionCardLast(): ReactNode {
   return (
     <Column>
@@ -230,7 +227,7 @@ export function questionCardLast(): ReactNode {
   );
 }
 
-/** "Something else" opens a field in place. */
+/** Own words in the field at the foot: Send takes Skip's place. */
 export function questionCardSomethingElse(): ReactNode {
   return (
     <Column>
@@ -270,13 +267,17 @@ export function questionCardOpen(): ReactNode {
   );
 }
 
-/** Answered: the card settles into one line. */
+/** Answered: the card shrinks to the answers. */
 export function questionCardAnswered(): ReactNode {
   return (
     <Column>
       <QuestionCard
         mode="thread"
-        data={{ ...ONE, state: "answered", answers: { price: "v7" } }}
+        data={{
+          ...THREAD,
+          state: "answered",
+          answers: { price: "v7", discount: "fixtures" },
+        }}
         onSubmit={never}
         onSkip={never}
       />
