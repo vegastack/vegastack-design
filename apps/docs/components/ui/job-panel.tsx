@@ -1,4 +1,4 @@
-// @vegastack job-panel@0.235.0 sha256-/l+WZXx2E61kBWhUtt1rkRt8uFKz3mKlCTdFGj2TmeI=
+// @vegastack job-panel@0.235.0 sha256-VlHIxMdB62MitOvmUTVlFcYRCNSzIgRBvc+iUOLsBY4=
 
 "use client";
 
@@ -562,14 +562,14 @@ export function JobPanel({
   // Where focus was before it entered the panel, to hand it back when its row goes.
   const cameFrom = React.useRef<HTMLElement | null>(null);
 
-  // A job's start and its end are read out, never how far it is.
+  // A job's start and its end are read out, each time it is tried or taken back; never how far it is.
   const said = React.useRef(new Map<string, JobState>());
   React.useEffect(() => {
     const before = said.current;
     const now = new Map(jobs.map((job) => [job.id, job.state]));
     const news = jobs.filter((job) => {
       const was = before.get(job.id);
-      return !was || (isOpen(was) && !isOpen(job.state));
+      return !was || (was !== job.state && !(isOpen(was) && isOpen(job.state)));
     });
     said.current = now;
     if (news.length)
