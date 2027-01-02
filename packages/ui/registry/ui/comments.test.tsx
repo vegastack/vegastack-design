@@ -1589,6 +1589,16 @@ test("a later day's reply under a day label reads its day; without one it says h
     <CommentThread foldReplies time="clock" thread={thread} now={at(18)} />,
   );
   expect(fold()).toMatch(/Last reply Tue/);
+  // Written today: a bare clock would read as the label's day.
+  await screen.rerender(
+    <CommentThread
+      foldReplies
+      time="clock"
+      thread={thread}
+      now={at(15) + 8 * 36e5}
+    />,
+  );
+  expect(fold()).toMatch(/Last reply Today, 9:12/);
   await screen.rerender(
     <CommentThread foldReplies thread={thread} now={at(18)} />,
   );
