@@ -12746,7 +12746,9 @@
                 "thread-line-meta",
                 "thread-line-summary",
                 "thread-line-time",
-                "thread-line-title"
+                "thread-line-title",
+                "thread-line-unread",
+                "thread-status-words"
               ]
             },
             {
@@ -14572,12 +14574,11 @@
         "noAnswer": "Skipped",
         "skip": "Skip",
         "youSkipped": "You skipped",
-        "youAnswered": "You answered:",
         "other2": "Something else"
       },
       "registryType": "registry:ui",
       "title": "Question Card",
-      "summary": "An agent asks one question at a time: dots and \"2 of 3\", grouped option rows with inset dividers, Recommended and a fallback date only when sent, Something else in place, Skip and Next, then Send or Send all. Thread mode settles into a line; form mode takes several answers, own words and a note; QuestionAnswers reads a form back.",
+      "summary": "An agent asks one question at a time: one press answers and brings the next, what each answer leads to stands under it, Recommended and a fallback date only when sent, Something else and Skip at the foot. Thread mode shrinks to a card of the answers; form mode takes several answers, own words and a note; QuestionAnswers reads a form back.",
       "status": "preview",
       "since": "0.183.0",
       "family": "chat",
@@ -14762,8 +14763,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/question-option-row",
-        "@vegastack/textarea",
-        "@vegastack/thread-block"
+        "@vegastack/textarea"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -45164,7 +45164,10 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/number-field",
-      "registryDependencies": ["@vegastack/input-group"],
+      "registryDependencies": [
+        "@vegastack/input-group",
+        "@vegastack/number-format"
+      ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
@@ -90807,6 +90810,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "withAmounts",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -96822,6 +96834,24 @@
         },
         {
           "name": "numberLocale",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/number-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "HIDDEN_AMOUNT",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/number-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "maskAmounts",
           "kind": "function",
           "source": "packages/ui/registry/lib/number-format.ts",
           "ref": {
