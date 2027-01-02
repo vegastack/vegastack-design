@@ -1576,6 +1576,25 @@ test("on touch a plain comment keeps Reply on its name line, the rest in the ⋯
   ).not.toBeNull();
 });
 
+test("a later day's reply under a day label reads its day; without one it says how long ago", async () => {
+  const at = (day: number) => new Date(2026, 11, day, 9, 12).getTime();
+  const thread = {
+    id: "t1",
+    root: { ...rootComment, createdAt: at(14) },
+    replies: [{ ...reply("c2", "Yes"), createdAt: at(15) }],
+  };
+  const fold = () =>
+    document.querySelector('[data-slot="comment-replies-fold"]')!.textContent;
+  const screen = await render(
+    <CommentThread foldReplies time="clock" thread={thread} now={at(18)} />,
+  );
+  expect(fold()).toMatch(/Last reply Tue/);
+  await screen.rerender(
+    <CommentThread foldReplies thread={thread} now={at(18)} />,
+  );
+  expect(fold()).toMatch(/Last reply 3d ago/);
+});
+
 test("under a day label a folded run says when its last reply came, as that reply does", async () => {
   const at = (hour: number, minute: number) =>
     new Date(2026, 11, 14, hour, minute).getTime();
