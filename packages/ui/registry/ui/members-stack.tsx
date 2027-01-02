@@ -1,4 +1,4 @@
-// @vegastack members-stack@0.235.0 sha256-LtjHUyDbjsVF8t2bla3ahf2yCr8FLQnNSumcsfFoCJg=
+// @vegastack members-stack@0.235.0 sha256-D+XM4F3zhjjWJ9B4wsX9wxXd76TDbP3K4ItFUjmnXsI=
 
 "use client";
 
@@ -701,7 +701,7 @@ function ViewersGroups({
                 person={person}
                 line={
                   g.key === "viewed" && person.viewedAt != null ? (
-                    <RelativeTime date={person.viewedAt} />
+                    <RelativeTime date={person.viewedAt} mode="ago" />
                   ) : undefined
                 }
               />

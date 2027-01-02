@@ -1,4 +1,4 @@
-// @vegastack agent-edit-banner@0.235.0 sha256-qC5+2wS7D/2ThwNkDrdo3K1/v/EqtOHGAeHz2E9Ec00=
+// @vegastack agent-edit-banner@0.235.0 sha256-dOrXAaXdgRMSodysYdz34H01idOL0HUhbUY8gF3g0Zg=
 
 "use client";
 
@@ -228,7 +228,7 @@ function Summary({
       ) : null}{" "}
       <span aria-hidden>·</span>{" "}
       {/* The label ticks every minute; inside the polite region it must not be re-announced. */}
-      <RelativeTime date={at} now={now} aria-live="off" />
+      <RelativeTime date={at} mode="ago" now={now} aria-live="off" />
       {children}
     </>
   );

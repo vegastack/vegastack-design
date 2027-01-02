@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.236.1 sha256-pTtAjZTnTezfRa+cNZP6ZFU/EMk3Ia/ol/1iZ9xKQpM=
+// @vegastack record-layout@0.236.1 sha256-CoRHdXKP87zvhN3Zb+xe4Dbw+8NZdZMMnLp32vRoOkI=
 
 "use client";
 
@@ -13,7 +13,7 @@ import {
   Globe,
   Link2,
   Lock,
-  PanelTopOpen,
+  PanelRight,
   Plus,
   Star,
   UsersRound,
@@ -528,7 +528,7 @@ export type RecordPanelToggleProps = Omit<
 >;
 
 /**
- * `RecordPanelToggle` — the page bar's last control, the panel-top-open icon alone: shows and
+ * `RecordPanelToggle` — the page bar's last control, the panel-right icon alone: shows and
  * hides the side panel (⌘.). A 28px ghost icon button, as square as the bar's other icons and
  * filled while the panel shows; its name and tooltip say "Show details" or "Hide details", the
  * tooltip with ⌘. too. On a phone it stays in the bar and opens the panel's sections as the
@@ -574,7 +574,7 @@ export function RecordPanelToggle({
           />
         }
       >
-        <PanelTopOpen />
+        <PanelRight />
       </TooltipTrigger>
       <TooltipContent side="bottom" align="end">
         {name}

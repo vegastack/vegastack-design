@@ -1,4 +1,4 @@
-// @vegastack comments@0.246.0 sha256-Dvxt0+P7bdBPmXbVVAOCyxeXUL6S3moRu1HObmaW5Fc=
+// @vegastack comments@0.246.0 sha256-CuWq2h0RgtkrmVaovK9NBAnDqRQcpIgw+tKRimSJiSg=
 
 "use client";
 
@@ -1154,7 +1154,7 @@ export function CommentItem({
                   options={now !== undefined ? { now } : undefined}
                 />
               ) : (
-                <RelativeTime date={comment.createdAt} now={now} />
+                <RelativeTime date={comment.createdAt} mode="ago" now={now} />
               )}
               {comment.editedAt && !comment.deleted && !notSent ? (
                 <Tooltip>
@@ -3026,6 +3026,7 @@ function RepliesFold({
               ) : (
                 <RelativeTime
                   date={last.createdAt}
+                  mode="ago"
                   now={now}
                   title={false}
                   focusable={false}
@@ -4002,6 +4003,7 @@ export function CommentThread({
                   <span aria-hidden>·</span>{" "}
                   <RelativeTime
                     date={resolved.at}
+                    mode="ago"
                     now={now}
                     className="justify-start"
                   />
