@@ -45118,7 +45118,10 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/number-field",
-      "registryDependencies": ["@vegastack/input-group"],
+      "registryDependencies": [
+        "@vegastack/input-group",
+        "@vegastack/number-format"
+      ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
@@ -90761,6 +90764,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "withAmounts",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -96776,6 +96788,24 @@
         },
         {
           "name": "numberLocale",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/number-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "HIDDEN_AMOUNT",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/number-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "maskAmounts",
           "kind": "function",
           "source": "packages/ui/registry/lib/number-format.ts",
           "ref": {

@@ -1,4 +1,4 @@
-// @vegastack number-field@0.235.0 sha256-bvqSCD1lJbvq2jkrTKpfs98q/eUnybFYiM2LZCeze4M=
+// @vegastack number-field@0.235.0 sha256-g0L3Ud0/E9NjW6/FeCpnQWjEp8xVrAWz/MEnyWkSv1s=
 
 "use client";
 
@@ -12,6 +12,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
+import { HIDDEN_AMOUNT } from "@/lib/number-format";
 
 /* ---
 `NumberField` exists because the roster has no numeric input otherwise: quantities, limits,
@@ -110,6 +111,12 @@ export interface NumberFieldProps extends Omit<
    */
   hideControls?: boolean;
   /**
+   * Show dots in place of the number until the field has focus, for an amount the person hid on
+   * this device. What the field holds, steps and submits stays the number.
+   * @default false
+   */
+  masked?: boolean;
+  /**
    * The − stepper's accessible name.
    * @default "Decrease"
    */
@@ -200,6 +207,7 @@ export function NumberField({
   prefix,
   suffix,
   hideControls = false,
+  masked = false,
   decrementLabel = "Decrease",
   incrementLabel = "Increase",
   className,
@@ -207,6 +215,7 @@ export function NumberField({
   inputRef,
   ...rootProps
 }: NumberFieldProps) {
+  const [focused, setFocused] = React.useState(false);
   return (
     <BaseNumberField.Root
       data-slot="number-field"
@@ -260,7 +269,18 @@ export function NumberField({
         // two registrations agreeing, so `FieldLabel` points at the id the caller chose.
         // Only a DEFINED id — an explicit `undefined` would override the id Base UI hands the
         // input, and the steppers' `aria-controls` would point at nothing.
-        render={<InputGroupInput {...(id ? { id } : {})} />}
+        render={(props) => {
+          const dots = masked && !focused && !!props.value;
+          return (
+            <InputGroupInput
+              {...props}
+              {...(id ? { id } : {})}
+              {...(dots ? { value: HIDDEN_AMOUNT } : {})}
+            />
+          );
+        }}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         ref={inputRef}
         aria-label={ariaLabel}
         // Only DEFINED props: Base UI's merge lets an explicit `undefined` erase the label and

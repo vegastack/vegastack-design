@@ -1,4 +1,4 @@
-// @vegastack number-format@0.205.4 sha256-l3AST5MyYD6ns2LZzwRLbWRBZewWVjanQKXHwDyOE9Y=
+// @vegastack number-format@0.205.4 sha256-Sgrnb/+OI2gHUaBqx3LxVCVJsmRZrzR5NayfCb3w1gk=
 
 /**
  * How numbers are grouped and separated (P2.5 W1.1b; R2-16): International 1,234,567.89, Indian
@@ -56,6 +56,53 @@ export interface NumberFormat {
   style: NumberStyle | null;
   /** The person's language, for a null `style`. */
   language: string | null;
+  /**
+   * The person hid every amount on this device: an amount reads as `HIDDEN_AMOUNT`, and a count or a
+   * percentage stays. What is typed, saved, copied between cells or exported never passes this.
+   * @default false
+   */
+  hideAmounts?: boolean;
+}
+
+/** What a hidden amount reads as, whatever its size: how many digits it has is not shown either. */
+export const HIDDEN_AMOUNT = "••••";
+
+/**
+ * A line with every amount in `currency` as `HIDDEN_AMOUNT`, for a line that arrives already written
+ * ("Proposal · ₹5,60,000"). Only for lines the app wrote: what people write stays as they wrote it.
+ *
+ * @example
+ * maskAmounts("₹1,00,000 → ₹2.5 Cr", "INR") // "•••• → ••••"
+ */
+export function maskAmounts(text: string, currency: string): string {
+  const signs = new Set([currency]);
+  for (const currencyDisplay of ["symbol", "narrowSymbol"] as const)
+    try {
+      const sign = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency,
+        currencyDisplay,
+      })
+        .formatToParts(0)
+        .find((part) => part.type === "currency")?.value;
+      if (sign) signs.add(sign);
+    } catch {
+      // A code `Intl` refuses is written out after its number.
+    }
+  const sign = [...signs]
+    .sort((a, b) => b.length - a.length)
+    .map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .join("|");
+  const space = "[ \\u00a0\\u202f]?";
+  const unit = `(?:${space}(?:Cr|L|K|T|M|B|Mio\\.?|Mrd\\.?|lakh|crore)(?![\\p{L}]))?`;
+  const number = `\\d(?:[\\d.,'’\\u00a0\\u202f]*\\d)?${unit}`;
+  return text.replace(
+    new RegExp(
+      `[-−]?(?:${sign})${space}[-−]?${number}|[-−]?${number}${space}(?:${sign})(?![\\p{L}])`,
+      "gu",
+    ),
+    HIDDEN_AMOUNT,
+  );
 }
 
 /**
@@ -96,8 +143,10 @@ export function formatNumber(
     style,
     language,
     currency,
-  }: { style: NumberStyle | null; language: string | null; currency?: string },
+    hideAmounts,
+  }: NumberFormat & { currency?: string },
 ): string {
+  if (currency && hideAmounts) return HIDDEN_AMOUNT;
   return new Intl.NumberFormat(
     amountLocale(currency, { style, language }),
     currency ? { style: "currency", currency } : undefined,
@@ -182,8 +231,9 @@ export interface FormatAmountOptions extends NumberFormat {
  */
 export function formatAmount(
   value: number | string,
-  { currency, style, language }: FormatAmountOptions,
+  { currency, style, language, hideAmounts }: FormatAmountOptions,
 ): string {
+  if (hideAmounts) return HIDDEN_AMOUNT;
   const amount = typeof value === "number" ? value : Number(value);
   if (!Number.isFinite(amount)) return String(value);
   const resolved = amountStyle(currency, { style, language });
@@ -206,8 +256,9 @@ export function formatAmount(
  */
 export function formatShortAmount(
   value: number | string,
-  { currency, style, language }: FormatAmountOptions,
+  { currency, style, language, hideAmounts }: FormatAmountOptions,
 ): string {
+  if (hideAmounts) return HIDDEN_AMOUNT;
   const amount = typeof value === "number" ? value : Number(value);
   if (!Number.isFinite(amount)) return String(value);
   const resolved = amountStyle(currency, { style, language });

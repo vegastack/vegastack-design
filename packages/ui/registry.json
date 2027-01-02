@@ -15611,7 +15611,10 @@
         "@vegastack/design@^0.64.0",
         "@vegastack/design-tokens@^0.64.0"
       ],
-      "registryDependencies": ["@vegastack/input-group"],
+      "registryDependencies": [
+        "@vegastack/input-group",
+        "@vegastack/number-format"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/number-field.tsx",

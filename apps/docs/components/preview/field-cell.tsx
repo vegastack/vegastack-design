@@ -4,6 +4,8 @@ import { type ReactNode, useState } from "react";
 import { Wrapper } from "./wrapper";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { PropertyList } from "@/components/ui/property-list";
+import { TimeZoneProvider } from "@/components/ui/relative-time";
+import { Toggle } from "@/components/ui/toggle";
 import {
   FieldCellDisplay,
   FieldCellEditor,
@@ -13,6 +15,7 @@ import {
   type FieldConfig,
   type FieldType,
   type FieldValue,
+  FieldTypeIcon,
 } from "@/components/ui/field-cell";
 
 const OPTIONS: FieldConfig["options"] = [
@@ -467,6 +470,56 @@ export function fieldCellMentionStates(): ReactNode {
           />
         </dd>
       </dl>
+    </Wrapper>
+  );
+}
+
+/** Every amount hidden with one press: the sign struck through, dots in lists and in a field at rest. */
+export function fieldCellHiddenAmounts(): ReactNode {
+  const [hidden, setHidden] = useState(true);
+  const [value, setValue] = useState<FieldValue>(125000);
+  const label = hidden ? "Show amounts" : "Hide amounts";
+  return (
+    <Wrapper className="block">
+      <TimeZoneProvider
+        timeZone="Asia/Kolkata"
+        numberFormat={{ style: null, language: "en", hideAmounts: hidden }}
+      >
+        <div className="flex w-full max-w-sm flex-col gap-4">
+          <Toggle
+            variant="outline"
+            size="sm"
+            pressed={hidden}
+            onPressedChange={setHidden}
+            aria-label={label}
+            className="self-end"
+          >
+            <FieldTypeIcon type="currency" currency="INR" slashed={hidden} />
+          </Toggle>
+          <PropertyList variant="inline" aria-label="Deal">
+            <FieldProperty
+              label="Value"
+              type="currency"
+              config={{ currency: "INR" }}
+              value={value}
+              onSave={setValue}
+            />
+            <FieldProperty
+              label="Doors"
+              type="number"
+              value={184}
+              onSave={() => {}}
+            />
+          </PropertyList>
+          <FieldInput
+            type="currency"
+            aria-label="Value"
+            config={{ currency: "INR" }}
+            value={value}
+            onChange={setValue}
+          />
+        </div>
+      </TimeZoneProvider>
     </Wrapper>
   );
 }

@@ -3563,7 +3563,7 @@
         "version": "0.205.4",
         "whenToUse": "Any number a chart, tile, table, tooltip or CSV shows from analytics: money, percentages, bytes, durations, date axes and changes.",
         "whenNotToUse": "Dates as instants (date-time's formatDate) or anything that would re-aggregate: format what the server sent.",
-        "integrity": "sha256-LIPlGyFvoI4ysj/jm7oVQK/xYY8ue7iGWtx1sPyfviE="
+        "integrity": "sha256-+w4lOUgHQt6ILY7XDRL0oggSQGfit9xs6VahEm2Ysmc="
       }
     },
     {
@@ -3596,7 +3596,7 @@
         "version": "0.235.0",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module.",
-        "integrity": "sha256-gTKdQAvKm6BFy2wIOihpjKiRiubvlg/Aei2+FfwuUFg="
+        "integrity": "sha256-mgK6r702aXJVDycMjafSI0DLUuCJFQet13TOsle/Sf4="
       }
     },
     {
@@ -3853,7 +3853,7 @@
         "whenToUse": "Any number or amount of the workspace's money shown to people.",
         "whenNotToUse": "AI usage in US dollars or a table column's own currency, which are not the workspace's money.",
         "version": "0.205.4",
-        "integrity": "sha256-l3AST5MyYD6ns2LZzwRLbWRBZewWVjanQKXHwDyOE9Y="
+        "integrity": "sha256-Sgrnb/+OI2gHUaBqx3LxVCVJsmRZrzR5NayfCb3w1gk="
       }
     },
     {
@@ -4315,7 +4315,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.235.0",
-        "integrity": "sha256-eL013Sv1FOVia7mxdZ0Dh0OJt8jRyNNRxtVZKdMaOSI="
+        "integrity": "sha256-ssepElEiNn+E2vrmBYwaJyu/e9QB9I43c85wRs11BCI="
       }
     },
     {
@@ -19068,7 +19068,8 @@
         "@vegastack/design-tokens@^0.64.0"
       ],
       "registryDependencies": [
-        "@vegastack/input-group"
+        "@vegastack/input-group",
+        "@vegastack/number-format"
       ],
       "files": [
         {
@@ -19081,7 +19082,7 @@
         "whenToUse": "Any numeric value — quantities, limits, percentages, money (format={{ style: 'currency', currency }}) — where parsing, locale formatting, and stepping should be correct by construction.",
         "whenNotToUse": "Free-text that merely contains digits (phone numbers, postal codes, ids) — formatting/stepping semantics would fight the value; use Input.",
         "version": "0.235.0",
-        "integrity": "sha256-bvqSCD1lJbvq2jkrTKpfs98q/eUnybFYiM2LZCeze4M="
+        "integrity": "sha256-g0L3Ud0/E9NjW6/FeCpnQWjEp8xVrAWz/MEnyWkSv1s="
       }
     },
     {
@@ -20116,7 +20117,7 @@
         "whenToUse": "Any date, time, duration, due label or day grouping shown in UI — pick the function per the Dates & times page's where-to-use table.",
         "whenNotToUse": "API/JSON output — keep ISO strings there.",
         "version": "0.235.0",
-        "integrity": "sha256-gSeQFbjMOKHGi82QfUbp/lYo1+T2afdabs9JsSiXjVc="
+        "integrity": "sha256-M4Zaxtgt0Rm2A0A3L1ONRS8gjmXGlmXWpHuerWpc5Bk="
       }
     },
     {
