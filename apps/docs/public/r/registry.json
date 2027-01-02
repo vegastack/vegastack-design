@@ -303,7 +303,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.249.0",
-        "integrity": "sha256-Xf1p6qNVrARogbDfrDZnm//12HPq8gUnqwo1nDLi9iA="
+        "integrity": "sha256-6GVi6eSKwYbRyUBwW6r7sbrREy+gA4S6RicryfM4w0g="
       }
     },
     {
