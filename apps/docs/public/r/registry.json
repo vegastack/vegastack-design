@@ -18959,7 +18959,7 @@
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Drawer, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
         "version": "0.235.0",
-        "integrity": "sha256-LD1IaReJdwHSsNEYXDVCBspYP2wmJH4Sjz8Cq2KI+7c="
+        "integrity": "sha256-IllKEYS/8HiEBbLJuRKamsMDcoAbsPXahUR+WF/dAGo="
       }
     },
     {
@@ -22903,7 +22903,7 @@
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (RequestCard) or a composer for the person's own message (Composer).",
         "version": "0.235.0",
-        "integrity": "sha256-uPd56cEkZkfAmstPMVKwKIc0cPz3ubCYLpdvkAZJbXY="
+        "integrity": "sha256-Vb1mXzE4ea4THy7jbLe7nmK1gk9X7zcJDMMfGM/Fj7w="
       }
     },
     {

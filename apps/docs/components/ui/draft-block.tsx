@@ -1,4 +1,4 @@
-// @vegastack draft-block@0.235.0 sha256-uPd56cEkZkfAmstPMVKwKIc0cPz3ubCYLpdvkAZJbXY=
+// @vegastack draft-block@0.235.0 sha256-Vb1mXzE4ea4THy7jbLe7nmK1gk9X7zcJDMMfGM/Fj7w=
 
 "use client";
 
@@ -9,6 +9,7 @@ import {
   CircleAlert,
   Copy,
   ExternalLink,
+  Mail,
   MessageCircle,
   MessageSquareText,
   MessagesSquare,
@@ -245,7 +246,10 @@ interface DraftBlockCommon extends Omit<
   editNotice?: React.ReactNode;
   /** Files going with it, under the body. @default undefined */
   attachments?: readonly DraftAttachment[];
-  /** The app's key for the header's logo (`ConnectionIcon`). @default by `kind` */
+  /**
+   * The app's key for the header's logo (`ConnectionIcon`, alone beside the title at the icon's
+   * size); an email from no connected mailbox (`vegastack`) shows `Mail` there. @default by `kind`
+   */
   connectionKey?: string;
   /** The agent that drafted it: who a Slack message is from, or named under a message's title. @default undefined */
   madeBy?: Agent | null;
@@ -1391,6 +1395,8 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
         <ConnectionIcon
           connectionKey={connectionKey ?? KIND_APP[kind]}
           size="sm"
+          plate={false}
+          fallback={kind === "email" ? <Mail aria-hidden /> : undefined}
         />
         <span
           data-slot="draft-block-settled"
@@ -1518,6 +1524,8 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
               <ConnectionIcon
                 connectionKey={connectionKey ?? KIND_APP.email}
                 size="default"
+                plate={false}
+                fallback={<Mail aria-hidden />}
               />
             </span>
             <div className="min-w-0 flex-1">
@@ -1531,6 +1539,8 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
             <ConnectionIcon
               connectionKey={connectionKey ?? KIND_APP[kind]}
               size="default"
+              plate={false}
+              fallback={kind === "email" ? <Mail aria-hidden /> : undefined}
             />
           </span>
           <h3

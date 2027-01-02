@@ -1,4 +1,4 @@
-// @vegastack inbox@0.235.0 sha256-LD1IaReJdwHSsNEYXDVCBspYP2wmJH4Sjz8Cq2KI+7c=
+// @vegastack inbox@0.235.0 sha256-IllKEYS/8HiEBbLJuRKamsMDcoAbsPXahUR+WF/dAGo=
 
 "use client";
 
@@ -1513,7 +1513,9 @@ export function InboxRow({
               ) : at != null ? (
                 <RowTime at={at} id={timeId} className="whitespace-nowrap" />
               ) : null}
-              {via ? <ConnectionIcon connectionKey={via} size="sm" /> : null}
+              {via ? (
+                <ConnectionIcon connectionKey={via} size="sm" plate={false} />
+              ) : null}
               <span
                 data-slot={showDot ? "inbox-item-unread" : undefined}
                 aria-hidden
