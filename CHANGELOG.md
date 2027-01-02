@@ -9,6 +9,43 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.249.0] — January 2, 2027
+
+<!-- assembled from 1 changeset: 92d8e8a54e09 -->
+
+### 🔧 Changed components
+
+- SignedOutFrame and SignedOutLine: the app's own ground, a clean hairline and a smooth light
+
+  - The page is the app's own ground in both themes: the faint aurora under the dark page is gone, so dark reads near-black, not navy.
+  - The stroke under the line is a thin hairline with no glow. `motion-glow-breathe` is removed.
+  - `motion-light-pass` is a soft band whose edges fade along an ease, sized to the words (`--light-span`, which `SignedOutLine` measures) and off them at both ends of its pass, so it never jumps as it loops. It glides across in `light-pass`, now 3.4s of the 9s period, easing in and out. Reduced motion shows the words plain.
+    [`bea400d`](https://github.com/VegaStack/vegastack-design/commit/bea400d)
+
+### 📦 npm
+
+- **`@vegastack/design-tokens`** → **`0.65.0`** (was `0.64.1`).
+- **`@vegastack/design`** → **`0.65.0`** (was `0.64.1`).
+- The design-system registry (`@vegastack/ui`) bumps 0.248.0 → 0.249.0.
+
+## [0.248.0] — January 2, 2027
+
+<!-- assembled from 1 changeset: 4b890fe67b76 -->
+
+### 🔧 Changed components
+
+- QuestionCard: one press answers and brings the next question; ThreadLine compact is one row
+
+  - QuestionCard: a press on an answer answers, the others fade, and the next question comes or the answers go. Next and the dashes are gone; own words, several answers and a question gone back to are confirmed with Next or Send in Skip's place. Skip leaves out its own question only. "Something else" is a field at the foot.
+  - Answered, the card shrinks to the answers. `QuestionItem.header` is the short lead before each ("Based on").
+  - The arrows move between answers and no longer pick one.
+  - ThreadLine `variant="compact"` is one row on the surface tone whose words change in place, with `selected` (open beside the chat) and `unread`.
+    [`3e2e268`](https://github.com/VegaStack/vegastack-design/commit/3e2e268)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.247.0 → 0.248.0.
+
 ## [0.247.0] — January 2, 2027
 
 <!-- assembled from 1 changeset: f641f99a12df -->

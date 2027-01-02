@@ -1,4 +1,4 @@
-// @vegastack question-card@0.235.0 sha256-Q0jGcWxmMBGYcpnx6AiCrpWeSao13Fn9HsNUUgjoxJs=
+// @vegastack question-card@0.249.0 sha256-vaaT91PAxKkZMZ2KkGSCtHGFMdrcGrqw99+eVZWRcN0=
 
 "use client";
 

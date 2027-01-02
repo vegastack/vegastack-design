@@ -1,4 +1,4 @@
-// @vegastack plan-card@0.235.0 sha256-633DlusMW0l+9DztOPZkRsOSX+0w+TuhJnZSVDe19/o=
+// @vegastack plan-card@0.249.0 sha256-HvfTOgGz9zfGhUmzYwEj+f/IiKeOvdlKkzSGza2mqAY=
 
 "use client";
 

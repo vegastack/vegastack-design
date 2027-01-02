@@ -1,4 +1,4 @@
-// @vegastack switch@0.235.0 sha256-JaMKgkPO4vg5MwB+lk5t24J6X5TvYiSUOBOZ8NjR1WA=
+// @vegastack switch@0.249.0 sha256-edMOxuDbS9cOOxTgdszGb0IyLsUcmdY2UxnpSieXkJE=
 
 "use client";
 
