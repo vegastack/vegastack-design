@@ -135,33 +135,9 @@ toast.add(UndoToast({ title: "Marked done", onUndo: restore, shortcut: "Z" }));
   file="components/preview/toast.tsx"
 />
 
-**Progress.** Work under way that the user can stop gets `ProgressToast`: a ring that fills in place
-of the glyph, the count in the title ("Filling 3 of 14") and Stop in the row. Stop is how it ends,
-so it has no close; it stays (`timeout: 0`) until you update or close it. Update the same toast as
-the count rises, and to the result when the work is done: pass new `data` and a `timeout` then,
-because an update merges into the toast and would keep the ring and Stop otherwise. Without `onStop`
-it keeps its close. Pass `onClose` as well when a swipe or `Escape` should stop the work. Work
-under way (a progress or loading toast, or `timeout: 0`) is never hidden past the stack's limit of
-three: it keeps its place, so its Stop stays in reach.
-
-```tsx
-const id = toast.add(
-  ProgressToast({ label: "Filling", value: 0, max: 14, onStop: stop }),
-);
-toast.update(
-  id,
-  ProgressToast({ label: "Filling", value: 3, max: 14, onStop: stop }),
-);
-// Done:
-toast.update(id, {
-  type: "success",
-  title: "14 rows filled",
-  timeout: 5000,
-  data: { actions: [{ label: "Undo", onClick: undo }] },
-});
-```
-
-<ComponentPreview name="toastProgress" file="components/preview/toast.tsx" />
+**Work that takes a while.** An import, an export, a change to many rows or an upload goes in the
+[Job Panel](/docs/components/job-panel), not in a toast. A toast that lasts (`type: "loading"`, or
+`timeout: 0`) is never hidden past the stack's limit of three, so its action stays in reach.
 
 **Every layout.** Progress, Done with Undo, Failed with Try again, two actions, long text, text
 only and a long action label, one at a time.
@@ -316,9 +292,7 @@ focus-visible:ring-[3px] focus-visible:ring-ring/50` halo goes; dropping `outlin
 - **API-29** — one action is a small `secondary` button in the row, before the close; two go in a row
   under the text (and so does one long action that would squeeze long text into more than two lines), `secondary` then a muted `ghost`, all in the neutral ink (R10); `ToastAction` composed by
   hand takes the same small `secondary` look. On touch the action's area and the close's meet halfway
-  across the gap between them, so a tap beside Undo never closes the toast. `data.progress` draws a
-  ring in the glyph's place, and a progress toast with Stop has no close (`ProgressToast`). An action is
-  known by its `id`, or its label when that is a string, so it keeps its button (and focus) as its
+  across the gap between them, so a tap beside Undo never closes the toast. An action is known by its `id`, or its label when that is a string, so it keeps its button (and focus) as its
   place changes; give an `id` when the label is not a string.
 - **COL-32** — an `agent` type draws a small presence dot; `data.icon` draws in place of
   the type's glyph.

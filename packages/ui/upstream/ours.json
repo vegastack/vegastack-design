@@ -229,6 +229,12 @@
       "family": "media",
       "source": "extras.md"
     },
+    "job-panel": {
+      "disposition": "keep",
+      "family": "feedback",
+      "source": "Regent NXT-8 (operator, 2027-01-02: one part, in the toast style, for every long job); replaces upload-panel",
+      "rationale": "Upstream ships no surface for work in progress: its toast holds one short message. A fixed bottom-end card in the toast's surface composing upstream button and progress with our image, file-kind and use-announcer; no patch."
+    },
     "list-error": {
       "disposition": "keep",
       "family": "feedback",
@@ -625,12 +631,6 @@
       "disposition": "keep",
       "family": "data-display",
       "source": "extras.md"
-    },
-    "upload-panel": {
-      "disposition": "keep",
-      "family": "forms",
-      "source": "Operator brief 2026-10-04 (Regent uploads, plan.md §5) — approved by MK 2026-10-04 (go-dark mandate)",
-      "rationale": "Upstream ships no upload progress surface. A fixed bottom-end card composing upstream alert-dialog, button and progress with our responsive-dialog, image, file-kind and upload-progress; no patch."
     },
     "use-announcer": {
       "disposition": "keep",
@@ -1651,7 +1651,7 @@
       "disposition": "keep",
       "family": "chat",
       "source": "VegaStack agent harness DS1 Task D.1 (the chat memory ring in the composer) — operator batch approval 12-11-2026 \"Agent harness\"; renamed from context-ring (DS-2.9, decisions 55 and 78, API-64)",
-      "rationale": "Upstream ships no context meter. A composition of upstream button and popover with our use-announcer: upload-panel's masked conic ring in three tones (blue under 75%, amber from 75%, red from 90%) and an empty outline, a breakdown with Continue in a new chat; no patch."
+      "rationale": "Upstream ships no context meter. A composition of upstream button and popover with our use-announcer: a masked conic ring in three tones (blue under 75%, amber from 75%, red from 90%) and an empty outline, a breakdown with Continue in a new chat; no patch."
     },
     "filter-builder": {
       "disposition": "keep",

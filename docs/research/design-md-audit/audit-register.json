@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "e1167ce60bd4dd4e64c0f4f08bb8ed3bcd86047b1368023960d9397a23f00a85",
+  "contractSha256": "767986822da6faba18baf71198a36aaf5289ca541ba57f3837c3c48503e151d2",
   "expectedCounts": {
     "totalRegistryItems": 960,
     "components": 343,
@@ -3007,14 +3007,14 @@
       "contractStatus": "reconciled"
     },
     {
-      "name": "upload-panel",
+      "name": "job-panel",
       "inventoryClass": "component",
-      "wave": "Forms/editing",
-      "family": "forms",
+      "wave": "Overlays",
+      "family": "feedback",
       "sourceFiles": [
-        "packages/ui/registry/ui/upload-panel.tsx"
+        "packages/ui/registry/ui/job-panel.tsx"
       ],
-      "docsSlug": "/docs/components/upload-panel",
+      "docsSlug": "/docs/components/job-panel",
       "contractStatus": "reconciled"
     },
     {

@@ -802,7 +802,7 @@ const RAW_INTERACTIVE_TAGS = new Set(["button", "input", "select", "textarea"]);
 // cards and blocks, and the agent panels. `no-status-fill` and `chat-motion-tokens` read only these files; `no-success-check`
 // reads all registry source.
 const AGENT_UI_FILE =
-  /^(?:message-[\w-]+|run-timeline|task-list|plan-card|memory-[\w-]+|agent-[\w-]+|chat-[\w-]+|activity-feed|workflow-icon|status-glyph|text-spinner|upload-panel|context-usage|work-[\w-]+|helpers|composer|run-usage|tool-call-chip|cited-list|file-card|home|thread-[\w-]+|draft-block|review-block|svg-image)\.tsx$/;
+  /^(?:message-[\w-]+|run-timeline|task-list|plan-card|memory-[\w-]+|agent-[\w-]+|chat-[\w-]+|activity-feed|workflow-icon|status-glyph|text-spinner|context-usage|work-[\w-]+|helpers|composer|run-usage|tool-call-chip|cited-list|file-card|home|thread-[\w-]+|draft-block|review-block|svg-image)\.tsx$/;
 const CHECK_ICON =
   /^(?:Check|CheckCheck|CircleCheck|CircleCheckBig|CheckCircle2?|BookmarkCheck|SquareCheck|SquareCheckBig|ListChecks|CopyCheck|BadgeCheck)(?:Icon)?$/;
 // Tested against a token's utility with its variants removed (`utilityOf`), so

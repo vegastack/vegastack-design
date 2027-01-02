@@ -323,7 +323,7 @@ describe("affected component closure", () => {
     ).toContain("code-block");
     expect(
       plan(change("packages/ui/registry/lib/upload-progress.ts")).affectedItems,
-    ).toEqual(["upload-panel", "upload-progress"]);
+    ).toEqual(["upload-progress"]);
     expect(
       plan(change("packages/ui/registry/blocks/board-01/page.tsx"))
         .affectedItems,

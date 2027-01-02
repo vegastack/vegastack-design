@@ -22,9 +22,9 @@
   },
   "expectedWaveCounts": {
     "Core controls": 26,
-    "Forms/editing": 68,
+    "Forms/editing": 67,
     "Navigation/layout": 30,
-    "Overlays": 30,
+    "Overlays": 31,
     "Data display": 99,
     "Content/marketing": 19,
     "Shared internals": 7,
@@ -95,7 +95,6 @@
       "task-inline",
       "template-editor",
       "text-edit",
-      "upload-panel",
       "record-picker",
       "destination-picker",
       "option-list-editor",
@@ -194,7 +193,8 @@
       "shortcuts",
       "snooze-menu",
       "toast",
-      "tooltip"
+      "tooltip",
+      "job-panel"
     ],
     "Data display": [
       "activity-feed",
@@ -67124,24 +67124,6 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
-        },
-        {
-          "name": "ProgressToast",
-          "kind": "function",
-          "source": "packages/ui/registry/ui/toast.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "ProgressToast returns the options for toast.add; it renders nothing itself."
-          }
-        },
-        {
-          "name": "ProgressToastOptions",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/toast.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
         }
       ],
       "variants": {
@@ -68401,40 +68383,31 @@
       }
     },
     {
-      "name": "upload-panel",
-      "phone": "n/a",
+      "name": "job-panel",
+      "phone": "AppJobPanel",
       "copy": {
-        "region": "Uploads",
-        "cancelled": "Uploads cancelled",
-        "collapse": "Collapse uploads",
-        "expand": "Expand uploads",
-        "close": "Close uploads",
-        "cancelAll": "Cancel all",
-        "retryFailed": "Try failed files again",
-        "confirmDescription": "Files that finished uploading are kept.",
-        "keepUploading": "Keep uploading",
-        "cancelUploads": "Cancel uploads",
-        "queued": "Waiting",
-        "finishing": "Finishing…",
-        "failedItem": "Couldn't upload",
-        "cancelledItem": "Cancelled",
-        "interrupted": "Interrupted",
-        "chooseFile": "Choose file",
-        "tryAgain": "Try again"
+        "region": "Work in progress",
+        "cancel": "Cancel",
+        "fewer": "Show fewer",
+        "fileWaiting": "Waiting",
+        "fileFailed": "Couldn't upload",
+        "fileCancelled": "Cancelled",
+        "retryFile": "Try again",
+        "chooseFile": "Choose file"
       },
       "registryType": "registry:ui",
-      "title": "Upload Panel",
-      "summary": "The uploads card pinned bottom-end: a header naming the batch with time left, file and folder rows with progress rings, failures with Retry, interrupted rows with Choose file and destination links, a done card that dismisses itself, a confirm before cancelling, and a bottom sheet on phones. Controlled; the host engine uploads.",
+      "title": "Job Panel",
+      "summary": "Every job that takes a while in one card pinned bottom-end: imports, exports, changes to many rows and uploads, each with a glyph, a title, one line saying how far it is, a bar while it runs, and View, Undo, Cancel or Try again. Closing a row hides it and the work goes on; an upload's files unfold in place. Controlled; the host runs the jobs.",
       "status": "stable",
-      "since": "0.23.120",
-      "family": "forms",
-      "wave": "Forms/editing",
-      "sourceFiles": ["packages/ui/registry/ui/upload-panel.tsx"],
+      "since": "0.247.0",
+      "family": "feedback",
+      "wave": "Overlays",
+      "sourceFiles": ["packages/ui/registry/ui/job-panel.tsx"],
       "publicSymbols": [
         {
-          "name": "UploadPanel",
+          "name": "JobPanel",
           "kind": "component",
-          "source": "packages/ui/registry/ui/upload-panel.tsx",
+          "source": "packages/ui/registry/ui/job-panel.tsx",
           "ref": {
             "status": "observed",
             "target": "section",
@@ -68442,119 +68415,63 @@
           }
         },
         {
-          "name": "UploadPanelProps",
+          "name": "JobPanelProps",
           "kind": "interface",
-          "source": "packages/ui/registry/ui/upload-panel.tsx",
+          "source": "packages/ui/registry/ui/job-panel.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
-          "name": "UploadPanelLabels",
+          "name": "JobPanelLabels",
           "kind": "interface",
-          "source": "packages/ui/registry/ui/upload-panel.tsx",
+          "source": "packages/ui/registry/ui/job-panel.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
-          "name": "UploadItem",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/upload-panel.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "li",
-            "rationale": "Spread onto the row list item."
-          }
-        },
-        {
-          "name": "UploadItemProps",
+          "name": "Job",
           "kind": "interface",
-          "source": "packages/ui/registry/ui/upload-panel.tsx",
+          "source": "packages/ui/registry/ui/job-panel.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
-          "name": "UploadGroup",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/upload-panel.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "li",
-            "rationale": "Spread onto the folder list item."
-          }
-        },
-        {
-          "name": "UploadGroupProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/upload-panel.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "UploadFile",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/upload-panel.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "UploadFolder",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/upload-panel.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "UploadEntry",
+          "name": "JobState",
           "kind": "type",
-          "source": "packages/ui/registry/ui/upload-panel.tsx",
+          "source": "packages/ui/registry/ui/job-panel.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
-          "name": "UploadDestination",
+          "name": "JobAction",
           "kind": "interface",
-          "source": "packages/ui/registry/ui/upload-panel.tsx",
+          "source": "packages/ui/registry/ui/job-panel.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
-          "name": "UploadSummary",
+          "name": "JobFile",
           "kind": "interface",
-          "source": "packages/ui/registry/ui/upload-panel.tsx",
+          "source": "packages/ui/registry/ui/job-panel.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
-          "name": "UploadSummaryStatus",
+          "name": "JobFileState",
           "kind": "type",
-          "source": "packages/ui/registry/ui/upload-panel.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "UploadItemStatus",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/upload-panel.tsx",
+          "source": "packages/ui/registry/ui/job-panel.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
@@ -68564,72 +68481,72 @@
       "variants": {
         "status": "not-applicable-or-inherited",
         "dimensions": [],
-        "rationale": "No visual variant axis; the state follows the summary and each row its status."
+        "rationale": "No visual variant axis; each row follows its job's state."
       },
       "sizes": {
         "status": "not-applicable-or-inherited",
         "dimensions": [],
-        "rationale": "One size: a 360px card, a full-width bar on phones."
+        "rationale": "One size: a 384px card, as wide as the screen's gutters allow on phones."
       },
       "states": {
         "behavior": {
           "status": "covered",
           "values": [
-            "uploading",
-            "collapsed",
-            "done-card",
+            "waiting",
+            "running",
+            "paused",
+            "done",
+            "partial",
             "failed",
-            "interrupted",
-            "folder",
-            "confirm-close",
-            "phone-sheet"
+            "cancelled",
+            "files-open",
+            "several"
           ],
-          "evidence": "packages/ui/registry/ui/upload-panel.tsx + packages/ui/registry/ui/upload-panel.test.tsx"
+          "evidence": "packages/ui/registry/ui/job-panel.tsx + packages/ui/registry/ui/job-panel.test.tsx"
         },
         "accessibility": {
           "status": "covered",
           "values": ["labeled", "semantic-html", "live-region", "progressbar"],
-          "evidence": "packages/ui/registry/ui/upload-panel.test.tsx"
+          "evidence": "packages/ui/registry/ui/job-panel.test.tsx"
         },
         "visual": {
           "status": "observed",
           "values": [
-            "uploading",
-            "collapsed",
+            "waiting",
+            "running",
+            "paused",
             "done",
+            "partial",
             "failed",
-            "folder",
-            "phone"
+            "cancelled",
+            "files",
+            "several"
           ],
-          "evidence": "packages/ui/registry/ui/upload-panel.tsx"
+          "evidence": "packages/ui/registry/ui/job-panel.tsx"
         }
       },
       "responsive": {
         "status": "modeled",
         "risks": ["text-truncation-and-flex-shrink"],
-        "rationale": "Names truncate in the middle and keep their extension; below 768px the card becomes a full-width bar that opens a bottom sheet."
+        "rationale": "A title wraps to two lines, a file name truncates in the middle and keeps its extension; on a phone the card spans the gutters."
       },
       "motion": {
         "status": "observed",
         "mechanisms": ["keyed-presence"],
         "reducedMotion": {
           "status": "observed",
-          "rationale": "motion-enter-up on the card and motion-pop-in on the done check collapse to their end state under the global reduced-motion reset."
+          "rationale": "motion-enter-up on the card collapses to its end state under the global reduced-motion reset."
         }
       },
       "engines": [],
-      "docsSlug": "/docs/components/upload-panel",
+      "docsSlug": "/docs/components/job-panel",
       "registryDependencies": [
-        "@vegastack/alert-dialog",
         "@vegastack/button",
         "@vegastack/file-kind",
         "@vegastack/image",
         "@vegastack/progress",
-        "@vegastack/responsive-dialog",
-        "@vegastack/upload-progress",
-        "@vegastack/use-announcer",
-        "@vegastack/file-tile",
-        "@vegastack/use-media-query"
+        "@vegastack/undo",
+        "@vegastack/use-announcer"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -68637,11 +68554,12 @@
         "@vegastack/design-tokens@^0.65.0"
       ],
       "invariants": [
-        "Closing while active asks first; confirming cancels, and focus returns to the close button",
-        "The done card dismisses after 8 s, paused while hovered; leaving phone form closes the sheet",
-        "Only milestones and failures are announced; progress never claims 100% early"
+        "Closing a running job only hides it: it never cancels the work",
+        "What ended well leaves by itself after 10 s, paused while hovered, focused or out of sight; what went wrong stays",
+        "Only a job's start and end are announced; a bar never claims 100% early",
+        "Focus moves to the next row, then back to where it came from, when its row goes"
       ],
-      "testFiles": ["packages/ui/registry/ui/upload-panel.test.tsx"],
+      "testFiles": ["packages/ui/registry/ui/job-panel.test.tsx"],
       "coverage": {
         "source": "required",
         "test": "invariants",
@@ -68650,69 +68568,13 @@
         "preview": "required",
         "vrt": "required"
       },
-      "previewModule": "upload-panel",
+      "previewModule": "job-panel",
       "dataAttributes": {
-        "UploadItem": {
+        "JobPanel": {
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["upload-done-icon", "upload-item", "upload-item-state"]
-            },
-            {
-              "name": "data-status",
-              "values": []
-            }
-          ],
-          "cssVariables": []
-        },
-        "UploadGroup": {
-          "attributes": [
-            {
-              "name": "data-disclosure",
-              "values": [""]
-            },
-            {
-              "name": "data-expanded",
-              "values": []
-            },
-            {
-              "name": "data-slot",
-              "values": [
-                "upload-group",
-                "upload-group-files",
-                "upload-item-state"
-              ]
-            },
-            {
-              "name": "data-status",
-              "values": []
-            }
-          ],
-          "cssVariables": []
-        },
-        "UploadPanel": {
-          "attributes": [
-            {
-              "name": "data-disclosure",
-              "values": [""]
-            },
-            {
-              "name": "data-slot",
-              "values": [
-                "upload-panel",
-                "upload-panel-footer",
-                "upload-panel-header",
-                "upload-panel-list",
-                "upload-panel-progress"
-              ]
-            },
-            {
-              "name": "data-state",
-              "values": ["collapsed", "done", "expanded"]
-            },
-            {
-              "name": "data-status",
-              "values": []
+              "values": ["job-list", "job-panel"]
             }
           ],
           "cssVariables": []
@@ -93118,7 +92980,7 @@
       "name": "file-kind",
       "registryType": "registry:lib",
       "title": "File Kind",
-      "summary": "The one answer to \"what is this file and how big is it\" — formatBytes (1024 base, one decimal under 10), fileKindOf (MIME first, extension fallback, text/plain treated as generic; 25 kinds from images and PDFs to CAD, photometric and design files) and FileTypeIcon/FileKindTile (the lucide icon, tint and label per kind) — shared by Attachment rows, FileViewer, UploadPanel, AvatarPicker and FolderTree.",
+      "summary": "The one answer to \"what is this file and how big is it\" — formatBytes (1024 base, one decimal under 10), fileKindOf (MIME first, extension fallback, text/plain treated as generic; 25 kinds from images and PDFs to CAD, photometric and design files) and FileTypeIcon/FileKindTile (the lucide icon, tint and label per kind) — shared by Attachment rows, FileViewer, JobPanel, AvatarPicker and FolderTree.",
       "family": "lib",
       "wave": "Libs",
       "sourceFiles": ["packages/ui/registry/lib/file-kind.ts"],
