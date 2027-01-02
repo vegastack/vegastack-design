@@ -1,4 +1,4 @@
-// @vegastack command-search@0.235.0 sha256-q4sXVOOI5hpJDwboAsN6OseHlvY3X2XfGz8LOAfZCYM=
+// @vegastack command-search@0.235.0 sha256-JKocku45mF5XQLUlQAClnFQxk7soplUhqY+L8Z+fzPI=
 
 "use client";
 
@@ -330,7 +330,7 @@ export interface CommandSearchMark {
   end: number;
 }
 
-/** The value cut at its marks; a mark past its end (an older answer's) is dropped. */
+/** The value cut at its marks, whole so it scrolls as far as its field; a mark past its end (an older answer's) is dropped. */
 function markedParts(value: string, marks: readonly CommandSearchMark[]) {
   const parts: { text: string; mark: boolean }[] = [];
   let at = 0;
@@ -340,6 +340,8 @@ function markedParts(value: string, marks: readonly CommandSearchMark[]) {
     parts.push({ text: value.slice(start, end), mark: true });
     at = end;
   }
+  if (at > 0 && at < value.length)
+    parts.push({ text: value.slice(at), mark: false });
   return parts;
 }
 
