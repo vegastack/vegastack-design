@@ -296,9 +296,8 @@ export function commandSearchLine(): ReactNode {
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
         Open search
       </Button>
-      <CommandSearch open={open} onOpenChange={setOpen}>
+      <CommandSearch variant="line" open={open} onOpenChange={setOpen}>
         <CommandSearchInput
-          variant="line"
           placeholder="Search everything"
           value={query}
           onValueChange={setQuery}
@@ -306,7 +305,7 @@ export function commandSearchLine(): ReactNode {
         />
         <CommandSearchResults>
           {marks.length === 2 ? (
-            <p className="px-3 pt-3 pb-1 text-sm text-muted-foreground">
+            <p className="px-5 pt-3.5 text-small text-muted-foreground">
               Tasks that failed, 14 to 20 December
             </p>
           ) : null}

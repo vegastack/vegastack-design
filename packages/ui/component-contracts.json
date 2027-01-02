@@ -18854,6 +18854,10 @@
             {
               "name": "data-slot",
               "values": ["command-search"]
+            },
+            {
+              "name": "data-variant",
+              "values": ["field", "line"]
             }
           ],
           "cssVariables": []
@@ -18871,10 +18875,6 @@
                 "command-search-progress",
                 "command-search-trailing"
               ]
-            },
-            {
-              "name": "data-variant",
-              "values": []
             }
           ],
           "cssVariables": []

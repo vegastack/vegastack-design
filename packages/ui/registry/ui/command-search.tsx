@@ -1,4 +1,4 @@
-// @vegastack command-search@0.235.0 sha256-1R9C5kaT7C3v2nZX5CvZvK9kR9goUwJ/NbsJqOJxLek=
+// @vegastack command-search@0.235.0 sha256-bVh0+/Nayyw2XUUL6sEnD5TzdYmGhbnU+dPSb9VmRYU=
 
 "use client";
 
@@ -45,12 +45,15 @@ type CommandSearchState = {
   preview: React.ReactNode;
   /** Opened over the bar's box (`placement="bar"`): the field takes the box's pill shape. */
   bar: boolean;
+  /** `variant="line"`: an open search row over roomier results. */
+  line: boolean;
 };
 
 const CommandSearchContext = React.createContext<CommandSearchState>({
   pending: false,
   preview: null,
   bar: false,
+  line: false,
 });
 
 /** Props accepted by `CommandSearch`. */
@@ -110,6 +113,14 @@ export interface CommandSearchProps extends Omit<
    */
   placement?: "center" | "bar";
   /**
+   * `line` is for a palette that is one search and nothing else: the field is a 56px open row in
+   * larger text over a full-width hairline, which can underline the words it understood
+   * (`CommandSearchInput`'s `marks`), and the results are 52px rows. `field` is the boxed 32px
+   * input over compact rows. Not with `placement="bar"`, whose field is the bar's box.
+   * @default 'field'
+   */
+  variant?: "field" | "line";
+  /**
    * With `placement="bar"`: the box the palette opens over.
    * @default the first visible `[data-slot="top-bar-search"]`
    */
@@ -126,6 +137,14 @@ const BAR_MIN_WIDTH = 320;
 const BAR_GUTTER = 16;
 /** The palette's field is 32px tall; a 28px box (the plain search) has it centred on it. */
 const BAR_FIELD = 32;
+
+/**
+ * `variant="line"`: no padding of the palette's own, so the field and its hairline reach both edges;
+ * tiles and headings stand 20px in, under the field's icon; a result's second line and its group's
+ * name are quiet.
+ */
+const LINE_CLASS =
+  "p-0 [&_[cmdk-group]]:px-2.5 [&_[cmdk-group]_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group]_[cmdk-group-heading]]:pt-2 [&_[cmdk-group]_[cmdk-group-heading]]:text-small [&_[cmdk-group]_[cmdk-group-heading]]:font-normal [&_[data-slot=command-item]]:min-h-11 [&_[data-slot=command-item]:has([data-slot=item-description])]:min-h-13 [&_[data-slot=command-item]]:gap-3 [&_[data-slot=command-item]]:px-2.5 [&_[data-slot=command-item]_[data-slot=item-description]]:text-small";
 
 /** Where the `bar` palette sits, from the box's rect: its surface's inline style. */
 function barPlacement(
@@ -232,15 +251,17 @@ export function CommandSearch({
   shouldFilter = false,
   dialogClassName,
   placement = "center",
+  variant = "field",
   anchor,
   className,
   children,
   ...props
 }: CommandSearchProps) {
   const bar = placement === "bar";
+  const line = variant === "line" && !bar;
   const state = React.useMemo(
-    () => ({ pending, preview: preview ?? null, bar }),
-    [pending, preview, bar],
+    () => ({ pending, preview: preview ?? null, bar, line }),
+    [pending, preview, bar, line],
   );
   const anchored = useBarPlacement(bar && !!open, anchor);
   return (
@@ -270,9 +291,10 @@ export function CommandSearch({
       <CommandSearchContext.Provider value={state}>
         <Command
           data-slot="command-search"
+          data-variant={line ? "line" : "field"}
           data-pending={pending ? "" : undefined}
           shouldFilter={shouldFilter}
-          className={className}
+          className={cn(line && LINE_CLASS, className)}
           {...props}
         >
           {children}
@@ -293,13 +315,7 @@ export interface CommandSearchInputProps extends React.ComponentProps<
    */
   trailing?: React.ReactNode;
   /**
-   * `line` has no box: a 56px open row in larger text, with a hairline under it, for a palette
-   * that is one search and nothing else. `field` is the boxed 32px input.
-   * @default 'field'
-   */
-  variant?: "field" | "line";
-  /**
-   * With `variant="line"`: the parts of `value` the search understood ("failed", "last week"),
+   * In a `variant="line"` palette: the parts of `value` the search understood ("failed", "last week"),
    * underlined where they are typed. Say what they meant in the results, never by the line alone.
    * @default undefined
    */
@@ -398,30 +414,27 @@ function LineInput({
 /**
  * `CommandSearchInput` — the palette's search field: `CommandInput` with a thin indeterminate bar
  * along its foot while `CommandSearch` is `pending`, and an optional `trailing` control inside the
- * field's end. `variant="line"` is an open row with no box, which underlines the words the search
- * understood (`marks`).
+ * field's end. In a `variant="line"` palette it is an open row with no box, which underlines the
+ * words the search understood (`marks`).
  *
  * @example
  * <CommandSearchInput placeholder="Search or jump to…" value={query} onValueChange={setQuery} />
  * <CommandSearchInput value={query} onValueChange={setQuery} trailing={<AskChip />} />
- * <CommandSearchInput variant="line" value="failed last week" onValueChange={setQuery}
+ * <CommandSearchInput value="failed last week" onValueChange={setQuery}
  *   marks={[{ start: 0, end: 6 }, { start: 7, end: 16 }]} />
  */
 export function CommandSearchInput({
   placeholder = "Search or jump to…",
   trailing,
-  variant = "field",
   marks,
   shape,
   className,
   ...props
 }: CommandSearchInputProps) {
-  const { pending, bar } = React.useContext(CommandSearchContext);
-  const line = variant === "line";
+  const { pending, bar, line } = React.useContext(CommandSearchContext);
   return (
     <div
       data-slot="command-search-input"
-      data-variant={variant}
       data-pending={pending ? "" : undefined}
       className="relative"
     >
