@@ -1,4 +1,4 @@
-// @vegastack job-panel@0.235.0 sha256-jevouGW5ApnC4nVdSos5Eg4+vwt0cDEdKfOkknvZLTo=
+// @vegastack job-panel@0.235.0 sha256-EiBlPqb6NB6WFnM0flXwvmFPBeP5zuivEL0IvvjlFj4=
 
 "use client";
 
@@ -54,9 +54,9 @@ export type JobState =
 export interface JobAction {
   /** The button's text, and its accessible name. */
   label: string;
-  /** Runs when it is pressed. */
-  onClick?: () => void;
-  /** Makes it a link; `onClick` still runs, and may take the click for in-app routing. */
+  /** Runs when it is pressed. On a link, `event.preventDefault()` leaves the routing to the app. */
+  onClick?: (event: React.MouseEvent<HTMLElement>) => void;
+  /** Makes it a link; `onClick` still runs. */
   href?: string;
   /** Saves `href` as a file of this name rather than opening it. */
   download?: string;
@@ -277,6 +277,7 @@ function JobFileRow({
         variant="ghost"
         size="xs"
         aria-label={`${label}: ${file.name}`}
+        className="-me-2"
         onClick={() => run(file.id)}
       >
         {label}
@@ -307,7 +308,7 @@ function JobFileRow({
           src={file.thumbnailUrl}
           alt=""
           aspectRatio="square"
-          className="size-5 shrink-0"
+          className="size-5 shrink-0 rounded-mark"
         />
       ) : (
         <span className="flex size-5 shrink-0 items-center justify-center">
